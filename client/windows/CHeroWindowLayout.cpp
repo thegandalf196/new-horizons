@@ -56,6 +56,8 @@ void CHeroWindow::configureNewHorizonsLayout()
 	move(backpackButton, Point(444, 480));
 	move(questlogButton, Point(502, 480));
 	move(dismissButton, Point(618, 480));
+	if(outfitButton)
+		move(outfitButton, Point(676, 480));
 	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(0, 608, 800, 16), 0, 608));
 
 	for(size_t i = 0; i < primSkillAreas.size(); ++i)
@@ -224,9 +226,13 @@ void CHeroWindow::restoreLegacyLayout()
 	move(backpackButton, Point(424, 429));
 	move(questlogButton, Point(314, 429));
 	move(dismissButton, Point(534, 429));
+	if(outfitButton)
+		move(outfitButton, Point(479, 429));
 	if(!settings["general"]["enableUiEnhancements"].Bool())
 	{
 		backpackButton->disable();
+		if(outfitButton)
+			outfitButton->disable();
 		move(dismissButton, Point(454, 429));
 		dismissLabel = std::make_shared<CTextBox>(LIBRARY->generaltexth->translate("core.jktext.8"), Rect(370, 430, 65, 35), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
 		questlogLabel = std::make_shared<CTextBox>(LIBRARY->generaltexth->translate("core.jktext.9"), Rect(510, 430, 65, 35), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
@@ -383,6 +389,9 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 		backpackButton = std::make_shared<CButton>(Point(424, 429), AnimationPath::builtin("heroBackpack"), CButton::tooltipLocalized("vcmi.heroWindow.openBackpack"), [this](){ createBackpackWindow(); }, EShortcut::HERO_BACKPACK);
 		backpackButton->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("heroWindow/backpackButtonIcon")));
 		dismissButton = std::make_shared<CButton>(Point(534, 429), AnimationPath::builtin("hsbtns2.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.28")), [this](){ dismissCurrent(); }, EShortcut::HERO_DISMISS);
+		outfitButton = std::make_shared<CButton>(Point(479, 429), AnimationPath::builtin("heroBackpack"),
+			std::make_pair(std::string(), LIBRARY->generaltexth->translate("new-horizons.outfit.help")),
+			[this](){ GAME->interface()->cb->switchHeroOutfit(curHero->id); }, EShortcut::HERO_SWITCH_OUTFIT);
 	}
 	else
 	{

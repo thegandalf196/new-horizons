@@ -143,6 +143,7 @@
 		"heroCostumeSave9":         "Ctrl+9",
 		"heroDismiss":              "D",
 		"heroLooseFormation":       "L",
+		"heroSwitchOutfit":         "X",
 		"heroTightFormation":       "T",
 		"heroToggleTactics":        "B",
 		"highScoresCampaigns":      "C",

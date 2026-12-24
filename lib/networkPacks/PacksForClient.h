@@ -11,6 +11,7 @@
 
 #include "../bonuses/BonusSerializationContext.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
+#include "../entities/artifact/HeroOutfits.h"
 #include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsMasteryRules.h"
 #include "../entities/hero/NewHorizonsCommandOffer.h"
@@ -1807,6 +1808,21 @@ struct DLL_LINKAGE ChangeArtifactsCostume : public CPackForClient
 		h & costumeSet;
 		h & costumeIdx;
 		h & player;
+	}
+};
+
+/// Which of the two outfits the hero wears now, and what the other one consists of.
+struct DLL_LINKAGE HeroOutfitChanged : public CPackForClient
+{
+	ObjectInstanceID hero;
+	HeroOutfits outfits;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & hero;
+		h & outfits;
 	}
 };
 

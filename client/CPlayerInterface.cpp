@@ -492,6 +492,14 @@ void CPlayerInterface::heroSecondarySkillChanged(const CGHeroInstance * hero, in
 	commandProgressionChanged(hero->id);
 }
 
+void CPlayerInterface::heroOutfitChanged(const CGHeroInstance * hero)
+{
+	EVENT_HANDLER_CALLED_BY_CLIENT;
+	for(const auto & window : ENGINE->windows().findWindows<CHeroWindow>())
+		if(window->curHero == hero)
+			window->refreshOutfitButton();
+}
+
 void CPlayerInterface::heroManaPointsChanged(const CGHeroInstance * hero)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;

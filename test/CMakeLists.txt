@@ -1212,6 +1212,7 @@ set(test_SRCS
 		server/queries/NewHorizonsUniqueBuildingTrainingTest.cpp
 		server/queries/NewHorizonsNecromancyAmplifierTest.cpp
 		server/queries/NewHorizonsMovementArtifactTest.cpp
+		server/queries/HeroOutfitsTest.cpp
 		server/queries/NewHorizonsItemFixture.h
 		server/queries/NewHorizonsBattleScholarAcademyTest.cpp
 		server/queries/NewHorizonsFountainOfFortuneTest.cpp

@@ -513,7 +513,7 @@ void GameStatePackVisitor::equipmentChanges(const ObjectInstanceID & artHolder)
 	// Before the change: what is worn now has served this hero, even if no dawn has passed yet.
 	newHorizonsItemDay::claimWorn(gs, *hero);
 	const auto day = hero->getItemDay();
-	itemMovementBefore.emplace(artHolder, newHorizonsItemDay::added(*hero, day.sea));
+	itemMovementBefore.emplace(artHolder, newHorizonsItemDay::wornMovement(*hero, day.sea));
 	hero->recordItemDay(day);
 }
 
@@ -526,7 +526,7 @@ void GameStatePackVisitor::settleItemDay()
 			continue;
 		newHorizonsItemDay::claimWorn(gs, *hero);
 		auto day = hero->getItemDay();
-		const int32_t lost = newHorizonsItemDay::settle(day, before, newHorizonsItemDay::added(*hero, day.sea));
+		const int32_t lost = newHorizonsItemDay::settle(day, before, newHorizonsItemDay::wornMovement(*hero, day.sea));
 		hero->recordItemDay(std::move(day));
 		if(lost > 0)
 			hero->setMovementPoints(hero->movementPointsRemaining() - lost);
@@ -955,6 +955,13 @@ void GameStatePackVisitor::visitChangeObjectVisitors(ChangeObjectVisitors & pack
 			gs.getPlayerTeam(gs.getHero(pack.hero)->tempOwner)->scoutedObjects.insert(pack.object);
 			break;
 	}
+}
+
+void GameStatePackVisitor::visitHeroOutfitChanged(HeroOutfitChanged & pack)
+{
+	auto * hero = gs.getHero(pack.hero);
+	assert(hero);
+	hero->setOutfits(pack.outfits);
 }
 
 void GameStatePackVisitor::visitChangeArtifactsCostume(ChangeArtifactsCostume & pack)

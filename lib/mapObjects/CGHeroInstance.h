@@ -12,6 +12,7 @@
 #include "../bonuses/BonusSerializationContext.h"
 
 #include "ItemDay.h"
+#include "../entities/artifact/HeroOutfits.h"
 #include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
@@ -349,6 +350,8 @@ public:
 	/// What worn items added to today's Movement. Without a record every item worn now counts as worn since morning.
 	ItemDay getItemDay() const;
 	void recordItemDay(std::optional<ItemDay> day);
+	const HeroOutfits & getOutfits() const { return outfits; }
+	void setOutfits(HeroOutfits value) { outfits = std::move(value); }
 	bool wasWornAtDawn(ArtifactID item) const;
 	bool acceptsBonus(const Bonus & bonus) const override;
 	const HeroChoiceQueue & getChoices() const { return choices; }
@@ -761,6 +764,7 @@ private:
 	bool commandLevelEventPending = false;
 	HeroChoiceQueue choices;
 	std::optional<ItemDay> itemDay;
+	HeroOutfits outfits;
 	bool masteryRulesCaptured = false;
 	newHorizonsHeroes::MasteryState masteryState;
 	bool perkRulesCaptured = false;
@@ -1028,6 +1032,10 @@ public:
 			h & itemDay;
 		else if(!h.saving)
 			itemDay.reset();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OUTFITS))
+			h & outfits;
+		else if(!h.saving)
+			outfits = {};
 		if(!h.saving)
 			validateCommandSerialization();
 		rulesEnvelope.verify(*this);

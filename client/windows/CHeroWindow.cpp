@@ -55,6 +55,7 @@
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/TurnInfo.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
 #include "../../lib/LeadershipMode.h"
 #include "../../lib/callback/IGameInfoCallback.h"
 
@@ -324,6 +325,31 @@ void CHeroWindow::refreshPerkRow(size_t g, int offset)
 	}
 }
 
+void CHeroWindow::refreshOutfitButton()
+{
+	if(!outfitButton)
+		return;
+	const bool second = curHero->getOutfits().secondWorn;
+	auto invitation = MetaString::createFromTextID("new-horizons.outfit.button");
+	invitation.replaceRawString(HeroOutfits::name(!second));
+
+	const auto * player = GAME->interface();
+	const auto meetings = ENGINE->windows().findWindows<CExchangeWindow>();
+	const bool meeting = std::ranges::any_of(meetings, [this](const auto & window) { return window->holdsGarrison(curHero); });
+	const bool blocked = !player->makingTurn || player->battleInt || meeting || curHero->getOwner() != player->playerID || getPickedArtifact();
+
+	// Take the old invitation off the status bar before the text changes, then show the new one.
+	const bool hovered = outfitButton->isHovered() && !outfitButton->isBlocked();
+	if(hovered)
+		outfitButton->hover(false);
+	outfitButton->setTextOverlay(HeroOutfits::name(second), FONT_MEDIUM, blocked ? ColorRGBA(100, 80, 60) : Colors::YELLOW);
+	outfitButton->addHoverText(EButtonState::NORMAL, invitation.toString(&GAME->translator()));
+	outfitButton->block(blocked);
+	if(hovered && !blocked)
+		outfitButton->hover(true);
+	outfitButton->redraw();
+}
+
 void CHeroWindow::refreshActionButtons()
 {
 	//if we have exchange window with this curHero open
@@ -343,6 +369,7 @@ void CHeroWindow::refreshActionButtons()
 		noDismiss = true;
 
 	dismissButton->block(noDismiss);
+	refreshOutfitButton();
 
 	const bool hasBattlecraftTactics = curHero->hasActivePerk("new-horizons:battlecraft", "new-horizons:battlecraft.tactics");
 	if(curHero->valOfBonuses(BonusType::BEFORE_BATTLE_REPOSITION) == 0 && !hasBattlecraftTactics)

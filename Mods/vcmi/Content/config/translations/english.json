@@ -680,6 +680,7 @@
 	"vcmi.keyBindings.keyBinding.heroCostumeSave9": "Hero costume save 9",
 	"vcmi.keyBindings.keyBinding.heroDismiss": "Hero dismiss",
 	"vcmi.keyBindings.keyBinding.heroLooseFormation": "Hero loose formation",
+	"vcmi.keyBindings.keyBinding.heroSwitchOutfit": "Hero switch outfit",
 	"vcmi.keyBindings.keyBinding.heroTightFormation": "Hero tight formation",
 	"vcmi.keyBindings.keyBinding.heroToggleTactics": "Hero toggle tactics",
 	"vcmi.keyBindings.keyBinding.highScoresCampaigns": "High scores campaigns",

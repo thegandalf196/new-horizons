@@ -405,6 +405,7 @@ EShortcut ShortcutHandler::findShortcut(const std::string & identifier ) const
 		{"recruitmentSwitchLevel",   EShortcut::RECRUITMENT_SWITCH_LEVEL  },
 		{"heroArmySplit",            EShortcut::HERO_ARMY_SPLIT           },
 		{"heroBackpack",             EShortcut::HERO_BACKPACK             },
+		{"heroSwitchOutfit",         EShortcut::HERO_SWITCH_OUTFIT        },
 		{"exchangeArmyToLeft",       EShortcut::EXCHANGE_ARMY_TO_LEFT     },
 		{"exchangeArmyToRight",      EShortcut::EXCHANGE_ARMY_TO_RIGHT    },
 		{"exchangeArmySwap",         EShortcut::EXCHANGE_ARMY_SWAP        },

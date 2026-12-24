@@ -252,10 +252,18 @@ void ApplyGhNetPackVisitor::visitManageBackpackArtifacts(ManageBackpackArtifacts
 void ApplyGhNetPackVisitor::visitManageEquippedArtifacts(ManageEquippedArtifacts & pack)
 {
 	gh.throwIfWrongOwner(connection, &pack, pack.artHolder);
+	gh.throwIfPlayerNotActive(connection, &pack);
 	if(pack.saveCostume)
 		result = gh.saveArtifactsCostume(pack.player, pack.artHolder, pack.costumeIdx);
 	else
 		result = gh.switchArtifactsCostume(pack.player, pack.artHolder, pack.costumeIdx);
+}
+
+void ApplyGhNetPackVisitor::visitSwitchHeroOutfit(SwitchHeroOutfit & pack)
+{
+	gh.throwIfWrongOwner(connection, &pack, pack.hero);
+	gh.throwIfPlayerNotActive(connection, &pack);
+	result = gh.switchHeroOutfit(pack.player, pack.hero);
 }
 
 void ApplyGhNetPackVisitor::visitAssembleArtifacts(AssembleArtifacts & pack)

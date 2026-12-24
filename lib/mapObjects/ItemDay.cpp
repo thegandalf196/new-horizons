@@ -191,29 +191,58 @@ void recordGift(CGHeroInstance & hero, int32_t before)
 	hero.recordItemDay(std::move(record));
 }
 
-int32_t settle(ItemDay & day, const std::map<ArtifactID, int32_t> & before, const std::map<ArtifactID, int32_t> & after)
+WornMovement wornMovement(const CGHeroInstance & hero, bool sea)
 {
-	const auto amount = [](const std::map<ArtifactID, int32_t> & items, ArtifactID item)
+	WornMovement result;
+	result.amounts = added(hero, sea);
+	for(const auto & [slot, info] : hero.artifactsWorn)
 	{
-		const auto found = items.find(item);
-		return found == items.end() ? 0 : found->second;
-	};
-	int32_t lost = 0;
-	for(auto & [item, given] : day.given)
-	{
-		if(after.contains(item))
+		const auto * item = info.locked ? nullptr : info.getArt();
+		if(!item)
 			continue;
+		result.places[item->getTypeId()].insert(slot);
+		for(const auto & part : item->getPartsInfo())
+			result.places[part.getArtifact()->getTypeId()].insert(part.slot == ArtifactPosition::PRE_FIRST ? slot : part.slot);
+	}
+	return result;
+}
+
+int32_t settle(ItemDay & day, const WornMovement & before, const WornMovement & after)
+{
+	// What each item adds now and did not add before the change.
+	auto gained = after.amounts;
+	for(auto & [item, amount] : gained)
+		if(const auto old = before.amounts.find(item); old != before.amounts.end())
+			amount = std::max(0, amount - old->second);
+
+	const auto takesPlaceOf = [&](ArtifactID item, ArtifactID old)
+	{
+		const auto now = after.places.find(item);
+		const auto then = before.places.find(old);
+		return now != after.places.end() && then != before.places.end()
+			&& std::ranges::any_of(now->second, [&](ArtifactPosition slot) { return then->second.contains(slot); });
+	};
+
+	int32_t lost = 0;
+	std::map<ArtifactID, int32_t> covered;
+	for(auto & [old, given] : day.given)
+	{
+		if(after.amounts.contains(old))
+			continue;
+		for(auto & [item, amount] : gained)
+		{
+			if(!takesPlaceOf(item, old))
+				continue;
+			const int32_t part = std::min(amount, given);
+			amount -= part;
+			given -= part;
+			covered[item] += part;
+		}
 		lost += given;
 		given = 0;
 	}
-	for(const auto & [item, now] : after)
-	{
-		const int32_t covered = std::clamp(now - amount(before, item), 0, lost);
-		if(covered == 0)
-			continue;
-		day.given[item] += covered;
-		lost -= covered;
-	}
+	for(const auto & [item, amount] : covered)
+		day.given[item] += amount;
 	std::erase_if(day.given, [](const auto & entry) { return entry.second <= 0; });
 	return lost;
 }

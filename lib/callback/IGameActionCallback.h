@@ -97,6 +97,7 @@ public:
 	virtual void sortBackpackArtifactsBySlot(const ObjectInstanceID hero) = 0;
 	virtual void sortBackpackArtifactsByCost(const ObjectInstanceID hero) = 0;
 	virtual void sortBackpackArtifactsByClass(const ObjectInstanceID hero) = 0;
+	virtual void switchHeroOutfit(ObjectInstanceID hero) = 0;
 	virtual void manageHeroCostume(ObjectInstanceID hero, size_t costumeIndex, bool saveCostume) = 0;
 	virtual void assembleArtifacts(const ObjectInstanceID & heroID, ArtifactPosition artifactSlot, bool assemble, ArtifactID assembleTo)=0;
 	virtual void eraseArtifactByClient(const ArtifactLocation & al)=0;

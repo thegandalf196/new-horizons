@@ -62,6 +62,11 @@ namespace newHorizonsHeroes
 struct PerkOfferCandidate;
 }
 
+namespace newHorizonsOutfits
+{
+struct Plan;
+}
+
 namespace scripting
 {
 class MapEventDispatcher;
@@ -177,6 +182,10 @@ public:
 	bool bulkMoveArtifacts(const PlayerColor & player, ObjectInstanceID srcId, ObjectInstanceID dstId, bool swap, bool equipped, bool backpack);
 	bool manageBackpackArtifacts(const PlayerColor & player, const ObjectInstanceID & heroID, const ManageBackpackArtifacts::ManageCmd & sortType);
 	bool saveArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx);
+	/// The hero takes off the outfit worn now and puts on the other one.
+	bool switchHeroOutfit(const PlayerColor & player, const ObjectInstanceID & heroID);
+	/// Carries out a plan and tells the player what it could not do. False if nothing could be moved.
+	bool dressHero(const PlayerColor & player, const CGHeroInstance & hero, const newHorizonsOutfits::Plan & plan, const std::string & outfit);
 	bool switchArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx);
 	bool eraseArtifactByClient(const ArtifactLocation & al);
 

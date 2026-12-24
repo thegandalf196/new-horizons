@@ -123,6 +123,7 @@ public:
 	virtual void visitSetQuestHint(SetQuestHint & pack) {}
 	virtual void visitChangeObjectVisitors(ChangeObjectVisitors & pack) {}
 	virtual void visitChangeArtifactsCostume(ChangeArtifactsCostume & pack) {}
+	virtual void visitHeroOutfitChanged(HeroOutfitChanged & pack) {}
 	virtual void visitHeroLevelUp(HeroLevelUp & pack) {}
 	virtual void visitHeroLevelGained(HeroLevelGained & pack) {}
 	virtual void visitHeroChoiceUpdate(HeroChoiceUpdate & pack) {}
@@ -214,6 +215,7 @@ public:
 	virtual void visitBulkExchangeArtifacts(BulkExchangeArtifacts & pack) {}
 	virtual void visitManageBackpackArtifacts(ManageBackpackArtifacts & pack) {}
 	virtual void visitManageEquippedArtifacts(ManageEquippedArtifacts & pack) {}
+	virtual void visitSwitchHeroOutfit(SwitchHeroOutfit & pack) {}
 	virtual void visitAssembleArtifacts(AssembleArtifacts & pack) {}
 	virtual void visitEraseArtifactByClient(EraseArtifactByClient & pack) {}
 	virtual void visitBuyArtifact(BuyArtifact & pack) {}

@@ -1,6 +1,7 @@
 set(vcmiservercommon_SRCS
 		CommandArmyAdmission.cpp
 		HardLeadershipGate.cpp
+		HeroOutfitCommands.cpp
 		StackPrimitives.cpp
 		HardLeadershipTransfers.cpp
 		LegacyArmyJoin.cpp

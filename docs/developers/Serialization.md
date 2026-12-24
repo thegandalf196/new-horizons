@@ -16,7 +16,9 @@ then accounts for its part of the limit, in the proportion of the limit that the
 A new place that refills Movement from the limit must do the same. A fixed gift of
 Movement goes through `recordGift` and gives the items no part. A packet that
 changes equipment takes away the recorded amount of an item that comes off, once
-after the complete packet, and removes it from the record. Without the record a save
+after the complete packet, and removes it from the record. An item that takes the place of
+the old one in the same packet covers the loss, as far as its own amount goes; an item in
+another place covers nothing. Without the record a save
 could not tell boots worn at the refill from boots put on later, which cost nothing.
 
 `ItemDay::worn` notes the items worn when the day began, with the parts inside assembled
@@ -31,6 +33,14 @@ serves one hero a day. `CArtifactInstance::servesToday` names that hero from the
 time the item or a part of it is worn until the next dawn, and `CGHeroInstance::acceptsBonus`
 refuses the bonus to any other hero. Format 1215 has no such name; the item then serves the
 hero who wears it at the next change of equipment.
+
+Each hero has two outfits (`HeroOutfits`,
+[HeroOutfits.h](../../lib/entities/artifact/HeroOutfits.h)): which one is worn, and the
+other one as artifact instances in their places. The items themselves are always in worn
+places or in the backpack, so an instance that is no longer with the hero as a whole item is
+simply missing from the outfit. `newHorizonsOutfits::plan` decides all moves of a switch
+before the first one, and the costumes of a player use the same plan with artifact types.
+Format 1215 has no outfits; outfit I is then worn and outfit II begins as its copy.
 
 A hero from format 1214 or earlier has no record. Every item worn at that moment then
 counts as worn since morning. A writer of an older format omits the record. The same

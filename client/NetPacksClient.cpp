@@ -261,6 +261,12 @@ void ApplyClientNetPackVisitor::visitBulkMoveArtifacts(BulkMoveArtifacts & pack)
 		applyMove(pack.artsPack1);
 }
 
+void ApplyClientNetPackVisitor::visitHeroOutfitChanged(HeroOutfitChanged & pack)
+{
+	const auto * hero = cl.gameState().getHero(pack.hero);
+	callInterfaceIfPresent(cl, hero->getOwner(), &IGameEventsReceiver::heroOutfitChanged, hero);
+}
+
 void ApplyClientNetPackVisitor::visitAssembledArtifact(AssembledArtifact & pack)
 {
 	callInterfaceIfPresent(cl, cl.gameState().getOwner(pack.al.artHolder), &IGameEventsReceiver::artifactAssembled, pack.al);

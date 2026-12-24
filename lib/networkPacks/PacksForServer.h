@@ -594,6 +594,20 @@ struct DLL_LINKAGE ManageEquippedArtifacts : public CPackForServer
 	}
 };
 
+/// Takes off the outfit that the hero wears and puts on the other one.
+struct DLL_LINKAGE SwitchHeroOutfit : public CPackForServer
+{
+	ObjectInstanceID hero;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & static_cast<CPackForServer&>(*this);
+		h & hero;
+	}
+};
+
 struct DLL_LINKAGE AssembleArtifacts : public CPackForServer
 {
 	AssembleArtifacts() = default;

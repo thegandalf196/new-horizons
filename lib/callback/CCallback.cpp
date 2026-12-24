@@ -289,6 +289,13 @@ void CCallback::sortBackpackArtifactsByClass(const ObjectInstanceID hero)
 	sendRequest(mba);
 }
 
+void CCallback::switchHeroOutfit(ObjectInstanceID hero)
+{
+	SwitchHeroOutfit pack;
+	pack.hero = hero;
+	sendRequest(pack);
+}
+
 void CCallback::manageHeroCostume(ObjectInstanceID hero, size_t costumeIndex, bool saveCostume)
 {
 	ManageEquippedArtifacts mea(hero, costumeIndex, saveCostume);

@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../mapObjects/ItemDay.h"
 #include "../networkPacks/NetPackVisitor.h"
 
 #include <set>
@@ -36,7 +37,7 @@ private:
 	std::set<ObjectInstanceID> spellPointHeroes;
 	bool spellPointBonusGraphChanged = false;
 	/// What the items of each hero with changed equipment added to Movement before the packet.
-	std::map<ObjectInstanceID, std::map<ArtifactID, int32_t>> itemMovementBefore;
+	std::map<ObjectInstanceID, newHorizonsItemDay::WornMovement> itemMovementBefore;
 
 	void removeDefeatedHero(CGObjectInstance * obj, PlayerColor initiator);
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
@@ -159,6 +160,7 @@ public:
 	void visitSetAvailableHero(SetAvailableHero & pack) override;
 	void visitChangeObjectVisitors(ChangeObjectVisitors & pack) override;
 	void visitChangeArtifactsCostume(ChangeArtifactsCostume & pack) override;
+	void visitHeroOutfitChanged(HeroOutfitChanged & pack) override;
 	void visitNewArtifact(NewArtifact & pack) override;
 	void visitBattleUpdateGateState(BattleUpdateGateState & pack) override;
 	void visitPlayerCheated(PlayerCheated & pack) override;

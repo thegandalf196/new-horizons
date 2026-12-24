@@ -126,6 +126,10 @@ void CGameStateCampaign::trimCrossoverHeroesParameters(vstd::RNG & randomGenerat
 		}
 	}
 
+	// The items of the next scenario are new ones; no outfit of this one can name them.
+	for(auto & hero : campaignHeroReplacements)
+		hero.hero->setOutfits({});
+
 	if(!travelOptions.whatHeroKeeps.artifacts)
 	{
 		//trimming artifacts

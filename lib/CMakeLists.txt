@@ -746,6 +746,7 @@ set(lib_MAIN_SRCS
 	entities/artifact/CArtifact.cpp
 	entities/artifact/CArtifactFittingSet.cpp
 	entities/artifact/CArtifactInstance.cpp
+	entities/artifact/HeroOutfits.cpp
 	entities/artifact/CArtifactSet.cpp
 	entities/building/CBuilding.cpp
 	entities/faction/CFaction.cpp
@@ -1955,6 +1956,7 @@ set(lib_MAIN_HEADERS
 	entities/artifact/CArtHandler.h
 	entities/artifact/CArtifact.h
 	entities/artifact/CArtifactInstance.h
+	entities/artifact/HeroOutfits.h
 	entities/artifact/CArtifactFittingSet.h
 	entities/artifact/CArtifactSet.h
 	entities/artifact/EArtifactClass.h

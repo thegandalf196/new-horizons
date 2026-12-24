@@ -56,10 +56,17 @@ DLL_LINKAGE void recordRefill(CGHeroInstance & hero);
 /// Movement that no daily limit measures was added to the `before` that the hero had. The items
 /// account for no more than what was left of theirs.
 DLL_LINKAGE void recordGift(CGHeroInstance & hero, int32_t before);
-/// The Movement the hero loses by a change of items. `before` is what the items added before the
-/// change. A new item covers the loss of an old one only within the same change; `day` then names it.
-DLL_LINKAGE int32_t settle(ItemDay & day, const std::map<ArtifactID, int32_t> & before,
-	const std::map<ArtifactID, int32_t> & after);
+/// What every worn item adds to the daily Movement, and the places it and its parts take.
+struct DLL_LINKAGE WornMovement
+{
+	std::map<ArtifactID, int32_t> amounts;
+	std::map<ArtifactID, std::set<ArtifactPosition>> places;
+};
+DLL_LINKAGE WornMovement wornMovement(const CGHeroInstance & hero, bool sea);
+/// The Movement the hero loses by a change of items. A new item covers the loss of an old one only
+/// if it takes the old one's place within the same change; `day` then names the new item. A change
+/// of many items at once therefore costs what the same exchanges cost one by one.
+DLL_LINKAGE int32_t settle(ItemDay & day, const WornMovement & before, const WornMovement & after);
 
 /// What taking this worn item off would cost right now.
 DLL_LINKAGE int32_t movementCostOfRemoval(const CGHeroInstance & hero, ArtifactPosition slot);
