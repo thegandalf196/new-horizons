@@ -304,7 +304,7 @@ TEST_F(NewHorizonsMovementArtifactTest, AnOlderSaveCountsWornItemsSinceMorningAn
 	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_PENDING_HERO_CHOICES});
 	const auto * loaded = restored.getHero(hero->id);
 	EXPECT_EQ(loaded->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 5);
-	EXPECT_EQ(newHorizonsItemMovement::movementCostOfRemoval(*loaded, ArtifactPosition::FEET), 60);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*loaded, ArtifactPosition::FEET), 60);
 	BulkEraseArtifacts erase;
 	erase.artHolder = hero->id;
 	erase.posPack.push_back(ArtifactPosition::FEET);
@@ -319,7 +319,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TheHatPutOnBeforeBoardingCostsItsShareAt
 	give(hero, "core:admiralsHat", ArtifactPosition::HEAD);
 	ASSERT_NO_FATAL_FAILURE(board());
 	ASSERT_EQ(hero->movementPointsRemaining(), own + 150);
-	EXPECT_EQ(newHorizonsItemMovement::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 150);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 150);
 	const int before = other->movementPointsRemaining();
 	move(hero, ArtifactPosition::HEAD, other, ArtifactPosition::HEAD);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
@@ -347,7 +347,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TheHatCostsNothingAfterLanding)
 	ASSERT_EQ(hero->movementPointsRemaining(), own + 150);
 	ASSERT_NO_FATAL_FAILURE(land());
 	ASSERT_EQ(hero->movementPointsRemaining(), own);
-	EXPECT_EQ(newHorizonsItemMovement::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 0);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 0);
 	takeOff(ArtifactPosition::HEAD);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
 }
@@ -462,16 +462,16 @@ TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 	give(hero, "core:crownOfTheSupremeMagi", ArtifactPosition::HEAD);
 	handler->onNewTurn();
 	hero->setNormalSpellPoints(hero->manaLimit());
-	EXPECT_EQ(newHorizonsItemMovement::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 60);
-	EXPECT_EQ(newHorizonsItemMovement::manaCostOfRemoval(*hero, ArtifactPosition::FEET), 0);
-	EXPECT_EQ(newHorizonsItemMovement::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 0);
-	const int promised = newHorizonsItemMovement::manaCostOfRemoval(*hero, ArtifactPosition::HEAD);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 60);
+	EXPECT_EQ(newHorizonsItemDay::manaCostOfRemoval(*hero, ArtifactPosition::FEET), 0);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 0);
+	const int promised = newHorizonsItemDay::manaCostOfRemoval(*hero, ArtifactPosition::HEAD);
 	EXPECT_GT(promised, 0);
 	const int before = hero->getNormalSpellPoints();
 	takeOff(ArtifactPosition::HEAD);
 	EXPECT_EQ(hero->getNormalSpellPoints(), before - promised);
 	spend(own + 60 - 25);
-	EXPECT_EQ(newHorizonsItemMovement::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 25);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 25);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, QuietEyeOfTheDragonFollowsTheNewScaleAndAddsUp)

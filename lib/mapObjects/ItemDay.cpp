@@ -1,6 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "ItemMovement.h"
+#include "ItemDay.h"
 
 #include "CGHeroInstance.h"
 #include "MiscObjects.h"
@@ -9,7 +9,7 @@
 #include "../pathfinder/NewHorizonsMovementBonuses.h"
 #include "../spells/NewHorizonsMagic.h"
 
-namespace newHorizonsItemMovement
+namespace newHorizonsItemDay
 {
 namespace
 {
@@ -24,7 +24,7 @@ int32_t dailyLimit(const CGHeroInstance & hero, const TConstBonusListPtr & land,
 	return atSea ? limits.sea.limit : limits.land.limit;
 }
 
-void scale(ItemMovement & record, int64_t part, int64_t whole)
+void scale(ItemDay & record, int64_t part, int64_t whole)
 {
 	for(auto & [item, given] : record.given)
 		given = static_cast<int32_t>(given * part / whole);
@@ -76,9 +76,9 @@ std::map<ArtifactID, int32_t> added(const CGHeroInstance & hero, bool sea)
 	return result;
 }
 
-ItemMovement recordOfDay(const CGHeroInstance & hero)
+ItemDay recordOfDay(const CGHeroInstance & hero)
 {
-	ItemMovement result;
+	ItemDay result;
 	const auto * boat = hero.inBoat() ? hero.getBoat() : nullptr;
 	result.sea = boat && boat->layer == EPathfindingLayer::SAIL;
 	// An airship has its own daily Movement, which no item changes.
@@ -99,23 +99,23 @@ void recordRefill(CGHeroInstance & hero)
 		if(limit > 0)
 			scale(record, std::min(hero.movementPointsRemaining(), limit), limit);
 	}
-	hero.recordItemMovement(std::move(record));
+	hero.recordItemDay(std::move(record));
 }
 
 void recordGift(CGHeroInstance & hero, int32_t before)
 {
 	if(!hero.usesNewHorizonsMovement())
 		return;
-	auto record = hero.getItemMovement();
+	auto record = hero.getItemDay();
 	int64_t total = 0;
 	for(const auto & [item, given] : record.given)
 		total += given;
 	if(total > before)
 		scale(record, std::max(0, before), total);
-	hero.recordItemMovement(std::move(record));
+	hero.recordItemDay(std::move(record));
 }
 
-int32_t settle(ItemMovement & day, const std::map<ArtifactID, int32_t> & before, const std::map<ArtifactID, int32_t> & after)
+int32_t settle(ItemDay & day, const std::map<ArtifactID, int32_t> & before, const std::map<ArtifactID, int32_t> & after)
 {
 	const auto amount = [](const std::map<ArtifactID, int32_t> & items, ArtifactID item)
 	{
@@ -144,7 +144,7 @@ int32_t settle(ItemMovement & day, const std::map<ArtifactID, int32_t> & before,
 
 int32_t movementCostOfRemoval(const CGHeroInstance & hero, ArtifactPosition slot)
 {
-	const auto day = hero.getItemMovement();
+	const auto day = hero.getItemDay();
 	int64_t cost = 0;
 	for(const auto & item : itemsIn(hero, slot))
 		if(const auto given = day.given.find(item); given != day.given.end())

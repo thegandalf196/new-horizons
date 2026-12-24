@@ -8,7 +8,7 @@ the minimum accepted format stays **1209**.
 ### Movement from worn items
 
 Each hero stores how much of the Movement they have now comes from worn items
-(`ItemMovement`, [ItemMovement.h](../../lib/mapObjects/ItemMovement.h)): land or sea,
+(`ItemDay`, [ItemDay.h](../../lib/mapObjects/ItemDay.h)): land or sea,
 and an amount per artifact type. `recordRefill` writes it anew whenever Movement is set
 or rescaled from a daily limit: each morning, on boarding and landing, in the tavern, and
 for a refill during the day (`SetMovePoints::dailyLimitRefill`, Pursuit March). Each item

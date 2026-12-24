@@ -91,7 +91,7 @@ void TavernHeroesPool::setHeroForPlayer(PlayerColor player, TavernHeroSlot slot,
 		if(retainedMarch == newHorizonsMarchLeft::FULL)
 		{
 			h->setMovementPoints(h->movementPointsLimit());
-			newHorizonsItemMovement::recordRefill(*h);
+			newHorizonsItemDay::recordRefill(*h);
 		}
 		else if(replacesArmy)
 			// A second offer may replace this one today. Changing the offered army must not erase the first receipt.
@@ -190,7 +190,7 @@ void TavernHeroesPool::onNewDay(bool completedDay)
 		if(recovery.bufferGain > 0)
 			heroPtr->grantBufferSpellPoints(recovery.bufferGain);
 		heroPtr->setMovementPoints(heroPtr->movementPointsLimit());
-		newHorizonsItemMovement::recordRefill(*heroPtr);
+		newHorizonsItemDay::recordRefill(*heroPtr);
 	}
 }
 

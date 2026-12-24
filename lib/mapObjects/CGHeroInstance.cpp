@@ -446,14 +446,14 @@ void CGHeroInstance::setMovementPoints(int points)
 		movement = std::max(0, points);
 }
 
-ItemMovement CGHeroInstance::getItemMovement() const
+ItemDay CGHeroInstance::getItemDay() const
 {
-	return itemMovement ? *itemMovement : newHorizonsItemMovement::recordOfDay(*this);
+	return itemDay ? *itemDay : newHorizonsItemDay::recordOfDay(*this);
 }
 
-void CGHeroInstance::recordItemMovement(std::optional<ItemMovement> day)
+void CGHeroInstance::recordItemDay(std::optional<ItemDay> day)
 {
-	itemMovement = std::move(day);
+	itemDay = std::move(day);
 }
 
 int CGHeroInstance::movementPointsLimit() const

@@ -47,7 +47,7 @@ public:
 	/// Reconcile once after the complete packet, never during a bulk equipment swap.
 	void reconcileSpellPointCapacity();
 	/// Takes away the Movement of removed items, once after the complete packet.
-	void settleItemMovement();
+	void settleItemDay();
 	bool needsSpellPointReconciliation() const
 	{
 		return spellPointBonusGraphChanged || !spellPointHeroes.empty();

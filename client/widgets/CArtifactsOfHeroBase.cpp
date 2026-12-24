@@ -25,7 +25,7 @@
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactFittingSet.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
-#include "../../lib/mapObjects/ItemMovement.h"
+#include "../../lib/mapObjects/ItemDay.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
 #include "../../lib/texts/MetaString.h"
 
@@ -285,8 +285,8 @@ std::string removalCostText(const CGHeroInstance & hero, const ArtifactPosition 
 {
 	if(!ArtifactUtils::isSlotEquipment(slot))
 		return {};
-	const auto movement = newHorizonsItemMovement::movementCostOfRemoval(hero, slot);
-	const auto mana = newHorizonsItemMovement::manaCostOfRemoval(hero, slot);
+	const auto movement = newHorizonsItemDay::movementCostOfRemoval(hero, slot);
+	const auto mana = newHorizonsItemDay::manaCostOfRemoval(hero, slot);
 	if(movement <= 0 && mana <= 0)
 		return {};
 	auto text = MetaString::createFromTextID(movement > 0 && mana > 0 ? "new-horizons.artifact.removalCost.both"

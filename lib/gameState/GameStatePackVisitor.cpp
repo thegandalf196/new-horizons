@@ -85,7 +85,7 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTown.h"
 #include "../mapObjects/CGHeroInstance.h"
-#include "../mapObjects/ItemMovement.h"
+#include "../mapObjects/ItemDay.h"
 #include "../mapObjects/NewHorizonsLevelUpOffer.h"
 #include "../mapObjects/CGMarket.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -509,21 +509,21 @@ void GameStatePackVisitor::equipmentChanges(const ObjectInstanceID & artHolder)
 	auto * hero = gs.getHero(artHolder);
 	if(!hero || !hero->usesNewHorizonsMovement() || itemMovementBefore.contains(artHolder))
 		return;
-	const auto day = hero->getItemMovement();
-	itemMovementBefore.emplace(artHolder, newHorizonsItemMovement::added(*hero, day.sea));
-	hero->recordItemMovement(day);
+	const auto day = hero->getItemDay();
+	itemMovementBefore.emplace(artHolder, newHorizonsItemDay::added(*hero, day.sea));
+	hero->recordItemDay(day);
 }
 
-void GameStatePackVisitor::settleItemMovement()
+void GameStatePackVisitor::settleItemDay()
 {
 	for(const auto & [id, before] : itemMovementBefore)
 	{
 		auto * hero = gs.getHero(id);
 		if(!hero)
 			continue;
-		auto day = hero->getItemMovement();
-		const int32_t lost = newHorizonsItemMovement::settle(day, before, newHorizonsItemMovement::added(*hero, day.sea));
-		hero->recordItemMovement(std::move(day));
+		auto day = hero->getItemDay();
+		const int32_t lost = newHorizonsItemDay::settle(day, before, newHorizonsItemDay::added(*hero, day.sea));
+		hero->recordItemDay(std::move(day));
 		if(lost > 0)
 			hero->setMovementPoints(hero->movementPointsRemaining() - lost);
 	}
@@ -812,7 +812,7 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 		// All provenance and amount checks precede either mutation.
 		hero->setMovementPoints(pack.val);
 		hero->setNewHorizonsPursuitMarchLastUseDay(*pack.pursuitMarchUseDay);
-		newHorizonsItemMovement::recordRefill(*hero);
+		newHorizonsItemDay::recordRefill(*hero);
 		return;
 	}
 	assert(hero);
@@ -826,9 +826,9 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 	const int before = hero->movementPointsRemaining();
 	hero->setMovementPoints(pack.val);
 	if(pack.dailyLimitRefill)
-		newHorizonsItemMovement::recordRefill(*hero);
+		newHorizonsItemDay::recordRefill(*hero);
 	else if(pack.val > before)
-		newHorizonsItemMovement::recordGift(*hero, before);
+		newHorizonsItemDay::recordGift(*hero, before);
 	newHorizonsMarchLeft::recordMarch(*hero, gs.getCalendar().getCurrentDay());
 }
 
@@ -1181,7 +1181,7 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 		h->nodeHasChanged(); // update bonuses with terrain limiter
 	// The Movement was rescaled to the daily limit of the other element.
 	if(pack.result == TryMoveHero::EMBARK || pack.result == TryMoveHero::DISEMBARK)
-		newHorizonsItemMovement::recordRefill(*h);
+		newHorizonsItemDay::recordRefill(*h);
 	newHorizonsMarchLeft::recordMarch(*h, gs.getCalendar().getCurrentDay());
 }
 
@@ -1307,7 +1307,7 @@ void GameStatePackVisitor::visitGiveHero(GiveHero & pack)
 
 	h->setOwner(pack.player);
 	h->setMovementPoints(h->movementPointsLimit());
-	newHorizonsItemMovement::recordRefill(*h);
+	newHorizonsItemDay::recordRefill(*h);
 	h->setAnchorPos(h->convertFromVisitablePos(oldVisitablePos));
 	gs.getPlayerState(h->getOwner())->addOwnedObject(h);
 
@@ -1898,7 +1898,7 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 		if(auto * hero = gs.getHero(movePack.hid))
 			hero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
 	for(auto * hero : gs.getMap().getObjects<CGHeroInstance>())
-		newHorizonsItemMovement::recordRefill(*hero);
+		newHorizonsItemDay::recordRefill(*hero);
 
 	gs.heroesPool->onNewDay(pack.day > 1);
 
