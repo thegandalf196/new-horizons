@@ -987,6 +987,30 @@ For a sanitizer build, add `-fsanitize=address,undefined -fno-omit-frame-pointer
 to the C, C++ and linker flags of a `RelWithDebInfo` build, then run the tests
 with `ASAN_OPTIONS=detect_stack_use_after_return=1`.
 
+### Determinism
+
+The same save, the same orders and the same random seed must give the same game.
+No result may depend on the memory address of an object: addresses differ between
+runs and between computers.
+
+- `std::set<Unit *>` and `std::map<const CGHeroInstance *, ...>` are ordered by
+  address, and `std::unordered_map` with a pointer key by a hash of it. Use them
+  only to look something up.
+- Never iterate over such a container when the order can reach a random draw, a
+  tie-break, a first match, a sum of floating-point numbers, a list of bonuses, a
+  list shown to the player, or anything that is saved or sent.
+- Use a key that is the same in every run, such as an object or creature id. If
+  the pointer is needed, give the container a comparator, as `HeroMap` in
+  `AI/Nullkiller2/Helpers/HeroMap.h` does, or keep a `std::vector` in the order in
+  which the entries were found.
+- Sorting does not help when equal elements keep the order they had before. Compare
+  an id last.
+
+The repository source checks run `CI/check_pointer_order.py`. It finds every set
+and map in `lib/`, `server/` and `AI/` that is ordered by address. Each of them is
+listed in the script, either as a container that is only searched, which the check
+verifies, or with the reason why its order cannot reach a result.
+
 ## Sources
 
 [Mono project coding guidelines](http://www.mono-project.com/Coding_Guidelines)
