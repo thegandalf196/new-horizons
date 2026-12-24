@@ -5,6 +5,7 @@
 #include "StdInc.h"
 
 #include "../battles/FullGameSnapshotTypes.h"
+#include "../../OriginalDataRequirement.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
@@ -24,7 +25,10 @@
 #include "../../../lib/networkPacks/PacksForClient.h"
 #include "../../../lib/pathfinder/NewHorizonsMarchLeft.h"
 #include "../../../lib/pathfinder/TurnInfo.h"
+#include "../../../lib/rewardable/Reward.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../lib/serializer/JsonDeserializer.h"
+#include "../../../lib/serializer/JsonSerializer.h"
 #include "../../../server/CGameHandler.h"
 
 namespace
@@ -596,6 +600,29 @@ TEST_F(NewHorizonsMovementArtifactTest, ASaveWithoutTheNoteOfTheDawnCountsWhatIs
 	restored.preInit(LIBRARY);
 	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT});
 	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight + 1);
+}
+
+TEST(RewardMapFormat, KeepsTheShareOfMovementAboveTheLimit)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	Rewardable::Reward written;
+	written.movePoints = 400;
+	written.moveOverflowFactor = 50;
+	written.manaOverflowFactor = 25;
+	JsonNode data;
+	JsonSerializer writer(nullptr, data);
+	written.serializeJson(writer);
+	Rewardable::Reward read;
+	JsonDeserializer reader(nullptr, data);
+	read.serializeJson(reader);
+	EXPECT_EQ(read.moveOverflowFactor, 50);
+	EXPECT_EQ(read.manaOverflowFactor, 25);
+
+	data.Struct().erase("moveOverflowFactor");
+	Rewardable::Reward silent;
+	JsonDeserializer again(nullptr, data);
+	silent.serializeJson(again);
+	EXPECT_EQ(silent.moveOverflowFactor, 100) << "A map without the field keeps all of it";
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
