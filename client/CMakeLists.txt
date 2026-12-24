@@ -635,6 +635,7 @@ set(vcmiclientcommon_HEADERS
 	render/CBitmapHandler.h
 	render/CDefFile.h
 	render/ColorFilter.h
+	render/RememberedLandTone.h
 	render/Colors.h
 	render/EFont.h
 	render/Graphics.h

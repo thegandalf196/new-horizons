@@ -13,6 +13,7 @@
 
 #include "../../lib/int3.h"
 #include "../../lib/Point.h"
+#include "../../lib/Rect.h"
 #include "../../lib/filesystem/ResourcePath.h"
 
 class ObjectInstanceID;
@@ -157,6 +158,49 @@ public:
 	/// eight visibility queries and the caller needs it anyway to reach this point.
 	uint8_t checksum(IMapRendererContext & context, const int3 & coordinates, const NeighborTilesInfo & neighborInfo);
 	void renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates, const NeighborTilesInfo & neighborInfo);
+
+	/// Shape of the shroud over a tile next to open land: opaque where the tile is hidden.
+	void renderEdge(Canvas & target, int bitmapID) const;
+};
+
+/// Darkens explored land that nobody watches now. The border to the watched land has the ragged
+/// shape of the shroud. Route arrows and overlays are drawn afterwards and stay bright.
+class MapRendererRememberedLand
+{
+	/// Tiles are drawn here first. Always a surface: a GPU target cannot take the colour out of what it holds.
+	/// It has room for many tiles, because each copy from a surface to the GPU is a slow upload of its own.
+	std::unique_ptr<Canvas> sheet;
+	int tilesInSheet = 0;
+	std::map<int, std::unique_ptr<Canvas>> masks; ///< by shroud bitmap, of the current scaling factor
+	int scalingFactor = 0;
+	bool shown = false;
+
+	const Canvas & getMask(const MapRendererFow & shroud, int bitmapID, std::unique_ptr<Canvas> & temporary);
+
+public:
+	/// Value of the checksum for a tile without this layer
+	static constexpr uint8_t NONE = 0xff;
+
+	MapRendererRememberedLand();
+	~MapRendererRememberedLand();
+
+	void prepareFrame(IMapRendererContext & context);
+
+	/// shroudInfo: neighbour visibility of a tile that is not explored itself, or nullptr
+	uint8_t checksum(IMapRendererContext & context, const int3 & coordinates, const NeighborTilesInfo * shroudInfo) const;
+
+	static constexpr int SHEET_SIDE = 16; ///< tiles in a row and in a column of the sheet
+	static constexpr int SHEET_CAPACITY = SHEET_SIDE * SHEET_SIDE;
+
+	/// Place of a tile in the sheet, in unscaled pixels
+	static Rect getSheetArea(int index);
+
+	/// Canvas that takes the land of the next tile, for darken() to finish.
+	Canvas addTile();
+	void darken(const MapRendererFow & shroud, Canvas & tile, uint8_t tileChecksum);
+
+	/// The rows of the sheet in use. Empties it for the next tiles.
+	Canvas takeSheet();
 };
 
 class MapRendererPath
@@ -209,13 +253,16 @@ class MapRenderer
 	MapRendererRoad rendererRoad;
 	MapRendererBorder rendererBorder;
 	MapRendererFow rendererFow;
+	MapRendererRememberedLand rendererRememberedLand;
 	MapRendererObjects rendererObjects;
 	MapRendererPath rendererPath;
 	MapRendererOverlay rendererOverlay;
 	GovernorBorderOverlay governorBorder;
 
+	void renderLand(IMapRendererContext & context, Canvas & target, const int3 & coordinates);
+
 public:
-	using TileChecksum = std::array<uint8_t, 9>;
+	using TileChecksum = std::array<uint8_t, 10>;
 
 	/// Refreshes state that is constant for the whole frame. Must be called before the
 	/// per-tile getTileChecksum() / renderTile() calls of that frame.
@@ -223,5 +270,14 @@ public:
 
 	TileChecksum getTileChecksum(IMapRendererContext & context, const int3 & coordinates);
 
-	void renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates);
+	/// Whether the tile with this checksum is land that nobody watches now
+	static bool isRememberedLand(const TileChecksum & checksum);
+
+	/// Adds the land of a remembered tile to the sheet, which has room for
+	/// MapRendererRememberedLand::SHEET_CAPACITY tiles until takeRememberedLand() empties it.
+	void drawRememberedLand(IMapRendererContext & context, const int3 & coordinates, const TileChecksum & checksum);
+	Canvas takeRememberedLand();
+
+	/// rememberedLand: the land of a remembered tile, taken from the sheet. Null for other tiles.
+	void renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates, const Canvas * rememberedLand);
 };

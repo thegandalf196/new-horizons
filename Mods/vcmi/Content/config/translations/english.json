@@ -1023,6 +1023,8 @@
 	"vcmi.optionsTab.daysMarch.help": "Off: troops that marched today do not limit the hero who receives them. Armies pass between heroes freely.",
 	"vcmi.optionsTab.caravans.title": "Caravans",
 	"vcmi.optionsTab.caravans.help": "Off: no one can send caravans, and the town Caravans button is gone. Heroes carry troops as in Heroes III.",
+	"vcmi.optionsTab.fogOfWar.title": "Fog of War",
+	"vcmi.optionsTab.fogOfWar.help": "Off: explored terrain remains visible.",
 	"vcmi.optionsTab.newHorizonsDefaults.title": "Use as default",
 	"vcmi.optionsTab.newHorizonsDefaults.help": "New matches start with these options.",
 	"vcmi.optionsTab.newHorizonsRestore.hover": "Restore defaults",

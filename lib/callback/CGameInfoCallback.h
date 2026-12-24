@@ -66,6 +66,12 @@ public:
 	bool isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const override;
 	bool isVisible(const CGObjectInstance * obj) const;
 	bool isVisible(int3 pos) const;
+	/// The picture tells explored land from the land seen at this moment. Otherwise isSeenNow() repeats isVisible().
+	bool distinguishesRememberedLand() const;
+	/// The player's team explored the tile and watches it now.
+	bool isSeenNow(int3 pos) const;
+	/// Changes with every change of what any team sees now, so that a picture of it can be kept.
+	uint64_t getSightRevision() const;
 
 	//armed object
 

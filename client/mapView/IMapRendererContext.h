@@ -56,6 +56,12 @@ public:
 	/// returns true if specified tile is visible in current context
 	virtual bool isVisible(const int3 & coordinates) const = 0;
 
+	/// if true, explored land that nobody watches now is shown darkened
+	virtual bool showRememberedLand() const = 0;
+
+	/// returns true if specified tile is explored and watched now. Asked only with showRememberedLand()
+	virtual bool isSeenNow(const int3 & coordinates) const = 0;
+
 	/// returns true if specified object is the currently active hero
 	virtual bool isActiveHero(const CGObjectInstance* obj) const = 0;
 

@@ -23,6 +23,7 @@
 #include "render/Colors.h"
 #include "render/Graphics.h"
 #include "render/IRenderHandler.h"
+#include "render/RememberedLandTone.h"
 #include "../widgets/Images.h"
 #include "../windows/InfoWindows.h"
 
@@ -33,7 +34,19 @@
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
+bool CMinimapInstance::isRemembered(const int3 & pos) const
+{
+	return GAME->interface()->cb->isVisible(pos) && !GAME->interface()->cb->isSeenNow(pos);
+}
+
 ColorRGBA CMinimapInstance::getTileColor(const int3 & pos, bool minimapShowHeroes) const
+{
+	const ColorRGBA color = getLandColor(pos, minimapShowHeroes);
+	const bool darkened = !remembered.empty() && remembered[pos.y * GAME->interface()->cb->getMapSize().x + pos.x];
+	return darkened ? rememberedLandTone::apply(color) : color;
+}
+
+ColorRGBA CMinimapInstance::getLandColor(const int3 & pos, bool minimapShowHeroes) const
 {
 	const TerrainTile * tile = GAME->interface()->cb->getTile(pos, false);
 
@@ -68,14 +81,46 @@ ColorRGBA CMinimapInstance::getTileColor(const int3 & pos, bool minimapShowHeroe
 
 void CMinimapInstance::refreshTile(const int3 &tile, bool minimapShowHeroes)
 {
-	if (level == tile.z)
-		minimap->drawPoint(Point(tile.x, tile.y), getTileColor(tile, minimapShowHeroes));
+	if (level != tile.z)
+		return;
+
+	if(!remembered.empty())
+		remembered[tile.y * GAME->interface()->cb->getMapSize().x + tile.x] = isRemembered(tile);
+	minimap->drawPoint(Point(tile.x, tile.y), getTileColor(tile, minimapShowHeroes));
+}
+
+bool CMinimapInstance::refreshSight(bool minimapShowHeroes)
+{
+	if(remembered.empty())
+		return false;
+
+	const int3 mapSizes = GAME->interface()->cb->getMapSize();
+	bool changed = false;
+	for (int y = 0; y < mapSizes.y; ++y)
+		for (int x = 0; x < mapSizes.x; ++x)
+		{
+			const int3 tile(x, y, level);
+			if(remembered[y * mapSizes.x + x] == isRemembered(tile))
+				continue;
+			refreshTile(tile, minimapShowHeroes);
+			changed = true;
+		}
+	return changed;
 }
 
 void CMinimapInstance::redrawMinimap()
 {
 	int3 mapSizes = GAME->interface()->cb->getMapSize();
 	const bool minimapShowHeroes = settings["adventure"]["minimapShowHeroes"].Bool();
+
+	remembered.clear();
+	if(GAME->interface()->cb->distinguishesRememberedLand())
+	{
+		remembered.resize(static_cast<size_t>(mapSizes.x) * mapSizes.y);
+		for (int y = 0; y < mapSizes.y; ++y)
+			for (int x = 0; x < mapSizes.x; ++x)
+				remembered[y * mapSizes.x + x] = isRemembered(int3(x, y, level));
+	}
 
 	for (int y = 0; y < mapSizes.y; ++y)
 		for (int x = 0; x < mapSizes.x; ++x)
@@ -100,7 +145,7 @@ void CMinimapInstance::showAll(Canvas & to)
 }
 
 CMinimap::CMinimap(const Rect & position)
-	: CIntObject(LCLICK | SHOW_POPUP | DRAG | MOVE | GESTURE, position.topLeft())
+	: CIntObject(LCLICK | SHOW_POPUP | DRAG | MOVE | GESTURE | TIME, position.topLeft())
 	, heroIcon(ENGINE->renderHandler().loadImage(ImagePath::builtin("minimapIcons/hero"), EImageBlitMode::WITH_SHADOW_AND_FLAG_COLOR))
 	, level(0)
 {
@@ -241,8 +286,21 @@ void CMinimap::update()
 		return;
 
 	OBJECT_CONSTRUCTION;
+	sightRevision = GAME->interface()->cb->getSightRevision();
 	minimap = std::make_shared<CMinimapInstance>(Point(0,0), pos.dimensions(), level);
 	redraw();
+}
+
+void CMinimap::tick(uint32_t msPassed)
+{
+	// Land goes out of sight without any news about its tiles, for example behind a hero.
+	const auto revision = GAME->interface()->cb->getSightRevision();
+	if(!minimap || sightRevision == revision)
+		return;
+
+	sightRevision = revision;
+	if(minimap->refreshSight(settings["adventure"]["minimapShowHeroes"].Bool()))
+		redraw();
 }
 
 void CMinimap::onMapViewMoved(const Rect & visibleArea, int mapLevel)

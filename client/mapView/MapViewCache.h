@@ -12,6 +12,7 @@
 
 #include "../../lib/Point.h"
 #include "../../lib/Rect.h"
+#include "../../lib/int3.h"
 
 class ObjectInstanceID;
 
@@ -30,13 +31,23 @@ class MapViewCache
 	{
 		int tileX = std::numeric_limits<int>::min();
 		int tileY = std::numeric_limits<int>::min();
-		std::array<uint8_t, 9> checksum{};
+		std::array<uint8_t, 10> checksum{};
 
 		bool operator==(const TileChecksum & other) const
 		{
 			return tileX == other.tileX && tileY == other.tileY && checksum == other.checksum;
 		}
 	};
+
+	/// Remembered land that waits in the sheet of the renderer, in the order of the sheet
+	struct RememberedTile
+	{
+		int3 coordinates;
+		TileChecksum checksum;
+		bool usedPlaceholder;
+	};
+
+	std::vector<RememberedTile> rememberedTiles;
 
 	boost::multi_array<TileChecksum, 2> terrainChecksum;
 	boost::multi_array<bool, 2> tilesUpToDate;
@@ -80,6 +91,7 @@ class MapViewCache
 	std::unique_ptr<Canvas> terrain;
 	std::unique_ptr<Canvas> terrainTransition;
 	std::unique_ptr<Canvas> intermediate;
+	std::unique_ptr<Canvas> rememberedLand; ///< GPU copy of the sheet; unused on the surface path
 	std::unique_ptr<MapRenderer> mapRenderer;
 
 	/// Canvas of the given logical size, drawing onto a GPU render target when this view
@@ -94,6 +106,10 @@ class MapViewCache
 
 	Canvas getTile(const int3 & coordinates);
 	void updateTile(const std::shared_ptr<IMapRendererContext> & context, const int3 & coordinates);
+	void drawTile(IMapRendererContext & context, const int3 & coordinates, const TileChecksum & checksum, const Canvas * land, bool usedPlaceholder);
+
+	/// Draws the waiting tiles of remembered land with a single upload to the GPU
+	void drawRememberedTiles(IMapRendererContext & context);
 
 	/// Copies the entire cached tile window onto the target in as few blits as possible. Used
 	/// when every tile has to be repainted anyway, above all while the view is scrolling.

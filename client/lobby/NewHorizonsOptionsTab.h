@@ -45,6 +45,8 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addGovernorsRow();
 	void addMarchRow();
 	void addCaravansRow();
+	/// Only with the developer setting newHorizons.fogOfWarPreview; not a match rule yet.
+	void addFogOfWarPreviewRow();
 	void addFooterLine();
 	void addDefaultsRow();
 	void addRestoreButton();

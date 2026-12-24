@@ -2,10 +2,22 @@
 
 ## Status
 
-Under construction. The rule is off by default and its developer switch,
-`newHorizons.sightWatchStage` in the settings, has no player interface. The
-accepted gameplay rules are in the private design library; this page describes
-the engine side and the contracts that later steps build on.
+Under construction, planned for 0.98. Without developer settings nothing of it
+exists for a player: no option, no change on the map or the minimap, no field in
+saves or start options. The accepted gameplay rules are in the private design
+library; this page describes the engine side and the contracts that later steps
+build on.
+
+| Developer setting (`newHorizons.`) | Default | Effect |
+| --- | --- | --- |
+| `sightWatchStage` | 0 | 1 counts what is seen now, 2 also hides heroes and boats out of sight |
+| `fogOfWarPreview` | false | adds the **Fog of War** row to the NH Options tab and draws remembered land dark while the stage is not 0 |
+| `sightWatchCheck` | false | counts everything again at each turn start and reports differences |
+
+The row of the preview sets `sightWatchStage` to 0 or 1 on this computer. The
+stage is read when a match starts or loads. It is not a match rule yet: it is not
+sent to the host, not saved, and not part of "Use as default" or "Restore
+defaults". The rule and its save field come with the step that hides something.
 
 A tile has three states for a team:
 
@@ -16,6 +28,27 @@ A tile has three states for a team:
 | Seen now | Explored and watched | `isSeenNow` is true |
 
 With the rule off, explored land counts as seen now.
+
+## Drawing remembered land
+
+The map and the minimap ask `CGameInfoCallback::isSeenNow`, and
+`distinguishesRememberedLand` whether there is anything to tell apart.
+
+- `rememberedLandTone` (`client/render/RememberedLandTone.h`) is the one place for
+  the colours.
+- `MapRendererRememberedLand` draws the land of a remembered tile into a software
+  canvas, darkens it through a mask with the ragged shape of the shroud, and copies
+  it to the map. The render driver cannot take colour out of a picture, so this
+  also happens with GPU drawing. Only tiles that changed are drawn again. The
+  canvas holds many tiles and `MapViewCache` uploads them together: one upload per
+  tile made the map work several times slower.
+- The route and the overlays are drawn afterwards and stay bright.
+- A tile beside unexplored land that is watched up to the border keeps the plain
+  black shroud.
+- The View spells that show the whole terrain, the puzzle map and spectators see
+  no remembered land.
+- The minimap follows `getSightRevision`, because land goes out of sight without
+  any news about its tiles.
 
 ## Counting what is seen
 

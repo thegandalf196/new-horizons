@@ -65,6 +65,10 @@ public:
 	size_t rebuild(const CGameState & gs);
 
 	bool active() const { return stage != Stage::OFF; }
+	/// The map and the minimap show what is not seen now. Needs newHorizons.fogOfWarPreview as well.
+	bool isDrawn() const { return drawn; }
+	/// Another value after every change of the counts, also after start().
+	uint64_t getRevision() const { return revision; }
 	/// How many objects and timed watches of the team watch the tile, explored or not.
 	int watchers(TeamID team, const int3 & tile) const;
 	/// How many of them are so close that they see the tile in the dark.
@@ -121,6 +125,7 @@ private:
 	std::pair<Counts, Sources> count(const CGameState & gs) const;
 
 	void refresh(const CGameState & gs, ObjectInstanceID id);
+	void noteChanges(size_t changed);
 	/// Look again at the heroes and towns whose bonuses changed since the last look.
 	void refreshChangedBonuses(const CGameState & gs);
 	/// End the timed watches and dark areas whose last day is over.
@@ -135,4 +140,6 @@ private:
 	std::map<DarkArea, int> darkAreas; ///< likewise
 	bool checked = false; ///< compare with a full rebuild at each turn start
 	size_t changedCounts = 0; ///< since the last turn start
+	uint64_t revision = 0;
+	bool drawn = false;
 };

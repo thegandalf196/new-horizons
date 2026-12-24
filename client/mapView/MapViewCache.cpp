@@ -95,6 +95,7 @@ void MapViewCache::ensureCanvases()
 	intermediate = createCanvas(MapViewModel::getNativeTileSize());
 	terrain = createCanvas(cacheDimensions);
 	terrainTransition = createCanvas(model->getPixelsVisibleDimensions());
+	rememberedLand.reset();
 
 	// the new canvases are empty, so nothing cached about the old ones still holds
 	std::fill_n(terrainChecksum.data(), terrainChecksum.num_elements(), TileChecksum{});
@@ -184,28 +185,70 @@ void MapViewCache::updateTile(const std::shared_ptr<IMapRendererContext> & conte
 		++animatedTilesRedrawn;
 	}
 
+	if(MapRenderer::isRememberedLand(newCacheEntry.checksum))
+	{
+		const uint32_t placeholdersBefore = ENGINE->renderHandler().getPlaceholderDrawCount();
+		mapRenderer->drawRememberedLand(*context, coordinates, newCacheEntry.checksum);
+		rememberedTiles.push_back({coordinates, newCacheEntry, ENGINE->renderHandler().getPlaceholderDrawCount() != placeholdersBefore});
+
+		if(rememberedTiles.size() == MapRendererRememberedLand::SHEET_CAPACITY)
+			drawRememberedTiles(*context);
+		return;
+	}
+
+	drawTile(*context, coordinates, newCacheEntry, nullptr, false);
+}
+
+void MapViewCache::drawRememberedTiles(IMapRendererContext & context)
+{
+	if(rememberedTiles.empty())
+		return;
+
+	const Canvas drawn = mapRenderer->takeRememberedLand();
+	if(canvasesOnGpu)
+	{
+		if(!rememberedLand)
+			rememberedLand = createCanvas(Point(32, 32) * MapRendererRememberedLand::SHEET_SIDE);
+		rememberedLand->draw(drawn, Point(0, 0));
+	}
+
+	const Canvas * source = canvasesOnGpu ? rememberedLand.get() : &drawn;
+	for(size_t i = 0; i < rememberedTiles.size(); ++i)
+	{
+		const auto & tile = rememberedTiles[i];
+		const Canvas land(*source, MapRendererRememberedLand::getSheetArea(static_cast<int>(i)));
+		drawTile(context, tile.coordinates, tile.checksum, &land, tile.usedPlaceholder);
+	}
+	rememberedTiles.clear();
+}
+
+void MapViewCache::drawTile(IMapRendererContext & context, const int3 & coordinates, const TileChecksum & checksum, const Canvas * land, bool usedPlaceholder)
+{
+	const int cacheX = (terrainChecksum.shape()[0] + coordinates.x) % terrainChecksum.shape()[0];
+	const int cacheY = (terrainChecksum.shape()[1] + coordinates.y) % terrainChecksum.shape()[1];
+
 	Canvas target = getTile(coordinates);
 
 	const uint32_t placeholdersBefore = ENGINE->renderHandler().getPlaceholderDrawCount();
 
 	if(model->getCacheTileSize() == MapViewModel::getNativeTileSize())
 	{
-		mapRenderer->renderTile(*context, target, coordinates);
+		mapRenderer->renderTile(context, target, coordinates, land);
 	}
 	else
 	{
-		mapRenderer->renderTile(*context, *intermediate, coordinates);
+		mapRenderer->renderTile(context, *intermediate, coordinates, land);
 		target.drawScaled(*intermediate, Point(0, 0), model->getCacheTileSize());
 	}
 
-	if(context->filterGrayscale())
+	if(context.filterGrayscale())
 		target.applyGrayscale();
 
 	// A tile drawn from a stretched stand-in is not final. Leaving its checksum empty keeps
 	// it out of the cache, so it is drawn again until the upscale it waits for has finished.
-	const bool usedPlaceholder = ENGINE->renderHandler().getPlaceholderDrawCount() != placeholdersBefore;
+	usedPlaceholder |= ENGINE->renderHandler().getPlaceholderDrawCount() != placeholdersBefore;
 
-	oldCacheEntry = usedPlaceholder ? TileChecksum{} : newCacheEntry;
+	terrainChecksum[cacheX][cacheY] = usedPlaceholder ? TileChecksum{} : checksum;
 	tilesUpToDate[cacheX][cacheY] = false;
 }
 
@@ -245,6 +288,7 @@ void MapViewCache::update(const std::shared_ptr<IMapRendererContext> & context)
 	for(int y = dimensions.top(); y < dimensions.bottom(); ++y)
 		for(int x = dimensions.left(); x < dimensions.right(); ++x)
 			updateTile(context, {x, y, model->getLevel()});
+	drawRememberedTiles(*context);
 
 	drainingAnimationBurst = animatedTilesDirty > animatedTilesRedrawn;
 	animatedTilesDirtyBefore = animatedTilesDirty;

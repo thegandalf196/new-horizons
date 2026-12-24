@@ -473,6 +473,23 @@ bool CGameInfoCallback::isVisible(int3 pos) const
 	return gameState().isVisibleFor(pos, *getPlayerID());
 }
 
+bool CGameInfoCallback::distinguishesRememberedLand() const
+{
+	return gameState().sightWatch.isDrawn() && getPlayerID().has_value() && getPlayerID()->isValidPlayer();
+}
+
+bool CGameInfoCallback::isSeenNow(int3 pos) const
+{
+	if(!distinguishesRememberedLand())
+		return isVisible(pos);
+	return gameState().sightWatch.isSeenNow(gameState(), gameState().getPlayerTeam(*getPlayerID())->id, pos);
+}
+
+uint64_t CGameInfoCallback::getSightRevision() const
+{
+	return gameState().sightWatch.getRevision();
+}
+
 bool CGameInfoCallback::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const
 {
 	return gameState().isVisibleFor(obj, player);

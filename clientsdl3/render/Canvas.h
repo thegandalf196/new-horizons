@@ -111,6 +111,10 @@ public:
 	/// applies grayscale filter onto current image
 	void applyGrayscale();
 
+	/// Gives the image the tone of remembered land, as strongly as the mask is opaque at each pixel.
+	/// Both canvases must have the same size and draw into surfaces, not onto a GPU render target.
+	void applyRememberedLandTone(const Canvas & mask);
+
 	/// renders image onto this canvas at specified position
 	void draw(const std::shared_ptr<IImage>& image, const Point & pos);
 	void draw(const IImage& image, const Point & pos);

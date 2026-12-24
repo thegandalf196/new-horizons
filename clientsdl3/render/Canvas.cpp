@@ -231,6 +231,15 @@ void Canvas::applyGrayscale()
 	CSDL_Ext::convertToGrayscale(surface, renderArea);
 }
 
+void Canvas::applyRememberedLandTone(const Canvas & mask)
+{
+	assert(surface && mask.surface);
+	if(!surface || !mask.surface)
+		return;
+
+	CSDL_Ext::applyRememberedLandTone(surface, renderArea, mask.surface, mask.renderArea.topLeft());
+}
+
 Canvas::~Canvas()
 {
 	if(surface)

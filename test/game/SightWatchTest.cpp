@@ -16,6 +16,7 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
+#include "../../client/render/RememberedLandTone.h"
 
 namespace
 {
@@ -364,4 +365,95 @@ TEST_F(SightWatchTest, ATimedWatchLastsUntilItsLastDay)
 	EXPECT_TRUE(seen());
 	beginDay(8);
 	EXPECT_FALSE(seen());
+}
+
+/// Whether the developer setting newHorizons.fogOfWarPreview is on.
+class FogOfWarPreviewTest : public SightWatchTest, public ::testing::WithParamInterface<bool>
+{
+protected:
+	void SetUp() override
+	{
+		SightWatchTest::SetUp();
+		setPreview(GetParam());
+	}
+
+	void TearDown() override
+	{
+		setPreview(false);
+		SightWatchTest::TearDown();
+	}
+
+	static void setPreview(bool on)
+	{
+		Settings stored = settings.write["newHorizons"]["fogOfWarPreview"];
+		stored->Bool() = on;
+	}
+};
+
+TEST_P(FogOfWarPreviewTest, OnlyThePreviewShowsRememberedLand)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const bool shown = GetParam();
+	const CCallback red(gameState(), SIGHT_RED, nullptr);
+	EXPECT_EQ(red.distinguishesRememberedLand(), shown);
+
+	auto * hero = findHeroByOwner(SIGHT_RED);
+	const auto start = hero->visitablePos();
+	EXPECT_TRUE(red.isSeenNow(start));
+	EXPECT_FALSE(red.isSeenNow({70, 2, 0})) << "never explored";
+	EXPECT_FALSE(red.isSeenNow({-1, 5, 0}));
+
+	const auto revision = red.getSightRevision();
+	ASSERT_NO_FATAL_FAILURE(move(*hero, {3, 70, 0}, TryMoveHero::TELEPORTATION));
+	EXPECT_NE(red.getSightRevision(), revision);
+	EXPECT_TRUE(red.isVisible(start)) << "explored land is never forgotten";
+	EXPECT_EQ(red.isSeenNow(start), !shown);
+
+	// The look alone changes: a hero on explored land stays visible.
+	const auto * enemy = findHeroByOwner(SIGHT_BLUE);
+	const auto enemyPlace = enemy->visitablePos();
+	gameState()->teams.at(team(SIGHT_RED)).fogOfWarMap[enemyPlace] = 1;
+	EXPECT_EQ(red.isSeenNow(enemyPlace), !shown);
+	EXPECT_TRUE(red.isVisible(enemy));
+
+	watch().start(*gameState(), SightWatch::Stage::OFF);
+	EXPECT_FALSE(red.distinguishesRememberedLand());
+	EXPECT_TRUE(red.isSeenNow(start));
+}
+
+TEST_P(FogOfWarPreviewTest, SavesAreTheSameWithAndWithoutIt)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto saved = gameState()->saveToMemory();
+	watch().start(*gameState(), SightWatch::Stage::OFF);
+	EXPECT_TRUE(saved == gameState()->saveToMemory());
+	setPreview(!GetParam());
+	watch().start(*gameState(), SightWatch::Stage::COUNT);
+	EXPECT_TRUE(saved == gameState()->saveToMemory());
+}
+
+INSTANTIATE_TEST_SUITE_P(Setting, FogOfWarPreviewTest, ::testing::Bool(),
+	[](const auto & info) { return std::string(info.param ? "on" : "off"); });
+
+TEST(FogOfWarPreviewSetting, IsOffByDefault)
+{
+	EXPECT_FALSE(settings["newHorizons"]["fogOfWarPreview"].Bool());
+	EXPECT_EQ(SightWatch::configuredStage(), SightWatch::Stage::OFF);
+}
+
+TEST(RememberedLandTone, LosesMostColourAndAboutFortyPercentOfTheBrightness)
+{
+	const ColorRGBA white(255, 255, 255);
+	const auto toned = rememberedLandTone::apply(white);
+	EXPECT_EQ(toned, ColorRGBA(142, 150, 168));
+	EXPECT_EQ(rememberedLandTone::apply(white, 0), white);
+	EXPECT_EQ(rememberedLandTone::apply(ColorRGBA(0, 0, 0)), ColorRGBA(0, 0, 0));
+
+	const ColorRGBA grass(40, 120, 20);
+	const auto old = rememberedLandTone::apply(grass);
+	EXPECT_LT(old.g - old.r, (grass.g - grass.r) / 3);
+	const auto half = rememberedLandTone::apply(grass, 128);
+	EXPECT_LT(old.g, half.g);
+	EXPECT_LT(half.g, grass.g);
+	EXPECT_EQ(rememberedLandTone::apply(ColorRGBA(9, 9, 9, 77)).a, 77);
 }

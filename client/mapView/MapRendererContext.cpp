@@ -131,6 +131,16 @@ bool MapRendererBaseContext::isVisible(const int3 & coordinates) const
 		return GAME->interface()->cb->isVisible(coordinates);
 }
 
+bool MapRendererBaseContext::showRememberedLand() const
+{
+	return !settingsSessionSpectate && GAME->interface()->cb->distinguishesRememberedLand();
+}
+
+bool MapRendererBaseContext::isSeenNow(const int3 & coordinates) const
+{
+	return GAME->interface()->cb->isSeenNow(coordinates);
+}
+
 bool MapRendererBaseContext::isActiveHero(const CGObjectInstance * obj) const
 {
 	if(obj->ID == Obj::HERO)
@@ -599,6 +609,12 @@ bool MapRendererSpellViewContext::isVisible(const int3 & coordinates) const
 	return MapRendererBaseContext::isVisible(coordinates);
 }
 
+bool MapRendererSpellViewContext::showRememberedLand() const
+{
+	// The spell shows the whole terrain, so no part of it is a memory.
+	return !showAllTerrain && MapRendererBaseContext::showRememberedLand();
+}
+
 size_t MapRendererSpellViewContext::overlayImageIndex(const int3 & coordinates) const
 {
 	for(const auto & entry : additionalOverlayIcons)
@@ -649,6 +665,11 @@ double MapRendererPuzzleMapContext::objectTransparency(ObjectInstanceID objectID
 bool MapRendererPuzzleMapContext::isVisible(const int3 & coordinates) const
 {
 	return GAME->interface()->cb->isInTheMap(coordinates);
+}
+
+bool MapRendererPuzzleMapContext::showRememberedLand() const
+{
+	return false;
 }
 
 bool MapRendererPuzzleMapContext::filterGrayscale() const

@@ -233,12 +233,21 @@ void SightWatch::start(const CGameState & gs, Stage requested)
 {
 	stage = requested;
 	checked = settings["newHorizons"]["sightWatchCheck"].Bool();
+	drawn = active() && settings["newHorizons"]["fogOfWarPreview"].Bool();
 	changedCounts = 0;
+	++revision;
 	counts.clear();
 	sources.clear();
 	bonusVersions.clear();
 	if(active())
 		std::tie(counts, sources) = count(gs);
+}
+
+void SightWatch::noteChanges(size_t changed)
+{
+	changedCounts += changed;
+	if(changed)
+		++revision;
 }
 
 size_t SightWatch::rebuild(const CGameState & gs)
@@ -274,6 +283,8 @@ size_t SightWatch::rebuild(const CGameState & gs)
 	}
 	counts = std::move(freshCounts);
 	sources = std::move(freshSources);
+	if(different)
+		++revision;
 	return different;
 }
 
@@ -292,7 +303,7 @@ void SightWatch::refresh(const CGameState & gs, ObjectInstanceID id)
 	const auto before = known == sources.end() ? std::nullopt : std::make_optional(known->second);
 	if(before == after)
 		return;
-	changedCounts += replace(counts, before, after);
+	noteChanges(replace(counts, before, after));
 	if(after)
 		sources[id] = *after;
 	else
@@ -323,7 +334,7 @@ void SightWatch::watchUntil(const TimedWatch & watch, int lastDay)
 {
 	const auto [known, first] = timedWatches.try_emplace(watch, lastDay);
 	if(first && active())
-		changedCounts += replace(counts, std::nullopt, Source{watch.team, watch.center, watch.radius});
+		noteChanges(replace(counts, std::nullopt, Source{watch.team, watch.center, watch.radius}));
 	known->second = std::max(known->second, lastDay);
 }
 
@@ -331,7 +342,7 @@ void SightWatch::darkenUntil(const DarkArea & area, int lastDay)
 {
 	const auto [known, first] = darkAreas.try_emplace(area, lastDay);
 	if(first && active())
-		changedCounts += darken(counts, area, true);
+		noteChanges(darken(counts, area, true));
 	known->second = std::max(known->second, lastDay);
 }
 
@@ -342,14 +353,14 @@ void SightWatch::expire(const CGameState & gs)
 	{
 		if(entry.second >= today)
 			return false;
-		changedCounts += replace(counts, Source{entry.first.team, entry.first.center, entry.first.radius}, std::nullopt);
+		noteChanges(replace(counts, Source{entry.first.team, entry.first.center, entry.first.radius}, std::nullopt));
 		return true;
 	});
 	vstd::erase_if(darkAreas, [&](const auto & entry)
 	{
 		if(entry.second >= today)
 			return false;
-		changedCounts += darken(counts, entry.first, false);
+		noteChanges(darken(counts, entry.first, false));
 		return true;
 	});
 }
