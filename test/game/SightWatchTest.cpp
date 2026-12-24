@@ -192,11 +192,11 @@ TEST_F(SightWatchTest, OnlyExploredLandIsSeen)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());
 	const auto red = team(SIGHT_RED);
-	const int3 far = gameState()->players.at(SIGHT_RED).getTowns().front()->visitablePos() + int3(6, 0, 0);
-	ASSERT_GT(watch().watchers(red, far), 0);
-	EXPECT_FALSE(watch().isSeenNow(*gameState(), red, far));
+	const int3 distant = gameState()->players.at(SIGHT_RED).getTowns().front()->visitablePos() + int3(6, 0, 0);
+	ASSERT_GT(watch().watchers(red, distant), 0);
+	EXPECT_FALSE(watch().isSeenNow(*gameState(), red, distant));
 	revealMap(SIGHT_RED);
-	EXPECT_TRUE(watch().isSeenNow(*gameState(), red, far));
+	EXPECT_TRUE(watch().isSeenNow(*gameState(), red, distant));
 	EXPECT_FALSE(watch().isSeenNow(*gameState(), red, {30, 30, 1}));
 	EXPECT_FALSE(watch().isSeenNow(*gameState(), red, {-1, 0, 0}));
 
@@ -278,4 +278,90 @@ TEST_F(SightWatchTest, ALoadedGameBuildsTheCountsAgain)
 	setStage(0);
 	gameState()->loadFromMemory(saved);
 	EXPECT_FALSE(watch().active());
+}
+
+TEST_F(SightWatchTest, AHeroWatchesLessThanTheFurthestLandItUncovers)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto * hero = findHeroByOwner(SIGHT_RED);
+	GiveBonus pack(GiveBonus::ETarget::OBJECT);
+	pack.id = hero->id;
+	pack.bonus = Bonus(BonusDuration::ONE_WEEK, BonusType::SIGHT_RADIUS, BonusSource::OTHER, 15, BonusSourceID());
+	gameState()->apply(pack);
+	EXPECT_GT(hero->getSightRadius(), 13);
+	EXPECT_EQ(SightWatch::watchRadius(*hero), 13);
+	expectExactCounts("far-sighted hero");
+}
+
+TEST_F(SightWatchTest, DarkLandIsSeenOnlyFromCloseBy)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	revealMap(SIGHT_RED);
+	revealMap(SIGHT_BLUE);
+	const auto red = team(SIGHT_RED);
+	const auto blue = team(SIGHT_BLUE);
+	auto * hero = findHeroByOwner(SIGHT_RED);
+	const auto here = hero->visitablePos();
+	const auto seen = [&](const int3 & tile) { return watch().isSeenNow(*gameState(), red, tile); };
+	ASSERT_TRUE(seen(here + int3(4, 0, 0)));
+
+	watch().darkenUntil({blue, here, 20}, 7);
+	EXPECT_EQ(watch().rebuild(*gameState()), 0);
+	EXPECT_TRUE(watch().isDark(red, here));
+	EXPECT_FALSE(watch().isDark(blue, here)) << "the spared team";
+	EXPECT_FALSE(watch().isDark(red, here + int3(0, 0, 1))) << "another level";
+	EXPECT_TRUE(seen(here + int3(2, 0, 0)));
+	EXPECT_FALSE(seen(here + int3(3, 0, 0)));
+	EXPECT_EQ(watch().nearWatchers(red, here + int3(3, 0, 0)), 0);
+	EXPECT_GT(watch().watchers(red, here + int3(3, 0, 0)), 0);
+
+	ASSERT_NO_FATAL_FAILURE(move(*hero, hero->anchorPos() + int3(1, 0, 0), TryMoveHero::SUCCESS));
+	expectExactCounts("a step in the dark");
+	EXPECT_TRUE(seen(here + int3(3, 0, 0)));
+
+	// A second area over the same land keeps it dark after the first one ends.
+	watch().darkenUntil({blue, here + int3(5, 0, 0), 10}, 14);
+	const auto beginDay = [&](int day)
+	{
+		NewTurn pack;
+		pack.day = day;
+		gameState()->apply(pack);
+		expectExactCounts("day " + std::to_string(day));
+	};
+	beginDay(7);
+	EXPECT_TRUE(watch().isDark(red, here + int3(-10, 0, 0)));
+	beginDay(8);
+	EXPECT_FALSE(watch().isDark(red, here + int3(-10, 0, 0)));
+	EXPECT_TRUE(watch().isDark(red, here));
+	beginDay(15);
+	EXPECT_FALSE(watch().isDark(red, here));
+	EXPECT_TRUE(seen(here + int3(4, 0, 0)));
+}
+
+TEST_F(SightWatchTest, ATimedWatchLastsUntilItsLastDay)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	revealMap(SIGHT_RED);
+	const auto red = team(SIGHT_RED);
+	const int3 place(50, 45, 0);
+	const auto seen = [&]() { return watch().isSeenNow(*gameState(), red, place + int3(9, 0, 0)); };
+	const auto beginDay = [&](int day)
+	{
+		NewTurn pack;
+		pack.day = day;
+		gameState()->apply(pack);
+		EXPECT_EQ(watch().rebuild(*gameState()), 0) << "day " << day;
+	};
+	ASSERT_FALSE(seen());
+	watch().watchUntil({red, place, 9}, 3);
+	watch().watchUntil({red, place, 9}, 7);
+	watch().watchUntil({red, place, 9}, 5);
+	EXPECT_EQ(watch().watchers(red, place), 1) << "a repeated visit prolongs the watch";
+	EXPECT_EQ(watch().rebuild(*gameState()), 0);
+	EXPECT_TRUE(seen());
+	EXPECT_EQ(watch().watchers(team(SIGHT_BLUE), place + int3(9, 0, 0)), 0);
+	beginDay(7);
+	EXPECT_TRUE(seen());
+	beginDay(8);
+	EXPECT_FALSE(seen());
 }

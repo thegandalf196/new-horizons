@@ -888,13 +888,18 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
-			"required" : [ "lobbyDefaults", "sightWatchStage" ],
+			"required" : [ "lobbyDefaults", "sightWatchStage", "sightWatchCheck" ],
 			"properties" : {
 				"sightWatchStage" : {
 					"description" : "Developer switch for the fog of war prototype. 0 is off, 1 counts which explored tiles are seen now, 2 also hides heroes and boats out of sight from the players.",
 					"type" : "number",
 					"enum" : [ 0, 1, 2 ],
 					"default" : 0
+				},
+				"sightWatchCheck" : {
+					"description" : "Developer check for the fog of war prototype: count again from nothing at each turn start and report every difference.",
+					"type" : "boolean",
+					"default" : false
 				},
 				"lobbyDefaults" : {
 					"description" : "The player's default for the NH Options tab of a new game, kept while 'Use as default' is checked. The client validates each value and falls back to the built-in default for that option alone.",

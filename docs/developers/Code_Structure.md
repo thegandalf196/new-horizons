@@ -18,6 +18,10 @@ It's basically CGameState class object and everything that's accessible from it:
 
 One of the more important pieces of VCMI is the [bonus system](Bonus_System.md). It's described in a separate article.
 
+### Fog of war
+
+Which explored tiles a team sees at the moment is counted beside the map. See [Fog of War](Fog_Of_War.md).
+
 ### Configuration
 
 Most of VCMI configuration files uses Json format and located in "config" directory

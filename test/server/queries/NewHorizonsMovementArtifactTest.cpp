@@ -471,6 +471,25 @@ TEST_F(NewHorizonsMovementArtifactTest, ASightItemCountsFromTheNextDawn)
 	EXPECT_EQ(hero->getSightRadius(), sight + 1) << "It was worn at dawn and is worn now";
 }
 
+TEST_F(NewHorizonsMovementArtifactTest, TheSightWatchFollowsASightItemAtDawn)
+{
+	auto & watch = gameState()->sightWatch;
+	watch.start(*gameState(), SightWatch::Stage::COUNT);
+	const auto exact = [&](const char * when) { EXPECT_EQ(watch.rebuild(*gameState()), 0) << when; };
+	handler->onNewTurn();
+	exact("first dawn");
+	const int sight = hero->getSightRadius();
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	exact("put on");
+	handler->onNewTurn();
+	ASSERT_EQ(hero->getSightRadius(), sight + 1);
+	exact("the item counts");
+	takeOff(ArtifactPosition::MISC1);
+	exact("taken off");
+	move(hero, ArtifactPosition::BACKPACK_START, hero, ArtifactPosition::MISC1);
+	exact("put on again");
+}
+
 TEST_F(NewHorizonsMovementArtifactTest, ASightItemPassedOnServesOneHeroADay)
 {
 	give(hero, "core:spyglass", ArtifactPosition::MISC1);
