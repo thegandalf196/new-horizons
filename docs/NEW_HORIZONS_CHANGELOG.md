@@ -9,7 +9,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
-Saves from 0.95.0 load. This version writes save format 1215.
+Saves from 0.95.0 load. This version writes save format 1216.
 
 ### Artifacts
 
@@ -33,6 +33,11 @@ Saves from 0.95.0 load. This version writes save format 1215.
   refill during the day. Putting it back helps from the next morning. The
   status bar shows the Movement or Mana you would lose before you take an
   item off.
+- **An item that improves vision counts from the next day,** so one Spyglass
+  no longer serves several heroes in a day. The status bar says when an
+  item's effect on the map begins tomorrow.
+- **Putting on boots late in the day no longer changes how far newly received
+  troops have marched.**
 
 ### Interface
 
