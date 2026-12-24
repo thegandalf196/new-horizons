@@ -352,7 +352,7 @@ std::vector<Component> CGDwelling::getPopupComponents(PlayerColor player) const
 			for (auto const & creature : creatureLevel.second)
 			{
 				if (canSeeUnitAmount)
-					result.emplace_back(ComponentType::CREATURE, creature, creatures.front().first);
+					result.emplace_back(ComponentType::CREATURE, creature, creatureLevel.first);
 				else
 					result.emplace_back(ComponentType::CREATURE, creature);
 			}
