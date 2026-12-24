@@ -89,7 +89,7 @@ double gatheringWorth(CCallback & cb, const CGTownInstance & town, const CGHeroI
 /// What the courier's artifacts are worth to the leading or the strongest hero.
 double giftWorth(const CGHeroInstance & courier, const CGHeroInstance & receiver, const Strategy & strategy)
 {
-	return strategy.commands(receiver) && !strategy.commands(courier) ? adventureSettings().heroes.artifactShare * artifactGain(receiver, &courier) : 0;
+	return strategy.commands(receiver) && !strategy.commands(courier) ? adventureSettings().heroes.artifactShare * planArtifacts(receiver, &courier).gain : 0;
 }
 
 double objectiveReward(const CGObjectInstance & obj, const CGHeroInstance & hero, CCallback & cb,

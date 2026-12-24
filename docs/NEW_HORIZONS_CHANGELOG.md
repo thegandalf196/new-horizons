@@ -7,6 +7,13 @@ and revisions as the game develops.
 For individual perk effects, spell formulas, creature statistics and Order rules,
 read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
+## Unreleased
+
+### Computer players
+
+- **Computer players assemble combined artifacts.** A computer hero who holds
+  all parts, or meets a hero with the rest, puts them together and wears them.
+
 ## 0.96.0-beta.1 — Released 2026-12-25
 
 Outfits and Sharper Rivals

@@ -322,8 +322,12 @@ bool HorizonsAI::developTownsOnly()
 bool HorizonsAI::shareArtifacts()
 {
 	for(const auto * hero : cb->getHeroesInfo())
-		if(!hero->artifactsInBackpack.empty() && townAttempts.emplace(hero->id, -9).second && horizons::equip(*cb, *hero, nullptr))
+	{
+		// Once a day for each number of items: a hero looks again after a find.
+		const int items = static_cast<int>(hero->artifactsWorn.size() + hero->artifactsInBackpack.size());
+		if(townAttempts.emplace(hero->id, -10 - items).second && horizons::equip(*cb, *hero, nullptr))
 			return true;
+	}
 	for(const auto * town : cb->getTownsInfo())
 	{
 		const auto * guest = town->getVisitingHero();

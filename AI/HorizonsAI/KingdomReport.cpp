@@ -3,6 +3,8 @@
 #include "KingdomReport.h"
 #include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
@@ -86,6 +88,20 @@ void reportUnpriced(CCallback & cb)
 	logAi->debug("HorizonsAI kingdom end unpriced player %s day %d%s", cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), out.str());
 }
 
+/// The kinds of artifacts that a hero has, those that are worn first.
+void reportItems(const CGHeroInstance & hero, const char * moment)
+{
+	std::ostringstream items;
+	for(const auto & [slot, info] : hero.artifactsWorn)
+		if(!info.locked && info.getArt() && !info.getArt()->getType()->isBig())
+			items << ' ' << info.getArt()->getTypeId().getNum();
+	items << " backpack";
+	for(const auto & info : hero.artifactsInBackpack)
+		if(info.getArt())
+			items << ' ' << info.getArt()->getTypeId().getNum();
+	logAi->trace("HorizonsAI kingdom %s items of hero %d worn%s", moment, hero.id.getNum(), items.str());
+}
+
 void reportHero(const CGHeroInstance & hero, const char * moment)
 {
 	const auto * home = newHorizonsEstates::stewardedTown(hero);
@@ -102,6 +118,8 @@ void reportHero(const CGHeroInstance & hero, const char * moment)
 		hero.movementPointsLimit(), static_cast<int>(hero.getManaAvailable()), hero.manaLimit(), static_cast<unsigned long long>(hero.getArmyStrength()),
 		hero.getHeroStrength(), hero.isGarrisoned() ? 1 : 0, home ? home->id.getNum() : -1,
 		static_cast<long long>(newHorizonsHeroes::leadershipHeroReadout(hero).effectiveLeadership), skills, ranks, armyText(hero, &hero));
+	if(!hero.artifactsWorn.empty() || !hero.artifactsInBackpack.empty())
+		reportItems(hero, moment);
 }
 }
 
