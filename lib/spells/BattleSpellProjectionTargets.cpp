@@ -117,11 +117,15 @@ battle::Units BattleSpellMechanics::transformedRecipients(const Target & target,
 
 std::vector<const CStack *> BattleSpellMechanics::getAffectedStacks(const Target & target) const
 {
-	std::set<const CStack *> stacks;
+	// By unit id: each struck stack draws its own random damage, so the order must not depend on memory addresses.
+	std::map<uint32_t, const CStack *> stacks;
 	for(const auto * unit : transformedRecipients(target, false))
-		// Preserve historical pointer ordering and native-stack reconstruction.
-		stacks.insert(battle()->battleGetStackByID(unit->unitId(), false));
-	return {stacks.begin(), stacks.end()};
+		stacks.emplace(unit->unitId(), battle()->battleGetStackByID(unit->unitId(), false));
+	std::vector<const CStack *> result;
+	result.reserve(stacks.size());
+	for(const auto & [id, stack] : stacks)
+		result.push_back(stack);
+	return result;
 }
 
 int64_t BattleSpellMechanics::getTargetAwareEffectValue(const battle::Unit * target) const

@@ -85,6 +85,31 @@ TEST_F(MagicShotStrikeTest, ASpellLikeAndAConvertedShooterKeepTheirPhysicalStrik
 	EXPECT_EQ(converted->shots.available(), 2);
 }
 
+TEST_F(MagicShotStrikeTest, ASplashStrikesStacksInTheOrderOfTheirIds)
+{
+	startGame();
+	startBattle();
+	auto * magog = addStack(BattleSide::ATTACKER, creatureByName("core:magog"), BattleHex(3, 5), 10);
+	// The aim is neither the first nor the last of its neighbours.
+	std::vector<CStack *> crowd;
+	const BattleHex center(10, 5);
+	crowd.push_back(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), center.cloneInDirection(BattleHex::RIGHT), 1000));
+	crowd.push_back(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), center.cloneInDirection(BattleHex::TOP_LEFT), 1000));
+	auto * aimed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), center, 1000);
+	crowd.push_back(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), center.cloneInDirection(BattleHex::BOTTOM_LEFT), 1000));
+	crowd.push_back(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), center.cloneInDirection(BattleHex::TOP_RIGHT), 1000));
+	beginCombat();
+	ASSERT_NO_FATAL_FAILURE(shoot(magog, aimed));
+
+	std::vector<uint32_t> expected{aimed->unitId()};
+	for(const auto * stack : crowd)
+		expected.push_back(stack->unitId());
+	std::vector<uint32_t> struck;
+	for(const auto & hit : server.attacks.back().bsa)
+		struck.push_back(hit.stackAttacked);
+	EXPECT_EQ(struck, expected);
+}
+
 TEST_F(MagicShotStrikeTest, AMagicShotDoesNotTriggerBastion)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareProtection());
