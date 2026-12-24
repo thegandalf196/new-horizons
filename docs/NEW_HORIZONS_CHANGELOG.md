@@ -42,6 +42,12 @@ Saves from 0.95.0 load. This version writes save format 1216.
   walking, free boarding and protection from whirlpools work at once for the
   first hero who wears the item that day, and for another hero from the next
   morning. The status bar names the hero it serves.
+- **Every hero has two outfits.** Each is a complete set of worn items, kept in
+  its places. A switch swaps one for the other at once; what comes off goes to
+  the backpack and costs the Movement and Mana it would cost by hand. An item
+  the hero no longer has leaves its place empty, and the game tells you.
+- **The costumes on the number keys** now say which items are missing, and put
+  assembled items on correctly.
 
 ### Leadership
 
@@ -57,6 +63,8 @@ Saves from 0.95.0 load. This version writes save format 1216.
   hero's portrait selects the hero, as before.
 - **NH Options has a footer.** "Use as default" and "Restore defaults" sit
   below the match rules, and March explains what switching it off does.
+- **A button in the hero window switches outfits,** next to Dismiss, or press X.
+  It shows I or II, the outfit worn now, and works on your own turn.
 - **The launcher shows an installed update's picture at once.**
 
 ### Computer players
