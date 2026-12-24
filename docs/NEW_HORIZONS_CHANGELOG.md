@@ -9,7 +9,43 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+Saves from 0.95.0 load. This version writes save format 1215.
+
+### Artifacts
+
+- **Quiet Eye of the Dragon** gives +5 Attack and +5 Defense, like the other
+  artifacts of the new scale.
+- **The three Pendants guard spells that exist.** Pendant of Life protects from
+  Plague and Life Drain, Pendant of Free Will from Puppet Master and Polymorph.
+  Pendant of Death makes your Undead immune to Holy Wrath and reduces the
+  magical Fire damage they take by 25%.
+- **Armor of the Damned** opens every battle with Slow, Curse, Misfortune and
+  Frailty on all enemies for 3 rounds.
+- **The Necromancy artifacts work again.** Amulet of the Undertaker, Vampire's
+  Cowl and Dead Man's Boots raise 5, 10 and 15 percentage points more
+  Skeletons, at most 15 together. The assembled Cloak of the Undead King
+  raises 25, and lets a hero without Necromancy raise as at Basic rank.
+- **Bird of Perception, Stoic Watchman and Emblem of Cognizance** teach your
+  hero the highest spell a defeated hero cast: up to level 2, up to level 3,
+  or of any level.
+- **Movement from items follows the rule of Mana.** Taking off an item costs
+  the Movement it is giving the hero now, also after boarding, landing or a
+  refill during the day. Putting it back helps from the next morning. The
+  status bar shows the Movement or Mana you would lose before you take an
+  item off.
+
+### Interface
+
+- **Only the golden arrow opens a waiting choice.** Clicking the rest of a
+  hero's portrait selects the hero, as before.
+- **NH Options has a footer.** "Use as default" and "Restore defaults" sit
+  below the match rules, and March explains what switching it off does.
+- **The launcher shows an installed update's picture at once.**
+
 ### Computer players
+
+- **Turns are a little faster.** Computer players repeat fewer route searches
+  within a turn.
 
 - **Computer players watch the shore.** They now see that an army at sea can
   strike a hero on the coast, and that a hero on the coast can strike a boat, so
