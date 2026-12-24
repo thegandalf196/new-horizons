@@ -48,6 +48,9 @@ Saves from 0.95.0 load. This version writes save format 1216.
   the hero no longer has leaves its place empty, and the game tells you.
 - **The costumes on the number keys** now say which items are missing, and put
   assembled items on correctly.
+- **Combinations are always offered in the same order.** When an item can become
+  part of several combined artifacts, the game no longer asks about them in a
+  different order from one start to the next.
 
 ### Leadership
 
