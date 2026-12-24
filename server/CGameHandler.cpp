@@ -663,6 +663,10 @@ void CGameHandler::onNewTurn()
 
 	for (const auto & object : gameState().getMap().getObjects<CArmedInstance>())
 	{
+		// Darkness hides the land from the enemies of its owner; without an owner it serves nobody.
+		if(!object->getOwner().isValidPlayer())
+			continue;
+
 		if(!object->hasBonus(darknessSelector) && !object->hasBonus(fullMapDarknessSelector))
 			continue;
 

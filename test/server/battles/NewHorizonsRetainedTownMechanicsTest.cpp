@@ -214,6 +214,22 @@ TEST_F(NewHorizonsRetainedTownMechanicsTest, CoverOfDarknessReshroudsEnemiesOnNe
 	EXPECT_TRUE(gameState()->isVisibleFor(outside, PlayerColor(0)));
 }
 
+TEST_F(NewHorizonsRetainedTownMechanicsTest, CoverOfDarknessOfAnUnownedTownHidesNothing)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare(FactionID::NECROPOLIS));
+	const auto covered = town->getSightCenter() + int3(8, 0, 0);
+	ASSERT_NO_FATAL_FAILURE(build(BuildingID::FORT));
+	ASSERT_NO_FATAL_FAILURE(build(BuildingID::SPECIAL_1));
+	gameHandler->setOwner(town, PlayerColor::NEUTRAL);
+	ASSERT_EQ(town->getOwner(), PlayerColor::NEUTRAL);
+	ASSERT_EQ(town->valOfBonuses(BonusType::DARKNESS), 20);
+	for(const auto player : {PlayerColor(0), PlayerColor(1)})
+		revealMap(player);
+	gameHandler->onNewTurn();
+	EXPECT_TRUE(gameState()->isVisibleFor(covered, PlayerColor(0)));
+	EXPECT_TRUE(gameState()->isVisibleFor(covered, PlayerColor(1)));
+}
+
 TEST_F(NewHorizonsRetainedTownMechanicsTest, SecretTunnelGrantsSortiesButNoSiegeRetreat)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(FactionID::STRONGHOLD));
