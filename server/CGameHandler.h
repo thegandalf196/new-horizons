@@ -184,8 +184,9 @@ public:
 	bool saveArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx);
 	/// The hero takes off the outfit worn now and puts on the other one.
 	bool switchHeroOutfit(const PlayerColor & player, const ObjectInstanceID & heroID);
-	/// Carries out a plan and tells the player what it could not do. False if nothing could be moved.
-	bool dressHero(const PlayerColor & player, const CGHeroInstance & hero, const newHorizonsOutfits::Plan & plan, const std::string & outfit);
+	/// Carries out a plan and tells the player what it could not do. `kind` is the text that names an outfit or a costume. False if nothing could be moved.
+	bool dressHero(const PlayerColor & player, const CGHeroInstance & hero, const newHorizonsOutfits::Plan & plan,
+		const char * kind, const std::string & number);
 	bool switchArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx);
 	bool eraseArtifactByClient(const ArtifactLocation & al);
 

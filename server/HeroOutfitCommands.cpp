@@ -20,21 +20,22 @@
 
 namespace
 {
-void addLine(MetaString & text, const char * id, const std::string & outfit, const CGHeroInstance & hero, int count)
+void addLine(MetaString & text, const char * id, const char * kind, const std::string & number, const CGHeroInstance & hero, int count)
 {
 	if(count <= 0)
 		return;
 	if(!text.empty())
 		text.appendRawString("\n");
 	text.appendTextID(id);
-	text.replaceRawString(outfit);
+	text.replaceTextID(kind); // "outfit %s" or "costume %s"
+	text.replaceRawString(number);
 	text.replaceTextID(hero.getNameTextID());
 	text.replaceNumber(count);
 }
 }
 
 bool CGameHandler::dressHero(const PlayerColor & player, const CGHeroInstance & hero,
-	const newHorizonsOutfits::Plan & plan, const std::string & outfit)
+	const newHorizonsOutfits::Plan & plan, const char * kind, const std::string & number)
 {
 	InfoWindow notice;
 	notice.player = player;
@@ -43,7 +44,8 @@ bool CGameHandler::dressHero(const PlayerColor & player, const CGHeroInstance & 
 	{
 		notice.text.appendTextID("new-horizons.outfit.backpackFull");
 		notice.text.replaceTextID(hero.getNameTextID());
-		notice.text.replaceRawString(outfit);
+		notice.text.replaceTextID(kind);
+		notice.text.replaceRawString(number);
 		sendAndApply(notice);
 		return false;
 	}
@@ -61,8 +63,8 @@ bool CGameHandler::dressHero(const PlayerColor & player, const CGHeroInstance & 
 		sendAndApply(moves);
 	}
 
-	addLine(notice.text, "new-horizons.outfit.missing", outfit, hero, plan.missing);
-	addLine(notice.text, "new-horizons.outfit.unplaced", outfit, hero, plan.unplaced);
+	addLine(notice.text, "new-horizons.outfit.missing", kind, number, hero, plan.missing);
+	addLine(notice.text, "new-horizons.outfit.unplaced", kind, number, hero, plan.unplaced);
 	if(!notice.text.empty())
 		sendAndApply(notice);
 	return true;
@@ -83,7 +85,7 @@ bool CGameHandler::switchHeroOutfit(const PlayerColor & player, const ObjectInst
 	change.hero = heroID;
 	change.outfits.secondWorn = !outfits.secondWorn;
 	change.outfits.other = taken;
-	if(dressHero(player, *hero, plan, HeroOutfits::name(change.outfits.secondWorn)))
+	if(dressHero(player, *hero, plan, "new-horizons.outfit.name", HeroOutfits::name(change.outfits.secondWorn)))
 		sendAndApply(change);
 	return true;
 }
@@ -113,6 +115,6 @@ bool CGameHandler::switchArtifactsCostume(const PlayerColor & player, const Obje
 
 	const auto costume = playerState->costumesArtifacts.find(costumeIdx);
 	if(costume != playerState->costumesArtifacts.end())
-		dressHero(player, *hero, newHorizonsOutfits::planKinds(*hero, costume->second), std::to_string(costumeIdx));
+		dressHero(player, *hero, newHorizonsOutfits::planKinds(*hero, costume->second), "new-horizons.outfit.costumeName", std::to_string(costumeIdx));
 	return true;
 }

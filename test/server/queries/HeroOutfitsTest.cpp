@@ -202,6 +202,10 @@ TEST_F(HeroOutfitsTest, AnItemWithoutAFreePlaceStaysInTheBackpack)
 	EXPECT_EQ(plan.unplaced, 1);
 	EXPECT_EQ(plan.missing, 0);
 	EXPECT_TRUE(plan.moves.empty());
+	ASSERT_TRUE(handler->dressHero(PLAYER, *hero, plan, "new-horizons.outfit.name", "II"));
+	ASSERT_EQ(notices().size(), 1u);
+	EXPECT_NE(notices().front().find("Items of outfit II for which "), std::string::npos) << notices().front();
+	EXPECT_NE(notices().front().find(" has no free place: 1."), std::string::npos) << notices().front();
 }
 
 TEST_F(HeroOutfitsTest, TwoRingsChangePlacesWithoutAThirdPlace)
@@ -225,7 +229,8 @@ TEST_F(HeroOutfitsTest, AFullBackpackStopsTheSwitchAndSaysSo)
 	switchOutfit(hero);
 	EXPECT_TRUE(hero->getOutfits().secondWorn);
 	EXPECT_TRUE(wears(hero, "core:equestriansGloves", ArtifactPosition::RIGHT_RING));
-	EXPECT_EQ(notices().size(), 1u);
+	ASSERT_EQ(notices().size(), 1u);
+	EXPECT_NE(notices().front().find(" has no room in the backpack to put on outfit I."), std::string::npos) << notices().front();
 }
 
 TEST_F(HeroOutfitsTest, ASaveKeepsBothOutfitsAndAnOlderOneHasNone)
@@ -324,7 +329,7 @@ TEST_F(HeroOutfitsTest, ACostumeFollowsTheSamePlanAndNamesWhatIsMissing)
 	EXPECT_TRUE(wears(hero, "core:admiralsHat", ArtifactPosition::HEAD));
 	EXPECT_EQ(hero->getArt(ArtifactPosition::FEET), nullptr);
 	ASSERT_EQ(notices().size(), 1u);
-	EXPECT_NE(notices().front().find("outfit 3"), std::string::npos) << notices().front();
+	EXPECT_NE(notices().front().find("costume 3"), std::string::npos) << notices().front();
 }
 
 TEST_F(HeroOutfitsTest, TheSightWatchFollowsSwitchesDawnAndItemsPassedOn)
