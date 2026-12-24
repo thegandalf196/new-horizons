@@ -324,6 +324,7 @@ private:
 	std::list<PendingDialog>::iterator findPendingDialog(QueryID queryID);
 	void townRemoved(const CGTownInstance* town);
 	void garrisonsChanged(std::vector<const CArmedInstance *> objs);
+	void verifyPathAfterEquipmentChange(const ObjectInstanceID & holder);
 	void requestReturningToMainMenu(bool won);
 	void acceptTurn(QueryID queryID, bool hotseatWait); //used during hot seat after your turn message is close
 	void initializeHeroTownList();

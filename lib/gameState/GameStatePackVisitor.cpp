@@ -86,6 +86,7 @@
 #include "../entities/faction/CTown.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/ItemDay.h"
+#include "../mapObjects/TravelItems.h"
 #include "../mapObjects/NewHorizonsLevelUpOffer.h"
 #include "../mapObjects/CGMarket.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -509,6 +510,8 @@ void GameStatePackVisitor::equipmentChanges(const ObjectInstanceID & artHolder)
 	auto * hero = gs.getHero(artHolder);
 	if(!hero || !hero->usesNewHorizonsMovement() || itemMovementBefore.contains(artHolder))
 		return;
+	// Before the change: what is worn now has served this hero, even if no dawn has passed yet.
+	newHorizonsItemDay::claimWorn(gs, *hero);
 	const auto day = hero->getItemDay();
 	itemMovementBefore.emplace(artHolder, newHorizonsItemDay::added(*hero, day.sea));
 	hero->recordItemDay(day);
@@ -521,6 +524,7 @@ void GameStatePackVisitor::settleItemDay()
 		auto * hero = gs.getHero(id);
 		if(!hero)
 			continue;
+		newHorizonsItemDay::claimWorn(gs, *hero);
 		auto day = hero->getItemDay();
 		const int32_t lost = newHorizonsItemDay::settle(day, before, newHorizonsItemDay::added(*hero, day.sea));
 		hero->recordItemDay(std::move(day));
@@ -1901,6 +1905,7 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 		newHorizonsItemDay::beginDay(*hero);
 
 	gs.heroesPool->onNewDay(pack.day > 1);
+	newHorizonsItemDay::beginServiceDay(gs);
 
 	for(auto & entry : pack.playerIncome)
 	{

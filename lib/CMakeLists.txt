@@ -1038,6 +1038,7 @@ set(lib_MAIN_SRCS
 	mapObjects/SkeletonTransformer.cpp
 	mapObjects/IObjectInterface.cpp
 	mapObjects/ItemDay.cpp
+	mapObjects/TravelItems.cpp
 	mapObjects/MiscObjects.cpp
 	mapObjects/MineEstate.cpp
 	mapObjects/ObjectTemplate.cpp
@@ -2169,6 +2170,7 @@ set(lib_MAIN_HEADERS
 	mapObjects/IOwnableObject.h
 	mapObjects/MapObjects.h
 	mapObjects/ItemDay.h
+	mapObjects/TravelItems.h
 	mapObjects/MiscObjects.h
 	mapObjects/CompoundMapObjectID.h
 	mapObjects/ObjectTemplate.h

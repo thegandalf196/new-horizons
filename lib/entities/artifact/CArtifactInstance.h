@@ -99,6 +99,8 @@ class DLL_LINKAGE CArtifactInstance final
 	static void validateLegacyCartStores(int8_t value);
 
 public:
+	/// The hero whom this item serves today as a way to travel; see newHorizonsItemDay in TravelItems.h.
+	HeroTypeID servesToday;
 
 	CArtifactInstance(IGameInfoCallback *cb, const CArtifact * art);
 	CArtifactInstance(IGameInfoCallback *cb);
@@ -127,6 +129,10 @@ public:
 			h & legacyCartStores;
 			validateLegacyCartStores(legacyCartStores);
 		}
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OUTFITS))
+			h & servesToday;
+		else if(!h.saving)
+			servesToday = HeroTypeID::NONE;
 
 		if(!h.saving && h.loadingGamestate)
 		{

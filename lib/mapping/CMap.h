@@ -142,6 +142,8 @@ public:
 	CArtifactInstance * getArtifactInstance(const ArtifactInstanceID & artifactID);
 	/// Returns pointer to requested Artifact Instance. Throws on invalid ID
 	const CArtifactInstance * getArtifactInstance(const ArtifactInstanceID & artifactID) const;
+	/// Dawn: no item has served a hero today; see newHorizonsItemDay in TravelItems.h.
+	void forgetServedHeroes();
 
 	/// Completely removes artifact instance from the game
 	void eraseArtifactInstance(const ArtifactInstanceID art);

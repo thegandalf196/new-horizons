@@ -29,6 +29,7 @@
 #include "../pathfinder/NewHorizonsMovement.h"
 #include "../battle/HeroCommand.h"
 #include "CGHeroInstance.h"
+#include "TravelItems.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/NewHorizonsGhostSpecialty.h"
 #include "../entities/hero/NewHorizonsLivingInferno.h"
@@ -457,6 +458,11 @@ ItemDay CGHeroInstance::getItemDay() const
 bool CGHeroInstance::wasWornAtDawn(ArtifactID item) const
 {
 	return !itemDay || !itemDay->worn || itemDay->worn->contains(item);
+}
+
+bool CGHeroInstance::acceptsBonus(const Bonus & bonus) const
+{
+	return newHorizonsItemDay::servesWearer(*this, bonus);
 }
 
 void CGHeroInstance::recordItemDay(std::optional<ItemDay> day)

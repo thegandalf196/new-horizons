@@ -26,8 +26,13 @@
 #include "../../lib/entities/artifact/CArtifactFittingSet.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/ItemDay.h"
+#include "../../lib/mapObjects/TravelItems.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
 #include "../../lib/texts/MetaString.h"
+#include "../../lib/GameLibrary.h"
+
+#include <vcmi/HeroType.h>
+#include <vcmi/HeroTypeService.h>
 
 CArtifactsOfHeroBase::CArtifactsOfHeroBase()
 	: curHero(nullptr)
@@ -289,7 +294,13 @@ std::string itemDayText(const CGHeroInstance & hero, const ArtifactPosition & sl
 	const auto movement = newHorizonsItemDay::movementCostOfRemoval(hero, slot);
 	const auto mana = newHorizonsItemDay::manaCostOfRemoval(hero, slot);
 	std::string tomorrow;
-	if(newHorizonsItemDay::slotBeginsTomorrow(hero, slot))
+	if(const auto other = newHorizonsItemDay::servesAnother(hero, slot); other.hasValue())
+	{
+		auto text = MetaString::createFromTextID("new-horizons.artifact.servesAnother");
+		text.replaceTextID(other.toEntity(LIBRARY)->getNameTextID());
+		tomorrow = ". " + text.toString(&GAME->translator());
+	}
+	else if(newHorizonsItemDay::slotBeginsTomorrow(hero, slot))
 		tomorrow = ". " + MetaString::createFromTextID("new-horizons.artifact.beginsTomorrow").toString(&GAME->translator());
 	if(movement <= 0 && mana <= 0)
 		return tomorrow;

@@ -1895,10 +1895,19 @@ void CPlayerInterface::askToAssembleArtifact(const ArtifactLocation &al)
 	artifactController->askToAssemble(al, true, true);
 }
 
+void CPlayerInterface::verifyPathAfterEquipmentChange(const ObjectInstanceID & holder)
+{
+	// The planned path may cross water or mountains that the hero can no longer cross.
+	const auto * hero = cb->getHero(holder);
+	if(hero && hero->getOwner() == playerID)
+		localState->verifyPath(hero);
+}
+
 void CPlayerInterface::artifactPut(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	garrisonsChanged(al.artHolder, ObjectInstanceID());
 }
 
@@ -1906,6 +1915,7 @@ void CPlayerInterface::artifactRemoved(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	garrisonsChanged(al.artHolder, ObjectInstanceID());
 	artifactController->artifactRemoved();
 }
@@ -1914,6 +1924,9 @@ void CPlayerInterface::artifactMoved(const ArtifactLocation &src, const Artifact
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(dst.artHolder));
+	verifyPathAfterEquipmentChange(src.artHolder);
+	if(dst.artHolder != src.artHolder)
+		verifyPathAfterEquipmentChange(dst.artHolder);
 	garrisonsChanged(src.artHolder, dst.artHolder);
 	artifactController->artifactMoved();
 }
@@ -1927,6 +1940,7 @@ void CPlayerInterface::artifactAssembled(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	artifactController->artifactAssembled();
 }
 
@@ -1934,6 +1948,7 @@ void CPlayerInterface::artifactDisassembled(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	artifactController->artifactDisassembled();
 }
 

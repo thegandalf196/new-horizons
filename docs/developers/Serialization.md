@@ -25,6 +25,13 @@ effect on the map that is no amount (today sight from items) counts only if the 
 this note and is worn now. New effects of that kind ask `beginsTomorrow`. Format 1215 has
 no note, and every item worn at the load then counts.
 
+A way to travel (flight, water walking, free boarding, protection from whirlpools; the list
+is in [TravelItems.cpp](../../lib/mapObjects/TravelItems.cpp)) works at once, but an item
+serves one hero a day. `CArtifactInstance::servesToday` names that hero from the first
+time the item or a part of it is worn until the next dawn, and `CGHeroInstance::acceptsBonus`
+refuses the bonus to any other hero. Format 1215 has no such name; the item then serves the
+hero who wears it at the next change of equipment.
+
 A hero from format 1214 or earlier has no record. Every item worn at that moment then
 counts as worn since morning. A writer of an older format omits the record. The same
 load gives each artifact the current values of its type's `instanceBonuses`, which are

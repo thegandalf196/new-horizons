@@ -350,6 +350,7 @@ public:
 	ItemDay getItemDay() const;
 	void recordItemDay(std::optional<ItemDay> day);
 	bool wasWornAtDawn(ArtifactID item) const;
+	bool acceptsBonus(const Bonus & bonus) const override;
 	const HeroChoiceQueue & getChoices() const { return choices; }
 	/// For the packs that change the choices of every game state copy alike.
 	HeroChoiceQueue & accessChoices() { return choices; }

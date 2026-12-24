@@ -19,6 +19,7 @@
 #include "../../../lib/gameState/TavernSlot.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/CRewardableObject.h"
+#include "../../../lib/mapObjects/TravelItems.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/ArtifactLocation.h"
@@ -600,6 +601,99 @@ TEST_F(NewHorizonsMovementArtifactTest, ASaveWithoutTheNoteOfTheDawnCountsWhatIs
 	restored.preInit(LIBRARY);
 	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT});
 	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight + 1);
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, WingsServeOneHeroADay)
+{
+	const auto flies = [](const CGHeroInstance * who) { return who->hasBonusOfType(BonusType::FLYING_MOVEMENT); };
+	give(hero, "core:angelWings", ArtifactPosition::SHOULDERS);
+	EXPECT_TRUE(flies(hero)) << "Found in the middle of the day, they work at once";
+	move(hero, ArtifactPosition::SHOULDERS, other, ArtifactPosition::SHOULDERS);
+	EXPECT_FALSE(flies(hero));
+	EXPECT_FALSE(flies(other));
+	move(other, ArtifactPosition::SHOULDERS, hero, ArtifactPosition::SHOULDERS);
+	EXPECT_TRUE(flies(hero)) << "They still serve the first hero";
+	takeOff(ArtifactPosition::SHOULDERS);
+	EXPECT_FALSE(flies(hero));
+	move(hero, ArtifactPosition::BACKPACK_START, hero, ArtifactPosition::SHOULDERS);
+	EXPECT_TRUE(flies(hero));
+	move(hero, ArtifactPosition::SHOULDERS, other, ArtifactPosition::SHOULDERS);
+	EXPECT_FALSE(flies(other));
+	handler->onNewTurn();
+	EXPECT_TRUE(flies(other)) << "From the next dawn they serve the hero who wears them";
+	move(other, ArtifactPosition::SHOULDERS, hero, ArtifactPosition::SHOULDERS);
+	EXPECT_FALSE(flies(hero)) << "Worn at dawn counts as worn today";
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, WingsCarriedInTheBackpackHaveServedNobody)
+{
+	give(hero, "core:angelWings", ArtifactPosition::BACKPACK_START);
+	handler->onNewTurn();
+	move(hero, ArtifactPosition::BACKPACK_START, other, ArtifactPosition::SHOULDERS);
+	EXPECT_TRUE(other->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, TwoPairsOfWingsServeTwoHeroes)
+{
+	give(hero, "core:angelWings", ArtifactPosition::SHOULDERS);
+	give(other, "core:angelWings", ArtifactPosition::SHOULDERS);
+	EXPECT_TRUE(hero->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+	EXPECT_TRUE(other->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+	BulkMoveArtifacts swap(PLAYER, hero->id, other->id, true);
+	swap.artsPack0.emplace_back(ArtifactPosition::SHOULDERS, ArtifactPosition::SHOULDERS);
+	swap.artsPack1.emplace_back(ArtifactPosition::SHOULDERS, ArtifactPosition::SHOULDERS);
+	handler->sendAndApply(swap);
+	EXPECT_FALSE(hero->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+	EXPECT_FALSE(other->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, APartThatServedOneHeroServesNoOtherInsideAnAssembledItem)
+{
+	const auto freeBoarding = [](const CGHeroInstance * who) { return who->getTurnInfo(0)->hasFreeShipBoarding(); };
+	const auto safeInWhirlpools = [](const CGHeroInstance * who) { return who->hasBonusOfType(BonusType::WHIRLPOOL_PROTECTION); };
+	give(hero, "core:admiralsHat", ArtifactPosition::HEAD);
+	EXPECT_TRUE(freeBoarding(hero));
+	EXPECT_TRUE(safeInWhirlpools(hero));
+	DisassembledArtifact apart;
+	apart.al = ArtifactLocation(hero->id, ArtifactPosition::HEAD);
+	handler->sendAndApply(apart);
+	EXPECT_TRUE(safeInWhirlpools(hero));
+	move(hero, ArtifactPosition::HEAD, other, ArtifactPosition::HEAD);
+	give(other, "core:necklaceOfOceanGuidance", ArtifactPosition::NECK);
+	EXPECT_FALSE(safeInWhirlpools(other));
+	AssembledArtifact together;
+	together.al = ArtifactLocation(other->id, ArtifactPosition::HEAD);
+	together.artId = artifact("core:admiralsHat");
+	handler->sendAndApply(together);
+	ASSERT_TRUE(other->hasArt(artifact("core:admiralsHat"), true));
+	EXPECT_FALSE(freeBoarding(other));
+	EXPECT_FALSE(safeInWhirlpools(other));
+	handler->onNewTurn();
+	EXPECT_TRUE(freeBoarding(other));
+	EXPECT_TRUE(safeInWhirlpools(other));
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, WingsKnowAHeroWhoWasDismissedAndHiredAgain)
+{
+	give(hero, "core:angelWings", ArtifactPosition::SHOULDERS);
+	move(hero, ArtifactPosition::SHOULDERS, other, ArtifactPosition::SHOULDERS);
+	ASSERT_NO_FATAL_FAILURE(rehire({5, 5, 0}));
+	EXPECT_FALSE(other->hasBonusOfType(BonusType::FLYING_MOVEMENT)) << "Dismissing the first hero frees nothing";
+	move(other, ArtifactPosition::SHOULDERS, hero, ArtifactPosition::SHOULDERS);
+	EXPECT_TRUE(hero->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, ASaveKeepsTheHeroWhomWingsServeToday)
+{
+	give(hero, "core:angelWings", ArtifactPosition::SHOULDERS);
+	move(hero, ArtifactPosition::SHOULDERS, other, ArtifactPosition::SHOULDERS);
+	const auto snapshot = gameState()->saveReplaySnapshot();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadReplaySnapshot(snapshot);
+	EXPECT_FALSE(restored.getHero(other->id)->hasBonusOfType(BonusType::FLYING_MOVEMENT));
+	EXPECT_EQ(newHorizonsItemDay::servesAnother(*other, ArtifactPosition::SHOULDERS), hero->getHeroTypeID());
+	EXPECT_FALSE(newHorizonsItemDay::servesAnother(*hero, ArtifactPosition::SHOULDERS).hasValue());
 }
 
 TEST(RewardMapFormat, KeepsTheShareOfMovementAboveTheLimit)

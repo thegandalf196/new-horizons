@@ -16020,6 +16020,7 @@
 		"new-horizons.command.slot.lockedMarker": "Locked",
 		"new-horizons.command.slot.lockedStatus": "%SLOT% is locked.",
 		"new-horizons.artifact.beginsTomorrow": "Its effect on the map begins tomorrow.",
+		"new-horizons.artifact.servesAnother": "Serves %s today; works for this hero from tomorrow.",
 		"new-horizons.artifact.removalCost.movement": "Removing this costs %d Movement today.",
 		"new-horizons.artifact.removalCost.mana": "Removing this costs %d Mana.",
 		"new-horizons.artifact.removalCost.both": "Removing this costs %d Movement today and %d Mana.",

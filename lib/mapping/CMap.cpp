@@ -1036,6 +1036,13 @@ CArtifactInstance * CMap::getArtifactInstance(const ArtifactInstanceID & artifac
 	return artInstances.at(artifactID.getNum()).get();
 }
 
+void CMap::forgetServedHeroes()
+{
+	for(const auto & item : artInstances)
+		if(item)
+			item->servesToday = HeroTypeID::NONE;
+}
+
 const CArtifactInstance * CMap::getArtifactInstance(const ArtifactInstanceID & artifactID) const
 {
 	return artInstances.at(artifactID.getNum()).get();
