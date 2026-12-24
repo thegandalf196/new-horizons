@@ -90,7 +90,8 @@ void NodeStorage::calculateNeighbours(
 	{
 		auto * node = getNode(neighbour, layer);
 
-		if(node->accessible == EPathAccessibility::NOT_SET)
+		// The search is done with a locked node. Its rules turn it away as well, but only once the step is priced.
+		if(node->accessible == EPathAccessibility::NOT_SET || node->locked)
 			continue;
 
 		result.push_back(node);

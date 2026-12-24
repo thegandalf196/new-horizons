@@ -49,6 +49,7 @@ PathfinderConfig::PathfinderConfig(std::shared_ptr<INodeStorage> nodeStorage, co
 std::vector<std::shared_ptr<IPathfindingRule>> SingleHeroPathfinderConfig::buildRuleSet()
 {
 	return std::vector<std::shared_ptr<IPathfindingRule>>{
+		// Has to stay first: NodeStorage leaves out locked nodes early because this rule would turn them away before any other acts.
 		std::make_shared<MovementPreparationRule>(),
 		std::make_shared<LayerTransitionRule>(),
 			std::make_shared<DestinationActionRule>(),
