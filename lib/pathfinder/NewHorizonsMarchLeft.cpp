@@ -125,7 +125,8 @@ std::string withMarchLeft(std::string hoverText, const CStackInstance * stack, i
 
 std::vector<TransferEffect> projectTransfers(const std::vector<StackTransfer> & transfers, int day)
 {
-	std::map<const CGHeroInstance *, int> received;
+	// One entry per receiving hero, in the order of the transfers
+	std::vector<std::pair<const CGHeroInstance *, int>> received;
 	for(const auto & transfer : transfers)
 	{
 		if(!transfer.from || !transfer.to || transfer.from == transfer.to || !transfer.from->hasStackAtSlot(transfer.fromSlot))
@@ -138,8 +139,10 @@ std::vector<TransferEffect> projectTransfers(const std::vector<StackTransfer> & 
 		if(!transfer.swap && transfer.toSlot.validSlot() && hero->hasStackAtSlot(transfer.toSlot)
 			&& hero->getStack(transfer.toSlot).getCreatureID() == moving.getCreatureID())
 			left = std::min(left, hero->getStack(transfer.toSlot).getMarchLeft(day));
-		const auto [entry, added] = received.try_emplace(hero, left);
-		if(!added)
+		const auto entry = std::ranges::find(received, hero, &std::pair<const CGHeroInstance *, int>::first);
+		if(entry == received.end())
+			received.emplace_back(hero, left);
+		else
 			entry->second = std::min(entry->second, left);
 	}
 	std::vector<TransferEffect> effects;

@@ -380,6 +380,27 @@ TEST_F(NewHorizonsMarchLeftTest, ExchangeWarningProjectsTheAuthoritativeLimit)
 	EXPECT_TRUE(dm::projectTransfers({{giver, SlotID(0), receiver, SlotID(0), false}}, day()).empty());
 }
 
+TEST_F(NewHorizonsMarchLeftTest, ExchangeWarningNamesTwoHeroesInTheOrderOfTheTransfers)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	for(auto * hero : {giver, receiver})
+	{
+		march(*hero, dm::fullDailyMovement(*hero) / 4);
+		setMovement(*hero, dm::fullDailyMovement(*hero));
+	}
+	const dm::StackTransfer toReceiver{giver, SlotID(1), receiver, SlotID(2), false};
+	const dm::StackTransfer toGiver{receiver, SlotID(0), giver, SlotID(2), false};
+	const auto heroes = [this](const std::vector<dm::StackTransfer> & transfers)
+	{
+		std::vector<const CGHeroInstance *> result;
+		for(const auto & effect : dm::projectTransfers(transfers, day()))
+			result.push_back(effect.hero);
+		return result;
+	};
+	EXPECT_EQ(heroes({toReceiver, toGiver}), (std::vector<const CGHeroInstance *>{receiver, giver}));
+	EXPECT_EQ(heroes({toGiver, toReceiver}), (std::vector<const CGHeroInstance *>{giver, receiver}));
+}
+
 TEST_F(NewHorizonsMarchLeftTest, SavesKeepTodaysMarchAndOlderSavesLoadFull)
 {
 	ASSERT_NO_FATAL_FAILURE(start());
