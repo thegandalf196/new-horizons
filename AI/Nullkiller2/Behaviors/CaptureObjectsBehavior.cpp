@@ -13,6 +13,7 @@
 #include "../Goals/Composition.h"
 #include "../Goals/ExecuteHeroChain.h"
 #include "../Goals/Invalid.h"
+#include "../Helpers/HeroMap.h"
 #include "CaptureObjectsBehavior.h"
 #include "../AIUtility.h"
 
@@ -80,7 +81,7 @@ Goals::TGoalVec CaptureObjectsBehavior::getVisitGoals(
 	Goals::TGoalVec tasks;
 	tasks.reserve(paths.size());
 	std::unordered_map<HeroRole, const AIPath *> closestWaysByRole;
-	std::unordered_map<const CGHeroInstance *, const AIPath *> bestEnemyTownPathsByHero;
+	HeroMap<const AIPath *> bestEnemyTownPathsByHero;
 	std::vector<TSubgoal> waysToVisitObj;
 	const bool isEnemyTown = isEnemyTownCaptureTarget(objToVisit, nullkiller);
 	const bool teachingMeeting = objToVisit && objToVisit->ID == Obj::HERO

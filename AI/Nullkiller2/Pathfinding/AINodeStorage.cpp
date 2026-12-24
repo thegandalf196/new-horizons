@@ -1171,7 +1171,7 @@ void AINodeStorage::setHeroes(HeroMap<HeroRole> heroes)
 
 void AINodeStorage::setTownsAndDwellings(
 	const std::vector<const CGTownInstance *> & towns,
-	const std::set<const CGObjectInstance *> & visitableObjs)
+	const std::vector<const CGObjectInstance *> & visitableObjs)
 {
 	for(auto town : towns)
 	{
@@ -1769,6 +1769,7 @@ void AINodeStorage::calculateTownPortalTeleportations(std::vector<CGPathNode *> 
 	std::ranges::sort(initialNodes, NodeComparer<CGPathNode>());
 
 	std::vector<const ChainActor *> actorsVector(actorsOfInitial.begin(), actorsOfInitial.end());
+	std::ranges::sort(actorsVector, {}, [](const ChainActor * actor){ return actor->hero->id; });
 	tbb::concurrent_vector<CGPathNode *> output;
 
 // TODO: re-enable after fixing thread races. See issue for details:

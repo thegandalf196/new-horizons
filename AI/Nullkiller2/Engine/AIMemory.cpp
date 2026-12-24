@@ -113,15 +113,4 @@ std::vector<const CGObjectInstance *> AIMemory::visitableIdsToObjsVector(const C
 	return objs;
 }
 
-std::set<const CGObjectInstance *> AIMemory::visitableIdsToObjsSet(const CCallback & cc) const
-{
-	auto objs = std::set<const CGObjectInstance *>();
-	for(const ObjectInstanceID objId : visitableObjs)
-	{
-		if(const auto * obj = cc.getObjInstance(objId))
-			objs.insert(obj);
-	}
-	return objs;
-}
-
 }

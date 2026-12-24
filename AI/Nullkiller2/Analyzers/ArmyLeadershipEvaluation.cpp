@@ -25,10 +25,10 @@ void accumulateArmySupply(SlotInfo & total, const CCreature * creature, int coun
 
 std::vector<SlotInfo> ArmyManager::getSortedSlots(const CCreatureSet * target, const CCreatureSet * source) const
 {
-	std::map<const CCreature *, int64_t> counts;
+	std::map<CreatureID, int64_t> counts;
 	for(const auto * army : {target, source})
 		for(const auto & [slot, stack] : army->Slots())
-			counts[stack->getCreature()] += stack->getCount();
+			counts[stack->getCreatureID()] += stack->getCount();
 	std::vector<SlotInfo> result;
 	// Technical count overflow needs another physical stack. Leadership never
 	// fragments a stack, discards excess creatures, or limits their acquisition.
@@ -36,10 +36,10 @@ std::vector<SlotInfo> ArmyManager::getSortedSlots(const CCreatureSet * target, c
 		for(int64_t remaining = total; remaining > 0;)
 		{
 			const int count = static_cast<int>(std::min<int64_t>(remaining, std::numeric_limits<TQuantity>::max()));
-			result.push_back({creature, count, evaluateStackPower(creature, count)});
+			result.push_back({creature.toCreature(), count, evaluateStackPower(creature.toCreature(), count)});
 			remaining -= count;
 		}
-	std::ranges::sort(result, [](const SlotInfo & left, const SlotInfo & right)
+	std::ranges::stable_sort(result, [](const SlotInfo & left, const SlotInfo & right)
 		{ return left.power > right.power; });
 	return result;
 }
