@@ -25,7 +25,7 @@ public:
 	CArtifactInstance * createScroll(const SpellID & spellId);
 
 	void insertObject(std::shared_ptr<CGObjectInstance> obj);
-	void insertObjects(const std::set<std::shared_ptr<CGObjectInstance>> & objects);
+	void insertObjects(const std::vector<std::shared_ptr<CGObjectInstance>> & objects);
 	void removeObject(CGObjectInstance* obj);
 
 	void drawTerrain(vstd::RNG & generator, std::vector<int3> & tiles, TerrainId terrain);

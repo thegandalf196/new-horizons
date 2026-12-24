@@ -20,6 +20,9 @@
 #include "../../lib/CRandomGenerator.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/EditorCallback.h"
+#include "../../lib/mapObjectConstructors/AObjectTypeHandler.h"
+#include "../../lib/mapObjectConstructors/CObjectClassesHandler.h"
+#include "../../lib/mapObjects/CGObjectInstance.h"
 
 
 using MapManager = vcmiTestData::OriginalDataTest;
@@ -170,5 +173,35 @@ TEST_F(MapManager, DrawTerrain_View)
 	{
 		FAIL()<<e.what();
 		throw;
+	}
+}
+
+TEST_F(MapManager, ObjectsInsertedTogetherGetTheirIdsInTheGivenOrder)
+{
+	const auto appearance = LIBRARY->objtypeh->getHandlerFor(Obj::LEARNING_STONE, 0)->getTemplates().front();
+	std::array<std::shared_ptr<CGObjectInstance>, 2> objects;
+	for(const bool reversed : {false, true})
+	{
+		CMap map(nullptr);
+		map.width = 36;
+		map.height = 36;
+		map.initTerrain();
+		for(size_t i = 0; i < objects.size(); ++i)
+		{
+			// The first pair stays alive, so the addresses keep their order in the second round
+			if(!objects[i])
+				objects[i] = std::make_shared<CGObjectInstance>(nullptr);
+			objects[i]->id = ObjectInstanceID();
+			objects[i]->instanceName.clear();
+			objects[i]->ID = Obj::LEARNING_STONE;
+			objects[i]->subID = 0;
+			objects[i]->appearance = appearance;
+			objects[i]->setAnchorPos(int3(10 + 5 * static_cast<int>(i), 10, 0));
+		}
+		const auto & first = objects[reversed ? 1 : 0];
+		const auto & second = objects[reversed ? 0 : 1];
+		map.getEditManager()->insertObjects({first, second});
+		EXPECT_EQ(first->id, ObjectInstanceID(0));
+		EXPECT_EQ(second->id, ObjectInstanceID(1));
 	}
 }

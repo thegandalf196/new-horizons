@@ -28,8 +28,13 @@ class Point2D;
 
 typedef std::vector<std::pair<TRmgTemplateZoneId, std::shared_ptr<Zone>>> TZoneVector;
 typedef std::map<TRmgTemplateZoneId, std::shared_ptr<Zone>> TZoneMap;
-typedef std::map<std::shared_ptr<Zone>, float3> TForceVector;
-typedef std::map<std::shared_ptr<Zone>, float> TDistanceVector;
+/// Orders zones by id. Sums and ties over them must come out the same in every run.
+struct ZoneIdLess
+{
+	bool operator()(const std::shared_ptr<Zone> & left, const std::shared_ptr<Zone> & right) const;
+};
+typedef std::map<std::shared_ptr<Zone>, float3, ZoneIdLess> TForceVector;
+typedef std::map<std::shared_ptr<Zone>, float, ZoneIdLess> TDistanceVector;
 typedef std::map<int, std::map<int, size_t>> TDistanceMap;
 
 class CZonePlacer
@@ -64,7 +69,7 @@ private:
 
 	// Predicted connectivity of a finished layout, used to pick the best of several placement attempts.
 	struct ConnectivityCounts { int direct = 0; int gates = 0; int monoliths = 0; };
-	ConnectivityCounts classifyConnections(const TZoneMap & zones, const std::map<std::shared_ptr<Zone>, float3> & solution) const;
+	ConnectivityCounts classifyConnections(const TZoneMap & zones, const TForceVector & solution) const;
 
 	// One level's tile assignment: iterate a per-zone additive weight so each zone's claimed tile count
 	// converges to its target share, then paint the tiles.

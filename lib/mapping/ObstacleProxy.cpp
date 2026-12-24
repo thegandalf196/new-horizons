@@ -465,12 +465,12 @@ int ObstacleProxy::getWeightedObjects(const int3 & tile, vstd::RNG & rand, IGame
 	return maxWeight;
 }
 
-std::set<std::shared_ptr<CGObjectInstance>> ObstacleProxy::createObstacles(vstd::RNG & rand, IGameInfoCallback * cb)
+std::vector<std::shared_ptr<CGObjectInstance>> ObstacleProxy::createObstacles(vstd::RNG & rand, IGameInfoCallback * cb)
 {
 	//reverse order, since obstacles begin in bottom-right corner, while the map coordinates begin in top-left
 	auto blockedTiles = blockedArea.getTilesVector();
 	int tilePos = 0;
-	std::set<std::shared_ptr<CGObjectInstance>> objs;
+	std::vector<std::shared_ptr<CGObjectInstance>> objs;
 
 	while(!blockedArea.empty() && tilePos < blockedArea.getTilesVector().size())
 	{
@@ -519,7 +519,7 @@ std::set<std::shared_ptr<CGObjectInstance>> ObstacleProxy::createObstacles(vstd:
 
 //FIXME: Only editor placer obstacles directly
 
-void ObstacleProxy::finalInsertion(CMapEditManager * manager, const std::set<std::shared_ptr<CGObjectInstance>> & instances)
+void ObstacleProxy::finalInsertion(CMapEditManager * manager, const std::vector<std::shared_ptr<CGObjectInstance>> & instances)
 {
 	manager->insertObjects(instances); //insert as one operation - for undo purposes
 }
@@ -529,11 +529,11 @@ std::pair<bool, bool> ObstacleProxy::verifyCoverage(const int3 & t) const
 	return {blockedArea.contains(t), false};
 }
 
-void ObstacleProxy::placeObject(rmg::Object & object, std::set<std::shared_ptr<CGObjectInstance>> & instances)
+void ObstacleProxy::placeObject(rmg::Object & object, std::vector<std::shared_ptr<CGObjectInstance>> & instances)
 {
 	for (const auto * instance : object.instances())
 	{
-		instances.insert(instance->pointer());
+		instances.push_back(instance->pointer());
 	}
 }
 
@@ -547,7 +547,7 @@ bool EditorObstaclePlacer::isInTheMap(const int3& tile)
 	return map->isInTheMap(tile);
 }
 
-std::set<std::shared_ptr<CGObjectInstance>> EditorObstaclePlacer::placeObstacles(vstd::RNG & rand)
+std::vector<std::shared_ptr<CGObjectInstance>> EditorObstaclePlacer::placeObstacles(vstd::RNG & rand)
 {
 	auto obstacles = createObstacles(rand, map->cb);
 	finalInsertion(map->getEditManager(), obstacles);

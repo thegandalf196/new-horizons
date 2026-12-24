@@ -82,7 +82,8 @@ public:
 	void drawRiver(RiverId riverType, vstd::RNG * gen);
 
 	void insertObject(std::shared_ptr<CGObjectInstance> obj);
-	void insertObjects(const std::set<std::shared_ptr<CGObjectInstance>> & objects);
+	/// Object ids are given in this order
+	void insertObjects(const std::vector<std::shared_ptr<CGObjectInstance>> & objects);
 	void moveObject(CGObjectInstance* obj, const int3 & pos);
 	void removeObject(CGObjectInstance* obj);
 	void removeObjects(std::set<CGObjectInstance*> & objects);

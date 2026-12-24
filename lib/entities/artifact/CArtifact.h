@@ -27,13 +27,13 @@ protected:
 		: fused(false){};
 
 	std::vector<const CArtifact *> constituents; // Artifacts IDs a combined artifact consists of, or nullptr.
-	std::set<const CArtifact *> partOf; // Reverse map of constituents - combined arts that include this art
+	std::vector<const CArtifact *> partOf; // Reverse map of constituents - combined arts that include this art, by id
 	bool fused;
 
 public:
 	bool isCombined() const;
 	const std::vector<const CArtifact *> & getConstituents() const;
-	const std::set<const CArtifact *> & getPartOf() const;
+	const std::vector<const CArtifact *> & getPartOf() const;
 	void setFused(bool isFused);
 	bool isFused() const;
 	bool hasParts() const;
