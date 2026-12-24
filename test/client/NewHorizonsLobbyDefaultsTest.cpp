@@ -260,7 +260,7 @@ TEST(NewHorizonsLobbyDefaults, RestoringDefaultsDropsEveryRequestAndKeepsOtherTa
 	// The single source: what the lobby reads after restoring is the built-in Values{}.
 	EXPECT_EQ(newHorizonsLobbyDefaults::capture(lobby), newHorizonsLobbyDefaults::Values());
 	EXPECT_TRUE(newHorizonsLobbyDefaults::isBuiltIn(lobby));
-	EXPECT_EQ(lobby.requestedLeadershipMode(), LeadershipMode::HARD) << "Capped is the default";
+	EXPECT_EQ(lobby.requestedLeadershipMode(), LeadershipMode::HARD) << "Hard is the default";
 	// No explicit request survives, so a map's own rule applies again.
 	EXPECT_FALSE(lobby.leadershipMode || lobby.neutralArmySizePercent || lobby.recruitmentGrowthPercent
 		|| lobby.governors || lobby.daysMarch || lobby.caravans);

@@ -519,7 +519,7 @@
 	"new-horizons.leadership.hard.overLimit.detail": "{Over limit}\n\nThis stack has %COUNT% creatures; this hero's maximum stack size for them is %MAXIMUM%. Only the creatures within the limit go into battle, at full strength; if the army survives, the others rejoin it afterwards. The stack cannot take in more troops until it is back within its limit. Split it into another slot or move some to a town or another hero.",
 	"new-horizons.leadership.hard.maximum.label": "Maximum stack size: %MAXIMUM%",
 	"new-horizons.leadership.hard.maximum.row": "Maximum Stack",
-	"new-horizons.leadership.hard.maximum.detail": "{Maximum stack size: %MAXIMUM%}\n\nCreatures: %COUNT%\nLeadership for this stack: %LEADERSHIP%\nLeadership needed per creature: %REQUIREMENT%\n\nIn Capped Leadership, the hero's Leadership limits how many creatures of this kind one stack can hold. Every admitted creature fights at full strength.",
+	"new-horizons.leadership.hard.maximum.detail": "{Maximum stack size: %MAXIMUM%}\n\nCreatures: %COUNT%\nLeadership for this stack: %LEADERSHIP%\nLeadership needed per creature: %REQUIREMENT%\n\nIn Hard Leadership, the hero's Leadership limits how many creatures of this kind one stack can hold. Every admitted creature fights at full strength.",
 	"new-horizons.heroChoice.later": "Choose later",
 	"new-horizons.heroChoice.later.help": "Close this window without choosing. The choice stays with the hero: click the golden arrow on the hero's portrait to make it.",
 	"new-horizons.heroChoice.marker": "Level-up choices to make: %d",

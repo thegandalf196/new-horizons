@@ -51,11 +51,13 @@ Saves from 0.95.0 load. This version writes save format 1216.
 
 ### Leadership
 
-- **With Capped Leadership, creatures over a stack's limit wait outside the
+- **With Hard Leadership, creatures over a stack's limit wait outside the
   battle.** Only as many as the hero can command take the field; the rest
   rejoin the army after a victory. They are lost with a defeat or a retreat
   and kept in a surrender, whose price counts them. A gold badge on the stack
   shows how many fight.
+- **The Leadership modes are named Unlimited, Soft and Hard again.** Restrained
+  is Soft and Capped is Hard. The rules are unchanged.
 
 ### Creatures
 
@@ -97,7 +99,7 @@ Saves from 0.95.0 load. This version writes save format 1216.
   within a turn.
 
 - **Computer players count only the creatures that fight.** Troops over a
-  Capped Leadership limit no longer make a computer hero feel stronger.
+  Hard Leadership limit no longer make a computer hero feel stronger.
 - **Computer players watch the shore.** They now see that an army at sea can
   strike a hero on the coast, and that a hero on the coast can strike a boat, so
   they lose far fewer armies on maps with a lot of water.

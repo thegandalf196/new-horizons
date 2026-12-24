@@ -78,7 +78,7 @@ inline JsonNode historicalCapabilityRulesV4()
 	return result;
 }
 
-/// Current capability rules with the V4 class and creature numbers. The Capped
+/// Current capability rules with the V4 class and creature numbers. The Hard
 /// Leadership mode limits stacks only under the current rules; the frozen
 /// numbers keep a test's authored limits independent of balance changes.
 inline JsonNode currentCapabilityRulesWithV4Numbers()

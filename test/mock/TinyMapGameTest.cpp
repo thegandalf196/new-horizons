@@ -71,8 +71,8 @@ void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficul
 	startInfo.mapname = "tiny";
 	startInfo.difficulty = static_cast<ui8>(difficulty);
 	startInfo.mode = EStartMode::NEW_GAME;
-	// The game's default is Capped (Hard) since 2026-12-21. Fixtures were written for the
-	// Restrained (Soft) rules, so they keep them unless a test requests another mode.
+	// The game's default is Hard since 2026-12-21. Fixtures were written for the
+	// Soft rules, so they keep them unless a test requests another mode.
 	startInfo.extraOptionsInfo.leadershipMode = LeadershipMode::SOFT;
 
 	auto header = mapService->loadMapHeader(ResourcePath(startInfo.mapname));

@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <string>
 
-/// Creature-inspector "Fighting Strength" row (Restrained Leadership) and its right-click help.
+/// Creature-inspector "Fighting Strength" row (Soft Leadership) and its right-click help.
 /// Wording follows private canon game-design.md #efficiency-presentation.
 namespace leadershipEfficiencyRow
 {

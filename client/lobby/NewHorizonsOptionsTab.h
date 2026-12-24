@@ -57,7 +57,7 @@ public:
 	NewHorizonsOptionsTab();
 	void recreate(bool campaign = false) override;
 
-	/// Modes offered on the New Game slider, left to right: Unlimited, Restrained, Capped
+	/// Modes offered on the New Game slider, left to right: Unlimited, Soft, Hard
 	/// (NO, SOFT, HARD).
 	static std::vector<LeadershipMode> selectableModes();
 	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),

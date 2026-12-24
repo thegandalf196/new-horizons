@@ -1,5 +1,5 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
-// Capped Leadership: creatures over a stack's limit wait outside the battle and share the army's fate.
+// Hard Leadership: creatures over a stack's limit wait outside the battle and share the army's fate.
 #include "StdInc.h"
 #include "BattleTestFixture.h"
 #include "../../../lib/GameLibrary.h"

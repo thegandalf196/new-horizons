@@ -4722,7 +4722,7 @@ bool CGameHandler::validateLeadershipStack(const CArmedInstance * destination, C
 
 bool CGameHandler::validateLeadershipArmyAddition(const CGHeroInstance * destination, const CCreatureSet & incoming)
 {
-	// Capped Leadership takes what fits and leaves the rest for the exchange that follows.
+	// Hard Leadership takes what fits and leaves the rest for the exchange that follows.
 	return newHorizonsHeroes::hardLeadership::active(*destination)
 		|| newHorizonsHeroes::canMergeArmies(&incoming, destination, destination)
 		|| (complain("The army exceeds the receiving army limits."), false);
