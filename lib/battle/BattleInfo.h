@@ -1100,7 +1100,8 @@ public:
 	using CBattleInfoEssentials::battleGetFightingHero;
 	CGHeroInstance * battleGetFightingHero(BattleSide side) const;
 
-	void generateNewStack(uint32_t id, const CStackInstance & base, BattleSide side, const SlotID & slot, const BattleHex & position);
+	/// `amount` creatures of the army stack enter the battle; see newHorizonsHeroes::fightingTroops.
+	void generateNewStack(uint32_t id, const CStackInstance & base, TQuantity amount, BattleSide side, const SlotID & slot, const BattleHex & position);
 	void generateNewStack(uint32_t id, const CStackBasicDescriptor & base, BattleSide side, const SlotID & slot, const BattleHex & position);
 
 	const SideInBattle & getSide(BattleSide side) const;

@@ -135,6 +135,7 @@ set(test_SRCS
 		client/BattleForecastCacheTest.cpp
 		hero/LeadershipEfficiencyRulesTest.cpp
 		server/battles/LeadershipEfficiencyBattleTest.cpp
+		server/battles/CappedLeadershipBattleTest.cpp
 		server/battles/CreatureSupplementalStatsTest.cpp
 		server/battles/UnyieldingBonesReadoutTest.cpp
 		server/battles/SethMummyCombatTest.cpp

@@ -7,6 +7,7 @@
 #include "../render/EFont.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/TextOperations.h"
 
 namespace hardLeadershipPresentation
 {
@@ -33,14 +34,15 @@ leadershipPresentation::BadgeSize overLimitBadgeSize(leadershipPresentation::Bad
 	return {7, 9};
 }
 
-void drawOverLimitBadge(Canvas & canvas, const Point & position, leadershipPresentation::BadgeRole role)
+void drawOverLimitBadge(Canvas & canvas, const Point & position, int fighting, leadershipPresentation::BadgeRole role)
 {
 	const auto size = overLimitBadgeSize(role);
 	const Rect bounds(position.x, position.y, size.width, size.height);
 	frame(canvas, bounds);
 	if(role == leadershipPresentation::BadgeRole::PORTRAIT)
 	{
-		const auto text = LIBRARY->generaltexth->translate("new-horizons.leadership.hard.overLimit.label");
+		auto text = LIBRARY->generaltexth->translate("new-horizons.leadership.hard.fighting.label");
+		boost::replace_all(text, "%FIGHTING%", TextOperations::formatMetric(fighting, 4));
 		canvas.drawText(position + Point(size.width / 2, size.height / 2), FONT_TINY, GOLD,
 			ETextAlignment::CENTER, text);
 		return;

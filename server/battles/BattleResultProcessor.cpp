@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NecromancyItems.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "BattleDungeonRewards.h"
@@ -66,10 +67,10 @@ bool originalArmyContainsLivingChampion(const CArmedInstance * army,
 	if(!army)
 		return false;
 
-	for(const auto & entry : army->Slots())
+	for(const auto & [slot, fighting] : newHorizonsHeroes::fightingTroops(*army))
 	{
-		const auto & stack = entry.second;
-		if(!stack || stack->getCount() <= 0)
+		const auto * stack = army->getStackPtr(slot);
+		if(!stack || fighting <= 0)
 			continue;
 
 		const auto creatureId = stack->getCreatureID();

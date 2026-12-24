@@ -6,14 +6,13 @@
 class Canvas;
 class Point;
 
-/// Hard Leadership's "Over limit" marker for preserved overflow. It is a
-/// capacity warning, deliberately distinct from the red broken-sword
-/// efficiency badge: an over-limit stack still fights at full strength.
+/// Hard Leadership's marker for preserved overflow: the number of creatures that go into
+/// battle, in gold, deliberately distinct from the red broken-sword efficiency badge.
 namespace hardLeadershipPresentation
 {
-/// Sentinel returned by a garrison slot's badge query for preserved overflow.
+/// A garrison slot's badge query returns this minus the number that fights for preserved overflow.
 constexpr int OVER_LIMIT_BADGE = -2;
 
 leadershipPresentation::BadgeSize overLimitBadgeSize(leadershipPresentation::BadgeRole role);
-void drawOverLimitBadge(Canvas & canvas, const Point & position, leadershipPresentation::BadgeRole role);
+void drawOverLimitBadge(Canvas & canvas, const Point & position, int fighting, leadershipPresentation::BadgeRole role);
 }

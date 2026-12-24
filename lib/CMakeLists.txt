@@ -814,6 +814,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
 	entities/hero/HeroStartingProjection.cpp
 	entities/hero/NewHorizonsLeadership.cpp
+	entities/hero/FightingTroops.cpp
 	entities/hero/HardLeadershipAdmission.cpp
 	entities/hero/HardLeadershipText.cpp
 	entities/hero/LeadershipComposition.cpp
@@ -2009,6 +2010,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/HeroStartingProjection.h
 	entities/hero/NewHorizonsStartingPerks.h
 	entities/hero/NewHorizonsLeadership.h
+	entities/hero/FightingTroops.h
 	entities/hero/HardLeadershipAdmission.h
 	entities/hero/ClassSkillOdds.h
 	entities/hero/LeadershipModeContent.h

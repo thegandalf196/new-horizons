@@ -608,6 +608,8 @@ public:
 	static bool compareCampaignValue(const CGHeroInstance * left, const CGHeroInstance * right);
 	uint64_t getValueForDiplomacy() const;
 	/// Army strength as seen by neutral creatures and Thieves Guild - may be scaled by artifacts such as Diplomat's Cloak
+	/// Only the creatures that would fight; see newHorizonsHeroes::fightingTroops.
+	ui64 getArmyStrength(int fortLevel = 0) const override;
 	uint64_t getArmyStrengthPerceivedByOthers() const;
 
 	ui64 getTotalStrength() const; // includes fighting strength and army strength

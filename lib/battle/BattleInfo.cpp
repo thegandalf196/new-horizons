@@ -22,6 +22,7 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsCartEffects.h"
 #include "../mapObjects/GovernorProjects.h"
 #include "BattleEntryEffects.h"
@@ -947,18 +948,16 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 	//battleStartpos read
 	for(BattleSide side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
-		int formationNo = armies[side]->stacksCount() - 1;
-		vstd::abetween(formationNo, 0, GameConstants::ARMY_SIZE - 1);
-
 		int k = 0; //stack serial
-		for(auto i = armies[side]->Slots().begin(); i != armies[side]->Slots().end(); i++, k++)
+		for(const auto & [slot, amount] : newHorizonsHeroes::fightingTroops(*armies[side]))
 		{
 			const BattleHex & pos = layout.units.at(side).at(k);
 
 			if (pos.isValid())
-				currentBattle->generateNewStack(currentBattle->nextUnitId(), *i->second, side, i->first, pos);
+				currentBattle->generateNewStack(currentBattle->nextUnitId(), armies[side]->getStack(slot), amount, side, slot, pos);
 			else
 				logMod->warn("Invalid battlefield layout! Failed to find position for unit %d for %s", k, side == BattleSide::ATTACKER ? "attacker" : "defender");
+			++k;
 		}
 	}
 
@@ -967,7 +966,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 	{
 		if (heroes[i] && heroes[i]->getCommander() && heroes[i]->getCommander()->alive)
 		{
-			currentBattle->generateNewStack(currentBattle->nextUnitId(), *heroes[i]->getCommander(), i, SlotID::COMMANDER_SLOT_PLACEHOLDER, layout.commanders.at(i));
+			currentBattle->generateNewStack(currentBattle->nextUnitId(), *heroes[i]->getCommander(), heroes[i]->getCommander()->getCount(), i, SlotID::COMMANDER_SLOT_PLACEHOLDER, layout.commanders.at(i));
 		}
 	}
 

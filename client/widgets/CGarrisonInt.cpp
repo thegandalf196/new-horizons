@@ -172,7 +172,7 @@ void CGarrisonSlot::hover (bool on)
 			temp.appendRawString(" — " + UIHelper::armySlotProblem(getObj(), ID, source->creature->getId()));
 		}
 		// Troops change hands here, so a stack that has marched says how much of today's march it has left.
-		ENGINE->statusbar()->write(newHorizonsMarchLeft::withMarchLeft(temp.toString(&GAME->translator()),
+		ENGINE->statusbar()->write(newHorizonsMarchLeft::withMarchLeft(temp.toString(&GAME->translator()) + fightingText(),
 			creature ? myStack : nullptr, GAME->interface()->cb->getCalendar().getCurrentDay()));
 	}
 	else

@@ -1014,7 +1014,7 @@
 	"vcmi.optionsTab.leadershipMode.hard": "Capped",
 	"vcmi.optionsTab.leadershipMode.no.help": "Leadership has no effect. All stacks fight at full strength. Leadership places no limits on troop counts.",
 	"vcmi.optionsTab.leadershipMode.soft.help": "Stacks may exceed their Leadership threshold. Extra creatures retain their health and contribute reduced attack damage.",
-	"vcmi.optionsTab.leadershipMode.hard.help": "The default. Leadership limits the number of creatures each hero can command in a stack. Every admitted creature fights at full strength.",
+	"vcmi.optionsTab.leadershipMode.hard.help": "The default. Leadership limits the number of creatures each hero can command in a stack. Creatures over the limit wait outside the battle.",
 	"vcmi.optionsTab.leadershipMode.fixed": "This match's mode was chosen at the start and cannot be changed.",
 	"vcmi.optionsTab.governors.title": "Town Development",
 	"vcmi.optionsTab.governors.help": "Off: no governors, Town Levels, town specializations or governor projects. Halls and buildings use the classic rules.",

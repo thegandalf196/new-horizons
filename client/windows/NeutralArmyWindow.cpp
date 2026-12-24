@@ -14,6 +14,7 @@
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/mapObjects/army/CCreatureSet.h"
@@ -64,8 +65,8 @@ NeutralArmyWindow::NeutralArmyWindow(const CGHeroInstance & hero, const CGCreatu
 
 	controls.push_back(std::make_shared<CLabel>(pos.w / 2, 158, FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW, GAME->translator().translate(hero.getNameTextID())));
 	std::vector<Entry> own;
-	for(const auto & [slot, stack] : hero.Slots())
-		own.push_back({stack->getCreature(), stack->getCount()});
+	for(const auto & [slot, count] : newHorizonsHeroes::fightingTroops(hero))
+		own.push_back({hero.getCreature(slot), count});
 	addRow(172, own);
 
 	const bool forced = settings["adventure"]["forceQuickCombat"].Bool();

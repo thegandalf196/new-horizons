@@ -31,6 +31,7 @@
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
 #include "MetamagicDoubleCast.h"
 #include "CBattleInfoCallback.h"
+#include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsDemonicGating.h"
 #include "BattleActivationPredicate.h"
 #include "CurrentFireBasis.h"
@@ -3481,6 +3482,9 @@ int CBattleInfoCallback::battleGetSurrenderCost(const PlayerColor & Player) cons
 
 	for(const auto * unit : battleAliveUnits(side))
 		ret += unit->getRawSurrenderCost();
+	// Creatures that wait outside are saved with the army, so they are paid for too.
+	for(const auto & [slot, count] : newHorizonsHeroes::waitingTroops(*this, side))
+		ret += battleGetArmyObject(side)->getStack(slot).getType()->getRecruitCost(EGameResID::GOLD) * count;
 
 	//H3 - hero pays half of the recruit cost of his remaining army
 	double costDivisor = LIBRARY->engineSettings()->getDouble(EGameSettings::COMBAT_SURRENDER_COST_DIVISOR);

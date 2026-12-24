@@ -13,12 +13,12 @@
 #include "../mapObjects/army/CArmedInstance.h"
 #include "NewHorizonsPrismaticVanguard.h"
 
-void BattleInfo::generateNewStack(uint32_t id, const CStackInstance & base, BattleSide side, const SlotID & slot, const BattleHex & position)
+void BattleInfo::generateNewStack(uint32_t id, const CStackInstance & base, TQuantity amount, BattleSide side, const SlotID & slot, const BattleHex & position)
 {
 	PlayerColor owner = getSide(side).color;
 	assert(!owner.isValidPlayer() || (base.getArmy() && base.getArmy()->tempOwner == owner));
 
-	auto ret = std::make_unique<CStack>(&base, owner, id, side, slot);
+	auto ret = std::make_unique<CStack>(&base, amount, owner, id, side, slot);
 	ret->initialPosition = getAvailableHex(base.getCreature(), side, position.toInt()); //TODO: what if no free tile on battlefield was found?
 	newHorizonsWindWitch::apply(*this, *ret);
 	stacks.push_back(std::move(ret));

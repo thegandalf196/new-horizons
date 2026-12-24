@@ -9,6 +9,8 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/FightingTroops.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "GovernorFactionPrograms.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
@@ -1352,6 +1354,16 @@ uint64_t CGHeroInstance::getValueForDiplomacy() const
 		);
 
 	return heroStrength * armyStrength;
+}
+
+ui64 CGHeroInstance::getArmyStrength(int fortLevel) const
+{
+	if(!newHorizonsHeroes::hardLeadership::active(*this))
+		return CCreatureSet::getArmyStrength(fortLevel);
+	ui64 result = 0;
+	for(const auto & [slot, count] : newHorizonsHeroes::fightingTroops(*this))
+		result += strengthOf(getStack(slot), count, fortLevel);
+	return result;
 }
 
 uint64_t CGHeroInstance::getArmyStrengthPerceivedByOthers() const

@@ -18,7 +18,7 @@ enum class LeadershipMode : int8_t
 {
 	NO = 0,   ///< Leadership has no gameplay effect; every stack fights at full strength.
 	SOFT = 1, ///< Oversized stacks keep their troops; extra creatures attack at square-root efficiency.
-	HARD = 2  ///< Leadership caps the creatures a hero may admit to each stack; admitted troops fight at full strength.
+	HARD = 2  ///< Leadership caps the creatures a hero may admit to each stack; only that many of a stack go into battle, at full strength.
 };
 
 namespace leadershipModes

@@ -128,7 +128,7 @@ public:
 	bool slotEmpty(const SlotID & slot) const;
 	int stacksCount() const;
 	virtual bool needsLastStack() const; //true if last stack cannot be taken
-	ui64 getArmyStrength(int fortLevel = 0) const; //sum of AI values of creatures
+	virtual ui64 getArmyStrength(int fortLevel = 0) const; //sum of AI values of creatures; a hero counts those who fight
 	ui64 getArmyCost() const; //sum of cost of creatures
 	ui64 getPower(const SlotID & slot) const; //value of specific stack
 	MetaString getRoughAmount(const SlotID & slot, int mode = 0) const; //rough size of specific stack
@@ -142,6 +142,9 @@ public:
 	/// If requireLastStack is true, then this function will also
 	/// require presence of any unit other than requested (or more units than requested)
 	bool hasUnits(const std::vector<CStackBasicDescriptor> & units, bool requireLastStack = true) const;
+
+	/// Value of so many creatures of this stack against a fort.
+	static ui64 strengthOf(const CStackInstance & stack, TQuantity count, int fortLevel);
 
 	void validateStackBonusSerialization(BonusSerializationContext context) const
 	{
