@@ -81,6 +81,15 @@ Saves from 0.95.0 load. This version writes save format 1216.
 - **A button in the hero window switches outfits,** next to Dismiss, or press X.
   It shows I or II, the outfit worn now, and works on your own turn.
 - **The launcher shows an installed update's picture at once.**
+- **The hero window's status bar reads properly.** Pointing at Leadership, Mana,
+  Movement or a perk shows one line; the right click has the full explanation.
+- **A dwelling with several kinds of creatures shows the right number of each**
+  in its right-click window. It showed the first number for all of them.
+
+### Towns
+
+- **A Necropolis that nobody owns no longer hides the land around it.** Its Cover
+  of Darkness used to darken the map for every player each day.
 
 ### Computer players
 
