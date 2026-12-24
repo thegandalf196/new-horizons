@@ -432,6 +432,7 @@ TEST_F(GovernorFactionProgramTest, PortalAttunementKeepsMovementForTheServerAndT
 	ASSERT_NO_FATAL_FAILURE(startGame(FactionID::DUNGEON, BuildingID::SPECIAL_3));
 	auto * destination = expectAt<CGTownInstance>(programSecondTownPosition);
 	ASSERT_NE(destination, nullptr);
+	destination->setSpecializationId(""); // The town draws one at random, and a Coaching Inn adds Movement on arrival.
 	destination->addBuilding(BuildingID::SPECIAL_3);
 	GameHandlerTestServer server(gameState(), programOwner);
 	CGameHandler handler(server, gameState());
