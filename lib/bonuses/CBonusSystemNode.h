@@ -21,7 +21,7 @@
 
 class PreparedBonusGraphStorage;
 
-using TNodes = std::set<CBonusSystemNode *>;
+/// Only for membership: it is ordered by address, which differs between runs.
 using TCNodes = std::set<const CBonusSystemNode *>;
 using TNodesVector = std::vector<CBonusSystemNode *>;
 using TCNodesVector = std::vector<const CBonusSystemNode *>;
@@ -89,12 +89,10 @@ private:
 	std::shared_ptr<Bonus> getUpdatedBonus(const std::shared_ptr<Bonus> & b, const TUpdaterPtr & updater) const;
 	void limitBonuses(const BonusList &allBonuses, BonusList &out) const; //out will bo populed with bonuses that are not limited here
 
-	void getRedParents(TCNodes &out) const;  //retrieves list of red parent nodes (nodes bonuses propagate from)
 	/// Allows specialized nodes to reject propagated bonuses while retaining
 	/// the rest of their bonus graph.
 	virtual bool acceptsBonus(const Bonus & bonus) const { return true; }
-	void getRedAncestors(TCNodes &out) const;
-	void getRedChildren(TNodes &out);
+	TNodesVector getRedChildren() const;
 
 	void propagateBonus(const std::shared_ptr<Bonus> & b, const CBonusSystemNode & source);
 	void unpropagateBonus(const std::shared_ptr<Bonus> & b);
@@ -118,7 +116,6 @@ public:
 
 	TConstBonusListPtr getAllBonuses(const CSelector &selector, const std::string &cachingStr = "") const override;
 	TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override;
-	void getDirectParents(TCNodes &out) const;  //retrieves list of parent nodes (nodes to inherit bonuses from),
 
 	/// Returns first bonus matching selector
 	std::shared_ptr<const Bonus> getFirstBonus(const CSelector & selector) const;

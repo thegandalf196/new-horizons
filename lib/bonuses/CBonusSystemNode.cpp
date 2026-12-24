@@ -38,9 +38,7 @@ std::shared_ptr<const Bonus> CBonusSystemNode::getFirstBonus(const CSelector & s
 	if(ret)
 		return ret;
 
-	TCNodes lparents;
-	getDirectParents(lparents);
-	for(const CBonusSystemNode *pname : lparents)
+	for(const CBonusSystemNode *pname : parentsToInherit)
 	{
 		ret = pname->getFirstBonus(selector);
 		if (ret)
@@ -48,13 +46,6 @@ std::shared_ptr<const Bonus> CBonusSystemNode::getFirstBonus(const CSelector & s
 	}
 
 	return nullptr;
-}
-
-void CBonusSystemNode::getDirectParents(TCNodes & out) const /*retrieves list of parent nodes (nodes to inherit bonuses from) */
-{
-	NativeBonusGraphAccess graphAccess;
-	for(const auto * elem : parentsToInherit)
-		out.insert(elem);
 }
 
 void CBonusSystemNode::getAllBonusesRec(BonusList &out, bool inherited) const
@@ -272,9 +263,7 @@ void CBonusSystemNode::propagateBonus(const std::shared_ptr<Bonus> & b, const CB
 		nodeHasChanged();
 	}
 
-	TNodes lchildren;
-	getRedChildren(lchildren);
-	for(CBonusSystemNode *pname : lchildren)
+	for(CBonusSystemNode *pname : getRedChildren())
 		pname->propagateBonus(b, source);
 }
 
@@ -294,9 +283,7 @@ void CBonusSystemNode::unpropagateBonus(const std::shared_ptr<Bonus> & b)
 		nodeHasChanged();
 	}
 
-	TNodes lchildren;
-	getRedChildren(lchildren);
-	for(CBonusSystemNode *pname : lchildren)
+	for(CBonusSystemNode *pname : getRedChildren())
 		pname->unpropagateBonus(b);
 }
 
@@ -327,17 +314,15 @@ std::string CBonusSystemNode::nodeShortInfo() const
 	return str.str();
 }
 
-void CBonusSystemNode::getRedParents(TCNodes & out) const
+TNodesVector CBonusSystemNode::getRedChildren() const
 {
-	bonusRedParents(liveBonusGraph(), *this, out);
-}
-
-void CBonusSystemNode::getRedChildren(TNodes &out)
-{
-	TCNodes selected;
+	TCNodesVector selected;
 	bonusRedChildren(liveBonusGraph(), *this, selected);
+	TNodesVector result;
+	result.reserve(selected.size());
 	for(const auto * child : selected)
-		out.insert(const_cast<CBonusSystemNode *>(child));
+		result.push_back(const_cast<CBonusSystemNode *>(child));
+	return result;
 }
 
 void CBonusSystemNode::newRedDescendant(CBonusSystemNode & descendant) const
@@ -352,11 +337,6 @@ void CBonusSystemNode::removedRedDescendant(CBonusSystemNode & descendant) const
 	forEachPropagatingSourceRecord(liveBonusGraph(), *this,
 		[](const CBonusSystemNode & node) -> const BonusList & { return node.getExportedBonusList(); },
 		[&](const auto & bonus) { descendant.unpropagateBonus(bonus); });
-}
-
-void CBonusSystemNode::getRedAncestors(TCNodes &out) const
-{
-	bonusRedAncestors(liveBonusGraph(), *this, out);
 }
 
 void CBonusSystemNode::exportBonus(const std::shared_ptr<Bonus> & b)

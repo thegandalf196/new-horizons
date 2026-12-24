@@ -25,9 +25,12 @@ DLL_LINKAGE void collectBonusGraph(const BonusGraphQuery & graph, const CBonusSy
 DLL_LINKAGE void collectLiveBonusGraph(const CBonusSystemNode & node, BonusList & out, bool inherited);
 DLL_LINKAGE const BonusGraphQuery & liveBonusGraph();
 DLL_LINKAGE bool bonusSourceOnly(BonusNodeType type);
-DLL_LINKAGE void bonusRedParents(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodes & out);
-DLL_LINKAGE void bonusRedChildren(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodes & out);
-DLL_LINKAGE void bonusRedAncestors(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodes & out);
+/// The nodes are appended in the order in which they were attached, never in the order of their
+/// addresses: the order of the ancestors becomes the order of the bonuses a new parent receives.
+DLL_LINKAGE void bonusRedParents(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out);
+DLL_LINKAGE void bonusRedChildren(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out);
+/// Each ancestor once, also when several paths lead to it.
+DLL_LINKAGE void bonusRedAncestors(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out);
 /// Existing shouldBeAttached predicate and propagationUpdater source context.
 DLL_LINKAGE std::shared_ptr<Bonus> propagatedBonus(const std::shared_ptr<Bonus> & bonus,
 	const CBonusSystemNode & destination, const BonusEvaluationContext & source);

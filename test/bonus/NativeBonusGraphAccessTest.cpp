@@ -9,6 +9,7 @@
 #include "../../lib/bonuses/BonusCache.h"
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/bonuses/Updaters.h"
+#include <array>
 #include <atomic>
 #include <future>
 #include <thread>
@@ -200,4 +201,49 @@ TEST(NativeBonusGraphAccessTest, ScopeCannotMoveToAnotherUnlockingThread)
 	static_assert(!std::is_copy_constructible_v<NativeBonusGraphAccess>);
 	static_assert(!std::is_move_constructible_v<NativeBonusGraphAccess>);
 	static_assert(std::is_nothrow_destructible_v<NativeBonusGraphAccess>);
+}
+
+TEST(NativeBonusGraphAccessTest, BonusesArriveInTheOrderOfAttachmentNotOfAddresses)
+{
+	std::array<CBonusSystemNode, 2> sources{CBonusSystemNode(BonusNodeType::STACK_INSTANCE), CBonusSystemNode(BonusNodeType::STACK_INSTANCE)};
+	for(const bool reversed : {false, true})
+	{
+		CBonusSystemNode player(BonusNodeType::PLAYER), army(BonusNodeType::HERO);
+		auto & first = sources[reversed ? 1 : 0];
+		auto & second = sources[reversed ? 0 : 1];
+		for(auto * source : {&first, &second})
+		{
+			auto bonus = speed(source == &first ? 1 : 2);
+			bonus->propagator = std::make_shared<CPropagatorNodeType>(BonusNodeType::PLAYER);
+			source->addNewBonus(bonus);
+			source->attachTo(army);
+		}
+		army.attachTo(player);
+		const auto arrived = player.getUnstackedBonuses(Selector::all);
+		ASSERT_EQ(arrived->size(), 2u);
+		EXPECT_EQ((*arrived)[0]->val, 1);
+		EXPECT_EQ((*arrived)[1]->val, 2);
+		for(auto & source : sources)
+		{
+			source.detachFrom(army);
+			source.removeBonuses(Selector::all);
+		}
+		EXPECT_TRUE(player.getUnstackedBonuses(Selector::all)->empty());
+	}
+}
+
+TEST(NativeBonusGraphAccessTest, TheFirstBonusComesFromTheParentAttachedFirst)
+{
+	std::array<CBonusSystemNode, 2> parents{CBonusSystemNode(BonusNodeType::HERO), CBonusSystemNode(BonusNodeType::HERO)};
+	parents[0].addNewBonus(speed(1));
+	parents[1].addNewBonus(speed(2));
+	for(const size_t attachedFirst : {0, 1})
+	{
+		CBonusSystemNode child(BonusNodeType::STACK_BATTLE);
+		child.attachToSource(parents[attachedFirst]);
+		child.attachToSource(parents[1 - attachedFirst]);
+		const auto found = child.getFirstBonus(Selector::type()(BonusType::STACKS_SPEED));
+		ASSERT_TRUE(found);
+		EXPECT_EQ(found->val, static_cast<int>(attachedFirst) + 1);
+	}
 }

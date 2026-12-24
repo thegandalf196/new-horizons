@@ -10,6 +10,7 @@
 #include "Propagators.h"
 #include "Updaters.h"
 #include <type_traits>
+#include <unordered_set>
 
 class LiveBonusGraphQuery final : public BonusGraphQuery
 {
@@ -102,34 +103,44 @@ bool bonusSourceOnly(BonusNodeType type)
 	}
 }
 
-void bonusRedParents(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodes & out)
+void bonusRedParents(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out)
 {
-	TCNodes parents(graph.parents(node).begin(), graph.parents(node).end());
-	for(const auto * parent : parents)
+	for(const auto * parent : graph.parents(node))
 		if(bonusSourceOnly(parent->getNodeType()))
-			out.insert(parent);
+			out.push_back(parent);
 	if(!bonusSourceOnly(node.getNodeType()))
 		for(const auto * child : graph.children(node))
-			out.insert(child);
+			out.push_back(child);
 }
 
-void bonusRedChildren(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodes & out)
+void bonusRedChildren(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out)
 {
 	for(const auto * parent : graph.propagatingParents(node))
 		if(!bonusSourceOnly(parent->getNodeType()))
-			out.insert(parent);
+			out.push_back(parent);
 	if(bonusSourceOnly(node.getNodeType()))
 		for(const auto * child : graph.children(node))
-			out.insert(child);
+			out.push_back(child);
 }
 
-void bonusRedAncestors(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodes & out)
+static void addRedAncestors(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out,
+	std::unordered_set<const CBonusSystemNode *> & visited)
 {
-	bonusRedParents(graph, node, out);
-	TCNodes parents;
+	TCNodesVector parents;
 	bonusRedParents(graph, node, parents);
 	for(const auto * parent : parents)
-		bonusRedAncestors(graph, *parent, out);
+	{
+		if(!visited.insert(parent).second)
+			continue;
+		out.push_back(parent);
+		addRedAncestors(graph, *parent, out, visited);
+	}
+}
+
+void bonusRedAncestors(const BonusGraphQuery & graph, const CBonusSystemNode & node, TCNodesVector & out)
+{
+	std::unordered_set<const CBonusSystemNode *> visited;
+	addRedAncestors(graph, node, out, visited);
 }
 
 std::shared_ptr<Bonus> propagatedBonus(const std::shared_ptr<Bonus> & bonus,

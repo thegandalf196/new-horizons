@@ -27,7 +27,7 @@ void ProjectedBonusGraph::propagate(const CBonusSystemNode & destination, const 
 	{
 		invalidations.record(true, &destination, *this);
 	}
-	TCNodes next;
+	TCNodesVector next;
 	bonusRedChildren(*this, destination, next);
 	for(const auto * child : next)
 		propagate(*child, source, bonus, remove);

@@ -42,12 +42,13 @@ public:
 		return std::make_shared<Bonus>(*bonus);
 	}
 };
-TEST(BonusSourceRelationRecipeTest, SourceThenCanonicalAncestorOrderKeepsImmediateContextWithoutEdgesOrChildReads)
+void checkSourceThenAncestorsInAttachOrder(bool firstIsAttachedFirst)
 {
 	CBonusSystemNode source(BonusNodeType::CREATURE), first(BonusNodeType::CREATURE), second(BonusNodeType::CREATURE);
 	CBonusSystemNode recipient(BonusNodeType::HERO);
 	RelationGraph graph;
-	graph.edges[&source] = {&second, &first}; graph.edges[&first] = {}; graph.edges[&second] = {};
+	const TCNodesVector ordered = firstIsAttachedFirst ? TCNodesVector{&first, &second} : TCNodesVector{&second, &first};
+	graph.edges[&source] = ordered; graph.edges[&first] = {}; graph.edges[&second] = {};
 	auto updater = std::make_shared<RecordingUpdater>();
 	for(auto * node : {&source, &first, &second})
 	{
@@ -69,10 +70,26 @@ TEST(BonusSourceRelationRecipeTest, SourceThenCanonicalAncestorOrderKeepsImmedia
 			EXPECT_EQ(updater->last, &source);
 		});
 	ASSERT_EQ(visited.size(), 3u); EXPECT_EQ(visited.front(), graph.exports.at(&source).front());
-	const TCNodes ordered{&first, &second}; size_t index = 1;
+	size_t index = 1;
 	for(const auto * node : ordered) EXPECT_EQ(visited.at(index++), graph.exports.at(node).front());
 	EXPECT_EQ(updater->calls, 3); EXPECT_EQ(accepted.size(), 3u);
 	EXPECT_EQ(source.getTreeVersion(), version); EXPECT_TRUE(source.getParentNodes().empty());
+}
+TEST(BonusSourceRelationRecipeTest, SourceThenAncestorsInAttachOrderKeepsImmediateContextWithoutEdgesOrChildReads)
+{
+	// One of the two contradicts the order of the addresses.
+	checkSourceThenAncestorsInAttachOrder(true);
+	checkSourceThenAncestorsInAttachOrder(false);
+}
+TEST(BonusSourceRelationRecipeTest, AnAncestorOnTwoPathsIsVisitedOnceWhereItIsFirstReached)
+{
+	CBonusSystemNode source(BonusNodeType::CREATURE), left(BonusNodeType::CREATURE), right(BonusNodeType::CREATURE);
+	CBonusSystemNode shared(BonusNodeType::CREATURE);
+	RelationGraph graph;
+	graph.edges[&source] = {&right, &left}; graph.edges[&left] = {&shared}; graph.edges[&right] = {&shared}; graph.edges[&shared] = {};
+	TCNodesVector ancestors;
+	bonusRedAncestors(graph, source, ancestors);
+	EXPECT_EQ(ancestors, (TCNodesVector{&right, &shared, &left}));
 }
 TEST(BonusSourceRelationRecipeTest, RemovalUsesSharedUpdaterIdentityAndNeverInvokesIt)
 {
