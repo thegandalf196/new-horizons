@@ -320,7 +320,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		for (auto spellID : LIBRARY->spellh->getDefaultAllowed())
 		{
 			auto spell = spellID.toEntity(LIBRARY);
-			if (!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID)
+			if (!newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID)
 				|| !vstd::contains(hero->getSpellSchools(spell), school))
 				continue;
 
@@ -347,7 +347,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 			if (hero->getSpellLevel(spell) != level)
 				continue;
 			if(newHorizonsMagic::rulesActive(hero->getMagicRules())
-				&& (!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID)
+				&& (!newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID)
 					|| (hero->getHeroType() && hero->getHeroType()->excludedSpells.count(spellID))
 					|| !hero->cb->isAllowed(spellID)
 					|| !spell->isCommonHeroSpell() || !spell->isCombat()))
@@ -594,7 +594,7 @@ int64_t getArtifactScoreForHero(const CGHeroInstance * hero, const CArtifactInst
 	if (artifact->isScroll())
 	{
 		auto spellID = artifact->getScrollSpellID();
-		if(!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID))
+		if(!newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID))
 			return 0;
 		auto spell = spellID.toEntity(LIBRARY);
 
