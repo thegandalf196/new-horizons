@@ -72,6 +72,8 @@ Saves from 0.95.0 load. This version writes save format 1216.
 - **Turns are a little faster.** Computer players repeat fewer route searches
   within a turn.
 
+- **Computer players count only the creatures that fight.** Troops over a
+  Capped Leadership limit no longer make a computer hero feel stronger.
 - **Computer players watch the shore.** They now see that an army at sea can
   strike a hero on the coast, and that a hero on the coast can strike a boat, so
   they lose far fewer armies on maps with a lot of water.

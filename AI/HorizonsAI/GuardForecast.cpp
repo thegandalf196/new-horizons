@@ -4,6 +4,7 @@
 #include "RewardRows.h"
 #include "AdventurePlanner.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -19,15 +20,16 @@ namespace
 RangedProfile rangedProfile(const CGHeroInstance & hero)
 {
 	RangedProfile result;
-	for(const auto & [slot, stack] : hero.Slots())
+	for(const auto & [slot, fighting] : newHorizonsHeroes::fightingTroops(hero))
 	{
-		const double count = stack->getCount();
+		const auto * stack = hero.getStackPtr(slot);
+		const double count = fighting;
 		result.health += count * stack->getMaxHealth();
 		result.fastestApproach = std::max(result.fastestApproach, static_cast<double>(stack->getMovementRange()));
 		if(stack->hasBonusOfType(BonusType::SHOOTER))
 		{
 			const double efficiency = newHorizonsHeroes::stackLeadershipEfficiency(
-				&hero, stack->getCreatureID(), stack->getCount(), &hero);
+				&hero, stack->getCreatureID(), fighting, &hero);
 			result.volleyDamage += count * efficiency * (0.5 * stack->getMinDamage(true) + 0.5 * stack->getMaxDamage(true));
 		}
 	}
@@ -50,6 +52,23 @@ int largestCreatureCount(int band)
 {
 	static constexpr std::array<int,10> top{0, 4, 9, 19, 49, 99, 249, 499, 999, 4000};
 	return top.at(std::clamp(band, 0, static_cast<int>(top.size()) - 1));
+}
+
+/// Where the exact numbers are known, creatures that would wait outside the battle do not count.
+/// Quantity bands stay whole: they do not tell whether a stack is over its hero's limit.
+void leaveOutWaiting(ArmyDescriptor & known, const CCreatureSet & army)
+{
+	if(!known.isDetailed)
+		return;
+	const auto fighting = newHorizonsHeroes::fightingTroops(army);
+	for(auto stack = known.begin(); stack != known.end();)
+	{
+		const auto count = fighting.find(stack->first);
+		if(count == fighting.end())
+			stack = known.erase(stack);
+		else
+			(stack++)->second.setCount(count->second);
+	}
 }
 
 double largestStrength(const ArmyDescriptor & army)
@@ -98,6 +117,7 @@ Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attac
 		InfoAboutHero info;
 		if(!cb.getHeroInfo(&enemy, info, &hero))
 			return std::nullopt;
+		leaveOutWaiting(info.army, static_cast<const CGHeroInstance &>(enemy));
 		const double factor = enemyHeroFactor(static_cast<const CGHeroInstance &>(enemy).level);
 		return Opposition{factor * std::max(0, info.army.getStrength()), factor * largestStrength(info.army)};
 	};
@@ -111,6 +131,7 @@ Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attac
 		InfoAboutTown info;
 		if(cb.getTownInfo(&obj, info, &hero))
 		{
+			leaveOutWaiting(info.army, *static_cast<const CGTownInstance &>(obj).getUpperArmy());
 			Opposition defenders{static_cast<double>(std::max(0, info.army.getStrength())), largestStrength(info.army)};
 			// Town info describes the upper army. A visible visiting hero
 			// can also defend the entrance before the town is captured.
@@ -151,11 +172,12 @@ Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attac
 double fieldStrength(const CGHeroInstance & hero)
 {
 	double result = 0;
-	for(const auto & [slot, stack] : hero.Slots())
+	for(const auto & [slot, count] : newHorizonsHeroes::fightingTroops(hero))
 	{
+		const auto * stack = hero.getStackPtr(slot);
 		const auto efficiency = newHorizonsHeroes::stackLeadershipEfficiency(&hero,
-			stack->getCreatureID(), stack->getCount(), &hero);
-		result += stack->getPower() * std::sqrt(efficiency);
+			stack->getCreatureID(), count, &hero);
+		result += static_cast<double>(CCreatureSet::strengthOf(*stack, count, 0)) * std::sqrt(efficiency);
 	}
 	return std::max(1.0, result);
 }

@@ -252,6 +252,29 @@ TEST_F(HorizonsCappedPlanner, poolingGivesTheCarrierOnlyWhatItsStackLimitsAdmit)
 	EXPECT_DOUBLE_EQ(pooled->value,static_cast<double>(limit - 2) * archer) << "Up to the Archers' limit and not one more";
 }
 
+TEST_F(HorizonsCappedPlanner, creaturesOverTheLimitAreNoStrength)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,1}})
+		.monster({14,8,0},CreatureID::SKELETON,100);
+	startWithMap(std::move(scenario));
+	auto * hero = findHeroAt({8,8,0});
+	ASSERT_TRUE(hero);
+	const auto limit = static_cast<int>(hard::maximum(*hero,CreatureID::ARCHER,hard::slotsOf(*hero)));
+	const auto * guard = dynamic_cast<const CGCreature *>(gameState()->getMap().getObjects<CGCreature>().front());
+	ASSERT_TRUE(guard);
+	hero->setStackCount(SlotID(0),limit);
+	const double strength = horizons::fieldStrength(*hero);
+	const double losses = horizons::forecastGuard(*hero,*guard).lossFactor;
+	hero->setStackCount(SlotID(0),limit + 200);
+	ASSERT_EQ(static_cast<int>(hard::maximum(*hero,CreatureID::ARCHER,hard::slotsOf(*hero))),limit);
+	EXPECT_DOUBLE_EQ(horizons::fieldStrength(*hero),strength);
+	EXPECT_DOUBLE_EQ(horizons::forecastGuard(*hero,*guard).lossFactor,losses);
+}
+
 TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
 {
 	const int dwelling = horizons::buildingPriority(BuildingID::DWELL_LVL_7,false);

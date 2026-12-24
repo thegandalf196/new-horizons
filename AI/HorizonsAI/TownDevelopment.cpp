@@ -14,12 +14,14 @@
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/entities/hero/NewHorizonsCommandArmy.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/mapObjects/EstatesArtifactQuote.h"
 #include "../../lib/mapObjects/TownRecruitmentOffers.h"
@@ -57,10 +59,13 @@ bool buySupportMachine(CCallback & cb, const CGTownInstance & town, const CGHero
 		// These Carts have an army-wide benefit even for an army without shooters.
 		const bool armyWide = faction == FactionID::CASTLE || faction == FactionID::STRONGHOLD || faction == FactionID::NECROPOLIS;
 		double supported = 0;
-		for(const auto & [id, stack] : hero.Slots())
+		for(const auto & [place, count] : newHorizonsHeroes::fightingTroops(hero))
+		{
+			const auto * stack = hero.getStackPtr(place);
 			if(!cart || armyWide || stack->hasBonusOfType(BonusType::SHOOTER)
 				|| (faction == FactionID::CONFLUX && newHorizonsElementalAttunement::creatureFamilyMask(stack->getCreatureID())))
-				supported += stack->getPower();
+				supported += static_cast<double>(CCreatureSet::strengthOf(*stack, count, 0));
+		}
 		const double value = supported / std::max(1, cost);
 		if(supported > 0 && supported >= cost && value > bestValue)
 		{

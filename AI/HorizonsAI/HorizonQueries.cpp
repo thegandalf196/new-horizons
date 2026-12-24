@@ -9,9 +9,11 @@
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/CHeroClass.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsMasteryEffects.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/networkPacks/Component.h"
+#include "../../lib/mapObjects/army/CStackInstance.h"
 
 namespace
 {
@@ -26,9 +28,10 @@ struct HeroRole
 		, caster(hero.hasSpellbook() && hero.getHeroClass()->isMagicHero()), ranged(0)
 	{
 		double total = 0;
-		for(const auto & [slot,stack] : hero.Slots())
+		for(const auto & [slot,count] : newHorizonsHeroes::fightingTroops(hero))
 		{
-			const double value = stack->getPower();
+			const auto * stack = hero.getStackPtr(slot);
+			const auto value = static_cast<double>(CCreatureSet::strengthOf(*stack,count,0));
 			total += value;
 			if(stack->hasBonusOfType(BonusType::SHOOTER)) ranged += value;
 		}
