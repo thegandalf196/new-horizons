@@ -307,13 +307,13 @@ TEST_F(HorizonsThreats, experienceDoesNotMakeACloseFightAcceptable)
 	EXPECT_TRUE(!advance || advance->objective.object != findObjectAt({12, 10, 0})->id);
 }
 
-/// Elementals beat armies their AI value says they should lose to, so the forecast raises them.
+/// Hydras beat armies their AI value says they should lose to, so the forecast raises them.
 TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 {
 	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
 	scenario.size(72, false).playerActive(red)
 		.hero({10, 10, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 30}})
-		.monster({12, 10, 0}, CreatureID(114), 12).monster({14, 10, 0}, CreatureID::ARCHER, 12);
+		.monster({12, 10, 0}, CreatureID(110), 12).monster({14, 10, 0}, CreatureID::ARCHER, 12);
 	startWithMap(std::move(scenario));
 	revealMap(red);
 	const auto * hero = findHeroByOwner(red);
@@ -325,7 +325,7 @@ TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 	};
 	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), horizons::adventureSettings().strengthOf(CreatureID::ARCHER), 0.01);
 	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.1) << "shooters alone are no better than their value";
-	EXPECT_GT(strength({12, 10, 0}, CreatureID(114)), 1.5);
+	EXPECT_GT(strength({12, 10, 0}, CreatureID(110)), 1.5);
 }
 
 /// The general terms tell a hard guard from an easy one.
@@ -333,10 +333,9 @@ TEST_F(HorizonsThreats, statisticsAndAbilitiesMakeAGuardStrongerThanItsValue)
 {
 	const auto & settings = horizons::adventureSettings();
 	const auto ofType = [&](CreatureID creature) { return settings.strengthOf(creature); };
-	EXPECT_NEAR(ofType(CreatureID(4)), 3.48, 0.03) << "a Griffin outgrew its value and strikes back twice";
 	EXPECT_NEAR(ofType(CreatureID(110)), 2.07, 0.03) << "a Hydra strikes everyone beside it unanswered";
 	EXPECT_LT(ofType(CreatureID::IMP), 1);
-	EXPECT_GT(ofType(CreatureID(5)), 1.5) << "a Royal Griffin needs no entry of its own";
+	EXPECT_GT(ofType(CreatureID(96)), 1.5) << "a Behemoth needs no entry of its own";
 }
 
 /// The figures were fitted outside the game. These creatures go by other names there than in the original

@@ -6,7 +6,8 @@
 			"min": 7,
 			"max": 10
 		},
-		"hitPoints": 45
+		"hitPoints": 45,
+		"aiValue": 1061
 	},
 	"core:royalGriffin": {
 		"attack": 14,
@@ -15,7 +16,8 @@
 			"min": 9,
 			"max": 12
 		},
-		"hitPoints": 55
+		"hitPoints": 55,
+		"aiValue": 1300
 	},
 	"core:genie": {
 		"abilities": {

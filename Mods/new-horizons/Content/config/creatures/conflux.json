@@ -12,6 +12,7 @@
 			"max": 10
 		},
 		"hitPoints": 45,
+		"aiValue": 716,
 		"speed": 10,
 		"initiative": 14,
 		"growth": 4
@@ -27,6 +28,7 @@
 			"max": 11
 		},
 		"hitPoints": 50,
+		"aiValue": 831,
 		"speed": 10,
 		"initiative": 15,
 		"growth": 4,
@@ -51,6 +53,7 @@
 			"max": 10
 		},
 		"hitPoints": 50,
+		"aiValue": 859,
 		"speed": 6,
 		"initiative": 9,
 		"growth": 4
@@ -67,6 +70,7 @@
 			"max": 12
 		},
 		"hitPoints": 60,
+		"aiValue": 1078,
 		"speed": 6,
 		"initiative": 10,
 		"growth": 4,
@@ -91,6 +95,7 @@
 			"max": 12
 		},
 		"hitPoints": 40,
+		"aiValue": 920,
 		"speed": 8,
 		"initiative": 12,
 		"growth": 4
@@ -111,6 +116,7 @@
 			"max": 14
 		},
 		"hitPoints": 45,
+		"aiValue": 1093,
 		"speed": 10,
 		"initiative": 13,
 		"growth": 4
@@ -127,6 +133,7 @@
 			"max": 11
 		},
 		"hitPoints": 55,
+		"aiValue": 893,
 		"speed": 4,
 		"initiative": 6,
 		"growth": 4
@@ -143,6 +150,7 @@
 			"max": 13
 		},
 		"hitPoints": 65,
+		"aiValue": 1190,
 		"speed": 5,
 		"initiative": 7,
 		"growth": 4

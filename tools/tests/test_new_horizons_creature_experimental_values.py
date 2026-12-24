@@ -42,14 +42,27 @@ class CreatureExperimentalValuesTest(unittest.TestCase):
         self.assertGreater(mounts.index('config/creatures/experimentalValues.json'), mounts.index('config/creatures/castle.json'))
         self.assertGreater(mounts.index('config/creatures/experimentalValues.json'), mounts.index('config/creatures/tower.json'))
 
+    def test_changed_statistics_come_with_an_ai_value(self):
+        """Random-map guards, prices and forecasts are sized by it, so it has to follow the statistics."""
+        merged = {}
+        for path in load('Mods/new-horizons/mod.json')['creatures']:
+            for creature, patch in load_jsonc('Mods/new-horizons/Content/' + path).items():
+                merged.setdefault(creature, {}).update(patch)
+        support_machines = {'core:catapult', 'core:firstAidTent', 'core:ammoCart'}  # never fight as a stack
+        changed = {creature for creature, patch in merged.items()
+                   if {'attack', 'defense', 'damage', 'hitPoints'} & set(patch)} - support_machines
+        self.assertIn('core:griffin', changed)
+        self.assertEqual({creature for creature in changed if not merged[creature].get('aiValue')}, set())
+
     def test_griffin_stat_boosts_preserve_economy_mobility_and_intrinsics(self):
         values = load('config/newHorizonsCreatureExperimentalValues.json')
         base = load('Mods/new-horizons/Content/config/creatures/castle.json')
-        for creature, attack, low, high, hp, speed, gold in (
-                ('core:griffin', 12, 7, 10, 45, 7, 300),
-                ('core:royalGriffin', 14, 9, 12, 55, 9, 450)):
+        for creature, attack, low, high, hp, value, speed, gold in (
+                ('core:griffin', 12, 7, 10, 45, 1061, 7, 300),
+                ('core:royalGriffin', 14, 9, 12, 55, 1300, 9, 450)):
             self.assertEqual(values[creature], {'attack': attack, 'defense': attack,
-                                             'damage': {'min': low, 'max': high}, 'hitPoints': hp})
+                                             'damage': {'min': low, 'max': high}, 'hitPoints': hp,
+                                             'aiValue': value})
             effective = {**base[creature], **values[creature]}
             self.assertEqual((effective['speed'], effective['initiative'], effective['growth'], effective['cost']),
                              (speed, speed, 5, {'gold': gold}))

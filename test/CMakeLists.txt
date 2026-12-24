@@ -1579,7 +1579,7 @@ endif()
 
 add_executable(vcmitest ${test_SRCS} ${test_HEADERS} ${mock_HEADERS})
 target_sources(vcmitest PRIVATE ../AI/HorizonsAI/AdventurePlannerTest.cpp
-	../AI/HorizonsAI/GovernanceTest.cpp ../AI/HorizonsAI/HorizonsAITest.cpp
+	../AI/HorizonsAI/GovernanceTest.cpp ../AI/HorizonsAI/GuardStrengthTest.cpp ../AI/HorizonsAI/HorizonsAITest.cpp
 	../AI/HorizonsAI/RegionsTest.cpp ../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp
 	../AI/HorizonsAI/SystemsUseTest.cpp
 	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIPlanTest.cpp battleAI/HorizonsBattleAISpellUseTest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp battleAI/HorizonsBattleAISiegeTest.cpp
@@ -1594,7 +1594,7 @@ add_executable(nhIndependentPlannerTest EXCLUDE_FROM_ALL
 	mock/mock_MapService.cpp mock/mock_MapServiceTinyH3M.cpp
 	mock/TinyMapGameTest.cpp mock/TinyH3MWriter.cpp mock/TinyH3MBuilder.cpp
 	mock/GameHandlerTestServer.cpp server/battles/BattleTestFixture.cpp
-	../AI/HorizonsAI/AdventurePlannerTest.cpp ../AI/HorizonsAI/GovernanceTest.cpp
+	../AI/HorizonsAI/AdventurePlannerTest.cpp ../AI/HorizonsAI/GovernanceTest.cpp ../AI/HorizonsAI/GuardStrengthTest.cpp
 	../AI/HorizonsAI/HorizonsAITest.cpp ../AI/HorizonsAI/RegionsTest.cpp
 	../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/SystemsUseTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp battleAI/HorizonsBattleAITest.cpp
 	battleAI/HorizonsBattleAIRejectionTest.cpp bonus/TownStructureBonusIdentifierTest.cpp)

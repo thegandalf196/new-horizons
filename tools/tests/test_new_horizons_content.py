@@ -1225,6 +1225,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(patch, {
             'core:ballista': {
                 'hitPoints': 300,
+                'aiValue': 665,
                 'abilities': {'shootingRange': {'type': 'LIMITED_SHOOTING_RANGE', 'val': 16}},
             },
             'core:catapult': {'hitPoints': 500},
@@ -1258,20 +1259,21 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_castle_role_swap_applies_the_four_authored_stat_rows(self):
         patch = load('Mods/new-horizons/Content/config/creatures/castle.json')
         expected = {
-            'core:swordsman': (8, 10, 5, 7, 30, 5, 7, 250),
-            'core:crusader': (10, 11, 6, 8, 35, 6, 7, 350),
-            'core:griffin': (9, 9, 4, 7, 30, 7, 5, 300),
-            'core:royalGriffin': (11, 11, 6, 9, 40, 9, 5, 450),
+            'core:swordsman': (8, 10, 5, 7, 30, 5, 7, 250, 374),
+            'core:crusader': (10, 11, 6, 8, 35, 6, 7, 350, 536),
+            'core:griffin': (9, 9, 4, 7, 30, 7, 5, 300, None),
+            'core:royalGriffin': (11, 11, 6, 9, 40, 9, 5, 450, None),  # valued with their raised statistics
         }
         self.assertEqual(set(patch), set(expected))
         for creature, values in expected.items():
             with self.subTest(creature=creature):
-                attack, defense, low, high, health, speed, growth, gold = values
+                attack, defense, low, high, health, speed, growth, gold, value = values
                 self.assertEqual(patch[creature], {
                     'attack': attack, 'defense': defense,
                     'damage': {'min': low, 'max': high},
                     'hitPoints': health, 'speed': speed, 'initiative': speed,
                     'growth': growth, 'cost': {'gold': gold},
+                    **({'aiValue': value} if value else {}),
                 })
         self.assertIn('config/creatures/castle.json', load('Mods/new-horizons/mod.json')['creatures'])
 

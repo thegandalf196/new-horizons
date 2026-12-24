@@ -179,6 +179,7 @@
 			"max": 14
 		},
 		"hitPoints": 30,
+		"aiValue": 964,
 		"shots": 16,
 		"growth": 3,
 		"cost": {
@@ -214,6 +215,7 @@
 			"max": 17
 		},
 		"hitPoints": 35,
+		"aiValue": 1208,
 		"shots": 20,
 		"growth": 3,
 		"graphics": {
@@ -321,6 +323,7 @@
 			"max": 11
 		},
 		"hitPoints": 35,
+		"aiValue": 530,
 		"growth": 4,
 		"cost": {
 			"gold": 450
@@ -338,6 +341,7 @@
 			"max": 12
 		},
 		"hitPoints": 40,
+		"aiValue": 640,
 		"growth": 4,
 		"cost": {
 			"gold": 550

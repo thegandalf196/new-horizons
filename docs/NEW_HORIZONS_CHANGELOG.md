@@ -57,6 +57,21 @@ Saves from 0.95.0 load. This version writes save format 1216.
   and kept in a surrender, whose price counts them. A gold badge on the stack
   shows how many fight.
 
+### Creatures
+
+- **Guards on random maps match the real strength of their creatures.** Griffins,
+  Magi and the eight elementals of Air, Water, Fire and Earth became much
+  stronger in New Horizons, but the map generator still counted them as they were
+  before. A post now holds about 25 Griffins where it held about 45, and these
+  creatures no longer guard small treasures. Genies became weaker, so their
+  guards are more numerous.
+- **Creatures inside Pandora's Boxes and offered by Seer Huts** follow the same
+  correction on new random maps: fewer Griffins, Magi and elementals, more
+  Genies.
+- **The strength shown for a guard, and its decision to join you, use the same
+  corrected figures,** also in games you have already started. Guards already on a
+  map keep their numbers.
+
 ### Interface
 
 - **Only the golden arrow opens a waiting choice.** Clicking the rest of a
