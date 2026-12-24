@@ -280,22 +280,26 @@ void CArtifactsOfHeroBase::enableKeyboardShortcuts()
 
 namespace
 {
-/// The status bar names what the hero loses at once when this worn item comes off.
-std::string removalCostText(const CGHeroInstance & hero, const ArtifactPosition & slot)
+/// The status bar names what the hero loses at once when this worn item comes off, or that the
+/// item was put on too late to help today.
+std::string itemDayText(const CGHeroInstance & hero, const ArtifactPosition & slot)
 {
 	if(!ArtifactUtils::isSlotEquipment(slot))
 		return {};
 	const auto movement = newHorizonsItemDay::movementCostOfRemoval(hero, slot);
 	const auto mana = newHorizonsItemDay::manaCostOfRemoval(hero, slot);
+	std::string tomorrow;
+	if(newHorizonsItemDay::slotBeginsTomorrow(hero, slot))
+		tomorrow = ". " + MetaString::createFromTextID("new-horizons.artifact.beginsTomorrow").toString(&GAME->translator());
 	if(movement <= 0 && mana <= 0)
-		return {};
+		return tomorrow;
 	auto text = MetaString::createFromTextID(movement > 0 && mana > 0 ? "new-horizons.artifact.removalCost.both"
 		: movement > 0 ? "new-horizons.artifact.removalCost.movement" : "new-horizons.artifact.removalCost.mana");
 	if(movement > 0)
 		text.replaceNumber(movement);
 	if(mana > 0)
 		text.replaceNumber(mana);
-	return ". " + text.toString(&GAME->translator());
+	return tomorrow + (tomorrow.empty() ? ". " : " ") + text.toString(&GAME->translator());
 }
 }
 
@@ -320,7 +324,7 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 			artPlace->text = supportEquipmentPresentation::description(*curArt->getType(), curHero);
 		if(slotInfo->locked)
 			return;
-		artPlace->hoverText += removalCostText(*curHero, slot);
+		artPlace->hoverText += itemDayText(*curHero, slot);
 
 		// If the artifact has charges, add charges information
 		if(curArt->getType()->isCharged())

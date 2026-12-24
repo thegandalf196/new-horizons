@@ -190,7 +190,7 @@ void TavernHeroesPool::onNewDay(bool completedDay)
 		if(recovery.bufferGain > 0)
 			heroPtr->grantBufferSpellPoints(recovery.bufferGain);
 		heroPtr->setMovementPoints(heroPtr->movementPointsLimit());
-		newHorizonsItemDay::recordRefill(*heroPtr);
+		newHorizonsItemDay::beginDay(*heroPtr);
 	}
 }
 

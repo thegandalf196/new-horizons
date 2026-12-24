@@ -206,7 +206,8 @@ Cell vision(const CGHeroInstance & hero)
 	Cell result;
 	result.value = std::to_string(sight);
 	result.help = "Vision radius: " + std::to_string(sight)
-		+ " tiles.\nScouting distance for clearing fog of war and discovering adventure map objects.";
+		+ " tiles.\nScouting distance for clearing fog of war and discovering adventure map objects."
+		+ "\nAn item that improves vision counts from the next day.";
 	return result;
 }
 }

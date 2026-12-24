@@ -50,7 +50,8 @@ bool appliesTo(const CGHeroInstance & hero)
 
 int fullDailyMovement(const CGHeroInstance & hero)
 {
-	return hero.movementPointsLimit();
+	// An item put on after the refill gave no Movement today, so it does not change the measure.
+	return hero.movementPointsLimit() - newHorizonsItemDay::idleMovement(hero);
 }
 
 void recordMarch(CGHeroInstance & hero, int day)

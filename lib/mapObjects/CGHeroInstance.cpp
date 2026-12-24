@@ -448,7 +448,15 @@ void CGHeroInstance::setMovementPoints(int points)
 
 ItemDay CGHeroInstance::getItemDay() const
 {
-	return itemDay ? *itemDay : newHorizonsItemDay::recordOfDay(*this);
+	auto result = itemDay ? *itemDay : newHorizonsItemDay::recordOfDay(*this);
+	if(!result.worn)
+		result.worn = newHorizonsItemDay::wornItems(*this);
+	return result;
+}
+
+bool CGHeroInstance::wasWornAtDawn(ArtifactID item) const
+{
+	return !itemDay || !itemDay->worn || itemDay->worn->contains(item);
 }
 
 void CGHeroInstance::recordItemDay(std::optional<ItemDay> day)
@@ -1797,7 +1805,21 @@ CStackBasicDescriptor CGHeroInstance::calculateNecromancy (const BattleResult &b
 int CGHeroInstance::getSightRadius() const
 {
 	int baseValue = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);
-	const int radius = applyBonuses(BonusType::SIGHT_RADIUS, baseValue);
+	int radius = applyBonuses(BonusType::SIGHT_RADIUS, baseValue);
+	const TConstBonusListPtr bonuses = getBonusesOfType(BonusType::SIGHT_RADIUS);
+	const auto idle = [this](const auto & bonus)
+	{
+		return bonus->source == BonusSource::ARTIFACT
+			&& newHorizonsItemDay::beginsTomorrow(*this, bonus->sid.template as<ArtifactID>());
+	};
+	if(std::ranges::any_of(*bonuses, idle))
+	{
+		BonusList counting;
+		for(const auto & bonus : *bonuses)
+			if(!idle(bonus))
+				counting.push_back(bonus);
+		radius = counting.totalValue(baseValue);
+	}
 	const int scouting = hasActivePerk("new-horizons:logistics", "new-horizons:logistics.scouting") ? 5 : 0;
 	return static_cast<int>(std::min<int64_t>(static_cast<int64_t>(radius) + scouting,
 		std::numeric_limits<int>::max()));

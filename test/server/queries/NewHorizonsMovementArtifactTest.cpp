@@ -22,6 +22,7 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/ArtifactLocation.h"
 #include "../../../lib/networkPacks/PacksForClient.h"
+#include "../../../lib/pathfinder/NewHorizonsMarchLeft.h"
 #include "../../../lib/pathfinder/TurnInfo.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
@@ -454,6 +455,128 @@ TEST_F(NewHorizonsMovementArtifactTest, AHeroWhoKeepsTheSpentDayInTheTavernKeeps
 	ASSERT_EQ(hero->movementPointsRemaining(), own - own / 2);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own - own / 2) << "The boots gave nothing today";
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, ASightItemCountsFromTheNextDawn)
+{
+	handler->onNewTurn();
+	const int sight = hero->getSightRadius();
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	EXPECT_EQ(hero->getSightRadius(), sight);
+	handler->onNewTurn();
+	EXPECT_EQ(hero->getSightRadius(), sight + 1);
+	takeOff(ArtifactPosition::MISC1);
+	EXPECT_EQ(hero->getSightRadius(), sight);
+	move(hero, ArtifactPosition::BACKPACK_START, hero, ArtifactPosition::MISC1);
+	EXPECT_EQ(hero->getSightRadius(), sight + 1) << "It was worn at dawn and is worn now";
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, ASightItemPassedOnServesOneHeroADay)
+{
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	handler->onNewTurn();
+	const int sight = other->getSightRadius();
+	move(hero, ArtifactPosition::MISC1, other, ArtifactPosition::MISC1);
+	EXPECT_EQ(other->getSightRadius(), sight);
+	handler->onNewTurn();
+	EXPECT_EQ(other->getSightRadius(), sight + 1);
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, ASaveInTheMiddleOfTheDayKeepsTheDawnOfSightItems)
+{
+	handler->onNewTurn();
+	const int sight = hero->getSightRadius();
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadFromMemory(gameState()->saveToMemory());
+	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight);
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, BoardingAndADayInTheTavernAreNoDawn)
+{
+	handler->onNewTurn();
+	const int sight = hero->getSightRadius();
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	ASSERT_NO_FATAL_FAILURE(board());
+	EXPECT_EQ(hero->getSightRadius(), sight);
+	rehire({5, 5, 0});
+	EXPECT_EQ(hero->getSightRadius(), sight);
+	handler->onNewTurn();
+	EXPECT_EQ(hero->getSightRadius(), sight + 1);
+}
+
+// Tired troops leave their hero a share of the daily Movement, and that share must not grow with
+// boots that gave nothing today.
+TEST_F(NewHorizonsMovementArtifactTest, BootsPutOnLaterDoNotChangeTheMeasureOfTheMarch)
+{
+	namespace march = newHorizonsMarchLeft;
+	handler->onNewTurn();
+	ASSERT_EQ(march::fullDailyMovement(*hero), own);
+	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
+	EXPECT_EQ(march::fullDailyMovement(*hero), own);
+	EXPECT_EQ(march::limitedMovement(*hero, march::FULL / 2), own / 2);
+	handler->onNewTurn();
+	EXPECT_EQ(march::fullDailyMovement(*hero), own + 60);
+	EXPECT_EQ(march::limitedMovement(*hero, march::FULL / 2), (own + 60) / 2);
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, TheMarchIsMeasuredWithTheItemsThatARescaleCounted)
+{
+	namespace march = newHorizonsMarchLeft;
+	handler->onNewTurn();
+	give(hero, "core:admiralsHat", ArtifactPosition::HEAD);
+	ASSERT_NO_FATAL_FAILURE(board());
+	EXPECT_EQ(march::fullDailyMovement(*hero), own + 150);
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, ItemsPutOnTodayAreNamedUntilTomorrow)
+{
+	namespace day = newHorizonsItemDay;
+	handler->onNewTurn();
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
+	give(hero, "core:crownOfTheSupremeMagi", ArtifactPosition::HEAD);
+	EXPECT_TRUE(day::slotBeginsTomorrow(*hero, ArtifactPosition::MISC1));
+	EXPECT_TRUE(day::slotBeginsTomorrow(*hero, ArtifactPosition::FEET));
+	EXPECT_FALSE(day::slotBeginsTomorrow(*hero, ArtifactPosition::HEAD)) << "Attributes count at once";
+	handler->onNewTurn();
+	EXPECT_FALSE(day::slotBeginsTomorrow(*hero, ArtifactPosition::MISC1));
+	EXPECT_FALSE(day::slotBeginsTomorrow(*hero, ArtifactPosition::FEET));
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, PartsOfAnAssembledItemCountAsWorn)
+{
+	namespace day = newHorizonsItemDay;
+	give(hero, "core:admiralsHat", ArtifactPosition::HEAD);
+	handler->onNewTurn();
+	const auto noted = hero->getItemDay().worn;
+	ASSERT_TRUE(noted);
+	for(const auto * key : {"core:admiralsHat", "core:seaCaptainsHat", "core:necklaceOfOceanGuidance"})
+		EXPECT_TRUE(noted->contains(artifact(key))) << key;
+	DisassembledArtifact apart;
+	apart.al = ArtifactLocation(hero->id, ArtifactPosition::HEAD);
+	handler->sendAndApply(apart);
+	const auto worn = day::wornItems(*hero);
+	EXPECT_FALSE(worn.contains(artifact("core:admiralsHat")));
+	EXPECT_TRUE(worn.contains(artifact("core:seaCaptainsHat")));
+	EXPECT_TRUE(worn.contains(artifact("core:necklaceOfOceanGuidance")));
+	for(const auto & item : worn)
+		EXPECT_FALSE(day::beginsTomorrow(*hero, item));
+}
+
+TEST_F(NewHorizonsMovementArtifactTest, ASaveWithoutTheNoteOfTheDawnCountsWhatIsWorn)
+{
+	handler->onNewTurn();
+	const int sight = hero->getSightRadius();
+	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	CMemorySerializer older;
+	older.oser.version = ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT;
+	older.oser & *gameState();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT});
+	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight + 1);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)

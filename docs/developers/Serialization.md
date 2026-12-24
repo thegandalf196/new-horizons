@@ -2,10 +2,10 @@
 
 ## Current save boundary
 
-The current writer uses format **1215**, `NEW_HORIZONS_ITEM_MOVEMENT`;
+The current writer uses format **1216**, `NEW_HORIZONS_OUTFITS`;
 the minimum accepted format stays **1209**.
 
-### Movement from worn items
+### Worn items and the day
 
 Each hero stores how much of the Movement they have now comes from worn items
 (`ItemDay`, [ItemDay.h](../../lib/mapObjects/ItemDay.h)): land or sea,
@@ -18,6 +18,12 @@ Movement goes through `recordGift` and gives the items no part. A packet that
 changes equipment takes away the recorded amount of an item that comes off, once
 after the complete packet, and removes it from the record. Without the record a save
 could not tell boots worn at the refill from boots put on later, which cost nothing.
+
+`ItemDay::worn` notes the items worn when the day began, with the parts inside assembled
+ones. `beginDay` writes it at dawn; a refill, boarding or a stay in the tavern does not. An
+effect on the map that is no amount (today sight from items) counts only if the item is in
+this note and is worn now. New effects of that kind ask `beginsTomorrow`. Format 1215 has
+no note, and every item worn at the load then counts.
 
 A hero from format 1214 or earlier has no record. Every item worn at that moment then
 counts as worn since morning. A writer of an older format omits the record. The same

@@ -1307,7 +1307,7 @@ void GameStatePackVisitor::visitGiveHero(GiveHero & pack)
 
 	h->setOwner(pack.player);
 	h->setMovementPoints(h->movementPointsLimit());
-	newHorizonsItemDay::recordRefill(*h);
+	newHorizonsItemDay::beginDay(*h);
 	h->setAnchorPos(h->convertFromVisitablePos(oldVisitablePos));
 	gs.getPlayerState(h->getOwner())->addOwnedObject(h);
 
@@ -1898,7 +1898,7 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 		if(auto * hero = gs.getHero(movePack.hid))
 			hero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
 	for(auto * hero : gs.getMap().getObjects<CGHeroInstance>())
-		newHorizonsItemDay::recordRefill(*hero);
+		newHorizonsItemDay::beginDay(*hero);
 
 	gs.heroesPool->onNewDay(pack.day > 1);
 

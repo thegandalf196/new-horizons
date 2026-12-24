@@ -349,6 +349,7 @@ public:
 	/// What worn items added to today's Movement. Without a record every item worn now counts as worn since morning.
 	ItemDay getItemDay() const;
 	void recordItemDay(std::optional<ItemDay> day);
+	bool wasWornAtDawn(ArtifactID item) const;
 	const HeroChoiceQueue & getChoices() const { return choices; }
 	/// For the packs that change the choices of every game state copy alike.
 	HeroChoiceQueue & accessChoices() { return choices; }

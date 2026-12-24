@@ -323,8 +323,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES = 1213, // players who saw a neutral army's exact numbers before a fight
 	NEW_HORIZONS_PENDING_HERO_CHOICES = 1214, // level-up choices wait on the hero, also with the battle's held answer
 	NEW_HORIZONS_ITEM_MOVEMENT = 1215, // the Movement that worn items gave a hero this morning
+	NEW_HORIZONS_OUTFITS = 1216, // the items a hero wore at dawn
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_ITEM_MOVEMENT,
+	CURRENT = NEW_HORIZONS_OUTFITS,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

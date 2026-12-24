@@ -31,6 +31,23 @@ void scale(ItemDay & record, int64_t part, int64_t whole)
 	std::erase_if(record.given, [](const auto & entry) { return entry.second <= 0; });
 }
 
+void addWithParts(std::set<ArtifactID> & result, const CArtifactInstance & item)
+{
+	result.insert(item.getTypeId());
+	for(const auto & part : item.getPartsInfo())
+		result.insert(part.getArtifact()->getTypeId());
+}
+
+bool sailing(const CGHeroInstance & hero)
+{
+	return hero.inBoat() && hero.getBoat()->layer == EPathfindingLayer::SAIL;
+}
+
+bool changesMovement(const CGHeroInstance & hero)
+{
+	return !hero.inBoat() || sailing(hero);
+}
+
 /// The worn item in the slot and the parts it is made of.
 std::set<ArtifactID> itemsIn(const CGHeroInstance & hero, ArtifactPosition slot)
 {
@@ -39,9 +56,7 @@ std::set<ArtifactID> itemsIn(const CGHeroInstance & hero, ArtifactPosition slot)
 	const auto * item = place && !place->locked ? place->getArt() : nullptr;
 	if(!item)
 		return result;
-	result.insert(item->getTypeId());
-	for(const auto & part : item->getPartsInfo())
-		result.insert(part.getArtifact()->getTypeId());
+	addWithParts(result, *item);
 	// A second copy that stays on keeps the effect.
 	for(const auto & [other, info] : hero.artifactsWorn)
 		if(other != slot && !info.locked && info.getArt())
@@ -79,10 +94,9 @@ std::map<ArtifactID, int32_t> added(const CGHeroInstance & hero, bool sea)
 ItemDay recordOfDay(const CGHeroInstance & hero)
 {
 	ItemDay result;
-	const auto * boat = hero.inBoat() ? hero.getBoat() : nullptr;
-	result.sea = boat && boat->layer == EPathfindingLayer::SAIL;
+	result.sea = sailing(hero);
 	// An airship has its own daily Movement, which no item changes.
-	if(!boat || result.sea)
+	if(changesMovement(hero))
 		result.given = added(hero, result.sea);
 	return result;
 }
@@ -91,7 +105,9 @@ void recordRefill(CGHeroInstance & hero)
 {
 	if(!hero.usesNewHorizonsMovement())
 		return;
+	auto worn = hero.getItemDay().worn;
 	auto record = recordOfDay(hero);
+	record.worn = std::move(worn);
 	if(!record.given.empty())
 	{
 		const int32_t limit = hero.movementPointsLimit();
@@ -100,6 +116,66 @@ void recordRefill(CGHeroInstance & hero)
 			scale(record, std::min(hero.movementPointsRemaining(), limit), limit);
 	}
 	hero.recordItemDay(std::move(record));
+}
+
+void beginDay(CGHeroInstance & hero)
+{
+	if(!hero.usesNewHorizonsMovement())
+		return;
+	ItemDay dawn;
+	dawn.worn = wornItems(hero);
+	hero.recordItemDay(std::move(dawn));
+	recordRefill(hero);
+}
+
+std::set<ArtifactID> wornItems(const CGHeroInstance & hero)
+{
+	std::set<ArtifactID> result;
+	for(const auto & [slot, info] : hero.artifactsWorn)
+		if(!info.locked && info.getArt())
+			addWithParts(result, *info.getArt());
+	return result;
+}
+
+bool beginsTomorrow(const CGHeroInstance & hero, ArtifactID item)
+{
+	return hero.usesNewHorizonsMovement() && !hero.wasWornAtDawn(item) && wornItems(hero).contains(item);
+}
+
+bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
+{
+	if(!hero.usesNewHorizonsMovement())
+		return false;
+	const auto items = itemsIn(hero, slot);
+	if(items.empty())
+		return false;
+	const TConstBonusListPtr sight = hero.getBonusesOfType(BonusType::SIGHT_RADIUS);
+	for(const auto & bonus : *sight)
+		if(bonus->source == BonusSource::ARTIFACT && items.contains(bonus->sid.as<ArtifactID>())
+			&& !hero.wasWornAtDawn(bonus->sid.as<ArtifactID>()))
+			return true;
+	if(!changesMovement(hero))
+		return false;
+	const auto day = hero.getItemDay();
+	const auto movement = added(hero, sailing(hero));
+	return std::ranges::any_of(items, [&](ArtifactID item) { return movement.contains(item) && !day.given.contains(item); });
+}
+
+int32_t idleMovement(const CGHeroInstance & hero)
+{
+	if(!hero.usesNewHorizonsMovement() || !changesMovement(hero))
+		return 0;
+	const bool sea = sailing(hero);
+	const TConstBonusListPtr bonuses = hero.getBonusesOfType(BonusType::MOVEMENT,
+		sea ? BonusCustomSubtype::heroMovementSea : BonusCustomSubtype::heroMovementLand);
+	if(std::ranges::none_of(*bonuses, [](const auto & bonus) { return bonus->source == BonusSource::ARTIFACT; }))
+		return 0;
+	const auto day = hero.getItemDay();
+	int32_t result = 0;
+	for(const auto & [item, amount] : added(hero, sea))
+		if(!day.given.contains(item))
+			result += amount;
+	return result;
 }
 
 void recordGift(CGHeroInstance & hero, int32_t before)
