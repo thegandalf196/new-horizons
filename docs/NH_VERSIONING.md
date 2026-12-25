@@ -57,13 +57,13 @@ after which updates arrive as usual.
 The repository has two long-lived branches. `beta` is the development and Beta
 line: development commits, the Windows tests and the repository-contract checks
 run there, and beta tags are cut on it. `main` is the Stable line and receives
-only Stable promotions and Stable hotfixes. `main` is currently at 0.94.3
+only Stable promotions and Stable hotfixes. `main` is currently at 0.95.0
 (Stable).
 
 Stable releases are ordinary GitHub releases; the launchers' Stable track only
 accepts the official latest release, never a release candidate. Betas are
 GitHub prereleases built from tags on `beta`, versioned `MAJOR.MINOR.0-beta.N`
-for the next stable MINOR (0.95.0-beta.1 … while Stable is 0.94.x). Release
+for the next stable MINOR (0.96.0-beta.1 … while Stable is 0.95.x). Release
 candidates are prereleases built on `main` (see below). The Beta track offers
 only prereleases with a `-beta.N` or `-rc.N` version: the newest one, when it is
 newer than both installed tracks (an empty Beta track therefore needs one newer
