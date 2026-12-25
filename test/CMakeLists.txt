@@ -943,6 +943,7 @@ set(test_SRCS
 		battle/SylvanLuckStatusPresentationTest.cpp
 		battle/LuckSerendipityStateTest.cpp
 		server/battles/NewHorizonsElementalOrbsTest.cpp
+		server/battles/CreatureWindowValuesTest.cpp
 		server/battles/NewHorizonsCabirRepairTest.cpp
 		spells/NewHorizonsIncomingElementDamageTest.cpp
 		server/battles/NewHorizonsMagicResistanceTest.cpp

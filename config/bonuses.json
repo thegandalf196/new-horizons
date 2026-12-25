@@ -837,7 +837,14 @@
 	"SPELL_CAST_COUNTER" : {},
 	"SPELL_DAMAGE" : {},
 	"ELEMENTAL_SPELL_DAMAGE" : {
-		"description" : "Increases final magical damage for explicitly tagged spell elements, independently of Magic Schools"
+		"graphics": {"icon": "NH_ability_elemental_affinity.png"},
+		"description" : "Damage of this creature's element spells: +${val}%.",
+		"subtypeDescriptions" : {
+			"bonusSubtype.spellElementFire" : "Damage of this creature's Fire spells: +${val}%.",
+			"bonusSubtype.spellElementWater" : "Damage of this creature's Frost spells: +${val}%.",
+			"bonusSubtype.spellElementAir" : "Damage of this creature's Air spells: +${val}%.",
+			"bonusSubtype.spellElementEarth" : "Damage of this creature's Earth spells: +${val}%."
+		}
 	},
 	"ELEMENTAL_SPELL_DAMAGE_RECEIVED" : {
 		"graphics": {"icon": "NH_ability_elemental_affinity.png"},

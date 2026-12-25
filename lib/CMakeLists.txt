@@ -1178,6 +1178,7 @@ set(lib_MAIN_SRCS
 	spells/RunicReturn.cpp
 	spells/BonusCaster.cpp
 	spells/IncomingSpellDamage.cpp
+	spells/CreatureSpellElements.cpp
 	spells/ElementalResistanceRows.cpp
 	spells/MassSpellForecast.cpp
 	spells/ChainHopForecast.cpp
@@ -2399,6 +2400,7 @@ set(lib_MAIN_HEADERS
 	spells/MagicalDamageReduction.h
 	spells/MagicalPenetrationReaders.h
 	spells/IncomingMagicalDamage.h
+	spells/CreatureSpellElements.h
 	spells/ElementalResistanceRows.h
 	spells/MassSpellForecast.h
 	spells/ChainHopForecast.h

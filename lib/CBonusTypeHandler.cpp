@@ -32,6 +32,7 @@
 #include "texts/PercentageFormatting.h"
 #include "json/JsonUtils.h"
 #include "spells/CSpellHandler.h"
+#include "spells/CreatureSpellElements.h"
 
 ///CBonusType
 
@@ -73,6 +74,11 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 {
 	if(!bearer)
 		throw std::runtime_error("CBonusTypeHandler::bonusToString: invalid bonus system node!"); 
+
+	// It reaches the whole army and matters only to creatures that cast such a spell.
+	if(bonus->type == BonusType::ELEMENTAL_SPELL_DAMAGE
+		&& !spells::castsDamageOfElement(*bearer, static_cast<SpellDamageElement>(bonus->subtype.getNum())))
+		return "";
 
 	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
 		if(const auto * stack = dynamic_cast<const CStack *>(bearer); stack && stack->getBattle()
