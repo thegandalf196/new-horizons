@@ -855,15 +855,6 @@ set(test_SRCS
 		server/battles/NewHorizonsMandateOfHeavenPacketsTest.cpp
 		server/battles/NewHorizonsFrailtyTest.cpp
 		server/battles/NewHorizonsWarArtifactTest.cpp
-		server/battles/ReworkedArtifactsTest.cpp
-		server/battles/ReworkedSpellItemsTest.cpp
-		server/battles/ReworkedCompanionItemsTest.cpp
-		server/battles/NewBodyAndHeadItemsTest.cpp
-		server/battles/NewCloakAndCharmItemsTest.cpp
-		server/battles/NewHandItemsTest.cpp
-		server/battles/ReworkedTrinketsTest.cpp
-		server/battles/ItemEffectsTest.cpp
-		server/battles/ReworkedArmorAndAmmunitionTest.cpp
 		server/battles/LifeDrainTest.cpp
 		server/battles/SoulStealTest.cpp
 		server/battles/SummonGuardiansTest.cpp
@@ -1246,7 +1237,6 @@ set(test_SRCS
 		server/queries/NewHorizonsGlyphsOfFearTest.cpp
 		server/NewHorizonsEconomyTest.cpp
 		server/NewHorizonsEstatesPricesTest.cpp
-		server/NewTownItemsTest.cpp
 		server/NewHorizonsDomesticationTest.cpp
 		hero/HistoricalLevelOfferFixture.h
 		hero/PinnedStartingPerks.h
@@ -1340,6 +1330,16 @@ set(test_SRCS
 		mock/TinyMapGameTest.cpp
 		mock/TinyH3MWriter.cpp
 		mock/TinyH3MBuilder.cpp
+		server/battles/ReworkedArtifactsTest.cpp
+		server/battles/ReworkedSpellItemsTest.cpp
+		server/battles/ReworkedCompanionItemsTest.cpp
+		server/battles/NewBodyAndHeadItemsTest.cpp
+		server/battles/NewCloakAndCharmItemsTest.cpp
+		server/battles/NewHandItemsTest.cpp
+		server/battles/ReworkedTrinketsTest.cpp
+		server/battles/ItemEffectsTest.cpp
+		server/battles/ReworkedArmorAndAmmunitionTest.cpp
+		server/NewTownItemsTest.cpp
 )
 
 set(test_HEADERS

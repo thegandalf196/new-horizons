@@ -115,9 +115,6 @@ set(vcmiservercommon_SRCS
 		battles/BattleRejectedActionRecovery.cpp
 		battles/BattleWisdomRecovery.cpp
 	battles/BattleResultProcessor.cpp
-	battles/ItemRoundEffects.cpp
-	battles/ItemOpenings.cpp
-	battles/ItemVictoryRewards.cpp
 		battles/NewHorizonsWellspringRecovery.cpp
 		battles/NewHorizonsRaisedArmy.cpp
 		battles/NewHorizonsNecromancyDelivery.cpp
@@ -174,7 +171,6 @@ set(vcmiservercommon_SRCS
 		GovernorProjectService.cpp
 		GovernorProjectService.h
 		GovernorExpansionService.cpp
-		ItemVisits.cpp
 		GovernorFactionService.cpp
 		TownSpecializationVisit.cpp
 		TownSpecializationVisit.h
@@ -198,6 +194,10 @@ set(vcmiservercommon_SRCS
 	LobbyExtraOptions.cpp
 		TurnTimerHandler.cpp
 		TurnStartVisitScheduler.cpp
+	battles/ItemRoundEffects.cpp
+	battles/ItemOpenings.cpp
+	battles/ItemVictoryRewards.cpp
+		ItemVisits.cpp
 )
 
 set(vcmiservercommon_HEADERS

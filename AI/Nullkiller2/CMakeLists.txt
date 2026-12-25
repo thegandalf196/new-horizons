@@ -104,7 +104,6 @@ set(Nullkiller2_SRCS
 		AIStatus.cpp
 		AIGatewayLevelUp.cpp
 		WarMachinePurchasing.cpp
-		ItemEffectScore.cpp
 		TownArtifactPurchasing.cpp
 		Engine/VisitResourceValue.cpp
 		EstatesAdministration.cpp
@@ -128,6 +127,7 @@ set(Nullkiller2_SRCS
 		Helpers/LevelUpOfferState.cpp
 		Helpers/ArmyUpgradeSelection.cpp
 		Helpers/ArmyUpgradeExecution.cpp
+		ItemEffectScore.cpp
 )
 
 set(Nullkiller2_HEADERS

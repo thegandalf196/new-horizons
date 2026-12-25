@@ -3055,5 +3055,654 @@
 			"description": "While equipped, the hero's first Lightning Bolt or Chain Lightning in each battle strikes its first target again when the next round begins, for 50% of the damage.",
 			"event": "The bottle is no larger than a thumb, and there is weather in it. Far away, you hear it thunder."
 		}
+	},
+	"stormFeatherStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementAir",
+				"val": 25,
+				"valueType": "BASE_NUMBER"
+			},
+			"initiative": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/stormFeatherStaff-44.png",
+			"scenarioBonus": "nh/artifacts/stormFeatherStaff-58x64.png",
+			"map": "nh/artifacts/stormFeatherStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of Nine Feathers",
+			"description": "While equipped, the hero's Air spells deal 25% more damage. Your creatures have +1 Initiative. It takes both hands.",
+			"event": "Nine feathers hang on a staff in still air, and all nine of them are moving."
+		}
+	},
+	"bankedFireStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": 25,
+				"valueType": "BASE_NUMBER"
+			},
+			"havoc": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:havoc",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bankedFireStaff-44.png",
+			"scenarioBonus": "nh/artifacts/bankedFireStaff-58x64.png",
+			"map": "nh/artifacts/bankedFireStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Banked Fire",
+			"description": "While equipped, the hero's Fire spells deal 25% more damage. The hero has +10 Spell Power for Havoc spells. It takes both hands.",
+			"event": "The ashes of the camp are cold. The staff that someone pushed into them is not."
+		}
+	},
+	"rootstoneStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"earth": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementEarth",
+				"val": 20,
+				"valueType": "BASE_NUMBER"
+			},
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/rootstoneStaff-44.png",
+			"scenarioBonus": "nh/artifacts/rootstoneStaff-58x64.png",
+			"map": "nh/artifacts/rootstoneStaff-map.png"
+		},
+		"text": {
+			"name": "Rootstone Staff",
+			"description": "While equipped, the hero's Earth spells deal 20% more damage. The hero has +15 Spell Power for Nature spells. It takes both hands.",
+			"event": "A root holds a boulder in its fist. When you pull, the root comes along and the boulder does not let go."
+		}
+	},
+	"openQuestionStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"spellPower": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "spellpower",
+				"val": 15,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			},
+			"knowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": 5,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/openQuestionStaff-44.png",
+			"scenarioBonus": "nh/artifacts/openQuestionStaff-58x64.png",
+			"map": "nh/artifacts/openQuestionStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Open Question",
+			"description": "While equipped, the hero has 15% more of their own Spell Power and 5% more of their own Knowledge. It takes both hands.",
+			"event": "Two scholars have argued over this staff for thirty years. They give it to you so that they can argue about you."
+		}
+	},
+	"longMarchStandard": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"leadership": {
+				"type": "LEADERSHIP",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"morale": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/longMarchStandard-44.png",
+			"scenarioBonus": "nh/artifacts/longMarchStandard-58x64.png",
+			"map": "nh/artifacts/longMarchStandard-map.png"
+		},
+		"text": {
+			"name": "Standard of the Long March",
+			"description": "While equipped, the hero has +500 Leadership. Your creatures have +1 Morale. It takes both hands.",
+			"event": "A torn flag stands on the pass. Four armies carried it up here, and nobody carried it down."
+		}
+	},
+	"greatArbalest": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"bolts": {
+				"type": "ENEMY_DEFENCE_REDUCTION",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE",
+				"effectRange": "ONLY_DISTANCE_FIGHT",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"slow": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": -2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greatArbalest-44.png",
+			"scenarioBonus": "nh/artifacts/greatArbalest-58x64.png",
+			"map": "nh/artifacts/greatArbalest-map.png"
+		},
+		"text": {
+			"name": "Great Arbalest",
+			"description": "While equipped, the ranged attacks of your creatures ignore 25% of the target's Defense. Your shooters have -2 Initiative. It takes both hands.",
+			"event": "It takes two people to draw this crossbow. Both of them have left, in opposite directions."
+		}
+	},
+	"heartwoodBow": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"range": {
+				"type": "SHOOTING_RANGE",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/heartwoodBow-44.png",
+			"scenarioBonus": "nh/artifacts/heartwoodBow-58x64.png",
+			"map": "nh/artifacts/heartwoodBow-map.png"
+		},
+		"text": {
+			"name": "Heartwood Bow",
+			"description": "While equipped, your shooters have +2 Range. It takes both hands.",
+			"event": "The bow was cut from the middle of a very old yew. It bends, but it lets you know that it need not."
+		}
+	},
+	"greeningStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"growth": {
+				"type": "HP_REGENERATION",
+				"val": 10,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greeningStaff-44.png",
+			"scenarioBonus": "nh/artifacts/greeningStaff-58x64.png",
+			"map": "nh/artifacts/greeningStaff-map.png"
+		},
+		"text": {
+			"name": "Greening Staff",
+			"description": "While equipped, the hero has +20 Spell Power for Nature spells. Your living creatures heal 10 Health every round. The fallen do not return. It takes both hands.",
+			"event": "You lean the staff against a wall for the night. In the morning it has leaves, and so has the wall."
+		}
+	},
+	"quarrymanPick": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"armor": {
+				"type": "ENEMY_DEFENCE_REDUCTION",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"effectRange": "ONLY_MELEE_FIGHT",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"ore": {
+				"type": "GENERATE_RESOURCE",
+				"subtype": "resource.ore",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/quarrymanPick-44.png",
+			"scenarioBonus": "nh/artifacts/quarrymanPick-58x64.png",
+			"map": "nh/artifacts/quarrymanPick-map.png"
+		},
+		"text": {
+			"name": "Quarryman's Great Pick",
+			"description": "While equipped, the melee attacks of your creatures ignore 15% of the target's Defense. Brings 2 Ore each day. It takes both hands.",
+			"event": "The quarry closed when the rock ran out. The pick is still in the last block, up to the handle."
+		}
+	},
+	"shipbreakerAnchor": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"swing": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"deck": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "water"
+					}
+				]
+			},
+			"weight": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/shipbreakerAnchor-44.png",
+			"scenarioBonus": "nh/artifacts/shipbreakerAnchor-58x64.png",
+			"map": "nh/artifacts/shipbreakerAnchor-map.png"
+		},
+		"text": {
+			"name": "Shipbreaker Anchor",
+			"description": "While equipped, your creatures deal 10% more melee damage, and 20% more in battles at sea. The hero has 20 less land Movement. It takes both hands.",
+			"event": "A ship lies on the beach with a hole in its side. The anchor that made the hole belongs to another ship."
+		}
+	},
+	"longNoonStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"blessings": {
+				"type": "SPELL_DURATION",
+				"subtype": "spellsHelpful",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/longNoonStaff-44.png",
+			"scenarioBonus": "nh/artifacts/longNoonStaff-58x64.png",
+			"map": "nh/artifacts/longNoonStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Long Noon",
+			"description": "While equipped, the hero has +15 Spell Power for Light spells, and the hero's helpful spells last 1 round longer. It takes both hands.",
+			"event": "The sundial has no shadow. A staff leans on it, and near the staff it has been noon since yesterday."
+		}
+	},
+	"tidewardenTrident": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 8,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"water": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tidewardenTrident-44.png",
+			"scenarioBonus": "nh/artifacts/tidewardenTrident-58x64.png",
+			"map": "nh/artifacts/tidewardenTrident-map.png"
+		},
+		"text": {
+			"name": "Tidewarden's Trident",
+			"description": "While equipped, your creatures deal 8% more melee damage. The hero's Frost spells deal 15% more damage. It takes both hands.",
+			"event": "The tide goes out farther than it should. At the lowest mark a trident is waiting to be relieved."
+		}
+	},
+	"balladLute": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"willing": {
+				"type": "NEUTRAL_JOINING_THRESHOLD",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"morale": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/balladLute-44.png",
+			"scenarioBonus": "nh/artifacts/balladLute-58x64.png",
+			"map": "nh/artifacts/balladLute-map.png"
+		},
+		"text": {
+			"name": "Ballad Lute",
+			"description": "While equipped, neutral armies are 10% more willing to join the hero. Your creatures have +1 Morale. It takes both hands.",
+			"event": "The singer sold the lute for a horse and a head start. The songs, it seems, were about real people."
+		}
+	},
+	"chainedCodex": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"level1": {
+				"type": "SPELLS_OF_LEVEL",
+				"subtype": "spellLevel1",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"level2": {
+				"type": "SPELLS_OF_LEVEL",
+				"subtype": "spellLevel2",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"level3": {
+				"type": "SPELLS_OF_LEVEL",
+				"subtype": "spellLevel3",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"weight": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "spellpower",
+				"val": -20,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/chainedCodex-44.png",
+			"scenarioBonus": "nh/artifacts/chainedCodex-58x64.png",
+			"map": "nh/artifacts/chainedCodex-map.png"
+		},
+		"text": {
+			"name": "The Chained Codex",
+			"description": "While equipped, the hero knows every spell of levels 1 to 3. The hero has 20% less of their own Spell Power. It takes both hands.",
+			"event": "The library lent out everything except this book. You take the chain as well."
+		}
+	},
+	"mootSplitter": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"melee": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"open": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": -2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					"CREATURES_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mootSplitter-44.png",
+			"scenarioBonus": "nh/artifacts/mootSplitter-58x64.png",
+			"map": "nh/artifacts/mootSplitter-map.png"
+		},
+		"text": {
+			"name": "Moot-Splitter Great Axe",
+			"description": "While equipped, your creatures deal 15% more melee damage and have -2 Defense. It takes both hands.",
+			"event": "The council table is in two halves. The axe that settled the matter still stands between them."
+		}
 	}
 }

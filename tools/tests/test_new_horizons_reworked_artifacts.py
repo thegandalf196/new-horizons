@@ -66,6 +66,7 @@ class ReworkedArtifactTest(unittest.TestCase):
         for artifact, entry in self.new.items():
             with self.subTest(artifact=artifact):
                 self.assertTrue(entry['text']['description'].startswith('While equipped, '))
+                self.assertEqual('alsoOccupies' in entry, entry['text']['description'].endswith(' It takes both hands.'))
                 self.assertTrue(entry['text']['name'] and entry['text']['event'])
                 self.assertEqual(entry['value'], PRICES[entry['class']])
                 self.assertEqual(entry['graphics'], {

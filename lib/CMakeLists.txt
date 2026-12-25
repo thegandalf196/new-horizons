@@ -222,7 +222,6 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementWalkAftermath.cpp
 	battle/engagement/EngagementWalkShares.cpp
 	battle/DamageFinalization.cpp
-	battle/DoubleDamageChance.cpp
 	battle/ResidualLife.cpp
 	battle/DamagePayloadPreparation.cpp
 	battle/DamageOrderPayload.cpp
@@ -242,9 +241,6 @@ set(lib_MAIN_SRCS
 	battle/HeroCommandCoefficientMath.cpp
 	battle/HeroCommandCoefficientQueries.cpp
 	battle/BattleInfo.cpp
-	battle/ItemBattleRounds.cpp
-	battle/ItemStrikes.cpp
-	battle/AfflictionDamage.cpp
 	battle/BattleFortifications.cpp
 	battle/BattleOrderPresence.cpp
 	battle/AttackBaseDamageRoll.cpp
@@ -709,7 +705,6 @@ set(lib_MAIN_SRCS
 	bonuses/NativeBonusGraphAdmission.cpp
 	bonuses/PreparedBonusGraphStorage.cpp
 	bonuses/IBonusBearer.cpp
-	bonuses/ItemEffects.cpp
 	bonuses/Limiters.cpp
 	bonuses/HasAnotherBonusLimiter.cpp
 	bonuses/LimiterSerialization.cpp
@@ -1200,8 +1195,6 @@ set(lib_MAIN_SRCS
 	spells/HeroCastInitialization.cpp
 	spells/NewHorizonsMindtap.cpp
 	spells/HeroSpellCastContext.cpp
-	spells/ItemGrimoire.cpp
-	spells/ItemSpellRules.cpp
 	spells/SpellEffectPreview.cpp
 	spells/NewHorizonsTimedUtility.cpp
 	spells/NewHorizonsTimedMagnitudes.cpp
@@ -1371,6 +1364,13 @@ set(lib_MAIN_SRCS
 	gameState/RememberedObjectsCheck.cpp
 	entities/hero/ArmySpeedSpecialty.cpp
 	gameState/RememberedMap.cpp
+	battle/DoubleDamageChance.cpp
+	battle/ItemBattleRounds.cpp
+	battle/ItemStrikes.cpp
+	battle/AfflictionDamage.cpp
+	bonuses/ItemEffects.cpp
+	spells/ItemGrimoire.cpp
+	spells/ItemSpellRules.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
