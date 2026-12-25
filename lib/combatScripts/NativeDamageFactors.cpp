@@ -253,6 +253,8 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	result[22] = attacker.has(BonusType::HATES_TRAIT) ? facts.hatedTraits / 100 : 0;
 	if(attacker.has(BonusType::HATES_FACTION))
 		result[22] += facts.hatedFaction / 100;
+	if(attacker.has(BonusType::HATES_LEVEL))
+		result[22] += facts.hatedLevel / 100;
 	if(attacker.has(BonusType::REVENGE))
 		result[23] = std::sqrt((attacker.baseAmount + 1) * attacker.maxHealth
 			/ (attacker.availableHealth + attacker.maxHealth) - 1);

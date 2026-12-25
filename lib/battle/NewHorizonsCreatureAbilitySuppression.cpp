@@ -99,6 +99,7 @@ bool isMindbreakerSuppressedType(const BonusType type)
 		case BonusType::HATE:
 		case BonusType::HATES_TRAIT:
 		case BonusType::HATES_FACTION:
+		case BonusType::HATES_LEVEL:
 		case BonusType::JOUSTING:
 		case BonusType::NO_DISTANCE_PENALTY:
 		case BonusType::NO_WALL_PENALTY:

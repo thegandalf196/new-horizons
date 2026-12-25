@@ -17,6 +17,11 @@ namespace itemSpellRules
 /// Spell Power of the hero for this spell: points for its School, then the shares of the battle.
 DLL_LINKAGE int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower);
 
+/// Whether the item that strengthens the first spell of a battle still waits for it.
+DLL_LINKAGE bool firstSpellWaits(const IBonusBearer & hero);
+/// Points of Magic Resistance, in basis points, that this first spell ignores.
+DLL_LINKAGE int32_t firstSpellPenetration(const IBonusBearer & hero);
+
 /// Price after the percentages and points of items. Discounts round up, as every other one, and leave at least one point.
 DLL_LINKAGE int32_t reducedCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost);
 /// Points that an item of the other hero adds to this spell.

@@ -51,6 +51,26 @@ int32_t worth(const Bonus & bonus)
 			return bonus.val * 1000;
 		case BonusType::HATES_FACTION: // one enemy in nine
 			return bonus.val * 100;
+		case BonusType::HATES_LEVEL: // two levels of seven, and the strongest
+			return bonus.val * 250;
+		case BonusType::RETALIATION_DAMAGE: // while it Holds
+			return bonus.val * 150;
+		case BonusType::OPPORTUNITY_ATTACKS:
+			return bonus.val * 3000;
+		case BonusType::MELEE_SWEEP:
+			return bonus.val * 250;
+		case BonusType::ROUND_MENDING:
+			return 5000 + bonus.val * 50;
+		case BonusType::FALLEN_ENEMIES_RISE:
+			return bonus.val * 250;
+		case BonusType::MANA_FROM_FALLEN:
+			return bonus.val * 700;
+		case BonusType::EXECUTION_DREAD:
+			return bonus.val * 5000;
+		case BonusType::FIRST_SPELL_POWER:
+			return bonus.val * 200;
+		case BonusType::ELEMENT_SPELL_SLOW:
+			return bonus.val * 2000;
 		case BonusType::HERO_SPELL_DAMAGE_RECEIVED: // for one level of spells
 			return -bonus.val * 30;
 		case BonusType::COMBAT_EVENT_TRIGGER: // healing by the damage dealt, basis points

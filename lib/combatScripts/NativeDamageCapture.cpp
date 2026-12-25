@@ -199,6 +199,8 @@ void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAt
 	}
 	if(facts.attacker.has(BonusType::HATES_FACTION))
 		facts.hatedFaction = attacker.valOfBonuses(BonusType::HATES_FACTION, BonusSubtypeID(defender.getFactionID()));
+	if(facts.attacker.has(BonusType::HATES_LEVEL))
+		facts.hatedLevel = attacker.valOfBonuses(BonusType::HATES_LEVEL, BonusSubtypeID(BonusCustomSubtype::creatureLevel(defender.creatureLevel())));
 	if(facts.attacker.has(BonusType::REVENGE))
 	{
 		facts.attacker.maxHealth = attacker.getMaxHealth();

@@ -32,6 +32,9 @@
 
 #include "BattleSpellMechanics.h"
 #include "ItemSpellRules.h"
+#include "BonusCaster.h"
+#include "../bonuses/BonusCustomTypes.h"
+#include "../bonuses/BonusSelector.h"
 #include "ArcaneInspirationCompletion.h"
 #include "../battle/PassiveDivineMandateInspiration.h"
 #include "CurePhysicalAffliction.h"
@@ -108,6 +111,30 @@ void spendFirstHostileSpell(ServerCallback & server, const CBattleInfoCallback &
 	for(const auto * unit : battle.battleGetUnitsIf(waits))
 		spent.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{itemSpellRules::firstHostileSpellSpent()});
 	server.apply(spent);
+}
+
+/// An item lets the damaging spells of an element Slow the enemies that they hurt.
+void slowHurtEnemies(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Units & recipients,
+	const CGHeroInstance & hero, const CSpell & spell)
+{
+	const auto element = spell.getDamageElement();
+	if(element == SpellDamageElement::NONE || !spell.isDamage() || !hero.hasBonusOfType(BonusType::ELEMENT_SPELL_SLOW))
+		return;
+	const auto item = hero.getFirstBonus(Selector::typeSubtype(BonusType::ELEMENT_SPELL_SLOW,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int>(element)))));
+	if(!item)
+		return;
+	for(const auto * recipient : recipients)
+	{
+		const auto * unit = battle.battleGetUnitByID(recipient->unitId());
+		if(!unit || !unit->alive() || battle.battleGetOwner(unit) == hero.getOwner())
+			continue;
+		const BonusCaster slower(&hero, item);
+		BattleCast cast(&battle, &slower, Mode::PASSIVE, SpellID(SpellID::SLOW).toSpell());
+		cast.setSpellLevel(1);
+		cast.setExactEffectDuration(item->val);
+		cast.castIfPossible(&server, Target{Destination(unit)});
+	}
 }
 
 bool isLivingPhysicalPoisonTarget(const battle::Unit * unit)
@@ -2006,6 +2033,8 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	if(originalHeroCast && owner->isNegative())
 		spendFirstHostileSpell(*server, *battle(), affectedUnits, caster->getCasterOwner());
 	spellRedemption.complete(*battle(), *server);
+	if(originalHeroCast && caster->getHeroCaster())
+		slowHurtEnemies(*server, *battle(), affectedUnits, *caster->getHeroCaster(), *owner);
 	if(originalHeroCast && !target.empty())
 		newHorizonsMetamagic::breakMatter(*server, *battle(), *this, spellRangeInHexes(target.front().hexValue));
 	// BattleSpellCast spends the typed grant before effects resolve. Publish the

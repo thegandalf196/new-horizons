@@ -3704,5 +3704,465 @@
 			"description": "While equipped, your creatures deal 15% more melee damage and have -2 Defense. It takes both hands.",
 			"event": "The council table is in two halves. The axe that settled the matter still stands between them."
 		}
+	},
+	"deepShellStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"water": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 25,
+				"valueType": "BASE_NUMBER"
+			},
+			"slow": {
+				"type": "ELEMENT_SPELL_SLOW",
+				"subtype": "spellElementWater",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/deepShellStaff-44.png",
+			"scenarioBonus": "nh/artifacts/deepShellStaff-58x64.png",
+			"map": "nh/artifacts/deepShellStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Deep Shell",
+			"description": "While equipped, the hero's Frost spells deal 25% more damage and Slow the enemies that they hurt for 1 round. It takes both hands.",
+			"event": "A shell sits on the staff and holds its breath. When you put your ear to it, it does not sound like the sea. It sounds like the bottom."
+		}
+	},
+	"crookOfMercy": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"mending": {
+				"type": "ROUND_MENDING",
+				"val": 30,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/crookOfMercy-44.png",
+			"scenarioBonus": "nh/artifacts/crookOfMercy-58x64.png",
+			"map": "nh/artifacts/crookOfMercy-map.png"
+		},
+		"text": {
+			"name": "Crook of Mercy",
+			"description": "While equipped, at the start of each round your most wounded living stack heals 30 Health plus the hero's Spell Power. The fallen do not return. It takes both hands.",
+			"event": "The shepherd counts the flock every evening. The crook, you learn, also counts it at night."
+		}
+	},
+	"lastVigilStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"vigil": {
+				"type": "FALLEN_ENEMIES_RISE",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/lastVigilStaff-44.png",
+			"scenarioBonus": "nh/artifacts/lastVigilStaff-58x64.png",
+			"map": "nh/artifacts/lastVigilStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Last Vigil",
+			"description": "While equipped, the hero has +20 Spell Power for Shadow spells. When a living enemy stack is destroyed, 25% of it rises as Skeletons on your side until the battle ends. It takes both hands.",
+			"event": "Somebody has kept watch at this grave for a very long time. You are told that the shift is over, and that it is yours now."
+		}
+	},
+	"pilgrimBellStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"road": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"bell": {
+				"type": "MORALE",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/pilgrimBellStaff-44.png",
+			"scenarioBonus": "nh/artifacts/pilgrimBellStaff-58x64.png",
+			"map": "nh/artifacts/pilgrimBellStaff-map.png"
+		},
+		"text": {
+			"name": "Pilgrim's Bell-Staff",
+			"description": "While equipped, the hero has 20 more land Movement. Your creatures have +2 Morale in the first round of a battle. It takes both hands.",
+			"event": "The pilgrim rang the bell at every crossroads, so that the road would know who was coming."
+		}
+	},
+	"harvesterScythe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"harvest": {
+				"type": "MANA_FROM_FALLEN",
+				"val": 6,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/harvesterScythe-44.png",
+			"scenarioBonus": "nh/artifacts/harvesterScythe-58x64.png",
+			"map": "nh/artifacts/harvesterScythe-map.png"
+		},
+		"text": {
+			"name": "Harvester's War Scythe",
+			"description": "While equipped, the hero recovers 6 Mana for each enemy stack that is destroyed in battle. It takes both hands.",
+			"event": "The field is cut to the last stalk. It was not a field of wheat."
+		}
+	},
+	"vowKeeper": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"sweep": {
+				"type": "MELEE_SWEEP",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/vowKeeper-44.png",
+			"scenarioBonus": "nh/artifacts/vowKeeper-58x64.png",
+			"map": "nh/artifacts/vowKeeper-map.png"
+		},
+		"text": {
+			"name": "Vow-Keeper Greatsword",
+			"description": "While equipped, the melee attacks of your creatures also hit one other enemy next to the target for 25% of their damage. It takes both hands.",
+			"event": "A vow is written on the blade, on both sides. It is a long blade, and it was a long vow."
+		}
+	},
+	"gatewardenHalberd": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"answer": {
+				"type": "RETALIATION_DAMAGE",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"guard": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					"UNIT_DEFENDING"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/gatewardenHalberd-44.png",
+			"scenarioBonus": "nh/artifacts/gatewardenHalberd-58x64.png",
+			"map": "nh/artifacts/gatewardenHalberd-map.png"
+		},
+		"text": {
+			"name": "Gatewarden's Halberd",
+			"description": "While equipped, your creatures that Hold deal 15% more damage when they retaliate. Your creatures that defend have +10% Melee Resistance. It takes both hands.",
+			"event": "The gate has rotted away. The warden's halberd still stands across the opening, and nobody has gone through."
+		}
+	},
+	"longReachGlaive": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"reach": {
+				"type": "OPPORTUNITY_ATTACKS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					[
+						"noneOf",
+						"SHOOTER_ONLY"
+					]
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/longReachGlaive-44.png",
+			"scenarioBonus": "nh/artifacts/longReachGlaive-58x64.png",
+			"map": "nh/artifacts/longReachGlaive-map.png"
+		},
+		"text": {
+			"name": "Long-Reach Glaive",
+			"description": "While equipped, each of your melee creatures can make 1 more attack of opportunity each round. It takes both hands.",
+			"event": "The smith was asked for a sword and paid for a spear. The smith was a careful person."
+		}
+	},
+	"boarSpear": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"level6": {
+				"type": "HATES_LEVEL",
+				"subtype": "creatureLevel6",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"level7": {
+				"type": "HATES_LEVEL",
+				"subtype": "creatureLevel7",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/boarSpear-44.png",
+			"scenarioBonus": "nh/artifacts/boarSpear-58x64.png",
+			"map": "nh/artifacts/boarSpear-map.png"
+		},
+		"text": {
+			"name": "Boar-Spear of the Hunt",
+			"description": "While equipped, your creatures deal 15% more damage to creatures of levels 6 and 7. It takes both hands.",
+			"event": "The crossbar on the spear keeps the boar away from the hunter. Someone has moved it up, for something longer than a boar."
+		}
+	},
+	"thinMoonStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"first": {
+				"type": "FIRST_SPELL_POWER",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 25
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/thinMoonStaff-44.png",
+			"scenarioBonus": "nh/artifacts/thinMoonStaff-58x64.png",
+			"map": "nh/artifacts/thinMoonStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Thin Moon",
+			"description": "While equipped, the hero's first spell in each battle has +20 Spell Power and ignores 25 points of Magic Resistance. It takes both hands.",
+			"event": "The new moon is caught in the fork of the staff. It is very thin and it is very sharp."
+		}
+	},
+	"headsmanBroadblade": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"dread": {
+				"type": "EXECUTION_DREAD",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 3
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/headsmanBroadblade-44.png",
+			"scenarioBonus": "nh/artifacts/headsmanBroadblade-58x64.png",
+			"map": "nh/artifacts/headsmanBroadblade-map.png"
+		},
+		"text": {
+			"name": "Headsman's Broadblade",
+			"description": "While equipped, when your creatures destroy an enemy stack in melee, all other enemies lose 1 Morale until the battle ends, up to 3. It takes both hands.",
+			"event": "The sword has no point. It has never needed one."
+		}
+	},
+	"elderBriar": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"thorns": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "fireShield",
+				"val": 15,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "fireShield"
+			},
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/elderBriar-44.png",
+			"scenarioBonus": "nh/artifacts/elderBriar-58x64.png",
+			"map": "nh/artifacts/elderBriar-map.png"
+		},
+		"text": {
+			"name": "Elder Briar",
+			"description": "While equipped, enemies that hit your creatures in melee take 15% of that damage as Fire damage. The hero has +5 Spell Power for Nature spells. It takes both hands.",
+			"event": "The club has grown thorns on the handle as well. It likes you, or you would have noticed them sooner."
+		}
 	}
 }

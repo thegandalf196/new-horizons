@@ -37,7 +37,7 @@ std::optional<PreparedUnit> prepareOwnedBonuses(const BonusList & effective,
 		const auto index = static_cast<size_t>(bonus->type);
 		if(index < bonusTypeCount && (!dirty || (*dirty)[index])) facts.bonuses[index] = true;
 	}
-	for(const auto type : {BonusType::SIEGE_WEAPON, BonusType::HATE, BonusType::HATES_TRAIT, BonusType::HATES_FACTION,
+	for(const auto type : {BonusType::SIEGE_WEAPON, BonusType::HATE, BonusType::HATES_TRAIT, BonusType::HATES_FACTION, BonusType::HATES_LEVEL,
 		BonusType::SLAYER, BonusType::REVENGE, BonusType::BONUS_DAMAGE_PERCENTAGE})
 		if(facts.has(type)) return {};
 	result.shooting = shooting;

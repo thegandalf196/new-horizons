@@ -265,7 +265,7 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 			p.payload.battlecraftWaitDamagePercent += info.attacker->valOfBonuses(BonusType::WAIT_ATTACK_DAMAGE, BonusSubtypeID(info.shooting
 				? BonusCustomSubtype::damageTypeRanged : BonusCustomSubtype::damageTypeMelee));
 		if(ordinaryCreatureAttack)
-			p.payload.battlecraftWaitDamagePercent += itemStrikes::firstMeleeDamagePercent(info);
+			p.payload.battlecraftWaitDamagePercent += itemStrikes::firstMeleeDamagePercent(info) + itemStrikes::holdingRetaliationPercent(info);
 		if(ordinaryCreatureAttack)
 			p.payload.newHorizonsArmorerReductionPercent = newHorizonsCombatSkills::armorerReductionPercent(
 				p.readDefenderHero(*this, info));

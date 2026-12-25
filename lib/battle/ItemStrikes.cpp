@@ -19,6 +19,14 @@ int32_t firstMeleeDamagePercent(const BattleAttackInfo & attack)
 	return attack.attacker->hasBonus(spent) ? 0 : attack.attacker->valOfBonuses(BonusType::FIRST_MELEE_DAMAGE);
 }
 
+int32_t holdingRetaliationPercent(const BattleAttackInfo & attack)
+{
+	if(!attack.attacker || attack.shooting || !attack.physicalDamage || !attack.retaliation
+		|| !attack.attacker->mayHaveBonusType(BonusType::RETALIATION_DAMAGE) || !attack.attacker->holding())
+		return 0;
+	return attack.attacker->valOfBonuses(BonusType::RETALIATION_DAMAGE);
+}
+
 std::optional<Bonus> spentFirstMelee(const BattleAttackInfo & attack)
 {
 	if(firstMeleeDamagePercent(attack) <= 0)

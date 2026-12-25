@@ -158,6 +158,39 @@ std::optional<Harm> longestHarm(const CBattleInfoCallback & battle, BattleSide s
 	return result;
 }
 
+/// The living stack that misses the most Health heals. The fallen do not return.
+void mendMostWounded(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+{
+	const int64_t mending = hero.valOfBonuses(BonusType::ROUND_MENDING);
+	if(mending <= 0)
+		return;
+	const auto missing = [](const battle::Unit * unit) { return int64_t{unit->getMaxHealth()} - unit->getFirstHPleft(); };
+	const battle::Unit * worst = nullptr;
+	for(const auto * unit : battle.battleGetAllUnits(false))
+		if(unit->unitSide() == side && unit->alive() && !unit->isGhost() && !unit->isClone() && unit->hasBonusOfType(BonusType::LIVING)
+			&& missing(unit) > (worst ? missing(worst) : 0))
+			worst = unit;
+	if(!worst)
+		return;
+	auto state = worst->acquireState();
+	int64_t health = mending + hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	const auto receipt = state->heal(health, EHealLevel::HEAL, EHealPower::PERMANENT);
+	if(receipt.healedHealthPoints <= 0)
+		return;
+	BattleUnitsChanged changed;
+	changed.battleID = battle.getBattle()->getBattleID();
+	UnitChanges update(worst->unitId(), UnitChanges::EOperation::UPDATE);
+	update.data = state->save();
+	update.healthDelta = receipt.healedHealthPoints;
+	changed.changedStacks.push_back(std::move(update));
+	handler.sendAndApply(changed);
+	MetaString line;
+	line.appendTextID("new-horizons.artifact.mending");
+	line.replaceName(worst->creatureId(), worst->getCount());
+	line.replaceNumber(receipt.healedHealthPoints);
+	announce(handler, battle, std::move(line));
+}
+
 bool cleanse(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side)
 {
 	const auto harm = longestHarm(battle, side);
@@ -305,6 +338,7 @@ void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle, bool
 			payInBlood(handler, battle, side, *hero);
 		frightenBloodied(handler, battle, side, *hero);
 		encourageSurvivors(handler, battle, side, *hero);
+		mendMostWounded(handler, battle, side, *hero);
 		for(int32_t left = hero->valOfBonuses(BonusType::ROUND_CLEANSE); left > 0; --left)
 			if(!cleanse(handler, battle, side))
 				break;

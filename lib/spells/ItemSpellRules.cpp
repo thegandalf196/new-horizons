@@ -61,6 +61,20 @@ const WisdomCombatState * castsInBattle(const CGHeroInstance & hero, const CBatt
 }
 }
 
+bool firstSpellWaits(const IBonusBearer & hero)
+{
+	static const CSelector spent = Selector::type()(BonusType::FIRST_SPELL_POWER).And(Selector::sourceTypeSel(BonusSource::OTHER));
+	return hero.hasBonusOfType(BonusType::FIRST_SPELL_POWER) && !hero.hasBonus(spent);
+}
+
+int32_t firstSpellPenetration(const IBonusBearer & hero)
+{
+	if(!hero.mayHaveBonusType(BonusType::FIRST_SPELL_POWER) || !firstSpellWaits(hero))
+		return 0;
+	const auto item = hero.getFirstBonus(Selector::type()(BonusType::FIRST_SPELL_POWER));
+	return item && item->parameters ? item->parameters->toNumber() * 100 : 0;
+}
+
 int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower)
 {
 	int64_t result = ownSpellPower;
@@ -68,6 +82,8 @@ int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int
 		result += forSchoolOrAll(hero, spell, BonusType::SCHOOL_SPELL_POWER);
 	if(hero.hasBonusOfType(BonusType::SINGLE_SPELL_POWER))
 		result += hero.valOfBonuses(BonusType::SINGLE_SPELL_POWER, BonusSubtypeID(spell.getId()));
+	if(firstSpellWaits(hero))
+		result += hero.valOfBonuses(BonusType::FIRST_SPELL_POWER);
 	if(hero.hasBonusOfType(BonusType::WEEKDAY_SPELL_POWER))
 		result += fromTheStars(hero, spell);
 	if(hero.hasBonusOfType(BonusType::HERO_SPELL_POWER_PERCENTAGE))

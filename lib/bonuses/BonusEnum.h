@@ -318,6 +318,16 @@ class JsonNode;
 	BONUS_NAME(WEEKLY_OPENING_SPELL) /*hero: the first battle of each week opens with this spell on the hero's army; subtype - the spell, val - rounds*/ \
 	BONUS_NAME(KEEPS_LAST_SPELL) /*hero: the last helpful spell of a won battle opens the next battle; val - rounds*/ \
 	BONUS_NAME(KEPT_SPELL) /*marker: the spell that the hero has kept; subtype - the spell*/ \
+	BONUS_NAME(HATES_LEVEL) /*creature: additional damage against creatures of a level, percent; subtype - the level*/ \
+	BONUS_NAME(RETALIATION_DAMAGE) /*creature: additional damage of its retaliation while it Holds, percent*/ \
+	BONUS_NAME(OPPORTUNITY_ATTACKS) /*creature: additional attacks of opportunity in each round*/ \
+	BONUS_NAME(MELEE_SWEEP) /*creature: share of the damage of a melee attack that also hits one enemy next to the target, percent*/ \
+	BONUS_NAME(ROUND_MENDING) /*hero: Health, besides the Spell Power, that the most wounded living stack recovers at the start of each round*/ \
+	BONUS_NAME(FALLEN_ENEMIES_RISE) /*hero: share of a destroyed living enemy stack that rises as Skeletons for the battle, percent*/ \
+	BONUS_NAME(MANA_FROM_FALLEN) /*hero: Mana for each destroyed enemy stack*/ \
+	BONUS_NAME(EXECUTION_DREAD) /*hero: Morale that all enemies lose when a stack is destroyed in melee; parameter - the most they can lose*/ \
+	BONUS_NAME(FIRST_SPELL_POWER) /*hero: Spell Power for the first spell of a battle; parameter - points of Magic Resistance that it ignores*/ \
+	BONUS_NAME(ELEMENT_SPELL_SLOW) /*hero: rounds for which damaging spells of an element Slow the enemies that they hurt; subtype - the element*/ \
 
 	/* end of list */
 

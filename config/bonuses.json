@@ -974,6 +974,35 @@
 	"WEEKLY_OPENING_SPELL" : {},
 	"KEEPS_LAST_SPELL" : {},
 	"KEPT_SPELL" : {},
+	"HATES_LEVEL" : {
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.creatureLevel6" : "${val.signed}% damage against creatures of level 6",
+				"bonusSubtype.creatureLevel7" : "${val.signed}% damage against creatures of level 7"
+			}
+		}
+	},
+	"RETALIATION_DAMAGE" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% retaliation damage while it Holds"
+		}
+	},
+	"OPPORTUNITY_ATTACKS" : {
+		"itemEffect" : {
+			"text" : "${val.signed} attack of opportunity each round"
+		}
+	},
+	"MELEE_SWEEP" : {
+		"itemEffect" : {
+			"text" : "Melee attacks sweep a second enemy for ${val}% of their damage"
+		}
+	},
+	"ROUND_MENDING" : {},
+	"FALLEN_ENEMIES_RISE" : {},
+	"MANA_FROM_FALLEN" : {},
+	"EXECUTION_DREAD" : {},
+	"FIRST_SPELL_POWER" : {},
+	"ELEMENT_SPELL_SLOW" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

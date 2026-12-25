@@ -11,6 +11,7 @@
 #include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "BattleProcessor.h"
+#include "ItemFallenEnemies.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/battle/NewHorizonsOffense.h"
@@ -399,6 +400,8 @@ bool BattleProcessor::checkBattleStateChanges(const CBattleInfoCallback & battle
 
 	if (resultProcessor->battleIsEnding(battle))
 		return true;
+
+	itemFallenEnemies::settle(*gameHandler, battle);
 
 	//check if battle ended
 	if (auto result = battle.battleIsFinished())

@@ -45,6 +45,7 @@
 #include "../../lib/battle/NewHorizonsHeroicSpirit.h"
 #include "../../lib/battle/OrderActionTransition.h"
 #include "BattleActionProcessor.h"
+#include "ItemFallenEnemies.h"
 #include "HeroOrderLog.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "BattlePurifyAction.h"
@@ -3561,6 +3562,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				.counter = true, .retaliation = true, .archeryCounterfire = true});
 		}
 	}
+
+	if(!attack.cleaveFollowup && !attack.ranged && !bat.spellLike() && defender)
+		itemFallenEnemies::afterMelee(*gameHandler, battle, *attacker, *defender, bat);
 
 	if(!attack.cleaveFollowup && !attack.ranged && !attack.counter && !attack.brace
 		&& attack.preemptiveDamagePercent <= 0 && !bat.spellLike())

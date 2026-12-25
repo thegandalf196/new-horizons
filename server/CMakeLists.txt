@@ -198,6 +198,7 @@ set(vcmiservercommon_SRCS
 	battles/ItemOpenings.cpp
 	battles/ItemVictoryRewards.cpp
 		ItemVisits.cpp
+	battles/ItemFallenEnemies.cpp
 )
 
 set(vcmiservercommon_HEADERS
@@ -241,6 +242,7 @@ set(vcmiservercommon_HEADERS
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h
 	battles/ItemRoundEffects.h
+	battles/ItemFallenEnemies.h
 	battles/ItemOpenings.h
 	battles/ItemVictoryRewards.h
 		battles/NewHorizonsRaisedArmy.h

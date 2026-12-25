@@ -796,6 +796,70 @@ The spell that waits for the next battle of a hero with KEEPS_LAST_SPELL
 
 - subtype: spell
 
+### HATES_LEVEL
+
+Affected unit deals more damage when attacking creatures of a level
+
+- subtype: creatureLevel1 to creatureLevel7
+- val: additional damage in percent
+
+### RETALIATION_DAMAGE
+
+Affected unit deals more damage when it retaliates while it Holds
+
+- val: additional damage in percent
+
+### OPPORTUNITY_ATTACKS
+
+Affected unit can make more attacks of opportunity in each round
+
+- val: number of attacks
+
+### MELEE_SWEEP
+
+A melee attack or retaliation of affected unit also hits the healthiest other enemy next to its target
+
+- val: share in percent
+
+### ROUND_MENDING
+
+At the start of each round, the living stack of affected hero that misses the most Health heals. The fallen do not return
+
+- val: Health added to the Spell Power of the hero
+
+### FALLEN_ENEMIES_RISE
+
+When a living enemy stack is destroyed, Skeletons rise for affected hero until the battle ends. The remains are used up. Summoned creatures do not count
+
+- val: share in percent, rounded down
+
+### MANA_FROM_FALLEN
+
+Affected hero recovers Mana for each destroyed enemy stack, up to the maximum. Summoned creatures do not count
+
+- val: Mana
+
+### EXECUTION_DREAD
+
+When the troops of affected hero destroy an enemy stack in melee, all other enemies lose Morale until the battle ends. Summoned creatures do not count
+
+- val: Morale lost each time
+- addInfo: the most Morale that they can lose
+
+### FIRST_SPELL_POWER
+
+The first spell that affected hero casts in a battle has more Spell Power and ignores some Magic Resistance
+
+- val: Spell Power
+- addInfo: points of Magic Resistance that the spell ignores
+
+### ELEMENT_SPELL_SLOW
+
+Damaging spells of the element also cast Basic Slow on the enemies that they hurt
+
+- subtype: spellElementAir, spellElementEarth, spellElementFire or spellElementWater
+- val: rounds
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

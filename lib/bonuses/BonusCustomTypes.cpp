@@ -120,6 +120,8 @@ static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
 		case BonusType::CREATURE_GROWTH:
 		case BonusType::ELEMENTAL_SPELL_DAMAGE:
 		case BonusType::ELEMENT_SPELL_COST:
+		case BonusType::ELEMENT_SPELL_SLOW:
+		case BonusType::HATES_LEVEL:
 		case BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED:
 		case BonusType::ON_COMBAT_EVENT:
 		case BonusType::RESISTANCE:

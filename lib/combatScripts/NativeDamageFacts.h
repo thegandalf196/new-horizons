@@ -58,7 +58,7 @@ struct Facts
 	double attackerDefenseReduction = 0, defenderDefenseReduction = 0;
 	double defenderAttackReduction = 0, attackerAttackReduction = 0;
 	double damageBoost = 0, doubleDamageBonus = 0, hatedCreature = 0;
-	double petrification = 0, hatedTraits = 0, hatedFaction = 0;
+	double petrification = 0, hatedTraits = 0, hatedFaction = 0, hatedLevel = 0;
 	double heroArtifactAttack = 0, heroBaseAttack = 0;
 	bool hasSlayer = false;
 	double slayerMastery = 0, slayerValue = 0;
