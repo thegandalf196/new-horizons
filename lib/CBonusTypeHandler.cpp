@@ -197,6 +197,27 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	return text;
 }
 
+std::string CBonusTypeHandler::itemEffectToString(const Bonus & bonus) const
+{
+	const CBonusType & bt = *bonusTypes.at(vstd::to_underlying(bonus.type));
+	const auto subtype = bt.itemEffectSubtypes.find(bonus.subtype.getNum());
+	std::string textID = subtype == bt.itemEffectSubtypes.end() ? bt.itemEffect : subtype->second;
+	if(bonus.valType == BonusValueType::INDEPENDENT_MIN && !bt.itemEffectLimit.empty())
+		textID = bt.itemEffectLimit;
+	if(textID.empty())
+		return {};
+
+	std::string text = LIBRARY->generaltexth->translate(textID);
+	const std::string sign = bonus.val < 0 ? "-" : "+";
+	const bool percent = bonus.valType == BonusValueType::PERCENT_TO_BASE || bonus.valType == BonusValueType::PERCENT_TO_ALL;
+	boost::algorithm::replace_all(text, "${val.signedBasisPoints}", sign + TextOperations::formatBasisPoints(std::abs(int64_t{bonus.val})));
+	boost::algorithm::replace_all(text, "${val.signed}", sign + std::to_string(std::abs(int64_t{bonus.val})) + (percent ? "%" : ""));
+	boost::algorithm::replace_all(text, "${val}", std::to_string(bonus.val));
+	if(text.find("${subtype.spell}") != std::string::npos && bonus.subtype.as<SpellID>().hasValue())
+		boost::algorithm::replace_all(text, "${subtype.spell}", bonus.subtype.as<SpellID>().toSpell()->getNameTranslated());
+	return text;
+}
+
 ImagePath CBonusTypeHandler::bonusToGraphics(const std::shared_ptr<Bonus> & bonus) const
 {
 	if(!bonus->customIconPath.empty())
@@ -287,6 +308,8 @@ void CBonusTypeHandler::loadItem(const JsonNode & source, CBonusType & dest, con
 	if (!dest.hidden)
 		LIBRARY->generaltexth->registerString( "vcmi", dest.getDescriptionTextID(), source["description"]);
 
+	loadItemEffect(source["itemEffect"], dest);
+
 	const JsonNode & graphics = source["graphics"];
 
 	if(!graphics.isNull())
@@ -324,6 +347,28 @@ void CBonusTypeHandler::loadItem(const JsonNode & source, CBonusType & dest, con
 		auto stringID = additionalDescription.first;
 		int value = std::stoi(additionalDescription.first);
 		dest.valueDescriptions[value] = stringID;
+	}
+}
+
+void CBonusTypeHandler::loadItemEffect(const JsonNode & source, CBonusType & dest) const
+{
+	const auto baseID = TextIdentifier("core", "bonus", dest.identifier, "itemEffect").get();
+	const auto registerText = [&](const std::string & textID, const JsonNode & text)
+	{
+		if(text.isNull())
+			return std::string();
+		LIBRARY->generaltexth->registerString("vcmi", textID, text);
+		return textID;
+	};
+	dest.itemEffect = registerText(baseID, source["text"]);
+	dest.itemEffectLimit = registerText(baseID + ".limit", source["limit"]);
+	for(const auto & subtype : source["subtypes"].Struct())
+	{
+		const auto textID = registerText(baseID + "." + subtype.first, subtype.second);
+		LIBRARY->identifiers()->requestIdentifier(subtype.second.getModScope(), subtype.first, [&dest, textID](int32_t index)
+		{
+			dest.itemEffectSubtypes[index] = textID;
+		});
 	}
 }
 

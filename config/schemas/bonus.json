@@ -49,6 +49,24 @@
 			}
 		},
 
+		"itemEffect" : {
+			"type" : "object",
+			"description" : "What one artifact with this bonus does for a creature. The creature window lists every such effect under the name of the item, also for a hidden bonus",
+			"additionalProperties" : false,
+			"properties" : {
+				"text" : { "type" : "string" },
+				"limit" : {
+					"type" : "string",
+					"description" : "Replaces text for a bonus that only limits the value (INDEPENDENT_MIN)"
+				},
+				"subtypes" : {
+					"type" : "object",
+					"description" : "Custom text for bonus subtype",
+					"additionalProperties" : { "type" : "string" }
+				}
+			}
+		},
+
 		"graphics" : {
 			"type" : "object",
 			"additionalProperties" : false,

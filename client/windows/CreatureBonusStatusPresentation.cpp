@@ -16,6 +16,8 @@
 #include "../../lib/CStack.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/bonuses/BonusParameters.h"
+#include "../../lib/bonuses/ItemEffects.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
@@ -165,6 +167,20 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 			}
 		if(!row.description.empty() && !bonus->hidden)
 			rows.push_back(std::move(row));
+	}
+	return rows;
+}
+
+std::vector<Row> itemRows(const IBonusBearer & bonusSource)
+{
+	std::vector<Row> rows;
+	for(auto & item : itemEffects::onCreature(bonusSource))
+	{
+		Row row;
+		row.description = "{" + item.artifact.toArtifact()->getNameTranslated() + "}\n" + item.text;
+		row.bonusSource = BonusSource::ARTIFACT;
+		row.artifact = item.artifact;
+		rows.push_back(std::move(row));
 	}
 	return rows;
 }

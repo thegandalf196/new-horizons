@@ -34,6 +34,7 @@ class CMultiLineLabel;
 class CListBox;
 class CCreaturePic;
 class CPicture;
+class CAnimImage;
 class CArtPlace;
 class CCommanderArtPlace;
 class LRClickableArea;
@@ -109,6 +110,7 @@ class CStackWindow : public CWindowObject, public IHeroChoiceWindow
 	class BonusLineSection : public CWindowSection
 	{
 		std::array<std::shared_ptr<CPicture>, 2> icon;
+		std::array<std::shared_ptr<CAnimImage>, 2> itemIcon;
 		std::array<std::shared_ptr<CMultiLineLabel>, 2> description;
 		std::array<std::shared_ptr<GraphicalPrimitiveCanvas>, 2> frame;
 		std::array<std::vector<std::shared_ptr<CLabel>>, 2> bonusSource;

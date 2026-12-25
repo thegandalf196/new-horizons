@@ -20,6 +20,7 @@
 #include "../CPlayerInterface.h"
 #include "../render/Colors.h"
 
+#include "../../lib/bonuses/ItemEffects.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../lib/entities/artifact/CArtifact.h"
@@ -28,6 +29,7 @@
 #include "../../lib/mapObjects/ItemDay.h"
 #include "../../lib/mapObjects/TravelItems.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"
 #include "../../lib/GameLibrary.h"
 
@@ -336,6 +338,13 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 		if(slotInfo->locked)
 			return;
 		artPlace->hoverText += itemDayText(*curHero, slot);
+		if(const auto change = itemEffects::ownAttributeChange(*curHero, curArt->getTypeId()); !change.empty())
+		{
+			auto line = LIBRARY->generaltexth->translate("new-horizons.itemEffect.thisHero");
+			boost::replace_all(line, "%HERO%", GAME->translator().translate(curHero->getNameTextID()));
+			boost::replace_all(line, "%CHANGE%", change);
+			artPlace->text += "\n\n" + line;
+		}
 
 		// If the artifact has charges, add charges information
 		if(curArt->getType()->isCharged())

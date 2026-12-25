@@ -73,6 +73,13 @@
 			"bonusSubtype.resistanceMelee" : "Melee Resistance ${val.signedBasisPoints}",
 			"bonusSubtype.resistanceRanged" : "Ranged Resistance ${val.signedBasisPoints}",
 			"bonusSubtype.resistanceMagic" : "Magic Resistance ${val.signedBasisPoints}"
+		},
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.resistanceMelee" : "${val.signedBasisPoints} Melee Resistance",
+				"bonusSubtype.resistanceRanged" : "${val.signedBasisPoints} Ranged Resistance",
+				"bonusSubtype.resistanceMagic" : "${val.signedBasisPoints} Magic Resistance"
+			}
 		}
 	},
 
@@ -83,6 +90,11 @@
 			"bonusSubtype.resistanceMelee" : "Melee Resistance penetration ${val.signedBasisPoints}",
 			"bonusSubtype.resistanceRanged" : "Ranged Resistance penetration ${val.signedBasisPoints}",
 			"bonusSubtype.resistanceMagic" : "Magic Resistance penetration ${val.signedBasisPoints}"
+		},
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.resistanceMagic" : "${val.signedBasisPoints} Magic Penetration"
+			}
 		}
 	},
 
@@ -214,7 +226,10 @@
 
 	"DOUBLE_DAMAGE_CHANCE":
 	{
-		"graphics": {"icon": "NH_ability_death_blow.png"}
+		"graphics": {"icon": "NH_ability_death_blow.png"},
+		"itemEffect" : {
+			"text" : "${val}% chance to deal double damage"
+		}
 	},
 
 	"DRAGON_NATURE":
@@ -232,7 +247,10 @@
 
 	"ENEMY_DEFENCE_REDUCTION":
 	{
-		"graphics": {"icon": "NH_perk_armor_piercing_shot.png"}
+		"graphics": {"icon": "NH_perk_armor_piercing_shot.png"},
+		"itemEffect" : {
+			"text" : "Ignores ${val}% of the target's Defense"
+		}
 	},
 	
 	"FEARFUL":
@@ -274,6 +292,9 @@
 		"subtypeDescriptions" : {
 			"bonusSubtype.freeShootingNoPenalty" : null,
 			"bonusSubtype.freeShootingExceptAdjacent" : null,
+		},
+		"itemEffect" : {
+			"text" : "Shoots with an enemy adjacent"
 		}
 	},
 	
@@ -321,6 +342,9 @@
 
 	"HP_REGENERATION":
 	{
+		"itemEffect" : {
+			"text" : "Heals ${val} Health every round"
+		}
 	},
 	
 	"HERO_EXPERIENCE_GAIN_PERCENT":
@@ -340,7 +364,10 @@
 	
 	"JOUSTING":
 	{
-		"graphics": {"icon": "NH_ability_charge.png"}
+		"graphics": {"icon": "NH_ability_charge.png"},
+		"itemEffect" : {
+			"text" : "${val.signed}% melee damage for each hex moved"
+		}
 	},
 
 	"KING":
@@ -383,7 +410,10 @@
 
 	"LEVEL_SPELL_IMMUNITY":
 	{
-		"graphics": {"icon": "NH_ability_spell_level_immunity.png"}
+		"graphics": {"icon": "NH_ability_spell_level_immunity.png"},
+		"itemEffect" : {
+			"text" : "Immune to spells of levels 1 to ${val}"
+		}
 	},
 
 	"LIMITED_SHOOTING_RANGE":
@@ -402,7 +432,11 @@
 			"icon": "NH_hero_luck_32.png",
 			"valueIcons": {"-1": "ILCK22.def:0:2"}
 		},
-		"blockDescriptionPropagation": true
+		"blockDescriptionPropagation": true,
+		"itemEffect" : {
+			"text" : "${val.signed} Luck",
+			"limit" : "Luck at most ${val}"
+		}
 	},
 
 	"MANA_CHANNELING":
@@ -422,6 +456,9 @@
 
 	"MAGIC_RESISTANCE":
 	{
+		"itemEffect" : {
+			"limit" : "Magic Resistance at most ${val}%"
+		}
 	},
 	
 	"MAGIC_SCHOOL_SKILL":
@@ -460,7 +497,11 @@
 			"icon": "NH_hero_morale_32.png",
 			"valueIcons": {"-1": "IMRL22.def:0:2"}
 		},
-		"blockDescriptionPropagation": true
+		"blockDescriptionPropagation": true,
+		"itemEffect" : {
+			"text" : "${val.signed} Morale",
+			"limit" : "Morale at most ${val}"
+		}
 	},
 
 	"MORE_DAMAGE_FROM_SPELL":
@@ -484,7 +525,10 @@
 
 	"NO_DISTANCE_PENALTY":
 	{
-		"graphics": {"icon": "NH_perk_deadeye.png"}
+		"graphics": {"icon": "NH_perk_deadeye.png"},
+		"itemEffect" : {
+			"text" : "No distance penalty"
+		}
 	},
 	
 	"NO_MELEE_PENALTY":
@@ -498,7 +542,10 @@
 	
 	"NO_WALL_PENALTY":
 	{
-		"graphics": {"icon": "NH_ability_no_barrier_penalty.png"}
+		"graphics": {"icon": "NH_ability_no_barrier_penalty.png"},
+		"itemEffect" : {
+			"text" : "No penalty for shooting over walls"
+		}
 	},
 
 	"NO_TERRAIN_PENALTY":
@@ -525,7 +572,13 @@
 
 	"PERCENTAGE_DAMAGE_BOOST":
 	{
-		"hidden": true
+		"hidden": true,
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.damageTypeMelee" : "${val.signed}% melee damage",
+				"bonusSubtype.damageTypeRanged" : "${val.signed}% ranged damage"
+			}
+		}
 	},
 
 	"RANGED_RETALIATION":
@@ -625,6 +678,9 @@
 
 	"SPELL_IMMUNITY":
 	{
+		"itemEffect" : {
+			"text" : "Immune to ${subtype.spell}"
+		}
 	},
 
 	"SPELL_LIKE_ATTACK":
@@ -791,8 +847,19 @@
 	"CREATURE_SPELL_POWER" : {},
 	"FORGETFULL" : {},
 	"GENERAL_ATTACK_REDUCTION" : {},
-	"GENERAL_DAMAGE_PREMY" : {},
-	"HATES_TRAIT" : {},
+	"GENERAL_DAMAGE_PREMY" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% damage"
+		}
+	},
+	"HATES_TRAIT" : {
+		"itemEffect" : {
+			"subtypes" : {
+				"bonus.LIVING" : "${val.signed}% damage against living enemies",
+				"bonus.UNDEAD" : "${val.signed}% damage against Undead"
+			}
+		}
+	},
 	"HERO_GRANTS_ATTACKS" : {},
 	"HYPNOTIZED" : {},
 	"IN_FRENZY" : {},
@@ -807,7 +874,13 @@
 	"MULTIHEX_ANIMATION" : {},
 	"MULTIHEX_ENEMY_ATTACK" : {},
 	"MULTIHEX_UNIT_ATTACK" : {},
-	"NEGATE_ALL_NATURAL_IMMUNITIES" : {},
+	"NEGATE_ALL_NATURAL_IMMUNITIES" : {
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.immunityBattleWide" : "Spells ignore its immunities"
+			}
+		}
+	},
 	"NO_LUCK" : {},
 	"NO_RETALIATION" : {},
 	"NO_SPELLCAST_BY_DEFAULT" : {},
@@ -824,7 +897,11 @@
 	"NOT_ACTIVE" : {},
 	"ON_COMBAT_EVENT" : {},
 	"POISON" : {},
-	"SHOTS" : {},
+	"SHOTS" : {
+		"itemEffect" : {
+			"text" : "${val.signed} shots"
+		}
+	},
 	"SLAYER" : {},
 	"SPECIAL_CRYSTAL_GENERATION" : {},
 	"SPECIAL_SPELL_LEV" : {},
@@ -844,6 +921,14 @@
 			"bonusSubtype.spellElementWater" : "Damage of this creature's Frost spells: +${val}%.",
 			"bonusSubtype.spellElementAir" : "Damage of this creature's Air spells: +${val}%.",
 			"bonusSubtype.spellElementEarth" : "Damage of this creature's Earth spells: +${val}%."
+		},
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.spellElementFire" : "${val.signed}% damage with Fire spells",
+				"bonusSubtype.spellElementWater" : "${val.signed}% damage with Frost spells",
+				"bonusSubtype.spellElementAir" : "${val.signed}% damage with Air spells",
+				"bonusSubtype.spellElementEarth" : "${val.signed}% damage with Earth spells"
+			}
 		}
 	},
 	"ELEMENTAL_SPELL_DAMAGE_RECEIVED" : {
@@ -852,18 +937,42 @@
 		"subtypeDescriptions" : {
 			"bonusSubtype.spellElementFire" : "Incoming Fire spell damage modifier: ${val}%.",
 			"bonusSubtype.spellElementWater" : "Incoming Water/Frost spell damage modifier: ${val}%."
+		},
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.spellElementFire" : "${val.signed}% damage from Fire spells",
+				"bonusSubtype.spellElementWater" : "${val.signed}% damage from Frost spells",
+				"bonusSubtype.spellElementAir" : "${val.signed}% damage from Air spells",
+				"bonusSubtype.spellElementEarth" : "${val.signed}% damage from Earth spells"
+			}
 		}
 	},
 	"SPELL_DURATION" : {},
 	"SPELLS_OF_LEVEL" : {},
 	"SPELLS_OF_SCHOOL" : {},
 	"STACK_EXPERIENCE_GAIN_PERCENT" : {},
-	"STACK_HEALTH" : {},
+	"STACK_HEALTH" : {
+		"itemEffect" : {
+			"text" : "${val.signed} Health"
+		}
+	},
 	"STACKS_INITIATIVE" : {},
-	"STACKS_INITIATIVE_BASE" : {},
-	"STACKS_INITIATIVE_FLAT" : {},
+	"STACKS_INITIATIVE_BASE" : {
+		"itemEffect" : {
+			"text" : "${val.signed} Initiative"
+		}
+	},
+	"STACKS_INITIATIVE_FLAT" : {
+		"itemEffect" : {
+			"text" : "${val.signed} Initiative"
+		}
+	},
 	"STACKS_MOVEMENT_RANGE" : {},
-	"STACKS_SPEED" : {},
+	"STACKS_SPEED" : {
+		"itemEffect" : {
+			"text" : "${val.signed} Speed"
+		}
+	},
 	"TERRAIN_NATIVE" : {},
 	"UNIT_DEFENDING" : {},
 	"UNLIMITED_MOVEMENT" : {},

@@ -706,6 +706,7 @@ set(lib_MAIN_SRCS
 	bonuses/NativeBonusGraphAdmission.cpp
 	bonuses/PreparedBonusGraphStorage.cpp
 	bonuses/IBonusBearer.cpp
+	bonuses/ItemEffects.cpp
 	bonuses/Limiters.cpp
 	bonuses/HasAnotherBonusLimiter.cpp
 	bonuses/LimiterSerialization.cpp
@@ -1910,6 +1911,7 @@ set(lib_MAIN_HEADERS
 	bonuses/NativeBonusGraphAdmission.h
 	bonuses/PreparedBonusGraphStorage.h
 	bonuses/IBonusBearer.h
+	bonuses/ItemEffects.h
 	bonuses/Limiters.h
 	bonuses/Propagators.h
 	bonuses/Updaters.h

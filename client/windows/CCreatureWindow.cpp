@@ -56,6 +56,7 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/IGameInfoCallback.h"
 #include "../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
+#include "../../lib/bonuses/ItemEffects.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
@@ -232,6 +233,9 @@ CStackWindow::BonusLineSection::BonusLineSection(CStackWindow * owner, size_t li
 			BonusInfo & bi = parent->activeBonuses[bonusIndex];
 			if (!bi.imagePath.empty())
 				icon[leftRight] = std::make_shared<CPicture>(bi.imagePath, position.x, position.y);
+			if(bi.artifact.hasValue())
+				itemIcon[leftRight] = std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"),
+					bi.artifact.toArtifact()->getIconIndex(), 0, position.x + 3, position.y + 3);
 
 			description[leftRight] = std::make_shared<CMultiLineLabel>(Rect(position.x + 60, position.y, 137, 50), FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, bi.description);
 			drawBonusSource(leftRight, Point(position.x - 1, position.y - 1), bi);
@@ -856,7 +860,8 @@ void CStackWindow::initBonusesList()
 
 	receivedBonuses.remove_if([](const Bonus* b)
 	{
-		return !LIBRARY->bth->shouldPropagateDescription(b->type);
+		// An artifact lists its effects on a card of its own, see itemRows.
+		return !LIBRARY->bth->shouldPropagateDescription(b->type) || itemEffects::covers(*b);
 	});
 
 	BonusList visibleBonuses = selectCreatureWindowBonuses(receivedBonuses, abilities, bonusSortingPredicate);
@@ -870,6 +875,9 @@ void CStackWindow::initBonusesList()
 
 	for(auto & row : creatureBonusStatusPresentation::visibleRows(
 		*bonusSource, *info->stackNode, visibleBonuses, bonusToString))
+		activeBonuses.push_back(std::move(row));
+
+	for(auto & row : creatureBonusStatusPresentation::itemRows(*bonusSource))
 		activeBonuses.push_back(std::move(row));
 }
 

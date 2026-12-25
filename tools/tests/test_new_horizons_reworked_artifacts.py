@@ -11,6 +11,18 @@ FLAT_ATTRIBUTE_LIMIT = 20      # one hero level
 OWN_ATTRIBUTE_LIMIT = 30       # percent of the hero's own attribute, from all items together
 RESISTANCE_LIMIT = 1500        # basis points, from one item
 
+# Bonuses that act on the hero, the map or the towns: the creature window has nothing to say.
+NOT_ON_CREATURES = {
+    'ALIGNMENT_MIX', 'BATTLE_CAN_FLEE', 'BATTLE_CAN_SURRENDER', 'BLOCK_ALL_MAGIC', 'BLOCK_MAGIC_ABOVE',
+    'COMBAT_MANA_BONUS', 'CREATURE_GROWTH', 'CREATURE_GROWTH_PERCENT', 'FLYING_MOVEMENT',
+    'FREE_SHIP_BOARDING', 'GENERATE_RESOURCE', 'IMPROVED_NECROMANCY', 'LEARN_BATTLE_SPELL_LEVEL_LIMIT',
+    'MANA_PERCENTAGE_REGENERATION', 'MANA_REGENERATION', 'MOVEMENT', 'OPENING_BATTLE_SPELL', 'PRIMARY_SKILL',
+    'SIEGE_RATING', 'SIGHT_RADIUS', 'SPELL', 'SPELLS_OF_LEVEL', 'SPELLS_OF_SCHOOL', 'SPELL_DURATION',
+    'SURRENDER_DISCOUNT', 'UNDEAD_RAISE_PERCENTAGE', 'WATER_WALKING', 'WHIRLPOOL_PROTECTION',
+}
+# Parts of the Orb of Vulnerability that its other bonuses already state.
+STATED_ELSEWHERE = {('SPELL_RESISTANCE_AURA', None), ('NEGATE_ALL_NATURAL_IMMUNITIES', 'immunityEnemyHero')}
+
 
 def merge(target, patch):
     for key, value in patch.items():
@@ -32,6 +44,7 @@ class ReworkedArtifactTest(unittest.TestCase):
         for path in files:
             for key, patch in load(FOLDER + path).items():
                 merge(artifacts.setdefault(key, {}), patch)
+        self.everything = artifacts
         self.artifacts = {key: artifacts[key] for key in self.overlay}
 
     def bonuses(self, artifact):
@@ -69,6 +82,18 @@ class ReworkedArtifactTest(unittest.TestCase):
                 if bonus['type'] == 'RESISTANCE':
                     self.assertLessEqual(bonus['val'], RESISTANCE_LIMIT, artifact)
                     self.assertEqual(bonus['valueType'], 'ADDITIVE_VALUE', artifact)
+
+    def test_the_creature_window_can_state_every_effect_on_creatures(self):
+        types = load('config/bonuses.json')
+        for artifact, definition in self.everything.items():
+            for group in ('bonuses', 'instanceBonuses'):
+                for bonus in (definition.get(group) or {}).values():
+                    if bonus['type'] in NOT_ON_CREATURES or (bonus['type'], bonus.get('subtype')) in STATED_ELSEWHERE:
+                        continue
+                    effect = types[bonus['type']].get('itemEffect', {})
+                    subtypes = {key.split('.')[-1] for key in effect.get('subtypes', {})}
+                    limited = bonus.get('valueType') == 'INDEPENDENT_MIN' and 'limit' in effect
+                    self.assertTrue('text' in effect or limited or bonus.get('subtype') in subtypes, (artifact, bonus['type'], bonus.get('subtype')))
 
     def test_descriptions_state_every_number(self):
         for artifact in self.artifacts:
