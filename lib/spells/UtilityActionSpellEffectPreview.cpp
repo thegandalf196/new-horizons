@@ -47,7 +47,7 @@ std::optional<SpellEffectPreview> utilityActionSpellEffectPreview(const CGHeroIn
 		if(!profile)
 			return SpellEffectPreview{};
 		const auto nominal = newHorizonsTheChosen::nominalDuration(*profile,
-			hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER), spellPowerCoefficientPercent(rules, &hero, spell.getId()));
+			hero.getEffectPower(&spell), spellPowerCoefficientPercent(rules, &hero, spell.getId()));
 		return action("theChosen", newHorizonsTheChosen::finishDuration(*profile, &hero, spell.getId(),
 			durationWithCastExtensions(nominal, extraRounds, echo)));
 	}

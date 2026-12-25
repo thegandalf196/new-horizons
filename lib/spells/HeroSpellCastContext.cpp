@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "HeroSpellCastContext.h"
+#include "ItemSpellRules.h"
 #include "CSpell.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsSpellAvailability.h"
@@ -95,6 +96,7 @@ int32_t heroCastExtraRounds(const CGHeroInstance & hero, const CSpell & spell, c
 {
 	const int32_t effectLevel = std::clamp(hero.getEffectLevel(&spell), 0, 3);
 	return itemDurationRounds(hero, spell, effectLevel)
+		+ (callback ? itemSpellRules::firstTimedSpellRounds(hero, spell, *callback) : 0)
 		+ (callback && heroCastExtendAvailable(hero, spell, *callback, effectLevel) ? 1 : 0);
 }
 int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoCallback & callback)

@@ -12,4 +12,8 @@ int32_t worth(const Bonus & bonus);
 
 /// Share of the hero's army, by strength, that the effect reaches. An effect of Defending counts as half.
 double shareOfArmy(const CGHeroInstance & hero, const Bonus & bonus);
+
+/// How far the effect serves this hero: an effect for one School only a hero who learned it,
+/// any other effect as far as it reaches the army.
+double reach(const CGHeroInstance & hero, const Bonus & bonus);
 }

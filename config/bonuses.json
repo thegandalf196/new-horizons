@@ -852,6 +852,21 @@
 			"text" : "${val.signed}% damage"
 		}
 	},
+	"ENEMY_SPELL_COST" : {},
+	"FIRST_REPEATED_SPELL_FREE" : {},
+	"FIRST_SPELL_DURATION" : {},
+	"HATES_FACTION" : {
+		"itemEffect" : {
+			"subtypes" : {
+				"faction.inferno" : "${val.signed}% damage against Inferno creatures"
+			}
+		}
+	},
+	"HERO_SPELL_POWER_PERCENTAGE" : {},
+	"ORDER_DAMAGE" : {},
+	"SCHOOL_SPELL_POWER" : {},
+	"SPELL_COST_PERCENTAGE" : {},
+	"SPELL_LEVEL_ONCE_PER_BATTLE" : {},
 	"HATES_TRAIT" : {
 		"itemEffect" : {
 			"subtypes" : {

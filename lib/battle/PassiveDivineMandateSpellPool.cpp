@@ -36,7 +36,7 @@ BattleAction automaticSpellAction(const CBattleInfoCallback & battle,
 	{
 		action.setTarget({battle::Destination(target->getPosition())});
 		for(const auto & row : newHorizonsPurify::eligibleStacks(battle, side, target->getPosition(),
-			hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), newHorizonsPurify::hasPurifierPerk(hero)))
+			hero->getEffectPower(spell.toSpell()), newHorizonsPurify::hasPurifierPerk(hero)))
 		{
 			int remaining = row.maximumSpellEffectChoices;
 			for(const auto group : row.spellEffectGroups)
@@ -111,7 +111,7 @@ std::vector<SpellChoice> buildSpellPool(const CBattleInfoCallback & battle,
 			if(id == newHorizonsPurify::spellID())
 			{
 				option.recipientUnitIds = newHorizonsPurify::prospectiveRecipients(battle, side,
-					aim->getPosition(), hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER),
+					aim->getPosition(), hero.getEffectPower(id.toSpell()),
 					newHorizonsPurify::hasPurifierPerk(&hero), action.spellPurifyChoices);
 				for(const auto unitId : option.recipientUnitIds)
 				{

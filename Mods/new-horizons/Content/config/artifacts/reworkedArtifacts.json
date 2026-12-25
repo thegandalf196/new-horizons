@@ -1041,5 +1041,276 @@
 			"description": "While equipped, Stronghold creatures deal +10% damage.",
 			"event": "On the anvil of a deserted smithy lies a horned iron fist, made for a hand twice the size of yours. It fits surprisingly well."
 		}
+	},
+	"core:titansGladius": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"ownAttack": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "attack",
+				"val": 15,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			},
+			"ownDefence": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": -10,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			},
+			"charge": {
+				"type": "ORDER_DAMAGE",
+				"subtype": "orderCharge",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero gains 15% of their own Attack and loses 10% of their own Defense; attributes from other items are not counted. The Charge! Order gives 10 points more damage."
+		}
+	},
+	"core:targOfTheRampagingOgre": {
+		"bonuses": {
+			"defence": null,
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"riposte": {
+				"type": "ORDER_DAMAGE",
+				"subtype": "orderRiposte",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures have +5% Melee Resistance. The Riposte! Order gives their retaliations 10 points more damage."
+		}
+	},
+	"core:helmOfTheAlabasterUnicorn": {
+		"bonuses": {
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's Knowledge by 5, and the hero casts Light spells with +5 Spell Power."
+		}
+	},
+	"core:skullHelmet": {
+		"bonuses": {
+			"knowledge": {
+				"val": 5
+			},
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's Knowledge by 5, and the hero casts Shadow spells with +5 Spell Power."
+		}
+	},
+	"core:helmOfChaos": {
+		"bonuses": {
+			"knowledge": null,
+			"chaos": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:chaos",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero casts Chaos spells with +10 Spell Power."
+		}
+	},
+	"core:hellstormHelmet": {
+		"bonuses": {
+			"knowledge": null,
+			"havoc": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:havoc",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero casts Havoc spells with +15 Spell Power."
+		}
+	},
+	"core:celestialNecklaceOfBliss": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"spellpower": null,
+			"knowledge": null,
+			"light": {
+				"type": "SPELL_COST_PERCENTAGE",
+				"subtype": "new-horizons:light",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero's Light spells cost 25% less Mana in battle."
+		}
+	},
+	"core:swordOfJudgement": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"spellpower": null,
+			"knowledge": null,
+			"undead": {
+				"type": "HATES_TRAIT",
+				"subtype": "UNDEAD",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"inferno": {
+				"type": "HATES_FACTION",
+				"subtype": "inferno",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures deal +20% damage against Undead and Inferno creatures, and the hero casts Light spells with +10 Spell Power."
+		}
+	},
+	"core:helmOfHeavenlyEnlightenment": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"spellpower": null,
+			"knowledge": null,
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"bless": {
+				"type": "SPELL",
+				"subtype": "bless",
+				"val": 1,
+				"valueType": "INDEPENDENT_MAX"
+			},
+			"cure": {
+				"type": "SPELL",
+				"subtype": "cure",
+				"val": 1,
+				"valueType": "INDEPENDENT_MAX"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero casts Light spells with +20 Spell Power and can cast Bless and Cure at Basic rank when their rank in Light Magic allows it."
+		}
+	},
+	"core:speculum": {
+		"bonuses": {
+			"morale": {
+				"val": 2
+			},
+			"enemyCost": {
+				"type": "ENEMY_SPELL_COST",
+				"subtype": "spellLevel1",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero sees 2 tiles further, and the enemy hero's spells of level 1 cost 2 more Mana in battle."
+		}
+	},
+	"core:capeOfConjuring": {
+		"bonuses": {
+			"duration": null,
+			"first": {
+				"type": "FIRST_SPELL_DURATION",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the first helpful or harmful spell with a duration that the hero casts in a battle lasts 2 rounds longer."
+		}
+	},
+	"core:recantersCloak": {
+		"bonuses": {
+			"magicBlock": null,
+			"once": {
+				"type": "SPELL_LEVEL_ONCE_PER_BATTLE",
+				"val": 3,
+				"valueType": "INDEPENDENT_MIN",
+				"propagator": "BATTLE_WIDE"
+			}
+		},
+		"text": {
+			"description": "While equipped, each hero in the battle, on both sides, can cast every spell of level 3 or higher only once."
+		}
+	},
+	"core:pendantOfTotalRecall": {
+		"bonuses": {
+			"immunity": null,
+			"recall": {
+				"type": "FIRST_REPEATED_SPELL_FREE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, 1 spell in each battle is free: the first that the hero casts for the second time."
+		}
+	},
+	"core:orbOfInhibition": {
+		"bonuses": {
+			"blockMagic": null,
+			"cost": {
+				"type": "SPELL_COST_PERCENTAGE",
+				"val": 100,
+				"valueType": "BASE_NUMBER",
+				"stacking": "orbOfInhibition",
+				"propagator": "BATTLE_WIDE"
+			},
+			"power": {
+				"type": "HERO_SPELL_POWER_PERCENTAGE",
+				"val": -25,
+				"valueType": "BASE_NUMBER",
+				"stacking": "orbOfInhibition",
+				"propagator": "BATTLE_WIDE"
+			}
+		},
+		"text": {
+			"description": "While equipped, every hero's spells in the battle, on both sides, cost 100% more Mana and are cast with 25% less Spell Power."
+		}
 	}
 }

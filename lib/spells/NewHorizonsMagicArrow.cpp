@@ -112,7 +112,7 @@ bool magicArrowSelectionValid(const JsonNode & rules, SpellID spell,
 		return false;
 	if(!magicArrowOverchargeEnabled(rules, spell))
 		return overcharge == 0;
-	const int32_t rawPower = hero ? hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER) : effectPower;
+	const int32_t rawPower = hero ? hero->getEffectPower(spell.toSpell()) : effectPower;
 	return rawPower >= 0 && overcharge <= magicArrowMaxOvercharge(rules, spell, rawPower,
 		magicArrowOverchargeModifiers(hero));
 }

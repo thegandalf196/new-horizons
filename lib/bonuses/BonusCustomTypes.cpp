@@ -36,6 +36,8 @@ const BonusCustomSubtype BonusCustomSubtype::freeShootingNoPenalty(0);
 const BonusCustomSubtype BonusCustomSubtype::freeShootingExceptAdjacent(1);
 const BonusCustomSubtype BonusCustomSubtype::spellsHelpful(1);
 const BonusCustomSubtype BonusCustomSubtype::spellsHarmful(2);
+const BonusCustomSubtype BonusCustomSubtype::orderCharge(1);
+const BonusCustomSubtype BonusCustomSubtype::orderRiposte(8);
 
 const BonusCustomSource BonusCustomSource::undeadMoraleDebuff(-2);
 const BonusCustomSource BonusCustomSource::newHorizonsNoQuarter(0x4E51);
@@ -118,6 +120,8 @@ static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
 		case BonusType::BEAST_ABILITY:
 		case BonusType::FREE_SHOOTING:
 		case BonusType::ALIGNMENT_MIX: // alignment
+		case BonusType::ENEMY_SPELL_COST: // spell level
+		case BonusType::ORDER_DAMAGE:
 			return true;
 		default:
 			return false;
@@ -135,10 +139,15 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS:
 		case BonusType::SPELL_SCHOOL_IMMUNITY:
 		case BonusType::NEGATIVE_EFFECTS_IMMUNITY:
+		case BonusType::SCHOOL_SPELL_POWER:
+		case BonusType::SPELL_COST_PERCENTAGE:
 			return EntityTypeEnum::SPELL_SCHOOL;
 
 		case BonusType::HATES_TRAIT:
 			return EntityTypeEnum::BONUS_TYPE;
+
+		case BonusType::HATES_FACTION:
+			return EntityTypeEnum::FACTION;
 
 		case BonusType::NO_TERRAIN_PENALTY:
 			return EntityTypeEnum::TERRAIN;
@@ -215,6 +224,7 @@ std::string entityTypeName(EntityTypeEnum entityType)
 		case EntityTypeEnum::SPELL_SCHOOL:  return "spellSchool";
 		case EntityTypeEnum::BONUS_TYPE:    return "bonus";
 		case EntityTypeEnum::SCRIPT:        return "script";
+		case EntityTypeEnum::FACTION:       return "faction";
 		default:                           return {};
 	}
 }
@@ -232,6 +242,7 @@ BonusSubtypeID bonusSubtypeOf(EntityTypeEnum entityType, int32_t index)
 		case EntityTypeEnum::SPELL_SCHOOL:  return SpellSchool(index);
 		case EntityTypeEnum::BONUS_TYPE:    return BonusTypeID(index);
 		case EntityTypeEnum::SCRIPT:        return ScriptID(index);
+		case EntityTypeEnum::FACTION:       return FactionID(index);
 		default:                           return BonusSubtypeID();
 	}
 }

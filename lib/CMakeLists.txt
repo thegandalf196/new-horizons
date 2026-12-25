@@ -1197,6 +1197,7 @@ set(lib_MAIN_SRCS
 	spells/HeroCastInitialization.cpp
 	spells/NewHorizonsMindtap.cpp
 	spells/HeroSpellCastContext.cpp
+	spells/ItemSpellRules.cpp
 	spells/SpellEffectPreview.cpp
 	spells/NewHorizonsTimedUtility.cpp
 	spells/NewHorizonsTimedMagnitudes.cpp
@@ -2366,6 +2367,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsInfernoSpecialties.h
 	spells/NewHorizonsMindtap.h
 	spells/HeroSpellCastContext.h
+	spells/ItemSpellRules.h
 	spells/SpellEffectPreview.h
 	spells/NewHorizonsTimedUtility.h
 	spells/NewHorizonsTimedMagnitudes.h

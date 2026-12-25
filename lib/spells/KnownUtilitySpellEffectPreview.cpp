@@ -90,7 +90,7 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 		return quantity("curse", *duration + extraRounds);
 	}
 	if(const auto pool = reanimateBaseHealingPool(rules, &hero, spell.getId(),
-		std::max(hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0), additionalComponentPercent, coefficient))
+		std::max(hero.getEffectPower(&spell), 0), additionalComponentPercent, coefficient))
 	{
 		auto result = quantity("restoration", *pool);
 		result.qualificationKey = "new-horizons.spellbook.reanimateRecipient";

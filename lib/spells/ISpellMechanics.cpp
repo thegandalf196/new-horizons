@@ -13,6 +13,7 @@
 #include "NewHorizonsWisdom.h"
 #include "NewHorizonsSorceryRevision.h"
 #include "ISpellMechanics.h"
+#include "ItemSpellRules.h"
 #include "HeroSpellCastContext.h"
 #include "NewHorizonsTimedUtility.h"
 #include "NewHorizonsMetamagicEffects.h"
@@ -838,6 +839,7 @@ BaseMechanics::BaseMechanics(const IBattleCast * event):
 	const auto * extendingHero = dynamic_cast<const CGHeroInstance *>(caster);
 	if(mode == Mode::HERO && extendingHero && cb)
 		extraDurationRounds = newHorizonsMagic::itemDurationRounds(*extendingHero, *owner, effectLevel)
+			+ itemSpellRules::firstTimedSpellRounds(*extendingHero, *owner, *cb)
 			+ (newHorizonsMagic::heroCastExtendAvailable(*extendingHero, *owner, *cb, effectLevel) ? 1 : 0);
 
 	initializeEffectDuration(event);

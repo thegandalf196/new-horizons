@@ -15,6 +15,7 @@
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/spells/CurePhysicalAffliction.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
+#include "../../lib/spells/CSpell.h"
 #include <map>
 #include <set>
 namespace
@@ -127,7 +128,7 @@ std::vector<uint32_t> applyPurifyAction(CGameHandler & gameHandler, const CBattl
 	const BattleHex center = action.target.front().hexValue;
 	const bool purifier = newHorizonsPurify::hasPurifierPerk(hero);
 	const auto eligible = newHorizonsPurify::eligibleStacks(battle, action.side, center,
-		hero ? hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER) : 0, purifier);
+		hero ? hero->getEffectPower(newHorizonsPurify::spellID().toSpell()) : 0, purifier);
 	std::set<int32_t> eligibleUnitIds;
 	for(const auto & stack : eligible)
 		eligibleUnitIds.insert(stack.unitId);

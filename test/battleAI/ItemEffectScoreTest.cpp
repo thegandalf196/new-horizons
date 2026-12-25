@@ -30,6 +30,26 @@ TEST_F(ItemEffectScoreTest, WeaponsWithoutAttackHaveAValue)
 		EXPECT_GT(score(artifact), 0) << artifact;
 }
 
+TEST_F(ItemEffectScoreTest, SchoolItemsServeOnlyHeroesOfTheSchool)
+{
+	ASSERT_NO_FATAL_FAILURE(armyOf("core:swordsman"));
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::SPELLBOOK), ArtifactPosition::SPELLBOOK);
+	const auto learn = [this](const char * skill, int rank)
+	{
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), rank, ChangeValueMode::ABSOLUTE);
+	};
+	for(const auto * skill : {"new-horizons:chaosMagic", "new-horizons:lightMagic", "new-horizons:havocMagic"})
+		learn(skill, MasteryLevel::NONE);
+	EXPECT_EQ(score("core:helmOfChaos"), 0);
+	EXPECT_EQ(score("core:celestialNecklaceOfBliss"), 0);
+	learn("new-horizons:chaosMagic", MasteryLevel::BASIC);
+	EXPECT_GT(score("core:helmOfChaos"), 0);
+	EXPECT_EQ(score("core:hellstormHelmet"), 0);
+	learn("new-horizons:lightMagic", MasteryLevel::BASIC);
+	EXPECT_GT(score("core:celestialNecklaceOfBliss"), 0);
+	EXPECT_GT(score("core:titansGladius"), 0);
+}
+
 TEST_F(ItemEffectScoreTest, EffectsForOtherCreaturesAreWorthNothing)
 {
 	ASSERT_NO_FATAL_FAILURE(armyOf("core:swordsman"));

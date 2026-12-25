@@ -197,6 +197,8 @@ void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAt
 		}
 		facts.hatedTraits = matched.totalValue();
 	}
+	if(facts.attacker.has(BonusType::HATES_FACTION))
+		facts.hatedFaction = attacker.valOfBonuses(BonusType::HATES_FACTION, BonusSubtypeID(defender.getFactionID()));
 	if(facts.attacker.has(BonusType::REVENGE))
 	{
 		facts.attacker.maxHealth = attacker.getMaxHealth();

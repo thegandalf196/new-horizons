@@ -31,6 +31,7 @@
 #include "../battle/NewHorizonsForestAmbush.h"
 
 #include "BattleSpellMechanics.h"
+#include "ItemSpellRules.h"
 #include "ArcaneInspirationCompletion.h"
 #include "../battle/PassiveDivineMandateInspiration.h"
 #include "CurePhysicalAffliction.h"
@@ -1244,6 +1245,14 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(battle()->battleMaxSpellLevel(side) < getSpellLevel() || battle()->battleMinSpellLevel(side) > getSpellLevel())
 		return adaptProblem(ESpellCastProblem::SPELL_LEVEL_LIMIT_EXCEEDED, problem);
+
+	if(mode == Mode::HERO && castingHero && !automatic.automatic() && itemSpellRules::castAlready(*castingHero, *owner, *battle()))
+	{
+		MetaString text = MetaString::createFromTextID("new-horizons.combat.spell.onceInBattle");
+		text.replaceName(owner->getId());
+		problem.add(std::move(text), spells::Problem::NORMAL);
+		return false;
+	}
 
 	if(newHorizonsRegeneration)
 	{

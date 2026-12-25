@@ -726,7 +726,7 @@ static bool validatePurifyAction(const CBattleInfoCallback & battle, const Battl
 
 	const bool purifier = newHorizonsPurify::hasPurifierPerk(hero);
 	const auto eligible = newHorizonsPurify::eligibleStacks(battle, action.side,
-		target.front().hexValue, hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), purifier);
+		target.front().hexValue, hero->getEffectPower(action.spell.toSpell()), purifier);
 	std::map<int32_t, const newHorizonsPurify::EligibleStack *> byUnit;
 	for(const auto & stack : eligible)
 		byUnit.emplace(stack.unitId, &stack);

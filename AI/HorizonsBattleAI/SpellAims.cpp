@@ -338,7 +338,7 @@ std::vector<std::pair<int32_t, SpellID>> purifyChoices(const CPlayerBattleCallba
 	std::vector<std::pair<int32_t, SpellID>> result;
 	const auto side = battle.battleGetMySide();
 	for(const auto & stack : newHorizonsPurify::eligibleStacks(battle, side, centre,
-		std::max(0, hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER)), newHorizonsPurify::hasPurifierPerk(&hero)))
+		std::max(0, hero.getEffectPower(newHorizonsPurify::spellID().toSpell())), newHorizonsPurify::hasPurifierPerk(&hero)))
 	{
 		const auto * unit = battle.battleGetUnitByID(static_cast<uint32_t>(stack.unitId));
 		int left = stack.maximumSpellEffectChoices;

@@ -270,7 +270,7 @@ void applyContextualOverrides(std::string & result, const CGHeroInstance * hero,
 		{
 			const int schoolPercent = spellPowerCoefficientPercent(hero->getMagicRules(), hero, spell->getId());
 			const int nominal = newHorizonsTheChosen::nominalDuration(*rules,
-				hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), schoolPercent);
+				hero->getEffectPower(spell), schoolPercent);
 			const int exalted = newHorizonsTheChosen::exaltedChampionDurationBonus(*rules, hero);
 			const int specialty = hero->compiledDevelopment()->chosenDurationBonus(hero->getHeroTypeID(), spell->getId());
 			const int duration = nominal + exalted + specialty;

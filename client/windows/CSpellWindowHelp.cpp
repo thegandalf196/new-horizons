@@ -35,6 +35,9 @@ const char * spellCostStageTextKey(SpellCostStage::Kind kind)
 		case SpellCostStage::Kind::METAMAGIC_ARCANE_ECONOMY: return "new-horizons.spellCost.modifier.arcaneEconomy";
 		case SpellCostStage::Kind::METAMAGIC_SPELLSTORM: return "new-horizons.spellCost.modifier.spellstorm";
 		case SpellCostStage::Kind::SORCERESS_OF_ENROTH: return "new-horizons.spellCost.modifier.sorceressOfEnroth";
+		case SpellCostStage::Kind::ITEMS: return "new-horizons.spellCost.modifier.items";
+		case SpellCostStage::Kind::ENEMY_ITEMS: return "new-horizons.spellCost.modifier.enemyItems";
+		case SpellCostStage::Kind::REPEATED_SPELL: return "new-horizons.spellCost.modifier.repeatedSpell";
 	}
 	return "new-horizons.spellCost.current";
 }

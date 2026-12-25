@@ -260,6 +260,15 @@ class JsonNode;
 	BONUS_NAME(SPELL_GROUNDING) /*hero spells of New Horizons level val or lower deal no damage to the bearer; not an immunity, their other effects still apply*/ \
 	BONUS_NAME(BEAST_ABILITY) /*a Handling of Hazardous Beasts ability or perk; subtype names it (lib/battle/BeastAbility.h), val is its potency in percent*/ \
 	BONUS_NAME(IGNORES_OPPORTUNITY_ATTACKS) /*marker: the bearer's moves never provoke attacks of opportunity*/ \
+	BONUS_NAME(SCHOOL_SPELL_POWER) /*hero: Spell Power for the spells of one School; subtype - spell school, none for all*/ \
+	BONUS_NAME(HERO_SPELL_POWER_PERCENTAGE) /*hero: change of the Spell Power that spells are cast with, percent*/ \
+	BONUS_NAME(SPELL_COST_PERCENTAGE) /*hero: change of the Mana cost of combat spells, percent; subtype - spell school, none for all*/ \
+	BONUS_NAME(ENEMY_SPELL_COST) /*hero: Mana that the spells of the enemy hero cost more; subtype - spell level*/ \
+	BONUS_NAME(FIRST_REPEATED_SPELL_FREE) /*hero: the first spell cast a second time in a battle costs no Mana*/ \
+	BONUS_NAME(FIRST_SPELL_DURATION) /*hero: rounds that the first timed spell of a battle lasts longer*/ \
+	BONUS_NAME(SPELL_LEVEL_ONCE_PER_BATTLE) /*hero: spells of level val or higher can be cast once each in a battle*/ \
+	BONUS_NAME(ORDER_DAMAGE) /*hero: points added to the damage percentage of an Order; subtype - the Order*/ \
+	BONUS_NAME(HATES_FACTION) /*creature: additional damage against the creatures of a faction, percent; subtype - the faction*/ \
 
 	/* end of list */
 

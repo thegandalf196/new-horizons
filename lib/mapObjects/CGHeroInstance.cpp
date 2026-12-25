@@ -89,6 +89,7 @@
 #include "../serializer/JsonSerializeFormat.h"
 #include "../spells/CSpell.h"
 #include "../spells/CSpellHandler.h"
+#include "../spells/ItemSpellRules.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 #include "../entities/hero/NewHorizonsMasteryEffects.h"
@@ -1510,7 +1511,8 @@ int32_t CGHeroInstance::getEffectLevel(const spells::Spell * spell) const
 
 int32_t CGHeroInstance::getEffectPower(const spells::Spell * spell) const
 {
-	return getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	const int32_t own = getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	return spell ? itemSpellRules::spellPower(*this, *spell, own) : own;
 }
 
 int32_t CGHeroInstance::getEffectPowerDivisor(const spells::Spell * spell) const
@@ -1520,7 +1522,7 @@ int32_t CGHeroInstance::getEffectPowerDivisor(const spells::Spell * spell) const
 
 int32_t CGHeroInstance::getEnchantPower(const spells::Spell * spell) const
 {
-	int32_t spellpower = std::max(1, getPrimSkillLevel(PrimarySkill::SPELL_POWER) / getEffectPowerDivisor(spell));
+	int32_t spellpower = std::max(1, getEffectPower(spell) / getEffectPowerDivisor(spell));
 	int32_t durationCommon = valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID());
 	int32_t durationSpecific = valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID(spell->getId()));
 
@@ -1957,8 +1959,8 @@ int32_t CGHeroInstance::getSpellCost(const spells::Spell * sp) const
 	const int rank = newHorizonsMagic::wisdomRank(this);
 	const int cost = rank == MasteryLevel::NONE ? listedCost
 		: newHorizonsMagic::wisdomAdjustedCost(listedCost, 1, rank);
-	return newHorizonsHeroes::chosenSpecialtyAdjustedCost(cost,
-		compiledDevelopment()->chosenManaDiscount(getHeroTypeID(), sp->getId()));
+	return itemSpellRules::shareOfCost(*this, *sp, newHorizonsHeroes::chosenSpecialtyAdjustedCost(cost,
+		compiledDevelopment()->chosenManaDiscount(getHeroTypeID(), sp->getId())));
 }
 
 void CGHeroInstance::pushPrimSkill( PrimarySkill which, int val )

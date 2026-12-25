@@ -29,7 +29,7 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 		// sharing the same rational pool with its preview and specialty.
 		effectValue = *newHorizonsMagic::reanimateBaseHealingPool(
 			reanimateBattle->getMagicRules(), reanimateHero, owner->getId(),
-			std::max(reanimateHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0),
+			std::max(reanimateHero->getEffectPower(owner), 0),
 			getCastSpellPowerComponentBonusPercent(), getSpellPowerCoefficientBasisPoints());
 	}
 	else if(value.has_value())
@@ -101,7 +101,7 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 			if(battle && newHorizonsMagic::magicArrowOverchargeEnabled(battle->getMagicRules(), owner->getId()))
 			{
 				const int capPower = newHorizonsMagic::requiresMagicArrowChargeRules(battle->getMagicRules()) && heroCaster
-					? heroCaster->getPrimSkillLevel(PrimarySkill::SPELL_POWER) : effectPower;
+					? heroCaster->getEffectPower(owner) : effectPower;
 				magicArrowValue = newHorizonsMagic::magicArrowDamageBasisPoints(battle->getMagicRules(), owner->getId(),
 					effectPower, getEffectPowerDivisor(), getOvercharge(), modifiers, damageCoefficientBasisPoints,
 					empowerBonusPercent, damageSpecialtyPercent, capPower);

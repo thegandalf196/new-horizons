@@ -98,7 +98,7 @@ struct ArrowSelection
 			return values;
 		const auto & [active, callback, hero, target, spell] = *state;
 		const auto & rules = callback->getBattle()->getMagicRules();
-		const int powerForCap = hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)
+		const int powerForCap = hero->getEffectPower(spell)
 			+ newHorizonsCartEffects::reliquarySpellPower(*callback, *hero);
 		values.maximumOvercharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, spellId,
 			powerForCap, newHorizonsMagic::magicArrowOverchargeModifiers(hero));

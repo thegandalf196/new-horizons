@@ -117,7 +117,7 @@ int32_t Mechanics::getTheChosenNominalDuration() const
 	if(!rules)
 		return 0;
 	const auto * hero = getHeroCaster();
-	const int32_t rawPower = hero ? hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER) : getEffectPower();
+	const int32_t rawPower = hero ? hero->getEffectPower(getSpellId().toSpell()) : getEffectPower();
 	return newHorizonsTheChosen::nominalDuration(*rules, rawPower, getSchoolRankPowerCoefficientPercent());
 }
 

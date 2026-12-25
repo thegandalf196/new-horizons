@@ -124,7 +124,8 @@ void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & i
 					heroOrderCoefficient(rules["charge"]["effects"]["meleeDamagePercent"], attack, &attackerState, info.attacker->unitId(), false)
 						+ 2 * (info.chargeDistance - 3), attackerState, getBattle()->getMagicRules())
 					+ (info.physicalDamage
-						? heroCommands::revisedPerkBonus(getBattle()->getHeroCommandRules(), attack, HeroCommand::CHARGE) : 0),
+						? heroCommands::revisedPerkBonus(getBattle()->getHeroCommandRules(), attack, HeroCommand::CHARGE) : 0)
+						+ attack->valOfBonuses(BonusType::ORDER_DAMAGE, BonusSubtypeID(BonusCustomSubtype::orderCharge)),
 					attackerState.warcastPercentFor(info.attacker->unitId()));
 				p.payload.heroOrderDamagePercent += orderDamagePercent;
 				if(orderDamagePercent > 0)
@@ -137,7 +138,8 @@ void CBattleInfoCallback::prepareAttackerDamageOrders(const BattleAttackInfo & i
 		case HeroCommand::RIPOSTE:
 			if(eligibleDamageOrderUnit(info.attacker) && info.retaliation && !info.shooting)
 			{
-				const int orderDamagePercent = newHorizonsWarcast::scaled(heroOrderCoefficient(rules["riposte"]["effects"]["retaliationDamagePercent"], attack, &attackerState, info.attacker->unitId()),
+				const int orderDamagePercent = newHorizonsWarcast::scaled(heroOrderCoefficient(rules["riposte"]["effects"]["retaliationDamagePercent"], attack, &attackerState, info.attacker->unitId())
+						+ attack->valOfBonuses(BonusType::ORDER_DAMAGE, BonusSubtypeID(BonusCustomSubtype::orderRiposte)),
 					attackerState.warcastPercentFor(info.attacker->unitId()));
 				p.payload.heroOrderDamagePercent += orderDamagePercent;
 				if(orderDamagePercent > 0)

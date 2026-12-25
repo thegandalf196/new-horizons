@@ -1,0 +1,32 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#pragma once
+#include "../../Global.h"
+#include <cstdint>
+class CGHeroInstance;
+class CBattleInfoCallback;
+class CSpell;
+struct WisdomCombatState;
+namespace spells { class Spell; }
+
+/// What the items of a hero, and items that act on the whole battle, change about the hero's spells.
+/// Rules that look back ("the first spell", "the second time") read the completed casts of the battle.
+namespace itemSpellRules
+{
+/// Spell Power of the hero for this spell: points for its School, then the shares of the battle.
+DLL_LINKAGE int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower);
+
+/// Price after the percentages of items. Discounts round up, as every other one, and leave at least one point.
+DLL_LINKAGE int32_t shareOfCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost);
+/// Points that an item of the other hero adds to this spell.
+DLL_LINKAGE int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel);
+/// The first repeated spell of a battle costs nothing.
+DLL_LINKAGE bool repeatedCastIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts);
+
+/// Rounds for the first helpful or harmful spell of the battle that lasts a number of rounds.
+DLL_LINKAGE int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback & battle);
+
+/// Spells of this level and higher can be cast only once in the battle; 0 when no item says so.
+DLL_LINKAGE int32_t onceInBattleFromLevel(const CGHeroInstance & hero);
+/// Whether such a rule forbids this spell now.
+DLL_LINKAGE bool castAlready(const CGHeroInstance & hero, const spells::Spell & spell, const CBattleInfoCallback & battle);
+}

@@ -39,9 +39,33 @@ int32_t worth(const Bonus & bonus)
 			return 1000;
 		case BonusType::DIPLOMACY_ARMY_STRENGTH_MULTIPLIER: // percent of the real strength
 			return (bonus.val - 100) * 100;
+		case BonusType::SCHOOL_SPELL_POWER: // a point of Spell Power for one School in about three
+			return bonus.val * 400;
+		case BonusType::SPELL_COST_PERCENTAGE:
+			return -bonus.val * 200;
+		case BonusType::ENEMY_SPELL_COST:
+			return bonus.val * 500;
+		case BonusType::FIRST_REPEATED_SPELL_FREE:
+			return 3000;
+		case BonusType::FIRST_SPELL_DURATION:
+			return bonus.val * 1000;
+		case BonusType::HATES_FACTION: // one enemy in nine
+			return bonus.val * 100;
+		case BonusType::ORDER_DAMAGE: // while that Order is active
+			return bonus.val * 200;
 		default:
 			return 0;
 	}
+}
+
+double reach(const CGHeroInstance & hero, const Bonus & bonus)
+{
+	const bool forSpells = bonus.type == BonusType::SCHOOL_SPELL_POWER || bonus.type == BonusType::SPELL_COST_PERCENTAGE;
+	if(!forSpells)
+		return shareOfArmy(hero, bonus);
+	if(!hero.hasSpellbook())
+		return 0;
+	return bonus.subtype == BonusSubtypeID() || hero.valOfBonuses(BonusType::MAGIC_SCHOOL_SKILL, bonus.subtype) > 0 ? 1 : 0;
 }
 
 double shareOfArmy(const CGHeroInstance & hero, const Bonus & bonus)

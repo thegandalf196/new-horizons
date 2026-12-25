@@ -452,7 +452,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 	}
 
 	if(bonus->type == BonusType::RESISTANCE || itemEffectScore::worth(*bonus) != 0)
-		return itemEffectScore::shareOfArmy(*hero, *bonus);
+		return itemEffectScore::reach(*hero, *bonus);
 
 	return 1.0;
 }

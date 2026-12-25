@@ -78,6 +78,7 @@
 #include "../spells/NewHorizonsFireWall.h"
 #include "../spells/NewHorizonsSorcery.h"
 #include "../spells/ISpellMechanics.h"
+#include "../spells/ItemSpellRules.h"
 #include "../spells/Problem.h"
 #include "../spells/CSpell.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -3141,6 +3142,9 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 		const int32_t before = std::exchange(ret, newHorizonsHeroes::chosenSpecialtyAdjustedCost(ret, spellstorm));
 		recordStage(SpellCostStage::Kind::METAMAGIC_SPELLSTORM, before, ret);
 	}
+	if(sp->isCombat())
+		if(const int32_t before = std::exchange(ret, itemSpellRules::shareOfCost(*caster, *sp, ret)); before != ret)
+			recordStage(SpellCostStage::Kind::ITEMS, before, ret);
 	const bool newHorizonsOrdinarySpell = newHorizonsMagic::rulesActive(caster->getMagicRules())
 		&& sp->isCommonHeroSpell() && sp->isCombat() && !sp->isAdventure();
 	const BattleSide casterSide = playerToSide(caster->tempOwner);
@@ -3178,15 +3182,22 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 	const int32_t afterAllies = ret - manaReduction;
 	if(manaReduction != 0)
 		recordStage(SpellCostStage::Kind::ALLIED_ARMY, ret, afterAllies);
-	const int32_t beforeMinimum = afterAllies + manaIncrease;
+	const int32_t afterEnemies = afterAllies + manaIncrease;
 	if(manaIncrease != 0)
-		recordStage(SpellCostStage::Kind::ENEMY_ARMY, afterAllies, beforeMinimum);
+		recordStage(SpellCostStage::Kind::ENEMY_ARMY, afterAllies, afterEnemies);
+	const auto * enemyHero = ordinarySideHero ? getBattle()->getSideHero(otherSide(casterSide)) : nullptr;
+	const int32_t enemyItems = enemyHero ? itemSpellRules::addedByEnemy(*enemyHero, battleGetSpellLevel(sp->getId())) : 0;
+	const int32_t beforeMinimum = afterEnemies + enemyItems;
+	if(enemyItems != 0)
+		recordStage(SpellCostStage::Kind::ENEMY_ITEMS, afterEnemies, beforeMinimum);
 	const int32_t minimum = newHorizonsOrdinarySpell ? 1 : 0;
 	int32_t finalCost = std::max(minimum, beforeMinimum);
 	if(finalCost != beforeMinimum)
 		recordStage(SpellCostStage::Kind::MINIMUM_COST, beforeMinimum, finalCost);
 	if(finalCost > 0 && newHorizonsRampart::sorceressCastIsFree(*this, *caster, *sp))
 		recordStage(SpellCostStage::Kind::SORCERESS_OF_ENROTH, std::exchange(finalCost, 0), 0);
+	if(finalCost > 0 && ordinarySideHero && itemSpellRules::repeatedCastIsFree(*caster, *sp, getBattle()->getWisdomCombatState(casterSide)))
+		recordStage(SpellCostStage::Kind::REPEATED_SPELL, std::exchange(finalCost, 0), 0);
 
 	if(breakdown)
 		breakdown->finalCost = finalCost;

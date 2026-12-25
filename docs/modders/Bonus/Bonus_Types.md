@@ -451,6 +451,56 @@ Allows creature being upgraded to another creature (Gelu, Dracon)
 
 ## Artifact bonuses
 
+### SCHOOL_SPELL_POWER
+
+Adds Spell Power to the spells of affected hero that belong to a School
+
+- subtype: spell school, or none for all spells
+- val: additional Spell Power
+
+### HERO_SPELL_POWER_PERCENTAGE
+
+Changes the Spell Power with which affected hero casts spells, after all points
+
+- val: change in percent
+
+### SPELL_COST_PERCENTAGE
+
+Changes the Mana cost of combat spells of affected hero. A changed cost rounds up and is at least 1
+
+- subtype: spell school, or none for all spells
+- val: change in percent. Negative values make spells cheaper
+
+### ENEMY_SPELL_COST
+
+Combat spells of the hero who fights against affected hero cost more Mana
+
+- subtype: `spellLevelX`, the level of the spells
+- val: additional Mana
+
+### FIRST_REPEATED_SPELL_FREE
+
+The first spell that affected hero casts for the second time in a battle costs no Mana
+
+### FIRST_SPELL_DURATION
+
+Prolongs the first helpful or harmful spell with a duration in rounds that affected hero casts in a battle
+
+- val: additional duration, rounds
+
+### SPELL_LEVEL_ONCE_PER_BATTLE
+
+Affected hero can cast each spell of this level or higher only once in a battle
+
+- val: the lowest level that the rule covers
+
+### ORDER_DAMAGE
+
+Adds to the damage percentage of an Order while affected hero commands it
+
+- subtype: `orderCharge` or `orderRiposte`
+- val: points added to the percentage
+
 ### SPELL_DURATION
 
 Changes duration of timed spells cast by affected hero
@@ -719,6 +769,13 @@ When affected unit is attacked from behind, it will receive more damage when att
 Affected unit will deal more damage when attacking specific creature
 
 - subtype - identifier of hated creature, ie. `genie`
+- val - additional damage, percentage
+
+### HATES_FACTION
+
+Affected unit will deal more damage when attacking creatures of a faction
+
+- subtype - identifier of the faction
 - val - additional damage, percentage
 
 ### HATES_TRAIT

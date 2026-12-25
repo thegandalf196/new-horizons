@@ -65,6 +65,9 @@ public:
 	static const BonusCustomSubtype spellsHelpful; // 1
 	static const BonusCustomSubtype spellsHarmful; // 2, since -1 stands for no subtype
 
+	static const BonusCustomSubtype orderCharge; // 1, the number of the Order in HeroCommand
+	static const BonusCustomSubtype orderRiposte; // 8
+
 	static BonusCustomSubtype spellLevel(int level);
 	static BonusCustomSubtype creatureLevel(int level);
 	static BonusCustomSubtype alignment(EAlignment alignment);
@@ -90,7 +93,7 @@ public:
 	}
 };
 
-using BonusSubtypeID = VariantIdentifier<BonusCustomSubtype, SpellID, CreatureID, PrimarySkill, TerrainId, GameResID, SpellSchool, BonusTypeID, ScriptID>;
+using BonusSubtypeID = VariantIdentifier<BonusCustomSubtype, SpellID, CreatureID, PrimarySkill, TerrainId, GameResID, SpellSchool, BonusTypeID, ScriptID, FactionID>;
 using BonusSourceID = VariantIdentifier<BonusCustomSource, SpellID, CreatureID, ArtifactID, CampaignScenarioID, SecondarySkill, HeroTypeID, Obj, ObjectInstanceID, BuildingTypeUniqueID, BattleField, ArtifactInstanceID>;
 
 /// Kind of entity an identifier names - a creature, a spell, a terrain, ... The same vocabulary as
@@ -108,7 +111,8 @@ enum class EntityTypeEnum
 	RESOURCE,
 	SPELL_SCHOOL,
 	BONUS_TYPE,
-	SCRIPT
+	SCRIPT,
+	FACTION
 };
 
 /// What the subtype of a bonus of this type names.
