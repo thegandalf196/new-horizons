@@ -19,6 +19,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The Unlimited mode is named Off again.** The modes are Off, Soft and Hard;
   the rules are unchanged.
 
+### Hero window
+
+- **The fifth miscellaneous slot is visible again.** It always worked, but an
+  empty one had no frame in the hero window and the exchange window.
+
 ### Creature window
 
 - **Initiative outside battle is the one of the battle.** Points from Skills

@@ -59,7 +59,7 @@ constexpr int SKILL_ROWS = 8;
 constexpr int SKILL_NAME_WIDTH = 120;
 constexpr int PERK_SLOT_WIDTH = 32;
 constexpr int SKILL_BUTTONS_TOP = SKILL_ROW_TOP + SKILL_ROWS * SKILL_ROW_HEIGHT + 8;
-/// The native equipment panel (HeroScr3 304,15 296x390): doll and backpack strip.
+/// The native equipment panel (HeroScr4 304,15 296x390): doll and backpack strip.
 constexpr int EQUIPMENT_LEFT = 224;
 constexpr int EQUIPMENT_WIDTH = 296;
 constexpr int EQUIPMENT_HEIGHT = 390;

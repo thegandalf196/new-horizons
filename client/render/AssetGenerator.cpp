@@ -2100,8 +2100,9 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool l
 		assetGeneratorPanels::drawAnchoredTexture(canvas, blue, region);
 
 	// Translate the native equipment panel and slot silhouettes without scaling.
+	// HeroScr4 has all five miscellaneous slots; HeroScr3 lacks the fifth.
 	// Purchaser resource stays external; controls/artifacts are drawn by the consumer.
-	auto equipment = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("HeroScr3"), EImageBlitMode::OPAQUE));
+	auto equipment = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("HeroScr4"), EImageBlitMode::OPAQUE));
 	equipment->playerColored(PlayerColor(1));
 	canvas.draw(equipment, Point(434, 89), Rect(304, 15, 296, 390));
 
