@@ -263,6 +263,7 @@ set(test_SRCS
  		CMemoryBufferTest.cpp
 		serializer/JsonUpdaterTest.cpp
 		serializer/SaveParityTest.cpp
+		serializer/PointerTablesTest.cpp
 		serializer/CompletedMapEventSaveTest.cpp
 		serializer/BattleActionExportTest.cpp
 		serializer/CurePhysicalSelectorSerializationTest.cpp

@@ -12,6 +12,7 @@
 #include "CSerializer.h"
 #include "CTypeList.h"
 #include "ESerializationVersion.h"
+#include "PointerTables.h"
 #include "SerializerReflection.h"
 #include "../nativeRules/CapturedRuleWireContext.h"
 
@@ -47,7 +48,7 @@ public:
 
 	void clear()
 	{
-		savedPointers.clear();
+		pointerTables::forget(savedPointers);
 	}
 
 	bool hasFeature(Version v) const

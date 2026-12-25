@@ -2321,6 +2321,7 @@ set(lib_MAIN_HEADERS
 	serializer/CLoadFile.h
 	serializer/GameSaveReader.h
 	serializer/CMemorySerializer.h
+	serializer/PointerTables.h
 	serializer/GameConnection.h
 	serializer/PreparedGameConnectionBatch.h
 	serializer/PreparedGameConnectionState.h

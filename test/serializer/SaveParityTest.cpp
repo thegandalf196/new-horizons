@@ -288,6 +288,25 @@ TEST_F(SaveParityTest, OrdinaryEnvelopeDecodesAllServerStateWithoutChangingInput
 	EXPECT_EQ(first->world->getHeroPerkRules(), gameState()->getHeroPerkRules());
 }
 
+TEST_F(SaveParityTest, ALoadedGameIsSavedAgainByteForByte)
+{
+	TemporarySave first;
+	write(first);
+	saveParity::LoadedSave loaded;
+	CLoadFile input(first.path, loaded.world.get());
+	loaded.world->loadGame(input);
+	input.load(*loaded.handler);
+	TemporarySave second;
+	CSaveFile output;
+	loaded.world->saveGame(output);
+	output.save(*loaded.handler);
+	output.write(second.path);
+	const auto before = first.contents(), after = second.contents();
+	ASSERT_EQ(after.size(), before.size());
+	EXPECT_EQ(std::mismatch(before.begin(), before.end(), after.begin()).first - before.begin(), static_cast<std::ptrdiff_t>(before.size()))
+		<< "the first byte that differs";
+}
+
 TEST_F(SaveParityTest, AuthoredMapChunkIsInspectedWithoutExecutionButNormalLoadRejectsIt)
 {
 	map()->scriptSource = "error('NH_SAVE_PARITY_CHUNK_EXECUTED'); return {}";

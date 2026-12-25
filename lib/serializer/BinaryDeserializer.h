@@ -11,6 +11,7 @@
 
 #include "CSerializer.h"
 #include "ESerializationVersion.h"
+#include "PointerTables.h"
 #include "SerializerReflection.h"
 #include "../nativeRules/CapturedRuleWireContext.h"
 #include "../bonuses/BonusEnum.h"
@@ -43,8 +44,8 @@ public:
 
 	void clear()
 	{
-		loadedPointers.clear();
-		loadedSharedPointers.clear();
+		pointerTables::forget(loadedPointers);
+		pointerTables::forget(loadedSharedPointers);
 	}
 
 	bool hasFeature(Version v) const
