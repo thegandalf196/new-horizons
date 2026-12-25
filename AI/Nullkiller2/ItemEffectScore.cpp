@@ -1,0 +1,70 @@
+/* ItemEffectScore.cpp, part of VCMI engine; GNU General Public License v2.0 or later */
+#include "StdInc.h"
+#include "ItemEffectScore.h"
+
+#include "../../lib/bonuses/Bonus.h"
+#include "../../lib/bonuses/BonusList.h"
+#include "../../lib/bonuses/BonusSelector.h"
+#include "../../lib/bonuses/Limiters.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+
+namespace NK2AI::itemEffectScore
+{
+int32_t worth(const Bonus & bonus)
+{
+	switch(bonus.type)
+	{
+		case BonusType::GENERAL_DAMAGE_PREMY:
+			return bonus.val * 1000;
+		case BonusType::JOUSTING: // for each hex; about four hexes in a charge
+			return bonus.val * 2000;
+		case BonusType::DOUBLE_DAMAGE_CHANCE:
+			return bonus.val * 700;
+		case BonusType::HATES_TRAIT: // most enemies are living
+			return bonus.val * (bonus.subtype == BonusSubtypeID(BonusTypeID(BonusType::LIVING)) ? 800 : 200);
+		case BonusType::ENEMY_DEFENCE_REDUCTION:
+			return bonus.val * 400;
+		case BonusType::STACKS_INITIATIVE_BASE:
+		case BonusType::STACKS_INITIATIVE_FLAT:
+			return bonus.val * 3000;
+		case BonusType::RESISTANCE_PENETRATION: // basis points
+			return bonus.val * 3;
+		case BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED:
+			return -bonus.val * 50;
+		case BonusType::COMBAT_MANA_BONUS:
+			return bonus.val * 400;
+		case BonusType::SIEGE_RATING:
+			return bonus.val * 200;
+		case BonusType::SPELL_IMMUNITY:
+			return 1000;
+		case BonusType::DIPLOMACY_ARMY_STRENGTH_MULTIPLIER: // percent of the real strength
+			return (bonus.val - 100) * 100;
+		default:
+			return 0;
+	}
+}
+
+double shareOfArmy(const CGHeroInstance & hero, const Bonus & bonus)
+{
+	if(!bonus.limiter)
+		return 1;
+	const auto defending = std::make_shared<Bonus>(BonusDuration::STACK_GETS_TURN, BonusType::UNIT_DEFENDING,
+		BonusSource::OTHER, 0, BonusSourceID());
+	const BonusList undecided;
+	double total = 0;
+	double reached = 0;
+	for(const auto & [slot, stack] : hero.Slots())
+	{
+		const double strength = stack->getPower();
+		total += strength;
+		const auto present = stack->getAllBonuses(Selector::all);
+		BonusList whileDefending(*present);
+		whileDefending.push_back(defending);
+		if(bonus.limiter->limit(BonusLimitationContext{bonus, *stack, *present, undecided}) == ILimiter::EDecision::ACCEPT)
+			reached += strength;
+		else if(bonus.limiter->limit(BonusLimitationContext{bonus, *stack, whileDefending, undecided}) == ILimiter::EDecision::ACCEPT)
+			reached += strength / 2;
+	}
+	return total > 0 ? reached / total : 0;
+}
+}

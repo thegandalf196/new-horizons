@@ -104,6 +104,7 @@ set(Nullkiller2_SRCS
 		AIStatus.cpp
 		AIGatewayLevelUp.cpp
 		WarMachinePurchasing.cpp
+		ItemEffectScore.cpp
 		TownArtifactPurchasing.cpp
 		Engine/VisitResourceValue.cpp
 		EstatesAdministration.cpp
@@ -155,6 +156,7 @@ set(Nullkiller2_HEADERS
 		Pathfinding/GraphPaths.h
 		Pathfinding/ObjectGraphCalculator.h
 		AIUtility.h
+		ItemEffectScore.h
 		Helpers/LeadershipEvaluation.h
 		Helpers/RecruitmentRowPlan.h
 		Helpers/TreasureChestChoice.h

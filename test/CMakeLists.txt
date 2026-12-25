@@ -1455,6 +1455,7 @@ if(ENABLE_NULLKILLER2_AI)
 		server/queries/NewHorizonsHistorianRewardTest.cpp
 		server/queries/NewHorizonsArchivistTest.cpp
 		nullkiller2/AIUtilityTest.cpp
+		battleAI/ItemEffectScoreTest.cpp
 		battleAI/NewHorizonsElementalOrbAITest.cpp
 		nullkiller2/Analyzers/HeroManagerTest.cpp
 		nullkiller2/QuickStudyOfferStateTest.cpp

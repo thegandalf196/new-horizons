@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
 #include "AIUtility.h"
+#include "ItemEffectScore.h"
 #include "AIGateway.h"
 #include "Goals/Goals.h"
 #include "Helpers/NewHorizonsMuster.h"
@@ -418,9 +419,9 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		}
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
 			if (bonus->subtype == BonusCustomSubtype::damageTypeRanged)
-				return veryRelevant * getArmyPercentageWithBonus(BonusType::SHOOTER);
+				return veryRelevant * getArmyPercentageWithBonus(BonusType::SHOOTER) * getArmyRatioAffectedByLimiter();
 			if (bonus->subtype == BonusCustomSubtype::damageTypeMelee)
-				return veryRelevant * (1 - getArmyPercentageWithBonus(BonusType::SHOOTER));
+				return veryRelevant * (1 - getArmyPercentageWithBonus(BonusType::SHOOTER)) * getArmyRatioAffectedByLimiter();
 			return 0;
 		case BonusType::MANA_PERCENTAGE_REGENERATION:
 		case BonusType::MANA_REGENERATION:
@@ -449,6 +450,9 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 //		case BonusType::SPELLS_OF_LEVEL:
 //		case BonusType::SIGHT_RADIUS:
 	}
+
+	if(bonus->type == BonusType::RESISTANCE || itemEffectScore::worth(*bonus) != 0)
+		return itemEffectScore::shareOfArmy(*hero, *bonus);
 
 	return 1.0;
 }
@@ -527,11 +531,10 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 		case BonusType::NO_WALL_PENALTY:
 			return 5000;
 	}
-	return 0;
+	return itemEffectScore::worth(*bonus);
 	// Additional bonuses to consider from H3 artifacts:
 	// MIND_IMMUNITY
 	// BLOCK_MAGIC_ABOVE
-	// SPELL_IMMUNITY
 	// NEGATE_ALL_NATURAL_IMMUNITIES
 	// SPELL_RESISTANCE_AURA
 	// SPELL
