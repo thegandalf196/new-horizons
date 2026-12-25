@@ -73,6 +73,9 @@ public:
 	bool isSeenNow(int3 pos) const;
 	/// Changes with every change of what any team sees now, so that a picture of it can be kept.
 	uint64_t getSightRevision() const;
+	/// Another number after every change of what the player remembers of objects out of sight; the same while
+	/// nothing is remembered. Routes found under another number are out of date.
+	uint64_t getMemoryRevision() const;
 
 	//armed object
 

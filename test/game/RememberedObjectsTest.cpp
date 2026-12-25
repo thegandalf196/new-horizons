@@ -333,6 +333,26 @@ TEST_F(RememberedObjectsTest, TheEndOfADarknessShowsWhatChangedInIt)
 	EXPECT_TRUE(differences(RED).empty());
 }
 
+TEST_F(RememberedObjectsTest, TheRevisionChangesOnlyWithTheMemory)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	const auto revision = [&](PlayerColor player) { return gameState()->rememberedObjects.getRevision(gameState()->players.at(player).team); };
+	const auto atFirst = revision(RED);
+	place(RED, {31, 31, 0});
+	EXPECT_EQ(revision(RED), atFirst);
+	const auto blueAtFirst = revision(BLUE);
+	setOwner(mine, BLUE);
+	const auto taken = revision(RED);
+	EXPECT_NE(taken, atFirst);
+	EXPECT_EQ(revision(BLUE), blueAtFirst) << "blue never saw the mine";
+	uncover({findObjectAt(MINE)->visitablePos()});
+	EXPECT_NE(revision(RED), taken);
+	const auto known = revision(RED);
+	restart();
+	EXPECT_NE(revision(RED), known);
+}
+
 TEST_F(RememberedObjectsTest, TheWallsOfATownAreRemembered)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());

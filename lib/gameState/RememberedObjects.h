@@ -59,6 +59,9 @@ public:
 
 	/// Every object whose remembered state differs from the live one.
 	const Records & differences(TeamID team) const;
+	/// Another number after every change of what the team remembers, also after start(). A route search
+	/// for the team is out of date when this differs, just as when the map it saw has changed.
+	uint64_t getRevision(TeamID team) const;
 	/// The team watches part of the picture's place now.
 	static bool isWatched(const CGameState & gs, TeamID team, const ObjectPicture & picture);
 	/// It watches the place now, or the last pack uncovered part of it.
@@ -82,6 +85,7 @@ private:
 	struct Memory
 	{
 		Records records;
+		uint64_t revision = 0;
 		MapTilesStorage<uint8_t> marks;
 		std::vector<int3> markedTiles;
 
@@ -94,9 +98,11 @@ private:
 	/// The last pack brought a marked tile into the team's view.
 	bool sawMarkedTile(const CGameState & gs, TeamID team, const Memory & memory) const;
 	/// End the records of everything the team sees now or saw in passing, and of land that turned black again.
-	void recall(const CGameState & gs, TeamID team, Records & known) const;
+	void recall(const CGameState & gs, TeamID team, Memory & memory);
 
 	std::map<TeamID, Memory> memories;
+	uint64_t lastRevision = 0; ///< never goes back
+	uint64_t firstRevision = 0; ///< of a team without records since start()
 	std::optional<Change> pending; ///< between prepare() and follow() of one pack
 	std::map<TeamID, std::set<int3>> uncovered; ///< by the last pack; seen for a moment even if nobody watches the tile
 	bool landHidden = false; ///< the last pack turned explored land black again

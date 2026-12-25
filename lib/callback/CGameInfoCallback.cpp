@@ -491,6 +491,13 @@ uint64_t CGameInfoCallback::getSightRevision() const
 	return gameState().sightWatch.getRevision();
 }
 
+uint64_t CGameInfoCallback::getMemoryRevision() const
+{
+	const auto player = getPlayerID();
+	const auto * team = player && player->isValidPlayer() ? gameState().getPlayerTeam(*player) : nullptr;
+	return team ? gameState().rememberedObjects.getRevision(team->id) : 0;
+}
+
 bool CGameInfoCallback::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const
 {
 	return gameState().isVisibleFor(obj, player);

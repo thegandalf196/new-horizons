@@ -103,6 +103,7 @@ bool RememberedObjects::isExplored(const CGameState & gs, TeamID team, const Obj
 void RememberedObjects::start(const CGameState & gs)
 {
 	memories.clear();
+	firstRevision = ++lastRevision;
 	pending.reset();
 	uncovered.clear();
 	landHidden = false;
@@ -145,7 +146,7 @@ void RememberedObjects::follow(const CGameState & gs, CPackForClient & pack)
 	for(auto & [team, memory] : memories)
 		if(pending || landHidden || sawMarkedTile(gs, team, memory))
 		{
-			recall(gs, team, memory.records);
+			recall(gs, team, memory);
 			memory.mark(gs);
 		}
 	pending.reset();
@@ -184,7 +185,9 @@ void RememberedObjects::record(const CGameState & gs, const Change & change)
 		const bool knownBefore = change.before && isExplored(gs, team, *change.before);
 		if(!knownBefore && !(now && isExplored(gs, team, *now)))
 			continue;
-		auto & known = memories[team].records;
+		auto & memory = memories[team];
+		auto & known = memory.records;
+		memory.revision = ++lastRevision;
 		const auto remembered = known.try_emplace(change.id, knownBefore ? change.before : std::nullopt).first;
 		// The change may undo an older one, or remove what the team never knew of.
 		if(remembered->second == now)
@@ -218,26 +221,34 @@ bool RememberedObjects::sawMarkedTile(const CGameState & gs, TeamID team, const 
 		|| std::ranges::any_of(gs.sightWatch.cameIntoView(team), marked);
 }
 
-void RememberedObjects::recall(const CGameState & gs, TeamID team, Records & known) const
+void RememberedObjects::recall(const CGameState & gs, TeamID team, Memory & memory)
 {
+	auto & known = memory.records;
+	const auto forget = [&](Record & record)
+	{
+		record.reset();
+		memory.revision = ++lastRevision;
+	};
 	for(auto entry = known.begin(); entry != known.end();)
 	{
 		const auto now = livePicture(gs, entry->first);
 		const bool placeSeen = entry->second && isGlimpsed(gs, team, *entry->second);
 		if((now && isGlimpsed(gs, team, *now)) || (placeSeen && !now))
 		{
+			memory.revision = ++lastRevision;
 			entry = known.erase(entry);
 			continue;
 		}
 		if(placeSeen)
-			entry->second.reset(); // It is somewhere else now, which the team cannot know.
+			forget(entry->second); // It is somewhere else now, which the team cannot know.
 		if(landHidden)
 		{
 			// Land that is black again is forgotten, and an unknown object on it needs no record.
 			if(entry->second && !isExplored(gs, team, *entry->second))
-				entry->second.reset();
+				forget(entry->second);
 			if(!entry->second && !(now && isExplored(gs, team, *now)))
 			{
+				memory.revision = ++lastRevision;
 				entry = known.erase(entry);
 				continue;
 			}
@@ -258,6 +269,12 @@ bool RememberedObjects::isGlimpsed(const CGameState & gs, TeamID team, const Obj
 	const auto passing = uncovered.find(team);
 	return passing != uncovered.end()
 		&& std::ranges::any_of(picture.coveredTiles(gs), [&](const int3 & tile) { return passing->second.contains(tile); });
+}
+
+uint64_t RememberedObjects::getRevision(TeamID team) const
+{
+	const auto known = memories.find(team);
+	return known == memories.end() ? firstRevision : known->second.revision;
 }
 
 const RememberedObjects::Records & RememberedObjects::differences(TeamID team) const
