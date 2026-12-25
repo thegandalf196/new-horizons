@@ -222,6 +222,7 @@ set(lib_MAIN_SRCS
 	battle/engagement/EngagementWalkAftermath.cpp
 	battle/engagement/EngagementWalkShares.cpp
 	battle/DamageFinalization.cpp
+	battle/DoubleDamageChance.cpp
 	battle/ResidualLife.cpp
 	battle/DamagePayloadPreparation.cpp
 	battle/DamageOrderPayload.cpp
@@ -1768,6 +1769,7 @@ set(lib_MAIN_HEADERS
 	battle/DamageCalculationTiming.h
 	battle/ResidualLife.h
 	battle/DamagePayloadPreparation.h
+	battle/DoubleDamageChance.h
 	battle/CBattleInfoEssentials.h
 	battle/VisibleHeroPolicy.h
 	battle/CObstacleInstance.h

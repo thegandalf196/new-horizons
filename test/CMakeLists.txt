@@ -855,6 +855,7 @@ set(test_SRCS
 		server/battles/NewHorizonsMandateOfHeavenPacketsTest.cpp
 		server/battles/NewHorizonsFrailtyTest.cpp
 		server/battles/NewHorizonsWarArtifactTest.cpp
+		server/battles/ReworkedArtifactsTest.cpp
 		server/battles/LifeDrainTest.cpp
 		server/battles/SoulStealTest.cpp
 		server/battles/SummonGuardiansTest.cpp

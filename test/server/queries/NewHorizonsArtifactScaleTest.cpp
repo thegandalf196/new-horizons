@@ -146,7 +146,7 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	};
 	const int axeAttackWithArtifact = axeHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	removeEquippedArtifact(axeHero, centaurAxe);
-	EXPECT_EQ(axeAttackWithArtifact - axeHero->getPrimSkillLevel(PrimarySkill::ATTACK), 10);
+	EXPECT_EQ(axeAttackWithArtifact - axeHero->getPrimSkillLevel(PrimarySkill::ATTACK), 5);
 	const int gladiusAttackWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	const int gladiusDefenseWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
 	removeEquippedArtifact(gladiusHero, titansGladius);

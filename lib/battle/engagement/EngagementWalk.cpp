@@ -11,6 +11,7 @@
 #include "../AttackForecastScope.h"
 #include "../CObstacleInstance.h"
 #include "../CUnitState.h"
+#include "../DoubleDamageChance.h"
 #include "../ConsecratedArms.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsArmorer.h"
@@ -102,7 +103,7 @@ void engagementChances(const CBattleInfoCallback & battle, const Blow & blow, co
 		spentLuck.sidePhysicalStruck = fortune.strikes[*controller].sidePhysicalStruck;
 	// Only a chance walk needs the Luck value; the middle walk strikes what is certain.
 	const int luck = favoured ? battle.battleGetAttackLuck(&actor, &victim, blow.ranged, true, spentLuck) : 0;
-	const int deathBlowChance = actor.valOfBonuses(BonusType::DOUBLE_DAMAGE_CHANCE);
+	const int deathBlowChance = doubleDamageChance(actor, blow.ranged);
 	const auto * hero = battle.battleGetFightingHero(actor.unitSide());
 	const int doubleChance = hero ? hero->valOfBonuses(BonusType::BONUS_DAMAGE_CHANCE, BonusSubtypeID(actor.creatureId())) : 0;
 	const bool best = favoured.value_or(false);

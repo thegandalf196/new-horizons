@@ -27,6 +27,7 @@
 #include "../../lib/battle/ArcaneReprisal.h"
 #include "../../lib/battle/PassiveDivineMandate.h"
 #include "../../lib/battle/BodyHealthLoss.h"
+#include "../../lib/battle/DoubleDamageChance.h"
 #include "../../lib/battle/PassiveDivineMandateInspiration.h"
 #include "../../lib/spells/NewHorizonsMetamagicEffects.h"
 #include "../../lib/spells/NewHorizonsMetamagicCore.h"
@@ -2680,7 +2681,7 @@ void BattleActionProcessor::rollAttackFlags(const CBattleInfoCallback & battle, 
 		&& (defenderSide == BattleSide::ATTACKER || defenderSide == BattleSide::DEFENDER)
 		&& defenderSide != attackerSide;
 	const int deathBlowChance = gameHandler->randomizer->prepareFavorableCreatureAbilityChance(
-		*attacker, attacker->valOfBonuses(BonusType::DOUBLE_DAMAGE_CHANCE));
+		*attacker, battle::doubleDamageChance(*attacker, bat.shot()));
 	const auto drawDeathBlow = [this, ownerArmy, deathBlowChance]()
 	{
 		return gameHandler->randomizer->rollCombatAbility(ownerArmy, deathBlowChance);

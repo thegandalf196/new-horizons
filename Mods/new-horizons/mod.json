@@ -13600,7 +13600,8 @@
 		"config/artifacts/manaRegeneration.json",
 		"config/artifacts/factionSupportEquipment.json",
 		"config/artifacts/ammoCartPrice.json",
-		"config/artifacts/repairedArtifacts.json"
+		"config/artifacts/repairedArtifacts.json",
+		"config/artifacts/reworkedArtifacts.json"
 	],
 	"factions": [
 		"config/factions/uniqueBuildings.json",
