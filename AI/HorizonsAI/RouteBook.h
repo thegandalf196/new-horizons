@@ -36,6 +36,13 @@ class RouteBook
 	/// Searches on until the way to the tile is final or known to take `limit` days at least.
 	const Page & settle(CCallback & cb, const CGHeroInstance & hero, const int3 & tile, double limit);
 public:
+	RouteBook() = default;
+	/// A search in progress cannot be copied. Said here because the Windows compiler writes out the copy of
+	/// every exported class that holds a book, and would try to copy the pages.
+	RouteBook(const RouteBook &) = delete;
+	RouteBook & operator=(const RouteBook &) = delete;
+	RouteBook(RouteBook &&) = default;
+	RouteBook & operator=(RouteBook &&) = default;
 	static constexpr double unreachable = std::numeric_limits<double>::max();
 	/// To everywhere the hero gets in the days ahead.
 	const CPathsInfo & of(CCallback & cb, const CGHeroInstance & hero);
