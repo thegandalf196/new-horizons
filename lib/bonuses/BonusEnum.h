@@ -269,6 +269,13 @@ class JsonNode;
 	BONUS_NAME(SPELL_LEVEL_ONCE_PER_BATTLE) /*hero: spells of level val or higher can be cast once each in a battle*/ \
 	BONUS_NAME(ORDER_DAMAGE) /*hero: points added to the damage percentage of an Order; subtype - the Order*/ \
 	BONUS_NAME(HATES_FACTION) /*creature: additional damage against the creatures of a faction, percent; subtype - the faction*/ \
+	BONUS_NAME(HERO_SPELL_DAMAGE_RECEIVED) /*creature: change of the damage from hero spells, percent; subtype - spell level*/ \
+	BONUS_NAME(RESISTED_SPELL_DURATION) /*hero: change of the share by which Magic Resistance shortens the hero's spells, percent*/ \
+	BONUS_NAME(LUCK_LOST_EACH_ROUND) /*battle: Luck that every creature loses with each round; parameter - the most it can lose*/ \
+	BONUS_NAME(UNDEAD_ARMY) /*marker: every creature of the army is Undead*/ \
+	BONUS_NAME(NEUTRAL_JOINING_THRESHOLD) /*hero: points added to the share of the army value up to which neutral creatures join*/ \
+	BONUS_NAME(PASSES_NEUTRAL_ARMY) /*hero: once a week a neutral army lets the hero pass*/ \
+	BONUS_NAME(GOLD_FROM_FALLEN_ENEMIES) /*hero: share of the price of fallen enemies paid after a victory, percent; parameter - the most Gold*/ \
 
 	/* end of list */
 

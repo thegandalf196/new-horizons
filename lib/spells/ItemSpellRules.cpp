@@ -11,6 +11,8 @@
 #include "../bonuses/BonusCustomTypes.h"
 #include "../mapObjects/CGHeroInstance.h"
 
+#include <vcmi/spells/Caster.h>
+
 namespace itemSpellRules
 {
 namespace
@@ -83,6 +85,17 @@ int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSpell & spell,
 		return other && lastsRounds(hero, *other);
 	});
 	return earlier ? 0 : hero.valOfBonuses(BonusType::FIRST_SPELL_DURATION);
+}
+
+int64_t receivedDamage(const spells::Caster * caster, const CSpell & spell, const IBonusBearer & target, int64_t damage)
+{
+	const auto * hero = caster ? caster->getHeroCaster() : nullptr;
+	if(!hero || damage <= 0 || !spell.isMagical() || !target.hasBonusOfType(BonusType::HERO_SPELL_DAMAGE_RECEIVED))
+		return damage;
+	const int64_t percent = target.valOfBonuses(BonusType::HERO_SPELL_DAMAGE_RECEIVED,
+		BonusSubtypeID(BonusCustomSubtype::spellLevel(hero->getSpellLevel(&spell))));
+	const int64_t kept = std::max<int64_t>(0, 100 + percent);
+	return damage / 100 * kept + damage % 100 * kept / 100;
 }
 
 int32_t onceInBattleFromLevel(const CGHeroInstance & hero)

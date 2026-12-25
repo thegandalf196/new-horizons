@@ -121,6 +121,7 @@ static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
 		case BonusType::FREE_SHOOTING:
 		case BonusType::ALIGNMENT_MIX: // alignment
 		case BonusType::ENEMY_SPELL_COST: // spell level
+		case BonusType::HERO_SPELL_DAMAGE_RECEIVED:
 		case BonusType::ORDER_DAMAGE:
 			return true;
 		default:

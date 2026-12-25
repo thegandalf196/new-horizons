@@ -528,6 +528,8 @@ public:
 			|| newHorizonsMagnateVisitWeek < -1 || newHorizonsMagnateLastTown.getNum() < -1)
 			throw std::runtime_error("Invalid New Horizons Magnate visit receipt");
 	}
+	/// Peacemaker, or an item that does the same: one neutral army a week lets the hero pass.
+	bool mayPassNeutralArmies() const;
 	int32_t getNewHorizonsPeacemakerLastWeek() const { return newHorizonsPeacemakerLastWeek; }
 	ObjectInstanceID getNewHorizonsPacifiedCreatureId() const { return newHorizonsPacifiedCreatureId; }
 	bool hasUsedNewHorizonsPeacemaker(int32_t week) const { return week >= 0 && newHorizonsPeacemakerLastWeek == week; }
@@ -536,7 +538,7 @@ public:
 		return week >= 0 && newHorizonsPeacemakerLastWeek == week
 			&& newHorizonsPacifiedCreatureId != ObjectInstanceID::NONE
 			&& newHorizonsPacifiedCreatureId == creatureId
-			&& hasActivePerk("new-horizons:diplomacy", "new-horizons:diplomacy.peacemaker");
+			&& mayPassNeutralArmies();
 	}
 	int32_t getNewHorizonsTributeLastWeek() const { return newHorizonsTributeLastWeek; }
 	bool hasUsedNewHorizonsTribute(int32_t week) const { return week >= 0 && newHorizonsTributeLastWeek == week; }

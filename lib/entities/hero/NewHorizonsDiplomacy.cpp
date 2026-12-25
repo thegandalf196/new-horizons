@@ -65,7 +65,7 @@ Forecast resolveForecast(const ForecastInput & input)
 	Forecast result;
 	result.usesNewHorizonsRules = input.usesNewHorizonsRules;
 	result.skillRank = std::clamp(input.skillRank, 0, 3);
-	result.active = result.usesNewHorizonsRules && result.skillRank > 0;
+	result.active = result.usesNewHorizonsRules && (result.skillRank > 0 || input.itemPoints > 0);
 	result.eligible = result.usesNewHorizonsRules && input.encounterEligible;
 	result.authoredFree = result.eligible && input.authoredFree;
 	result.negotiator = result.active && input.negotiator;
@@ -84,6 +84,7 @@ Forecast resolveForecast(const ForecastInput & input)
 			result.thresholdPercent += 15;
 		if(result.grandDiplomat)
 			result.thresholdPercent += 25;
+		result.thresholdPercent += std::max(0, input.itemPoints);
 		result.thresholdPercent = std::min(result.thresholdPercent, 100);
 	}
 

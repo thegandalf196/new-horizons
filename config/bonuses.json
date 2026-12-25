@@ -6,7 +6,12 @@
 			"script.deathStare": "NH_ability_death_stare.png",
 			"script.fireShield": "NH_ability_fire_shield.png"
 		}},
-		"hidden": true
+		"hidden": true,
+		"itemEffect" : {
+			"subtypes" : {
+				"script.vampirism" : "${val.signedBasisPoints} of the damage it deals as healing"
+			}
+		}
 	},
 
 	"ARTIFACT_GROWING":
@@ -863,6 +868,25 @@
 		}
 	},
 	"HERO_SPELL_POWER_PERCENTAGE" : {},
+	"HERO_SPELL_DAMAGE_RECEIVED" : {
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.spellLevel1" : "${val.signed}% damage from hero spells of level 1",
+				"bonusSubtype.spellLevel2" : "${val.signed}% damage from hero spells of level 2",
+				"bonusSubtype.spellLevel3" : "${val.signed}% damage from hero spells of level 3"
+			}
+		}
+	},
+	"GOLD_FROM_FALLEN_ENEMIES" : {},
+	"LUCK_LOST_EACH_ROUND" : {
+		"itemEffect" : {
+			"text" : "Loses ${val} Luck with every round"
+		}
+	},
+	"NEUTRAL_JOINING_THRESHOLD" : {},
+	"PASSES_NEUTRAL_ARMY" : {},
+	"RESISTED_SPELL_DURATION" : {},
+	"UNDEAD_ARMY" : { "hidden" : true },
 	"ORDER_DAMAGE" : {},
 	"SCHOOL_SPELL_POWER" : {},
 	"SPELL_COST_PERCENTAGE" : {},
@@ -892,7 +916,7 @@
 	"NEGATE_ALL_NATURAL_IMMUNITIES" : {
 		"itemEffect" : {
 			"subtypes" : {
-				"bonusSubtype.immunityBattleWide" : "Spells ignore its immunities"
+				"bonusSubtype.immunityBattleWide" : "${val}% of its Magic Resistance counts; spells hit it in spite of immunities"
 			}
 		}
 	},

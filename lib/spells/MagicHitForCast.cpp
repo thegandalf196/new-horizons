@@ -36,6 +36,22 @@ MagicOrigin magicHitOriginOf(const CSpell & spell, const spells::Caster * caster
 	return spell.isCreatureAbility() ? MagicOrigin::CREATURE_ABILITY : MagicOrigin::CREATURE_SPELL;
 }
 
+/// Immunities negated for the whole battle. The value of the bonus is the percentage of Magic Resistance
+/// that creatures keep: with 0 nothing natural protects anybody, with more an immunity counts as pierced.
+void applyNegatedImmunities(MagicHit & hit, const battle::Unit & target)
+{
+	static const BonusSubtypeID battleWide(BonusCustomSubtype::immunityBattleWide);
+	if(!target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, battleWide))
+		return;
+	hit.keptPercent = std::clamp(target.valOfBonuses(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, battleWide), 0, 100);
+	hit.bypassesResistance = hit.keptPercent == 0;
+	if(!hit.bypassesResistance)
+	{
+		hit.piercesImmunities = true;
+		hit.passesGrounding = true;
+	}
+}
+
 /// Everything but the origin and the points of the cast.
 std::optional<MagicHit> magicHitBasisOf(const CBattleInfoCallback & battle, const CSpell & spell, const battle::Unit & target)
 {
@@ -46,16 +62,18 @@ std::optional<MagicHit> magicHitBasisOf(const CBattleInfoCallback & battle, cons
 	hit.target = &target;
 	hit.spell = spell.getId();
 	hit.spellLevel = battle.battleGetSpellLevel(spell.getId());
-	// The Orb's battle-wide row: nothing natural protects anybody.
-	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	applyNegatedImmunities(hit, target);
 	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
 	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(target);
 	// Only damage has an element; the other effects of the spell meet the plain Magic Resistance.
 	if(spell.isDamage())
 		hit.element = spell.getDamageElement();
 	hit.spellPenetrationBasisPoints = int64_t{spell.getMagicPenetration()} * 100;
-	hit.piercesImmunities = spell.piercesImmunities();
-	hit.passesGrounding = spell.piercesImmunities();
+	if(spell.piercesImmunities())
+	{
+		hit.piercesImmunities = true;
+		hit.passesGrounding = true;
+	}
 	return hit;
 }
 }
@@ -176,7 +194,7 @@ std::optional<int32_t> magicResistanceForAbility(const CBattleInfoCallback & bat
 	hit.target = &target;
 	hit.origin = MagicOrigin::CREATURE_ABILITY;
 	hit.element = element;
-	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	applyNegatedImmunities(hit, target);
 	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
 	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(target);
 	return usedForMagicHit(state->getMagicRules(), hit);
@@ -191,7 +209,7 @@ MagicHit magicHitOfAttack(const CBattleInfoCallback & battle, const battle::Unit
 	hit.target = &defender;
 	hit.dealer = attacker;
 	hit.origin = magicShot ? MagicOrigin::MAGIC_SHOT : MagicOrigin::CREATURE_ABILITY;
-	hit.bypassesResistance = defender.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	applyNegatedImmunities(hit, defender);
 	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, defender);
 	hit.penetrationOfTheHitBasisPoints = storedPenetrationBasisPoints(defender) + std::max<int64_t>(0, penetrationOfTheAttackBasisPoints);
 	return hit;
@@ -223,7 +241,7 @@ std::optional<int32_t> shownMagicResistance(const CBattleInfoCallback & battle, 
 		return std::nullopt;
 	MagicHit hit;
 	hit.target = &target;
-	hit.bypassesResistance = target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	applyNegatedImmunities(hit, target);
 	hit.situationalBasisPoints = magicSituationalBasisPoints(battle, target);
 	return usedForMagicHit(state->getMagicRules(), hit);
 }

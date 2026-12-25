@@ -13,6 +13,7 @@
 #include "../entities/hero/NewHorizonsLeadership.h"
 #include "CGCreature.h"
 #include "CGHeroInstance.h"
+#include "ItemDay.h"
 
 #include "../texts/CGeneralTextHandler.h"
 #include "../CConfigHandler.h"
@@ -37,7 +38,6 @@
 namespace
 {
 constexpr const char * DIPLOMACY_ENVOY_PERK_ID = "new-horizons:diplomacy.envoy";
-constexpr const char * DIPLOMACY_PEACEMAKER_PERK_ID = "new-horizons:diplomacy.peacemaker";
 constexpr const char * DIPLOMACY_TRIBUTE_PERK_ID = "new-horizons:diplomacy.tribute";
 constexpr ui32 DIPLOMACY_ENVOY_RANGE_SQUARED = 25;
 
@@ -352,15 +352,14 @@ void CGCreature::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstan
 					? -1 : h->getNewHorizonsRecruitmentPactExpiryDay());
 		}
 		else if(forecast.eligible && action == FIGHT
-			&& h->hasActivePerk(newHorizonsDiplomacy::SKILL_ID, DIPLOMACY_PEACEMAKER_PERK_ID)
-			&& !h->hasUsedNewHorizonsPeacemaker(week))
+			&& h->mayPassNeutralArmies() && !h->hasUsedNewHorizonsPeacemaker(week))
 		{
 			updateDiplomacyWeeklyState(gameEvents, *h, week, id, h->getNewHorizonsTributeLastWeek(),
 				pactArmed ? -1 : h->getNewHorizonsRecruitmentPactExpiryDay());
 
 			InfoWindow info;
 			info.player = h->tempOwner;
-			info.text.appendRawString("Peacemaker allows your hero to pass this neutral stack without combat for the rest of this week.");
+			info.text.appendRawString("Your hero may pass this neutral stack without combat for the rest of this week.");
 			info.components.emplace_back(ComponentType::CREATURE, getCreatureID(), forecast.joiningAmount);
 			info.type = EInfoWindowMode::MODAL;
 			gameEvents.showInfoDialog(&info);
@@ -486,6 +485,7 @@ newHorizonsDiplomacy::Forecast CGCreature::getNewHorizonsDiplomacyForecast(const
 	input.skillRank = hero.getPerkSkillRank(newHorizonsDiplomacy::SKILL_ID);
 	input.negotiator = hero.hasActivePerk(newHorizonsDiplomacy::SKILL_ID,
 		newHorizonsDiplomacy::NEGOTIATOR_ID);
+	input.itemPoints = newHorizonsItemDay::mapEffect(hero, BonusType::NEUTRAL_JOINING_THRESHOLD);
 	input.grandDiplomat = hero.hasActivePerk(newHorizonsDiplomacy::SKILL_ID,
 		newHorizonsDiplomacy::GRAND_DIPLOMAT_ID);
 	input.recruitmentPact = hero.hasNewHorizonsRecruitmentPact(cb->getCalendar().getCurrentDay());

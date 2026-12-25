@@ -33,7 +33,8 @@ namespace
 {
 bool magicShotImmunityNegated(const battle::Unit & target)
 {
-	return target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	return target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide)
+		&& target.valOfBonuses(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide) == 0;
 }
 
 int16_t resistanceFactValue(double value)

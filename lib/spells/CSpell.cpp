@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "CSpell.h"
+#include "ItemSpellRules.h"
 #include "../battle/NewHorizonsPassiveSpecialties.h"
 
 #include "Problem.h"
@@ -517,6 +518,8 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	ret = applyIncomingElementalDamageBonus(affectedCreature, ret,
 		hit && isMagical() && resistance::countsElementProtection(*hit, damageElement));
 	ret = applyIncomingMagicalDamageBonus(affectedCreature, ret);
+	if(affectedCreature != nullptr)
+		ret = itemSpellRules::receivedDamage(caster, *this, *affectedCreature->getBonusBearer(), ret);
 
 	//cap damage received per single creature (e.g. HotA war machines), same rule as melee/ranged damage
 	if(affectedCreature != nullptr)

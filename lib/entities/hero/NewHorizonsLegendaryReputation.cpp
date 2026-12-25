@@ -51,6 +51,7 @@ CGHeroInstance & validateOffer(CGameState & state, const LegendaryAdmission & re
 	input.encounterEligible = true;
 	input.skillRank = hero->getPerkSkillRank(SKILL_ID);
 	input.negotiator = hero->hasActivePerk(SKILL_ID, NEGOTIATOR_ID);
+	input.itemPoints = newHorizonsItemDay::mapEffect(*hero, BonusType::NEUTRAL_JOINING_THRESHOLD);
 	input.grandDiplomat = hero->hasActivePerk(SKILL_ID, GRAND_DIPLOMAT_ID);
 	input.commonCause = hero->hasActivePerk(SKILL_ID, COMMON_CAUSE_ID)
 		&& hero->getFactionID() == creature->getFactionID();

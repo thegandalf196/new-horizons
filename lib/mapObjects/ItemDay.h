@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../constants/EntityIdentifiers.h"
+#include "../bonuses/BonusEnum.h"
 
 class CGHeroInstance;
 
@@ -37,6 +38,8 @@ namespace newHorizonsItemDay
 DLL_LINKAGE std::set<ArtifactID> wornItems(const CGHeroInstance & hero);
 /// Whether this worn item joined after dawn, so that its effect on the map begins tomorrow.
 DLL_LINKAGE bool beginsTomorrow(const CGHeroInstance & hero, ArtifactID item);
+/// Sum of a bonus of the hero, without the items whose effect on the map begins tomorrow.
+DLL_LINKAGE int32_t mapEffect(const CGHeroInstance & hero, BonusType type);
 /// Whether the item in this slot has an effect on the map that begins tomorrow.
 DLL_LINKAGE bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot);
 /// A day begins: notes the items worn now, and their Movement as recordRefill does.

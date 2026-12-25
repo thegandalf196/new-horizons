@@ -1312,5 +1312,346 @@
 		"text": {
 			"description": "While equipped, every hero's spells in the battle, on both sides, cost 100% more Mana and are cast with 25% less Spell Power."
 		}
+	},
+	"core:dragonScaleShield": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"magic": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMagic",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"level1": {
+				"type": "HERO_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellLevel1",
+				"val": -50,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"DRAGON_NATURE"
+				],
+				"stacking": "heroSpellGuard"
+			},
+			"level2": {
+				"type": "HERO_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellLevel2",
+				"val": -50,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"DRAGON_NATURE"
+				],
+				"stacking": "heroSpellGuard"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures have +5% Magic Resistance, and your Dragons take 50% less damage from hero spells of levels 1 and 2."
+		}
+	},
+	"core:powerOfTheDragonFather": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"spellpower": null,
+			"knowledge": null,
+			"immunity": null,
+			"level1": {
+				"type": "HERO_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellLevel1",
+				"val": -50,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "heroSpellGuard"
+			},
+			"level2": {
+				"type": "HERO_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellLevel2",
+				"val": -50,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "heroSpellGuard"
+			},
+			"level3": {
+				"type": "HERO_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellLevel3",
+				"val": -50,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "heroSpellGuard"
+			},
+			"dragonAttack": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "attack",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"DRAGON_NATURE"
+				]
+			},
+			"dragonDefence": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"DRAGON_NATURE"
+				]
+			},
+			"dragonSpeed": {
+				"type": "STACKS_SPEED",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"DRAGON_NATURE"
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures take 50% less damage from hero spells of levels 1, 2 and 3, and your Dragons have +3 Attack, Defense and Speed. The parts keep their own effects."
+		}
+	},
+	"core:amuletOfTheUndertaker": {
+		"bonuses": {
+			"necromancy": null,
+			"gold": {
+				"type": "GOLD_FROM_FALLEN_ENEMIES",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 1000
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero receives Gold after every victory: 5% of the price of the enemy creatures that fell, at most 1000."
+		}
+	},
+	"core:vampiresCowl": {
+		"bonuses": {
+			"necromancy": null,
+			"healing": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "vampirism",
+				"val": 1000,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "UNDEAD"
+					},
+					[
+						"noneOf",
+						{
+							"type": "HAS_ANOTHER_BONUS_LIMITER",
+							"bonusType": "SHOOTER"
+						}
+					]
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your Undead that do not shoot heal by 10% of the damage they deal. The fallen do not return."
+		}
+	},
+	"core:deadMansBoots": {
+		"bonuses": {
+			"necromancy": null,
+			"land": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"undead": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "UNDEAD_ARMY"
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's land Movement by 10, and by 20 more on a day that begins with only Undead in the army."
+		}
+	},
+	"core:diplomatsRing": {
+		"bonuses": {
+			"diplomacy": null,
+			"joining": {
+				"type": "NEUTRAL_JOINING_THRESHOLD",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, neutral creatures join as if the hero's Diplomacy threshold were 10 points higher, even for a hero without Diplomacy."
+		}
+	},
+	"core:hourglassOfTheEvilHour": {
+		"bonuses": {
+			"luckBlock": null,
+			"evil": {
+				"type": "LUCK_LOST_EACH_ROUND",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"addInfo": 5,
+				"propagator": "BATTLE_WIDE"
+			}
+		},
+		"text": {
+			"description": "While equipped, all creatures in the battle, on both sides, lose 1 Luck with every round, up to 5."
+		}
+	},
+	"core:orbOfVulnerability": {
+		"bonuses": {
+			"noImmunities": {
+				"val": 50,
+				"valueType": "INDEPENDENT_MIN"
+			},
+			"noResistance": null,
+			"noResistanceAura": null
+		},
+		"text": {
+			"description": "While equipped, creatures on both sides keep only 50% of their Magic Resistance in battle. Spells also hit creatures that are immune to them, as if these had 50% Magic Resistance."
+		}
+	},
+	"core:ringOfTheMagi": {
+		"bonuses": {
+			"duration": null,
+			"steady": {
+				"type": "RESISTED_SPELL_DURATION",
+				"val": -50,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, Magic Resistance shortens the hero's spells by 50% less. The parts keep their own effects."
+		}
+	},
+	"core:unusedArtifact1": {
+		"bonuses": {
+			"pass": {
+				"type": "PASSES_NEUTRAL_ARMY",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"graphics": {
+			"image": "nh/artifacts/diplomatSuit-44.png",
+			"scenarioBonus": "nh/artifacts/diplomatSuit-58x64.png",
+			"map": "nh/artifacts/diplomatSuit-map.png"
+		},
+		"text": {
+			"name": "Diplomat's Suit",
+			"description": "While equipped, 1 neutral army each week that would fight the hero lets them pass.",
+			"event": "A blue-bordered mantle with a dove on the clasp hangs in an abandoned coach, brushed as if for an audience. It is just your size."
+		}
+	},
+	"core:unusedArtifact2": {
+		"bonuses": {
+			"morale": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:neutral"
+					}
+				]
+			},
+			"luck": {
+				"type": "LUCK",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:neutral"
+					}
+				]
+			},
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:neutral"
+					}
+				]
+			},
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:neutral"
+					}
+				]
+			},
+			"magic": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMagic",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:neutral"
+					}
+				]
+			}
+		},
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 4000,
+		"graphics": {
+			"image": "nh/artifacts/miredInNeutrality-44.png",
+			"scenarioBonus": "nh/artifacts/miredInNeutrality-58x64.png",
+			"map": "nh/artifacts/miredInNeutrality-map.png"
+		},
+		"text": {
+			"name": "Mired in Neutrality",
+			"description": "While equipped, the Neutral creatures in the hero's army have +1 Morale, +1 Luck and +5% Melee, Ranged and Magic Resistance.",
+			"event": "A mud-caked surcoat lies half sunk in the marsh. No banner, no arms, no sign of any town: whoever wore it took no side."
+		}
 	}
 }

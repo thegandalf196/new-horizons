@@ -118,16 +118,23 @@ void reportMissingRow(const std::string & key)
 		logGlobal->error("Resistance rules: the effect table has no row for %s; its rounds shrink as an on/off effect", key);
 }
 
+/// The part of the points that shortens a duration.
+int32_t shorteningBasisPoints(int32_t basisPoints, const EffectCast & cast)
+{
+	return static_cast<int32_t>(int64_t{basisPoints} * cast.durationSharePercent / 100);
+}
+
 /// Applies one row; true when the bonus changed. The Insistent floor is a
 /// floor: after rounding the kept share is never below it.
-bool resistEffectBonus(Bonus & bonus, const resistance::EffectRow & row, int32_t basisPoints, int32_t floorPercent)
+bool resistEffectBonus(Bonus & bonus, const resistance::EffectRow & row, int32_t basisPoints, const EffectCast & cast)
 {
+	const int32_t floorPercent = cast.floorPercent;
 	const auto before = std::pair{bonus.val, bonus.turnsRemain};
 	if(row.kind == resistance::EffectKind::NUMERIC && resistance::rowScales(row, bonus.type))
 		bonus.val = static_cast<int32_t>(resistance::flooredMagnitude(bonus.val,
 			resistance::resistedMagnitude(bonus.val, basisPoints, row.rounding), floorPercent));
 	else if(row.kind == resistance::EffectKind::ON_OFF && Bonus::NTurns(&bonus) && bonus.turnsRemain > 0)
-		bonus.turnsRemain = static_cast<int16_t>(resistance::resistedDuration(bonus.turnsRemain, basisPoints));
+		bonus.turnsRemain = static_cast<int16_t>(resistance::resistedDuration(bonus.turnsRemain, shorteningBasisPoints(basisPoints, cast)));
 	return before != std::pair{bonus.val, bonus.turnsRemain};
 }
 
@@ -139,6 +146,7 @@ struct CastTerms
 	resistance::EffectRow row;
 	int32_t basisPoints = 0;
 	int32_t floorPercent = 0;
+	int32_t durationBasisPoints = 0;
 };
 
 std::optional<CastTerms> castTermsFor(const Mechanics & mechanics, const CBattleInfoCallback & battle,
@@ -153,13 +161,11 @@ std::optional<CastTerms> castTermsFor(const Mechanics & mechanics, const CBattle
 		return std::nullopt;
 	const auto row = resistance::effectRow(state->getMagicRules(), rowKey);
 	if(!row)
-	{
 		reportMissingRow(rowKey);
-		return CastTerms{resistance::EffectRow{resistance::EffectKind::ON_OFF}, resistance::effectBasisPoints(
-			resistance::shownMagicResistance(battle, target).value_or(0), cast.penetrationBasisPoints, cast.floorPercent), cast.floorPercent};
-	}
-	return CastTerms{*row, resistance::effectBasisPoints(resistance::shownMagicResistance(battle, target).value_or(0),
-		cast.penetrationBasisPoints, cast.floorPercent), cast.floorPercent};
+	const int32_t basisPoints = resistance::effectBasisPoints(resistance::shownMagicResistance(battle, target).value_or(0),
+		cast.penetrationBasisPoints, cast.floorPercent);
+	return CastTerms{row ? *row : resistance::EffectRow{resistance::EffectKind::ON_OFF}, basisPoints, cast.floorPercent,
+		shorteningBasisPoints(basisPoints, cast)};
 }
 }
 
@@ -189,6 +195,8 @@ EffectCast effectCastFor(const Mechanics & mechanics, const CBattleInfoCallback 
 	if(caster == PlayerColor::CANNOT_DETERMINE || !hero || !mechanics.isGenuineHeroCast()
 		|| !battle.getBattle())
 		return result;
+	if(hero->hasBonusOfType(BonusType::RESISTED_SPELL_DURATION))
+		result.durationSharePercent = std::clamp(100 + hero->valOfBonuses(BonusType::RESISTED_SPELL_DURATION), 0, 100);
 	const auto rules = resistance::MagicRules::fromCapturedRules(battle.getBattle()->getMagicRules());
 	if(newHorizonsHeroes::usesResistancePreciseCasting(hero->getPerkState().getRules())
 		&& hero->hasActivePerk(std::string(newHorizonsMagic::SPELLCRAFT_SKILL), std::string(newHorizonsMagic::SPELLCRAFT_PRECISE_CASTING)))
@@ -244,7 +252,7 @@ EffectReport resistAppliedEffects(const CBattleInfoCallback & battle, const Effe
 					reportMissingRow(key);
 				}
 				const resistance::EffectRow unclassed{resistance::EffectKind::ON_OFF};
-				report.reduced += resistEffectBonus(bonus, row ? *row : unclassed, basisPoints, cast.floorPercent);
+				report.reduced += resistEffectBonus(bonus, row ? *row : unclassed, basisPoints, cast);
 			}
 		}
 	};
@@ -281,7 +289,7 @@ int32_t resistedCastRounds(const Mechanics & mechanics, const CBattleInfoCallbac
 	const auto terms = castTermsFor(mechanics, battle, target, rowKey);
 	if(!terms || terms->row.kind != resistance::EffectKind::ON_OFF || rounds <= 0)
 		return rounds;
-	return resistance::resistedDuration(rounds, terms->basisPoints);
+	return resistance::resistedDuration(rounds, terms->durationBasisPoints);
 }
 
 int32_t resistedMarkPercent(const CBattleInfoCallback & battle, const battle::Unit & target,

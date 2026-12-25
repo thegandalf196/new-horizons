@@ -142,6 +142,16 @@ bool beginsTomorrow(const CGHeroInstance & hero, ArtifactID item)
 	return hero.usesNewHorizonsMovement() && !hero.wasWornAtDawn(item) && wornItems(hero).contains(item);
 }
 
+int32_t mapEffect(const CGHeroInstance & hero, BonusType type)
+{
+	int32_t result = 0;
+	const TConstBonusListPtr bonuses = hero.getBonusesOfType(type);
+	for(const auto & bonus : *bonuses)
+		if(bonus->source != BonusSource::ARTIFACT || !beginsTomorrow(hero, bonus->sid.as<ArtifactID>()))
+			result += bonus->val;
+	return result;
+}
+
 bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
 {
 	if(!hero.usesNewHorizonsMovement())
@@ -149,11 +159,14 @@ bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
 	const auto items = itemsIn(hero, slot);
 	if(items.empty())
 		return false;
-	const TConstBonusListPtr sight = hero.getBonusesOfType(BonusType::SIGHT_RADIUS);
-	for(const auto & bonus : *sight)
-		if(bonus->source == BonusSource::ARTIFACT && items.contains(bonus->sid.as<ArtifactID>())
-			&& !hero.wasWornAtDawn(bonus->sid.as<ArtifactID>()))
-			return true;
+	for(const auto type : {BonusType::SIGHT_RADIUS, BonusType::NEUTRAL_JOINING_THRESHOLD, BonusType::PASSES_NEUTRAL_ARMY})
+	{
+		const TConstBonusListPtr effects = hero.getBonusesOfType(type);
+		for(const auto & bonus : *effects)
+			if(bonus->source == BonusSource::ARTIFACT && items.contains(bonus->sid.as<ArtifactID>())
+				&& !hero.wasWornAtDawn(bonus->sid.as<ArtifactID>()))
+				return true;
+	}
 	if(!changesMovement(hero))
 		return false;
 	const auto day = hero.getItemDay();

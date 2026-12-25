@@ -115,6 +115,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleRejectedActionRecovery.cpp
 		battles/BattleWisdomRecovery.cpp
 	battles/BattleResultProcessor.cpp
+	battles/ItemVictoryRewards.cpp
 		battles/NewHorizonsWellspringRecovery.cpp
 		battles/NewHorizonsRaisedArmy.cpp
 		battles/NewHorizonsNecromancyDelivery.cpp
@@ -235,6 +236,7 @@ set(vcmiservercommon_HEADERS
 		battles/BattleProcessor.h
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h
+	battles/ItemVictoryRewards.h
 		battles/NewHorizonsRaisedArmy.h
 		battles/NewHorizonsWellspringRecovery.h
 

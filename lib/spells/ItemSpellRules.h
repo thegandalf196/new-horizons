@@ -6,7 +6,8 @@ class CGHeroInstance;
 class CBattleInfoCallback;
 class CSpell;
 struct WisdomCombatState;
-namespace spells { class Spell; }
+class IBonusBearer;
+namespace spells { class Caster; class Spell; }
 
 /// What the items of a hero, and items that act on the whole battle, change about the hero's spells.
 /// Rules that look back ("the first spell", "the second time") read the completed casts of the battle.
@@ -24,6 +25,9 @@ DLL_LINKAGE bool repeatedCastIsFree(const CGHeroInstance & hero, const spells::S
 
 /// Rounds for the first helpful or harmful spell of the battle that lasts a number of rounds.
 DLL_LINKAGE int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback & battle);
+
+/// Damage of a hero's spell after the protection that the target has against spells of its level.
+DLL_LINKAGE int64_t receivedDamage(const spells::Caster * caster, const CSpell & spell, const IBonusBearer & target, int64_t damage);
 
 /// Spells of this level and higher can be cast only once in the battle; 0 when no item says so.
 DLL_LINKAGE int32_t onceInBattleFromLevel(const CGHeroInstance & hero);

@@ -51,6 +51,18 @@ int32_t worth(const Bonus & bonus)
 			return bonus.val * 1000;
 		case BonusType::HATES_FACTION: // one enemy in nine
 			return bonus.val * 100;
+		case BonusType::HERO_SPELL_DAMAGE_RECEIVED: // for one level of spells
+			return -bonus.val * 30;
+		case BonusType::COMBAT_EVENT_TRIGGER: // healing by the damage dealt, basis points
+			return bonus.subtype == BonusSubtypeID(ScriptID(ScriptID::decode("core:vampirism"))) ? bonus.val * 5 : 0;
+		case BonusType::RESISTED_SPELL_DURATION:
+			return -bonus.val * 30;
+		case BonusType::NEUTRAL_JOINING_THRESHOLD:
+			return bonus.val * 400;
+		case BonusType::PASSES_NEUTRAL_ARMY:
+			return 2000;
+		case BonusType::GOLD_FROM_FALLEN_ENEMIES:
+			return bonus.val * 400;
 		case BonusType::ORDER_DAMAGE: // while that Order is active
 			return bonus.val * 200;
 		default:

@@ -14,6 +14,7 @@
 #include "BattleDungeonRewards.h"
 #include "BattleWisdomRecovery.h"
 #include "BattleResultProcessor.h"
+#include "ItemVictoryRewards.h"
 #include "BattleResultCreatureState.h"
 #include "../../lib/entities/hero/NewHorizonsLearning.h"
 #include "NewHorizonsWellspringRecovery.h"
@@ -619,6 +620,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 					resultsApplied.raisedStack = CStackBasicDescriptor();
 			}
 		}
+		itemVictoryRewards::grant(*gameHandler, *winnerHero, result);
 	}
 
 	if(loserHero)

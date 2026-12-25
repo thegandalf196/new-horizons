@@ -22,6 +22,7 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "ItemBattleRounds.h"
 #include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsCartEffects.h"
 #include "../mapObjects/GovernorProjects.h"
@@ -1348,6 +1349,7 @@ void BattleInfo::nextRound()
 	round += 1;
 	arcaneInspiration::advanceRound(*this, round);
 	seizeInitiative.nextRound(round);
+	itemBattleRounds::advance(*this);
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
 		auto & spellResponse = sides.at(side).spellResponseState;

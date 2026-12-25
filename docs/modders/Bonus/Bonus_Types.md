@@ -494,6 +494,47 @@ Affected hero can cast each spell of this level or higher only once in a battle
 
 - val: the lowest level that the rule covers
 
+### RESISTED_SPELL_DURATION
+
+Changes how much Magic Resistance shortens the spells of affected hero that last a number of rounds
+
+- val: change in percent. With -50 a Magic Resistance of 40% shortens a spell by 20%
+
+### HERO_SPELL_DAMAGE_RECEIVED
+
+Changes the damage that affected creature takes from the spells of heroes
+
+- subtype: `spellLevelX`, the level of the spells
+- val: change in percent
+
+### LUCK_LOST_EACH_ROUND
+
+Use with the `BATTLE_WIDE` propagator. All creatures in the battle lose Luck as rounds pass, from the first round on
+
+- val: Luck lost with every round
+- addInfo: the most Luck that can be lost
+
+### GOLD_FROM_FALLEN_ENEMIES
+
+After a victory affected hero receives a share of the Gold price of the enemy creatures that fell
+
+- val: share in percent
+- addInfo: the most Gold in one battle
+
+### NEUTRAL_JOINING_THRESHOLD
+
+Raises the share of the hero's army value up to which neutral creatures are willing to join, also for a hero without Diplomacy
+
+- val: points added to the percentage
+
+### PASSES_NEUTRAL_ARMY
+
+Once a week a neutral army that would fight affected hero lets the hero pass
+
+### UNDEAD_ARMY
+
+Marker that the game keeps on an army whose creatures are all Undead. Use it in limiters
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it
@@ -607,6 +648,7 @@ Negates all natural immunities for affected stacks. (Orb of Vulnerability)
 - subtype:
   - immunityBattleWide: Entire battle will be affected by bonus
   - immunityEnemyHero: Only enemy hero will be affected by bonus
+- val: for `immunityBattleWide`, the percentage of Magic Resistance that creatures keep. With 0 nothing protects them; with a higher value a creature that is immune to a spell takes it as one with 50% Magic Resistance
 
 ### OPENING_BATTLE_SPELL
 

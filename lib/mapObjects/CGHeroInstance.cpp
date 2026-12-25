@@ -1822,6 +1822,12 @@ CStackBasicDescriptor CGHeroInstance::calculateNecromancy (const BattleResult &b
 	return CStackBasicDescriptor(selectedCreature, std::max(static_cast<int>(raisedUnits), 1));
 }
 
+bool CGHeroInstance::mayPassNeutralArmies() const
+{
+	return hasActivePerk("new-horizons:diplomacy", "new-horizons:diplomacy.peacemaker")
+		|| newHorizonsItemDay::mapEffect(*this, BonusType::PASSES_NEUTRAL_ARMY) > 0;
+}
+
 int CGHeroInstance::getSightRadius() const
 {
 	int baseValue = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);

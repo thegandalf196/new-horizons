@@ -61,6 +61,8 @@ struct DLL_LINKAGE ForecastInput
 	bool authoredFree = false;
 	int32_t skillRank = 0;
 	bool negotiator = false;
+	/// Points that items add to the threshold; they serve a hero without Diplomacy too.
+	int32_t itemPoints = 0;
 	bool commonCause = false;
 	bool grandDiplomat = false;
 	bool recruitmentPact = false;

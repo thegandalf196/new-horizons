@@ -64,7 +64,7 @@ int64_t magicHitRaw(const MagicHit & hit)
 	int64_t raw = hit.situationalBasisPoints + magicBridgedBasisPoints(*hit.target);
 	if(hit.target->mayHaveBonusType(BonusType::RESISTANCE))
 		raw += rawBasisPointsOf(*hit.target, Kind::MAGIC);
-	return raw;
+	return hit.keptPercent == 100 || raw <= 0 ? raw : raw * hit.keptPercent / 100;
 }
 }
 
@@ -161,6 +161,7 @@ std::optional<Breakdown> forMagicHit(const JsonNode & magicRules, const MagicHit
 			Source replaced;
 			replaced.basisPoints = highest;
 			replaced.label = piercesAnImmunity(hit) && !hit.bypassesResistance ? std::string("Pierced immunity")
+				: hit.keptPercent != 100 && highest != elementProtectionOf(hit) ? std::string("Reduced in this battle")
 				: magicHitElementName(hit.element) + " protection";
 			replaced.situational = true;
 			breakdown.sources.push_back(std::move(replaced));
