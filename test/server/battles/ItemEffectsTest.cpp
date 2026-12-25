@@ -88,7 +88,7 @@ TEST_F(ItemEffectsTest, ShareOfAnAttributeIsStatedForTheHero)
 		return itemEffects::ownAttributeChange(*attackerSideHero, ArtifactID(ArtifactID::decode(artifact)));
 	};
 	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 30, ChangeValueMode::ABSOLUTE);
-	const auto attack = LIBRARY->generaltexth->translate("core.priskill", PrimarySkill(PrimarySkill::ATTACK).getNum());
+	const auto attack = LIBRARY->generaltexth->translate("core.jktext.1");
 	EXPECT_EQ(change("core:sentinelsShield"), "-3 " + attack);
 	const int before = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:sentinelsShield")), ArtifactPosition::LEFT_HAND);

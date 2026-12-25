@@ -122,7 +122,7 @@ std::string ownAttributeChange(const CGHeroInstance & hero, ArtifactID artifact)
 			if(bonus->valType != BonusValueType::PERCENT_TO_TARGET_TYPE)
 				change += int64_t{bonus->val} * (100 + share->val) / 100 - bonus->val;
 		result += (result.empty() ? "" : ", ") + std::string(change < 0 ? "-" : "+") + std::to_string(std::abs(change))
-			+ " " + LIBRARY->generaltexth->translate("core.priskill", attribute.getNum());
+			+ " " + LIBRARY->generaltexth->translate("core.jktext", attribute.getNum() + 1); // the labels of the hero window
 	}
 	return result;
 }
