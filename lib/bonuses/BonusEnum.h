@@ -276,6 +276,7 @@ class JsonNode;
 	BONUS_NAME(NEUTRAL_JOINING_THRESHOLD) /*hero: points added to the share of the army value up to which neutral creatures join*/ \
 	BONUS_NAME(PASSES_NEUTRAL_ARMY) /*hero: once a week a neutral army lets the hero pass*/ \
 	BONUS_NAME(GOLD_FROM_FALLEN_ENEMIES) /*hero: share of the price of fallen enemies paid after a victory, percent; parameter - the most Gold*/ \
+	BONUS_NAME(BATTLE_MOMENT) /*marker of the game in a battle, for limiters; subtype - what is true now*/ \
 
 	/* end of list */
 

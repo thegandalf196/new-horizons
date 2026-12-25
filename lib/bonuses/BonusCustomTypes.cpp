@@ -38,6 +38,10 @@ const BonusCustomSubtype BonusCustomSubtype::spellsHelpful(1);
 const BonusCustomSubtype BonusCustomSubtype::spellsHarmful(2);
 const BonusCustomSubtype BonusCustomSubtype::orderCharge(1);
 const BonusCustomSubtype BonusCustomSubtype::orderRiposte(8);
+const BonusCustomSubtype BonusCustomSubtype::momentFirstRound(0);
+const BonusCustomSubtype BonusCustomSubtype::momentAttackingTown(1);
+const BonusCustomSubtype BonusCustomSubtype::momentAgainstNeutral(2);
+const BonusCustomSubtype BonusCustomSubtype::momentAgainstStronger(3);
 
 const BonusCustomSource BonusCustomSource::undeadMoraleDebuff(-2);
 const BonusCustomSource BonusCustomSource::newHorizonsNoQuarter(0x4E51);

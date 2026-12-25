@@ -491,5 +491,86 @@
 			"description": "While equipped, the hero's Air spells deal 10% more damage, and your flying creatures have +1 Initiative.",
 			"event": "High on a cliff, in a nest much too large for any eagle, lies a helm with a beak and two white wings."
 		}
+	},
+	"poacherJerkin": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"ambush": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAgainstNeutral"
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/poacherJerkin-44.png",
+			"scenarioBonus": "nh/artifacts/poacherJerkin-58x64.png",
+			"map": "nh/artifacts/poacherJerkin-map.png"
+		},
+		"text": {
+			"name": "Poacher's Jerkin",
+			"description": "While equipped, your creatures have +2 Initiative in the first round of battles against neutral creatures.",
+			"event": "A leather jerkin full of throwing knives is stuffed into a hollow tree. Somebody meant to come back for it."
+		}
+	},
+	"hideHarness": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"defiance": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 12,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAgainstStronger"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hideHarness-44.png",
+			"scenarioBonus": "nh/artifacts/hideHarness-58x64.png",
+			"map": "nh/artifacts/hideHarness-map.png"
+		},
+		"text": {
+			"name": "Chieftain's Hide Harness",
+			"description": "While equipped, your creatures deal +12% damage in a battle that begins with the enemy army stronger than yours.",
+			"event": "On a mound of old shields sits a harness of hide and tusks. The chieftain who wore it never counted the enemy."
+		}
 	}
 }

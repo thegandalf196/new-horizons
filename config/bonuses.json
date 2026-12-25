@@ -887,6 +887,7 @@
 	"PASSES_NEUTRAL_ARMY" : {},
 	"RESISTED_SPELL_DURATION" : {},
 	"UNDEAD_ARMY" : { "hidden" : true },
+	"BATTLE_MOMENT" : { "hidden" : true },
 	"ORDER_DAMAGE" : {},
 	"SCHOOL_SPELL_POWER" : {},
 	"SPELL_COST_PERCENTAGE" : {},

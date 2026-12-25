@@ -535,6 +535,16 @@ Once a week a neutral army that would fight affected hero lets the hero pass
 
 Marker that the game keeps on an army whose creatures are all Undead. Use it in limiters
 
+### BATTLE_MOMENT
+
+Marker that the game keeps on the creatures of a battle. Use it in a limiter to give an effect only while something is true, for example `{ "type" : "HAS_ANOTHER_BONUS_LIMITER", "bonusType" : "BATTLE_MOMENT", "bonusSubtype" : "momentFirstRound" }`
+
+- subtype:
+  - `momentFirstRound`: it is the first round
+  - `momentAttackingTown`: the creature attacks a town
+  - `momentAgainstNeutral`: the enemy army has no owner
+  - `momentAgainstStronger`: the enemy army was stronger when the battle began
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

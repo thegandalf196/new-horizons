@@ -68,6 +68,12 @@ public:
 	static const BonusCustomSubtype orderCharge; // 1, the number of the Order in HeroCommand
 	static const BonusCustomSubtype orderRiposte; // 8
 
+	// BATTLE_MOMENT
+	static const BonusCustomSubtype momentFirstRound; // 0, it is the first round
+	static const BonusCustomSubtype momentAttackingTown; // 1, the creature attacks a town
+	static const BonusCustomSubtype momentAgainstNeutral; // 2, the enemy army has no owner
+	static const BonusCustomSubtype momentAgainstStronger; // 3, the enemy army was stronger when the battle began
+
 	static BonusCustomSubtype spellLevel(int level);
 	static BonusCustomSubtype creatureLevel(int level);
 	static BonusCustomSubtype alignment(EAlignment alignment);
