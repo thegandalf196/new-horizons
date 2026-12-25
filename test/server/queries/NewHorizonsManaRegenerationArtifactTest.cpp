@@ -373,7 +373,7 @@ TEST_F(NewHorizonsManaRegenerationArtifactTest, RawSettingsRejectUnsupportedPres
 		.Struct().contains("artifactManaRegeneration"));
 }
 
-TEST_F(NewHorizonsManaRegenerationArtifactTest, WizardsWellKeepsItsUnrelatedFullPercentageRecovery)
+TEST_F(NewHorizonsManaRegenerationArtifactTest, WizardsWellRecoversHalfOfTheManaLimit)
 {
 	const auto well = ArtifactID(ArtifactID::decode("core:wizardsWell"));
 	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -383,8 +383,8 @@ TEST_F(NewHorizonsManaRegenerationArtifactTest, WizardsWellKeepsItsUnrelatedFull
 	startWithMap(std::move(builder));
 	const auto * hero = findHeroAt({5, 5, 0});
 	ASSERT_NE(hero, nullptr);
-	EXPECT_EQ(hero->valOfBonuses(BonusType::MANA_PERCENTAGE_REGENERATION), 100);
-	EXPECT_EQ(hero->manaRegain(), hero->manaLimit());
+	EXPECT_EQ(hero->valOfBonuses(BonusType::MANA_PERCENTAGE_REGENERATION), 50);
+	EXPECT_EQ(hero->manaRegain(), hero->manaLimit() / 2);
 }
 
 #ifdef ENABLE_NULLKILLER2_AI

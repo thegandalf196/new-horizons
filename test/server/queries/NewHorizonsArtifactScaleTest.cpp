@@ -194,8 +194,8 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	const auto futureTurnWithoutArtifacts = movementHero->getTurnInfo(1);
 	ASSERT_NE(currentTurnWithoutArtifacts, nullptr);
 	ASSERT_NE(futureTurnWithoutArtifacts, nullptr);
-	EXPECT_EQ(currentLandWithArtifacts - currentTurnWithoutArtifacts->getMovePointsLimitLand(), 90);
-	EXPECT_EQ(futureLandWithArtifacts - futureTurnWithoutArtifacts->getMovePointsLimitLand(), 90);
+	EXPECT_EQ(currentLandWithArtifacts - currentTurnWithoutArtifacts->getMovePointsLimitLand(), 50);
+	EXPECT_EQ(futureLandWithArtifacts - futureTurnWithoutArtifacts->getMovePointsLimitLand(), 50);
 	EXPECT_EQ(currentWaterWithArtifacts - currentTurnWithoutArtifacts->getMovePointsLimitWater(), 100);
 	EXPECT_EQ(futureWaterWithArtifacts - futureTurnWithoutArtifacts->getMovePointsLimitWater(), 100);
 

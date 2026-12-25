@@ -58,9 +58,9 @@ std::shared_ptr<Bonus> spellDamageReduction(int value)
 		BonusSource::OTHER, value, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY));
 }
 
-int64_t multipliedBy125Percent(int64_t value)
+int64_t multipliedBy120Percent(int64_t value)
 {
-	return value / 100 * 125 + value % 100 * 125 / 100;
+	return value / 100 * 120 + value % 100 * 120 / 100;
 }
 
 class ElementalDamageEnvironment final : public Environment
@@ -111,7 +111,7 @@ protected:
 		const auto artifactId = artifactFromKey(testCase.artifactKey);
 		ASSERT_NE(attackerSideHero->getArt(ArtifactPosition::MISC1), nullptr);
 		EXPECT_EQ(attackerSideHero->getArt(ArtifactPosition::MISC1)->getTypeId(), artifactId);
-		EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(testCase.element), 25);
+		EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(testCase.element), 20);
 
 		const auto saved = gameState()->saveToMemory();
 		CGameState restored;
@@ -121,7 +121,7 @@ protected:
 		ASSERT_NE(restoredHero, nullptr);
 		ASSERT_NE(restoredHero->getArt(ArtifactPosition::MISC1), nullptr);
 		EXPECT_EQ(restoredHero->getArt(ArtifactPosition::MISC1)->getTypeId(), artifactId);
-		EXPECT_EQ(restoredHero->getElementalSpellDamageBonus(testCase.element), 25);
+		EXPECT_EQ(restoredHero->getElementalSpellDamageBonus(testCase.element), 20);
 
 		startBattle();
 		target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
@@ -188,7 +188,7 @@ TEST_P(NewHorizonsElementalOrbDamageTest, MatchingOrbBoostsForecastAndAcceptedCa
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
 	const auto rawDamage = mechanics->getEffectValue();
 	ASSERT_GT(rawDamage, 0);
-	const int64_t expectedBoostedDamage = multipliedBy125Percent(rawDamage) * 80 / 100;
+	const int64_t expectedBoostedDamage = multipliedBy120Percent(rawDamage) * 80 / 100;
 	EXPECT_EQ(mechanics->adjustEffectValue(target), expectedBoostedDamage)
 		<< "Magic Resistance reduces the boosted damage once, at the end";
 
@@ -270,7 +270,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, EarthOrbDoesNotBoostEarthSchoolImplos
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	EXPECT_EQ(implosion->getDamageElement(), SpellDamageElement::NONE);
 	EXPECT_TRUE(implosion->hasSchool(SpellSchool::EARTH));
-	EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::EARTH), 25);
+	EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::EARTH), 20);
 
 	startBattle();
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
@@ -325,7 +325,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, ElementalMultiplierIsAppliedAfterRedu
 	const auto rawDamage = mechanics->getEffectValue();
 	ASSERT_GT(rawDamage, 0);
 	const int64_t reducedDamage = rawDamage * 80 / 100;
-	const int64_t boostedDamage = multipliedBy125Percent(reducedDamage);
+	const int64_t boostedDamage = multipliedBy120Percent(reducedDamage);
 	const int64_t maximumHealth = target->getMaxHealth();
 	ASSERT_GT(maximumHealth, 0);
 	const int64_t capThreshold = reducedDamage + 1;
@@ -375,7 +375,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, FireWallTriggerAppliesCastTimeDamageS
 	ASSERT_NE(fireWall, nullptr);
 	ASSERT_NE(trigger, nullptr);
 	giveArtifact(attackerSideHero, artifactFromKey("core:orbOfTempestuousFire"), ArtifactPosition::MISC1);
-	EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::FIRE), 25);
+	EXPECT_EQ(attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::FIRE), 20);
 	startBattle();
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
 	ASSERT_NE(target, nullptr);
@@ -394,11 +394,11 @@ TEST_F(NewHorizonsElementalOrbControlTest, FireWallTriggerAppliesCastTimeDamageS
 	auto mechanics = trigger->battleMechanics(&triggerCast);
 	ASSERT_EQ(trigger->getDamageElement(), SpellDamageElement::FIRE);
 	EXPECT_EQ(mechanics->getEffectValue(), 83);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 103)
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 99)
 		<< "The saved cast-time raw value receives the Fire Orb once, not again through hero spell bonuses";
 
 	target->addNewBonus(spellDamageReduction(20));
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 82)
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 79)
 		<< "Recipient magical reduction is applied before the final elemental multiplier";
 }
 

@@ -61,6 +61,23 @@ TEST_F(ItemEffectsTest, SpellElementsAreListedForCreaturesThatCastThem)
 	EXPECT_EQ(effectOf(own("core:swordsman", 1), "core:thunderHelmet"), "");
 }
 
+TEST_F(ItemEffectsTest, InitiativeOfOneItemIsStatedOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:capeOfVelocity", ArtifactPosition::SHOULDERS));
+	EXPECT_EQ(effectOf(own("core:mage"), "core:capeOfVelocity"), "+1 Speed\n+2 Initiative") << "Initiative of its own";
+	EXPECT_EQ(effectOf(own("core:genie", 1), "core:capeOfVelocity"), "+1 Speed\n+2 Initiative") << "Initiative from Speed";
+}
+
+TEST_F(ItemEffectsTest, ImmunitiesOfOneItemShareALine)
+{
+	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:pendantOfHoliness", ArtifactPosition::NECK));
+	const auto text = effectOf(own("core:swordsman"), "core:pendantOfHoliness");
+	EXPECT_EQ(text.find('\n'), std::string::npos) << text;
+	EXPECT_EQ(text.find("Immune to"), 0) << text;
+	EXPECT_NE(text.find("Curse"), std::string::npos) << text;
+	EXPECT_NE(text.find("Sorrow"), std::string::npos) << text;
+}
+
 TEST_F(ItemEffectsTest, InitiativeInTheArmyIsTheOneOfTheBattle)
 {
 	startGame();

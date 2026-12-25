@@ -14,7 +14,7 @@ RESISTANCE_LIMIT = 1500        # basis points, from one item
 # Bonuses that act on the hero, the map or the towns: the creature window has nothing to say.
 NOT_ON_CREATURES = {
     'ALIGNMENT_MIX', 'BATTLE_CAN_FLEE', 'BATTLE_CAN_SURRENDER', 'BLOCK_ALL_MAGIC', 'BLOCK_MAGIC_ABOVE',
-    'COMBAT_MANA_BONUS', 'CREATURE_GROWTH', 'CREATURE_GROWTH_PERCENT', 'FLYING_MOVEMENT',
+    'COMBAT_MANA_BONUS', 'CREATURE_GROWTH', 'CREATURE_GROWTH_PERCENT', 'DIPLOMACY_ARMY_STRENGTH_MULTIPLIER', 'FLYING_MOVEMENT',
     'FREE_SHIP_BOARDING', 'GENERATE_RESOURCE', 'IMPROVED_NECROMANCY', 'LEARN_BATTLE_SPELL_LEVEL_LIMIT',
     'MANA_PERCENTAGE_REGENERATION', 'MANA_REGENERATION', 'MOVEMENT', 'OPENING_BATTLE_SPELL', 'PRIMARY_SKILL',
     'SIEGE_RATING', 'SIGHT_RADIUS', 'SPELL', 'SPELLS_OF_LEVEL', 'SPELLS_OF_SCHOOL', 'SPELL_DURATION',
@@ -102,6 +102,11 @@ class ReworkedArtifactTest(unittest.TestCase):
                 value = abs(bonus['val'])
                 if bonus['type'].startswith('RESISTANCE'):
                     value //= 100
+                elif bonus['type'] == 'SPELL':
+                    self.assertIn(('Basic', 'Advanced', 'Expert')[value - 1], text, artifact)
+                    continue
+                elif bonus['type'] == 'DIPLOMACY_ARMY_STRENGTH_MULTIPLIER':
+                    value -= 100
                 if value:
                     self.assertRegex(text, rf'(?<!\d){value}(?!\d)', artifact)
 

@@ -46,8 +46,8 @@ TEST_F(CreatureWindowValuesTest, ElementDamageOfAnOrbIsStatedOnlyForCreaturesTha
 	startBattle();
 	const auto * swordsman = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(leftHex), 10);
 	const auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:fairieDragon"), BattleHex(leftHex - 4 * GameConstants::BFIELD_WIDTH), 10);
-	ASSERT_EQ(swordsman->valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE), 25) << "the bonus itself reaches the whole army";
+	ASSERT_EQ(swordsman->valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE), 20) << "the bonus itself reaches the whole army";
 	EXPECT_EQ(textOf(swordsman, BonusType::ELEMENTAL_SPELL_DAMAGE), "");
-	EXPECT_NE(textOf(dragon, BonusType::ELEMENTAL_SPELL_DAMAGE).find("Fire spells: +25%"), std::string::npos)
+	EXPECT_NE(textOf(dragon, BonusType::ELEMENTAL_SPELL_DAMAGE).find("Fire spells: +20%"), std::string::npos)
 		<< textOf(dragon, BonusType::ELEMENTAL_SPELL_DAMAGE);
 }

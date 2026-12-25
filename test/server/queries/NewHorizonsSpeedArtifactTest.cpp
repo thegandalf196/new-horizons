@@ -85,7 +85,7 @@ TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantExplicitInit
 	const std::array<std::pair<ArtifactID, int32_t>, 3> artifacts{{
 		{coreArtifact("core:ringOfTheWayfarer"), 1},
 		{coreArtifact("core:necklaceOfSwiftness"), 1},
-		{coreArtifact("core:capeOfVelocity"), 2},
+		{coreArtifact("core:capeOfVelocity"), 1},
 	}};
 	std::vector<EquippedSpeedArtifact> equipped;
 
@@ -127,20 +127,19 @@ TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantExplicitInit
 		{archMageWithArtifacts, archMageWithoutArtifacts},
 		{genieWithArtifacts, genieWithoutArtifacts},
 	}};
-	const auto expectDeltas = [&comparedStacks](int32_t expected)
+	const auto expectDeltas = [&comparedStacks](int32_t expected, int32_t extraInitiative = 0)
 	{
 		for(const auto & [equippedStack, controlStack] : comparedStacks)
 		{
 			EXPECT_EQ(static_cast<int32_t>(equippedStack->getMovementRange())
 				- static_cast<int32_t>(controlStack->getMovementRange()), expected);
-			EXPECT_EQ(equippedStack->getInitiative() - controlStack->getInitiative(), expected);
+			EXPECT_EQ(equippedStack->getInitiative() - controlStack->getInitiative(), expected + extraInitiative);
 		}
 	};
 
-	expectDeltas(4);
+	expectDeltas(3, 1); // the Cape gives one more Initiative than Speed
 
-
-	int32_t remainingBonus = 4;
+	int32_t remainingBonus = 3;
 	for(auto it = equipped.rbegin(); it != equipped.rend(); ++it)
 	{
 		const auto & [artifact, slot, value] = *it;

@@ -317,5 +317,5 @@ TEST_F(NewHorizonsPursuitMarchTest, RecoveryCountsTheShareOfItemsWornThen)
 	erase.artHolder = attackerSideHero->id;
 	erase.posPack.push_back(ArtifactPosition::FEET);
 	gameHandler->sendAndApply(erase);
-	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), kept - 60 * kept / limit);
+	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), kept - 30 * kept / limit);
 }

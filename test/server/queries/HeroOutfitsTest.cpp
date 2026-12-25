@@ -84,7 +84,7 @@ TEST_F(HeroOutfitsTest, TheSecondOutfitBeginsAsACopyOfTheFirst)
 	switchOutfit(hero);
 	EXPECT_TRUE(hero->getOutfits().secondWorn);
 	EXPECT_TRUE(wears(hero, "core:bootsOfSpeed", ArtifactPosition::FEET));
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60) << "Nothing came off";
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30) << "Nothing came off";
 	EXPECT_TRUE(notices().empty());
 }
 
@@ -120,14 +120,14 @@ TEST_F(HeroOutfitsTest, SwitchingCostsWhatTakingTheItemsOffByHandCosts)
 {
 	bootsAndGloves();
 	handler->onNewTurn();
-	ASSERT_EQ(hero->movementPointsRemaining(), own + 60);
+	ASSERT_EQ(hero->movementPointsRemaining(), own + 30);
 	spend(20);
 	switchOutfit(hero);
 	EXPECT_EQ(hero->movementPointsRemaining(), own - 20) << "The gloves take another place and cover nothing";
 	switchOutfit(hero);
 	EXPECT_EQ(hero->movementPointsRemaining(), own - 20) << "Switching back restores nothing";
 	handler->onNewTurn();
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60);
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30);
 }
 
 TEST_F(HeroOutfitsTest, AnEqualItemInTheSamePlaceCoversTheLossAsItDoesByHand)
@@ -138,7 +138,7 @@ TEST_F(HeroOutfitsTest, AnEqualItemInTheSamePlaceCoversTheLossAsItDoesByHand)
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	handler->onNewTurn();
 	switchOutfit(hero);
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60);
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
 }

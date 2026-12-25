@@ -678,5 +678,349 @@
 		"text": {
 			"description": "While equipped, the ranged attacks of your creatures ignore 20% of the target's Defense."
 		}
+	},
+	"core:statesmansMedal": {
+		"bonuses": {
+			"diplomacy": {
+				"val": 30
+			}
+		},
+		"text": {
+			"description": "While equipped, surrendering costs 30% less."
+		}
+	},
+	"core:ambassadorsSash": {
+		"bonuses": {
+			"diplomacy": null,
+			"impression": {
+				"type": "DIPLOMACY_ARMY_STRENGTH_MULTIPLIER",
+				"val": 125,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero's army looks 25% stronger to neutral creatures, so they flee or agree to join more often."
+		}
+	},
+	"core:equestriansGloves": {
+		"bonuses": {
+			"movement": {
+				"val": 20
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's land Movement by 20."
+		}
+	},
+	"core:collarOfConjuring": {
+		"bonuses": {
+			"duration": null,
+			"helpful": {
+				"type": "SPELL_DURATION",
+				"subtype": "spellsHelpful",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero's helpful spells last 1 round longer."
+		}
+	},
+	"core:ringOfConjuring": {
+		"bonuses": {
+			"duration": null,
+			"harmful": {
+				"type": "SPELL_DURATION",
+				"subtype": "spellsHarmful",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero's harmful spells last 1 round longer."
+		}
+	},
+	"core:orbOfTheFirmament": {
+		"bonuses": {
+			"spellDamage": {
+				"val": 20
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the damage of Air spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+		}
+	},
+	"core:orbOfSilt": {
+		"bonuses": {
+			"spellDamage": {
+				"val": 20
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the damage of Earth spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+		}
+	},
+	"core:orbOfTempestuousFire": {
+		"bonuses": {
+			"spellDamage": {
+				"val": 20
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the damage of Fire spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+		}
+	},
+	"core:orbOfDrivingRain": {
+		"bonuses": {
+			"spellDamage": {
+				"val": 20
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the damage of Frost spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+		}
+	},
+	"core:spiritOfOppression": {
+		"bonuses": {
+			"moraleBlock": null,
+			"oppression": {
+				"type": "MORALE",
+				"val": -3,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE"
+			}
+		},
+		"text": {
+			"description": "While equipped, all creatures in battle, on both sides, have -3 Morale."
+		}
+	},
+	"core:tomeOfFireMagic": {
+		"bonuses": {
+			"spells": {
+				"subtype": "new-horizons:havoc"
+			}
+		},
+		"text": {
+			"name": "Tome of Havoc",
+			"description": "While equipped, the hero can cast every Havoc spell that their rank in Havoc Magic allows."
+		}
+	},
+	"core:tomeOfAirMagic": {
+		"bonuses": {
+			"spells": {
+				"subtype": "new-horizons:sorcery"
+			}
+		},
+		"text": {
+			"name": "Tome of Sorcery",
+			"description": "While equipped, the hero can cast every Sorcery spell that their rank in Sorcery Magic allows."
+		}
+	},
+	"core:tomeOfWaterMagic": {
+		"bonuses": {
+			"spells": {
+				"subtype": "new-horizons:light"
+			}
+		},
+		"text": {
+			"name": "Tome of Light",
+			"description": "While equipped, the hero can cast every Light spell that their rank in Light Magic allows."
+		}
+	},
+	"core:tomeOfEarthMagic": {
+		"bonuses": {
+			"spells": {
+				"subtype": "new-horizons:nature"
+			}
+		},
+		"text": {
+			"name": "Tome of Nature",
+			"description": "While equipped, the hero can cast every Nature spell that their rank in Nature Magic allows."
+		}
+	},
+	"core:bootsOfSpeed": {
+		"bonuses": {
+			"movement": {
+				"val": 30
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's land Movement by 30."
+		}
+	},
+	"core:capeOfVelocity": {
+		"bonuses": {
+			"speed": {
+				"val": 1
+			},
+			"initiative": {
+				"val": 1
+			},
+			"quickness": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures have +1 Speed and +2 Initiative."
+		}
+	},
+	"core:pendantOfDispassion": {
+		"bonuses": {
+			"confusion": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:confusion",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures are immune to Berserk and Confusion."
+		}
+	},
+	"core:pendantOfSecondSight": {
+		"bonuses": {
+			"forgetfulness": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "forgetfulness",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures cannot be blinded and are immune to Forgetfulness."
+		}
+	},
+	"core:pendantOfHoliness": {
+		"bonuses": {
+			"massCurse": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:massCurse",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"sorrow": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "sorrow",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"massSorrow": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:massSorrow",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures are immune to Curse and Sorrow, also when cast on many at once."
+		}
+	},
+	"core:pendantOfNegativity": {
+		"bonuses": {
+			"lightningBolt": null,
+			"chainLightning": null,
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementAir",
+				"val": -50,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures take 50% less damage from Air spells, those of their own hero included."
+		}
+	},
+	"core:inexhaustibleCartOfOre": {
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"instanceBonuses": {
+			"ore": {
+				"val": 2
+			}
+		},
+		"text": {
+			"description": "While equipped, brings 2 Ore each day and increases the hero's Siege by 10."
+		}
+	},
+	"core:armageddonsBlade": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"knowledge": null
+		},
+		"text": {
+			"description": "While equipped, increases the hero's Spell Power by 15. A hero whose Havoc Magic rank allows Armageddon can cast it at Expert rank. Your creatures are immune to it."
+		}
+	},
+	"core:angelicAlliance": {
+		"bonuses": {
+			"prayer": {
+				"subtype": "bless",
+				"val": 3
+			}
+		},
+		"text": {
+			"description": "While equipped, all your armies mix Good and Neutral creatures without a Morale penalty, and every battle starts with Bless on your creatures for 3 rounds. The parts keep their own effects."
+		}
+	},
+	"core:statueOfLegion": {
+		"bonuses": {
+			"growth": {
+				"val": 25
+			}
+		},
+		"text": {
+			"description": "While equipped, 25% more creatures grow each week in all your towns. The parts keep their own effects."
+		}
+	},
+	"core:wizardsWell": {
+		"bonuses": {
+			"mana": {
+				"val": 50
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero recovers 50% of their maximum Mana each day. The parts' own recovery is not added to it."
+		}
+	},
+	"core:unusedArtifact3": {
+		"bonuses": {
+			"stronghold": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 10,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:stronghold"
+					}
+				]
+			}
+		},
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"graphics": {
+			"image": "nh/artifacts/ogreIronfist-44.png",
+			"scenarioBonus": "nh/artifacts/ogreIronfist-58x64.png",
+			"map": "nh/artifacts/ogreIronfist-map.png"
+		},
+		"text": {
+			"name": "Ironfist of the Ogre",
+			"description": "While equipped, Stronghold creatures deal +10% damage.",
+			"event": "On the anvil of a deserted smithy lies a horned iron fist, made for a hand twice the size of yours. It fits surprisingly well."
+		}
 	}
 }

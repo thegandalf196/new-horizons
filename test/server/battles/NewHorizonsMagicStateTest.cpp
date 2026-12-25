@@ -1375,15 +1375,7 @@ TEST_F(NewHorizonsMagicStateTest, EquippedTomeSourceTakesPriorityOverMatchingScr
 	ASSERT_TRUE(gameHandler->giveHeroNewArtifact(attackerSideHero,
 		ArtifactID(ArtifactID::decode("core:tomeOfAirMagic")), ArtifactPosition::MISC2));
 	ASSERT_TRUE(gameHandler->giveHeroNewScroll(attackerSideHero, haste, ArtifactPosition::MISC3));
-	const auto * tomeSlot = attackerSideHero->getArt(ArtifactPosition::MISC2);
-	ASSERT_NE(tomeSlot, nullptr);
-	auto * tome = gameState()->getMap().getArtifactInstance(tomeSlot->getId());
-	ASSERT_NE(tome, nullptr);
-	const auto sorcery = SpellSchool::fromSerializationKey("new-horizons:sorcery");
-	// Synthetic non-charge-source coverage only: legacy Tomes are intentionally excluded until
-	// six-school replacement artifacts are authored; this does not claim shipped Tome support.
-	tome->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELLS_OF_SCHOOL,
-		BonusSource::ARTIFACT, 0, BonusSourceID(tome->getId()), BonusSubtypeID(sorcery)));
+	const BonusSourceID tome(ArtifactID(ArtifactID::decode("core:tomeOfAirMagic")));
 	const auto * scrollSlot = attackerSideHero->getArt(ArtifactPosition::MISC3);
 	ASSERT_NE(scrollSlot, nullptr);
 
@@ -1393,7 +1385,7 @@ TEST_F(NewHorizonsMagicStateTest, EquippedTomeSourceTakesPriorityOverMatchingScr
 	beginCombat();
 	ASSERT_TRUE(attackerSideHero->canCastThisSpell(haste.toSpell()));
 	const auto hasteSources = attackerSideHero->getSourcesForSpell(haste);
-	EXPECT_NE(std::find(hasteSources.begin(), hasteSources.end(), BonusSourceID(tome->getId())), hasteSources.end());
+	EXPECT_NE(std::find(hasteSources.begin(), hasteSources.end(), tome), hasteSources.end());
 	EXPECT_NE(std::find(hasteSources.begin(), hasteSources.end(), BonusSourceID(scrollSlot->getId())), hasteSources.end());
 	const auto * activeStack = battle()->battleActiveUnit();
 	ASSERT_NE(activeStack, nullptr);

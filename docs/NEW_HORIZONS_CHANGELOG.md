@@ -52,6 +52,9 @@ versions.
 - **A new day starts sooner.** The pause between the last turn of a day and the
   next day fell from about 0.3 to about 0.1 seconds in the same game.
 
+- **Computer players value the new artifact effects,** and count an effect only
+  for the creatures of their army that it reaches.
+
 ### Leadership
 
 - **The Unlimited mode is named Off again.** The modes are Off, Soft and Hard;
@@ -74,9 +77,9 @@ versions.
 
 ### Artifacts
 
-- **Thirty artifacts have effects of their own** instead of points of Attack,
-  Defense, Spell Power and Knowledge. Damage percentages add to the other
-  damage bonuses of an attack.
+- **Fifty-six artifacts have a clear effect of their own.** Most of them gave
+  only points of Attack, Defense, Spell Power or Knowledge before. Damage
+  percentages add to the other damage bonuses of an attack.
   - **Centaurs Axe**: +2% melee damage for each hex a creature moves before it attacks.
   - **Blackshard of the Dead Knight**: +10% damage against living enemies.
   - **Greater Gnoll's Flail**: melee attacks ignore 10% of the target's Defense.
@@ -115,6 +118,30 @@ versions.
   - **Bowstring of the Unicorn's Mane**: shooters have +2 Initiative.
   - **Angel Feather Arrows**: ranged attacks ignore 20% of the target's Defense.
     The three archery items no longer need the Archery Skill.
+  - **Collar of Conjuring**: helpful spells last 1 round longer. **Ring of
+    Conjuring**: harmful spells last 1 round longer.
+  - **Orbs** of the Firmament, Silt, Tempestuous Fire and Driving Rain: 20%
+    more damage with spells of their element instead of 25%.
+  - **Spirit of Oppression**: all creatures in battle have -3 Morale.
+  - **Cape of Velocity**: +1 Speed and +2 Initiative.
+  - **Boots of Speed**: +30 land Movement. **Equestrian's Gloves**: +20.
+  - **Pendant of Dispassion** stops Confusion as well as Berserk, **Pendant of
+    Second Sight** Forgetfulness as well as Blind, and **Pendant of Holiness**
+    Sorrow as well as Curse. **Pendant of Negativity** halves the damage of
+    all Air spells instead of stopping two of them.
+  - **Statesman's Medal**: surrendering costs 30% less. **Ambassador's Sash**:
+    the army looks 25% stronger to neutral creatures, which then flee or join
+    more often.
+  - **Inexhaustible Cart of Ore**: 2 Ore each day and +10 Siege.
+  - **Tomes** now follow the Magic Schools: Havoc, Sorcery, Light and Nature.
+    A Tome lets the hero cast every spell that their rank in the School allows.
+    Tomes still do not appear at random.
+  - **Armageddon's Blade**: +15 Spell Power, with Armageddon and the immunity
+    to it. **Angelic Alliance**: battles start with Bless for 3 rounds.
+    **Statue of Legion**: +25% growth. **Wizard's Well**: 50% of the maximum
+    Mana each day.
+  - **Ironfist of the Ogre**, a new Minor artifact for the right hand:
+    Stronghold creatures deal +10% damage.
 - **The creature window lists what each artifact does for the creature,** one
   card for each item, with its picture. Items of the enemy appear as well
   where they act on the creature.

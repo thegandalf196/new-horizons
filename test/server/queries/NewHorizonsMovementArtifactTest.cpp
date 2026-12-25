@@ -64,7 +64,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TakingBootsOffRemovesTheirMovementAndPut
 {
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	handler->onNewTurn();
-	ASSERT_EQ(hero->movementPointsRemaining(), own + 60);
+	ASSERT_EQ(hero->movementPointsRemaining(), own + 30);
 	spend(20);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own - 20);
@@ -74,14 +74,14 @@ TEST_F(NewHorizonsMovementArtifactTest, TakingBootsOffRemovesTheirMovementAndPut
 	EXPECT_EQ(hero->movementPointsRemaining(), own - 20) << "The same Movement is not taken twice";
 	move(hero, ArtifactPosition::BACKPACK_START, hero, ArtifactPosition::FEET);
 	handler->onNewTurn();
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60) << "The next morning brings it back";
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30) << "The next morning brings it back";
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, MovementNeverFallsBelowZero)
 {
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	handler->onNewTurn();
-	spend(own + 60 - 25);
+	spend(own + 30 - 25);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), 0);
 }
@@ -101,7 +101,7 @@ TEST_F(NewHorizonsMovementArtifactTest, OnlyTheItemWornSinceMorningCosts)
 	handler->onNewTurn();
 	give(hero, "core:equestriansGloves", ArtifactPosition::RIGHT_RING);
 	takeOff(ArtifactPosition::RIGHT_RING);
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60);
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
 }
@@ -116,7 +116,7 @@ TEST_F(NewHorizonsMovementArtifactTest, BootsGivenToAnotherHeroHelpThemOnlyFromT
 	EXPECT_EQ(other->movementPointsRemaining(), before);
 	handler->onNewTurn();
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
-	EXPECT_EQ(other->movementPointsRemaining(), before + 60);
+	EXPECT_EQ(other->movementPointsRemaining(), before + 30);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, ADirectSwapOfEqualBootsCostsNothing)
@@ -126,7 +126,7 @@ TEST_F(NewHorizonsMovementArtifactTest, ADirectSwapOfEqualBootsCostsNothing)
 	handler->onNewTurn();
 	const int before = other->movementPointsRemaining();
 	move(hero, ArtifactPosition::FEET, other, ArtifactPosition::FEET);
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60);
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30);
 	EXPECT_EQ(other->movementPointsRemaining(), before);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
@@ -165,12 +165,12 @@ TEST_F(NewHorizonsMovementArtifactTest, AnOlderSaveCountsWornItemsSinceMorningAn
 	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_PENDING_HERO_CHOICES});
 	const auto * loaded = restored.getHero(hero->id);
 	EXPECT_EQ(loaded->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 5);
-	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*loaded, ArtifactPosition::FEET), 60);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*loaded, ArtifactPosition::FEET), 30);
 	BulkEraseArtifacts erase;
 	erase.artHolder = hero->id;
 	erase.posPack.push_back(ArtifactPosition::FEET);
 	restored.apply(erase);
-	EXPECT_EQ(loaded->movementPointsRemaining(), own - 60);
+	EXPECT_EQ(loaded->movementPointsRemaining(), own - 30);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, TheHatPutOnBeforeBoardingCostsItsShareAtSea)
@@ -217,7 +217,7 @@ TEST_F(NewHorizonsMovementArtifactTest, BootsCostTheSameBeforeAndAfterBoarding)
 {
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	handler->onNewTurn();
-	ASSERT_EQ(hero->movementPointsRemaining(), own + 60);
+	ASSERT_EQ(hero->movementPointsRemaining(), own + 30);
 	ASSERT_NO_FATAL_FAILURE(board());
 	ASSERT_EQ(hero->movementPointsRemaining(), own);
 	takeOff(ArtifactPosition::FEET);
@@ -239,7 +239,7 @@ TEST_F(NewHorizonsMovementArtifactTest, BootsPutOnAtSeaCostTheirShareAfterLandin
 	handler->onNewTurn();
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	ASSERT_NO_FATAL_FAILURE(land());
-	ASSERT_EQ(hero->movementPointsRemaining(), own + 60);
+	ASSERT_EQ(hero->movementPointsRemaining(), own + 30);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
 }
@@ -264,7 +264,7 @@ TEST_F(NewHorizonsMovementArtifactTest, ARefillFromAMapObjectCountsWhatIsWornThe
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	spend(own);
 	reward(100, 0, 100);
-	ASSERT_EQ(hero->movementPointsRemaining(), own + 60);
+	ASSERT_EQ(hero->movementPointsRemaining(), own + 30);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own) << "The full refill included the boots";
 }
@@ -277,14 +277,14 @@ TEST_F(NewHorizonsMovementArtifactTest, ARefillUpToTheDailyLimitCountsTheShareOf
 	reward(-1, 40, 0);
 	ASSERT_EQ(hero->movementPointsRemaining(), 50);
 	takeOff(ArtifactPosition::FEET);
-	EXPECT_EQ(hero->movementPointsRemaining(), 50 - share(60, 50, own + 60));
+	EXPECT_EQ(hero->movementPointsRemaining(), 50 - share(30, 50, own + 30));
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, AFixedGiftOfMovementIsNotTheItemsToTake)
 {
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
 	handler->onNewTurn();
-	spend(own + 60 - 10);
+	spend(own + 30 - 10);
 	reward(-1, 40, 100);
 	ASSERT_EQ(hero->movementPointsRemaining(), 50);
 	takeOff(ArtifactPosition::FEET);
@@ -299,9 +299,9 @@ TEST_F(NewHorizonsMovementArtifactTest, AHeroRefilledInTheTavernBringsTheMovemen
 	handler->onNewTurn();
 	ASSERT_EQ(hero->movementPointsRemaining(), own + 150);
 	rehire({5, 5, 0});
-	ASSERT_EQ(hero->movementPointsRemaining(), own + 60) << "The tavern refills them for the land";
+	ASSERT_EQ(hero->movementPointsRemaining(), own + 30) << "The tavern refills them for the land";
 	takeOff(ArtifactPosition::HEAD);
-	EXPECT_EQ(hero->movementPointsRemaining(), own + 60);
+	EXPECT_EQ(hero->movementPointsRemaining(), own + 30);
 	takeOff(ArtifactPosition::FEET);
 	EXPECT_EQ(hero->movementPointsRemaining(), own);
 }
@@ -396,8 +396,8 @@ TEST_F(NewHorizonsMovementArtifactTest, BootsPutOnLaterDoNotChangeTheMeasureOfTh
 	EXPECT_EQ(march::fullDailyMovement(*hero), own);
 	EXPECT_EQ(march::limitedMovement(*hero, march::FULL / 2), own / 2);
 	handler->onNewTurn();
-	EXPECT_EQ(march::fullDailyMovement(*hero), own + 60);
-	EXPECT_EQ(march::limitedMovement(*hero, march::FULL / 2), (own + 60) / 2);
+	EXPECT_EQ(march::fullDailyMovement(*hero), own + 30);
+	EXPECT_EQ(march::limitedMovement(*hero, march::FULL / 2), (own + 30) / 2);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, TheMarchIsMeasuredWithTheItemsThatARescaleCounted)
@@ -580,7 +580,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 	give(hero, "core:helmOfHeavenlyEnlightenment", ArtifactPosition::HEAD);
 	handler->onNewTurn();
 	hero->setNormalSpellPoints(hero->manaLimit());
-	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 60);
+	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 30);
 	EXPECT_EQ(newHorizonsItemDay::manaCostOfRemoval(*hero, ArtifactPosition::FEET), 0);
 	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::HEAD), 0);
 	const int promised = newHorizonsItemDay::manaCostOfRemoval(*hero, ArtifactPosition::HEAD);
@@ -588,7 +588,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 	const int before = hero->getNormalSpellPoints();
 	takeOff(ArtifactPosition::HEAD);
 	EXPECT_EQ(hero->getNormalSpellPoints(), before - promised);
-	spend(own + 60 - 25);
+	spend(own + 30 - 25);
 	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 25);
 }
 

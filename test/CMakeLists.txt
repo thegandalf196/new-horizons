@@ -856,6 +856,7 @@ set(test_SRCS
 		server/battles/NewHorizonsFrailtyTest.cpp
 		server/battles/NewHorizonsWarArtifactTest.cpp
 		server/battles/ReworkedArtifactsTest.cpp
+		server/battles/ReworkedTrinketsTest.cpp
 		server/battles/ItemEffectsTest.cpp
 		server/battles/ReworkedArmorAndAmmunitionTest.cpp
 		server/battles/LifeDrainTest.cpp
