@@ -35,6 +35,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **The fifth miscellaneous slot is visible again.** It always worked, but an
   empty one had no frame in the hero window and the exchange window.
+- **Long hero names are shown whole.** A name that is too wide for the large
+  letters uses smaller ones instead of losing its end.
 
 ### Creature window
 

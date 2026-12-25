@@ -46,7 +46,7 @@ void CHeroWindow::configureNewHorizonsLayout()
 	};
 	banner->disable();
 	move(name, Point(139, 32));
-	name->setMaxWidth(114);
+	name->setMaxWidth(heroWindowLabelText::HERO_NAME_WIDTH);
 	move(title, Point(152, 57));
 	title->setMaxWidth(140);
 	move(portraitImage, Point(16, 18));

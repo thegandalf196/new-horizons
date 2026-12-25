@@ -18,6 +18,9 @@
 
 namespace heroWindowLabelText
 {
+/// The space between the portrait and the first attribute.
+inline constexpr int HERO_NAME_WIDTH = 114;
+
 /// Keep the preferred font when possible; return whether the text was elided.
 inline bool setFittingText(CLabel & label, const std::string & fullText, int width,
                           std::initializer_list<EFonts> fonts)
@@ -40,6 +43,17 @@ inline bool setFittingText(CLabel & label, const std::string & fullText, int wid
 		TextOperations::trimRightUnicode(text);
 	label.setText(font->getStringWidth(ellipsis) <= width ? text + ellipsis : "");
 	return true;
+}
+
+inline void setHeroName(CLabel & label, const std::string & text, bool compact)
+{
+	if(compact)
+	{
+		setFittingText(label, text, HERO_NAME_WIDTH, {FONT_BIG, FONT_MEDIUM, FONT_SMALL});
+		return;
+	}
+	label.font = FONT_BIG;
+	label.setText(text);
 }
 
 inline bool setTitle(CLabel & label, const std::string & text, bool compact)

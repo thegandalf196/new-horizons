@@ -185,7 +185,7 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 	if(refreshArtifactInteraction)
 		CWindowWithArtifacts::updateArtifacts();
 
-	name->setText(GAME->translator().translate(curHero->getNameTextID()));
+	heroWindowLabelText::setHeroName(*name, GAME->translator().translate(curHero->getNameTextID()), newHorizonsLayout);
 	MetaString titleText;
 	titleText.appendTextID("core.genrltxt.342");
 	titleText.replaceNumber(curHero->level);
