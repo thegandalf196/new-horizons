@@ -16,6 +16,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer turns are shorter.** Route searches stop once they know enough
   and skip steps that cannot improve a way; in a long measured game the
   average computer turn fell from about 100 to about 95 milliseconds.
+- **A new day starts sooner.** The pause between the last turn of a day and the
+  next day fell from about 0.3 to about 0.1 seconds in the same game.
 
 ### Leadership
 
