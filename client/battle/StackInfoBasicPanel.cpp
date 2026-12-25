@@ -584,11 +584,7 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 	OBJECT_CONSTRUCTION;
 	refreshBonusDescriptionCache(stack);
 	displayedSummonRounds = stack->alive() ? stack->summonRoundsRemaining : 0;
-	if(displayedSummonRounds > 0)
-	{
-		const auto help = summonLifetimePresentation::tooltip(displayedSummonRounds);
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(10, 6, 58, 64), help, help));
-	}
+	badgeCount = 0;
 
 	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TWCRPORT"),
 		battleCallback ? supportEquipmentPresentation::unitIconIndex(*battleCallback, *stack) : stack->creatureId().getNum() + 2, 0, 10, 6));
@@ -685,11 +681,18 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 	if(!incomingSoulChain.empty())
 	{
 		const auto tooltip = soulChainPrimaryTooltip(incomingSoulChain);
-		labels.push_back(std::make_shared<CLabel>(47, 155, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::YELLOW, "SOUL"));
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(46, 153, 28, 13), tooltip, tooltip));
+		appendBadge(LIBRARY->generaltexth->translate("new-horizons.combat.stackBadge.soulChain"), tooltip);
 	}
 
 	appendVitalStatus(stack);
+	if(displayedSummonRounds > 0)
+	{
+		// The badges above answer for their own strips of the portrait.
+		const auto help = summonLifetimePresentation::tooltip(displayedSummonRounds);
+		const int covered = badgeCount * BADGE_HEIGHT;
+		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(
+			Rect(PORTRAIT.x, PORTRAIT.y + covered, PORTRAIT.w, PORTRAIT.h - covered), help, help));
+	}
 
 	//spells
 	static const Point firstPos(15, 206); // position of 1st spell box

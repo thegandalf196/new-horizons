@@ -2,11 +2,25 @@
 #include "StdInc.h"
 #include "StackInfoBasicPanel.h"
 #include "SylvanAmbushPresentation.h"
+#include "../render/Colors.h"
+#include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/battle/NewHorizonsForestAmbush.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+
+void StackInfoBasicPanel::appendBadge(const std::string & text, const std::string & tooltip)
+{
+	// Badges stack from the top edge of the portrait; the creature count keeps the bottom edge.
+	const Rect strip(PORTRAIT.x, PORTRAIT.y + badgeCount * BADGE_HEIGHT, PORTRAIT.w, BADGE_HEIGHT);
+	physicalStatusIcons.push_back(std::make_shared<TransparentFilledRectangle>(strip, ColorRGBA(0, 0, 0, 160)));
+	labels.push_back(std::make_shared<CLabel>(strip.x + strip.w / 2, strip.y + strip.h / 2, EFonts::FONT_TINY,
+		ETextAlignment::CENTER, Colors::YELLOW, text, strip.w - 2));
+	statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(strip, tooltip, tooltip));
+	++badgeCount;
+}
+
 void StackInfoBasicPanel::appendActionStatus()
 {
 	const auto translate = [](const std::string & key) { return LIBRARY->generaltexth->translate(key); };
@@ -14,14 +28,14 @@ void StackInfoBasicPanel::appendActionStatus()
 	if(displayedStatus.defend.defending)
 	{
 		const auto badge = !pack.empty() ? translate("new-horizons.combat.sylvanAmbush.huntingPack.badge")
-			: displayedStatus.defend.holding ? "HOLDING" : "DEFEND";
+			: displayedStatus.defend.holding ? translate("new-horizons.combat.stackBadge.holding")
+			: translate("new-horizons.combat.stackBadge.defend");
 		auto tooltip = newHorizonsBattleStatus::defendStatusTooltip(displayedStatus.defend);
 		if(displayedStatus.battlecraftWait)
 			tooltip += "\n\n" + newHorizonsBattleStatus::battlecraftWaitTooltip(*displayedStatus.battlecraftWait);
 		if(!pack.empty())
 			tooltip += "\n\n" + pack;
-		labels.push_back(std::make_shared<CLabel>(8, 155, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::YELLOW, badge));
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(7, 153, 39, 13), tooltip, tooltip));
+		appendBadge(badge, tooltip);
 	}
 	else if(displayedStatus.battlecraftWait || displayedStatus.overwatchRange > 0
 		|| displayedStatus.forestAmbush.concealed || displayedStatus.forestAmbush.shotPending
@@ -47,13 +61,12 @@ void StackInfoBasicPanel::appendActionStatus()
 		if(!pack.empty())
 			tooltip += (tooltip.empty() ? "" : "\n\n") + pack;
 		const std::string badge = !pack.empty() ? translate("new-horizons.combat.sylvanAmbush.huntingPack.badge")
-			: displayedStatus.forestAmbush.concealed ? "HIDDEN"
+			: displayedStatus.forestAmbush.concealed ? translate("new-horizons.combat.sylvanAmbush.badge.concealed")
 			: displayedStatus.sylvanConcealed ? translate("new-horizons.combat.sylvanAmbush.badge.concealed")
-			: displayedStatus.forestAmbush.shotPending ? "AMBUSH"
+			: displayedStatus.forestAmbush.shotPending ? translate("new-horizons.combat.sylvanAmbush.badge.strike")
 			: displayedStatus.sylvanStrikeReady ? translate("new-horizons.combat.sylvanAmbush.badge.strike")
-			: displayedStatus.overwatchRange > 0 ? "WATCH" : "WAIT";
-		labels.push_back(std::make_shared<CLabel>(8, 155, EFonts::FONT_TINY, ETextAlignment::TOPLEFT,
-			Colors::YELLOW, badge));
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(7, 153, 39, 13), tooltip, tooltip));
+			: displayedStatus.overwatchRange > 0 ? translate("new-horizons.combat.stackBadge.overwatch")
+			: translate("new-horizons.combat.stackBadge.wait");
+		appendBadge(badge, tooltip);
 	}
 }

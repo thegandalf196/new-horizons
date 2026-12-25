@@ -60,6 +60,12 @@ private:
 	void refreshBonusDescriptionCache(const CStack * stack);
 	void appendActionStatus();
 
+	static inline const Rect PORTRAIT{10, 6, 58, 64};
+	static constexpr int BADGE_HEIGHT = 11;
+	int badgeCount = 0;
+	/// Adds one short yellow status word over the top of the portrait, below the badges already there.
+	void appendBadge(const std::string & text, const std::string & tooltip);
+
 public:
 	StackInfoBasicPanel(
 		const CStack * stack, std::shared_ptr<CPlayerBattleCallback> battleCallback, bool initializeBackground,

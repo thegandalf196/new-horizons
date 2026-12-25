@@ -22,8 +22,5 @@ void StackInfoBasicPanel::appendVitalStatus(const CStack * stack)
 	displayedShields = shieldPresentationOverride ? *shieldPresentationOverride : battle::shieldSnapshot(*stack);
 	const auto help = shieldPresentation::tooltip(displayedShields);
 	if(!help.empty())
-	{
-		labels.push_back(std::make_shared<CLabel>(9, 194, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, "SHIELD"));
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(7, 193, 67, 12), help, help));
-	}
+		appendBadge(LIBRARY->generaltexth->translate("new-horizons.combat.stackBadge.shield"), help);
 }
