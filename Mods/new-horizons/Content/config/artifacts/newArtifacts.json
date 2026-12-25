@@ -737,5 +737,373 @@
 			"description": "While equipped, creatures that offer to join the hero ask 25% less Gold.",
 			"event": "In a chest marked with a foreign seal you find a doublet of the finest cut. Dressed like this, one gets better prices."
 		}
+	},
+	"linenVestment": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"points": {
+				"type": "MANA_REGENERATION",
+				"val": 8,
+				"valueType": "BASE_NUMBER"
+			},
+			"share": {
+				"type": "MANA_PERCENTAGE_REGENERATION",
+				"val": 8,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/linenVestment-44.png",
+			"scenarioBonus": "nh/artifacts/linenVestment-58x64.png",
+			"map": "nh/artifacts/linenVestment-map.png"
+		},
+		"text": {
+			"name": "Undyed Linen Vestment",
+			"description": "While equipped, the hero recovers 8 Mana or 8% of their maximum Mana each day, whichever is more.",
+			"event": "The monks have left, and the washing still hangs on the line. The plain linen robe smells of soap and quiet."
+		}
+	},
+	"wolfHeaddress": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"attack": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "attack",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"anyOf",
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "griffin",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "boar",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "goblinWolfRider",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "hellHound",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "unicorn",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "roc",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "behemoth",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "basilisk",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "gorgon",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "wyvern",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "manticore",
+						"includeUpgrades": true
+					}
+				]
+			},
+			"initiative": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"anyOf",
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "griffin",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "boar",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "goblinWolfRider",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "hellHound",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "unicorn",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "roc",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "behemoth",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "basilisk",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "gorgon",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "wyvern",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "manticore",
+						"includeUpgrades": true
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/wolfHeaddress-44.png",
+			"scenarioBonus": "nh/artifacts/wolfHeaddress-58x64.png",
+			"map": "nh/artifacts/wolfHeaddress-map.png"
+		},
+		"text": {
+			"name": "Wolf-Pelt Headdress",
+			"description": "While equipped, Griffins, Boars, Wolf Riders, Hell Hounds, Unicorns, Rocs, Behemoths, Basilisks, Gorgons, Wyverns, Manticores and their upgrades have +2 Attack and +1 Initiative.",
+			"event": "A wolf's head stares at you from a pole. When you lift it down, the wolves in the hills begin to howl."
+		}
+	},
+	"mitreOfQuietHours": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"cure": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:cure",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"resurrection": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:resurrection",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"reanimate": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:reanimate",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"regeneration": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:regeneration",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"massRegeneration": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:massRegeneration",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mitreOfQuietHours-44.png",
+			"scenarioBonus": "nh/artifacts/mitreOfQuietHours-58x64.png",
+			"map": "nh/artifacts/mitreOfQuietHours-map.png"
+		},
+		"text": {
+			"name": "Mitre of Quiet Hours",
+			"description": "While equipped, the hero casts Cure, Regeneration, Re-animate and Resurrection with +15 Spell Power.",
+			"event": "In the sickroom of an abandoned abbey a white mitre lies on the last bed. The sheets are clean."
+		}
+	},
+	"circletOfTheGlade": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"summonTrolls": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:summonTrolls",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"elementalConvergence": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:elementalConvergence",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"summonLivingArmor": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:summonLivingArmor",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"fireElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:fireElemental",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"waterElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:waterElemental",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"airElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:airElemental",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"earthElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:earthElemental",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/circletOfTheGlade-44.png",
+			"scenarioBonus": "nh/artifacts/circletOfTheGlade-58x64.png",
+			"map": "nh/artifacts/circletOfTheGlade-map.png"
+		},
+		"text": {
+			"name": "Circlet of the Glade",
+			"description": "While equipped, the hero casts spells that summon creatures with +15 Spell Power.",
+			"event": "A ring of ferns grows in the grass, and in its middle lies another one, made of gold. Something in the trees is watching."
+		}
+	},
+	"greenwoodBrigandine": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"patience": {
+				"type": "WAIT_ATTACK_DAMAGE",
+				"subtype": "damageTypeRanged",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greenwoodBrigandine-44.png",
+			"scenarioBonus": "nh/artifacts/greenwoodBrigandine-58x64.png",
+			"map": "nh/artifacts/greenwoodBrigandine-map.png"
+		},
+		"text": {
+			"name": "Greenwood Brigandine",
+			"description": "While equipped, your shooters deal +10% ranged damage with their first shot after they Wait.",
+			"event": "A green brigandine sits in the fork of an oak, next to a cold supper for one. The view of the road is excellent."
+		}
+	},
+	"greenwoodHood": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 4,
+				"valueType": "BASE_NUMBER"
+			},
+			"range": {
+				"type": "SHOOTING_RANGE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greenwoodHood-44.png",
+			"scenarioBonus": "nh/artifacts/greenwoodHood-58x64.png",
+			"map": "nh/artifacts/greenwoodHood-map.png"
+		},
+		"text": {
+			"name": "Greenwood Hood",
+			"description": "While equipped, the hero sees 4 tiles farther, and your shooters have +1 Range in the first round of each battle.",
+			"event": "A green hood hangs on a branch above the trail. You did not see it until you nearly walked into it."
+		}
 	}
 }

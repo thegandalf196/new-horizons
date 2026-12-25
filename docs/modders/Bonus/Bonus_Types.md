@@ -587,6 +587,26 @@ Affected hero receives Movement after a quick victory, once a day and not above 
 
 Marker that the game sets for the rest of the day when a hero has received that Movement
 
+### SINGLE_SPELL_POWER
+
+Affected hero casts one spell with more Spell Power
+
+- subtype: spell
+- val: Spell Power for this spell
+
+### SHOOTING_RANGE
+
+Adds hexes to the Range of affected shooter. Half of them, rounded up with the rest, also count for the distance without penalty. A shooter with unlimited Range gains nothing
+
+- val: hexes
+
+### WAIT_ATTACK_DAMAGE
+
+Affected creature deals more damage with its first attack in a turn in which it has waited
+
+- subtype: `damageTypeMelee` or `damageTypeRanged`
+- val: additional damage in percent
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

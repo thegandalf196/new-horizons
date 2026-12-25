@@ -64,6 +64,8 @@ int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int
 	int64_t result = ownSpellPower;
 	if(hero.hasBonusOfType(BonusType::SCHOOL_SPELL_POWER))
 		result += forSchoolOrAll(hero, spell, BonusType::SCHOOL_SPELL_POWER);
+	if(hero.hasBonusOfType(BonusType::SINGLE_SPELL_POWER))
+		result += hero.valOfBonuses(BonusType::SINGLE_SPELL_POWER, BonusSubtypeID(spell.getId()));
 	if(hero.hasBonusOfType(BonusType::WEEKDAY_SPELL_POWER))
 		result += fromTheStars(hero, spell);
 	if(hero.hasBonusOfType(BonusType::HERO_SPELL_POWER_PERCENTAGE))

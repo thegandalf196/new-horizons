@@ -75,6 +75,12 @@ int32_t worth(const Bonus & bonus)
 			return -bonus.val * 60;
 		case BonusType::QUICK_VICTORY_MOVEMENT:
 			return bonus.val * 150;
+		case BonusType::SINGLE_SPELL_POWER: // one bonus for each spell of a group
+			return bonus.val * 60;
+		case BonusType::SHOOTING_RANGE:
+			return bonus.val * 800;
+		case BonusType::WAIT_ATTACK_DAMAGE:
+			return bonus.val * 200;
 		case BonusType::ORDER_DAMAGE: // while that Order is active
 			return bonus.val * 200;
 		default:

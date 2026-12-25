@@ -14,6 +14,7 @@
 #include "../../gameState/CGameState.h"
 #include "../../mapObjects/CGCreature.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../mapObjects/ItemDay.h"
 #include "../../networkPacks/PacksForClient.h"
 
 #include <array>

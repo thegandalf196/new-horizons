@@ -284,6 +284,9 @@ class JsonNode;
 	BONUS_NAME(JOINING_PRICE) /*hero: change of the price of creatures that offer to join, percent*/ \
 	BONUS_NAME(QUICK_VICTORY_MOVEMENT) /*hero: Movement after a victory, once a day; parameter - the last round that counts*/ \
 	BONUS_NAME(QUICK_VICTORY_USED) /*marker for the day: the hero has received that Movement*/ \
+	BONUS_NAME(SINGLE_SPELL_POWER) /*hero: Spell Power for one spell; subtype - the spell*/ \
+	BONUS_NAME(SHOOTING_RANGE) /*creature: hexes added to a limited Range*/ \
+	BONUS_NAME(WAIT_ATTACK_DAMAGE) /*creature: additional damage of the first attack after waiting, percent; subtype - damage type*/ \
 
 	/* end of list */
 

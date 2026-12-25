@@ -19,9 +19,10 @@ namespace
 bool isRangedEffect(const Bonus & bonus)
 {
 	return bonus.effectRange == BonusLimitEffect::ONLY_DISTANCE_FIGHT
-		|| bonus.type == BonusType::SHOTS || bonus.type == BonusType::FREE_SHOOTING
+		|| bonus.type == BonusType::SHOTS || bonus.type == BonusType::SHOOTING_RANGE
+		|| bonus.type == BonusType::FREE_SHOOTING
 		|| bonus.type == BonusType::NO_DISTANCE_PENALTY || bonus.type == BonusType::NO_WALL_PENALTY
-		|| (bonus.type == BonusType::PERCENTAGE_DAMAGE_BOOST
+		|| ((bonus.type == BonusType::PERCENTAGE_DAMAGE_BOOST || bonus.type == BonusType::WAIT_ATTACK_DAMAGE)
 			&& bonus.subtype == BonusSubtypeID(BonusCustomSubtype::damageTypeRanged));
 }
 

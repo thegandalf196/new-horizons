@@ -8,11 +8,17 @@
 #include "../bonuses/BonusSelector.h"
 namespace battle
 {
+/// Hexes from items; they lengthen a limited Range and leave an unlimited one alone.
+static int addedShootingDistance(const IBonusBearer & shooter)
+{
+	return shooter.hasBonusOfType(BonusType::SHOOTING_RANGE) ? shooter.valOfBonuses(BonusType::SHOOTING_RANGE) : 0;
+}
+
 int maximumShootingDistance(const IBonusBearer & shooter)
 {
 	if(shooter.hasBonusOfType(BonusType::LIMITED_SHOOTING_RANGE))
 		if(const auto bonus = newHorizonsRangefinder::legalRangeBonus(shooter))
-			return static_cast<uint8_t>(bonus->val);
+			return std::clamp(bonus->val + addedShootingDistance(shooter), 1, static_cast<int>(GameConstants::BATTLE_SHOOTING_RANGE_DISTANCE));
 	return GameConstants::BATTLE_SHOOTING_RANGE_DISTANCE;
 }
 
@@ -24,7 +30,10 @@ int penaltyFreeShootingDistance(const IBonusBearer & shooter)
 		return *range;
 	// Full damage within ceil(Range / 2) unless the Range names its own distance.
 	if(const auto bonus = newHorizonsRangefinder::legalRangeBonus(shooter))
-		return bonus->parameters ? bonus->parameters->toNumber() : (bonus->val + 1) / 2;
+	{
+		const int added = addedShootingDistance(shooter);
+		return bonus->parameters ? bonus->parameters->toNumber() + (added + 1) / 2 : (bonus->val + added + 1) / 2;
+	}
 	return GameConstants::BATTLE_SHOOTING_PENALTY_DISTANCE;
 }
 

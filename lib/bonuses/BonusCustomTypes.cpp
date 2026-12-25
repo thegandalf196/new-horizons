@@ -112,6 +112,8 @@ static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
 		case BonusType::FIRST_STRIKE:
 		case BonusType::GENERAL_DAMAGE_REDUCTION:
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
+		case BonusType::WAIT_ATTACK_DAMAGE:
+		case BonusType::BATTLE_MOMENT:
 		case BonusType::REBIRTH:
 		case BonusType::VISIONS:
 		case BonusType::SPELLS_OF_LEVEL:
@@ -195,6 +197,7 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::ENCHANTER:
 		case BonusType::SPELL_AFTER_ATTACK:
 		case BonusType::SPELL_BEFORE_ATTACK:
+		case BonusType::SINGLE_SPELL_POWER:
 		case BonusType::SPECIFIC_SPELL_POWER:
 		case BonusType::MORE_DAMAGE_FROM_SPELL:
 		case BonusType::ADJACENT_SPELLCASTER:

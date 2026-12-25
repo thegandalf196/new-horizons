@@ -888,6 +888,20 @@
 	"RESISTED_SPELL_DURATION" : {},
 	"UNDEAD_ARMY" : { "hidden" : true },
 	"BATTLE_MOMENT" : { "hidden" : true },
+	"SHOOTING_RANGE" : {
+		"itemEffect" : {
+			"text" : "${val.signed} Range"
+		}
+	},
+	"SINGLE_SPELL_POWER" : {},
+	"WAIT_ATTACK_DAMAGE" : {
+		"itemEffect" : {
+			"subtypes" : {
+				"bonusSubtype.damageTypeMelee" : "${val.signed}% melee damage with the first attack after waiting",
+				"bonusSubtype.damageTypeRanged" : "${val.signed}% ranged damage with the first attack after waiting"
+			}
+		}
+	},
 	"ELEMENT_SPELL_COST" : {},
 	"FIRST_SCHOOL_SPELL_FREE" : {},
 	"JOINING_PRICE" : {},
