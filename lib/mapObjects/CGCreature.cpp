@@ -490,7 +490,7 @@ newHorizonsDiplomacy::Forecast CGCreature::getNewHorizonsDiplomacyForecast(const
 		newHorizonsDiplomacy::GRAND_DIPLOMAT_ID);
 	input.recruitmentPact = hero.hasNewHorizonsRecruitmentPact(cb->getCalendar().getCurrentDay());
 	input.legendaryReputation = hero.canUseNewHorizonsLegendaryReputation(cb->getCalendar().getMonth());
-	input.heroArmyValue = hero.getArmyStrength();
+	input.heroArmyValue = hero.getArmyStrengthPerceivedByOthers();
 	input.joiningAmount = getStackCount(SlotID(0));
 	input.encounterEligible = diplomacyEligible
 		&& (tempOwner == PlayerColor::UNFLAGGABLE || tempOwner == PlayerColor::NEUTRAL)
