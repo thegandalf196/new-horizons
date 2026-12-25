@@ -9,6 +9,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Heroes
+
+- **Lady Hortenilla takes the place of Sir Mullich.** She is a Knight with Basic
+  Consecrated Arms, Basic Discipline and the Inspirational Leader perk. Her
+  specialty, Always in a hurry, gives all her creatures +1 Speed, and +1 more at
+  every 8th hero level. In an older save she replaces him too.
+
 ### Computer players
 
 - **Computer players assemble combined artifacts.** A computer hero who holds

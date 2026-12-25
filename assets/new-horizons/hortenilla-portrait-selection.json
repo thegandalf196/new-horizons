@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "hero": "core:sirMullich",
+  "heroName": "Lady Hortenilla",
+  "heroClass": "core:knight",
+  "selection": "Portrait of Lady Hortenilla, painted draft C of three, chosen by the owner 2026-12-25",
+  "approval": "Owner-selected draft C, 2026-12-25; exact exported hashes. Rendered check recorded separately.",
+  "origin": "Repainted from a reference picture supplied by the owner, in the manner of the stock Knight portraits; local colour and light grade, hand-placed spectacle rims and pupils in the reduction master, crop on the face, LANCZOS reduction, light grain, at most 245 colours, opaque RGB; the small portrait has the 1-px black border of the stock small portraits.",
+  "binding": "Portrait index 144 (PortraitsLarge/PortraitsSmall frame 144: HPL130KN / HPS130KN); the pack PNGs take precedence over the external original resources, which stay unchanged.",
+  "provenance": {
+    "masterSha256": "e4847245ba60299a9d23e8d3ae68fe61c7f087d0f3e4e033ec2bb6b6971ed5e9",
+    "masterSize": [
+      1194,
+      1317
+    ],
+    "privateMaterials": "Reference picture, painting, master and build script kept in private art storage"
+  },
+  "crop": {
+    "large": [
+      59.5,
+      17.3,
+      1134.5,
+      1203.4
+    ],
+    "small": [
+      152.2,
+      282.7,
+      1041.8,
+      875.7
+    ]
+  },
+  "license": "Supplied by the project owner; no blanket license claim",
+  "entries": [
+    {
+      "resource": "DATA/hpl130kn.png",
+      "role": "hero portrait 58x64 large",
+      "stockResource": "HPL130KN",
+      "dimensions": [
+        58,
+        64
+      ],
+      "mode": "RGB",
+      "sha256": "d90fddbdde087f884c6ba5a8967d6bac4ec33517746e3ca83e2592421ca14901",
+      "distinctColours": 245
+    },
+    {
+      "resource": "DATA/hps130kn.png",
+      "role": "hero portrait 48x32 small",
+      "stockResource": "HPS130KN",
+      "dimensions": [
+        48,
+        32
+      ],
+      "mode": "RGB",
+      "sha256": "e473c8071079ef7e0885d6b6d71150fdbe8413998d9027b5fee35c4628b7ffb4",
+      "distinctColours": 244
+    }
+  ]
+}

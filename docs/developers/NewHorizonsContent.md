@@ -162,6 +162,10 @@ from his level, so nothing is saved. His Magic Arrow start is starting-book revi
 Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
 (Castle) and 22-row tables of earlier captures stay valid.
 
+Lady Hortenilla keeps the `core:sirMullich` identifier and portrait index 144. Her name, texts and
+specialty come from `Mods/new-horizons/Content/config/heroes/hortenilla.json`; loading an older save
+replaces the former fixed Speed bonus with the present rows (`ArmySpeedSpecialty.h`).
+
 Elandris keeps the `core:gelare` identifier; his name comes from
 `Mods/new-horizons/Content/config/heroes/elandris.json`. His Connoisseur of Ancient Tomes
 (`ancientTomes`: `min(maximumPercent, basePercent + percentPerLevel x level)`, at most 90)

@@ -180,6 +180,7 @@ set(test_SRCS
 		hero/NewHorizonsCommandCapabilityTest.cpp
 		game/CommandNeutralWorldTest.cpp
 		game/CastleStartingPackageTest.cpp
+		game/LadyHortenillaTest.cpp
 		bonus/CommandArmyBonusSerializationTest.cpp
 		battle/WarfareStateTest.cpp
 		battle/OrderFormationTest.cpp

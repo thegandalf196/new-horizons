@@ -142,6 +142,7 @@ def content_patch_files():
         'config/heroes/vulnavia.json',
         'config/heroes/solmyr.json',
         'config/heroes/elandris.json',
+        'config/heroes/hortenilla.json',
         'config/heroes/classSwaps.json',
     ]
     faction_patch_files = [

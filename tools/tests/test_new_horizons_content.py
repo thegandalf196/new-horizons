@@ -1600,6 +1600,7 @@ class NewHorizonsContentTest(unittest.TestCase):
             'config/heroes/vulnavia.json',
             'config/heroes/solmyr.json',
             'config/heroes/elandris.json',
+            'config/heroes/hortenilla.json',
             'config/heroes/classSwaps.json',
         ])
         self.assertIn('Magic Arrow', module['description'])

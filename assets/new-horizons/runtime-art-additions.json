@@ -28501,6 +28501,34 @@
         ]
       },
       "approval": "Owner-approved 2026-12-22 as rendered; rendered check recorded separately."
+    },
+    {
+      "baselineArchiveSha256": "8c75c9f6bf5c44f2a43a379e406ecaf62c0014bd83433fc30d5fd9822d8dc9ec",
+      "baselineManifestSha256": "00ce742065f038b6edf24242afb03708871af08fdec3c38752edb6b88c894915",
+      "baselineEntriesSha256": "1039bcfc5c34aa5c652a53e535b08a415200d28ecc61caad14ff12b37a7339c9",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 7643,
+      "entryCount": 7645,
+      "newArchiveSha256": "e6b1584a04aa17d51b7165d2330277630c5e136d8520462053012b5e39034c99",
+      "resources": [
+        "DATA/hpl130kn.png",
+        "DATA/hps130kn.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "hortenillaPortraitArtwork": [
+        {
+          "id": "core:sirMullich",
+          "resources": [
+            "DATA/hpl130kn.png",
+            "DATA/hps130kn.png"
+          ],
+          "family": "hortenilla-portrait-runtime",
+          "selectionRecordSha256": "98233ed4acf9cd1b22519c343c95301cda04aa259cb7aec1378c1e721e7f93c3"
+        }
+      ],
+      "approval": "Owner-selected draft C, 2026-12-25; exact exported hashes. Rendered check recorded separately."
     }
   ]
 }

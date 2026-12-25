@@ -1362,6 +1362,7 @@ set(lib_MAIN_SRCS
 	spells/MagicalPenetrationReaders.cpp
 	gameState/RememberedObjects.cpp
 	gameState/RememberedObjectsCheck.cpp
+	entities/hero/ArmySpeedSpecialty.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -1969,6 +1970,7 @@ set(lib_MAIN_HEADERS
 	entities/faction/CFaction.h
 	entities/faction/CTown.h
 	entities/faction/CTownHandler.h
+	entities/hero/ArmySpeedSpecialty.h
 	entities/hero/CHero.h
 	entities/hero/CHeroClass.h
 	entities/hero/CHeroClassHandler.h

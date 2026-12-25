@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/ArmySpeedSpecialty.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../network/InitializationProfile.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
@@ -1791,6 +1792,11 @@ void CGameState::restoreBonusSystemTree()
 
 	for(auto & heroID : map->getHeroesInPool())
 		map->tryGetFromHeroPool(heroID)->artDeserializationFix(*this, map->tryGetFromHeroPool(heroID));
+
+	for(auto * hero : map->getObjects<CGHeroInstance>())
+		newHorizonsHeroes::renewArmySpeed(*hero);
+	for(const auto heroID : map->getHeroesInPool())
+		newHorizonsHeroes::renewArmySpeed(*map->tryGetFromHeroPool(heroID));
 
 	// Saved Normal values are decoded before hero bonuses are rebuilt. Reconcile
 	// only after the complete bonus tree and artifact attachments are restored.

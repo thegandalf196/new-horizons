@@ -958,6 +958,16 @@
       "source": "Mods/new-horizons/Images/RampartHeroes/DATA/hpl027dr.png"
     },
     {
+      "approval": "Owner-selected draft C, 2026-12-25; exact exported hashes. Rendered check recorded separately.",
+      "family": "hortenilla-portrait-runtime",
+      "origin": "Repainted from a reference picture supplied by the owner, in the manner of the stock Knight portraits; local colour and light grade, hand-placed spectacle rims and pupils in the reduction master, crop on the face, LANCZOS reduction, light grain, at most 245 colours, opaque RGB; the small portrait has the 1-px black border of the stock small portraits.",
+      "resource": "DATA/hpl130kn.png",
+      "selection": "Portrait of Lady Hortenilla, painted draft C of three, chosen by the owner 2026-12-25",
+      "sha256": "d90fddbdde087f884c6ba5a8967d6bac4ec33517746e3ca83e2592421ca14901",
+      "size": 9499,
+      "source": "Mods/new-horizons/Images/Heroes/DATA/hpl130kn.png"
+    },
+    {
       "approval": "Owner-selected for shipping 2026-12-08; exact exported hashes, colours kept as exported; rendered check recorded separately",
       "family": "elementalist-hero-portraits",
       "origin": "Codex artist role painting of Luna from scratch (candidate A) with the Gem treatment recipe and the owner-supplied Heroes II portrait of Luna as identity reference, then local processing: grade, independent 58:64 and 48:32 crops (small with a 1-px black border), LANCZOS reduction, adaptive MEDIANCUT palette of at most 245 colours, opaque RGB, no key colours",
@@ -1066,6 +1076,16 @@
       "sha256": "be0199ffcb1886e11a578ad587b61e3c179a5f861b7f98ac045b6b4c322a751e",
       "size": 3985,
       "source": "Mods/new-horizons/Images/RampartHeroes/DATA/hps027dr.png"
+    },
+    {
+      "approval": "Owner-selected draft C, 2026-12-25; exact exported hashes. Rendered check recorded separately.",
+      "family": "hortenilla-portrait-runtime",
+      "origin": "Repainted from a reference picture supplied by the owner, in the manner of the stock Knight portraits; local colour and light grade, hand-placed spectacle rims and pupils in the reduction master, crop on the face, LANCZOS reduction, light grain, at most 245 colours, opaque RGB; the small portrait has the 1-px black border of the stock small portraits.",
+      "resource": "DATA/hps130kn.png",
+      "selection": "Portrait of Lady Hortenilla, painted draft C of three, chosen by the owner 2026-12-25",
+      "sha256": "e473c8071079ef7e0885d6b6d71150fdbe8413998d9027b5fee35c4628b7ffb4",
+      "size": 3758,
+      "source": "Mods/new-horizons/Images/Heroes/DATA/hps130kn.png"
     },
     {
       "approval": "Selected for upcoming release after native-scale source review; generated from owner-approved identity. Rendered verification pending.",
