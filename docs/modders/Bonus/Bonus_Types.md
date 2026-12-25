@@ -456,7 +456,7 @@ Allows creature being upgraded to another creature (Gelu, Dracon)
 Changes duration of timed spells cast by affected hero
 
 - val: additional duration, turns
-- subtype: optional, identifier of affected spells, or all if not set
+- subtype: optional, identifier of affected spells, or all if not set. `spellsHelpful` and `spellsHarmful` cover the helpful or harmful spells of the hero that last a number of rounds
 
 ### SPELL
 

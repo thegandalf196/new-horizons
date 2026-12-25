@@ -20,8 +20,9 @@ void BaseMechanics::initializeEffectDuration(const IBattleCast * event)
 	auto value = event->getEffectDuration();
 	effectDuration = value.value_or(caster->getEnchantPower(owner));
 	vstd::amax(effectDuration, 0); //???
-	if(value.has_value() && extendSpellEligible && effectDuration < std::numeric_limits<decltype(effectDuration)>::max())
-		++effectDuration;
+	if(value.has_value())
+		effectDuration = static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
+			int64_t{effectDuration} + extraDurationRounds));
 	if(value && *value > 0 && mode == Mode::HERO)
 		effectDuration = static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
 			static_cast<int64_t>(effectDuration) + newHorizonsSorceryRevision::spellbinderBonus(getHeroCaster(), getSpellId())));

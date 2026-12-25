@@ -62,6 +62,9 @@ public:
 	static const BonusCustomSubtype freeShootingNoPenalty; // 0
 	static const BonusCustomSubtype freeShootingExceptAdjacent; // 1
 
+	static const BonusCustomSubtype spellsHelpful; // 1
+	static const BonusCustomSubtype spellsHarmful; // 2, since -1 stands for no subtype
+
 	static BonusCustomSubtype spellLevel(int level);
 	static BonusCustomSubtype creatureLevel(int level);
 	static BonusCustomSubtype alignment(EAlignment alignment);
@@ -110,6 +113,8 @@ enum class EntityTypeEnum
 
 /// What the subtype of a bonus of this type names.
 DLL_LINKAGE EntityTypeEnum bonusSubtypeEntityType(BonusType type);
+/// As above for one identifier: a spell duration names either a spell or all helpful or harmful spells.
+DLL_LINKAGE EntityTypeEnum bonusSubtypeEntityType(BonusType type, const std::string & identifier);
 /// Name this entity type is known by, which is what identifiers of it are resolved under. Empty for NONE.
 DLL_LINKAGE std::string entityTypeName(EntityTypeEnum entityType);
 /// Subtype holding the given index, as an identifier of this entity type.

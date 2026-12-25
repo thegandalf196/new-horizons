@@ -86,9 +86,8 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 	{
 		// The authoritative Curse path adds Extend only; it does not call the
 		// general duration adjustment.
-		const bool extend = callback && heroCastExtendAvailable(hero, spell, *callback,
-			std::clamp(hero.getEffectLevel(&spell), 0, 3));
-		return quantity("curse", *duration + static_cast<int>(extend));
+		const int32_t extraRounds = heroCastExtraRounds(hero, spell, callback);
+		return quantity("curse", *duration + extraRounds);
 	}
 	if(const auto pool = reanimateBaseHealingPool(rules, &hero, spell.getId(),
 		std::max(hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0), additionalComponentPercent, coefficient))

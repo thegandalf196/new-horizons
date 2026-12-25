@@ -34,6 +34,8 @@ const BonusCustomSubtype BonusCustomSubtype::movementFlying(-1);
 const BonusCustomSubtype BonusCustomSubtype::movementTeleporting(1);
 const BonusCustomSubtype BonusCustomSubtype::freeShootingNoPenalty(0);
 const BonusCustomSubtype BonusCustomSubtype::freeShootingExceptAdjacent(1);
+const BonusCustomSubtype BonusCustomSubtype::spellsHelpful(1);
+const BonusCustomSubtype BonusCustomSubtype::spellsHarmful(2);
 
 const BonusCustomSource BonusCustomSource::undeadMoraleDebuff(-2);
 const BonusCustomSource BonusCustomSource::newHorizonsNoQuarter(0x4E51);
@@ -193,6 +195,13 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 	}
 }
 
+EntityTypeEnum bonusSubtypeEntityType(BonusType type, const std::string & identifier)
+{
+	if(type == BonusType::SPELL_DURATION && (identifier == "spellsHelpful" || identifier == "spellsHarmful"))
+		return EntityTypeEnum::CUSTOM;
+	return bonusSubtypeEntityType(type);
+}
+
 std::string entityTypeName(EntityTypeEnum entityType)
 {
 	switch(entityType)
@@ -229,7 +238,7 @@ BonusSubtypeID bonusSubtypeOf(EntityTypeEnum entityType, int32_t index)
 
 BonusSubtypeID decodeBonusSubtype(BonusType type, const std::string & identifier)
 {
-	const auto entityType = bonusSubtypeEntityType(type);
+	const auto entityType = bonusSubtypeEntityType(type, identifier);
 
 	if(entityType == EntityTypeEnum::NONE)
 		throw std::runtime_error("Bonus type " + LIBRARY->bth->bonusToString(type) + " has no subtypes!");

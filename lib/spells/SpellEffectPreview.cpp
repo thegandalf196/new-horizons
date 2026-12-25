@@ -87,7 +87,7 @@ void adjustTargetFreePreview(SpellEffectPreview & result, const CGHeroInstance &
 	{
 		const auto & rules = battle ? battle->getMagicRules() : hero.getMagicRules();
 		const auto ordinary = durationWithCastExtensions(rules["spells"][key]["livingArmor"]["duration"].Integer(),
-			callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3)),
+			heroCastExtraRounds(hero, spell, callback),
 			false);
 		result.secondary = SpellEffectPreview::Quantity{
 			newHorizonsMetamagic::outgoingDuration(ordinary, &cast, nullptr), 1, UNIT};

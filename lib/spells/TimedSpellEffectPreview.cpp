@@ -37,7 +37,7 @@ SpellEffectPreview timedSpellEffectPreview(const CGHeroInstance & hero, const CS
 		const auto ordinary = blessOrdinaryDuration(power, coefficient, empower,
 			hero.getNonDamageSpellSpecialtyBonusPercent(SpellID::BLESS));
 		const auto duration = durationWithCastExtensions(blessCasterDuration(hero, ordinary),
-			callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3)),
+			heroCastExtraRounds(hero, spell, callback),
 			false);
 		return {"new-horizons.spellbook.effect.bless", "new-horizons.spellbook.effect.bless.short",
 			SpellEffectPreview::Quantity{duration, 1, "new-horizons.spellbook.unit.number"}, {}, {}};
@@ -63,7 +63,7 @@ SpellEffectPreview timedSpellEffectPreview(const CGHeroInstance & hero, const CS
 	{
 
 		const auto duration = durationWithCastExtensions(forgetfulnessBaseDuration(power, coefficient, empower),
-			(callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3))), false);
+			heroCastExtraRounds(hero, spell, callback), false);
 		return {"new-horizons.spellbook.effect.forgetfulness", "new-horizons.spellbook.effect.forgetfulness.short",
 			SpellEffectPreview::Quantity{duration, 1, "new-horizons.spellbook.unit.number"}, {}, {}};
 	}

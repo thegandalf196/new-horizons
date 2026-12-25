@@ -33,5 +33,5 @@ DLL_LINKAGE int32_t landMineCountForHero(int32_t power, int32_t coefficient, con
 /// Authored Hex damage-share component, shared by authority and caster preview.
 DLL_LINKAGE int32_t hexOfPainDamageSharePercent();
 /// The exact common saturation and extension order used by BaseMechanics.
-DLL_LINKAGE int32_t durationWithCastExtensions(int32_t base, bool extend, bool echoedDuration);
+DLL_LINKAGE int32_t durationWithCastExtensions(int32_t base, int32_t extraRounds, bool echoedDuration);
 }

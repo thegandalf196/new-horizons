@@ -645,7 +645,7 @@ public:
 	IBattleCast::Value getEffectDuration() const override;
 	std::optional<int32_t> getExactEffectDuration() const override { return exactEffectDuration; }
 	IBattleCast::Value adjustEffectDuration(IBattleCast::Value baseDuration) const override;
-	int32_t getExtendSpellBonusRounds() const override { return extendSpellEligible ? 1 : 0; }
+	int32_t getExtendSpellBonusRounds() const override { return extraDurationRounds; }
 	IBattleCast::Value64 getEffectValue() const override;
 	IBattleCast::Value getOvercharge() const override;
 	SpellID getCureAffliction() const override;
@@ -746,7 +746,7 @@ private:
 	int32_t crossSchoolFormulaBonusPercent = 0;
 	int32_t kindlingBonusBasisPoints = 0;
 	int32_t concentrationBonusPercent = 0;
-	bool extendSpellEligible = false;
+	int32_t extraDurationRounds = 0; // Extend Spell and items
 	/// Consecrated Casting's Spell Power component bonus captured for this cast.
 	int32_t consecratedCastingBonusPercent = 0;
 	std::vector<uint32_t> crownAndAltarRecipientUnitIds;

@@ -28,6 +28,11 @@ DLL_LINKAGE HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & her
 	bool automaticHeroCast = false);
 DLL_LINKAGE bool heroCastExtendAvailable(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback & callback, int32_t effectLevel);
+/// Rounds that items add to the helpful or to the harmful spells of the hero, for spells that last a number of rounds.
+DLL_LINKAGE int32_t itemDurationRounds(const CGHeroInstance & hero, const CSpell & spell, int32_t effectLevel);
+/// Rounds that this cast lasts longer: the Extend Spell perk and items. Without a battle, items only.
+DLL_LINKAGE int32_t heroCastExtraRounds(const CGHeroInstance & hero, const CSpell & spell,
+	const CBattleInfoCallback * callback);
 /// Governor-project Spell Power beyond the Brimstone Stormclouds' own defending-hero bonus.
 DLL_LINKAGE int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoCallback & callback);
 }

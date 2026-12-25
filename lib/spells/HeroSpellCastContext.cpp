@@ -83,6 +83,20 @@ bool heroCastExtendAvailable(const CGHeroInstance & hero, const CSpell & spell,
 		&& battle->getSideHero(side) == &hero
 		&& newHorizonsSpellcraft::extendAvailable(*battle, side, spell, effectLevel);
 }
+int32_t itemDurationRounds(const CGHeroInstance & hero, const CSpell & spell, int32_t effectLevel)
+{
+	const bool helpful = spell.isPositive();
+	if((!helpful && !spell.isNegative()) || !newHorizonsSpellcraft::roundTemporary(spell, effectLevel))
+		return 0;
+	return hero.valOfBonuses(BonusType::SPELL_DURATION,
+		BonusSubtypeID(helpful ? BonusCustomSubtype::spellsHelpful : BonusCustomSubtype::spellsHarmful));
+}
+int32_t heroCastExtraRounds(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback * callback)
+{
+	const int32_t effectLevel = std::clamp(hero.getEffectLevel(&spell), 0, 3);
+	return itemDurationRounds(hero, spell, effectLevel)
+		+ (callback && heroCastExtendAvailable(hero, spell, *callback, effectLevel) ? 1 : 0);
+}
 int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoCallback & callback)
 {
 	const auto * defendedTown = callback.battleGetDefendedTown();

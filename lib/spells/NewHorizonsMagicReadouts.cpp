@@ -12,6 +12,7 @@
 #include "NewHorizonsMagicInternal.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsBlessDuration.h"
+#include "HeroSpellCastContext.h"
 #include "NewHorizonsCureHealing.h"
 #include "NewHorizonsTheChosen.h"
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
@@ -124,13 +125,16 @@ void describeBlessDuration(std::string & result, const CGHeroInstance * hero, co
 			+ hero->valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID(SpellID(SpellID::BLESS)))
 			+ spellDurationBonus(hero, SpellID::BLESS);
 		const bool benediction = hasBenedictionPerk(hero);
-		const int totalDuration = blessCasterDuration(*hero, ordinaryDuration);
+		const int itemRounds = itemDurationRounds(*hero, *spell->getId().toSpell(), std::clamp(hero->getEffectLevel(spell), 0, 3));
+		const int totalDuration = blessCasterDuration(*hero, ordinaryDuration) + itemRounds;
 		result += "\n\nCurrent ordinary duration: " + std::to_string(ordinaryDuration)
 			+ (ordinaryDuration == 1 ? " round" : " rounds") + " (combined Spell Power coefficient: "
 			+ percentFromBasisPoints(coefficientBasisPoints) + "). Current total before battle-only adjustments: "
 			+ std::to_string(totalDuration) + (totalDuration == 1 ? " round." : " rounds.");
 		if(spellDurationModifier != 0)
 			result += " SPELL_DURATION modifier: " + std::to_string(spellDurationModifier) + ".";
+		if(itemRounds != 0)
+			result += " Items add " + std::to_string(itemRounds) + (itemRounds == 1 ? " round." : " rounds.");
 		if(benediction)
 			result += " Benediction adds 1 round.";
 	}

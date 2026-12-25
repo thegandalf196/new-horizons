@@ -836,8 +836,9 @@ BaseMechanics::BaseMechanics(const IBattleCast * event):
 	initializeHeroCastContext(event);
 	initializeCastPower(event);
 	const auto * extendingHero = dynamic_cast<const CGHeroInstance *>(caster);
-	extendSpellEligible = mode == Mode::HERO && extendingHero && cb
-		&& newHorizonsMagic::heroCastExtendAvailable(*extendingHero, *owner, *cb, effectLevel);
+	if(mode == Mode::HERO && extendingHero && cb)
+		extraDurationRounds = newHorizonsMagic::itemDurationRounds(*extendingHero, *owner, effectLevel)
+			+ (newHorizonsMagic::heroCastExtendAvailable(*extendingHero, *owner, *cb, effectLevel) ? 1 : 0);
 
 	initializeEffectDuration(event);
 	if(event->isEffectDurationExact())
@@ -1280,7 +1281,7 @@ IBattleCast::Value BaseMechanics::adjustEffectDuration(IBattleCast::Value baseDu
 	if(baseDuration > 0 && mode == Mode::HERO)
 		baseDuration = static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
 			static_cast<int64_t>(baseDuration) + newHorizonsSorceryRevision::spellbinderBonus(getHeroCaster(), getSpellId())));
-	return newHorizonsMagic::durationWithCastExtensions(baseDuration, extendSpellEligible, false);
+	return newHorizonsMagic::durationWithCastExtensions(baseDuration, extraDurationRounds, false);
 }
 
 IBattleCast::Value64 BaseMechanics::getEffectValue() const
