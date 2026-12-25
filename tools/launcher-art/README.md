@@ -7,8 +7,9 @@ title, kept clear of the title and status text. The launcher draws the
 **NEW HORIZONS** title and the status over the dark left side. Packaging copies
 it beside the launcher scripts. The launcher runs without it.
 
-The current picture carries the tagline of 0.95.0, "The AI Update". The next
-release must replace the picture, or its launcher keeps the old tagline.
+The current picture is the 0.95.0 artwork without its tagline, so a release
+without a banner of its own can keep it. A picture with a tagline must be
+replaced for the next release, or its launcher keeps the old tagline.
 
 Runtime artwork normally lives in `Mods/new-horizons/NewHorizons.nhart`. This
 file is an accepted exception. The launchers run before the game and without
