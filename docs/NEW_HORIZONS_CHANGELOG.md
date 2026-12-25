@@ -74,20 +74,52 @@ versions.
 
 ### Artifacts
 
-- **Ten weapons and shields have effects of their own** instead of large Attack
-  and Defense bonuses:
-  - **Centaurs Axe**: +5 Attack; melee attacks of your creatures deal 3% more damage.
-  - **Blackshard of the Dead Knight**: your creatures deal 8% more damage to living enemies.
-  - **Greater Gnoll's Flail**: melee attacks of your creatures ignore 10% of the target's Defense.
-  - **Ogre's Club of Havoc**: each melee attack of your creatures of level 4 or
-    higher has a 10% chance to deal double damage.
-  - **Sword of Hellfire**: +10 Attack; the hero's Fire spells deal 15% more damage.
-  - **Shield of the Dwarven Lords**: +5 Defense; your creatures have +3% Melee Resistance.
-  - **Shield of the Yawning Dead**: Undead in the hero's army have +10% Melee and Ranged Resistance.
-  - **Buckler of the Gnoll King**: your creatures of levels 1 to 3 have +10% Melee Resistance.
-  - **Shield of the Damned**: your creatures have +5% Melee Resistance; enemy creatures have -1 Morale.
-  - **Sentinel's Shield**: your creatures have +10% Melee and Ranged Resistance;
-    the hero loses 10% of their own Attack.
+- **Thirty artifacts have effects of their own** instead of points of Attack,
+  Defense, Spell Power and Knowledge. Damage percentages add to the other
+  damage bonuses of an attack.
+  - **Centaurs Axe**: +2% melee damage for each hex a creature moves before it attacks.
+  - **Blackshard of the Dead Knight**: +10% damage against living enemies.
+  - **Greater Gnoll's Flail**: melee attacks ignore 10% of the target's Defense.
+  - **Ogre's Club of Havoc**: creatures of level 4 or higher have a 10% chance
+    of double damage with each melee attack.
+  - **Sword of Hellfire**: +10 Attack; Fire spells have +15% damage.
+  - **Red Dragon Flame Tongue**: Dragons have +15% melee damage.
+  - **Shield of the Dwarven Lords**: +15% Melee Resistance for creatures that Defend.
+  - **Shield of the Yawning Dead**: Undead have +10% Melee and Ranged Resistance.
+  - **Buckler of the Gnoll King**: creatures of levels 1 to 3 have +10% Melee Resistance.
+  - **Shield of the Damned**: +5% Melee Resistance; enemy creatures have -1 Morale.
+  - **Sentinel's Shield**: +10% Melee and Ranged Resistance; the hero loses 10%
+    of their own Attack. The text states the points this hero loses.
+  - **Lion's Shield of Courage**: +2 Morale and +10% Melee Resistance.
+  - **Crown of the Supreme Magi**: 20 extra Mana at the start of every battle.
+  - **Thunder Helmet**: Air spells have +15% damage; +10% of the hero's own Knowledge.
+  - **Crown of Dragontooth**: +15% of the hero's own Spell Power and Knowledge.
+  - **Breastplate of Petrified Wood**: shooters have +10% Ranged Resistance.
+  - **Rib Cage**: Undead have +10% Health.
+  - **Scales of the Greater Basilisk**: creatures of level 4 or higher have
+    +10% Melee Resistance and cannot be petrified.
+  - **Tunic of the Cyclops King**: +20 Siege, as much as one rank of War Machines.
+  - **Breastplate of Brimstone**: your creatures take 40% less damage from Fire
+    spells, also from your own.
+  - **Titan's Cuirass**: +15% of the hero's own Defense and +10% Health for
+    creatures of level 7; the hero loses 10% of their own Knowledge.
+  - **Dragon Scale Armor**: 25% less damage from Fire, Frost, Air and Earth spells.
+  - **Sandals of the Saint**: +20 land Movement; Good and Neutral creatures
+    serve together without a Morale penalty.
+  - **Dragonbone Greaves**: Dragons have +2 Speed.
+  - **Dragon Wing Tabard**: flying creatures have +1 Speed and +1 Initiative.
+  - **Necklace of Dragonteeth**: the magical damage of the hero and the army
+    ignores 10 points of Magic Resistance.
+  - **Spyglass**: 3 more tiles of vision instead of 1.
+  - **Bow of Elven Cherrywood**: creatures of levels 1 to 3 have +10% ranged damage.
+  - **Bowstring of the Unicorn's Mane**: shooters have +2 Initiative.
+  - **Angel Feather Arrows**: ranged attacks ignore 20% of the target's Defense.
+    The three archery items no longer need the Archery Skill.
+- **The creature window outside battle shows the full Initiative,** including
+  points from Skills, perks and artifacts that only battles showed before.
+- **The creature window lists what each artifact does for the creature,** one
+  card for each item, with its picture. Items of the enemy appear as well
+  where they act on the creature.
 
 ## 0.96.0-beta.1 — Released 2026-12-25
 
