@@ -16,12 +16,12 @@ namespace itemSpellRules
 /// Spell Power of the hero for this spell: points for its School, then the shares of the battle.
 DLL_LINKAGE int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower);
 
-/// Price after the percentages of items. Discounts round up, as every other one, and leave at least one point.
-DLL_LINKAGE int32_t shareOfCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost);
+/// Price after the percentages and points of items. Discounts round up, as every other one, and leave at least one point.
+DLL_LINKAGE int32_t reducedCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost);
 /// Points that an item of the other hero adds to this spell.
 DLL_LINKAGE int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel);
-/// The first repeated spell of a battle costs nothing.
-DLL_LINKAGE bool repeatedCastIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts);
+/// The first spell of a School, or the first repeated spell, costs nothing in a battle.
+DLL_LINKAGE bool castIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts);
 
 /// Rounds for the first helpful or harmful spell of the battle that lasts a number of rounds.
 DLL_LINKAGE int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback & battle);

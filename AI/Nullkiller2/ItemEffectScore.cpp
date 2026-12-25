@@ -63,6 +63,18 @@ int32_t worth(const Bonus & bonus)
 			return 2000;
 		case BonusType::GOLD_FROM_FALLEN_ENEMIES:
 			return bonus.val * 400;
+		case BonusType::ORDER_EFFICIENCY:
+			return bonus.val * 500;
+		case BonusType::ELEMENT_SPELL_COST:
+			return -bonus.val * 800;
+		case BonusType::FIRST_SCHOOL_SPELL_FREE:
+			return 3000;
+		case BonusType::WEEKDAY_SPELL_POWER: // the School of the day is not always the hero's
+			return bonus.val * 300;
+		case BonusType::JOINING_PRICE:
+			return -bonus.val * 60;
+		case BonusType::QUICK_VICTORY_MOVEMENT:
+			return bonus.val * 150;
 		case BonusType::ORDER_DAMAGE: // while that Order is active
 			return bonus.val * 200;
 		default:

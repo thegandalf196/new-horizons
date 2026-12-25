@@ -117,6 +117,7 @@ static bool bonusSubtypeIsBuiltinIdentifier(BonusType type)
 		case BonusType::SPELLS_OF_LEVEL:
 		case BonusType::CREATURE_GROWTH:
 		case BonusType::ELEMENTAL_SPELL_DAMAGE:
+		case BonusType::ELEMENT_SPELL_COST:
 		case BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED:
 		case BonusType::ON_COMBAT_EVENT:
 		case BonusType::RESISTANCE:
@@ -144,6 +145,7 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS:
 		case BonusType::SPELL_SCHOOL_IMMUNITY:
 		case BonusType::NEGATIVE_EFFECTS_IMMUNITY:
+		case BonusType::FIRST_SCHOOL_SPELL_FREE:
 		case BonusType::SCHOOL_SPELL_POWER:
 		case BonusType::SPELL_COST_PERCENTAGE:
 			return EntityTypeEnum::SPELL_SCHOOL;

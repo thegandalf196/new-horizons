@@ -59,7 +59,7 @@ CGHeroInstance & validateOffer(CGameState & state, const LegendaryAdmission & re
 	input.legendaryReputation = true;
 	input.heroArmyValue = hero->getArmyStrength();
 	input.joiningAmount = receipt.originalQuantity;
-	input.goldCostPerCreature = creature->getRecruitCost(EGameResID::GOLD);
+	input.goldCostPerCreature = newHorizonsItemDay::joiningPrice(*hero, creature->getRecruitCost(EGameResID::GOLD));
 	input.creatureArmyValue = receipt.originalArmyValue;
 	const auto forecast = resolveForecast(input);
 	if(!forecast.legendaryReputation || forecast.normalGoldCost != receipt.normalGoldCost)

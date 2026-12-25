@@ -152,6 +152,11 @@ int32_t mapEffect(const CGHeroInstance & hero, BonusType type)
 	return result;
 }
 
+int64_t joiningPrice(const CGHeroInstance & hero, int64_t fullPrice)
+{
+	return fullPrice <= 0 ? fullPrice : fullPrice * std::max(0, 100 + mapEffect(hero, BonusType::JOINING_PRICE)) / 100;
+}
+
 bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
 {
 	if(!hero.usesNewHorizonsMovement())
@@ -159,7 +164,8 @@ bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
 	const auto items = itemsIn(hero, slot);
 	if(items.empty())
 		return false;
-	for(const auto type : {BonusType::SIGHT_RADIUS, BonusType::NEUTRAL_JOINING_THRESHOLD, BonusType::PASSES_NEUTRAL_ARMY})
+	for(const auto type : {BonusType::SIGHT_RADIUS, BonusType::NEUTRAL_JOINING_THRESHOLD, BonusType::PASSES_NEUTRAL_ARMY,
+		BonusType::JOINING_PRICE})
 	{
 		const TConstBonusListPtr effects = hero.getBonusesOfType(type);
 		for(const auto & bonus : *effects)

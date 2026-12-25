@@ -1965,7 +1965,7 @@ int32_t CGHeroInstance::getSpellCost(const spells::Spell * sp) const
 	const int rank = newHorizonsMagic::wisdomRank(this);
 	const int cost = rank == MasteryLevel::NONE ? listedCost
 		: newHorizonsMagic::wisdomAdjustedCost(listedCost, 1, rank);
-	return itemSpellRules::shareOfCost(*this, *sp, newHorizonsHeroes::chosenSpecialtyAdjustedCost(cost,
+	return itemSpellRules::reducedCost(*this, *sp, newHorizonsHeroes::chosenSpecialtyAdjustedCost(cost,
 		compiledDevelopment()->chosenManaDiscount(getHeroTypeID(), sp->getId())));
 }
 

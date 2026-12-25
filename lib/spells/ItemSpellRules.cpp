@@ -9,6 +9,7 @@
 #include "../battle/IBattleState.h"
 #include "../battle/WisdomCombatState.h"
 #include "../bonuses/BonusCustomTypes.h"
+#include "../callback/IGameInfoCallback.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 #include <vcmi/spells/Caster.h>
@@ -24,6 +25,21 @@ int32_t forSchoolOrAll(const CGHeroInstance & hero, const spells::Spell & spell,
 	for(const auto school : hero.getSpellSchools(&spell))
 		result += hero.valOfBonuses(type, BonusSubtypeID(school));
 	return result;
+}
+
+/// Each day of the week favours one School, always in the same order; the seventh day half as much all of them.
+int32_t fromTheStars(const CGHeroInstance & hero, const spells::Spell & spell)
+{
+	static constexpr std::array SCHOOLS = {"new-horizons:light", "new-horizons:nature", "new-horizons:havoc",
+		"new-horizons:sorcery", "new-horizons:chaos", "new-horizons:shadow"};
+	const auto schools = hero.getSpellSchools(&spell);
+	if(!hero.cb || schools.empty())
+		return 0;
+	const int power = hero.valOfBonuses(BonusType::WEEKDAY_SPELL_POWER);
+	const size_t day = std::max(1, hero.cb->getCalendar().getDayOfWeek());
+	if(day > SCHOOLS.size())
+		return power / 2;
+	return vstd::contains(schools, SpellSchool(SpellSchool::decode(SCHOOLS[day - 1]))) ? power : 0;
 }
 
 bool lastsRounds(const CGHeroInstance & hero, const CSpell & spell)
@@ -48,17 +64,27 @@ int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int
 	int64_t result = ownSpellPower;
 	if(hero.hasBonusOfType(BonusType::SCHOOL_SPELL_POWER))
 		result += forSchoolOrAll(hero, spell, BonusType::SCHOOL_SPELL_POWER);
+	if(hero.hasBonusOfType(BonusType::WEEKDAY_SPELL_POWER))
+		result += fromTheStars(hero, spell);
 	if(hero.hasBonusOfType(BonusType::HERO_SPELL_POWER_PERCENTAGE))
 		result = result * std::max(0, 100 + hero.valOfBonuses(BonusType::HERO_SPELL_POWER_PERCENTAGE)) / 100;
 	return static_cast<int32_t>(std::clamp<int64_t>(result, 0, std::numeric_limits<int32_t>::max()));
 }
 
-int32_t shareOfCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost)
+int32_t reducedCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost)
 {
-	if(cost <= 0 || !hero.hasBonusOfType(BonusType::SPELL_COST_PERCENTAGE))
+	if(cost <= 0)
 		return cost;
-	const int64_t percent = std::max(0, 100 + forSchoolOrAll(hero, spell, BonusType::SPELL_COST_PERCENTAGE));
-	return static_cast<int32_t>(std::max<int64_t>(1, (cost * percent + 99) / 100));
+	int64_t result = cost;
+	if(hero.hasBonusOfType(BonusType::SPELL_COST_PERCENTAGE))
+	{
+		const int64_t percent = std::max(0, 100 + forSchoolOrAll(hero, spell, BonusType::SPELL_COST_PERCENTAGE));
+		result = (result * percent + 99) / 100;
+	}
+	if(hero.hasBonusOfType(BonusType::ELEMENT_SPELL_COST))
+		if(const auto * definition = spell.getId().toSpell(); definition && definition->getDamageElement() != SpellDamageElement::NONE)
+			result += hero.valOfBonuses(BonusType::ELEMENT_SPELL_COST, BonusCustomSubtype(static_cast<int>(definition->getDamageElement())));
+	return static_cast<int32_t>(std::max<int64_t>(1, result));
 }
 
 int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel)
@@ -68,10 +94,22 @@ int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel)
 	return std::max(0, enemy.valOfBonuses(BonusType::ENEMY_SPELL_COST, BonusSubtypeID(BonusCustomSubtype::spellLevel(spellLevel))));
 }
 
-bool repeatedCastIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts)
+bool castIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts)
 {
-	return hero.hasBonusOfType(BonusType::FIRST_REPEATED_SPELL_FREE) && casts.priorCasts(spell.getId()) == 1
-		&& std::ranges::none_of(casts.completedCasts, [](const auto & entry) { return entry.second > 1; });
+	if(hero.hasBonusOfType(BonusType::FIRST_REPEATED_SPELL_FREE) && casts.priorCasts(spell.getId()) == 1
+		&& std::ranges::none_of(casts.completedCasts, [](const auto & entry) { return entry.second > 1; }))
+		return true;
+	if(!hero.hasBonusOfType(BonusType::FIRST_SCHOOL_SPELL_FREE))
+		return false;
+	return std::ranges::any_of(hero.getSpellSchools(&spell), [&hero, &casts](const SpellSchool & school)
+	{
+		return hero.hasBonusOfType(BonusType::FIRST_SCHOOL_SPELL_FREE, BonusSubtypeID(school))
+			&& std::ranges::none_of(casts.completedCasts, [&hero, &school](const auto & entry)
+			{
+				const auto * other = entry.first.toSpell();
+				return other && vstd::contains(hero.getSpellSchools(other), school);
+			});
+	});
 }
 
 int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback & battle)

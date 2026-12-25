@@ -545,6 +545,48 @@ Marker that the game keeps on the creatures of a battle. Use it in a limiter to 
   - `momentAgainstNeutral`: the enemy army has no owner
   - `momentAgainstStronger`: the enemy army was stronger when the battle began
 
+### ORDER_EFFICIENCY
+
+Raises the share of Attack and Defense that every Order of affected hero uses
+
+- val: points added to the efficiency in percent
+
+### ELEMENT_SPELL_COST
+
+Changes the price of the spells of an element. A spell costs at least 1 Mana
+
+- subtype: `spellElementFire`, `spellElementWater`, `spellElementAir` or `spellElementEarth`
+- val: change in Mana
+
+### FIRST_SCHOOL_SPELL_FREE
+
+The first spell of a School that affected hero casts in each battle costs nothing
+
+- subtype: spell School
+
+### WEEKDAY_SPELL_POWER
+
+Each day of the week favours the spells of one School, in the order Light, Nature, Havoc, Sorcery, Chaos, Shadow. The seventh day favours all of them half as much
+
+- val: Spell Power for these spells
+
+### JOINING_PRICE
+
+Changes the price that neutral creatures ask for joining affected hero
+
+- val: change in percent
+
+### QUICK_VICTORY_MOVEMENT
+
+Affected hero receives Movement after a quick victory, once a day and not above the daily maximum
+
+- val: Movement
+- addInfo: the last round in which a victory counts as quick
+
+### QUICK_VICTORY_USED
+
+Marker that the game sets for the rest of the day when a hero has received that Movement
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

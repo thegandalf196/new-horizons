@@ -15,6 +15,7 @@ RESISTANCE_LIMIT = 1500        # basis points, from one item
 
 # Bonuses that act on the hero, the map or the towns: the creature window has nothing to say.
 NOT_ON_CREATURES = {
+    'ELEMENT_SPELL_COST', 'FIRST_SCHOOL_SPELL_FREE', 'JOINING_PRICE', 'ORDER_EFFICIENCY', 'QUICK_VICTORY_MOVEMENT', 'WEEKDAY_SPELL_POWER',
     'ALIGNMENT_MIX', 'BATTLE_CAN_FLEE', 'BATTLE_CAN_SURRENDER', 'BLOCK_ALL_MAGIC', 'BLOCK_MAGIC_ABOVE',
     'COMBAT_MANA_BONUS', 'CREATURE_GROWTH', 'CREATURE_GROWTH_PERCENT', 'DIPLOMACY_ARMY_STRENGTH_MULTIPLIER', 'FLYING_MOVEMENT',
     'ENEMY_SPELL_COST', 'FIRST_REPEATED_SPELL_FREE', 'FIRST_SPELL_DURATION', 'FREE_SHIP_BOARDING', 'GENERATE_RESOURCE', 'GOLD_FROM_FALLEN_ENEMIES', 'HERO_EXPERIENCE_GAIN_PERCENT', 'HERO_SPELL_POWER_PERCENTAGE', 'IMPROVED_NECROMANCY', 'LEADERSHIP', 'LEARN_BATTLE_SPELL_LEVEL_LIMIT',
@@ -122,7 +123,7 @@ class ReworkedArtifactTest(unittest.TestCase):
                     continue
                 elif bonus['type'] == 'DIPLOMACY_ARMY_STRENGTH_MULTIPLIER':
                     value -= 100
-                if value:
+                if value and bonus['type'] != 'FIRST_SCHOOL_SPELL_FREE':
                     self.assertRegex(text, rf'(?<!\d){value}(?!\d)', artifact)
 
 

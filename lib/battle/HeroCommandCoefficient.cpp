@@ -52,6 +52,7 @@ int attributeEfficiencyPercent(const CGHeroInstance & hero, PrimarySkill attribu
 	const auto warfare = newHorizonsWarfare::policy(&hero);
 	int efficiency = efficiencyPercent(hero) + std::clamp(divineMandateEfficiencyBonusPercent, 0,
 		warfare ? 2000 : (newHorizonsCommand::usesPerkRules(&hero) ? 60 : 15));
+	efficiency += hero.valOfBonuses(BonusType::ORDER_EFFICIENCY);
 	if(includeCommanderPerks && attribute == PrimarySkill::ATTACK
 		&& hero.hasActivePerk(COMMAND_SKILL, AGGRESSIVE_COMMANDER_PERK))
 		efficiency += warfare ? warfare->aggressiveEfficiencyBonusPercent : BASIC_COMMANDER_EFFICIENCY_BONUS_PERCENT;

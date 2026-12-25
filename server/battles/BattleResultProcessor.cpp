@@ -620,7 +620,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 					resultsApplied.raisedStack = CStackBasicDescriptor();
 			}
 		}
-		itemVictoryRewards::grant(*gameHandler, *winnerHero, result);
+		itemVictoryRewards::grant(*gameHandler, *winnerHero, result, (*battle)->getRound());
 	}
 
 	if(loserHero)

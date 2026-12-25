@@ -501,7 +501,7 @@ newHorizonsDiplomacy::Forecast CGCreature::getNewHorizonsDiplomacyForecast(const
 	if(creature)
 	{
 		input.creatureArmyValue = getArmyStrength();
-		input.goldCostPerCreature = creature->getRecruitCost(EGameResID::GOLD);
+		input.goldCostPerCreature = newHorizonsItemDay::joiningPrice(hero, creature->getRecruitCost(EGameResID::GOLD));
 		input.commonCause = hero.hasActivePerk(newHorizonsDiplomacy::SKILL_ID,
 			newHorizonsDiplomacy::COMMON_CAUSE_ID)
 			&& creature->getFactionID() == hero.getFactionID();

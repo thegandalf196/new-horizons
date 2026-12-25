@@ -572,5 +572,170 @@
 			"description": "While equipped, your creatures deal +12% damage in a battle that begins with the enemy army stronger than yours.",
 			"event": "On a mound of old shields sits a harness of hide and tusks. The chieftain who wore it never counted the enemy."
 		}
+	},
+	"confessorCassock": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"light": {
+				"type": "FIRST_SCHOOL_SPELL_FREE",
+				"subtype": "new-horizons:light",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/confessorCassock-44.png",
+			"scenarioBonus": "nh/artifacts/confessorCassock-58x64.png",
+			"map": "nh/artifacts/confessorCassock-map.png"
+		},
+		"text": {
+			"name": "Confessor's Cassock",
+			"description": "While equipped, the first Light spell that the hero casts in each battle costs no Mana.",
+			"event": "The door of the little chapel creaks. On the bench lies a black cassock, and in its sleeve a list of other people's sins."
+		}
+	},
+	"marshalHelm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"orders": {
+				"type": "ORDER_EFFICIENCY",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marshalHelm-44.png",
+			"scenarioBonus": "nh/artifacts/marshalHelm-58x64.png",
+			"map": "nh/artifacts/marshalHelm-map.png"
+		},
+		"text": {
+			"name": "Marshal's Plumed Helm",
+			"description": "While equipped, every Order uses 15 percentage points more of the hero's Attack and Defense.",
+			"event": "A helm with a red plume stands on a map table in a tent that nobody has struck. The last orders are still under it."
+		}
+	},
+	"astrologerTurban": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"stars": {
+				"type": "WEEKDAY_SPELL_POWER",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/astrologerTurban-44.png",
+			"scenarioBonus": "nh/artifacts/astrologerTurban-58x64.png",
+			"map": "nh/artifacts/astrologerTurban-map.png"
+		},
+		"text": {
+			"name": "Astrologer's Turban",
+			"description": "While equipped, the hero casts the spells of one School with +10 Spell Power each day: Light on the first day of the week, then Nature, Havoc, Sorcery, Chaos and Shadow. On the seventh day all Schools have +5.",
+			"event": "An old man sells you his turban for a cup of water. He knew you would come, he says, but not what you would do."
+		}
+	},
+	"cinderDiadem": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENT_SPELL_COST",
+				"subtype": "spellElementFire",
+				"val": -2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/cinderDiadem-44.png",
+			"scenarioBonus": "nh/artifacts/cinderDiadem-58x64.png",
+			"map": "nh/artifacts/cinderDiadem-map.png"
+		},
+		"text": {
+			"name": "Cinder Diadem",
+			"description": "While equipped, the hero's Fire spells cost 2 less Mana, but at least 1.",
+			"event": "A crown of small flames burns in a cold hearth. It warms your hand and does not hurt."
+		}
+	},
+	"laurelOfVictory": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"march": {
+				"type": "QUICK_VICTORY_MOVEMENT",
+				"val": 30,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 3
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/laurelOfVictory-44.png",
+			"scenarioBonus": "nh/artifacts/laurelOfVictory-58x64.png",
+			"map": "nh/artifacts/laurelOfVictory-map.png"
+		},
+		"text": {
+			"name": "Laurel of Quiet Victory",
+			"description": "While equipped, the hero recovers 30 Movement after a victory within 3 rounds, once a day.",
+			"event": "A golden wreath hangs on a milestone. The road before it is empty, and so is the battlefield behind it."
+		}
+	},
+	"envoyDoublet": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"price": {
+				"type": "JOINING_PRICE",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/envoyDoublet-44.png",
+			"scenarioBonus": "nh/artifacts/envoyDoublet-58x64.png",
+			"map": "nh/artifacts/envoyDoublet-map.png"
+		},
+		"text": {
+			"name": "Envoy's Doublet",
+			"description": "While equipped, creatures that offer to join the hero ask 25% less Gold.",
+			"event": "In a chest marked with a foreign seal you find a doublet of the finest cut. Dressed like this, one gets better prices."
+		}
 	}
 }

@@ -181,6 +181,7 @@ static TBonusParametersPtr loadBonusAddInfo(BonusType type, const JsonNode & val
 		case BonusType::INVINCIBLE:
 		case BonusType::LUCK_LOST_EACH_ROUND:
 		case BonusType::GOLD_FROM_FALLEN_ENEMIES:
+		case BonusType::QUICK_VICTORY_MOVEMENT:
 			// 1 number
 			var = static_cast<int32_t>(getFirstValue(value).Integer());
 			break;

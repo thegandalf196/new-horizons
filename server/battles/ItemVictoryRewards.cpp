@@ -31,18 +31,52 @@ int64_t goldForFallen(const CGHeroInstance & winner, const BattleResult & result
 	return gold;
 }
 
-void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleResult & result)
+int32_t movementForQuickVictory(const CGHeroInstance & winner, int32_t rounds)
 {
-	const auto gold = winner.getOwner().isValidPlayer() ? goldForFallen(winner, result) : 0;
-	if(gold <= 0)
-		return;
-	handler.giveResource(winner.getOwner(), EGameResID::GOLD, static_cast<int>(gold));
+	if(winner.hasBonusOfType(BonusType::QUICK_VICTORY_USED))
+		return 0;
+	int32_t result = 0;
+	const auto offers = winner.getBonusesOfType(BonusType::QUICK_VICTORY_MOVEMENT);
+	for(const auto & offer : *offers)
+		if(!offer->parameters || rounds <= offer->parameters->toNumber())
+			result += offer->val;
+	return std::min(result, std::max(0, winner.movementPointsLimit() - winner.movementPointsRemaining()));
+}
+
+namespace
+{
+void tell(CGameHandler & handler, const CGHeroInstance & winner, const std::string & textID, int64_t amount, const std::optional<Component> & picture)
+{
 	InfoWindow notice;
 	notice.player = winner.getOwner();
-	notice.text.appendTextID("new-horizons.artifact.goldFromFallen");
+	notice.text.appendTextID(textID);
 	notice.text.replaceTextID(winner.getNameTextID());
-	notice.text.replaceNumber(gold);
-	notice.components.emplace_back(ComponentType::RESOURCE, GameResID(GameResID::GOLD), static_cast<int>(gold));
+	notice.text.replaceNumber(amount);
+	if(picture)
+		notice.components.push_back(*picture);
 	handler.showInfoDialog(&notice);
+}
+}
+
+void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleResult & result, int32_t rounds)
+{
+	if(!winner.getOwner().isValidPlayer())
+		return;
+	if(const auto gold = goldForFallen(winner, result); gold > 0)
+	{
+		handler.giveResource(winner.getOwner(), EGameResID::GOLD, static_cast<int>(gold));
+		tell(handler, winner, "new-horizons.artifact.goldFromFallen", gold,
+			Component(ComponentType::RESOURCE, GameResID(GameResID::GOLD), static_cast<int>(gold)));
+	}
+	if(const auto movement = movementForQuickVictory(winner, rounds); movement > 0)
+	{
+		// The marker comes first: a victory that follows at once brings nothing more.
+		GiveBonus marker(GiveBonus::ETarget::OBJECT, winner.id, Bonus(BonusDuration::ONE_DAY,
+			BonusType::QUICK_VICTORY_USED, BonusSource::OTHER, 1, BonusSourceID()));
+		handler.giveHeroBonus(&marker);
+		SetMovePoints restore(winner.id, winner.movementPointsRemaining() + movement);
+		handler.sendAndApply(restore);
+		tell(handler, winner, "new-horizons.artifact.quickVictory", movement, std::nullopt);
+	}
 }
 }

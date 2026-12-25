@@ -277,6 +277,13 @@ class JsonNode;
 	BONUS_NAME(PASSES_NEUTRAL_ARMY) /*hero: once a week a neutral army lets the hero pass*/ \
 	BONUS_NAME(GOLD_FROM_FALLEN_ENEMIES) /*hero: share of the price of fallen enemies paid after a victory, percent; parameter - the most Gold*/ \
 	BONUS_NAME(BATTLE_MOMENT) /*marker of the game in a battle, for limiters; subtype - what is true now*/ \
+	BONUS_NAME(ORDER_EFFICIENCY) /*hero: points added to the share of Attack and Defense that every Order uses, percent*/ \
+	BONUS_NAME(ELEMENT_SPELL_COST) /*hero: change of the price of spells of an element, in Mana; subtype - the element*/ \
+	BONUS_NAME(FIRST_SCHOOL_SPELL_FREE) /*hero: the first spell of a School in each battle is free; subtype - the School*/ \
+	BONUS_NAME(WEEKDAY_SPELL_POWER) /*hero: Spell Power for spells of the School of the day; half of it for all on the seventh day*/ \
+	BONUS_NAME(JOINING_PRICE) /*hero: change of the price of creatures that offer to join, percent*/ \
+	BONUS_NAME(QUICK_VICTORY_MOVEMENT) /*hero: Movement after a victory, once a day; parameter - the last round that counts*/ \
+	BONUS_NAME(QUICK_VICTORY_USED) /*marker for the day: the hero has received that Movement*/ \
 
 	/* end of list */
 

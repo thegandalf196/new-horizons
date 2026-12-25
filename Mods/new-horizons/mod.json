@@ -16026,6 +16026,7 @@
 		"new-horizons.itemEffect.rangedOnly": "(ranged attacks)",
 		"new-horizons.itemEffect.whileDefending": "while Defending",
 		"new-horizons.itemEffect.thisHero": "For %HERO% now: %CHANGE%.",
+		"new-horizons.artifact.quickVictory": "A quick victory: %s recovers %d Movement.",
 		"new-horizons.artifact.goldFromFallen": "%s collects %d Gold for the enemies that fell.",
 		"new-horizons.artifact.beginsTomorrow": "Its effect on the map begins tomorrow.",
 		"new-horizons.outfit.missing": "Items of %s that %s does not carry: %d.",

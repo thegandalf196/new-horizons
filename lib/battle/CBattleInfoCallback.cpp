@@ -3143,7 +3143,7 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 		recordStage(SpellCostStage::Kind::METAMAGIC_SPELLSTORM, before, ret);
 	}
 	if(sp->isCombat())
-		if(const int32_t before = std::exchange(ret, itemSpellRules::shareOfCost(*caster, *sp, ret)); before != ret)
+		if(const int32_t before = std::exchange(ret, itemSpellRules::reducedCost(*caster, *sp, ret)); before != ret)
 			recordStage(SpellCostStage::Kind::ITEMS, before, ret);
 	const bool newHorizonsOrdinarySpell = newHorizonsMagic::rulesActive(caster->getMagicRules())
 		&& sp->isCommonHeroSpell() && sp->isCombat() && !sp->isAdventure();
@@ -3196,7 +3196,7 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 		recordStage(SpellCostStage::Kind::MINIMUM_COST, beforeMinimum, finalCost);
 	if(finalCost > 0 && newHorizonsRampart::sorceressCastIsFree(*this, *caster, *sp))
 		recordStage(SpellCostStage::Kind::SORCERESS_OF_ENROTH, std::exchange(finalCost, 0), 0);
-	if(finalCost > 0 && ordinarySideHero && itemSpellRules::repeatedCastIsFree(*caster, *sp, getBattle()->getWisdomCombatState(casterSide)))
+	if(finalCost > 0 && ordinarySideHero && itemSpellRules::castIsFree(*caster, *sp, getBattle()->getWisdomCombatState(casterSide)))
 		recordStage(SpellCostStage::Kind::REPEATED_SPELL, std::exchange(finalCost, 0), 0);
 
 	if(breakdown)
