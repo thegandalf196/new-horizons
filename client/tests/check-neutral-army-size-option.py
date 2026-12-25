@@ -28,7 +28,7 @@ class NewHorizonsOptionsRowsTest(unittest.TestCase):
 
     def test_leadership_modes_show_their_player_names(self):
         # Owner decision 2026-12-24: the keys stay no/soft/hard, players read these names.
-        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.no"], "Unlimited")
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.no"], "Off")
         self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.soft"], "Soft")
         self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.hard"], "Hard")
         self.assertTrue(self.text["vcmi.optionsTab.leadershipMode.hard.help"].startswith("The default."))

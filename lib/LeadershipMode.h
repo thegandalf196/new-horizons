@@ -12,7 +12,7 @@
 
 /// Match-wide Leadership rule, chosen before a fresh world starts and captured
 /// by the authoritative host. Wire values are stable save data.
-/// Players see the modes as Unlimited (NO), Soft (SOFT) and Hard (HARD); the
+/// Players see the modes as Off (NO), Soft (SOFT) and Hard (HARD); the
 /// enum names, keys ("no", "soft", "hard") and wire values are stable and unchanged.
 enum class LeadershipMode : int8_t
 {

@@ -1010,7 +1010,7 @@
 	"vcmi.optionsTab.newHorizonsOptions.help": "{NH Options}\n\nShow the New Horizons match rules, such as the Leadership mode and the neutral army size. They are chosen before a new game starts and stay fixed for the whole match, for every player and the AI.",
 	"vcmi.optionsTab.newHorizonsOptions.subtitle": "New Horizons rules for this match",
 	"vcmi.optionsTab.leadershipMode.title": "Leadership",
-	"vcmi.optionsTab.leadershipMode.no": "Unlimited",
+	"vcmi.optionsTab.leadershipMode.no": "Off",
 	"vcmi.optionsTab.leadershipMode.soft": "Soft",
 	"vcmi.optionsTab.leadershipMode.hard": "Hard",
 	"vcmi.optionsTab.leadershipMode.no.help": "Leadership has no effect. All stacks fight at full strength. Leadership places no limits on troop counts.",

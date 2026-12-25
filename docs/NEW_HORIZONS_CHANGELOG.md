@@ -14,6 +14,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer players assemble combined artifacts.** A computer hero who holds
   all parts, or meets a hero with the rest, puts them together and wears them.
 
+### Leadership
+
+- **The Unlimited mode is named Off again.** The modes are Off, Soft and Hard;
+  the rules are unchanged.
+
 ### Creature window
 
 - **Initiative outside battle is the one of the battle.** Points from Skills

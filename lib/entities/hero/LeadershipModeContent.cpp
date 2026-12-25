@@ -94,7 +94,7 @@ void adaptPerkCatalogue(LeadershipMode mode, JsonNode & perkRules)
 		perk["description"].String() = summary;
 		perk["effect"]["description"].String() = summary;
 		perk["details"].String() = "Skeletons and Skeleton Warriors commanded by this hero have +" + health
-			+ "% maximum Health in combat. This match uses Unlimited Leadership, so Lord of the Dead grants Health "
+			+ "% maximum Health in combat. This match has Leadership Off, so Lord of the Dead grants Health "
 			"instead of a Leadership Requirement reduction.";
 	}
 }
