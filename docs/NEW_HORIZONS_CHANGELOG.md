@@ -72,6 +72,23 @@ versions.
   Creatures that cast a spell of the element, such as the Faerie Dragon, have
   a card with the bonus.
 
+### Artifacts
+
+- **Ten weapons and shields have effects of their own** instead of large Attack
+  and Defense bonuses:
+  - **Centaurs Axe**: +5 Attack; melee attacks of your creatures deal 3% more damage.
+  - **Blackshard of the Dead Knight**: your creatures deal 8% more damage to living enemies.
+  - **Greater Gnoll's Flail**: melee attacks of your creatures ignore 10% of the target's Defense.
+  - **Ogre's Club of Havoc**: each melee attack of your creatures of level 4 or
+    higher has a 10% chance to deal double damage.
+  - **Sword of Hellfire**: +10 Attack; the hero's Fire spells deal 15% more damage.
+  - **Shield of the Dwarven Lords**: +5 Defense; your creatures have +3% Melee Resistance.
+  - **Shield of the Yawning Dead**: Undead in the hero's army have +10% Melee and Ranged Resistance.
+  - **Buckler of the Gnoll King**: your creatures of levels 1 to 3 have +10% Melee Resistance.
+  - **Shield of the Damned**: your creatures have +5% Melee Resistance; enemy creatures have -1 Morale.
+  - **Sentinel's Shield**: your creatures have +10% Melee and Ranged Resistance;
+    the hero loses 10% of their own Attack.
+
 ## 0.96.0-beta.1 — Released 2026-12-25
 
 Outfits and Sharper Rivals
