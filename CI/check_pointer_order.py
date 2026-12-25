@@ -92,7 +92,7 @@ LOOKUP: dict[str, set[str]] = {
     "lib/mapObjects/army/CStackInstance.cpp": {"putArtifact"},
     "lib/mapObjects/army/CStackInstance.h": {"putArtifact"},
     "lib/mapping/CMap.cpp": {"partsMap"},
-    "lib/mapping/HeroRuleDocuments.h": {"known"},
+    "lib/serializer/WorldWriteChecks.h": {"known"},
     "lib/network/NetworkServer.h": {"connections"},
     "lib/serializer/BinaryDeserializer.h": {"loadedSharedPointers"},
     "lib/serializer/BinarySerializer.h": {"savedPointers"},

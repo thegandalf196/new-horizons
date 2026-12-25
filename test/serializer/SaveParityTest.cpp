@@ -10,7 +10,12 @@
 #include "../../tools/native/SaveParityEvidence.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/GameSettings.h"
+#include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/NativeBonusGraphAccess.h"
+#include "../../lib/bonuses/Propagators.h"
+#include "../../lib/bonuses/Updaters.h"
+#include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/mapping/HeroRuleDocuments.h"
 #include "../../lib/networkPacks/PacksForClient.h"
@@ -319,6 +324,48 @@ TEST_F(SaveParityTest, CorruptedCapturedRulesAreRefusedBySavesAndSnapshots)
 	CSaveFile file;
 	EXPECT_THROW(gameState()->saveGame(file), std::runtime_error);
 	EXPECT_THROW(gameState()->saveReplaySnapshot(), std::runtime_error);
+}
+
+TEST_F(SaveParityTest, AMapWrittenAloneChecksItselfAlsoAfterARefusedWorld)
+{
+	JsonNode corrupted;
+	corrupted["learningExchangeSpecialties"]["version"].Integer() = 1;
+	corrupted["learningExchangeSpecialties"]["unknown"].Integer() = 1;
+	map()->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, corrupted);
+	CMemorySerializer memory;
+	EXPECT_THROW(memory.oser & *map(), std::runtime_error);
+	EXPECT_THROW(
+	{
+		WorldWriteScope scope(memory.oser, map());
+		throw std::runtime_error("a refused world");
+	}, std::runtime_error);
+	EXPECT_EQ(memory.oser.worldChecks, nullptr);
+	EXPECT_THROW(memory.oser & *map(), std::runtime_error);
+}
+
+TEST_F(SaveParityTest, OnlyTheWriteOfACheckedWorldSparesItsOwnMapAndRepeatedHeroRules)
+{
+	JsonNode first;
+	JsonNode second;
+	CMemorySerializer memory;
+	EXPECT_FALSE(worldCheckedMap(memory.oser, *map()));
+	EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+	EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+	{
+		WorldWriteScope scope(memory.oser, map());
+		EXPECT_TRUE(worldCheckedMap(memory.oser, *map()));
+		EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+		EXPECT_FALSE(heroMagicNeedsCheck(memory.oser, first));
+		EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, second));
+		{
+			WorldWriteScope other(memory.oser, nullptr);
+			EXPECT_FALSE(worldCheckedMap(memory.oser, *map()));
+			EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+		}
+		EXPECT_TRUE(worldCheckedMap(memory.oser, *map()));
+	}
+	EXPECT_FALSE(worldCheckedMap(memory.oser, *map()));
+	EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
 }
 
 TEST_F(SaveParityTest, EveryDifferentRulesDocumentOfTheHeroesIsCheckedOnce)

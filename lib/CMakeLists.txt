@@ -2343,6 +2343,7 @@ set(lib_MAIN_HEADERS
 	serializer/RegisterTypes.h
 	serializer/Serializeable.h
 	serializer/SerializerReflection.h
+	serializer/WorldWriteChecks.h
 
 	spells/AbilityCaster.h
 	spells/BattleSpellMechanics.h

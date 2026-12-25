@@ -14,6 +14,7 @@
 #include "ESerializationVersion.h"
 #include "PointerTables.h"
 #include "SerializerReflection.h"
+#include "WorldWriteChecks.h"
 #include "../nativeRules/CapturedRuleWireContext.h"
 
 /// Main class for serialization of classes into binary form
@@ -33,6 +34,7 @@ public:
 	Version version = Version::CURRENT;
 	bool loadingGamestate = false;
 	nativeRules::CapturedRuleWireContext capturedRules;
+	WorldWriteChecks * worldChecks = nullptr;
 
 	BinarySerializer(IBinaryWriter * w)
 		: writer(w)

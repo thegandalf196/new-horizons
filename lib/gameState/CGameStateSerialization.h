@@ -10,6 +10,7 @@
 #pragma once
 
 #include "CGameState.h"
+#include "../serializer/WorldWriteChecks.h"
 
 template <typename Handler>
 inline void CGameState::serialize(Handler &h)
@@ -18,6 +19,10 @@ inline void CGameState::serialize(Handler &h)
 	nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::WorldWrite : nhLoadProfile::Metric::WorldRead);
 	validateWorldWriteCompatibility(h);
 	validateWorldTownWriteCompatibility(h);
+	// From here on the map need not repeat the checks the world just ran on it.
+	std::optional<WorldWriteScope<Handler>> checkedWorld;
+	if(h.saving)
+		checkedWorld.emplace(h, map.get());
 	h & scenarioOps;
 	std::optional<nativeRules::CapturedRuleWireScope<Handler>> rulesScope;
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))

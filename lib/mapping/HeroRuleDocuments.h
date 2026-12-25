@@ -11,19 +11,7 @@
 
 #include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
-
-#include <unordered_set>
-
-/// Remembers which captured documents one check has already read. Heroes share
-/// immutable captured documents, so a check that depends only on the document
-/// needs to read each of them once, not once for every hero that holds it.
-/// Only for the duration of one check: documents are told apart by address.
-class CheckedRuleDocuments final
-{
-	std::unordered_set<const JsonNode *> known;
-public:
-	bool isNew(const JsonNode & document) { return known.insert(&document).second; }
-};
+#include "../serializer/WorldWriteChecks.h"
 
 /// Runs a check on every different rules document held by the heroes of a map,
 /// in the order of the heroes: imprisoned and garrisoned ones, then those off the map.

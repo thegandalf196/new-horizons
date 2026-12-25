@@ -27,6 +27,7 @@
 #include "../entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../entities/hero/SpellPointState.h"
 #include "../spells/NewHorizonsMagic.h"
+#include "../serializer/WorldWriteChecks.h"
 
 #include <vcmi/spells/Caster.h>
 
@@ -840,8 +841,11 @@ public:
 			validateDefaultCreatureLineSerialization();
 			validateHeroBonusSerialization(BonusSerializationContext::fromHandler(h));
 			validateRecoverySpecialtyStateSerialization();
-			newHorizonsMagic::validateCanonicalSpellClausesSerialization(getMagicRules(), true, true);
-			newHorizonsMagic::validateTravelDayEndSerialization(getMagicRules(), true, true);
+			if(heroMagicNeedsCheck(h, getMagicRules()))
+			{
+				newHorizonsMagic::validateCanonicalSpellClausesSerialization(getMagicRules(), true, true);
+				newHorizonsMagic::validateTravelDayEndSerialization(getMagicRules(), true, true);
+			}
 			validateProtectedAdventureMobilitySerialization();
 			validateRecruitmentTrainingSerialization();
 			validateNewHorizonsMagnateSerialization();

@@ -10,14 +10,20 @@
 #pragma once
 
 #include "CMap.h"
+#include "../serializer/WorldWriteChecks.h"
 
 template <typename Handler>
 inline void CMap::serialize(Handler &h)
 {
 	validateMapTownWriteCompatibility(h);
-	validateMapRulesWriteCompatibility(h);
-	validateMapSpecialtiesWriteCompatibility(h);
-	validateMapHeroAndBonusWriteCompatibility(h);
+	// Every check in these three lists must also stand in the world's own lists
+	// (CGameStateWriteCompatibility.h), which run on the map before it is written.
+	if(!worldCheckedMap(h, *this))
+	{
+		validateMapRulesWriteCompatibility(h);
+		validateMapSpecialtiesWriteCompatibility(h);
+		validateMapHeroAndBonusWriteCompatibility(h);
+	}
 
 	serializeMapFields(h);
 	serializeMapExtensions(h);
