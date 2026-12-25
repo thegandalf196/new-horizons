@@ -12,6 +12,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/bonuses/NativeBonusGraphAccess.h"
 #include "../../lib/mapping/CMap.h"
+#include "../../lib/mapping/HeroRuleDocuments.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/serializer/CLoadFile.h"
@@ -305,6 +306,52 @@ TEST_F(SaveParityTest, ALoadedGameIsSavedAgainByteForByte)
 	ASSERT_EQ(after.size(), before.size());
 	EXPECT_EQ(std::mismatch(before.begin(), before.end(), after.begin()).first - before.begin(), static_cast<std::ptrdiff_t>(before.size()))
 		<< "the first byte that differs";
+}
+
+TEST_F(SaveParityTest, CorruptedCapturedRulesAreRefusedBySavesAndSnapshots)
+{
+	const auto sound = gameState()->saveReplaySnapshot().bytes;
+	EXPECT_EQ(gameState()->saveReplaySnapshot().bytes, sound);
+	JsonNode corrupted;
+	corrupted["learningExchangeSpecialties"]["version"].Integer() = 1;
+	corrupted["learningExchangeSpecialties"]["unknown"].Integer() = 1;
+	map()->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, corrupted);
+	CSaveFile file;
+	EXPECT_THROW(gameState()->saveGame(file), std::runtime_error);
+	EXPECT_THROW(gameState()->saveReplaySnapshot(), std::runtime_error);
+}
+
+TEST_F(SaveParityTest, EveryDifferentRulesDocumentOfTheHeroesIsCheckedOnce)
+{
+	JsonNode shared, changed, offMap;
+	shared.Integer() = 1;
+	changed.Integer() = 2;
+	offMap.Integer() = 3;
+	std::vector<std::shared_ptr<CGObjectInstance>> objects;
+	std::vector<std::shared_ptr<CGHeroInstance>> pool;
+	std::map<const CGHeroInstance *, const JsonNode *> held;
+	const auto add = [&](const JsonNode & document)
+	{
+		auto hero = std::make_shared<CGHeroInstance>(gameState().get());
+		held[hero.get()] = &document;
+		return hero;
+	};
+	objects.push_back(add(shared));
+	objects.push_back(nullptr);
+	objects.push_back(add(shared));
+	objects.push_back(add(changed));
+	pool.push_back(nullptr);
+	pool.push_back(add(offMap));
+	pool.push_back(add(shared));
+	const auto documentOf = [&](const CGHeroInstance & hero) -> const JsonNode & { return *held.at(&hero); };
+	std::vector<int64_t> seen;
+	checkHeroRuleDocuments(objects, pool, documentOf, [&](const JsonNode & rules) { seen.push_back(rules.Integer()); });
+	EXPECT_EQ(seen, (std::vector<int64_t>{1, 2, 3}));
+	EXPECT_THROW(checkHeroRuleDocuments(objects, pool, documentOf, [](const JsonNode & rules)
+	{
+		if(rules.Integer() == 3)
+			throw std::runtime_error("refused");
+	}), std::runtime_error);
 }
 
 TEST_F(SaveParityTest, AuthoredMapChunkIsInspectedWithoutExecutionButNormalLoadRejectsIt)

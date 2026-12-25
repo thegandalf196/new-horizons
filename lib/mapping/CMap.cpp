@@ -14,6 +14,7 @@
 #include "CMapEditManager.h"
 #include "CMapOperation.h"
 #include "CCastleEvent.h"
+#include "HeroRuleDocuments.h"
 
 #include "../CCreatureHandler.h"
 #include "../CRandomGenerator.h"
@@ -1137,16 +1138,20 @@ void CMap::validateProtectedAdventureMobilitySerialization(const JsonNode * capt
 		validate(hero.get());
 }
 
+namespace
+{
+const JsonNode & growthRulesOf(const CGHeroInstance & hero) { return hero.getPrimaryGrowthRules(); }
+const JsonNode & capabilityRulesOf(const CGHeroInstance & hero) { return hero.getCapabilityRules(); }
+const JsonNode & magicRulesOf(const CGHeroInstance & hero) { return hero.getMagicRules(); }
+const JsonNode & perkRulesOf(const CGHeroInstance & hero) { return hero.getPerkState().getRules(); }
+}
+
 void CMap::validateNewHorizonsHasteSpecialtySerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsHasteSpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateHasteSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateHasteSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateHasteSpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateRecruitmentTrainingSerialization() const
@@ -1213,60 +1218,40 @@ void CMap::validateNewHorizonsThantReanimateSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsThantReanimateSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateReanimateSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateReanimateSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateReanimateSpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsFrailtySpecialtySerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsFrailtySpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateFrailtySpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateFrailtySpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateFrailtySpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsAenainFrailtySpecialtySerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsAenainFrailtySpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateAenainFrailtySpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateAenainFrailtySpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateAenainFrailtySpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsDefensiveStartSpecialtySerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsDefensiveStartSpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateDefensiveStartSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateDefensiveStartSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateDefensiveStartSpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsOffensiveStartSpecialtySerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsOffensiveStartSpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateOffensiveStartSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateOffensiveStartSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateOffensiveStartSpecialtySerialization(rules, supported); });
 }
 
 void CMap::validatePlagueRulesSerialization(bool supported) const
@@ -1279,48 +1264,32 @@ void CMap::validateNewHorizonsRemainingSpellSpecialtySerialization(bool supporte
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsRemainingSpellSpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsArtifactManaRegenerationSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateArtifactManaRegenerationSerialization(hero->getCapabilityRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateArtifactManaRegenerationSerialization(hero->getCapabilityRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, capabilityRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateArtifactManaRegenerationSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsGlyphsOfFearSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsGlyphsOfFearSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateGlyphsOfFearSerialization(hero->getCapabilityRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateGlyphsOfFearSerialization(hero->getCapabilityRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, capabilityRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateGlyphsOfFearSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsLighthouseSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsLighthouseSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsLighthouse::validateRulesSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsLighthouse::validateRulesSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsLighthouse::validateRulesSerialization(rules, supported); });
 }
 
 
@@ -1328,72 +1297,48 @@ void CMap::validateNewHorizonsNecromancyPolicySerialization() const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsNecromancyPolicySerialization();
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsNecromancy::validatePolicy(hero->getPerkState().getRules());
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsNecromancy::validatePolicy(hero->getPerkState().getRules());
+	checkHeroRuleDocuments(objects, heroesPool, perkRulesOf,
+		[&](const JsonNode & rules) { newHorizonsNecromancy::validatePolicy(rules); });
 }
 
 void CMap::validateNewHorizonsBottomlessMindSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsBottomlessMindSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateBottomlessMindSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateBottomlessMindSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateBottomlessMindSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsMasterSpellwardSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsMasterSpellwardSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateMasterSpellwardSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateMasterSpellwardSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateMasterSpellwardSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsDruidSpecialtySerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsDruidSpecialtySerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateDruidSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateDruidSpecialtySerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateDruidSpecialtySerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsStartingDevelopmentSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsStartingDevelopmentSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateStartingDevelopmentSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateStartingDevelopmentSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateStartingDevelopmentSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsRemainingStartSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsRemainingStartSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateRemainingStartSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateRemainingStartSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateRemainingStartSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported, bool flySupported) const
@@ -1402,68 +1347,46 @@ void CMap::validateNewHorizonsTravelDayEndSerialization(bool waterWalkSupported,
 		gameSettings->validateNewHorizonsTravelDayEndSerialization(waterWalkSupported, flySupported);
 	// Hero writers delegate magic rules to their captured callback/world (or
 	// battle), which may differ from this map's raw override collection.
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsMagic::validateTravelDayEndSerialization(hero->getMagicRules(), waterWalkSupported, flySupported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsMagic::validateTravelDayEndSerialization(hero->getMagicRules(), waterWalkSupported, flySupported);
+	checkHeroRuleDocuments(objects, heroesPool, magicRulesOf,
+		[&](const JsonNode & rules) { newHorizonsMagic::validateTravelDayEndSerialization(rules, waterWalkSupported, flySupported); });
 }
 
 void CMap::validateCanonicalSpellClausesSerialization(bool supported, bool sorcerySupported) const
 {
 	if(gameSettings)
 		gameSettings->validateCanonicalSpellClausesSerialization(supported, sorcerySupported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsMagic::validateCanonicalSpellClausesSerialization(hero->getMagicRules(), supported, sorcerySupported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsMagic::validateCanonicalSpellClausesSerialization(hero->getMagicRules(), supported, sorcerySupported);
+	checkHeroRuleDocuments(objects, heroesPool, magicRulesOf,
+		[&](const JsonNode & rules) { newHorizonsMagic::validateCanonicalSpellClausesSerialization(rules, supported, sorcerySupported); });
 }
 
 void CMap::validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsCoroniusHolyWrathSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateCoroniusHolyWrathSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateCoroniusHolyWrathSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateCoroniusHolyWrathSerialization(rules, supported); });
 }
 
 void CMap::validateSylvanTacticsSerialization(bool supported) const
 {
 	if(gameSettings) gameSettings->validateSylvanTacticsSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateSylvanTacticsSerialization(hero->getPerkState().getRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero) newHorizonsHeroes::validateSylvanTacticsSerialization(hero->getPerkState().getRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, perkRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateSylvanTacticsSerialization(rules, supported); });
 }
 
 void CMap::validateNewHorizonsStartingBookSerialization(bool supported) const
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsStartingBookSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateStartingBookSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero)
-			newHorizonsHeroes::validateStartingBookSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateStartingBookSerialization(rules, supported); });
 }
 
 void CMap::validateNavigationStartSerialization(bool supported) const
 {
 	if(gameSettings) gameSettings->validateNavigationStartSerialization(supported);
-	for(const auto & object : objects)
-		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))
-			newHorizonsHeroes::validateNavigationStartSerialization(hero->getPrimaryGrowthRules(), supported);
-	for(const auto & hero : heroesPool)
-		if(hero) newHorizonsHeroes::validateNavigationStartSerialization(hero->getPrimaryGrowthRules(), supported);
+	checkHeroRuleDocuments(objects, heroesPool, growthRulesOf,
+		[&](const JsonNode & rules) { newHorizonsHeroes::validateNavigationStartSerialization(rules, supported); });
 }
 
 void CMap::validateDefaultCreatureLineSerialization() const
