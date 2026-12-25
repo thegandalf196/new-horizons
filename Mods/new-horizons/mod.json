@@ -13601,6 +13601,7 @@
 		"config/artifacts/factionSupportEquipment.json",
 		"config/artifacts/ammoCartPrice.json",
 		"config/artifacts/repairedArtifacts.json",
+		"config/artifacts/newArtifacts.json",
 		"config/artifacts/reworkedArtifacts.json"
 	],
 	"factions": [

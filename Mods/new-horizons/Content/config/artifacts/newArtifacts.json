@@ -1,0 +1,495 @@
+{
+	"starChartRobe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"price": {
+				"type": "SPELL_COST_PERCENTAGE",
+				"subtype": "new-horizons:sorcery",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/starChartRobe-44.png",
+			"scenarioBonus": "nh/artifacts/starChartRobe-58x64.png",
+			"map": "nh/artifacts/starChartRobe-map.png"
+		},
+		"text": {
+			"name": "Star-Chart Robe",
+			"description": "While equipped, the hero's Sorcery spells cost 20% less Mana.",
+			"event": "In a roofless observatory a blue robe hangs over the telescope. The stars sewn on it are in their right places."
+		}
+	},
+	"savantVest": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"experience": {
+				"type": "HERO_EXPERIENCE_GAIN_PERCENT",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/savantVest-44.png",
+			"scenarioBonus": "nh/artifacts/savantVest-58x64.png",
+			"map": "nh/artifacts/savantVest-map.png"
+		},
+		"text": {
+			"name": "Vest of the Savant",
+			"description": "While equipped, the hero gains 10% more experience.",
+			"event": "A red vest with gold thread lies folded on a pile of books. Its pockets are full of notes, and all of them are useful."
+		}
+	},
+	"graveclothShroud": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			},
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			},
+			"living": {
+				"type": "MORALE",
+				"val": -1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/graveclothShroud-44.png",
+			"scenarioBonus": "nh/artifacts/graveclothShroud-58x64.png",
+			"map": "nh/artifacts/graveclothShroud-map.png"
+		},
+		"text": {
+			"name": "Gravecloth Shroud",
+			"description": "While equipped, your Undead have +10% Melee and Ranged Resistance. The living creatures in your army have -1 Morale.",
+			"event": "The tomb is open and empty. Only the shroud remains, and it is still folded around somebody who is not there."
+		}
+	},
+	"emberweaveRobe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"frost": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": -15,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/emberweaveRobe-44.png",
+			"scenarioBonus": "nh/artifacts/emberweaveRobe-58x64.png",
+			"map": "nh/artifacts/emberweaveRobe-map.png"
+		},
+		"text": {
+			"name": "Emberweave Robe",
+			"description": "While equipped, the hero's Fire spells deal 15% more damage and the hero's Frost spells 15% less.",
+			"event": "The weaver's hut has burned to the ground. In the ashes lies a red robe without a single scorch."
+		}
+	},
+	"tidesilkRobe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"frost": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": -15,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tidesilkRobe-44.png",
+			"scenarioBonus": "nh/artifacts/tidesilkRobe-58x64.png",
+			"map": "nh/artifacts/tidesilkRobe-map.png"
+		},
+		"text": {
+			"name": "Tidesilk Robe",
+			"description": "While equipped, the hero's Frost spells deal 15% more damage and the hero's Fire spells 15% less.",
+			"event": "The tide has left a robe of blue silk on the stones. It is dry, and cold to the touch."
+		}
+	},
+	"blackironPlate": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"movement": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/blackironPlate-44.png",
+			"scenarioBonus": "nh/artifacts/blackironPlate-58x64.png",
+			"map": "nh/artifacts/blackironPlate-map.png"
+		},
+		"text": {
+			"name": "Blackiron Fluted Plate",
+			"description": "While equipped, your creatures have +10% Melee Resistance. The hero has 20 less land Movement.",
+			"event": "It takes two soldiers to lift the black breastplate out of the ditch. You put it on, and your horse sighs."
+		}
+	},
+	"lamellar": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 800,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/lamellar-44.png",
+			"scenarioBonus": "nh/artifacts/lamellar-58x64.png",
+			"map": "nh/artifacts/lamellar-map.png"
+		},
+		"text": {
+			"name": "Lamellar of the Eastern March",
+			"description": "While equipped, your creatures have +8% Ranged Resistance.",
+			"event": "A coat of laced steel plates hangs in an empty border post. Broken arrowheads are stuck between the laces, and none went through."
+		}
+	},
+	"captainTabard": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"leadership": {
+				"type": "LEADERSHIP",
+				"val": 300,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/captainTabard-44.png",
+			"scenarioBonus": "nh/artifacts/captainTabard-58x64.png",
+			"map": "nh/artifacts/captainTabard-map.png"
+		},
+		"text": {
+			"name": "Muster-Captain's Tabard",
+			"description": "While equipped, the hero has +300 Leadership.",
+			"event": "A tabard in blue and white lies on a drum beside an old mustering field. As soon as you wear it, people begin to stand in line."
+		}
+	},
+	"serjeantKettleHat": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1, 4]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/serjeantKettleHat-44.png",
+			"scenarioBonus": "nh/artifacts/serjeantKettleHat-58x64.png",
+			"map": "nh/artifacts/serjeantKettleHat-map.png"
+		},
+		"text": {
+			"name": "Serjeant's Kettle Hat",
+			"description": "While equipped, your creatures of levels 1 to 3 have +5% Ranged Resistance.",
+			"event": "A wide steel hat rolls out from under a hedge. The dents on top tell of many arrows and one very good nap."
+		}
+	},
+	"doctorCap": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"knowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": 5,
+				"valueType": "BASE_NUMBER"
+			},
+			"experience": {
+				"type": "HERO_EXPERIENCE_GAIN_PERCENT",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/doctorCap-44.png",
+			"scenarioBonus": "nh/artifacts/doctorCap-58x64.png",
+			"map": "nh/artifacts/doctorCap-map.png"
+		},
+		"text": {
+			"name": "Doctor's Velvet Cap",
+			"description": "While equipped, the hero has +5 Knowledge and gains 5% more experience.",
+			"event": "A velvet cap with a white feather marks the page of an open book. You take the cap, and finish the page."
+		}
+	},
+	"moonsilverCirclet": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/moonsilverCirclet-44.png",
+			"scenarioBonus": "nh/artifacts/moonsilverCirclet-58x64.png",
+			"map": "nh/artifacts/moonsilverCirclet-map.png"
+		},
+		"text": {
+			"name": "Moonsilver Circlet",
+			"description": "While equipped, the hero casts Shadow spells with +10 Spell Power.",
+			"event": "A silver crescent shines at the bottom of a dark pool. By daylight the pool is empty."
+		}
+	},
+	"antleredHelm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"charge": {
+				"type": "ORDER_DAMAGE",
+				"subtype": "orderCharge",
+				"val": 8,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/antleredHelm-44.png",
+			"scenarioBonus": "nh/artifacts/antleredHelm-58x64.png",
+			"map": "nh/artifacts/antleredHelm-map.png"
+		},
+		"text": {
+			"name": "Antlered War Helm",
+			"description": "While equipped, the Charge! Order gives 8 points more damage.",
+			"event": "A helm with antlers hangs in a tree at the edge of a clearing. The ground below it is torn up by hooves."
+		}
+	},
+	"paleDeathMask": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"enemies": {
+				"type": "MORALE",
+				"val": -2,
+				"valueType": "ADDITIVE_VALUE",
+				"propagator": "BATTLE_WIDE",
+				"propagationUpdater": "BONUS_OWNER_UPDATER",
+				"limiters": [
+					"OPPOSITE_SIDE"
+				]
+			},
+			"living": {
+				"type": "MORALE",
+				"val": -1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/paleDeathMask-44.png",
+			"scenarioBonus": "nh/artifacts/paleDeathMask-58x64.png",
+			"map": "nh/artifacts/paleDeathMask-map.png"
+		},
+		"text": {
+			"name": "Pale Death Mask",
+			"description": "While equipped, enemy creatures have -2 Morale in battle. The living creatures in your own army have -1 Morale.",
+			"event": "A white mask looks up at you from an open coffin. When you have put it on, your soldiers stop talking."
+		}
+	},
+	"skyCowl": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementAir",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			},
+			"flyers": {
+				"type": "STACKS_INITIATIVE_BASE",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_INITIATIVE_BASE",
+						"bonusSourceType": "CREATURE_ABILITY"
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "FLYING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/skyCowl-44.png",
+			"scenarioBonus": "nh/artifacts/skyCowl-58x64.png",
+			"map": "nh/artifacts/skyCowl-map.png"
+		},
+		"text": {
+			"name": "Feathered Sky-Cowl",
+			"description": "While equipped, the hero's Air spells deal 10% more damage, and your flying creatures have +1 Initiative.",
+			"event": "High on a cliff, in a nest much too large for any eagle, lies a helm with a beak and two white wings."
+		}
+	}
+}

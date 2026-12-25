@@ -212,6 +212,7 @@ def base_metadata(settings, schools, skills, module_version):
                       'config/artifacts/factionSupportEquipment.json',
                       'config/artifacts/ammoCartPrice.json',
                       'config/artifacts/repairedArtifacts.json',
+                      'config/artifacts/newArtifacts.json',
                       'config/artifacts/reworkedArtifacts.json'],
         'factions': faction_patch_files,
         'objects': ['config/objects/magicSpring.json', 'config/objects/primaryRewards.json'],

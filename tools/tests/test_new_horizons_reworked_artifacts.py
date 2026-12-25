@@ -7,6 +7,8 @@ from test_new_horizons_content import load
 
 FOLDER = 'Mods/new-horizons/Content/'
 OVERLAY = 'config/artifacts/reworkedArtifacts.json'
+NEW = 'config/artifacts/newArtifacts.json'
+PRICES = {'TREASURE': 1500, 'MINOR': 3000, 'MAJOR': 6000, 'RELIC': 12000}
 FLAT_ATTRIBUTE_LIMIT = 20      # one hero level
 OWN_ATTRIBUTE_LIMIT = 30       # percent of the hero's own attribute, from all items together
 RESISTANCE_LIMIT = 1500        # basis points, from one item
@@ -15,7 +17,7 @@ RESISTANCE_LIMIT = 1500        # basis points, from one item
 NOT_ON_CREATURES = {
     'ALIGNMENT_MIX', 'BATTLE_CAN_FLEE', 'BATTLE_CAN_SURRENDER', 'BLOCK_ALL_MAGIC', 'BLOCK_MAGIC_ABOVE',
     'COMBAT_MANA_BONUS', 'CREATURE_GROWTH', 'CREATURE_GROWTH_PERCENT', 'DIPLOMACY_ARMY_STRENGTH_MULTIPLIER', 'FLYING_MOVEMENT',
-    'ENEMY_SPELL_COST', 'FIRST_REPEATED_SPELL_FREE', 'FIRST_SPELL_DURATION', 'FREE_SHIP_BOARDING', 'GENERATE_RESOURCE', 'GOLD_FROM_FALLEN_ENEMIES', 'HERO_SPELL_POWER_PERCENTAGE', 'IMPROVED_NECROMANCY', 'LEARN_BATTLE_SPELL_LEVEL_LIMIT',
+    'ENEMY_SPELL_COST', 'FIRST_REPEATED_SPELL_FREE', 'FIRST_SPELL_DURATION', 'FREE_SHIP_BOARDING', 'GENERATE_RESOURCE', 'GOLD_FROM_FALLEN_ENEMIES', 'HERO_EXPERIENCE_GAIN_PERCENT', 'HERO_SPELL_POWER_PERCENTAGE', 'IMPROVED_NECROMANCY', 'LEADERSHIP', 'LEARN_BATTLE_SPELL_LEVEL_LIMIT',
     'MANA_PERCENTAGE_REGENERATION', 'MANA_REGENERATION', 'MOVEMENT', 'NEUTRAL_JOINING_THRESHOLD', 'OPENING_BATTLE_SPELL', 'ORDER_DAMAGE', 'PASSES_NEUTRAL_ARMY', 'PRIMARY_SKILL',
     'RESISTED_SPELL_DURATION', 'SCHOOL_SPELL_POWER', 'SPELL_COST_PERCENTAGE', 'SPELL_LEVEL_ONCE_PER_BATTLE', 'SIEGE_RATING', 'SIGHT_RADIUS', 'SPELL', 'SPELLS_OF_LEVEL', 'SPELLS_OF_SCHOOL', 'SPELL_DURATION',
     'SURRENDER_DISCOUNT', 'UNDEAD_RAISE_PERCENTAGE', 'WATER_WALKING', 'WHIRLPOOL_PROTECTION',
@@ -45,7 +47,8 @@ class ReworkedArtifactTest(unittest.TestCase):
             for key, patch in load(FOLDER + path).items():
                 merge(artifacts.setdefault(key, {}), patch)
         self.everything = artifacts
-        self.artifacts = {key: artifacts[key] for key in self.overlay}
+        self.new = load(FOLDER + NEW)
+        self.artifacts = {key: artifacts[key] for key in [*self.overlay, *self.new]}
 
     def bonuses(self, artifact):
         return self.artifacts[artifact].get('bonuses', {}).values()
@@ -56,6 +59,18 @@ class ReworkedArtifactTest(unittest.TestCase):
             with self.subTest(artifact=artifact):
                 self.assertIn(artifact.removeprefix('core:'), base)
                 self.assertTrue(entry['text']['description'].startswith('While equipped, '))
+
+    def test_every_new_artifact_is_complete(self):
+        for artifact, entry in self.new.items():
+            with self.subTest(artifact=artifact):
+                self.assertTrue(entry['text']['description'].startswith('While equipped, '))
+                self.assertTrue(entry['text']['name'] and entry['text']['event'])
+                self.assertEqual(entry['value'], PRICES[entry['class']])
+                self.assertEqual(entry['graphics'], {
+                    'image': f'nh/artifacts/{artifact}-44.png', 'scenarioBonus': f'nh/artifacts/{artifact}-58x64.png',
+                    'map': f'nh/artifacts/{artifact}-map.png'})
+        names = [entry['text']['name'] for entry in self.everything.values() if entry.get('text', {}).get('name')]
+        self.assertEqual(len(names), len(set(names)))
 
     def test_flat_attributes_stay_within_one_level(self):
         for artifact in self.artifacts:
