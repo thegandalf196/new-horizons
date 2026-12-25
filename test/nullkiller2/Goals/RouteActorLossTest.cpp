@@ -414,12 +414,14 @@ protected:
 	}
 	void prepare()
 	{
-		const CreatureID genie(CreatureID::decode("core:genie"));
+		// Worth more to the AI than the three Marksmen, so it plans the attack, and yet it loses:
+		// the fixture's hero only defends. New Horizons leaves its statistics and value alone.
+		const CreatureID minotaur(CreatureID::decode("core:minotaur"));
 		const CreatureID marksman(CreatureID::decode("core:marksman"));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("RouteActorLoss").playerActive(OWNER).playerActive(ENEMY)
-			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:astral")), OWNER).heroGarrison({{genie, 1}}).heroSpells({}).heroEquipped({})
-			.hero({20, 20, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), OWNER).heroGarrison({{genie, 1}}).heroSpells({}).heroEquipped({})
+			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode("core:astral")), OWNER).heroGarrison({{minotaur, 1}}).heroSpells({}).heroEquipped({})
+			.hero({20, 20, 0}, HeroTypeID(HeroTypeID::decode("core:orrin")), OWNER).heroGarrison({{minotaur, 1}}).heroSpells({}).heroEquipped({})
 			.hero({7, 5, 0}, HeroTypeID(HeroTypeID::decode("core:christian")), ENEMY).heroGarrison({{marksman, 3}}).heroSpells({}).heroEquipped({});
 		server = std::make_unique<DefeatServer>(gameState());
 		handler = std::make_unique<CGameHandler>(*server, gameState());
@@ -439,7 +441,7 @@ protected:
 		ASSERT_NE(survivor, nullptr);
 		ASSERT_NE(opponent, nullptr);
 		ASSERT_EQ(actor->stacksCount(), 1);
-		ASSERT_EQ(actor->getStack(SlotID(0)).getCreatureID(), genie);
+		ASSERT_EQ(actor->getStack(SlotID(0)).getCreatureID(), minotaur);
 		ASSERT_EQ(actor->getStackCount(SlotID(0)), 1);
 		ASSERT_EQ(opponent->stacksCount(), 1);
 		ASSERT_EQ(opponent->getStack(SlotID(0)).getCreatureID(), marksman);
