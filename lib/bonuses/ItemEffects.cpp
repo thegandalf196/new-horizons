@@ -8,7 +8,7 @@
 #include "../GameLibrary.h"
 #include "../entities/artifact/CArtifact.h"
 #include "../mapObjects/CGHeroInstance.h"
-#include "../spells/CSpellHandler.h"
+#include "../spells/CreatureSpellElements.h"
 #include "../texts/CGeneralTextHandler.h"
 
 namespace itemEffects
@@ -24,24 +24,12 @@ bool isRangedEffect(const Bonus & bonus)
 			&& bonus.subtype == BonusSubtypeID(BonusCustomSubtype::damageTypeRanged));
 }
 
-/// Whether the creature casts a damage spell of the element that the bonus strengthens.
-bool castsElement(const IBonusBearer & creature, const Bonus & bonus)
-{
-	static const CSelector casts = Selector::type()(BonusType::SPELLCASTER)
-		.Or(Selector::type()(BonusType::SPELL_AFTER_ATTACK));
-	const auto element = static_cast<SpellDamageElement>(bonus.subtype.getNum());
-	for(const auto spells = creature.getBonuses(casts); const auto & cast : *spells)
-		if(const auto * spell = cast->subtype.as<SpellID>().toSpell(); spell && spell->isDamage() && spell->getDamageElement() == element)
-			return true;
-	return false;
-}
-
 bool canUse(const IBonusBearer & creature, const Bonus & bonus)
 {
 	if(isRangedEffect(bonus))
 		return creature.hasBonusOfType(BonusType::SHOOTER);
 	if(bonus.type == BonusType::ELEMENTAL_SPELL_DAMAGE)
-		return castsElement(creature, bonus);
+		return spells::castsDamageOfElement(creature, static_cast<SpellDamageElement>(bonus.subtype.getNum()));
 	if(bonus.type == BonusType::RESISTANCE_PENETRATION)
 		return creature.hasBonusOfType(BonusType::MAGIC_SHOT) || creature.hasBonusOfType(BonusType::SPELLCASTER);
 	if(bonus.type == BonusType::MORALE)

@@ -115,8 +115,6 @@ versions.
   - **Bowstring of the Unicorn's Mane**: shooters have +2 Initiative.
   - **Angel Feather Arrows**: ranged attacks ignore 20% of the target's Defense.
     The three archery items no longer need the Archery Skill.
-- **The creature window outside battle shows the full Initiative,** including
-  points from Skills, perks and artifacts that only battles showed before.
 - **The creature window lists what each artifact does for the creature,** one
   card for each item, with its picture. Items of the enemy appear as well
   where they act on the creature.
