@@ -14,6 +14,7 @@
 class CGameState;
 class CGObjectInstance;
 class ObjectTemplate;
+class RememberedMap;
 class RememberedObjectsCheck;
 struct CPackForClient;
 
@@ -41,21 +42,37 @@ struct DLL_LINKAGE ObjectPicture
 class DLL_LINKAGE RememberedObjects
 {
 public:
-	/// The old picture, or nothing when the team does not know that the object exists.
-	using Record = std::optional<ObjectPicture>;
+	using Picture = std::optional<ObjectPicture>;
+	struct Record
+	{
+		/// The old picture, or nothing when the team does not know that the object exists.
+		Picture picture;
+		/// The object as it was, for players who ask about it. Only while SightWatch conceals. Never changes.
+		std::shared_ptr<const CGObjectInstance> standIn;
+	};
 	using Records = std::map<ObjectInstanceID, Record>;
 
 	/// The picture an object leaves in memory. Heroes and boats leave none: out of sight they are gone.
-	static Record livePicture(const CGameState & gs, ObjectInstanceID id);
+	static Picture livePicture(const CGameState & gs, ObjectInstanceID id);
 
 	/// The team has uncovered part of the picture's place.
 	static bool isExplored(const CGameState & gs, TeamID team, const ObjectPicture & picture);
 
-	void start(const CGameState & gs);
+	RememberedObjects();
+	~RememberedObjects();
+	RememberedObjects(const RememberedObjects &) = delete;
+	RememberedObjects & operator=(const RememberedObjects &) = delete;
+
+	void start(CGameState & gs);
 	/// Before a pack is applied: keep the picture and the witnesses of what it is about to change.
-	void prepare(const CGameState & gs, CPackForClient & pack);
+	void prepare(CGameState & gs, CPackForClient & pack);
 	/// After the pack, with SightWatch already up to date.
-	void follow(const CGameState & gs, CPackForClient & pack);
+	void follow(CGameState & gs, CPackForClient & pack);
+
+	/// Players are answered from maps(). Otherwise the records change nothing in the game.
+	bool answers() const { return !maps.empty(); }
+	/// The map as the team knows it. Lives as long as this object, so a search may keep it.
+	const RememberedMap & mapOf(TeamID team) const { return *maps.at(team); }
 
 	/// Every object whose remembered state differs from the live one.
 	const Records & differences(TeamID team) const;
@@ -76,11 +93,12 @@ private:
 	struct Change
 	{
 		ObjectInstanceID id;
-		Record before;
+		Picture before;
+		std::shared_ptr<const CGObjectInstance> standIn; ///< of the object before, if some team needs one
 		std::set<TeamID> witnesses; ///< teams that saw the object just before
 	};
 
-	void expectChange(const CGameState & gs, ObjectInstanceID id);
+	void expectChange(CGameState & gs, ObjectInstanceID id);
 	/// The records of one team, and the tiles where seeing something can end one of them.
 	struct Memory
 	{
@@ -99,8 +117,10 @@ private:
 	bool sawMarkedTile(const CGameState & gs, TeamID team, const Memory & memory) const;
 	/// End the records of everything the team sees now or saw in passing, and of land that turned black again.
 	void recall(const CGameState & gs, TeamID team, Memory & memory);
+	void followMaps(CGameState & gs, const std::set<TeamID> & changed);
 
-	std::map<TeamID, Memory> memories;
+	std::map<TeamID, Memory> memories; ///< one for every team while SightWatch is active
+	std::map<TeamID, std::unique_ptr<RememberedMap>> maps; ///< of the same teams, while SightWatch conceals
 	uint64_t lastRevision = 0; ///< never goes back
 	uint64_t firstRevision = 0; ///< of a team without records since start()
 	std::optional<Change> pending; ///< between prepare() and follow() of one pack

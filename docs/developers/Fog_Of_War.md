@@ -10,7 +10,7 @@ build on.
 
 | Developer setting (`newHorizons.`) | Default | Effect |
 | --- | --- | --- |
-| `sightWatchStage` | 0 | 1 counts what is seen now, 2 also hides heroes and boats out of sight |
+| `sightWatchStage` | 0 | 1 counts what is seen now, 2 also answers players from what their team remembers |
 | `fogOfWarPreview` | false | adds the **Fog of War** row to the NH Options tab and draws remembered land dark while the stage is not 0 |
 | `sightWatchCheck` | false | counts everything again at each turn start and reports differences; also checks what is remembered of objects |
 
@@ -86,8 +86,8 @@ comparison after every step.
 `RememberedObjects` (`lib/gameState/RememberedObjects.h`) sits beside `SightWatch`
 and is kept while the stage is not 0. What a team remembers of an object is the live
 object, unless the team has a record for it. A record holds the old picture (type,
-subtype, place, appearance, owner), or nothing when an object appeared unseen. No rule
-and no picture reads the records yet.
+subtype, place, appearance, owner), or nothing when an object appeared unseen. At stage 1
+nothing reads the records.
 
 - `CGameState::apply` calls `prepare` before each pack, which keeps the old picture
   and the teams that see it, and `follow` after it. A new pack that adds, removes or
@@ -110,6 +110,30 @@ and no picture reads the records yet.
 `sightWatchCheck` also keeps a complete second memory, `RememberedObjectsCheck`. It
 looks at the whole map after every pack and does not depend on the list of packs. Each
 turn start compares the two and logs every object that differs.
+
+## Answering from memory
+
+At stage 2 each team has a `RememberedMap` (`lib/gameState/RememberedMap.h`): the live
+map, except for the tiles and objects that the team knows otherwise.
+
+- The callback of a player asks `knownMap()` first. The simulation, spectators and every
+  player at stages 0 and 1 have none and are answered from the live map.
+- `calculatePaths` and `beginPaths` give this map to the route search, so a route leads
+  through a guard that was beaten unseen only as a fight, and past a hidden hero as if
+  nobody stood there. The simulation still moves heroes on the live map and stops them
+  at what they did not know of.
+- A record then also keeps a stand-in, a copy of the object made just before the unseen
+  change. A stand-in never changes. The copy of a town forgets its heroes.
+- New questions about tiles, objects or guards have to be answered through `gameInfo`, and
+  a new virtual question of that kind needs an answer in `RememberedMap`. A search that
+  reads `CMap` directly tells the truth to everybody.
+- `CMap::showObject` and `hideObject` take down the tiles they change. A new way to put an
+  object on a tile has to do the same.
+- `getMemoryRevision` changes whenever one of these answers changes because of the memory
+  or because somebody appeared or went out of sight. Pointers to tiles and objects, and
+  routes, may be kept only while it stays the same.
+
+`sightWatchCheck` compares each of these maps with one built anew at every turn start.
 
 ## State to save
 
@@ -140,18 +164,10 @@ rule that does must save them in the same change:
 
 ## Where unseen things still show
 
-Stage 2 of the switch hides heroes and boats on remembered land from the
-information callbacks. That is a measuring aid, not yet the rule. These paths go
-around it and have to be closed before the rule can hide anything:
+These paths go around the memory and have to be closed before the rule can hide anything:
 
-- `CPathfinderHelper` and `evaluateAccessibility` read the live objects of a tile;
-- the routes also take the top object of a tile by its id, without asking whether it
-  is visible;
-- `getGuardingCreatures` and `guardingCreaturePosition` give the live guards of
-  explored land;
-- a town pointer gives its live visiting and garrisoned hero, and `getTownInfo` a
-  live estimate;
-- `TerrainTile` lists the ids of the objects standing on it;
+- `getTownInfo` gives a live estimate of the army of a town out of sight, and the pointer
+  to such a town its live heroes, army and buildings, unless the team has a record of it;
 - a removed hero is announced to every computer player, and town visits, property
   changes and new objects to everyone who explored the place;
 - the adventure map, the world view and the minimap draw live objects;

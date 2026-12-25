@@ -12,6 +12,7 @@
 
 #include "../CPlayerState.h"
 #include "../gameState/CGameState.h"
+#include "../gameState/RememberedMap.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapping/CMap.h"
@@ -475,7 +476,7 @@ CCallback::~CCallback() = default;
 bool CCallback::canMoveBetween(const int3 &a, const int3 &b)
 {
 	//bidirectional
-	return gameState().getMap().canMoveBetween(a, b);
+	return checkForVisitableDir(a, b) && checkForVisitableDir(b, a);
 }
 
 std::optional<PlayerColor> CCallback::getPlayerID() const
@@ -487,6 +488,8 @@ int3 CCallback::getGuardingCreaturePosition(int3 tile)
 {
 	if (!gameState().getMap().isInTheMap(tile))
 		return int3(-1,-1,-1);
+	if(const auto * known = knownMap())
+		return known->guardingCreaturePosition(tile);
 
 	return gameState().getMap().guardingCreaturePositions[tile];
 }

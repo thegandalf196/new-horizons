@@ -735,6 +735,12 @@ void CGTownInstance::setGarrisonedHero(CGHeroInstance *h)
 	updateMoraleBonusFromArmy(); //avoid giving morale bonus for same army twice
 }
 
+void CGTownInstance::forgetHeroes()
+{
+	visitingHero = ObjectInstanceID::NONE;
+	garrisonHero = ObjectInstanceID::NONE;
+}
+
 const CGHeroInstance * CGTownInstance::getVisitingHero() const
 {
 	if (!visitingHero.hasValue())

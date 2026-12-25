@@ -253,6 +253,12 @@ CMap::~CMap()
 				artifact->detachFromSource(*part.getArtifact());
 }
 
+void CMap::followTiles(bool follow)
+{
+	followsTiles = follow;
+	changedTiles.clear();
+}
+
 void CMap::hideObject(CGObjectInstance * obj)
 {
 	const int zVal = obj->anchorPos().z;
@@ -265,6 +271,8 @@ void CMap::hideObject(CGObjectInstance * obj)
 			if(xVal>=0 && xVal < width && yVal>=0 && yVal < height)
 			{
 				TerrainTile & curt = getTile(int3(xVal, yVal, zVal));
+				if(followsTiles)
+					changedTiles.emplace_back(xVal, yVal, zVal);
 				curt.visitableObjects -= obj->id;
 				curt.blockingObjects -= obj->id;
 			}
@@ -284,6 +292,8 @@ void CMap::showObject(CGObjectInstance * obj)
 			if(xVal>=0 && xVal < width && yVal >= 0 && yVal < height)
 			{
 				TerrainTile & curt = getTile(int3(xVal, yVal, zVal));
+				if(followsTiles)
+					changedTiles.emplace_back(xVal, yVal, zVal);
 				if(obj->visitableAt(int3(xVal, yVal, zVal)))
 				{
 					assert(!vstd::contains(curt.visitableObjects, obj->id));

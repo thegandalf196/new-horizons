@@ -71,7 +71,9 @@ public:
 	uint64_t getRevision() const { return revision; }
 	/// Tiles that may have come into the team's view since settle(). They need not be explored.
 	const std::vector<int3> & cameIntoView(TeamID team) const;
-	/// The last pack is dealt with: what it brought into view is no longer new.
+	/// Tiles that may have gone out of it.
+	const std::vector<int3> & wentOutOfView(TeamID team) const;
+	/// The last pack is dealt with: what it changed in the view is no longer new.
 	void settle();
 	/// How many objects and timed watches of the team watch the tile, explored or not.
 	int watchers(TeamID team, const int3 & tile) const;
@@ -88,6 +90,8 @@ public:
 	bool isSeenNow(const CGameState & gs, TeamID team, const int3 & tile) const;
 	/// Stage CONCEAL: this hero or boat, standing on the tile, is out of the player's sight.
 	bool conceals(const CGameState & gs, const CGObjectInstance & object, const int3 & tile, PlayerColor player) const;
+	bool conceals(const CGameState & gs, const CGObjectInstance & object, const int3 & tile, TeamID viewer) const;
+	bool conceals() const { return stage == Stage::CONCEAL; }
 
 private:
 	friend class SightWatchPackVisitor;
@@ -112,6 +116,7 @@ private:
 	{
 		MapTilesStorage<TileCounts> tiles;
 		std::vector<int3> cameIntoView; ///< see SightWatch::cameIntoView
+		std::vector<int3> wentOutOfView;
 	};
 	using Counts = std::map<TeamID, TeamCounts>;
 	using Sources = std::map<ObjectInstanceID, Source>;

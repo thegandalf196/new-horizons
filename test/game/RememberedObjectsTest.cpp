@@ -12,6 +12,7 @@
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjectConstructors/AObjectTypeHandler.h"
 #include "../../lib/mapObjectConstructors/CObjectClassesHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -19,6 +20,9 @@
 #include "../../lib/mapObjects/ObjectTemplate.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/networkPacks/PacksForClient.h"
+#include "../../lib/pathfinder/CGPathNode.h"
+#include "../../lib/pathfinder/CPathfinder.h"
+#include "../../lib/pathfinder/PathfinderOptions.h"
 
 /// Red explored the whole map at first and watches little of it. Every step is also compared
 /// with the independent memory of newHorizons.sightWatchCheck.
@@ -30,6 +34,7 @@ protected:
 	static constexpr int3 MINE = int3(50, 20, 0);
 	static constexpr int3 GOLD = int3(20, 50, 0);
 	static constexpr int3 WOLVES = int3(35, 60, 0);
+	SightWatch::Stage stage = SightWatch::Stage::COUNT;
 
 	void SetUp() override
 	{
@@ -67,7 +72,7 @@ protected:
 
 	void restart()
 	{
-		gameState()->sightWatch.start(*gameState(), SightWatch::Stage::COUNT);
+		gameState()->sightWatch.start(*gameState(), stage);
 		gameState()->rememberedObjects.start(*gameState());
 	}
 
@@ -86,9 +91,9 @@ protected:
 	ObjectPicture remembered(ObjectInstanceID id) const
 	{
 		const auto record = differences(RED).find(id);
-		if(record == differences(RED).end() || !record->second)
+		if(record == differences(RED).end() || !record->second.picture)
 			throw std::runtime_error("No remembered picture");
-		return *record->second;
+		return *record->second.picture;
 	}
 
 	void setProperty(ObjectInstanceID id, ObjProperty what, ObjPropertyID value)
@@ -118,6 +123,17 @@ protected:
 		pack.end = hero->convertFromVisitablePos(tile);
 		pack.result = TryMoveHero::TELEPORTATION;
 		applyAndCheck(pack, "hero at " + tile.toString());
+	}
+
+	ObjectInstanceID spawn(const int3 & tile)
+	{
+		const auto handler = LIBRARY->objtypeh->getHandlerFor(Obj::MONSTER, CreatureID(5));
+		NewObject pack;
+		pack.newObject = handler->create(gameState().get(), handler->getTemplates().front());
+		gameState()->getMap().generateUniqueInstanceName(pack.newObject.get());
+		pack.newObject->setAnchorPos(tile + pack.newObject->getVisitableOffset());
+		applyAndCheck(pack, "new object at " + tile.toString());
+		return pack.newObject->id;
 	}
 
 	void uncover(const std::set<int3> & tiles, ETileVisibility mode = ETileVisibility::REVEALED)
@@ -205,19 +221,9 @@ TEST_F(RememberedObjectsTest, AnObjectRemovedInSightIsGone)
 TEST_F(RememberedObjectsTest, ANewObjectIsUnknownUntilSeen)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());
-	const auto spawn = [this](const int3 & tile)
-	{
-		const auto handler = LIBRARY->objtypeh->getHandlerFor(Obj::MONSTER, CreatureID(5));
-		NewObject pack;
-		pack.newObject = handler->create(gameState().get(), handler->getTemplates().front());
-		gameState()->getMap().generateUniqueInstanceName(pack.newObject.get());
-		pack.newObject->setAnchorPos(tile + pack.newObject->getVisitableOffset());
-		applyAndCheck(pack, "new object at " + tile.toString());
-		return pack.newObject->id;
-	};
 	const auto unseen = spawn({20, 20, 0});
 	ASSERT_TRUE(differences(RED).contains(unseen));
-	EXPECT_FALSE(differences(RED).at(unseen).has_value());
+	EXPECT_FALSE(differences(RED).at(unseen).picture.has_value());
 	const auto seen = spawn({31, 31, 0});
 	EXPECT_FALSE(differences(RED).contains(seen));
 
@@ -244,7 +250,7 @@ TEST_F(RememberedObjectsTest, AMovedObjectIsMissedAtItsOldPlace)
 
 	place(RED, WOLVES + int3(0, 2, 0));
 	ASSERT_TRUE(differences(RED).contains(wolves));
-	EXPECT_FALSE(differences(RED).at(wolves).has_value()) << "gone, and nobody told where to";
+	EXPECT_FALSE(differences(RED).at(wolves).picture.has_value()) << "gone, and nobody told where to";
 	place(RED, {21, 22, 0});
 	EXPECT_TRUE(differences(RED).empty());
 
@@ -411,4 +417,160 @@ TEST_F(RememberedObjectsTest, TheCheckFindsAChangeWithoutAPack)
 	ASSERT_NO_FATAL_FAILURE(begin());
 	findObjectAt(MINE)->setOwner(BLUE);
 	EXPECT_EQ(gameState()->rememberedObjects.verify(*gameState(), "forgotten hook"), 1);
+}
+
+/// The same game while the sight watch conceals: players are answered from what they remember.
+class RememberedMapTest : public RememberedObjectsTest
+{
+protected:
+	std::shared_ptr<CCallback> red;
+
+	void begin()
+	{
+		stage = SightWatch::Stage::CONCEAL;
+		ASSERT_NO_FATAL_FAILURE(RememberedObjectsTest::begin());
+		red = makeCallback(RED);
+	}
+
+	std::vector<ObjectInstanceID> known(const int3 & tile) const
+	{
+		std::vector<ObjectInstanceID> result;
+		for(const auto * object : red->getVisitableObjs(tile))
+			result.push_back(object->id);
+		return result;
+	}
+
+	bool lists(ObjectInstanceID id) const
+	{
+		return std::ranges::any_of(red->getAllVisitableObjs(), [&](const auto * object) { return object->id == id; });
+	}
+
+	/// How the player's route search sees the tile. Both kinds of search must agree.
+	EPathAccessibility access(const int3 & tile) const
+	{
+		const auto * hero = findHeroByOwner(RED);
+		CPathsInfo whole(red->getMapSize(), hero);
+		red->calculatePaths(std::make_shared<SingleHeroPathfinderConfig>(whole, *red, hero));
+		CPathsInfo stepped(red->getMapSize(), hero);
+		const auto search = red->beginPaths(std::make_shared<SingleHeroPathfinderConfig>(stepped, *red, hero));
+		while(search->step())
+			;
+		const auto result = whole.getNode(tile, EPathfindingLayer::LAND)->accessible;
+		EXPECT_EQ(stepped.getNode(tile, EPathfindingLayer::LAND)->accessible, result);
+		return result;
+	}
+};
+
+TEST_F(RememberedMapTest, APlayerIsToldTheOwnerLastSeen)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	const auto town = gameState()->players.at(BLUE).getTowns().front()->id;
+	setOwner(mine, BLUE);
+	setOwner(town, PlayerColor::NEUTRAL);
+	EXPECT_EQ(red->getObj(mine)->getOwner(), PlayerColor::NEUTRAL);
+	EXPECT_EQ(red->getTown(town)->getOwner(), BLUE);
+	EXPECT_EQ(makeCallback(BLUE)->getObj(mine)->getOwner(), BLUE);
+	EXPECT_EQ(gameState()->getObjInstance(mine)->getOwner(), BLUE) << "the game itself goes on";
+
+	place(RED, MINE + int3(0, 2, 0));
+	EXPECT_EQ(red->getObj(mine), gameState()->getObjInstance(mine));
+}
+
+TEST_F(RememberedMapTest, WhatWasTakenOutOfSightIsStillThereForThePlayer)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto gold = findObjectAt(GOLD)->id;
+	const auto before = access(GOLD);
+	ASSERT_NE(before, EPathAccessibility::ACCESSIBLE);
+	remove(gold);
+	ASSERT_NE(red->getObj(gold, false), nullptr);
+	EXPECT_EQ(red->getObj(gold)->ID, Obj(Obj::RESOURCE));
+	EXPECT_EQ(known(GOLD), std::vector{gold});
+	EXPECT_TRUE(lists(gold));
+	EXPECT_EQ(access(GOLD), before);
+	EXPECT_EQ(gameState()->getTile(GOLD)->visitableObjects.size(), 0);
+
+	place(RED, GOLD + int3(1, 0, 0));
+	EXPECT_EQ(red->getObj(gold, false), nullptr);
+	EXPECT_TRUE(known(GOLD).empty());
+	EXPECT_FALSE(lists(gold));
+	EXPECT_EQ(access(GOLD), EPathAccessibility::ACCESSIBLE);
+}
+
+TEST_F(RememberedMapTest, ABeatenGuardStillHoldsItsGroundAndANewOneIsNoWarning)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const int3 beside = WOLVES + int3(1, 1, 0);
+	const auto wolves = findObjectAt(WOLVES)->id;
+	ASSERT_EQ(access(beside), EPathAccessibility::GUARDED);
+	remove(wolves);
+	EXPECT_EQ(red->guardingCreaturePosition(beside), WOLVES);
+	ASSERT_EQ(red->getGuardingCreatures(beside).size(), 1);
+	EXPECT_EQ(red->getGuardingCreatures(beside).front()->id, wolves);
+	EXPECT_EQ(access(beside), EPathAccessibility::GUARDED);
+	EXPECT_TRUE(gameState()->guardingCreatures(beside).empty());
+
+	const int3 ambush(20, 20, 0);
+	const auto unseen = spawn(ambush);
+	EXPECT_EQ(red->getObj(unseen, false), nullptr);
+	EXPECT_FALSE(lists(unseen));
+	EXPECT_TRUE(red->getGuardingCreatures(ambush + int3(1, 1, 0)).empty());
+	EXPECT_EQ(access(ambush), EPathAccessibility::ACCESSIBLE);
+	EXPECT_FALSE(gameState()->guardingCreatures(ambush + int3(1, 1, 0)).empty());
+
+	place(RED, ambush + int3(1, 2, 0));
+	EXPECT_TRUE(lists(unseen));
+	EXPECT_FALSE(red->getGuardingCreatures(ambush + int3(1, 1, 0)).empty());
+}
+
+TEST_F(RememberedMapTest, AHeroOutOfSightStandsInNobodysWay)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto * enemy = findHeroByOwner(BLUE);
+	const int3 far(45, 50, 0);
+	place(BLUE, far);
+	EXPECT_TRUE(known(far).empty());
+	EXPECT_TRUE(red->getTile(far)->blockingObjects.empty());
+	EXPECT_EQ(access(far), EPathAccessibility::ACCESSIBLE);
+	EXPECT_EQ(gameState()->getTile(far)->visitableObjects.size(), 1);
+
+	const auto revision = red->getMemoryRevision();
+	place(BLUE, far + int3(1, 0, 0));
+	EXPECT_EQ(red->getMemoryRevision(), revision) << "nobody notices";
+	place(RED, far + int3(0, 2, 0));
+	EXPECT_NE(red->getMemoryRevision(), revision);
+	EXPECT_EQ(known(far + int3(1, 0, 0)), std::vector{enemy->id});
+	place(RED, {30, 30, 0});
+	EXPECT_TRUE(known(far + int3(1, 0, 0)).empty());
+}
+
+TEST_F(RememberedMapTest, ARememberedTileStaysWhereItIsWhileItSaysTheSame)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto gold = findObjectAt(GOLD)->id;
+	remove(gold);
+	place(BLUE, {45, 50, 0});
+	const auto * tile = red->getTile(GOLD); // A search kept between two commands holds such a tile.
+	const auto revision = red->getMemoryRevision();
+	place(BLUE, GOLD);
+	EXPECT_EQ(red->getTile(GOLD), tile);
+	EXPECT_EQ(known(GOLD), std::vector{gold});
+	EXPECT_EQ(red->getMemoryRevision(), revision);
+	place(BLUE, GOLD + int3(0, 4, 0));
+	EXPECT_EQ(red->getTile(GOLD), tile);
+	EXPECT_EQ(red->getMemoryRevision(), revision);
+}
+
+TEST_F(RememberedMapTest, WithoutConcealmentEverybodyIsToldTheTruth)
+{
+	ASSERT_NO_FATAL_FAILURE(RememberedObjectsTest::begin());
+	red = makeCallback(RED);
+	const auto mine = findObjectAt(MINE)->id;
+	const auto gold = findObjectAt(GOLD)->id;
+	setOwner(mine, BLUE);
+	remove(gold);
+	EXPECT_EQ(red->getObj(mine)->getOwner(), BLUE);
+	EXPECT_EQ(red->getObj(gold, false), nullptr);
+	EXPECT_EQ(access(GOLD), EPathAccessibility::ACCESSIBLE);
 }

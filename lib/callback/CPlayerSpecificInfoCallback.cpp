@@ -36,10 +36,10 @@ std::vector < const CGTownInstance *> CPlayerSpecificInfoCallback::getTownsInfo(
 	{
 		for(const auto & town : i.second.getTowns())
 		{
-			if(i.first == getPlayerID() || (!onlyOur && isVisibleFor(town, *getPlayerID())))
-			{
+			if(i.first == getPlayerID())
 				ret.push_back(town);
-			}
+			else if(const auto * known = onlyOur ? nullptr : getTown(town->id)) // As the player knows it, which may be with its last owner.
+				ret.push_back(known);
 		}
 	} //	for ( std::map<int, PlayerState>::iterator i=gameState().players.begin() ; i!=gameState().players.end();i++)
 	return ret;

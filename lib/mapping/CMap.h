@@ -176,6 +176,11 @@ public:
 	/// Shows previously hiiden object on map
 	void showObject(CGObjectInstance * obj);
 
+	/// Take down every tile where an object is shown or hidden from now on, or stop that.
+	void followTiles(bool follow);
+	/// The tiles taken down since the last call.
+	std::vector<int3> takeChangedTiles() { return std::exchange(changedTiles, {}); }
+
 	/// Remove objects and shifts object indicies.
 	/// Only for use in map editor / RMG
 	std::shared_ptr<CGObjectInstance> removeObject(ObjectInstanceID oldObject);
@@ -401,6 +406,9 @@ private:
 	std::vector<int3> protectedAdventureMobilityTiles;
 	governors::Jurisdiction governorJurisdiction;
 	newHorizonsGovernors::GovernorAdministrationState governorAdministration;
+
+	bool followsTiles = false; ///< not serialized, like the list
+	std::vector<int3> changedTiles;
 
 	/// a 3-dimensional array of terrain tiles
 	MapTilesStorage<TerrainTile> terrain;

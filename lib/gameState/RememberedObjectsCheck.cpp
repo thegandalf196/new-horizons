@@ -83,9 +83,9 @@ size_t RememberedObjectsCheck::compare(const CGameState & gs, const RememberedOb
 			const auto expected = memory.find(id);
 			const auto live = pictures.find(id);
 			const auto record = changed.find(id);
-			RememberedObjects::Record remembered;
+			RememberedObjects::Picture remembered;
 			if(record != changed.end())
-				remembered = record->second;
+				remembered = record->second.picture;
 			else if(live != pictures.end() && RememberedObjects::isExplored(gs, team, live->second))
 				remembered = live->second;
 

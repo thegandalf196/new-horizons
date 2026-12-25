@@ -183,6 +183,8 @@ size_t SightWatch::repaint(TeamCounts & team, uint16_t TileCounts::* kind, const
 				tile = static_cast<uint16_t>(tile + change);
 				if(darkness ? tile == 0 : change > 0 && tile == 1)
 					team.cameIntoView.push_back(position); // The last darkness left, or the first watcher came.
+				else if(darkness ? change > 0 && tile == 1 : tile == 0)
+					team.wentOutOfView.push_back(position);
 				++changed;
 			}
 		};
@@ -230,8 +232,11 @@ std::pair<SightWatch::Counts, SightWatch::Sources> SightWatch::count(const CGame
 		replace(result.first, std::nullopt, Source{watch.team, watch.center, watch.radius});
 	for(const auto & [area, lastDay] : darkAreas)
 		darken(result.first, area, true);
-	for(auto & team : result.first)
-		team.second.cameIntoView.clear();
+	for(auto & [team, watched] : result.first)
+	{
+		watched.cameIntoView.clear();
+		watched.wentOutOfView.clear();
+	}
 	return result;
 }
 
@@ -288,7 +293,10 @@ size_t SightWatch::rebuild(const CGameState & gs)
 		}
 	}
 	for(auto & [team, fresh] : freshCounts)
+	{
 		fresh.cameIntoView = std::move(counts.at(team).cameIntoView);
+		fresh.wentOutOfView = std::move(counts.at(team).wentOutOfView);
+	}
 	counts = std::move(freshCounts);
 	sources = std::move(freshSources);
 	if(different)
@@ -388,15 +396,21 @@ void SightWatch::checkAtTurnStart(const CGameState & gs, PlayerColor player)
 
 const std::vector<int3> & SightWatch::cameIntoView(TeamID team) const
 {
-	static const std::vector<int3> none;
-	const auto watched = counts.find(team);
-	return watched == counts.end() ? none : watched->second.cameIntoView;
+	return counts.at(team).cameIntoView;
+}
+
+const std::vector<int3> & SightWatch::wentOutOfView(TeamID team) const
+{
+	return counts.at(team).wentOutOfView;
 }
 
 void SightWatch::settle()
 {
-	for(auto & team : counts)
-		team.second.cameIntoView.clear();
+	for(auto & [team, watched] : counts)
+	{
+		watched.cameIntoView.clear();
+		watched.wentOutOfView.clear();
+	}
 }
 
 int SightWatch::watchers(TeamID team, const int3 & tile) const
@@ -433,10 +447,15 @@ bool SightWatch::conceals(const CGameState & gs, const CGObjectInstance & object
 	if(stage != Stage::CONCEAL || (object.ID != Obj::HERO && object.ID != Obj::BOAT))
 		return false;
 	const auto viewer = gs.players.find(player);
-	if(viewer == gs.players.end())
+	return viewer != gs.players.end() && conceals(gs, object, tile, viewer->second.team);
+}
+
+bool SightWatch::conceals(const CGameState & gs, const CGObjectInstance & object, const int3 & tile, TeamID viewer) const
+{
+	if(stage != Stage::CONCEAL || (object.ID != Obj::HERO && object.ID != Obj::BOAT))
 		return false;
 	const auto owner = gs.players.find(object.getOwner());
-	if(owner != gs.players.end() && owner->second.team == viewer->second.team)
+	if(owner != gs.players.end() && owner->second.team == viewer)
 		return false;
-	return !isSeenNow(gs, viewer->second.team, tile);
+	return !isSeenNow(gs, viewer, tile);
 }

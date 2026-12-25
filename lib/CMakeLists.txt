@@ -1363,6 +1363,7 @@ set(lib_MAIN_SRCS
 	gameState/RememberedObjects.cpp
 	gameState/RememberedObjectsCheck.cpp
 	entities/hero/ArmySpeedSpecialty.cpp
+	gameState/RememberedMap.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2074,6 +2075,7 @@ set(lib_MAIN_HEADERS
 	gameState/InfoAboutArmy.h
 	gameState/ReplayLog.h
 	gameState/ReplayPayload.h
+	gameState/RememberedMap.h
 	gameState/RememberedObjects.h
 	gameState/RememberedObjectsCheck.h
 	gameState/SightWatch.h

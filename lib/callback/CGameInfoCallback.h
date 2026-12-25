@@ -15,6 +15,7 @@
 struct SThievesGuildInfo;
 class ITranslator;
 class CPathfinder;
+class RememberedMap;
 class Player;
 
 class DLL_LINKAGE CGameInfoCallback : public MapInfoCallback
@@ -23,6 +24,8 @@ protected:
 	const CMap * getMapConstPtr() const override;
 	bool hasAccess(std::optional<PlayerColor> playerId) const;
 	bool canGetFullInfo(const CGObjectInstance *obj) const; //true we player owns obj or ally owns obj or privileged mode
+	/// The map as the player's team knows it. None: whoever asks is answered from the live map.
+	const RememberedMap * knownMap() const;
 
 public:
 	using IGameInfoCallback::getGuardingCreatures;
