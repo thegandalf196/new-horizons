@@ -78,9 +78,13 @@ int32_t reducedCost(const CGHeroInstance & hero, const spells::Spell & spell, in
 	if(cost <= 0)
 		return cost;
 	int64_t result = cost;
-	if(hero.hasBonusOfType(BonusType::SPELL_COST_PERCENTAGE))
+	const bool ownPrice = hero.hasBonusOfType(BonusType::SINGLE_SPELL_COST);
+	if(ownPrice || hero.hasBonusOfType(BonusType::SPELL_COST_PERCENTAGE))
 	{
-		const int64_t percent = std::max(0, 100 + forSchoolOrAll(hero, spell, BonusType::SPELL_COST_PERCENTAGE));
+		int64_t percent = 100 + forSchoolOrAll(hero, spell, BonusType::SPELL_COST_PERCENTAGE);
+		if(ownPrice)
+			percent += hero.valOfBonuses(BonusType::SINGLE_SPELL_COST, BonusSubtypeID(spell.getId()));
+		percent = std::max<int64_t>(0, percent);
 		result = (result * percent + 99) / 100;
 	}
 	if(hero.hasBonusOfType(BonusType::ELEMENT_SPELL_COST))

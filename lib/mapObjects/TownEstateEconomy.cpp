@@ -8,6 +8,7 @@
 #include "StdInc.h"
 #include "CGTownInstance.h"
 #include "CGHeroInstance.h"
+#include "ItemDay.h"
 #include "NewHorizonsEstates.h"
 #include "NewHorizonsEstatesPolicy.h"
 #include "EstatesStewardship.h"
@@ -243,6 +244,24 @@ double CGTownInstance::getResourceExchangeEffectiveness(GameResID sell, GameResI
 	return IMarket::getResourceExchangeEffectiveness(sell, buy);
 }
 
+namespace
+{
+/// The better of the two heroes in the town: their items do not add up.
+void reduceByItems(const CGTownInstance & town, TResources & cost)
+{
+	int32_t change = 0;
+	for(const auto * hero : {town.getVisitingHero(), town.getGarrisonHero()})
+		if(hero && hero->getOwner() == town.getOwner() && hero->hasBonusOfType(BonusType::BUILDING_COST))
+			change = std::min(change, newHorizonsItemDay::mapEffect(*hero, BonusType::BUILDING_COST));
+	if(change >= 0)
+		return;
+	const int64_t kept = std::max(0, 100 + change);
+	for(const auto resource : {EGameResID::GOLD, EGameResID::WOOD, EGameResID::ORE})
+		if(cost[resource] > 0)
+			cost[resource] = static_cast<TResource>((cost[resource] * kept + 99) / 100);
+}
+}
+
 TResources CGTownInstance::getBuildingCost(const BuildingID & buildingID) const
 {
 	if (vstd::contains(getTown()->buildings, buildingID))
@@ -251,6 +270,7 @@ TResources CGTownInstance::getBuildingCost(const BuildingID & buildingID) const
 		scaleHallGold(*this, buildingID, cost, "hallCostPercent");
 		cost = newHorizonsEstates::buildingCost(cost,
 			newHorizonsEstates::townHasPerk(*this, "new-horizons:estates.architect"));
+		reduceByItems(*this, cost);
 		cost = newHorizonsGovernors::applyQuarryConstructionDiscount(*this, std::move(cost));
 		cost = newHorizonsGovernors::applyForestryConstructionDiscount(*this, std::move(cost));
 		if(const auto specialty = newHorizonsTowns::specializationRule(*this);

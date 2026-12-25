@@ -208,12 +208,12 @@ TEST_F(NewBodyAndHeadItemsTest, CrownRaisesOneFallenUndeadStack)
 	};
 	kill(living);
 	kill(first);
-	itemRoundEffects::beginRound(*gameHandler, *battle());
+	itemRoundEffects::beginRound(*gameHandler, *battle(), false);
 	EXPECT_FALSE(living->alive());
 	EXPECT_TRUE(first->alive());
 	EXPECT_EQ(first->getCount(), 20);
 	kill(second);
-	itemRoundEffects::beginRound(*gameHandler, *battle());
+	itemRoundEffects::beginRound(*gameHandler, *battle(), false);
 	EXPECT_FALSE(second->alive()) << "once in a battle";
 }
 

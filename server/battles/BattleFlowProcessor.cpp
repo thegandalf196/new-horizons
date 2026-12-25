@@ -474,7 +474,7 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 	if(!isFirstRound)
 		battleAcademySpecialties::regenerateMana(*gameHandler, battle);
 	battleFortressSpecialties::healHydras(*gameHandler, battle);
-	itemRoundEffects::beginRound(*gameHandler, battle);
+	itemRoundEffects::beginRound(*gameHandler, battle, isFirstRound);
 	resolveDemonicGates(battle, false);
 	battleElementalTides::beginRound(*gameHandler, battle);
 

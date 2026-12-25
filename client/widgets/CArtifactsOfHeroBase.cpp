@@ -20,6 +20,7 @@
 #include "../CPlayerInterface.h"
 #include "../render/Colors.h"
 
+#include "../../lib/spells/ItemGrimoire.h"
 #include "../../lib/bonuses/ItemEffects.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
@@ -344,6 +345,14 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 			boost::replace_all(line, "%HERO%", GAME->translator().translate(curHero->getNameTextID()));
 			boost::replace_all(line, "%CHANGE%", change);
 			artPlace->text += "\n\n" + line;
+		}
+
+		if(const auto open = itemGrimoire::openSpell(*curHero); open.hasValue() && itemGrimoire::sourceOf(*curHero, open) == BonusSourceID(curArt->getTypeId()))
+		{
+			auto pages = MetaString::createFromTextID("new-horizons.artifact.openPage");
+			pages.replaceName(open);
+			pages.replaceName(itemGrimoire::openSpell(*curHero, 1));
+			artPlace->text += "\n\n" + pages.toString(&GAME->translator());
 		}
 
 		// If the artifact has charges, add charges information

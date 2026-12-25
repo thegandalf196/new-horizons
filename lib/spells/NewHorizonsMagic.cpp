@@ -1540,8 +1540,10 @@ bool physicalPoisonEnabled(const JsonNode & rules, SpellID spell)
 
 int poisonBaseBonusPercent(const CGHeroInstance * hero)
 {
-	return hero && hero->hasActivePerk(std::string(NATURE_MAGIC_SKILL), std::string(NATURE_VENOMANCER))
-		? 20 : 0;
+	if(!hero)
+		return 0;
+	const int perk = hero->hasActivePerk(std::string(NATURE_MAGIC_SKILL), std::string(NATURE_VENOMANCER)) ? 20 : 0;
+	return perk + std::max(0, hero->valOfBonuses(BonusType::POISON_DAMAGE));
 }
 
 int64_t poisonBaseDamage(const int32_t spellPower, const int schoolRankCoefficientPercent)

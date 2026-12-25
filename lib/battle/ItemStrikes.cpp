@@ -1,0 +1,28 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "ItemStrikes.h"
+
+#include "BattleAttackInfo.h"
+#include "Unit.h"
+#include "../bonuses/Bonus.h"
+#include "../bonuses/BonusSelector.h"
+
+namespace itemStrikes
+{
+int32_t firstMeleeDamagePercent(const BattleAttackInfo & attack)
+{
+	if(!attack.attacker || attack.shooting || !attack.physicalDamage || attack.secondaryAttack
+		|| !attack.attacker->mayHaveBonusType(BonusType::FIRST_MELEE_DAMAGE))
+		return 0;
+	static const CSelector spent = Selector::type()(BonusType::FIRST_MELEE_DAMAGE)
+		.And(Selector::sourceTypeSel(BonusSource::OTHER));
+	return attack.attacker->hasBonus(spent) ? 0 : attack.attacker->valOfBonuses(BonusType::FIRST_MELEE_DAMAGE);
+}
+
+std::optional<Bonus> spentFirstMelee(const BattleAttackInfo & attack)
+{
+	if(firstMeleeDamagePercent(attack) <= 0)
+		return std::nullopt;
+	return Bonus(BonusDuration::ONE_BATTLE, BonusType::FIRST_MELEE_DAMAGE, BonusSource::OTHER, 0, BonusSourceID());
+}
+}

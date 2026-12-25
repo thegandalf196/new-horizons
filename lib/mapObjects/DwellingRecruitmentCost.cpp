@@ -72,7 +72,7 @@ TResources CGDwelling::getTotalRecruitmentCost(CreatureID creature, int32_t amou
 	if(newHorizonsEstates::usesRecruitmentLedger(buyer, creature))
 		cost = newHorizonsEstates::quoteFor(getRecruitmentCost(creature), amount,
 			projectedLedger ? *projectedLedger : newHorizonsEstates::recruitmentLedger(buyer), buyer, creature).cost;
-	else if(specialty.permille > 0)
+	else if(specialty.permille > 0 || specialty.goldPercent > 0)
 		cost = newHorizonsEstates::quoteRecruitment(getRecruitmentCost(creature), amount, {}, false, specialty).cost;
 	else
 	{
@@ -111,7 +111,7 @@ int32_t CGDwelling::getRecruitmentAmount(CreatureID creature, const ResourceSet 
 		return newHorizonsEstates::affordableRecruitment(getRecruitmentCost(creature), resources, available,
 			projectedLedger ? *projectedLedger : newHorizonsEstates::recruitmentLedger(buyer),
 			newHorizonsEstates::usesConscriptionLedger(buyer, creature), specialty);
-	if(specialty.permille > 0)
+	if(specialty.permille > 0 || specialty.goldPercent > 0)
 		return newHorizonsEstates::affordableRecruitment(getRecruitmentCost(creature), resources, available, {}, false,
 			specialty);
 	const bool discount = buyer && buyer->getOwner().isValidPlayer()

@@ -19,8 +19,15 @@ namespace newHorizonsMirrorScales
 /// Stacking key of the battle-long marker of a stack that has turned its spell.
 inline constexpr auto SPENT_MARKER = "newHorizons.mirrorScales.spent";
 
-/// The stack has Mirror Scales and has not used them in this battle.
+/// Stacking key of the marker of the stack for which the item of its hero has turned a spell.
+inline constexpr auto ITEM_SPENT_MARKER = "newHorizons.mirrorItem.spent";
+
+/// An item gives the ability to the whole army of a hero, once in a battle for all of them.
+DLL_LINKAGE bool itemReady(const CBattleInfoCallback & battle, const battle::Unit & bearer);
+/// The stack has Mirror Scales of its own and has not used them in this battle.
 DLL_LINKAGE bool ready(const battle::Unit & bearer);
+/// Whether a forecast has to reckon with a turned spell: Mirror Scales, used or not, or a ready item.
+DLL_LINKAGE bool mayTurn(const CBattleInfoCallback & battle, const battle::Unit & bearer);
 /// The nearest living enemy stack of the bearer by hex distance, ties to the
 /// lower unit id; war machines are skipped. Null when there is none.
 DLL_LINKAGE const battle::Unit * nearestEnemy(const CBattleInfoCallback & battle, const battle::Unit & bearer);

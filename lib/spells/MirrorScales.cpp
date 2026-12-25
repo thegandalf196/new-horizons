@@ -17,15 +17,41 @@
 
 namespace newHorizonsMirrorScales
 {
+namespace
+{
+bool carries(const battle::Unit & unit, const char * marker)
+{
+	const auto markers = unit.getBonuses(Selector::type()(BonusType::NONE));
+	return std::any_of(markers->begin(), markers->end(), [marker](const auto & bonus) { return bonus->stacking == marker; });
+}
+
+bool hasOwnScales(const battle::Unit & unit)
+{
+	static const CSelector own = Selector::type()(BonusType::MAGIC_MIRROR)
+		.And(CSelector([](const Bonus * bonus) { return bonus->source != BonusSource::ARTIFACT; }));
+	return unit.mayHaveBonusType(BonusType::MAGIC_MIRROR) && unit.valOfBonuses(own) > 0;
+}
+}
+
 bool ready(const battle::Unit & bearer)
 {
-	if(bearer.valOfBonuses(BonusType::MAGIC_MIRROR) <= 0)
+	return hasOwnScales(bearer) && !carries(bearer, SPENT_MARKER);
+}
+
+bool mayTurn(const CBattleInfoCallback & battle, const battle::Unit & bearer)
+{
+	return hasOwnScales(bearer) || itemReady(battle, bearer);
+}
+
+bool itemReady(const CBattleInfoCallback & battle, const battle::Unit & bearer)
+{
+	static const CSelector lent = Selector::type()(BonusType::MAGIC_MIRROR).And(Selector::sourceTypeSel(BonusSource::ARTIFACT));
+	if(!bearer.mayHaveBonusType(BonusType::MAGIC_MIRROR) || !bearer.hasBonus(lent))
 		return false;
-	const auto markers = bearer.getBonuses(Selector::type()(BonusType::NONE));
-	return std::none_of(markers->begin(), markers->end(), [](const auto & bonus)
+	return battle.battleGetUnitsIf([&bearer](const battle::Unit * unit)
 	{
-		return bonus->stacking == SPENT_MARKER;
-	});
+		return unit->unitSide() == bearer.unitSide() && carries(*unit, ITEM_SPENT_MARKER);
+	}).empty();
 }
 
 const battle::Unit * nearestEnemy(const CBattleInfoCallback & battle, const battle::Unit & bearer)
@@ -55,7 +81,7 @@ const battle::Unit * turnedTo(const spells::Mechanics & cast, const battle::Unit
 		|| spell->getJsonKey() == "new-horizons:forceLance"
 		|| spell->getLevelInfo(cast.getRangeLevel()).range != std::vector<int>{0})
 		return nullptr;
-	if(battle->battleGetOwner(&target) == cast.getCasterColor() || !ready(target))
+	if(battle->battleGetOwner(&target) == cast.getCasterColor() || (!ready(target) && !itemReady(*battle, target)))
 		return nullptr;
 	return nearestEnemy(*battle, target);
 }
@@ -63,10 +89,11 @@ const battle::Unit * turnedTo(const spells::Mechanics & cast, const battle::Unit
 void spend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & bearer)
 {
 	// Nonmagical OTHER metadata: no dispel or cleanse removes it. The value 2 sets it
-	// apart from the Disrupted Supply (1) and Unshakable Faith (3) markers, because
+	// apart from the Disrupted Supply (1) and Unshakable Faith (3) markers and from that of an item (4), because
 	// effect removal does not compare `stacking`.
-	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, 2, BonusSourceID());
-	marker.stacking = SPENT_MARKER;
+	const bool own = ready(bearer);
+	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::OTHER, own ? 2 : 4, BonusSourceID());
+	marker.stacking = own ? SPENT_MARKER : ITEM_SPENT_MARKER;
 	SetStackEffect spent;
 	spent.battleID = battle.getBattle()->getBattleID();
 	spent.toUpdate.emplace_back(bearer.unitId(), std::vector<Bonus>{marker});
@@ -76,7 +103,10 @@ void spend(ServerCallback & server, const CBattleInfoCallback & battle, const ba
 MetaString turnedLine(const battle::Unit & bearer, const battle::Unit & receiver, const CSpell & spell)
 {
 	MetaString line;
-	line.appendRawString("The Mirror Scales of the %s turn %s onto the %s.");
+	// A stack uses its own scales first, so this marker means that the item has turned this spell.
+	line.appendRawString(carries(bearer, ITEM_SPENT_MARKER)
+		? "Before the %s, a shield like still water turns %s onto the %s."
+		: "The Mirror Scales of the %s turn %s onto the %s.");
 	bearer.addNameReplacement(line, bearer.getCount());
 	line.replaceName(spell.getId());
 	receiver.addNameReplacement(line, receiver.getCount());

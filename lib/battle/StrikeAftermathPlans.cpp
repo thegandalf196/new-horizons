@@ -7,6 +7,7 @@
 #include "NewHorizonsBeasts.h"
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
+#include "ItemStrikes.h"
 #include "NewHorizonsAcademySpecialties.h"
 #include "NewHorizonsAttackControllers.h"
 #include "NewHorizonsChargeSpecialties.h"
@@ -81,6 +82,13 @@ std::vector<EffectPlan> primaryPlans(const CBattleInfoCallback & battle, const B
 		result.push_back(newHorizonsChargeSpecialties::lanceFormation(battle, attack));
 	if(auto dust = graveDustPlan(battle, attack, hit); !dust.add.empty())
 		result.push_back(std::move(dust));
+	if(auto spent = hit.landed ? itemStrikes::spentFirstMelee(attack) : std::nullopt)
+	{
+		EffectPlan own;
+		own.target = attack.attacker->unitId();
+		own.add.push_back(std::move(*spent));
+		result.push_back(std::move(own));
+	}
 	if(hit.landed)
 	{
 		result.push_back(newHorizonsFactionSpellDamage::exposedWeakness(battle, attack));

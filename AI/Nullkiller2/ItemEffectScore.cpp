@@ -87,6 +87,28 @@ int32_t worth(const Bonus & bonus)
 			return -bonus.val * 20;
 		case BonusType::FIRST_FALLEN_RISES:
 			return bonus.val * 200;
+		case BonusType::SINGLE_SPELL_COST:
+			return -bonus.val * 40;
+		case BonusType::BUILDING_COST: // only while the hero stands in a town that builds
+			return -bonus.val * 200;
+		case BonusType::RECRUITMENT_COST:
+			return -bonus.val * 500;
+		case BonusType::POISON_DAMAGE:
+			return bonus.val * 60;
+		case BonusType::FIRST_MELEE_DAMAGE: // one attack of about four
+			return bonus.val * 250;
+		case BonusType::MELEE_BURN:
+			return bonus.val * 500;
+		case BonusType::SPELL_ARC:
+			return bonus.val * 60;
+		case BonusType::ROUND_CLEANSE:
+			return bonus.val * 5000;
+		case BonusType::OPENING_BLOOD_PRICE: // creatures lost in every battle
+			return -bonus.val * 1200;
+		case BonusType::OPEN_PAGE_SPELL:
+			return bonus.val * 1000;
+		case BonusType::MAGIC_MIRROR: // once in a battle for the whole army
+			return bonus.source == BonusSource::ARTIFACT ? 9000 : 0;
 		case BonusType::ORDER_DAMAGE: // while that Order is active
 			return bonus.val * 200;
 		default:

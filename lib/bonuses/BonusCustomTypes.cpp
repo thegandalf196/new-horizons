@@ -198,6 +198,8 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::SPELL_AFTER_ATTACK:
 		case BonusType::SPELL_BEFORE_ATTACK:
 		case BonusType::SINGLE_SPELL_POWER:
+		case BonusType::SINGLE_SPELL_COST:
+		case BonusType::SPELL_ARC:
 		case BonusType::SPECIFIC_SPELL_POWER:
 		case BonusType::MORE_DAMAGE_FROM_SPELL:
 		case BonusType::ADJACENT_SPELLCASTER:

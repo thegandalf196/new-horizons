@@ -859,6 +859,7 @@ set(test_SRCS
 		server/battles/ReworkedSpellItemsTest.cpp
 		server/battles/ReworkedCompanionItemsTest.cpp
 		server/battles/NewBodyAndHeadItemsTest.cpp
+		server/battles/NewHandItemsTest.cpp
 		server/battles/ReworkedTrinketsTest.cpp
 		server/battles/ItemEffectsTest.cpp
 		server/battles/ReworkedArmorAndAmmunitionTest.cpp
@@ -1244,6 +1245,7 @@ set(test_SRCS
 		server/queries/NewHorizonsGlyphsOfFearTest.cpp
 		server/NewHorizonsEconomyTest.cpp
 		server/NewHorizonsEstatesPricesTest.cpp
+		server/NewTownItemsTest.cpp
 		server/NewHorizonsDomesticationTest.cpp
 		hero/HistoricalLevelOfferFixture.h
 		hero/PinnedStartingPerks.h

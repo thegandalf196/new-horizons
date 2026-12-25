@@ -1735,5 +1735,351 @@
 			"description": "While equipped, enemy creatures have -3 Initiative in the first round of each battle.",
 			"event": "Five small flames burn on the fingers of a wax hand. The guards around it are fast asleep."
 		}
+	},
+	"copperStormRod": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"arc": {
+				"type": "SPELL_ARC",
+				"subtype": "core:lightningBolt",
+				"val": 40,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/copperStormRod-44.png",
+			"scenarioBonus": "nh/artifacts/copperStormRod-58x64.png",
+			"map": "nh/artifacts/copperStormRod-map.png"
+		},
+		"text": {
+			"name": "Copper Storm Rod",
+			"description": "While equipped, the hero's Lightning Bolt also hits one enemy next to the target for 40% of its damage.",
+			"event": "A copper rod stands alone on the hill. The grass around it is black, and it hums a little when you come near."
+		}
+	},
+	"ritualWaveDagger": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"mana": {
+				"type": "COMBAT_MANA_BONUS",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"blood": {
+				"type": "OPENING_BLOOD_PRICE",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ritualWaveDagger-44.png",
+			"scenarioBonus": "nh/artifacts/ritualWaveDagger-58x64.png",
+			"map": "nh/artifacts/ritualWaveDagger-map.png"
+		},
+		"text": {
+			"name": "Ritual Wave-Dagger",
+			"description": "While equipped, the hero has 20 more Mana in each battle. When a battle begins, 3% of your largest living stack die, at least one creature.",
+			"event": "The blade is wavy like water, and the altar below it is very clean. Your soldiers would like to leave now."
+		}
+	},
+	"kilnheartFalchion": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			},
+			"burn": {
+				"type": "MELEE_BURN",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/kilnheartFalchion-44.png",
+			"scenarioBonus": "nh/artifacts/kilnheartFalchion-58x64.png",
+			"map": "nh/artifacts/kilnheartFalchion-map.png"
+		},
+		"text": {
+			"name": "Kilnheart Falchion",
+			"description": "While equipped, the hero's Fire spells deal 10% more damage. The melee attacks of your creatures set the target on fire: at its next turn it takes 10% of that damage again.",
+			"event": "The potter used it to stir the kiln. The kiln has been cold for a hundred years, and the blade still glows."
+		}
+	},
+	"serpentWand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"poison": {
+				"type": "POISON_DAMAGE",
+				"val": 30,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/serpentWand-44.png",
+			"scenarioBonus": "nh/artifacts/serpentWand-58x64.png",
+			"map": "nh/artifacts/serpentWand-map.png"
+		},
+		"text": {
+			"name": "Serpent Wand",
+			"description": "While equipped, the Poison that the hero's spells and creatures cause deals 30% more damage.",
+			"event": "You reach for a stick, and the stick bites the air next to your hand. After that you get along."
+		}
+	},
+	"goldenSickle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"nature": {
+				"type": "SPELL_COST_PERCENTAGE",
+				"subtype": "new-horizons:nature",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"cure": {
+				"type": "SINGLE_SPELL_COST",
+				"subtype": "core:cure",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"resurrection": {
+				"type": "SINGLE_SPELL_COST",
+				"subtype": "core:resurrection",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"reanimate": {
+				"type": "SINGLE_SPELL_COST",
+				"subtype": "new-horizons:reanimate",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/goldenSickle-44.png",
+			"scenarioBonus": "nh/artifacts/goldenSickle-58x64.png",
+			"map": "nh/artifacts/goldenSickle-map.png"
+		},
+		"text": {
+			"name": "Golden Sickle",
+			"description": "While equipped, the hero's Nature spells, and Cure, Re-animate and Resurrection, cost 15% less Mana.",
+			"event": "Under an old oak lies a golden sickle. The mistletoe above it has grown back since."
+		}
+	},
+	"raidersBeardedAxe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"first": {
+				"type": "FIRST_MELEE_DAMAGE",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/raidersBeardedAxe-44.png",
+			"scenarioBonus": "nh/artifacts/raidersBeardedAxe-58x64.png",
+			"map": "nh/artifacts/raidersBeardedAxe-map.png"
+		},
+		"text": {
+			"name": "Raider's Bearded Axe",
+			"description": "While equipped, each of your creature stacks deals +15% damage with its first melee attack or retaliation in a battle.",
+			"event": "A longship rots on the beach. The axe in its mast is as sharp as on the first day, and that was always the best one."
+		}
+	},
+	"quillOfEdicts": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"edict": {
+				"type": "BUILDING_COST",
+				"val": -10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/quillOfEdicts-44.png",
+			"scenarioBonus": "nh/artifacts/quillOfEdicts-58x64.png",
+			"map": "nh/artifacts/quillOfEdicts-map.png"
+		},
+		"text": {
+			"name": "Quill of Edicts",
+			"description": "While equipped, buildings cost 10% less Gold, Wood and Ore in a town of yours where the hero stands. The hero must have worn the quill since the morning.",
+			"event": "A white quill lies on a desk in an abandoned hall. When you touch it, it begins to write an order in your name."
+		}
+	},
+	"honestScales": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"price": {
+				"type": "RECRUITMENT_COST",
+				"val": -5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/honestScales-44.png",
+			"scenarioBonus": "nh/artifacts/honestScales-58x64.png",
+			"map": "nh/artifacts/honestScales-map.png"
+		},
+		"text": {
+			"name": "Honest Scales",
+			"description": "While equipped, the hero pays 5% less Gold for creatures. The hero must have worn the scales since the morning.",
+			"event": "The merchant went bankrupt, and everybody liked him. His scales are for sale, at exactly the right price."
+		}
+	},
+	"swingingCenser": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"smoke": {
+				"type": "ROUND_CLEANSE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/swingingCenser-44.png",
+			"scenarioBonus": "nh/artifacts/swingingCenser-58x64.png",
+			"map": "nh/artifacts/swingingCenser-map.png"
+		},
+		"text": {
+			"name": "Swinging Censer",
+			"description": "While equipped, at the start of each round, 1 harmful spell or Poison ends on one of your creature stacks: the one that would last longest.",
+			"event": "Smoke hangs between the pillars, but there is no fire and no priest. The censer swings by itself."
+		}
+	},
+	"stillWaterShield": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"turn": {
+				"type": "MAGIC_MIRROR",
+				"val": 100,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/stillWaterShield-44.png",
+			"scenarioBonus": "nh/artifacts/stillWaterShield-58x64.png",
+			"map": "nh/artifacts/stillWaterShield-map.png"
+		},
+		"text": {
+			"name": "Still-Water Shield",
+			"description": "While equipped, once in each battle, the first harmful spell that the enemy hero casts on a single stack of yours hits the nearest enemy stack instead.",
+			"event": "You look into the mountain lake, and your face looks back a little late. When you reach in, you hold a shield."
+		}
+	},
+	"liddedGrimoire": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"page": {
+				"type": "OPEN_PAGE_SPELL",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/liddedGrimoire-44.png",
+			"scenarioBonus": "nh/artifacts/liddedGrimoire-58x64.png",
+			"map": "nh/artifacts/liddedGrimoire-map.png"
+		},
+		"text": {
+			"name": "Lidded Grimoire",
+			"description": "While equipped, the hero can cast one combat spell of levels 1 to 3 from the open page. The page turns every week, and the book shows the next one.",
+			"event": "The book on the lectern opens one eye. It looks at you, turns a page, and closes the eye again."
+		}
 	}
 }

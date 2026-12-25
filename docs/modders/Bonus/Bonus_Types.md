@@ -625,6 +625,68 @@ Once in each battle, when a round begins, the first destroyed stack among the af
 
 - val: share of its creatures in percent
 
+### SINGLE_SPELL_COST
+
+Changes the Mana cost of one spell for affected hero
+
+- subtype: spell
+- val: change in percent, for example -15
+
+### BUILDING_COST
+
+Changes the Gold, Wood and Ore that a building costs in a town of the same player where affected hero stands. An item counts only if the hero wore it when the day began
+
+- val: change in percent
+
+### RECRUITMENT_COST
+
+Changes the Gold that affected hero pays for creatures. An item counts only if the hero wore it when the day began
+
+- val: change in percent
+
+### POISON_DAMAGE
+
+Poison that affected creature or hero causes deals more damage. Adds to Natural Venom and to other bonuses of the same kind
+
+- val: additional damage in percent
+
+### FIRST_MELEE_DAMAGE
+
+Affected creature deals more damage with its first melee attack or retaliation in a battle
+
+- val: additional damage in percent
+
+### MELEE_BURN
+
+Melee attacks of affected creature set the target on fire: it takes Fire damage at its next turn
+
+- val: share of the damage dealt, in percent
+
+### SPELL_ARC
+
+A damage spell of affected hero also hits one enemy next to the target
+
+- subtype: spell
+- val: share of the full damage against that enemy, in percent
+
+### ROUND_CLEANSE
+
+At the start of each round, removes harmful effects from the creatures of affected hero. The effect with the longest time left goes first
+
+- val: number of effects
+
+### OPENING_BLOOD_PRICE
+
+When a battle begins, a share of the largest living stack of affected hero dies. At least one creature dies and at least one stays
+
+- val: share in percent
+
+### OPEN_PAGE_SPELL
+
+Affected hero can cast one spell of the levels up to val. The spells follow each other in an order that is fixed for the whole game, one each week
+
+- val: highest level of the spells
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

@@ -11,11 +11,21 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+#include "../../lib/battle/resistance/DamageClassification.h"
+#include "../../lib/spells/NewHorizonsPurify.h"
 
 namespace itemRoundEffects
 {
 namespace
 {
+void announce(CGameHandler & handler, const CBattleInfoCallback & battle, MetaString line)
+{
+	BattleLogMessage message;
+	message.battleID = battle.getBattle()->getBattleID();
+	message.lines.push_back(std::move(line));
+	handler.sendAndApply(message);
+}
+
 /// A stack that has risen carries the effect itself, from no item: no other stack of its side follows.
 bool hasRisen(const battle::Unit & unit)
 {
@@ -69,20 +79,131 @@ void raiseFirstFallen(CGameHandler & handler, const CBattleInfoCallback & battle
 		BonusType::FIRST_FALLEN_RISES, BonusSource::OTHER, 0, BonusSourceID())});
 	handler.sendAndApply(marker);
 
-	BattleLogMessage message;
-	message.battleID = changed.battleID;
 	MetaString line;
 	line.appendTextID("new-horizons.artifact.firstFallenRises");
 	line.replaceNumber(state->getCount());
 	line.replaceName(unit.creatureId(), state->getCount());
-	message.lines.push_back(std::move(line));
-	handler.sendAndApply(message);
+	announce(handler, battle, std::move(line));
+}
+
+/// A share of the largest living stack dies. A stack of one creature is spared.
+void payInBlood(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+{
+	const int64_t percent = std::clamp(hero.valOfBonuses(BonusType::OPENING_BLOOD_PRICE), 0, 100);
+	if(percent <= 0)
+		return;
+	const CStack * largest = nullptr;
+	for(const auto * stack : battle.battleGetAllStacks(false))
+		if(stack->unitSide() == side && stack->alive() && !stack->isSummoned() && !stack->isClone()
+			&& stack->hasBonusOfType(BonusType::LIVING) && (!largest || stack->getCount() > largest->getCount()))
+			largest = stack;
+	if(!largest || largest->getCount() < 2)
+		return;
+	const int64_t dying = std::clamp<int64_t>(largest->getCount() * percent / 100, 1, largest->getCount() - 1);
+	const battle::DamageContext context{battle::DamageClass::HEALTH_COST, battle::DamageOrigin::OTHER};
+	BattleStackAttacked hit;
+	hit.attackerID = -1;
+	hit.stackAttacked = largest->unitId();
+	hit.damageAmount = dying * largest->getMaxHealth();
+	CStack::prepareAttacked(hit, handler.getRandomGenerator(), largest->acquireState(), battle::damageKind(context),
+		false, false, battle::DamageProvenance::OTHER, nullptr, &context);
+	const auto killed = hit.killedAmount;
+	StacksInjured injury;
+	injury.battleID = battle.getBattle()->getBattleID();
+	injury.stacks.push_back(std::move(hit));
+	handler.sendAndApply(injury);
+	MetaString line;
+	line.appendTextID("new-horizons.artifact.bloodPrice");
+	line.replaceNumber(killed);
+	line.replaceName(largest->creatureId(), killed);
+	announce(handler, battle, std::move(line));
+}
+
+struct Harm
+{
+	const battle::Unit * unit = nullptr;
+	/// The harmful spell; none for stored Poison.
+	SpellID spell;
+	int32_t rounds = 0;
+};
+
+int32_t longestRounds(const std::vector<Bonus> & effects)
+{
+	int32_t result = 0;
+	for(const auto & effect : effects)
+		result = std::max<int32_t>(result, effect.turnsRemain > 0 ? effect.turnsRemain : std::numeric_limits<int32_t>::max());
+	return result;
+}
+
+/// The harmful effect with the longest time left among the creatures that the side commands.
+std::optional<Harm> longestHarm(const CBattleInfoCallback & battle, BattleSide side)
+{
+	std::optional<Harm> result;
+	const auto consider = [&result](const Harm & harm)
+	{
+		if(harm.rounds > 0 && (!result || harm.rounds > result->rounds))
+			result = harm;
+	};
+	for(const auto * unit : battle.battleGetAllUnits(false))
+	{
+		if(!unit->alive() || unit->isGhost() || battle.playerToSide(battle.battleGetOwner(unit)) != side)
+			continue;
+		for(const auto & spell : newHorizonsPurify::eligibleSpellEffectGroups(battle.getBattle()->getMagicRules(), unit))
+			consider({unit, spell, longestRounds(newHorizonsPurify::spellEffectGroupBonuses(unit, spell))});
+		if(newHorizonsPurify::hasPhysicalPoison(unit))
+			consider({unit, SpellID::NONE, unit->acquireState()->physicalPoisonActivationsRemaining});
+	}
+	return result;
+}
+
+bool cleanse(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side)
+{
+	const auto harm = longestHarm(battle, side);
+	if(!harm)
+		return false;
+	const auto battleID = battle.getBattle()->getBattleID();
+	MetaString line;
+	if(harm->spell.hasValue())
+	{
+		SetStackEffect removed;
+		removed.battleID = battleID;
+		removed.toRemove.emplace_back(harm->unit->unitId(), newHorizonsPurify::spellEffectGroupBonuses(harm->unit, harm->spell));
+		handler.sendAndApply(removed);
+		line.appendTextID("new-horizons.artifact.censerSpell");
+		line.replaceName(harm->spell);
+	}
+	else
+	{
+		auto state = harm->unit->acquireState();
+		if(!newHorizonsPurify::clearPhysicalPoison(state.get()))
+			return false;
+		BattleUnitsChanged changed;
+		changed.battleID = battleID;
+		UnitChanges update(state->unitId(), UnitChanges::EOperation::UPDATE);
+		update.data = state->save();
+		changed.changedStacks.push_back(std::move(update));
+		handler.sendAndApply(changed);
+		line.appendTextID("new-horizons.artifact.censerPoison");
+	}
+	line.replaceName(harm->unit->creatureId(), harm->unit->getCount());
+	announce(handler, battle, std::move(line));
+	return true;
 }
 }
 
-void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle)
+void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle, bool firstRound)
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
 		raiseFirstFallen(handler, battle, side);
+		const auto * hero = battle.battleGetFightingHero(side);
+		if(!hero)
+			continue;
+		if(firstRound)
+			payInBlood(handler, battle, side, *hero);
+		for(int32_t left = hero->valOfBonuses(BonusType::ROUND_CLEANSE); left > 0; --left)
+			if(!cleanse(handler, battle, side))
+				break;
+	}
 }
 }

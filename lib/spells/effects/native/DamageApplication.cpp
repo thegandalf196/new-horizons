@@ -138,6 +138,49 @@ std::pair<int64_t, int64_t> Damage::collateral(const nativeEvents::Context & con
 	return result;
 }
 
+namespace
+{
+int32_t arcPercent(const Mechanics & mechanics)
+{
+	const auto * hero = mechanics.isGenuineHeroCast() ? mechanics.getHeroCaster() : nullptr;
+	return hero ? std::clamp(hero->valOfBonuses(BonusType::SPELL_ARC, BonusSubtypeID(mechanics.getSpellId())), 0, 100) : 0;
+}
+
+/// The strongest enemy of the caster next to the target; of equals the one that came first.
+const battle::Unit * arcNeighbour(const nativeEvents::Context & context, const Mechanics & mechanics, const battle::Unit & target)
+{
+	const battle::Unit * result = nullptr;
+	for(const auto * unit : context.battle.battleAdjacentUnits(&target))
+	{
+		if(!unit->isValidTarget(false) || context.battle.battleGetOwner(unit) == mechanics.getCasterColor()
+			|| !mechanics.isReceptive(unit))
+			continue;
+		if(!result || unit->getAvailableHealth() > result->getAvailableHealth()
+			|| (unit->getAvailableHealth() == result->getAvailableHealth() && unit->unitId() < result->unitId()))
+			result = unit;
+	}
+	return result;
+}
+}
+
+void Damage::arc(const nativeEvents::Context & context, const Mechanics * mechanics,
+	const battle::Unit * neighbour, int32_t percent) const
+{
+	if(!neighbour || !neighbour->alive() || mechanics->wouldResist(neighbour))
+		return;
+	const int64_t whole = damageForTarget(0, mechanics, neighbour);
+	const int64_t amount = whole / 100 * percent + whole % 100 * percent / 100;
+	if(amount <= 0)
+		return;
+	context.server.recordResolvedSpellRecipient(neighbour->unitId());
+	const auto damageContext = mechanics->spellDamageContext(*neighbour);
+	const auto [damage, killed] = nativeEvents::damage(context, *neighbour, amount, mechanics->getUnitCaster(), true, nullptr,
+		false, false, nullptr, &damageContext);
+	if(const auto * current = context.battle.battleGetUnitByID(neighbour->unitId()))
+		nativeEvents::clearFrozen(context, *current);
+	nativeEvents::spellDamageLog(context, *mechanics->getSpellId().toSpell(), neighbour, damage, killed);
+}
+
 void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const
 {
 	const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
@@ -146,6 +189,9 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 	const bool reaper = mechanics->getSpell()->getJsonKey() == "new-horizons:soulReaper";
 	const battle::Unit * first = nullptr;
 	bool multiple = false;
+	const int32_t arcShare = target.size() == 1 ? arcPercent(*mechanics) : 0;
+	const auto * arcTarget = arcShare > 0 && target.front().unitValue
+		? arcNeighbour(context, *mechanics, *target.front().unitValue) : nullptr;
 	int64_t totalDamage = 0, totalKilled = 0, ordinaryDamage = 0, ordinaryKilled = 0, executedKilled = 0;
 	for(size_t index = 0; index < target.size(); ++index)
 	{
@@ -207,6 +253,7 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 	}
 	if(describeChanges && !daggers && first && totalDamage > 0)
 		describe(context, mechanics, first, totalKilled, totalDamage, multiple, ordinaryKilled, ordinaryDamage, executedKilled);
+	arc(context, mechanics, arcTarget, arcShare);
 }
 
 void Damage::describe(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit * first,

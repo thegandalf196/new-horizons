@@ -463,7 +463,10 @@
 
 	"MAGIC_MIRROR":
 	{
-		"graphics": {"icon": "NH_ability_magic_mirror.png"}
+		"graphics": {"icon": "NH_ability_magic_mirror.png"},
+		"itemEffect" : {
+			"text" : "Can turn the first enemy spell of a battle back"
+		}
 	},
 
 	"MAGIC_RESISTANCE":
@@ -919,6 +922,28 @@
 		}
 	},
 	"SINGLE_SPELL_POWER" : {},
+	"SINGLE_SPELL_COST" : {},
+	"BUILDING_COST" : {},
+	"RECRUITMENT_COST" : {},
+	"POISON_DAMAGE" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% damage of the Poison it causes"
+		}
+	},
+	"FIRST_MELEE_DAMAGE" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% damage with its first melee attack in a battle"
+		}
+	},
+	"MELEE_BURN" : {
+		"itemEffect" : {
+			"text" : "Melee attacks burn for ${val}% of their damage"
+		}
+	},
+	"SPELL_ARC" : {},
+	"ROUND_CLEANSE" : {},
+	"OPENING_BLOOD_PRICE" : {},
+	"OPEN_PAGE_SPELL" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

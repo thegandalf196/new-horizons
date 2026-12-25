@@ -28,6 +28,8 @@ struct DLL_LINKAGE RecruitmentSpecialtyDiscount
 	/// Domestication: a tenth of the Gold, counted over the kingdom's cumulative ledger slot
 	/// and added to Conscription and the specialty.
 	bool domestication = false;
+	/// Share of the Gold that an item of the buyer saves, on top of everything else.
+	int32_t goldPercent = 0;
 };
 
 DLL_LINKAGE RecruitmentQuote quoteRecruitment(const ResourceSet & unitPrice, int32_t quantity,

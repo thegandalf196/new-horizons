@@ -354,9 +354,16 @@ bool naturalVenom(const battle::Unit & poisoner)
 	return beastAbility::has(poisoner, beastAbility::Ability::NATURAL_VENOM);
 }
 
+int32_t poisonPercent(const battle::Unit & poisoner)
+{
+	const int32_t natural = naturalVenom(poisoner) ? NATURAL_VENOM_PERCENT : 100;
+	return poisoner.mayHaveBonusType(BonusType::POISON_DAMAGE)
+		? std::max(0, natural + poisoner.valOfBonuses(BonusType::POISON_DAMAGE)) : natural;
+}
+
 int64_t withNaturalVenom(const battle::Unit & poisoner, int64_t value)
 {
-	return naturalVenom(poisoner) ? value * NATURAL_VENOM_PERCENT / 100 : value;
+	return value * poisonPercent(poisoner) / 100;
 }
 
 int64_t livingStoneKills(const battle::Unit & basilisks, const battle::Unit & target)

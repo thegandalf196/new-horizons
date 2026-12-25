@@ -290,6 +290,16 @@ class JsonNode;
 	BONUS_NAME(ENEMY_MORALE_REDUCTION) /*creature: share of the Morale lost to enemy effects that does not count, percent*/ \
 	BONUS_NAME(AFFLICTION_DAMAGE_RECEIVED) /*creature: change of the damage of Poison and Plague, percent*/ \
 	BONUS_NAME(FIRST_FALLEN_RISES) /*hero: share of the first destroyed stack that rises in the next round, percent; limiters choose the stacks*/ \
+	BONUS_NAME(SINGLE_SPELL_COST) /*hero: change of the price of one spell, percent; subtype - the spell*/ \
+	BONUS_NAME(BUILDING_COST) /*hero: change of the Gold, Wood and Ore for a building in the town where the hero stands, percent*/ \
+	BONUS_NAME(RECRUITMENT_COST) /*hero: change of the Gold for creatures that the hero recruits, percent*/ \
+	BONUS_NAME(POISON_DAMAGE) /*hero and creature: additional damage of the Poison that they cause, percent*/ \
+	BONUS_NAME(FIRST_MELEE_DAMAGE) /*creature: additional damage of its first melee attack in a battle, percent*/ \
+	BONUS_NAME(MELEE_BURN) /*creature: share of the damage of a melee attack that burns at the target's next turn, percent*/ \
+	BONUS_NAME(SPELL_ARC) /*hero: share of a spell's damage that also hits one enemy next to the target, percent; subtype - the spell*/ \
+	BONUS_NAME(ROUND_CLEANSE) /*hero: harmful effects removed from the hero's creatures at the start of each round*/ \
+	BONUS_NAME(OPENING_BLOOD_PRICE) /*hero: share of the largest living stack that dies when a battle begins, percent*/ \
+	BONUS_NAME(OPEN_PAGE_SPELL) /*hero: can cast one spell of levels 1 to val, another one each week*/ \
 
 	/* end of list */
 

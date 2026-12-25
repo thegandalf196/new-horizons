@@ -6,5 +6,5 @@ class CGameHandler;
 /// Items of the heroes that act when a round begins.
 namespace itemRoundEffects
 {
-void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle);
+void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle, bool firstRound);
 }

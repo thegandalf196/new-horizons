@@ -46,7 +46,7 @@ void scaleFortressVenom(JsonMap & bonuses, const CGHeroInstance * hero, int mult
 /// whose step is the strengthened loss per turn (10 / 30 becomes 12 / 37).
 void scaleNaturalVenom(JsonMap & bonuses, const battle::Unit & caster)
 {
-	if(!hazardousBeasts::naturalVenom(caster))
+	if(hazardousBeasts::poisonPercent(caster) == 100)
 		return;
 	for(auto & [name, bonus] : bonuses)
 		if(bonus["type"].String() == "POISON" || bonus["type"].String() == "STACK_HEALTH")

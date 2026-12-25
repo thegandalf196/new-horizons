@@ -17,6 +17,8 @@ public:
 protected:
 	bool isReceptive(const Mechanics *, const battle::Unit *) const override;
 	std::pair<int64_t, int64_t> collateral(const nativeEvents::Context &, const Mechanics *, const battle::Unit *, int64_t) const;
+	/// An item of the hero lets the spell also hit one enemy next to the target.
+	void arc(const nativeEvents::Context &, const Mechanics *, const battle::Unit * neighbour, int32_t percent) const;
 	void describe(const nativeEvents::Context &, const Mechanics *, const battle::Unit *, int64_t kills,
 		int64_t damage, bool multiple, int64_t ordinaryKills, int64_t ordinaryDamage, int64_t executedKills) const;
 };

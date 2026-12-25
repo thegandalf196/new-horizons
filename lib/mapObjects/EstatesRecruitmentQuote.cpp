@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "EstatesRecruitmentQuote.h"
+#include "ItemDay.h"
 #include "CGHeroInstance.h"
 #include "NewHorizonsEstatesPolicy.h"
 #include "../CPlayerState.h"
@@ -79,6 +80,8 @@ RecruitmentQuote quoteRecruitment(const ResourceSet & unitPrice, int32_t quantit
 			discount = std::min(base, discount + static_cast<uint64_t>(result.after[DOMESTICATION_GOLD] / 10
 				- ledger[DOMESTICATION_GOLD] / 10));
 		}
+		if(specialty.goldPercent > 0 && resource == static_cast<size_t>(EGameResID::GOLD))
+			discount = std::min(base, discount + fractionOf(base, std::min(specialty.goldPercent, 100), 100));
 		const auto paid = base - discount;
 		if(paid > std::numeric_limits<TResource>::max())
 			throw std::overflow_error("Recruitment transaction price overflow");
@@ -145,6 +148,8 @@ RecruitmentSpecialtyDiscount recruitmentSpecialtyDiscount(const CGHeroInstance *
 	}
 	RecruitmentSpecialtyDiscount result;
 	result.domestication = domesticates(buyer, creature);
+	result.goldPercent = buyer && buyer->hasBonusOfType(BonusType::RECRUITMENT_COST)
+		? std::clamp(-newHorizonsItemDay::mapEffect(*buyer, BonusType::RECRUITMENT_COST), 0, 100) : 0;
 	const int ancient = creature == CreatureID(CreatureID::decode("new-horizons:royalMummy"))
 		? newHorizonsHeroes::ancientOathsDiscountPercent(buyer) : 0;
 	const int permille = ancient > 0 ? ancient * 10 : newHorizonsHeroes::wellConnectedDiscountPermille(buyer);

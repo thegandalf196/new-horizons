@@ -10,6 +10,7 @@
 #include "CBattleInfoCallback.h"
 #include "DamagePayloadPreparation.h"
 #include "IBattleState.h"
+#include "ItemStrikes.h"
 #include "CUnitState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsArchery.h"
@@ -263,6 +264,8 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 		if(ordinaryCreatureAttack && info.attacker->hasBonusOfType(BonusType::WAIT_ATTACK_DAMAGE) && info.attacker->battlecraftWaitBonusAvailable())
 			p.payload.battlecraftWaitDamagePercent += info.attacker->valOfBonuses(BonusType::WAIT_ATTACK_DAMAGE, BonusSubtypeID(info.shooting
 				? BonusCustomSubtype::damageTypeRanged : BonusCustomSubtype::damageTypeMelee));
+		if(ordinaryCreatureAttack)
+			p.payload.battlecraftWaitDamagePercent += itemStrikes::firstMeleeDamagePercent(info);
 		if(ordinaryCreatureAttack)
 			p.payload.newHorizonsArmorerReductionPercent = newHorizonsCombatSkills::armorerReductionPercent(
 				p.readDefenderHero(*this, info));

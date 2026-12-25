@@ -12,6 +12,7 @@
 #include "NewHorizonsImplosion.h"
 #include "CSpell.h"
 #include "MagicHitForCast.h"
+#include "MirrorScales.h"
 #include "ISpellMechanics.h"
 #include "BattleSpellMechanics.h"
 #include "effects/native/Damage.h"
@@ -264,7 +265,7 @@ OverflowSupport overflowSupport(const spells::Mechanics & mechanics, const spell
 	if(!postKillProjection && newHorizonsImplosion::rulesFor(callback->getBattle()->getMagicRules(), spell->getId()))
 		return OverflowSupport::Unsupported;
 	if(callback->battleGetOwner(primary) == mechanics.getCasterColor()) return OverflowSupport::Inapplicable;
-	if(!forceLance(mechanics) && mechanics.isNegativeSpell() && primary->valOfBonuses(BonusType::MAGIC_MIRROR) > 0)
+	if(!forceLance(mechanics) && mechanics.isNegativeSpell() && newHorizonsMirrorScales::mayTurn(*callback, *primary))
 		return OverflowSupport::Unsupported;
 	if(unrepresentedDeathContext(*primary) || readyRebirth(primary) || uncertainResistanceReroll(*callback, *primary)
 		|| (!postKillProjection && primary->hasBonusOfType(BonusType::SPELL_RESISTANCE_AURA))) return OverflowSupport::Unsupported;

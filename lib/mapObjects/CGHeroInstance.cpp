@@ -89,6 +89,7 @@
 #include "../serializer/JsonSerializeFormat.h"
 #include "../spells/CSpell.h"
 #include "../spells/CSpellHandler.h"
+#include "../spells/ItemGrimoire.h"
 #include "../spells/ItemSpellRules.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
@@ -2413,6 +2414,9 @@ std::vector<BonusSourceID> CGHeroInstance::getSourcesForSpell(const SpellID & sp
 		else if(spellId == flySpellID())
 			addArtifactGrantSource(BonusType::FLYING_MOVEMENT, angelWingsArtifactID());
 	}
+
+	if(const auto grimoire = itemGrimoire::sourceOf(*this, spellId))
+		sources.push_back(*grimoire);
 
 	const BonusSourceID legacyScrollSource{ArtifactID(ArtifactID::SPELL_SCROLL)};
 	for(const auto bonusList = getBonusesOfType(BonusType::SPELL, spellId); const auto & bonus : *bonusList)
