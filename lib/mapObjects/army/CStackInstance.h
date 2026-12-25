@@ -40,6 +40,7 @@ class DLL_LINKAGE CStackInstance : public CBonusSystemNode, public CStackBasicDe
 	BonusValueCache nativeTerrain;
 	BonusValueCache initiative;
 	BonusValueCache initiativePresence;
+	BonusValueCache initiativeFlat;
 
 	CArmedInstance * armyInstance = nullptr;
 
