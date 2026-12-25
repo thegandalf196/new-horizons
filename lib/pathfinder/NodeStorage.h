@@ -27,8 +27,10 @@ private:
 	inline
 	void resetTile(const int3 & tile, const EPathfindingLayer & layer, EPathAccessibility accessibility);
 
-	CGPathNode * getNode(const int3 & coord, const EPathfindingLayer & layer);
 	EPathAccessibility evaluateAccessibility(const int3 & coord, const EPathfindingLayer & layer) const;
+
+protected:
+	CGPathNode * getNode(const int3 & coord, const EPathfindingLayer & layer);
 
 public:
 	NodeStorage(CPathsInfo & pathsInfo, const CGHeroInstance * hero);

@@ -14,11 +14,13 @@
 #include "CPathfinder.h"
 #include "PathfinderUtil.h"
 #include "PathfinderOptions.h"
+#include "TurnInfo.h"
 
 #include "../CPlayerState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/MiscObjects.h"
 #include "../mapping/CMap.h"
+#include "../mapping/TerrainTile.h"
 
 void NodeStorage::initialize(const PathfinderOptions & options, const IGameInfoCallback & gameInfo)
 {
@@ -73,6 +75,46 @@ CGPathNode * NodeStorage::getNode(const int3 & coord, const EPathfindingLayer & 
 	return node;
 }
 
+namespace
+{
+/// Tells which tiles around the source are already reached as cheaply as a step over land from it would.
+/// A search looks at every tile from up to eight sides and mostly the first way stays the best. The rules
+/// find that out last, after all other checks; none of those acts on a tile whose way does not improve.
+class LandSteps
+{
+	const PathNodeInfo & source;
+	const CPathfinderHelper & helper;
+	const IGameInfoCallback & gameInfo;
+	int movement = 0; ///< Left at the source for the steps of this day; none when this judges nothing.
+	int limit = 0;
+	/// By direction and road: nothing else of the next tile counts in the price. Negative: not asked for yet.
+	std::array<std::array<int, 2>, 2> prices{{{-1, -1}, {-1, -1}}};
+
+public:
+	LandSteps(const PathNodeInfo & source, const CPathfinderHelper & helper, const IGameInfoCallback & gameInfo, EPathfindingLayer layer)
+		: source(source), helper(helper), gameInfo(gameInfo)
+	{
+		if(layer != EPathfindingLayer::LAND || source.node->layer != EPathfindingLayer::LAND || helper.hero->inBoat()
+			|| !helper.getTurnInfo()->usesNewHorizonsMovement())
+			return;
+		movement = source.node->moveRemains;
+		limit = helper.getMaxMovePoints(EPathfindingLayer::LAND);
+	}
+
+	bool improve(const CGPathNode & node)
+	{
+		if(movement <= 0 || limit <= 0 || !node.reachable())
+			return true;
+		const auto * tile = gameInfo.getTileUnchecked(node.coord);
+		auto & price = prices[node.coord.x != source.coord.x && node.coord.y != source.coord.y][tile->hasRoad()];
+		if(price < 0)
+			price = helper.getMovementCost(source.coord, node.coord, EPathfindingLayer::LAND, movement, true, source.tile, tile, EPathfindingLayer::LAND);
+		// A step that waits for the next day is left to the rules. The sum is the one they compare.
+		return movement < price || source.node->getCost() + static_cast<float>(price) / limit < node.getCost();
+	}
+};
+}
+
 void NodeStorage::calculateNeighbours(
 	std::vector<CGPathNode *> & result,
 	const PathNodeInfo & source,
@@ -85,6 +127,7 @@ void NodeStorage::calculateNeighbours(
 	result.clear();
 	
 	pathfinderHelper->calculateNeighbourTiles(accessibleNeighbourTiles, source);
+	LandSteps steps(source, *pathfinderHelper, *gameInfo, layer);
 
 	for(auto & neighbour : accessibleNeighbourTiles)
 	{
@@ -94,7 +137,8 @@ void NodeStorage::calculateNeighbours(
 		if(node->accessible == EPathAccessibility::NOT_SET || node->locked)
 			continue;
 
-		result.push_back(node);
+		if(steps.improve(*node))
+			result.push_back(node);
 	}
 }
 

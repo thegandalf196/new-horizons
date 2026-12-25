@@ -580,6 +580,7 @@ set(test_SRCS
 		hero/NewHorizonsHeroRulesFixture.h
 		game/AdventureRuleSnapshotTest.cpp
 		game/MovementCostTest.cpp
+		game/RouteSearchTest.cpp
 		game/NewHorizonsLogisticsMovementPerksTest.cpp
 		game/NewHorizonsMovementLevelGrowthTest.cpp
 		game/NewHorizonsProtectedMobilityTest.cpp
