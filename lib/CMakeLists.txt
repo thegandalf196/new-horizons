@@ -2204,6 +2204,7 @@ set(lib_MAIN_HEADERS
 	mapping/CMapInfo.h
 	mapping/CMapOperation.h
 	mapping/CMapService.h
+	mapping/GuardRules.h
 	mapping/HeroRuleDocuments.h
 	mapping/MapDifficulty.h
 	mapping/HotaScriptConverter.h

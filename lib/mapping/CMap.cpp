@@ -14,6 +14,7 @@
 #include "CMapEditManager.h"
 #include "CMapOperation.h"
 #include "CCastleEvent.h"
+#include "GuardRules.h"
 #include "HeroRuleDocuments.h"
 
 #include "../CCreatureHandler.h"
@@ -393,65 +394,12 @@ bool CMap::canMoveBetween(const int3 &src, const int3 &dst) const
 
 bool CMap::checkForVisitableDir(const int3 & src, const TerrainTile * pom, const int3 & dst) const
 {
-	if (!pom->entrableTerrain()) //rock is never accessible
-		return false;
-	for(const auto & objID : pom->visitableObjects) //checking destination tile
-	{
-		if(!vstd::contains(pom->blockingObjects, objID)) //this visitable object is not blocking, ignore
-			continue;
-
-		if (!getObject(objID)->appearance->isVisitableFrom(src.x - dst.x, src.y - dst.y))
-			return false;
-	}
-	return true;
+	return guardRules::visitableFrom(*this, src, *pom, dst);
 }
 
 int3 CMap::guardingCreaturePosition (int3 pos) const
 {
-	const int3 originalPos = pos;
-	// Give monster at position priority.
-	if (!isInTheMap(pos))
-		return int3(-1, -1, -1);
-	const TerrainTile &posTile = getTile(pos);
-	if (posTile.visitable())
-	{
-		for (const auto & objID : posTile.visitableObjects)
-		{
-			const auto * object = getObject(objID);
-			if (object->ID == Obj::MONSTER)
-				return pos;
-		}
-	}
-
-	// See if there are any monsters adjacent.
-	bool water = posTile.isWater();
-
-	pos -= int3(1, 1, 0); // Start with top left.
-	for (int dx = 0; dx < 3; dx++)
-	{
-		for (int dy = 0; dy < 3; dy++)
-		{
-			if (isInTheMap(pos))
-			{
-				const auto & tile = getTile(pos);
-				if (tile.visitable() && (tile.isWater() == water))
-				{
-					for (const auto & objID : tile.visitableObjects)
-					{
-						const auto * object = getObject(objID);
-						if (object->ID == Obj::MONSTER  &&  checkForVisitableDir(pos, &posTile, originalPos)) // Monster being able to attack investigated tile
-							return pos;
-					}
-				}
-			}
-
-			pos.y++;
-		}
-		pos.y -= 3;
-		pos.x++;
-	}
-
-	return int3(-1, -1, -1);
+	return guardRules::guardPosition(*this, pos);
 }
 
 const CGObjectInstance * CMap::getObjectiveObjectFrom(const int3 & pos, Obj type)

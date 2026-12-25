@@ -64,6 +64,7 @@
 #include "../mapObjects/MiscObjects.h"
 #include "../mapping/CCastleEvent.h"
 #include "../mapping/CMap.h"
+#include "../mapping/GuardRules.h"
 #include "../mapping/CMapEditManager.h"
 #include "../mapping/CMapService.h"
 #include "../modding/ActiveModsInSaveList.h"
@@ -1320,55 +1321,7 @@ void CGameState::calculatePaths(const std::shared_ptr<PathfinderConfig> & config
  */
 std::vector<const CGObjectInstance*> CGameState::guardingCreatures (int3 pos) const
 {
-	std::vector<const CGObjectInstance*> guards;
-	const int3 originalPos = pos;
-	if (!map->isInTheMap(pos))
-		return guards;
-
-	if (map->guardingCreaturePosition(pos) == int3(-1, -1, -1))
-		return guards;
-
-	const TerrainTile &posTile = map->getTile(pos);
-	if (posTile.visitable())
-	{
-		for (ObjectInstanceID objectID : posTile.visitableObjects)
-		{
-			const CGObjectInstance * object = getObjInstance(objectID);
-			if(object->isBlockedVisitable())
-			{
-				if (object->ID == Obj::MONSTER) // Monster
-					guards.push_back(object);
-			}
-		}
-	}
-	pos -= int3(1, 1, 0); // Start with top left.
-	for (int dx = 0; dx < 3; dx++)
-	{
-		for (int dy = 0; dy < 3; dy++)
-		{
-			if (map->isInTheMap(pos))
-			{
-				const auto & tile = map->getTile(pos);
-				if (tile.visitable() && (tile.isWater() == posTile.isWater()))
-				{
-					for (ObjectInstanceID objectID : tile.visitableObjects)
-					{
-						const CGObjectInstance * object = getObjInstance(objectID);
-
-						if (object->ID == Obj::MONSTER  &&  map->checkForVisitableDir(pos, &map->getTile(originalPos), originalPos)) // Monster being able to attack investigated tile
-						{
-							guards.push_back(object);
-						}
-					}
-				}
-			}
-
-			pos.y++;
-		}
-		pos.y -= 3;
-		pos.x++;
-	}
-	return guards;
+	return guardRules::guards(*map, pos);
 }
 
 bool CGameState::isVisibleFor(int3 pos, PlayerColor player) const
