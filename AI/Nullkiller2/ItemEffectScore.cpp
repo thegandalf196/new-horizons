@@ -107,6 +107,46 @@ int32_t worth(const Bonus & bonus)
 			return -bonus.val * 1200;
 		case BonusType::OPEN_PAGE_SPELL:
 			return bonus.val * 1000;
+		case BonusType::FIRST_HOSTILE_SPELL: // one spell of about four
+			return bonus.val * 100;
+		case BonusType::SPELL_SLOW_REDUCTION:
+			return bonus.val * 60;
+		case BonusType::FIRE_WALL_PROTECTION:
+			return 800;
+		case BonusType::SPELL_ECHO:
+			return bonus.val * 40;
+		case BonusType::BLOODIED_ENEMY_MORALE:
+			return -bonus.val * 1000;
+		case BonusType::FIRST_LOSS_MORALE:
+			return bonus.val * 600;
+		case BonusType::LOSSES_RETURN:
+			return bonus.val * 300;
+		case BonusType::FALLEN_BECOME_SKELETONS: // only the weakest kinds are wiped out in a won battle
+			return bonus.val * 60;
+		case BonusType::TOWN_VISIT_GOLD:
+			return bonus.val * 5;
+		case BonusType::VISIT_MOVEMENT:
+			return bonus.val * 80;
+		case BonusType::EMPTY_TOWN_GOLD:
+			return bonus.val * 40;
+		case BonusType::ROUGH_TERRAIN_DISCOUNT:
+			return bonus.val * 60;
+		case BonusType::NO_TERRAIN_PENALTY: // one kind of ground
+			return 800;
+		case BonusType::DISGUISED:
+			return 500;
+		case BonusType::MARKETPLACE_ACCESS:
+			return bonus.val * 1000;
+		case BonusType::GUARDED_TREASURE:
+			return bonus.val * 60;
+		case BonusType::LEVEL_OFFER_SWAP:
+			return 3000;
+		case BonusType::MIRRORED_SPELL:
+			return bonus.val * 700;
+		case BonusType::WEEKLY_OPENING_SPELL:
+			return 2000;
+		case BonusType::KEEPS_LAST_SPELL:
+			return 8000;
 		case BonusType::MAGIC_MIRROR: // once in a battle for the whole army
 			return bonus.source == BonusSource::ARTIFACT ? 9000 : 0;
 		case BonusType::ORDER_DAMAGE: // while that Order is active

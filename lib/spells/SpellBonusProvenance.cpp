@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "SpellBonusProvenance.h"
+#include "ItemSpellRules.h"
 #include "../GameLibrary.h"
 #include "ISpellMechanics.h"
 #include "../battle/CBattleInfoCallback.h"
@@ -253,6 +254,7 @@ EffectReport resistAppliedEffects(const CBattleInfoCallback & battle, const Effe
 				}
 				const resistance::EffectRow unclassed{resistance::EffectKind::ON_OFF};
 				report.reduced += resistEffectBonus(bonus, row ? *row : unclassed, basisPoints, cast);
+				report.reduced += itemSpellRules::softenHarm(*recipient->getBonusBearer(), bonus);
 			}
 		}
 	};

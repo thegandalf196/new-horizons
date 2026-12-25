@@ -529,6 +529,8 @@ Raises the share of the hero's army value up to which neutral creatures are will
 
 ### PASSES_NEUTRAL_ARMY
 
+- val: 1 for once a week, 2 for once a day
+
 Once a week a neutral army that would fight affected hero lets the hero pass
 
 ### UNDEAD_ARMY
@@ -686,6 +688,113 @@ When a battle begins, a share of the largest living stack of affected hero dies.
 Affected hero can cast one spell of the levels up to val. The spells follow each other in an order that is fixed for the whole game, one each week
 
 - val: highest level of the spells
+
+### FIRST_HOSTILE_SPELL
+
+The first harmful spell of the enemy hero that reaches the side of affected creature in a battle deals less damage to it, and its effects last fewer rounds, at least 1
+
+- val: reduction in percent
+
+### SPELL_SLOW_REDUCTION
+
+Harmful spells take less Speed from affected creature, and a spell that roots it lasts 1 round less, at least 1
+
+- val: reduction in percent
+
+### FIRE_WALL_PROTECTION
+
+Affected creature crosses a Fire Wall unharmed and does not use it up
+
+### SPELL_ECHO
+
+When the next round begins, the first target of the spell takes a share of its damage again. Only the first such spell in a battle counts
+
+- subtype: spell
+- val: share in percent
+
+### BLOODIED_ENEMY_MORALE
+
+At the start of each round, enemy stacks that have lost at least half of their creatures receive this Morale until the round ends
+
+- val: Morale, for example -2
+
+### FIRST_LOSS_MORALE
+
+After the first stack of affected hero is destroyed in a battle, the other stacks receive Morale from the start of the next round. Summoned creatures do not count
+
+- val: Morale
+- addInfo: number of rounds
+
+### LOSSES_RETURN
+
+After a victory, a share of the lost creatures returns to affected hero. Only the kind whose losses were worth most counts
+
+- val: share in percent, rounded down
+
+### FALLEN_BECOME_SKELETONS
+
+After a victory, each living kind of creature of which nothing is left in the army of affected hero leaves Skeletons
+
+- val: share in percent, rounded down
+
+### TOWN_VISIT_GOLD
+
+A town of the same player pays Gold when affected hero arrives, each town once a week. An item counts only if the hero wore it when the day began
+
+- val: Gold
+
+### VISIT_MOVEMENT
+
+Affected hero recovers Movement with the first visit of a day to a town, a shrine or a place that teaches. An item counts only if the hero wore it when the day began
+
+- val: Movement
+
+### EMPTY_TOWN_GOLD
+
+Each town of the player in which no hero stands brings Gold every day. Use with the propagator PLAYER
+
+- val: Gold
+
+### GUARDED_TREASURE
+
+Affected hero receives more Gold and resources from guarded treasure places
+
+- val: additional share in percent
+
+### LEVEL_OFFER_SWAP
+
+Affected hero may exchange one of the offered Skills once at each new level, like a hero with Quick Study
+
+### MIRRORED_SPELL
+
+When a battle against a hero begins, affected hero can cast one of their combat spells that is not in the own spellbook, until the battle ends: the one with the highest level
+
+- val: highest level of the spell
+
+### BORROWED_SPELL
+
+Affected hero can cast this spell without knowing it
+
+- subtype: spell
+
+### WEEKLY_OPENING_SPELL
+
+The first battle of affected hero in each week opens with this spell. An item counts only if the hero wore it when the day began
+
+- subtype: spell
+- val: duration in rounds
+
+### KEEPS_LAST_SPELL
+
+After a victory, the last helpful spell that affected hero cast in it is kept. It opens the next battle of the hero on all creatures that it can help
+
+- val: duration in rounds
+
+### KEPT_SPELL
+
+The spell that waits for the next battle of a hero with KEEPS_LAST_SPELL
+
+- subtype: spell
 
 ### ORDER_DAMAGE
 

@@ -8,6 +8,8 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/HealingReceipt.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/RedemptionEvent.h"
+#include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
@@ -189,10 +191,110 @@ bool cleanse(CGameHandler & handler, const CBattleInfoCallback & battle, BattleS
 	announce(handler, battle, std::move(line));
 	return true;
 }
+
+Bonus timedMorale(int32_t value, int32_t rounds)
+{
+	Bonus result(BonusDuration::N_TURNS, BonusType::MORALE, BonusSource::OTHER, value, BonusSourceID());
+	result.turnsRemain = static_cast<int16_t>(rounds);
+	return result;
+}
+
+/// Enemy stacks that have lost half of their creatures lose Morale until the round ends.
+void frightenBloodied(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+{
+	const int32_t morale = hero.valOfBonuses(BonusType::BLOODIED_ENEMY_MORALE);
+	if(morale == 0)
+		return;
+	Bonus fear = timedMorale(morale, 1);
+	fear.bonusOwner = hero.getOwner();
+	SetStackEffect effect;
+	effect.battleID = battle.getBattle()->getBattleID();
+	for(const auto * stack : battle.battleGetAllStacks(false))
+		if(stack->unitSide() != side && stack->alive() && !stack->isSummoned() && !stack->isClone()
+			&& !stack->hasBonusOfType(BonusType::SIEGE_WEAPON) && int64_t{stack->getCount()} * 2 <= stack->unitBaseAmount())
+			effect.toAdd.emplace_back(stack->unitId(), std::vector<Bonus>{fear});
+	if(!effect.toAdd.empty())
+		handler.sendAndApply(effect);
+}
+
+/// The first own stack that falls gives the others Morale, once in a battle.
+void encourageSurvivors(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+{
+	const auto item = hero.getFirstBonus(Selector::type()(BonusType::FIRST_LOSS_MORALE));
+	if(!item)
+		return;
+	static const CSelector received = Selector::type()(BonusType::FIRST_LOSS_MORALE).And(Selector::sourceTypeSel(BonusSource::OTHER));
+	const auto own = battle.battleGetUnitsIf([side](const battle::Unit * unit)
+	{
+		return unit->unitSide() == side && !unit->isSummoned() && !unit->isClone() && !unit->isGhost()
+			&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
+	});
+	if(std::ranges::none_of(own, [](const auto * unit) { return !unit->alive(); })
+		|| std::ranges::any_of(own, [](const auto * unit) { return unit->hasBonus(received); }))
+		return;
+	SetStackEffect effect;
+	effect.battleID = battle.getBattle()->getBattleID();
+	const Bonus marker(BonusDuration::ONE_BATTLE, BonusType::FIRST_LOSS_MORALE, BonusSource::OTHER, 0, BonusSourceID());
+	for(const auto * unit : own)
+		if(unit->alive())
+			effect.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{marker,
+				timedMorale(item->val, item->parameters ? item->parameters->toNumber() : 1)});
+	if(effect.toAdd.empty())
+		return;
+	handler.sendAndApply(effect);
+	MetaString line;
+	line.appendTextID("new-horizons.artifact.beadsMorale");
+	line.replaceNumber(item->val);
+	announce(handler, battle, std::move(line));
+}
+
+/// Spells that strike a second time. The marker stays with no damage: it also says that the echo is spent.
+void echoSpells(CGameHandler & handler, const CBattleInfoCallback & battle)
+{
+	static const CSelector waiting = Selector::type()(BonusType::SPELL_ECHO).And(Selector::sourceTypeSel(BonusSource::OTHER))
+		.And(CSelector([](const Bonus * bonus) { return bonus->val > 0; }));
+	for(const auto * stack : battle.battleGetAllStacks(true))
+	{
+		const auto echo = stack->getFirstBonus(waiting);
+		if(!echo)
+			continue;
+		Bonus done(*echo);
+		done.val = 0;
+		SetStackEffect consume;
+		consume.battleID = battle.getBattle()->getBattleID();
+		consume.toRemove.emplace_back(stack->unitId(), std::vector<Bonus>{*echo});
+		consume.toAdd.emplace_back(stack->unitId(), std::vector<Bonus>{done});
+		const int64_t damage = echo->val;
+		handler.sendAndApply(consume);
+		if(!stack->alive())
+			continue;
+		const battle::DamageContext context{battle::DamageClass::MAGICAL, battle::DamageOrigin::PERIODIC};
+		BattleStackAttacked hit;
+		hit.attackerID = -1;
+		hit.stackAttacked = stack->unitId();
+		hit.damageAmount = damage;
+		CStack::prepareAttacked(hit, handler.getRandomGenerator(), stack->acquireState(), battle::damageKind(context),
+			false, false, battle::DamageProvenance::OTHER, nullptr, &context);
+		const auto dealt = hit.damageAmount;
+		StacksInjured injury;
+		injury.battleID = consume.battleID;
+		injury.stacks.push_back(std::move(hit));
+		battle::RedemptionEvent redemption;
+		redemption.record(battle, injury.stacks);
+		handler.sendAndApply(injury);
+		redemption.complete(battle, *handler.spellcastEnvironment());
+		MetaString line;
+		line.appendTextID("new-horizons.artifact.spellEcho");
+		line.replaceNumber(dealt);
+		line.replaceName(stack->creatureId(), stack->getCount());
+		announce(handler, battle, std::move(line));
+	}
+}
 }
 
 void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle, bool firstRound)
 {
+	echoSpells(handler, battle);
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
 		raiseFirstFallen(handler, battle, side);
@@ -201,6 +303,8 @@ void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle, bool
 			continue;
 		if(firstRound)
 			payInBlood(handler, battle, side, *hero);
+		frightenBloodied(handler, battle, side, *hero);
+		encourageSurvivors(handler, battle, side, *hero);
 		for(int32_t left = hero->valOfBonuses(BonusType::ROUND_CLEANSE); left > 0; --left)
 			if(!cleanse(handler, battle, side))
 				break;

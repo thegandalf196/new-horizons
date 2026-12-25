@@ -300,6 +300,24 @@ class JsonNode;
 	BONUS_NAME(ROUND_CLEANSE) /*hero: harmful effects removed from the hero's creatures at the start of each round*/ \
 	BONUS_NAME(OPENING_BLOOD_PRICE) /*hero: share of the largest living stack that dies when a battle begins, percent*/ \
 	BONUS_NAME(OPEN_PAGE_SPELL) /*hero: can cast one spell of levels 1 to val, another one each week*/ \
+	BONUS_NAME(FIRST_HOSTILE_SPELL) /*creature: the first harmful hero spell of a battle deals less damage and lasts less long, percent*/ \
+	BONUS_NAME(SPELL_SLOW_REDUCTION) /*creature: harmful spells take less Speed, percent, and root for one round less*/ \
+	BONUS_NAME(FIRE_WALL_PROTECTION) /*creature: Fire Walls do not harm it*/ \
+	BONUS_NAME(SPELL_ECHO) /*hero: share of a spell's damage that its first target takes again when the next round begins, once in a battle, percent; subtype - the spell*/ \
+	BONUS_NAME(BLOODIED_ENEMY_MORALE) /*hero: Morale of enemy stacks that have lost half of their creatures*/ \
+	BONUS_NAME(FIRST_LOSS_MORALE) /*hero: Morale for the rest of the army when its first stack is destroyed; parameter - rounds*/ \
+	BONUS_NAME(LOSSES_RETURN) /*hero: share of the lost creatures of one kind that return after a victory, percent*/ \
+	BONUS_NAME(FALLEN_BECOME_SKELETONS) /*hero: share of a living kind that was wiped out that joins as Skeletons after a victory, percent*/ \
+	BONUS_NAME(TOWN_VISIT_GOLD) /*hero: Gold for a visit to an own town, once a week for each town*/ \
+	BONUS_NAME(VISIT_MOVEMENT) /*hero: Movement for the first visit of the day to a town, a shrine or a place that teaches*/ \
+	BONUS_NAME(EMPTY_TOWN_GOLD) /*player: daily Gold of each own town where no hero stands*/ \
+	BONUS_NAME(GUARDED_TREASURE) /*hero: additional resources from guarded treasure places, percent*/ \
+	BONUS_NAME(LEVEL_OFFER_SWAP) /*hero: may exchange one of the offers of each new level*/ \
+	BONUS_NAME(MIRRORED_SPELL) /*hero: can cast one spell of the enemy hero until the battle ends; val - highest level*/ \
+	BONUS_NAME(BORROWED_SPELL) /*marker for the battle: the hero can cast this spell; subtype - the spell*/ \
+	BONUS_NAME(WEEKLY_OPENING_SPELL) /*hero: the first battle of each week opens with this spell on the hero's army; subtype - the spell, val - rounds*/ \
+	BONUS_NAME(KEEPS_LAST_SPELL) /*hero: the last helpful spell of a won battle opens the next battle; val - rounds*/ \
+	BONUS_NAME(KEPT_SPELL) /*marker: the spell that the hero has kept; subtype - the spell*/ \
 
 	/* end of list */
 

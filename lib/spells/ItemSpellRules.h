@@ -7,6 +7,7 @@ class CBattleInfoCallback;
 class CSpell;
 struct WisdomCombatState;
 class IBonusBearer;
+struct Bonus;
 namespace spells { class Caster; class Spell; }
 
 /// What the items of a hero, and items that act on the whole battle, change about the hero's spells.
@@ -28,6 +29,13 @@ DLL_LINKAGE int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSp
 
 /// Damage of a hero's spell after the protection that the target has against spells of its level.
 DLL_LINKAGE int64_t receivedDamage(const spells::Caster * caster, const CSpell & spell, const IBonusBearer & target, int64_t damage);
+
+/// What items of the recipient take from a harmful effect that lands: rounds and lost Speed. True when the effect changed.
+DLL_LINKAGE bool softenHarm(const IBonusBearer & recipient, Bonus & effect);
+/// Whether the protection against the first harmful spell of the battle still waits.
+DLL_LINKAGE bool firstHostileSpellWaits(const IBonusBearer & unit);
+/// The marker that ends this protection for the rest of the battle.
+DLL_LINKAGE Bonus firstHostileSpellSpent();
 
 /// Spells of this level and higher can be cast only once in the battle; 0 when no item says so.
 DLL_LINKAGE int32_t onceInBattleFromLevel(const CGHeroInstance & hero);

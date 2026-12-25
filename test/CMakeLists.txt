@@ -859,6 +859,7 @@ set(test_SRCS
 		server/battles/ReworkedSpellItemsTest.cpp
 		server/battles/ReworkedCompanionItemsTest.cpp
 		server/battles/NewBodyAndHeadItemsTest.cpp
+		server/battles/NewCloakAndCharmItemsTest.cpp
 		server/battles/NewHandItemsTest.cpp
 		server/battles/ReworkedTrinketsTest.cpp
 		server/battles/ItemEffectsTest.cpp

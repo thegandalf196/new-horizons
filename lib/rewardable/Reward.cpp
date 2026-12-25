@@ -114,10 +114,24 @@ bool Rewardable::Reward::refillsToDailyLimit() const
 	return movePercentage > 0 || (movePoints > 0 && moveOverflowFactor < 100);
 }
 
+/// What an item adds to the resources of a place that had guards.
+static ResourceSet guardedTreasureBonus(const ResourceSet & resources, const CGHeroInstance * hero, Obj place)
+{
+	static const std::set<Obj> GUARDED = {Obj::CREATURE_BANK, Obj::CRYPT, Obj::DERELICT_SHIP, Obj::DRAGON_UTOPIA, Obj::PYRAMID, Obj::SHIPWRECK};
+	ResourceSet result;
+	const int64_t percent = hero && GUARDED.contains(place) ? hero->valOfBonuses(BonusType::GUARDED_TREASURE) : 0;
+	if(percent > 0)
+		for(size_t resource = 0; resource < resources.size(); ++resource)
+			if(resources[resource] > 0)
+				result[resource] = static_cast<TResource>(resources[resource] * percent / 100);
+	return result;
+}
+
 ResourceSet Rewardable::Reward::visitResources(const CGHeroInstance * hero, std::optional<Obj> sourceObject) const
 {
 	return sourceObject ? newHorizonsEstates::visitReward(resources, hero)
-		+ newHorizonsHeroes::goldSnifferBonus(resources, hero, sourceObject) : resources;
+		+ newHorizonsHeroes::goldSnifferBonus(resources, hero, sourceObject)
+		+ guardedTreasureBonus(resources, hero, *sourceObject) : resources;
 }
 
 Component Rewardable::Reward::getDisplayedComponent(const CGHeroInstance * h, std::optional<Obj> sourceObject) const

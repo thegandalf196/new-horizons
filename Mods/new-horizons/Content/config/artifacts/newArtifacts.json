@@ -2081,5 +2081,979 @@
 			"description": "While equipped, the hero can cast one combat spell of levels 1 to 3 from the open page. The page turns every week, and the book shows the next one.",
 			"event": "The book on the lectern opens one eye. It looks at you, turns a page, and closes the eye again."
 		}
+	},
+	"constellationMantle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"veil": {
+				"type": "FIRST_HOSTILE_SPELL",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/constellationMantle-44.png",
+			"scenarioBonus": "nh/artifacts/constellationMantle-58x64.png",
+			"map": "nh/artifacts/constellationMantle-map.png"
+		},
+		"text": {
+			"name": "Constellation Mantle",
+			"description": "While equipped, the first harmful spell of the enemy hero that reaches your army in each battle deals 50% less damage, and its effects last half as long, but at least 1 round.",
+			"event": "You wake up under a blanket that was not there before. It is full of stars, and the night above you has a hole."
+		}
+	},
+	"ermineCape": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"tour": {
+				"type": "TOWN_VISIT_GOLD",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ermineCape-44.png",
+			"scenarioBonus": "nh/artifacts/ermineCape-58x64.png",
+			"map": "nh/artifacts/ermineCape-map.png"
+		},
+		"text": {
+			"name": "Regent's Ermine Cape",
+			"description": "While equipped, each town of yours pays 500 Gold when the hero arrives there, once a week. The hero must have worn the cape since the morning.",
+			"event": "A cape of white fur hangs over an empty throne. The dust on the seat is thick, and the taxes were never collected."
+		}
+	},
+	"rooftopCloak": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"disguise": {
+				"type": "DISGUISED",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/rooftopCloak-44.png",
+			"scenarioBonus": "nh/artifacts/rooftopCloak-58x64.png",
+			"map": "nh/artifacts/rooftopCloak-map.png"
+		},
+		"text": {
+			"name": "Rooftop Runner's Cloak",
+			"description": "While equipped, enemies who look at the hero's army see neither its numbers nor its kinds of creatures.",
+			"event": "A dark cloak flutters on a chimney, three streets from the nearest ladder. In its pocket are nine different names."
+		}
+	},
+	"leafFallCloak": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"paths": {
+				"type": "ROUGH_TERRAIN_DISCOUNT",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/leafFallCloak-44.png",
+			"scenarioBonus": "nh/artifacts/leafFallCloak-58x64.png",
+			"map": "nh/artifacts/leafFallCloak-map.png"
+		},
+		"text": {
+			"name": "Leaf-Fall Cloak",
+			"description": "While equipped, each step on difficult ground costs the hero 25 points less, but never less than a step on normal ground.",
+			"event": "A heap of red and golden leaves lies on the path. When you walk through it, it gets up and settles on your shoulders."
+		}
+	},
+	"mothInAmber": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"memory": {
+				"type": "KEEPS_LAST_SPELL",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mothInAmber-44.png",
+			"scenarioBonus": "nh/artifacts/mothInAmber-58x64.png",
+			"map": "nh/artifacts/mothInAmber-map.png"
+		},
+		"text": {
+			"name": "Moth in Amber",
+			"description": "While equipped, after a victory, the last helpful spell with a duration that the hero cast is kept. The next battle opens with it on all your creatures for 2 rounds. The Chosen cannot be kept.",
+			"event": "A drop of amber as large as a fist, and a moth in it. It has just opened its wings, for a thousand years now."
+		}
+	},
+	"beadsOfTheLongNight": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"resolve": {
+				"type": "FIRST_LOSS_MORALE",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 2
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/beadsOfTheLongNight-44.png",
+			"scenarioBonus": "nh/artifacts/beadsOfTheLongNight-58x64.png",
+			"map": "nh/artifacts/beadsOfTheLongNight-map.png"
+		},
+		"text": {
+			"name": "Beads of the Long Night",
+			"description": "While equipped, when the first of your stacks has been destroyed in a battle, your other creatures have +2 Morale for the next 2 rounds.",
+			"event": "A string of wooden beads lies on a cold bed. Each one is worn smooth, and you count one for everybody you remember."
+		}
+	},
+	"sealOfTheEmptyChair": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"rule": {
+				"type": "EMPTY_TOWN_GOLD",
+				"val": 150,
+				"valueType": "ADDITIVE_VALUE",
+				"propagator": "PLAYER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/sealOfTheEmptyChair-44.png",
+			"scenarioBonus": "nh/artifacts/sealOfTheEmptyChair-58x64.png",
+			"map": "nh/artifacts/sealOfTheEmptyChair-map.png"
+		},
+		"text": {
+			"name": "Seal of the Empty Chair",
+			"description": "While equipped, each town of yours in which no hero stands brings 150 more Gold every day.",
+			"event": "The council has met without its ruler for forty years, and it has never met late. The seal lies on the empty chair."
+		}
+	},
+	"ringOfSecondThoughts": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"again": {
+				"type": "LEVEL_OFFER_SWAP",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ringOfSecondThoughts-44.png",
+			"scenarioBonus": "nh/artifacts/ringOfSecondThoughts-58x64.png",
+			"map": "nh/artifacts/ringOfSecondThoughts-map.png"
+		},
+		"text": {
+			"name": "Ring of Second Thoughts",
+			"description": "While equipped, at each new level the hero may exchange one of the two offered Skills once. The hero must wear the ring when the level is reached.",
+			"event": "The opal is green when you pick it up and blue when you put it down. You pick it up again."
+		}
+	},
+	"briarBloodRing": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"thirst": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "vampirism",
+				"val": 1000,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					},
+					[
+						"noneOf",
+						{
+							"type": "HAS_ANOTHER_BONUS_LIMITER",
+							"bonusType": "SHOOTER"
+						}
+					]
+				]
+			},
+			"thorns": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": -1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					},
+					[
+						"noneOf",
+						{
+							"type": "HAS_ANOTHER_BONUS_LIMITER",
+							"bonusType": "SHOOTER"
+						}
+					]
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/briarBloodRing-44.png",
+			"scenarioBonus": "nh/artifacts/briarBloodRing-58x64.png",
+			"map": "nh/artifacts/briarBloodRing-map.png"
+		},
+		"text": {
+			"name": "Briar-Blood Ring",
+			"description": "While equipped, your living creatures that do not shoot heal by 10% of the damage they deal in melee and have -1 Defense. The fallen do not return.",
+			"event": "A rose grows through a rusted glove. The ring on its finger has thorns on the inside."
+		}
+	},
+	"wallWalkerGreaves": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"storm": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 10,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAttackingTown"
+					}
+				]
+			},
+			"cover": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAttackingTown"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/wallWalkerGreaves-44.png",
+			"scenarioBonus": "nh/artifacts/wallWalkerGreaves-58x64.png",
+			"map": "nh/artifacts/wallWalkerGreaves-map.png"
+		},
+		"text": {
+			"name": "Wall-Walker Greaves",
+			"description": "While equipped, when you attack a town, your creatures deal +10% damage and have +5% Ranged Resistance.",
+			"event": "Two steel boots stand on top of a ruined wall, side by side. Whoever wore them was the first one up."
+		}
+	},
+	"curlToedSlippers": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"awake": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/curlToedSlippers-44.png",
+			"scenarioBonus": "nh/artifacts/curlToedSlippers-58x64.png",
+			"map": "nh/artifacts/curlToedSlippers-map.png"
+		},
+		"text": {
+			"name": "Curl-Toed Slippers",
+			"description": "While equipped, your creatures have +3 Initiative in the first round of each battle, so the hero can act sooner too.",
+			"event": "Next to a bed in a tower stands a pair of velvet slippers. They are already warm, and they point to the door."
+		}
+	},
+	"softstepBoots": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"pass": {
+				"type": "PASSES_NEUTRAL_ARMY",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/softstepBoots-44.png",
+			"scenarioBonus": "nh/artifacts/softstepBoots-58x64.png",
+			"map": "nh/artifacts/softstepBoots-map.png"
+		},
+		"text": {
+			"name": "Softstep Boots",
+			"description": "While equipped, the hero may pass 1 neutral army a day without a battle. The hero must have worn the boots since the morning.",
+			"event": "You hear nothing, turn around, and find a pair of fur boots standing behind you. You are sure that they were not there."
+		}
+	},
+	"brassAstrolabe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"sea": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementSea",
+				"val": 40,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/brassAstrolabe-44.png",
+			"scenarioBonus": "nh/artifacts/brassAstrolabe-58x64.png",
+			"map": "nh/artifacts/brassAstrolabe-map.png"
+		},
+		"text": {
+			"name": "Brass Astrolabe",
+			"description": "While equipped, the hero has 40 more sea Movement and sees 2 tiles farther.",
+			"event": "The ship's bones lie high on the beach, far above any tide. The brass astrolabe in the cabin insists that this is the sea."
+		}
+	},
+	"ferrymanReliquary": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"return": {
+				"type": "LOSSES_RETURN",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ferrymanReliquary-44.png",
+			"scenarioBonus": "nh/artifacts/ferrymanReliquary-58x64.png",
+			"map": "nh/artifacts/ferrymanReliquary-map.png"
+		},
+		"text": {
+			"name": "Reliquary of the Ferryman",
+			"description": "While equipped, after a victory, 15% of the creatures that you lost of one kind return: of the kind whose losses were worth most.",
+			"event": "At the ford stands a small silver box with a hand of bone. The palm is open. You put a coin into it, and it closes."
+		}
+	},
+	"weightedDice": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"luck": {
+				"type": "LUCK",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/weightedDice-44.png",
+			"scenarioBonus": "nh/artifacts/weightedDice-58x64.png",
+			"map": "nh/artifacts/weightedDice-map.png"
+		},
+		"text": {
+			"name": "Weighted Dice",
+			"description": "While equipped, all creatures in a battle, on both sides, have +3 Luck.",
+			"event": "Two dice lie on the floor of a prison cell, and both show a six. You throw them, and they show a six."
+		}
+	},
+	"mirrorOfTheOtherSide": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"glimpse": {
+				"type": "MIRRORED_SPELL",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mirrorOfTheOtherSide-44.png",
+			"scenarioBonus": "nh/artifacts/mirrorOfTheOtherSide-58x64.png",
+			"map": "nh/artifacts/mirrorOfTheOtherSide-map.png"
+		},
+		"text": {
+			"name": "Mirror of the Other Side",
+			"description": "While equipped, when a battle against a hero begins, your hero can cast one of their combat spells of levels 1 to 3 until the battle ends: the one with the highest level that your hero cannot cast.",
+			"event": "The mirror shows the room behind you, but somebody else stands in your place. They are reading aloud."
+		}
+	},
+	"bottledMandrake": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"brew": {
+				"type": "WEEKLY_OPENING_SPELL",
+				"subtype": "new-horizons:regeneration",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bottledMandrake-44.png",
+			"scenarioBonus": "nh/artifacts/bottledMandrake-58x64.png",
+			"map": "nh/artifacts/bottledMandrake-map.png"
+		},
+		"text": {
+			"name": "Bottled Mandrake",
+			"description": "While equipped, the first battle of each week opens with Regeneration on your living creatures for 3 rounds. The hero must have carried the bottle since the morning.",
+			"event": "A root with a face sleeps in a green bottle. Do not pull the cork, says the label. Under it, in another hand: only once a week."
+		}
+	},
+	"jadeToad": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"trade": {
+				"type": "MARKETPLACE_ACCESS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"propagator": "PLAYER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/jadeToad-44.png",
+			"scenarioBonus": "nh/artifacts/jadeToad-58x64.png",
+			"map": "nh/artifacts/jadeToad-map.png"
+		},
+		"text": {
+			"name": "Jade Toad",
+			"description": "While equipped, you trade as if you owned 1 more Marketplace.",
+			"event": "A jade toad sits on a pile of copper coins in an empty market. When you take a coin, it blinks."
+		}
+	},
+	"hornToeBoots": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"snow": {
+				"type": "NO_TERRAIN_PENALTY",
+				"subtype": "snow",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"rough": {
+				"type": "NO_TERRAIN_PENALTY",
+				"subtype": "rough",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"snowSpeed": {
+				"type": "STACKS_SPEED",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "snow"
+					}
+				]
+			},
+			"roughSpeed": {
+				"type": "STACKS_SPEED",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "rough"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hornToeBoots-44.png",
+			"scenarioBonus": "nh/artifacts/hornToeBoots-58x64.png",
+			"map": "nh/artifacts/hornToeBoots-map.png"
+		},
+		"text": {
+			"name": "Horn-Toe Boots",
+			"description": "While equipped, snow and rough ground cost the hero no extra Movement. In battles on them your creatures have +1 Speed.",
+			"event": "The footprints in the snow belong to a goat with very large hooves. They end at a pair of boots."
+		}
+	},
+	"cinderWalkers": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"embers": {
+				"type": "FIRE_WALL_PROTECTION",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"movement": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/cinderWalkers-44.png",
+			"scenarioBonus": "nh/artifacts/cinderWalkers-58x64.png",
+			"map": "nh/artifacts/cinderWalkers-map.png"
+		},
+		"text": {
+			"name": "Cinder Walkers",
+			"description": "While equipped, Fire Walls do not harm your creatures. The hero has 10 more land Movement.",
+			"event": "The field has burned down, and one row of footprints leads through the ashes. The boots at its end still smoke."
+		}
+	},
+	"bearskinMantle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"steady": {
+				"type": "SPELL_SLOW_REDUCTION",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bearskinMantle-44.png",
+			"scenarioBonus": "nh/artifacts/bearskinMantle-58x64.png",
+			"map": "nh/artifacts/bearskinMantle-map.png"
+		},
+		"text": {
+			"name": "Bearskin Mantle",
+			"description": "While equipped, harmful spells take 50% less Speed from your creatures, and Entangle holds them for 1 round less, but at least 1.",
+			"event": "The bear is asleep, you think. Then you see that it is only the fur, and that the bear has gone on without it."
+		}
+	},
+	"ravenMantle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"omen": {
+				"type": "BLOODIED_ENEMY_MORALE",
+				"val": -2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ravenMantle-44.png",
+			"scenarioBonus": "nh/artifacts/ravenMantle-58x64.png",
+			"map": "nh/artifacts/ravenMantle-map.png"
+		},
+		"text": {
+			"name": "Raven Mantle",
+			"description": "While equipped, the hero sees 3 tiles farther. In battle, enemy stacks that have lost half of their creatures when a round begins have -2 Morale in that round.",
+			"event": "Twelve ravens sit on the gallows. When you come closer they fly up, and a cloak of black feathers stays behind."
+		}
+	},
+	"mantleOfTheWhiteRoad": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"stops": {
+				"type": "VISIT_MOVEMENT",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mantleOfTheWhiteRoad-44.png",
+			"scenarioBonus": "nh/artifacts/mantleOfTheWhiteRoad-58x64.png",
+			"map": "nh/artifacts/mantleOfTheWhiteRoad-map.png"
+		},
+		"text": {
+			"name": "Mantle of the White Road",
+			"description": "While equipped, once a day, the hero recovers 25 Movement on arriving in a town, at a shrine or at a place that teaches. The hero must have worn the mantle since the morning.",
+			"event": "A white cloak hangs on a signpost with one arm. The hem is grey with the dust of very many roads."
+		}
+	},
+	"jailersKey": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"last": {
+				"type": "GUARDED_TREASURE",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/jailersKey-44.png",
+			"scenarioBonus": "nh/artifacts/jailersKey-58x64.png",
+			"map": "nh/artifacts/jailersKey-map.png"
+		},
+		"text": {
+			"name": "Jailer's Key",
+			"description": "While equipped, the hero finds 25% more Gold and resources in guarded treasure places.",
+			"event": "The last cell of the old prison is open. It is empty except for the key, which hangs on the inside."
+		}
+	},
+	"ringOfTheLastTenant": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"tenant": {
+				"type": "FALLEN_BECOME_SKELETONS",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ringOfTheLastTenant-44.png",
+			"scenarioBonus": "nh/artifacts/ringOfTheLastTenant-58x64.png",
+			"map": "nh/artifacts/ringOfTheLastTenant-map.png"
+		},
+		"text": {
+			"name": "Ring of the Last Tenant",
+			"description": "While equipped, after a victory, each kind of living creature of which nothing is left in your army leaves 25% of its fallen as Skeletons.",
+			"event": "The house has been for rent for a hundred years. On the table lie a ring and a note: the last tenant has not left."
+		}
+	},
+	"saplingRing": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"growth": {
+				"type": "HP_REGENERATION",
+				"val": 5,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/saplingRing-44.png",
+			"scenarioBonus": "nh/artifacts/saplingRing-58x64.png",
+			"map": "nh/artifacts/saplingRing-map.png"
+		},
+		"text": {
+			"name": "Sapling Ring",
+			"description": "While equipped, your living creatures heal 5 Health every round. The fallen do not return.",
+			"event": "A young tree has grown through a ring. You wait for a while, and the tree politely lets go of it."
+		}
+	},
+	"mossfootBoots": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"swamp": {
+				"type": "NO_TERRAIN_PENALTY",
+				"subtype": "swamp",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"hidden": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "swamp"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mossfootBoots-44.png",
+			"scenarioBonus": "nh/artifacts/mossfootBoots-58x64.png",
+			"map": "nh/artifacts/mossfootBoots-map.png"
+		},
+		"text": {
+			"name": "Mossfoot Boots",
+			"description": "While equipped, swamp costs the hero no extra Movement. In battles on swamp your creatures have +10% Ranged Resistance.",
+			"event": "Two green hummocks stand in the swamp, exactly one step apart. You put your feet into them, and they walk."
+		}
+	},
+	"acornOfTheFirstOak": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"oak": {
+				"type": "STACK_HEALTH",
+				"val": 10,
+				"valueType": "PERCENT_TO_BASE",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:rampart"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/acornOfTheFirstOak-44.png",
+			"scenarioBonus": "nh/artifacts/acornOfTheFirstOak-58x64.png",
+			"map": "nh/artifacts/acornOfTheFirstOak-map.png"
+		},
+		"text": {
+			"name": "Acorn of the First Oak",
+			"description": "While equipped, the Rampart creatures in your army have +10% Health.",
+			"event": "The oldest tree in the forest drops an acorn onto your head. It does not feel like an accident."
+		}
+	},
+	"bottledStorm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"lightningBolt": {
+				"type": "SPELL_ECHO",
+				"subtype": "core:lightningBolt",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"chainLightning": {
+				"type": "SPELL_ECHO",
+				"subtype": "core:chainLightning",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bottledStorm-44.png",
+			"scenarioBonus": "nh/artifacts/bottledStorm-58x64.png",
+			"map": "nh/artifacts/bottledStorm-map.png"
+		},
+		"text": {
+			"name": "Bottled Storm",
+			"description": "While equipped, the hero's first Lightning Bolt or Chain Lightning in each battle strikes its first target again when the next round begins, for 50% of the damage.",
+			"event": "The bottle is no larger than a thumb, and there is weather in it. Far away, you hear it thunder."
+		}
 	}
 }

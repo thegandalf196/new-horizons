@@ -116,6 +116,7 @@ set(vcmiservercommon_SRCS
 		battles/BattleWisdomRecovery.cpp
 	battles/BattleResultProcessor.cpp
 	battles/ItemRoundEffects.cpp
+	battles/ItemOpenings.cpp
 	battles/ItemVictoryRewards.cpp
 		battles/NewHorizonsWellspringRecovery.cpp
 		battles/NewHorizonsRaisedArmy.cpp
@@ -173,10 +174,12 @@ set(vcmiservercommon_SRCS
 		GovernorProjectService.cpp
 		GovernorProjectService.h
 		GovernorExpansionService.cpp
+		ItemVisits.cpp
 		GovernorFactionService.cpp
 		TownSpecializationVisit.cpp
 		TownSpecializationVisit.h
 		GovernorExpansionService.h
+		ItemVisits.h
 		GovernorFactionService.h
 		TownSpellTeaching.cpp
 		HeroChoiceProgression.cpp
@@ -238,6 +241,7 @@ set(vcmiservercommon_HEADERS
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h
 	battles/ItemRoundEffects.h
+	battles/ItemOpenings.h
 	battles/ItemVictoryRewards.h
 		battles/NewHorizonsRaisedArmy.h
 		battles/NewHorizonsWellspringRecovery.h

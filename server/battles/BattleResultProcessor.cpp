@@ -14,6 +14,7 @@
 #include "BattleDungeonRewards.h"
 #include "BattleWisdomRecovery.h"
 #include "BattleResultProcessor.h"
+#include "ItemOpenings.h"
 #include "ItemVictoryRewards.h"
 #include "BattleResultCreatureState.h"
 #include "../../lib/entities/hero/NewHorizonsLearning.h"
@@ -621,6 +622,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 			}
 		}
 		itemVictoryRewards::grant(*gameHandler, *winnerHero, result, (*battle)->getRound());
+		itemOpenings::keepLastSpell(*gameHandler, *winnerHero, (*battle)->getUsedSpells(finishingBattle->winnerSide));
 	}
 
 	if(loserHero)

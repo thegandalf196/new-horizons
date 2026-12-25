@@ -92,6 +92,24 @@ bool hasCounterpressurePerk(const CGHeroInstance * hero)
 		std::string(newHorizonsMagic::SPELLCRAFT_COUNTERPRESSURE));
 }
 
+/// A harmful spell has reached a side that an item protects from the first one.
+void spendFirstHostileSpell(ServerCallback & server, const CBattleInfoCallback & battle,
+	const battle::Units & recipients, PlayerColor caster)
+{
+	const auto waits = [&battle, caster](const battle::Unit * unit)
+	{
+		return battle.battleGetOwner(unit) != caster && unit->mayHaveBonusType(BonusType::FIRST_HOSTILE_SPELL)
+			&& itemSpellRules::firstHostileSpellWaits(*unit->getBonusBearer());
+	};
+	if(std::none_of(recipients.begin(), recipients.end(), waits))
+		return;
+	SetStackEffect spent;
+	spent.battleID = battle.getBattle()->getBattleID();
+	for(const auto * unit : battle.battleGetUnitsIf(waits))
+		spent.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{itemSpellRules::firstHostileSpellSpent()});
+	server.apply(spent);
+}
+
 bool isLivingPhysicalPoisonTarget(const battle::Unit * unit)
 {
 	return curePhysical::livingTarget(unit);
@@ -1985,6 +2003,8 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	evaluatedHeroInjuries = effectRecorder.heroInjuries();
 	evaluatedOverflow = effectRecorder.overflowReceipt();
 	const auto metamagicReceipt = effectRecorder.completeMetamagic();
+	if(originalHeroCast && owner->isNegative())
+		spendFirstHostileSpell(*server, *battle(), affectedUnits, caster->getCasterOwner());
 	spellRedemption.complete(*battle(), *server);
 	if(originalHeroCast && !target.empty())
 		newHorizonsMetamagic::breakMatter(*server, *battle(), *this, spellRangeInHexes(target.front().hexValue));

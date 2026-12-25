@@ -166,6 +166,13 @@ ResourceSet accumulateTownIncome(const CGTownInstance & town, std::vector<TownIn
 		}
 	}
 
+	if(!town.getVisitingHero() && !town.getGarrisonHero())
+	{
+		const auto gold = town.cb->getPlayerState(town.getOwner())->valOfBonuses(BonusType::EMPTY_TOWN_GOLD);
+		ret[EGameResID::GOLD] += gold;
+		recordScalarIncome(rows, TownIncomeSource::TOWN_BONUS, GameResID::GOLD, gold);
+	}
+
 	const auto steward = town.getStewardGoldBeforeHandicap();
 	ret[EGameResID::GOLD] += steward;
 	recordScalarIncome(rows, enabled(*town.cb) ? TownIncomeSource::GOVERNOR : TownIncomeSource::STEWARD,

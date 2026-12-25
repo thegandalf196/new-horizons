@@ -1829,6 +1829,14 @@ bool CGHeroInstance::mayPassNeutralArmies() const
 		|| newHorizonsItemDay::mapEffect(*this, BonusType::PASSES_NEUTRAL_ARMY) > 0;
 }
 
+bool CGHeroInstance::hasSpentPassage(int32_t week) const
+{
+	if(!hasUsedNewHorizonsPeacemaker(week))
+		return false;
+	static const CSelector spentToday = Selector::type()(BonusType::PASSES_NEUTRAL_ARMY).And(Selector::sourceTypeSel(BonusSource::OTHER));
+	return newHorizonsItemDay::mapEffect(*this, BonusType::PASSES_NEUTRAL_ARMY) < 2 || hasBonus(spentToday);
+}
+
 int CGHeroInstance::getSightRadius() const
 {
 	int baseValue = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);

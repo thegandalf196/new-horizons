@@ -15,6 +15,7 @@
 #include "../lib/pathfinder/NewHorizonsLighthouse.h"
 #include "../lib/pathfinder/NeutralEncounter.h"
 #include "GovernorExpansionService.h"
+#include "ItemVisits.h"
 #include "TownSpecializationVisit.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
 #include "CGameHandler.h"
@@ -4254,6 +4255,7 @@ void CGameHandler::objectVisited(const CGObjectInstance * visitedObject, const C
 	hv.player = h->tempOwner;
 	hv.starting = true;
 	sendAndApply(hv);
+	itemVisits::refreshOnTheRoad(*this, *visitedObject, *h);
 
 	std::string scriptHandler = visitedObject->getVisitScriptHandler();
 	auto * dispatcher = gameState().getMapEventDispatcher();

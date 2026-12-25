@@ -121,12 +121,17 @@ std::set<SecondarySkill> newHorizonsLevelUp::rerollCandidates(const CGameHandler
 	return result;
 }
 
+bool newHorizonsLevelUp::mayExchangeOffer(const CGHeroInstance & hero)
+{
+	return hero.hasActivePerk("new-horizons:learning", "new-horizons:learning.connoisseur")
+		|| hero.hasBonusOfType(BonusType::LEVEL_OFFER_SWAP);
+}
+
 bool newHorizonsLevelUp::canReroll(const CGameHandler & handler, const CGHeroInstance & hero)
 {
 	const auto & current = hero.getChoices().current;
 	if(!current || current->kind != HeroChoiceKind::ADVANCEMENT || !current->rerollAvailable || current->answer
-		|| !newHorizonsHeroes::quickStudyRerollInterval(hero.getPerkState().getRules())
-		|| !hero.hasActivePerk("new-horizons:learning", "new-horizons:learning.connoisseur"))
+		|| !newHorizonsHeroes::quickStudyRerollInterval(hero.getPerkState().getRules()))
 		return false;
 	const auto offer = currentOffer(hero);
 	return !rerollCandidates(handler, hero, offer, 0).empty() || !rerollCandidates(handler, hero, offer, 1).empty();

@@ -532,6 +532,8 @@ public:
 	bool mayPassNeutralArmies() const;
 	int32_t getNewHorizonsPeacemakerLastWeek() const { return newHorizonsPeacemakerLastWeek; }
 	ObjectInstanceID getNewHorizonsPacifiedCreatureId() const { return newHorizonsPacifiedCreatureId; }
+	/// Whether no passage is left now: once a week, or once a day with an item that says so.
+	bool hasSpentPassage(int32_t week) const;
 	bool hasUsedNewHorizonsPeacemaker(int32_t week) const { return week >= 0 && newHorizonsPeacemakerLastWeek == week; }
 	bool isNewHorizonsCreaturePacified(ObjectInstanceID creatureId, int32_t week) const
 	{

@@ -43,7 +43,7 @@ bool exempt(const CBattleInfoCallback & battle, const battle::Unit & unit, const
 	const bool flyingImmune = flying && (airborneTransit || !newHorizonsFireWall::groundedFlyersBurn(rules));
 	const bool alreadyTriggered = obstacle.lastTriggerUnit == static_cast<si32>(unit.unitId())
 		&& obstacle.lastTriggerActivation == battle.getBattle()->getActivationSerial();
-	return flyingImmune || alreadyTriggered;
+	return flyingImmune || alreadyTriggered || unit.hasBonusOfType(BonusType::FIRE_WALL_PROTECTION);
 }
 
 bool reveals(const CBattleInfoCallback & battle, const battle::Unit & unit, const SpellCreatedObstacle & obstacle)

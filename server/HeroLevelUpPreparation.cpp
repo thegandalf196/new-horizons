@@ -16,7 +16,7 @@ void drawOffer(CGameHandler & handler, const CGHeroInstance * hero, HeroLevelUp 
 		newHorizonsLevelUp::prepareChoices(handler, hero, offer);
 	});
 	offer.optionalRerollAvailable = newHorizonsHeroes::quickStudyRerollInterval(hero->getPerkState().getRules())
-		&& hero->hasActivePerk("new-horizons:learning", "new-horizons:learning.connoisseur")
+		&& newHorizonsLevelUp::mayExchangeOffer(*hero)
 		&& (!newHorizonsLevelUp::rerollCandidates(handler, *hero, offer, 0).empty()
 			|| !newHorizonsLevelUp::rerollCandidates(handler, *hero, offer, 1).empty());
 }

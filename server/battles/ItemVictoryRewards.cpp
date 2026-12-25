@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "ItemVictoryRewards.h"
 
+#include "NewHorizonsRaisedArmy.h"
+
 #include "../CGameHandler.h"
 
 #include "../../lib/CCreatureHandler.h"
@@ -43,8 +45,70 @@ int32_t movementForQuickVictory(const CGHeroInstance & winner, int32_t rounds)
 	return std::min(result, std::max(0, winner.movementPointsLimit() - winner.movementPointsRemaining()));
 }
 
+CreatureLoss returning(const CGHeroInstance & winner, const BattleResult & result)
+{
+	const int64_t percent = std::clamp(winner.valOfBonuses(BonusType::LOSSES_RETURN), 0, 100);
+	CreatureLoss worst;
+	int64_t most = 0;
+	if(percent <= 0)
+		return worst;
+	for(const auto & [creature, count] : result.casualties.at(result.winner))
+	{
+		if(count <= 0 || !creature.hasValue() || creature.toCreature()->special)
+			continue;
+		if(const int64_t value = int64_t{creature.toCreature()->getAIValue()} * count; value > most)
+		{
+			most = value;
+			worst = {creature, static_cast<int32_t>(count * percent / 100)};
+		}
+	}
+	return worst;
+}
+
+int32_t skeletonsFromFallen(const CGHeroInstance & winner, const BattleResult & result)
+{
+	const int64_t percent = std::clamp(winner.valOfBonuses(BonusType::FALLEN_BECOME_SKELETONS), 0, 100);
+	int64_t skeletons = 0;
+	if(percent <= 0)
+		return 0;
+	for(const auto & [creature, count] : result.casualties.at(result.winner))
+	{
+		if(count <= 0 || !creature.hasValue() || creature.toCreature()->special
+			|| !creature.toCreature()->hasBonusOfType(BonusType::LIVING))
+			continue;
+		const bool survives = std::ranges::any_of(winner.Slots(), [&creature](const auto & slot)
+		{
+			return slot.second->getCreatureID() == creature;
+		});
+		if(!survives)
+			skeletons += count * percent / 100;
+	}
+	return static_cast<int32_t>(skeletons);
+}
+
 namespace
 {
+/// Creatures join only as far as the army has a place and the Leadership for them.
+void join(CGameHandler & handler, const CGHeroInstance & winner, const CreatureLoss & joining, const std::string & textID)
+{
+	if(joining.count <= 0)
+		return;
+	const auto plan = newHorizonsNecromancy::planRaisedArmy(winner, {{joining.creature, joining.count}});
+	if(!plan || plan->empty())
+		return;
+	int64_t joined = 0;
+	for(const auto & addition : *plan)
+		joined += addition.count;
+	newHorizonsNecromancy::applyRaisedArmy(handler, winner, *plan);
+	InfoWindow notice;
+	notice.player = winner.getOwner();
+	notice.text.appendTextID(textID);
+	notice.text.replaceNumber(joined);
+	notice.text.replaceName(joining.creature, joined);
+	notice.components.emplace_back(ComponentType::CREATURE, joining.creature, static_cast<int32_t>(joined));
+	handler.showInfoDialog(&notice);
+}
+
 void tell(CGameHandler & handler, const CGHeroInstance & winner, const std::string & textID, int64_t amount, const std::optional<Component> & picture)
 {
 	InfoWindow notice;
@@ -78,5 +142,8 @@ void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleRe
 		handler.sendAndApply(restore);
 		tell(handler, winner, "new-horizons.artifact.quickVictory", movement, std::nullopt);
 	}
+	join(handler, winner, returning(winner, result), "new-horizons.artifact.lossesReturn");
+	join(handler, winner, {CreatureID(CreatureID::decode("core:skeleton")), skeletonsFromFallen(winner, result)},
+		"new-horizons.artifact.fallenSkeletons");
 }
 }

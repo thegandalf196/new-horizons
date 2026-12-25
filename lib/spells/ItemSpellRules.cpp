@@ -8,7 +8,9 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
 #include "../battle/WisdomCombatState.h"
+#include "../bonuses/Bonus.h"
 #include "../bonuses/BonusCustomTypes.h"
+#include "../bonuses/BonusSelector.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../mapObjects/CGHeroInstance.h"
 
@@ -134,12 +136,48 @@ int32_t firstTimedSpellRounds(const CGHeroInstance & hero, const CSpell & spell,
 int64_t receivedDamage(const spells::Caster * caster, const CSpell & spell, const IBonusBearer & target, int64_t damage)
 {
 	const auto * hero = caster ? caster->getHeroCaster() : nullptr;
-	if(!hero || damage <= 0 || !spell.isMagical() || !target.hasBonusOfType(BonusType::HERO_SPELL_DAMAGE_RECEIVED))
+	if(!hero || damage <= 0 || !spell.isMagical())
 		return damage;
-	const int64_t percent = target.valOfBonuses(BonusType::HERO_SPELL_DAMAGE_RECEIVED,
-		BonusSubtypeID(BonusCustomSubtype::spellLevel(hero->getSpellLevel(&spell))));
+	int64_t percent = 0;
+	if(target.hasBonusOfType(BonusType::HERO_SPELL_DAMAGE_RECEIVED))
+		percent += target.valOfBonuses(BonusType::HERO_SPELL_DAMAGE_RECEIVED,
+			BonusSubtypeID(BonusCustomSubtype::spellLevel(hero->getSpellLevel(&spell))));
+	if(spell.isNegative() && firstHostileSpellWaits(target))
+		percent -= target.valOfBonuses(BonusType::FIRST_HOSTILE_SPELL);
+	if(percent == 0)
+		return damage;
 	const int64_t kept = std::max<int64_t>(0, 100 + percent);
 	return damage / 100 * kept + damage % 100 * kept / 100;
+}
+
+bool firstHostileSpellWaits(const IBonusBearer & unit)
+{
+	static const CSelector spent = Selector::type()(BonusType::FIRST_HOSTILE_SPELL).And(Selector::sourceTypeSel(BonusSource::OTHER));
+	return unit.hasBonusOfType(BonusType::FIRST_HOSTILE_SPELL) && !unit.hasBonus(spent);
+}
+
+Bonus firstHostileSpellSpent()
+{
+	return Bonus(BonusDuration::ONE_BATTLE, BonusType::FIRST_HOSTILE_SPELL, BonusSource::OTHER, 0, BonusSourceID());
+}
+
+bool softenHarm(const IBonusBearer & recipient, Bonus & effect)
+{
+	const auto before = std::pair{effect.val, effect.turnsRemain};
+	const bool lasts = Bonus::NTurns(&effect) && effect.turnsRemain > 1;
+	if(recipient.hasBonusOfType(BonusType::SPELL_SLOW_REDUCTION))
+	{
+		if(effect.type == BonusType::STACKS_SPEED && effect.val < 0)
+			effect.val = effect.val * (100 - std::clamp(recipient.valOfBonuses(BonusType::SPELL_SLOW_REDUCTION), 0, 100)) / 100;
+		if(effect.type == BonusType::BIND_EFFECT && lasts)
+			--effect.turnsRemain;
+	}
+	if(lasts && firstHostileSpellWaits(recipient))
+	{
+		const int kept = 100 - std::clamp(recipient.valOfBonuses(BonusType::FIRST_HOSTILE_SPELL), 0, 100);
+		effect.turnsRemain = static_cast<int16_t>(std::max(1, effect.turnsRemain * kept / 100));
+	}
+	return before != std::pair{effect.val, effect.turnsRemain};
 }
 
 int32_t onceInBattleFromLevel(const CGHeroInstance & hero)

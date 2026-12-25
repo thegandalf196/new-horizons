@@ -944,6 +944,36 @@
 	"ROUND_CLEANSE" : {},
 	"OPENING_BLOOD_PRICE" : {},
 	"OPEN_PAGE_SPELL" : {},
+	"FIRST_HOSTILE_SPELL" : {
+		"itemEffect" : {
+			"text" : "${val}% less damage and duration of the first enemy spell"
+		}
+	},
+	"SPELL_SLOW_REDUCTION" : {
+		"itemEffect" : {
+			"text" : "Spells slow it ${val}% less"
+		}
+	},
+	"FIRE_WALL_PROTECTION" : {
+		"itemEffect" : {
+			"text" : "Not harmed by Fire Walls"
+		}
+	},
+	"SPELL_ECHO" : {},
+	"BLOODIED_ENEMY_MORALE" : {},
+	"FIRST_LOSS_MORALE" : {},
+	"LOSSES_RETURN" : {},
+	"FALLEN_BECOME_SKELETONS" : {},
+	"TOWN_VISIT_GOLD" : {},
+	"VISIT_MOVEMENT" : {},
+	"EMPTY_TOWN_GOLD" : {},
+	"GUARDED_TREASURE" : {},
+	"LEVEL_OFFER_SWAP" : {},
+	"MIRRORED_SPELL" : {},
+	"BORROWED_SPELL" : {},
+	"WEEKLY_OPENING_SPELL" : {},
+	"KEEPS_LAST_SPELL" : {},
+	"KEPT_SPELL" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

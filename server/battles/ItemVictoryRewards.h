@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../../lib/constants/EntityIdentifiers.h"
 class CGHeroInstance;
 class CGameHandler;
 struct BattleResult;
@@ -11,5 +12,14 @@ namespace itemVictoryRewards
 int64_t goldForFallen(const CGHeroInstance & winner, const BattleResult & result);
 /// Movement for a victory within a number of rounds, once a day.
 int32_t movementForQuickVictory(const CGHeroInstance & winner, int32_t rounds);
+struct CreatureLoss
+{
+	CreatureID creature;
+	int32_t count = 0;
+};
+/// The part that returns of the kind of creature whose losses were worth most.
+CreatureLoss returning(const CGHeroInstance & winner, const BattleResult & result);
+/// Skeletons for the living kinds of which nothing is left. Read after the losses have been taken from the army.
+int32_t skeletonsFromFallen(const CGHeroInstance & winner, const BattleResult & result);
 void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleResult & result, int32_t rounds);
 }

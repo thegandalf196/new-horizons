@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleFlowProcessor.h"
+#include "ItemOpenings.h"
 #include "../CGameHandler.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/bonuses/BonusList.h"
@@ -16,6 +17,9 @@ void BattleFlowProcessor::castOpeningSpells(const CBattleInfoCallback & battle)
 		const auto * h = battle.battleGetFightingHero(i);
 		if (!h)
 			continue;
+
+		itemOpenings::borrowEnemySpell(*gameHandler, battle, i, *h);
+		itemOpenings::castWaitingSpells(*gameHandler, battle, *h);
 
 		TConstBonusListPtr bl = h->getBonusesOfType(BonusType::OPENING_BATTLE_SPELL);
 

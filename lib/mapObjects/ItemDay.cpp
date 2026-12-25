@@ -165,7 +165,8 @@ bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
 	if(items.empty())
 		return false;
 	for(const auto type : {BonusType::SIGHT_RADIUS, BonusType::NEUTRAL_JOINING_THRESHOLD, BonusType::PASSES_NEUTRAL_ARMY,
-		BonusType::JOINING_PRICE, BonusType::BUILDING_COST, BonusType::RECRUITMENT_COST})
+		BonusType::JOINING_PRICE, BonusType::BUILDING_COST, BonusType::RECRUITMENT_COST,
+		BonusType::TOWN_VISIT_GOLD, BonusType::VISIT_MOVEMENT, BonusType::WEEKLY_OPENING_SPELL})
 	{
 		const TConstBonusListPtr effects = hero.getBonusesOfType(type);
 		for(const auto & bonus : *effects)

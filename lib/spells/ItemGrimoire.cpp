@@ -61,7 +61,11 @@ SpellID openSpell(const CGHeroInstance & hero, int32_t weeksAhead)
 
 std::optional<BonusSourceID> sourceOf(const CGHeroInstance & hero, const SpellID & spell)
 {
-	if(!spell.hasValue() || !hero.hasBonusOfType(BonusType::OPEN_PAGE_SPELL) || openSpell(hero) != spell)
+	if(!spell.hasValue())
+		return std::nullopt;
+	if(const auto borrowed = hero.getFirstBonus(Selector::typeSubtype(BonusType::BORROWED_SPELL, BonusSubtypeID(spell))))
+		return borrowed->sid;
+	if(!hero.hasBonusOfType(BonusType::OPEN_PAGE_SPELL) || openSpell(hero) != spell)
 		return std::nullopt;
 	const auto item = hero.getFirstBonus(Selector::type()(BonusType::OPEN_PAGE_SPELL));
 	return item ? std::optional(item->sid) : std::nullopt;

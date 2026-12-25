@@ -352,8 +352,11 @@ void CGCreature::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstan
 					? -1 : h->getNewHorizonsRecruitmentPactExpiryDay());
 		}
 		else if(forecast.eligible && action == FIGHT
-			&& h->mayPassNeutralArmies() && !h->hasUsedNewHorizonsPeacemaker(week))
+			&& h->mayPassNeutralArmies() && !h->hasSpentPassage(week))
 		{
+			GiveBonus spent(GiveBonus::ETarget::OBJECT, h->id, Bonus(BonusDuration::ONE_DAY,
+				BonusType::PASSES_NEUTRAL_ARMY, BonusSource::OTHER, 0, BonusSourceID()));
+			gameEvents.giveHeroBonus(&spent);
 			updateDiplomacyWeeklyState(gameEvents, *h, week, id, h->getNewHorizonsTributeLastWeek(),
 				pactArmed ? -1 : h->getNewHorizonsRecruitmentPactExpiryDay());
 

@@ -181,6 +181,32 @@ void Damage::arc(const nativeEvents::Context & context, const Mechanics * mechan
 	nativeEvents::spellDamageLog(context, *mechanics->getSpellId().toSpell(), neighbour, damage, killed);
 }
 
+void Damage::echo(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit & target, int64_t damage) const
+{
+	const auto * hero = mechanics->isGenuineHeroCast() && !indirect ? mechanics->getHeroCaster() : nullptr;
+	const int64_t percent = hero ? std::clamp(hero->valOfBonuses(BonusType::SPELL_ECHO, BonusSubtypeID(mechanics->getSpellId())), 0, 100) : 0;
+	const auto * current = percent > 0 ? context.battle.battleGetUnitByID(target.unitId()) : nullptr;
+	if(!current || !current->alive() || damage * percent < 100)
+		return;
+	const auto owner = mechanics->getCasterColor();
+	const bool spent = !context.battle.battleGetUnitsIf([owner](const battle::Unit * unit)
+	{
+		return unit->hasBonus(Selector::type()(BonusType::SPELL_ECHO).And(CSelector([owner](const Bonus * bonus)
+		{
+			return bonus->source == BonusSource::OTHER && bonus->bonusOwner == owner;
+		})));
+	}).empty();
+	if(spent)
+		return;
+	Bonus marker(BonusDuration::ONE_BATTLE, BonusType::SPELL_ECHO, BonusSource::OTHER,
+		static_cast<int32_t>(std::min<int64_t>(damage * percent / 100, std::numeric_limits<int32_t>::max())), BonusSourceID());
+	marker.bonusOwner = owner;
+	SetStackEffect waiting;
+	waiting.battleID = context.battle.getBattle()->getBattleID();
+	waiting.toAdd.emplace_back(target.unitId(), std::vector<Bonus>{marker});
+	context.server.apply(waiting);
+}
+
 void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const
 {
 	const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
@@ -226,6 +252,8 @@ void Damage::apply(ServerCallback * server, const Mechanics * mechanics, const T
 		}
 		const auto extra = parameters["handOfFate"].Bool()
 			? collateral(context, mechanics, unit, damage) : std::pair<int64_t, int64_t>{};
+		if(index == 0)
+			echo(context, mechanics, *unit, damage);
 		if(!describeChanges) continue;
 		if(damage == 0 && extra.first == 0)
 			if(const auto reason = spellHitNotes::zeroDamage(*mechanics, *unit); reason.any())
