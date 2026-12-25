@@ -12,7 +12,7 @@ build on.
 | --- | --- | --- |
 | `sightWatchStage` | 0 | 1 counts what is seen now, 2 also hides heroes and boats out of sight |
 | `fogOfWarPreview` | false | adds the **Fog of War** row to the NH Options tab and draws remembered land dark while the stage is not 0 |
-| `sightWatchCheck` | false | counts everything again at each turn start and reports differences |
+| `sightWatchCheck` | false | counts everything again at each turn start and reports differences; also checks what is remembered of objects |
 
 The row of the preview sets `sightWatchStage` to 0 or 1 on this computer. The
 stage is read when a match starts or loads. It is not a match rule yet: it is not
@@ -81,6 +81,34 @@ each turn start and logs an error that names the missed source. Switch it on in
 headless games after changing packs or sight. `SightWatchTest` makes the same
 comparison after every step.
 
+## Remembering objects
+
+`RememberedObjects` (`lib/gameState/RememberedObjects.h`) sits beside `SightWatch`
+and is kept while the stage is not 0. What a team remembers of an object is the live
+object, unless the team has a record for it. A record holds the old picture (type,
+subtype, place, appearance, owner), or nothing when an object appeared unseen. No rule
+and no picture reads the records yet.
+
+- `CGameState::apply` calls `prepare` before each pack, which keeps the old picture
+  and the teams that see it, and `follow` after it. A new pack that adds, removes or
+  moves an object, or changes its owner, type or appearance, has to be added to
+  `RememberedObjectsPackVisitor`.
+- A record is made only for a team that explored the place and did not see the change.
+  Who saw the place just before the change knows it: a player learns who took a mine
+  that was watched only by its own flag.
+- A record ends when the team sees any tile of the live object. If it sees the
+  remembered place while the object is somewhere else, only "not known" remains. Land
+  that a pack uncovers counts as seen for that moment.
+- Land that turns black again, as the darkness effects still make it, is forgotten
+  together with the objects on it.
+- Heroes and boats leave no picture. Out of sight they are gone.
+- The day of an unseen change is not kept, because showing it would tell that
+  something happened.
+
+`sightWatchCheck` also keeps a complete second memory, `RememberedObjectsCheck`. It
+looks at the whole map after every pack and does not depend on the list of packs. Each
+turn start compares the two and logs every object that differs.
+
 ## State to save
 
 The counts are derived. They are never saved and are built again at start and load.
@@ -104,8 +132,9 @@ rule that does must save them in the same change:
   its owner and its `DARKNESS` bonus, and is to be kept beside the watching
   objects, without a last day.
 - `FULL_MAP_DARKNESS` should become one flag per team, not a painted area.
-- What a team remembers of objects and heroes is a separate list, still to be
-  designed with the rule that hides them.
+- The records of `RememberedObjects` are not derived either and are not saved yet: a
+  loaded game starts without any. Save them before a rule reads them. A last sighting
+  of each enemy hero is still to be added.
 
 ## Where unseen things still show
 
@@ -114,9 +143,15 @@ information callbacks. That is a measuring aid, not yet the rule. These paths go
 around it and have to be closed before the rule can hide anything:
 
 - `CPathfinderHelper` and `evaluateAccessibility` read the live objects of a tile;
-- a town pointer gives its live visiting and garrisoned hero;
+- the routes also take the top object of a tile by its id, without asking whether it
+  is visible;
+- `getGuardingCreatures` and `guardingCreaturePosition` give the live guards of
+  explored land;
+- a town pointer gives its live visiting and garrisoned hero, and `getTownInfo` a
+  live estimate;
 - `TerrainTile` lists the ids of the objects standing on it;
-- a removed hero is announced to every computer player;
+- a removed hero is announced to every computer player, and town visits, property
+  changes and new objects to everyone who explored the place;
 - the adventure map, the world view and the minimap draw live objects;
 - the object search and the Keymaster and Obelisk popups read live objects;
 - `CGObjectInstance::isVisibleFor` asks only whether the land is explored.

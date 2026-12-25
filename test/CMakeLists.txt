@@ -490,6 +490,7 @@ set(test_SRCS
 		game/HeroRecruitmentTest.cpp
 		game/HeroSecondarySkillsTest.cpp
 		game/DwellingPopupTest.cpp
+		game/RememberedObjectsTest.cpp
 		game/SightWatchTest.cpp
 		creatures/NewHorizonsCreatureCategoryRulesTest.cpp
 		creatures/NewHorizonsCreatureCategorySchemaTest.cpp

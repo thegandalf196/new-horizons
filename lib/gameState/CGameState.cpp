@@ -323,6 +323,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initVisitingAndGarrisonedHeroes();
 	initFogOfWar();
 	sightWatch.start(*this, SightWatch::configuredStage());
+	rememberedObjects.start(*this);
 
 	for(auto & elem : teams)
 	{
@@ -1289,12 +1290,17 @@ void CGameState::apply(CPackForClient & pack)
 		replayLog.recordPack(pack, *this);
 	}
 
+	if(sightWatch.active())
+		rememberedObjects.prepare(*this, pack);
 	GameStatePackVisitor visitor(*this);
 	pack.visit(visitor);
 	visitor.reconcileSpellPointCapacity();
 	visitor.settleItemDay();
 	if(sightWatch.active())
+	{
 		sightWatch.follow(*this, pack, visitor.needsSpellPointReconciliation());
+		rememberedObjects.follow(*this, pack);
+	}
 }
 
 void CGameState::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const
@@ -1820,6 +1826,7 @@ void CGameState::restoreBonusSystemTree()
 
 	rebuildObjectControlHistory();
 	sightWatch.start(*this, SightWatch::configuredStage());
+	rememberedObjects.start(*this);
 }
 
 void CGameState::buildGlobalTeamPlayerTree()

@@ -1,0 +1,371 @@
+/*
+ * RememberedObjectsTest.cpp, part of New Horizons
+ *
+ * License: GNU General Public License v2.0 or later
+ * Full text of license available in license.txt file, in main folder
+ *
+ */
+#include "StdInc.h"
+
+#include "../mock/TinyMapGameTest.h"
+
+#include "../../lib/CConfigHandler.h"
+#include "../../lib/CPlayerState.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/mapObjectConstructors/AObjectTypeHandler.h"
+#include "../../lib/mapObjectConstructors/CObjectClassesHandler.h"
+#include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/ObjectTemplate.h"
+#include "../../lib/mapping/CMap.h"
+#include "../../lib/networkPacks/PacksForClient.h"
+
+/// Red explored the whole map at first and watches little of it. Every step is also compared
+/// with the independent memory of newHorizons.sightWatchCheck.
+class RememberedObjectsTest : public TinyMapGameTest
+{
+protected:
+	static constexpr PlayerColor RED = PlayerColor(0);
+	static constexpr PlayerColor BLUE = PlayerColor(1);
+	static constexpr int3 MINE = int3(50, 20, 0);
+	static constexpr int3 GOLD = int3(20, 50, 0);
+	static constexpr int3 WOLVES = int3(35, 60, 0);
+
+	void SetUp() override
+	{
+		TinyMapGameTest::SetUp();
+		setCheck(true);
+	}
+
+	void TearDown() override
+	{
+		setCheck(false);
+		TinyMapGameTest::TearDown();
+	}
+
+	static void setCheck(bool on)
+	{
+		Settings stored = settings.write["newHorizons"]["sightWatchCheck"];
+		stored->Bool() = on;
+	}
+
+	void begin(bool explored = true)
+	{
+		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+		builder.size(72, true)
+			.playerActive(RED).playerActive(BLUE)
+			.randomTown({12, 12, 0}, RED).randomTown({60, 60, 0}, BLUE)
+			.hero({30, 30, 0}, HeroTypeID(0), RED).hero({40, 55, 0}, HeroTypeID(20), BLUE)
+			.mine(MINE, MapObjectSubID(0), PlayerColor::NEUTRAL)
+			.resource(GOLD, GameResID::GOLD, 500)
+			.monster(WOLVES, CreatureID(4), 10);
+		ASSERT_NO_FATAL_FAILURE(startWithMap(std::move(builder)));
+		if(explored)
+			revealMap(RED);
+		restart();
+	}
+
+	void restart()
+	{
+		gameState()->sightWatch.start(*gameState(), SightWatch::Stage::COUNT);
+		gameState()->rememberedObjects.start(*gameState());
+	}
+
+	void applyAndCheck(CPackForClient & pack, const std::string & step)
+	{
+		gameState()->apply(pack);
+		EXPECT_EQ(gameState()->rememberedObjects.verify(*gameState(), step), 0) << step;
+	}
+
+	const RememberedObjects::Records & differences(PlayerColor player) const
+	{
+		return gameState()->rememberedObjects.differences(gameState()->players.at(player).team);
+	}
+
+	/// The recorded picture; fails when there is no record or it says that the object is not known.
+	ObjectPicture remembered(ObjectInstanceID id) const
+	{
+		const auto record = differences(RED).find(id);
+		if(record == differences(RED).end() || !record->second)
+			throw std::runtime_error("No remembered picture");
+		return *record->second;
+	}
+
+	void setProperty(ObjectInstanceID id, ObjProperty what, ObjPropertyID value)
+	{
+		SetObjectProperty pack;
+		pack.id = id;
+		pack.what = what;
+		pack.identifier = value;
+		applyAndCheck(pack, "property of " + std::to_string(id.getNum()));
+	}
+
+	void setOwner(ObjectInstanceID id, PlayerColor owner) { setProperty(id, ObjProperty::OWNER, ObjPropertyID(owner)); }
+
+	void remove(ObjectInstanceID id)
+	{
+		RemoveObject pack(id, BLUE);
+		applyAndCheck(pack, "removal of " + std::to_string(id.getNum()));
+	}
+
+	/// Put the hero so that it stands on the tile.
+	void place(PlayerColor player, const int3 & tile)
+	{
+		auto * hero = findHeroByOwner(player);
+		TryMoveHero pack;
+		pack.id = hero->id;
+		pack.start = hero->anchorPos();
+		pack.end = hero->convertFromVisitablePos(tile);
+		pack.result = TryMoveHero::TELEPORTATION;
+		applyAndCheck(pack, "hero at " + tile.toString());
+	}
+
+	void uncover(const std::set<int3> & tiles, ETileVisibility mode = ETileVisibility::REVEALED)
+	{
+		FoWChange pack;
+		pack.player = RED;
+		pack.mode = mode;
+		pack.tiles = tiles;
+		applyAndCheck(pack, mode == ETileVisibility::REVEALED ? "uncovered land" : "hidden land");
+	}
+};
+
+TEST_F(RememberedObjectsTest, AFlagStaysAsLastSeenUntilThePlaceIsSeenAgain)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	EXPECT_TRUE(differences(RED).empty());
+
+	setOwner(mine, BLUE);
+	EXPECT_EQ(remembered(mine).owner, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(mine).type, Obj(Obj::MINE));
+	EXPECT_TRUE(differences(BLUE).empty()) << "the owner watches it";
+
+	place(RED, MINE + int3(0, 2, 0));
+	EXPECT_TRUE(differences(RED).empty());
+	place(RED, {30, 30, 0});
+	EXPECT_TRUE(differences(RED).empty()) << "going away changes nothing";
+
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(mine).owner, BLUE);
+	setOwner(mine, RED);
+	EXPECT_TRUE(differences(RED).empty()) << "an own object is watched";
+}
+
+TEST_F(RememberedObjectsTest, TheOldestUnseenPictureCountsAndMayComeTrueAgain)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	setOwner(mine, BLUE);
+	const auto town = gameState()->players.at(BLUE).getTowns().front()->id;
+	setOwner(town, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(town).owner, BLUE);
+	setOwner(town, BLUE);
+	EXPECT_EQ(differences(RED).size(), 1);
+	EXPECT_EQ(remembered(mine).owner, PlayerColor::NEUTRAL);
+}
+
+TEST_F(RememberedObjectsTest, TheLoserOfAMineKnowsWhoTookIt)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	setOwner(mine, RED);
+	setOwner(mine, BLUE);
+	EXPECT_TRUE(differences(RED).empty());
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(mine).owner, BLUE) << "what happens later is out of sight";
+}
+
+TEST_F(RememberedObjectsTest, ARemovedObjectIsRememberedUntilItsEmptyPlaceIsSeen)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto gold = findObjectAt(GOLD)->id;
+	const auto wolves = findObjectAt(WOLVES)->id;
+	remove(gold);
+	remove(wolves);
+	EXPECT_EQ(gameState()->getObjInstance(gold), nullptr);
+	EXPECT_EQ(remembered(gold).type, Obj(Obj::RESOURCE));
+	EXPECT_EQ(remembered(wolves).subtype.getNum(), 4);
+	const auto tiles = remembered(gold).coveredTiles(*gameState());
+	EXPECT_TRUE(vstd::contains(tiles, GOLD));
+
+	place(RED, GOLD + int3(1, 0, 0));
+	EXPECT_EQ(differences(RED).size(), 1);
+	EXPECT_FALSE(differences(RED).contains(gold));
+}
+
+TEST_F(RememberedObjectsTest, AnObjectRemovedInSightIsGone)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	place(RED, GOLD + int3(1, 0, 0));
+	remove(findObjectAt(GOLD)->id);
+	EXPECT_TRUE(differences(RED).empty());
+}
+
+TEST_F(RememberedObjectsTest, ANewObjectIsUnknownUntilSeen)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto spawn = [this](const int3 & tile)
+	{
+		const auto handler = LIBRARY->objtypeh->getHandlerFor(Obj::MONSTER, CreatureID(5));
+		NewObject pack;
+		pack.newObject = handler->create(gameState().get(), handler->getTemplates().front());
+		gameState()->getMap().generateUniqueInstanceName(pack.newObject.get());
+		pack.newObject->setAnchorPos(tile + pack.newObject->getVisitableOffset());
+		applyAndCheck(pack, "new object at " + tile.toString());
+		return pack.newObject->id;
+	};
+	const auto unseen = spawn({20, 20, 0});
+	ASSERT_TRUE(differences(RED).contains(unseen));
+	EXPECT_FALSE(differences(RED).at(unseen).has_value());
+	const auto seen = spawn({31, 31, 0});
+	EXPECT_FALSE(differences(RED).contains(seen));
+
+	const auto another = spawn({25, 60, 0});
+	remove(another);
+	EXPECT_FALSE(differences(RED).contains(another)) << "came and went unseen";
+	place(RED, {21, 22, 0});
+	EXPECT_TRUE(differences(RED).empty());
+}
+
+TEST_F(RememberedObjectsTest, AMovedObjectIsMissedAtItsOldPlace)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto wolves = findObjectAt(WOLVES)->id;
+	const auto moveTo = [&](const int3 & tile)
+	{
+		ChangeObjPos pack;
+		pack.objid = wolves;
+		pack.nPos = tile;
+		applyAndCheck(pack, "moved to " + tile.toString());
+	};
+	moveTo({20, 20, 0});
+	EXPECT_NE(remembered(wolves).anchor, gameState()->getObjInstance(wolves)->anchorPos());
+
+	place(RED, WOLVES + int3(0, 2, 0));
+	ASSERT_TRUE(differences(RED).contains(wolves));
+	EXPECT_FALSE(differences(RED).at(wolves).has_value()) << "gone, and nobody told where to";
+	place(RED, {21, 22, 0});
+	EXPECT_TRUE(differences(RED).empty());
+
+	place(RED, {30, 30, 0});
+	moveTo(WOLVES);
+	place(RED, WOLVES + int3(0, 2, 0));
+	EXPECT_TRUE(differences(RED).empty()) << "found at the new place first";
+}
+
+TEST_F(RememberedObjectsTest, APassingLookBringsTheMemoryUpToDate)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	setOwner(mine, BLUE);
+	setOwner(mine, PlayerColor::NEUTRAL);
+	setOwner(mine, BLUE);
+	ASSERT_EQ(differences(RED).size(), 1);
+	uncover({GOLD});
+	EXPECT_EQ(differences(RED).size(), 1);
+	uncover({findObjectAt(MINE)->visitablePos()});
+	EXPECT_TRUE(differences(RED).empty());
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(mine).owner, BLUE);
+}
+
+TEST_F(RememberedObjectsTest, NothingIsRememberedOfUnexploredLand)
+{
+	ASSERT_NO_FATAL_FAILURE(begin(false));
+	const auto mine = findObjectAt(MINE)->id;
+	setOwner(mine, BLUE);
+	remove(findObjectAt(GOLD)->id);
+	EXPECT_TRUE(differences(RED).empty());
+
+	uncover({findObjectAt(MINE)->visitablePos()});
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(mine).owner, BLUE);
+}
+
+TEST_F(RememberedObjectsTest, LandThatTurnsBlackAgainIsForgotten)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	const auto gold = findObjectAt(GOLD)->id;
+	const auto tilesOf = [&](ObjectInstanceID id)
+	{
+		const auto tiles = RememberedObjects::livePicture(*gameState(), id)->coveredTiles(*gameState());
+		return std::set<int3>(tiles.begin(), tiles.end());
+	};
+	auto land = tilesOf(mine);
+	land.merge(tilesOf(gold));
+	setOwner(mine, BLUE);
+	remove(gold);
+	ASSERT_EQ(differences(RED).size(), 2);
+
+	uncover(land, ETileVisibility::HIDDEN);
+	EXPECT_TRUE(differences(RED).empty());
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_TRUE(differences(RED).empty());
+
+	uncover(land);
+	EXPECT_TRUE(differences(RED).empty());
+	setOwner(mine, BLUE);
+	EXPECT_EQ(remembered(mine).owner, PlayerColor::NEUTRAL);
+}
+
+TEST_F(RememberedObjectsTest, TheWallsOfATownAreRemembered)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	auto * town = gameState()->players.at(BLUE).getTowns().front();
+	const auto rebuild = [&](const std::set<BuildingID> & razed, const std::set<BuildingID> & built)
+	{
+		RazeStructures raze;
+		raze.tid = town->id;
+		for(const auto building : razed)
+			if(town->hasBuilt(building))
+				raze.bid.insert(building);
+		applyAndCheck(raze, "razed");
+		NewStructures build;
+		build.tid = town->id;
+		build.bid = built;
+		applyAndCheck(build, "built");
+	};
+	rebuild({BuildingID::FORT, BuildingID::CITADEL, BuildingID::CASTLE}, {});
+	restart();
+	const auto village = town->appearance;
+	rebuild({}, {BuildingID::TAVERN});
+	EXPECT_TRUE(differences(RED).empty()) << "looks the same from outside";
+	rebuild({}, {BuildingID::FORT});
+	ASSERT_NE(town->appearance, village);
+	EXPECT_EQ(remembered(town->id).appearance, village);
+}
+
+TEST_F(RememberedObjectsTest, HeroesLeaveNoPicture)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto hero = findHeroByOwner(BLUE)->id;
+	place(BLUE, {45, 50, 0});
+	remove(hero);
+	EXPECT_TRUE(differences(RED).empty());
+}
+
+TEST_F(RememberedObjectsTest, OnlyTheSightWatchKeepsRecordsAndSavesStayTheSame)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	setOwner(mine, BLUE);
+	ASSERT_EQ(differences(RED).size(), 1);
+	const auto saved = gameState()->saveToMemory();
+	gameState()->rememberedObjects.start(*gameState());
+	EXPECT_TRUE(differences(RED).empty());
+	EXPECT_TRUE(saved == gameState()->saveToMemory());
+
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::OFF);
+	gameState()->rememberedObjects.start(*gameState());
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_TRUE(differences(RED).empty());
+}
+
+TEST_F(RememberedObjectsTest, TheCheckFindsAChangeWithoutAPack)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	findObjectAt(MINE)->setOwner(BLUE);
+	EXPECT_EQ(gameState()->rememberedObjects.verify(*gameState(), "forgotten hook"), 1);
+}

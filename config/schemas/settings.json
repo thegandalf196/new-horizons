@@ -902,7 +902,7 @@
 					"default" : false
 				},
 				"sightWatchCheck" : {
-					"description" : "Developer check for the fog of war prototype: count again from nothing at each turn start and report every difference.",
+					"description" : "Developer check for the fog of war prototype: count again from nothing at each turn start, compare what is remembered of objects with a full memory, and report every difference. Slow.",
 					"type" : "boolean",
 					"default" : false
 				},

@@ -1,0 +1,90 @@
+/*
+ * RememberedObjects.h, part of New Horizons
+ *
+ * License: GNU General Public License v2.0 or later
+ * Full text of license available in license.txt file, in main folder
+ *
+ */
+#pragma once
+
+#include "../constants/EntityIdentifiers.h"
+#include "../int3.h"
+
+class CGameState;
+class CGObjectInstance;
+class ObjectTemplate;
+class RememberedObjectsCheck;
+struct CPackForClient;
+
+/// What a player can tell of a map object from its picture. A value: it outlives the object.
+struct DLL_LINKAGE ObjectPicture
+{
+	MapObjectID type;
+	MapObjectSubID subtype;
+	int3 anchor;
+	std::shared_ptr<const ObjectTemplate> appearance;
+	PlayerColor owner = PlayerColor::NEUTRAL;
+
+	explicit ObjectPicture(const CGObjectInstance & object);
+
+	bool operator==(const ObjectPicture & other) const = default;
+	/// Tiles inside the map that the picture draws on.
+	std::vector<int3> coveredTiles(const CGameState & gs) const;
+};
+
+/// What each team remembers of objects that changed out of its sight. A remembered object is the
+/// live one unless there is a record here, so the list holds only the differences.
+/// See docs/developers/Fog_Of_War.md.
+///
+/// Kept while SightWatch is active, by the simulation and the client alike. Not saved yet.
+class DLL_LINKAGE RememberedObjects
+{
+public:
+	/// The old picture, or nothing when the team does not know that the object exists.
+	using Record = std::optional<ObjectPicture>;
+	using Records = std::map<ObjectInstanceID, Record>;
+
+	/// The picture an object leaves in memory. Heroes and boats leave none: out of sight they are gone.
+	static Record livePicture(const CGameState & gs, ObjectInstanceID id);
+
+	/// The team has uncovered part of the picture's place.
+	static bool isExplored(const CGameState & gs, TeamID team, const ObjectPicture & picture);
+
+	void start(const CGameState & gs);
+	/// Before a pack is applied: keep the picture and the witnesses of what it is about to change.
+	void prepare(const CGameState & gs, CPackForClient & pack);
+	/// After the pack, with SightWatch already up to date.
+	void follow(const CGameState & gs, CPackForClient & pack);
+
+	/// Every object whose remembered state differs from the live one.
+	const Records & differences(TeamID team) const;
+	/// The team watches part of the picture's place now.
+	static bool isWatched(const CGameState & gs, TeamID team, const ObjectPicture & picture);
+	/// It watches the place now, or the last pack uncovered part of it.
+	bool isGlimpsed(const CGameState & gs, TeamID team, const ObjectPicture & picture) const;
+	/// With the developer setting newHorizons.sightWatchCheck: compare with a full memory kept
+	/// beside the records and return how many objects differ. Also done at each turn start.
+	size_t verify(const CGameState & gs, const std::string & when) const;
+
+private:
+	friend class RememberedObjectsPackVisitor;
+
+	struct Change
+	{
+		ObjectInstanceID id;
+		Record before;
+		std::set<TeamID> witnesses; ///< teams that saw the object just before
+	};
+
+	void expectChange(const CGameState & gs, ObjectInstanceID id);
+	void record(const CGameState & gs, const Change & change);
+	/// End the records of everything the team sees now or saw in passing, and of land that turned black again.
+	void recall(const CGameState & gs, TeamID team, Records & known) const;
+
+	std::map<TeamID, Records> records;
+	std::optional<Change> pending; ///< between prepare() and follow() of one pack
+	std::map<TeamID, std::set<int3>> uncovered; ///< by the last pack; seen for a moment even if nobody watches the tile
+	bool landHidden = false; ///< the last pack turned explored land black again
+	uint64_t sightRevision = 0; ///< of SightWatch when the records were last compared with what is seen
+	std::shared_ptr<RememberedObjectsCheck> check;
+};

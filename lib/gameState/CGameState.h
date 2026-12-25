@@ -46,6 +46,7 @@
 #include "GameStatistics.h"
 #include "NewHorizonsAstrology.h"
 #include "ReplayLog.h"
+#include "RememberedObjects.h"
 #include "SightWatch.h"
 #include "BattleRootLifetime.h"
 #include <optional>
@@ -160,6 +161,8 @@ public:
 
 	/// Which tiles each team sees at this moment; derived, not saved.
 	SightWatch sightWatch;
+	/// What each team remembers of objects that changed out of its sight; not saved yet.
+	RememberedObjects rememberedObjects;
 
 	/// recording of this game, filled by the server and stored as part of every savegame
 	ReplayLog replayLog;

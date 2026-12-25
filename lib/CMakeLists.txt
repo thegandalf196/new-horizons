@@ -1360,6 +1360,8 @@ set(lib_MAIN_SRCS
 	battle/resistance/ResistanceBonusBridge.cpp
 	battle/resistance/ResistanceAttackPreparation.cpp
 	spells/MagicalPenetrationReaders.cpp
+	gameState/RememberedObjects.cpp
+	gameState/RememberedObjectsCheck.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2070,6 +2072,8 @@ set(lib_MAIN_HEADERS
 	gameState/InfoAboutArmy.h
 	gameState/ReplayLog.h
 	gameState/ReplayPayload.h
+	gameState/RememberedObjects.h
+	gameState/RememberedObjectsCheck.h
 	gameState/SightWatch.h
 	gameState/PreparedReplayAppend.h
 	gameState/PreparedReplaySnapshot.h
