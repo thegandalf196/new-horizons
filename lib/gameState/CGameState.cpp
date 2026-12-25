@@ -1301,6 +1301,7 @@ void CGameState::apply(CPackForClient & pack)
 	{
 		sightWatch.follow(*this, pack, visitor.needsSpellPointReconciliation());
 		rememberedObjects.follow(*this, pack);
+		sightWatch.settle();
 	}
 }
 

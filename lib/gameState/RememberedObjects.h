@@ -9,6 +9,7 @@
 
 #include "../constants/EntityIdentifiers.h"
 #include "../int3.h"
+#include "../mapping/MapTilesStorage.h"
 
 class CGameState;
 class CGObjectInstance;
@@ -77,14 +78,27 @@ private:
 	};
 
 	void expectChange(const CGameState & gs, ObjectInstanceID id);
+	/// The records of one team, and the tiles where seeing something can end one of them.
+	struct Memory
+	{
+		Records records;
+		MapTilesStorage<uint8_t> marks;
+		std::vector<int3> markedTiles;
+
+		/// Mark the remembered place of every record and the place where its object is now.
+		void mark(const CGameState & gs);
+		bool isMarked(const int3 & tile) const { return marks[tile] != 0; }
+	};
+
 	void record(const CGameState & gs, const Change & change);
+	/// The last pack brought a marked tile into the team's view.
+	bool sawMarkedTile(const CGameState & gs, TeamID team, const Memory & memory) const;
 	/// End the records of everything the team sees now or saw in passing, and of land that turned black again.
 	void recall(const CGameState & gs, TeamID team, Records & known) const;
 
-	std::map<TeamID, Records> records;
+	std::map<TeamID, Memory> memories;
 	std::optional<Change> pending; ///< between prepare() and follow() of one pack
 	std::map<TeamID, std::set<int3>> uncovered; ///< by the last pack; seen for a moment even if nobody watches the tile
 	bool landHidden = false; ///< the last pack turned explored land black again
-	uint64_t sightRevision = 0; ///< of SightWatch when the records were last compared with what is seen
 	std::shared_ptr<RememberedObjectsCheck> check;
 };

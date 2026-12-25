@@ -69,6 +69,10 @@ public:
 	bool isDrawn() const { return drawn; }
 	/// Another value after every change of the counts, also after start().
 	uint64_t getRevision() const { return revision; }
+	/// Tiles that may have come into the team's view since settle(). They need not be explored.
+	const std::vector<int3> & cameIntoView(TeamID team) const;
+	/// The last pack is dealt with: what it brought into view is no longer new.
+	void settle();
 	/// How many objects and timed watches of the team watch the tile, explored or not.
 	int watchers(TeamID team, const int3 & tile) const;
 	/// How many of them are so close that they see the tile in the dark.
@@ -104,8 +108,12 @@ private:
 
 		bool operator==(const TileCounts & other) const = default;
 	};
-	using Grid = MapTilesStorage<TileCounts>;
-	using Counts = std::map<TeamID, Grid>;
+	struct TeamCounts
+	{
+		MapTilesStorage<TileCounts> tiles;
+		std::vector<int3> cameIntoView; ///< see SightWatch::cameIntoView
+	};
+	using Counts = std::map<TeamID, TeamCounts>;
 	using Sources = std::map<ObjectInstanceID, Source>;
 	struct Disc
 	{
@@ -120,7 +128,7 @@ private:
 	/// Change the counts from one source to another.
 	static size_t replace(Counts & counts, const std::optional<Source> & before, const std::optional<Source> & after);
 	/// Change one kind of count from one disc to another, touching only the tiles that differ.
-	static size_t repaint(Grid & grid, uint16_t TileCounts::* kind, const std::optional<Disc> & before, const std::optional<Disc> & after);
+	static size_t repaint(TeamCounts & team, uint16_t TileCounts::* kind, const std::optional<Disc> & before, const std::optional<Disc> & after);
 	static size_t darken(Counts & counts, const DarkArea & area, bool dark);
 	std::pair<Counts, Sources> count(const CGameState & gs) const;
 

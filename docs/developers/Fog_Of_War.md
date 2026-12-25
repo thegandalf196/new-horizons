@@ -101,6 +101,8 @@ and no picture reads the records yet.
   that a pack uncovers counts as seen for that moment.
 - Land that turns black again, as the darkness effects still make it, is forgotten
   together with the objects on it.
+- Records are looked at only when they can end. `SightWatch::cameIntoView` lists the
+  tiles a pack brought into view, and each team marks the tiles of its records.
 - Heroes and boats leave no picture. Out of sight they are gone.
 - The day of an unseen change is not kept, because showing it would tell that
   something happened.

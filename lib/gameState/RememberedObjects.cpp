@@ -102,11 +102,10 @@ bool RememberedObjects::isExplored(const CGameState & gs, TeamID team, const Obj
 
 void RememberedObjects::start(const CGameState & gs)
 {
-	records.clear();
+	memories.clear();
 	pending.reset();
 	uncovered.clear();
 	landHidden = false;
-	sightRevision = gs.sightWatch.getRevision();
 	const bool checked = gs.sightWatch.active() && settings["newHorizons"]["sightWatchCheck"].Bool();
 	check = checked ? std::make_shared<RememberedObjectsCheck>(gs) : nullptr;
 }
@@ -143,11 +142,12 @@ void RememberedObjects::follow(const CGameState & gs, CPackForClient & pack)
 	if(pending)
 		record(gs, *pending);
 
-	const auto revision = gs.sightWatch.getRevision();
-	if(pending || landHidden || !uncovered.empty() || revision != sightRevision)
-		for(auto & [team, known] : records)
-			recall(gs, team, known);
-	sightRevision = revision;
+	for(auto & [team, memory] : memories)
+		if(pending || landHidden || sawMarkedTile(gs, team, memory))
+		{
+			recall(gs, team, memory.records);
+			memory.mark(gs);
+		}
 	pending.reset();
 
 	if(!check)
@@ -163,8 +163,8 @@ size_t RememberedObjects::verify(const CGameState & gs, const std::string & when
 		return 0;
 	const size_t different = check->compare(gs, *this);
 	size_t kept = 0;
-	for(const auto & team : records)
-		kept += team.second.size();
+	for(const auto & team : memories)
+		kept += team.second.records.size();
 	if(different)
 		logGlobal->error("Remembered objects: %d differ from the full memory at %s", different, when);
 	logGlobal->debug("Remembered objects: %s day %d, %d records, %d differences", when, gs.day, kept, different);
@@ -184,12 +184,38 @@ void RememberedObjects::record(const CGameState & gs, const Change & change)
 		const bool knownBefore = change.before && isExplored(gs, team, *change.before);
 		if(!knownBefore && !(now && isExplored(gs, team, *now)))
 			continue;
-		auto & known = records[team];
+		auto & known = memories[team].records;
 		const auto remembered = known.try_emplace(change.id, knownBefore ? change.before : std::nullopt).first;
 		// The change may undo an older one, or remove what the team never knew of.
 		if(remembered->second == now)
 			known.erase(remembered);
 	}
+}
+
+void RememberedObjects::Memory::mark(const CGameState & gs)
+{
+	const int3 size(gs.getMap().width, gs.getMap().height, gs.getMap().levels());
+	if(marks.size() != size)
+		marks = MapTilesStorage<uint8_t>(size);
+	for(const auto & tile : markedTiles)
+		marks[tile] = 0;
+	markedTiles.clear();
+	for(const auto & [id, remembered] : records)
+		for(const auto & picture : {remembered, livePicture(gs, id)})
+			if(picture)
+				vstd::concatenate(markedTiles, picture->coveredTiles(gs));
+	for(const auto & tile : markedTiles)
+		marks[tile] = 1;
+}
+
+bool RememberedObjects::sawMarkedTile(const CGameState & gs, TeamID team, const Memory & memory) const
+{
+	if(memory.records.empty())
+		return false;
+	const auto marked = [&](const int3 & tile) { return memory.isMarked(tile); };
+	const auto passing = uncovered.find(team);
+	return (passing != uncovered.end() && std::ranges::any_of(passing->second, marked))
+		|| std::ranges::any_of(gs.sightWatch.cameIntoView(team), marked);
 }
 
 void RememberedObjects::recall(const CGameState & gs, TeamID team, Records & known) const
@@ -237,6 +263,6 @@ bool RememberedObjects::isGlimpsed(const CGameState & gs, TeamID team, const Obj
 const RememberedObjects::Records & RememberedObjects::differences(TeamID team) const
 {
 	static const Records none;
-	const auto known = records.find(team);
-	return known == records.end() ? none : known->second;
+	const auto known = memories.find(team);
+	return known == memories.end() ? none : known->second.records;
 }

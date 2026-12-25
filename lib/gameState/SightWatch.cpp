@@ -148,28 +148,29 @@ size_t SightWatch::replace(Counts & counts, const std::optional<Source> & before
 		return Disc{source->center, std::min(source->radius, limit)};
 	};
 	constexpr int unlimited = std::numeric_limits<int>::max();
-	auto & grid = counts.at(before ? before->team : after->team);
-	return repaint(grid, &TileCounts::all, disc(before, unlimited), disc(after, unlimited))
-		+ repaint(grid, &TileCounts::nearby, disc(before, DARK_WATCH), disc(after, DARK_WATCH));
+	auto & watched = counts.at(before ? before->team : after->team);
+	return repaint(watched, &TileCounts::all, disc(before, unlimited), disc(after, unlimited))
+		+ repaint(watched, &TileCounts::nearby, disc(before, DARK_WATCH), disc(after, DARK_WATCH));
 }
 
 size_t SightWatch::darken(Counts & counts, const DarkArea & area, bool dark)
 {
 	const std::optional<Disc> disc = Disc{area.center, area.radius};
 	size_t changed = 0;
-	for(auto & [team, grid] : counts)
+	for(auto & [team, watched] : counts)
 		if(team != area.spared)
-			changed += dark ? repaint(grid, &TileCounts::dark, std::nullopt, disc) : repaint(grid, &TileCounts::dark, disc, std::nullopt);
+			changed += dark ? repaint(watched, &TileCounts::dark, std::nullopt, disc) : repaint(watched, &TileCounts::dark, disc, std::nullopt);
 	return changed;
 }
 
-size_t SightWatch::repaint(Grid & grid, uint16_t TileCounts::* kind, const std::optional<Disc> & before, const std::optional<Disc> & after)
+size_t SightWatch::repaint(TeamCounts & team, uint16_t TileCounts::* kind, const std::optional<Disc> & before, const std::optional<Disc> & after)
 {
 	if(before == after)
 		return 0;
-	const int3 size = grid.size();
+	const int3 size = team.tiles.size();
 	const int level = before ? before->center.z : after->center.z;
 	size_t changed = 0;
+	const bool darkness = kind == &TileCounts::dark;
 
 	const auto paint = [&](int x, const SightSpan & span, const SightSpan & except, int change)
 	{
@@ -177,8 +178,11 @@ size_t SightWatch::repaint(Grid & grid, uint16_t TileCounts::* kind, const std::
 		{
 			for(int y = first; y <= last; ++y)
 			{
-				auto & tile = grid[int3(x, y, level)].*kind;
+				const int3 position(x, y, level);
+				auto & tile = team.tiles[position].*kind;
 				tile = static_cast<uint16_t>(tile + change);
+				if(darkness ? tile == 0 : change > 0 && tile == 1)
+					team.cameIntoView.push_back(position); // The last darkness left, or the first watcher came.
 				++changed;
 			}
 		};
@@ -214,7 +218,7 @@ std::pair<SightWatch::Counts, SightWatch::Sources> SightWatch::count(const CGame
 	std::pair<Counts, Sources> result;
 	const int3 size(gs.getMap().width, gs.getMap().height, gs.getMap().levels());
 	for(const auto & team : gs.teams)
-		result.first.emplace(team.first, Grid(size));
+		result.first[team.first].tiles = MapTilesStorage<TileCounts>(size);
 	for(const auto & player : gs.players)
 		for(const auto * object : player.second.getOwnedObjects())
 			if(const auto source = observe(gs, object))
@@ -226,6 +230,8 @@ std::pair<SightWatch::Counts, SightWatch::Sources> SightWatch::count(const CGame
 		replace(result.first, std::nullopt, Source{watch.team, watch.center, watch.radius});
 	for(const auto & [area, lastDay] : darkAreas)
 		darken(result.first, area, true);
+	for(auto & team : result.first)
+		team.second.cameIntoView.clear();
 	return result;
 }
 
@@ -256,13 +262,13 @@ size_t SightWatch::rebuild(const CGameState & gs)
 	size_t different = 0;
 	for(const auto & [team, fresh] : freshCounts)
 	{
-		const auto & followed = counts.at(team);
-		if(followed.size() != fresh.size())
+		const auto & followed = counts.at(team).tiles;
+		if(followed.size() != fresh.tiles.size())
 		{
-			different += std::distance(fresh.begin(), fresh.end());
+			different += std::distance(fresh.tiles.begin(), fresh.tiles.end());
 			continue;
 		}
-		different += std::inner_product(fresh.begin(), fresh.end(), followed.begin(), size_t(0), std::plus<>(), std::not_equal_to<>());
+		different += std::inner_product(fresh.tiles.begin(), fresh.tiles.end(), followed.begin(), size_t(0), std::plus<>(), std::not_equal_to<>());
 	}
 	if(freshSources != sources)
 	{
@@ -281,6 +287,8 @@ size_t SightWatch::rebuild(const CGameState & gs)
 					fresh.team.getNum(), fresh.radius, fresh.center.toString());
 		}
 	}
+	for(auto & [team, fresh] : freshCounts)
+		fresh.cameIntoView = std::move(counts.at(team).cameIntoView);
 	counts = std::move(freshCounts);
 	sources = std::move(freshSources);
 	if(different)
@@ -378,22 +386,35 @@ void SightWatch::checkAtTurnStart(const CGameState & gs, PlayerColor player)
 		player.toString(), gs.day, followed, sources.size(), different);
 }
 
+const std::vector<int3> & SightWatch::cameIntoView(TeamID team) const
+{
+	static const std::vector<int3> none;
+	const auto watched = counts.find(team);
+	return watched == counts.end() ? none : watched->second.cameIntoView;
+}
+
+void SightWatch::settle()
+{
+	for(auto & team : counts)
+		team.second.cameIntoView.clear();
+}
+
 int SightWatch::watchers(TeamID team, const int3 & tile) const
 {
 	const auto grid = counts.find(team);
-	return grid == counts.end() ? 0 : grid->second[tile].all;
+	return grid == counts.end() ? 0 : grid->second.tiles[tile].all;
 }
 
 int SightWatch::nearWatchers(TeamID team, const int3 & tile) const
 {
 	const auto grid = counts.find(team);
-	return grid == counts.end() ? 0 : grid->second[tile].nearby;
+	return grid == counts.end() ? 0 : grid->second.tiles[tile].nearby;
 }
 
 bool SightWatch::isDark(TeamID team, const int3 & tile) const
 {
 	const auto grid = counts.find(team);
-	return grid != counts.end() && grid->second[tile].dark > 0;
+	return grid != counts.end() && grid->second.tiles[tile].dark > 0;
 }
 
 bool SightWatch::isSeenNow(const CGameState & gs, TeamID team, const int3 & tile) const
@@ -403,7 +424,7 @@ bool SightWatch::isSeenNow(const CGameState & gs, TeamID team, const int3 & tile
 		return false;
 	if(!active())
 		return true;
-	const auto & tileCounts = counts.at(team)[tile];
+	const auto & tileCounts = counts.at(team).tiles[tile];
 	return (tileCounts.dark ? tileCounts.nearby : tileCounts.all) > 0;
 }
 

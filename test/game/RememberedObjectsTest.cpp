@@ -310,6 +310,29 @@ TEST_F(RememberedObjectsTest, LandThatTurnsBlackAgainIsForgotten)
 	EXPECT_EQ(remembered(mine).owner, PlayerColor::NEUTRAL);
 }
 
+TEST_F(RememberedObjectsTest, TheEndOfADarknessShowsWhatChangedInIt)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	auto & watch = gameState()->sightWatch;
+	const TeamID red = gameState()->players.at(RED).team;
+	const auto beginDay = [&](int day)
+	{
+		NewTurn pack;
+		pack.day = day;
+		applyAndCheck(pack, "day " + std::to_string(day));
+	};
+	watch.darkenUntil({TeamID::NO_TEAM, MINE, 6}, 3);
+	watch.watchUntil({red, MINE + int3(5, 0, 0), 9}, 9);
+	beginDay(2);
+	setOwner(mine, BLUE);
+	ASSERT_EQ(remembered(mine).owner, PlayerColor::NEUTRAL);
+	beginDay(3);
+	EXPECT_EQ(differences(RED).size(), 1);
+	beginDay(4);
+	EXPECT_TRUE(differences(RED).empty());
+}
+
 TEST_F(RememberedObjectsTest, TheWallsOfATownAreRemembered)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());
