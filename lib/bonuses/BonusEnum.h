@@ -287,6 +287,9 @@ class JsonNode;
 	BONUS_NAME(SINGLE_SPELL_POWER) /*hero: Spell Power for one spell; subtype - the spell*/ \
 	BONUS_NAME(SHOOTING_RANGE) /*creature: hexes added to a limited Range*/ \
 	BONUS_NAME(WAIT_ATTACK_DAMAGE) /*creature: additional damage of the first attack after waiting, percent; subtype - damage type*/ \
+	BONUS_NAME(ENEMY_MORALE_REDUCTION) /*creature: share of the Morale lost to enemy effects that does not count, percent*/ \
+	BONUS_NAME(AFFLICTION_DAMAGE_RECEIVED) /*creature: change of the damage of Poison and Plague, percent*/ \
+	BONUS_NAME(FIRST_FALLEN_RISES) /*hero: share of the first destroyed stack that rises in the next round, percent; limiters choose the stacks*/ \
 
 	/* end of list */
 

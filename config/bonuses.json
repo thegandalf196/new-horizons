@@ -888,6 +888,21 @@
 	"RESISTED_SPELL_DURATION" : {},
 	"UNDEAD_ARMY" : { "hidden" : true },
 	"BATTLE_MOMENT" : { "hidden" : true },
+	"AFFLICTION_DAMAGE_RECEIVED" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% damage from Poison and Plague"
+		}
+	},
+	"ENEMY_MORALE_REDUCTION" : {
+		"itemEffect" : {
+			"text" : "Loses ${val}% less Morale to enemy spells and items"
+		}
+	},
+	"FIRST_FALLEN_RISES" : {
+		"itemEffect" : {
+			"text" : "The first stack destroyed rises again with ${val}% of its creatures"
+		}
+	},
 	"SHOOTING_RANGE" : {
 		"itemEffect" : {
 			"text" : "${val.signed} Range"

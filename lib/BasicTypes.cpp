@@ -78,6 +78,19 @@ std::pair<int32_t, int32_t> AFactionMember::getMoraleLimits() const
 	return {maxBadMorale, maxGoodMorale};
 }
 
+/// Morale that the enemy's spells and items would take but an item keeps. An effect of an enemy
+/// item names its owner; a creature's own losses do not.
+static int64_t moraleKeptFromEnemies(const IBonusBearer & bearer, const BonusList & morale)
+{
+	if(!bearer.hasBonusOfType(BonusType::ENEMY_MORALE_REDUCTION))
+		return 0;
+	int64_t lost = 0;
+	for(const auto & bonus : morale)
+		if(bonus->val < 0 && (bonus->source == BonusSource::SPELL_EFFECT || bonus->bonusOwner != PlayerColor::CANNOT_DETERMINE))
+			lost -= bonus->val;
+	return (lost * std::clamp(bearer.valOfBonuses(BonusType::ENEMY_MORALE_REDUCTION), 0, 100) + 99) / 100;
+}
+
 int AFactionMember::moraleValAndBonusList(TConstBonusListPtr & bonusList) const
 {
 	return moraleValAndBonusList(bonusList, 0);
@@ -108,7 +121,8 @@ int AFactionMember::moraleValAndBonusList(TConstBonusListPtr & bonusList, int32_
 
 	bonusList = getMoraleBonuses();
 
-	const int64_t rawMorale = static_cast<int64_t>(bonusList->totalValue()) + additionalMorale;
+	const int64_t rawMorale = static_cast<int64_t>(bonusList->totalValue()) + additionalMorale
+		+ moraleKeptFromEnemies(*getBonusBearer(), *bonusList);
 	int result = static_cast<int>(std::clamp<int64_t>(rawMorale, minMorale, maxMorale));
 	if(getBonusBearer()->hasBonusOfType(BonusType::MINIMUM_MORALE))
 		result = std::max(result, getBonusBearer()->valOfBonuses(BonusType::MINIMUM_MORALE));

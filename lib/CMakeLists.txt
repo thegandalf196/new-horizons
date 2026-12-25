@@ -243,6 +243,7 @@ set(lib_MAIN_SRCS
 	battle/HeroCommandCoefficientQueries.cpp
 	battle/BattleInfo.cpp
 	battle/ItemBattleRounds.cpp
+	battle/AfflictionDamage.cpp
 	battle/BattleFortifications.cpp
 	battle/BattleOrderPresence.cpp
 	battle/AttackBaseDamageRoll.cpp
@@ -1615,6 +1616,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsOverwhelmingFormula.cpp
 	battle/BattleInfo.h
 	battle/ItemBattleRounds.h
+	battle/AfflictionDamage.h
 	battle/DamageInteger.h
 	battle/ArcaneInspiration.h
 	battle/ArcaneReprisal.h

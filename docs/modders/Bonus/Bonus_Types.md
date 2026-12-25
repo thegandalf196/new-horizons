@@ -607,6 +607,24 @@ Affected creature deals more damage with its first attack in a turn in which it 
 - subtype: `damageTypeMelee` or `damageTypeRanged`
 - val: additional damage in percent
 
+### ENEMY_MORALE_REDUCTION
+
+Affected creature loses less Morale to the spells and the items of the enemy
+
+- val: share that does not count, in percent, rounded in favor of the creature
+
+### AFFLICTION_DAMAGE_RECEIVED
+
+Changes the damage that affected creature takes from Poison and Plague
+
+- val: change in percent
+
+### FIRST_FALLEN_RISES
+
+Once in each battle, when a round begins, the first destroyed stack among the affected ones rises again. Its place must be free
+
+- val: share of its creatures in percent
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

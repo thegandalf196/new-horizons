@@ -1105,5 +1105,125 @@
 			"description": "While equipped, the hero sees 4 tiles farther, and your shooters have +1 Range in the first round of each battle.",
 			"event": "A green hood hangs on a branch above the trail. You did not see it until you nearly walked into it."
 		}
+	},
+	"bastionGreatHelm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"morale": {
+				"type": "ENEMY_MORALE_REDUCTION",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"confusion": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:confusion",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bastionGreatHelm-44.png",
+			"scenarioBonus": "nh/artifacts/bastionGreatHelm-58x64.png",
+			"map": "nh/artifacts/bastionGreatHelm-map.png"
+		},
+		"text": {
+			"name": "Bastion Great Helm",
+			"description": "While equipped, your creatures lose 50% less Morale to enemy spells and items and are immune to Confusion.",
+			"event": "The great helm lies in the breach of a fallen wall. There is a crack in the stone below it, and none in the helm."
+		}
+	},
+	"mireScaleHauberk": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"poison": {
+				"type": "AFFLICTION_DAMAGE_RECEIVED",
+				"val": -50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mireScaleHauberk-44.png",
+			"scenarioBonus": "nh/artifacts/mireScaleHauberk-58x64.png",
+			"map": "nh/artifacts/mireScaleHauberk-map.png"
+		},
+		"text": {
+			"name": "Mire-Scale Hauberk",
+			"description": "While equipped, your creatures take 50% less damage from Poison and Plague and have +5% Melee Resistance.",
+			"event": "Out of the bog sticks a sleeve of green scales. It takes a horse and two ropes, but the hauberk comes out clean."
+		}
+	},
+	"crownOfKnuckles": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"rise": {
+				"type": "FIRST_FALLEN_RISES",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/crownOfKnuckles-44.png",
+			"scenarioBonus": "nh/artifacts/crownOfKnuckles-58x64.png",
+			"map": "nh/artifacts/crownOfKnuckles-map.png"
+		},
+		"text": {
+			"name": "Crown of Knuckles",
+			"description": "While equipped, the first of your Undead stacks destroyed in each battle rises again in the next round with 20% of its creatures.",
+			"event": "Five skeletons sit around a table and play dice with their own knuckles. The winner is wearing the rest."
+		}
 	}
 }

@@ -81,6 +81,12 @@ int32_t worth(const Bonus & bonus)
 			return bonus.val * 800;
 		case BonusType::WAIT_ATTACK_DAMAGE:
 			return bonus.val * 200;
+		case BonusType::ENEMY_MORALE_REDUCTION:
+			return bonus.val * 30;
+		case BonusType::AFFLICTION_DAMAGE_RECEIVED:
+			return -bonus.val * 20;
+		case BonusType::FIRST_FALLEN_RISES:
+			return bonus.val * 200;
 		case BonusType::ORDER_DAMAGE: // while that Order is active
 			return bonus.val * 200;
 		default:
