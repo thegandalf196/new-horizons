@@ -14,6 +14,7 @@
 
 struct SThievesGuildInfo;
 class ITranslator;
+class CPathfinder;
 class Player;
 
 class DLL_LINKAGE CGameInfoCallback : public MapInfoCallback
@@ -111,6 +112,8 @@ public:
 	const TerrainTile * getTileUnchecked(int3 tile) const override;
 	void getVisibleTilesInRange(FowTilesType &tiles, int3 pos, int radious, int3::EDistanceFormula distanceFormula = int3::DIST_2D) const;
 	void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const override;
+	/// The same search, begun but not carried out: for a caller that stops it once it knows enough.
+	std::unique_ptr<CPathfinder> beginPaths(const std::shared_ptr<PathfinderConfig> & config) const;
 	EDiggingStatus getTileDigStatus(int3 tile, bool verbose = true) const override;
 	bool checkForVisitableDir(const int3 & src, const int3 & dst) const override;
 

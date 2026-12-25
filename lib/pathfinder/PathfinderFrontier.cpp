@@ -18,6 +18,8 @@
 #include "../mapObjects/GovernorFactionPrograms.h"
 #include "../spells/NewHorizonsMagic.h"
 
+#include <limits>
+
 void CPathfinder::push(CGPathNode * node)
 {
 	if(node && !node->inPQ())
@@ -39,11 +41,39 @@ CGPathNode * CPathfinder::topAndPop()
 
 void CPathfinder::calculatePaths(std::optional<int3> stopAt)
 {
+	begin();
+	int counter = 0;
+	while(!pq.empty())
+	{
+		counter++;
+		settleNearest();
+		if(stopAt && source.node->coord == *stopAt)
+			return;
+		expandSource();
+	}
+	logAi->trace("CPathfinder finished with %s iterations", std::to_string(counter));
+}
+
+bool CPathfinder::step()
+{
+	if(pq.empty())
+		return false;
+	settleNearest();
+	expandSource();
+	return true;
+}
+
+float CPathfinder::frontier() const
+{
+	return pq.empty() ? std::numeric_limits<float>::max() : pq.top()->getCost();
+}
+
+void CPathfinder::begin()
+{
 	//logGlobal->info("Calculating paths for hero %s (address  %d) of player %d", hero->name, hero , hero->tempOwner);
 
 	//initial tile - set cost on 0 and add to the queue
 	std::vector<CGPathNode *> initialNodes = config->nodeStorage->getInitialNodes();
-	int counter = 0;
 
 	for(auto * initialNode : initialNodes)
 	{
@@ -60,93 +90,86 @@ void CPathfinder::calculatePaths(std::optional<int3> stopAt)
 
 		pq.push(initialNode);
 	}
-
-	std::vector<CGPathNode *> neighbourNodes;
-
-	while(!pq.empty())
-	{
-		counter++;
-		auto * node = topAndPop();
-
-		source.setNode(gameInfo, node);
-		source.node->locked = true;
-		if(stopAt && node->coord == *stopAt)
-			return;
-
-		int movement = source.node->moveRemains;
-		uint8_t turn = source.node->turns;
-		float cost = source.node->getCost();
-
-		auto * hlp = config->getOrCreatePathfinderHelper(source, gameInfo);
-		hlp->updateTurnInfo(turn);
-		if(movement == 0)
-		{
-			if(turn >= hlp->options.turnLimit)
-				continue;
-			hlp->updateTurnInfo(++turn);
-			movement = hlp->getMaxMovePoints(source.node->layer);
-			if(!hlp->passOneTurnLimitCheck(source))
-				continue;
-		}
-
-		source.isInitialPosition = hlp->hero && source.nodeHero == hlp->hero;
-		if(hlp->hero)
-			source.updateInfo(hlp, gameInfo);
-
-		hlp->beginExpansion(source.node);
-		expandNeighbours(neighbourNodes, hlp, turn, movement, cost);
-		hlp->endExpansion();
-
-		//just add all passable teleport exits
-		hlp = config->getOrCreatePathfinderHelper(source, gameInfo);
-		hlp->updateTurnInfo(turn);
-
-		/// For now we disable teleports usage for patrol movement
-		/// VCAI not aware about patrol and may stuck while attempt to use teleport
-		if(!hlp->hero || hlp->patrolState == CPathfinderHelper::PATROL_RADIUS)
-			continue;
-
-		auto teleportationNodes = config->nodeStorage->calculateTeleportations(source, config.get(), hlp);
-		const auto * sourceTown = dynamic_cast<const CGTownInstance *>(source.nodeObject);
-		const bool newHorizonsCastleGate = sourceTown && newHorizonsMagic::rulesActive(gameInfo.getMagicRules())
-			&& newHorizonsTownGate::connects(*sourceTown);
-		for(CGPathNode * teleportNode : teleportationNodes)
-		{
-			if(teleportNode->locked)
-				continue;
-			/// TODO: We may consider use invisible exits on FoW border in future
-			/// Useful for AI when at least one tile around exit is visible and passable
-			/// Objects are usually visible on FoW border anyway so it's not cheating.
-			///
-			/// For now it's disabled as it's will cause crashes in movement code.
-			if(teleportNode->accessible == EPathAccessibility::BLOCKED)
-				continue;
-
-			destination.setNode(gameInfo, teleportNode);
-			const bool spendsCastleGateMovement = newHorizonsCastleGate
-				&& config->nodeStorage->isObjectTeleportation(teleportNode);
-			destination.turn = turn;
-			destination.movementLeft = spendsCastleGateMovement ? newHorizonsGovernors::portalKeptMovement(*sourceTown, movement) : movement;
-			destination.cost = cost;
-			if(spendsCastleGateMovement)
-				destination.cost += static_cast<float>(movement - destination.movementLeft) / hlp->getMaxMovePoints(source.node->layer);
-
-			if(destination.isBetterWay())
-			{
-				destination.action = getTeleportDestAction();
-				config->nodeStorage->commit(destination, source);
-
-				if(destination.node->action == EPathNodeAction::TELEPORT_NORMAL)
-					push(destination.node);
-			}
-		}
-	} //queue loop
-
-	logAi->trace("CPathfinder finished with %s iterations", std::to_string(counter));
 }
 
-void CPathfinder::expandNeighbours(std::vector<CGPathNode *> & neighbourNodes, CPathfinderHelper * hlp,
-	uint8_t turn, int movement, float cost)
+void CPathfinder::settleNearest()
+{
+	source.setNode(gameInfo, topAndPop());
+	source.node->locked = true;
+}
+
+void CPathfinder::expandSource()
+{
+	int movement = source.node->moveRemains;
+	uint8_t turn = source.node->turns;
+	float cost = source.node->getCost();
+
+	auto * hlp = config->getOrCreatePathfinderHelper(source, gameInfo);
+	hlp->updateTurnInfo(turn);
+	if(movement == 0)
+	{
+		if(turn >= hlp->options.turnLimit)
+			return;
+		hlp->updateTurnInfo(++turn);
+		movement = hlp->getMaxMovePoints(source.node->layer);
+		if(!hlp->passOneTurnLimitCheck(source))
+			return;
+	}
+
+	source.isInitialPosition = hlp->hero && source.nodeHero == hlp->hero;
+	if(hlp->hero)
+		source.updateInfo(hlp, gameInfo);
+
+	hlp->beginExpansion(source.node);
+	expandNeighbours(hlp, turn, movement, cost);
+	hlp->endExpansion();
+
+	//just add all passable teleport exits
+	hlp = config->getOrCreatePathfinderHelper(source, gameInfo);
+	hlp->updateTurnInfo(turn);
+
+	/// For now we disable teleports usage for patrol movement
+	/// VCAI not aware about patrol and may stuck while attempt to use teleport
+	if(!hlp->hero || hlp->patrolState == CPathfinderHelper::PATROL_RADIUS)
+		return;
+
+	auto teleportationNodes = config->nodeStorage->calculateTeleportations(source, config.get(), hlp);
+	const auto * sourceTown = dynamic_cast<const CGTownInstance *>(source.nodeObject);
+	const bool newHorizonsCastleGate = sourceTown && newHorizonsMagic::rulesActive(gameInfo.getMagicRules())
+		&& newHorizonsTownGate::connects(*sourceTown);
+	for(CGPathNode * teleportNode : teleportationNodes)
+	{
+		if(teleportNode->locked)
+			continue;
+		/// TODO: We may consider use invisible exits on FoW border in future
+		/// Useful for AI when at least one tile around exit is visible and passable
+		/// Objects are usually visible on FoW border anyway so it's not cheating.
+		///
+		/// For now it's disabled as it's will cause crashes in movement code.
+		if(teleportNode->accessible == EPathAccessibility::BLOCKED)
+			continue;
+
+		destination.setNode(gameInfo, teleportNode);
+		const bool spendsCastleGateMovement = newHorizonsCastleGate
+			&& config->nodeStorage->isObjectTeleportation(teleportNode);
+		destination.turn = turn;
+		destination.movementLeft = spendsCastleGateMovement ? newHorizonsGovernors::portalKeptMovement(*sourceTown, movement) : movement;
+		destination.cost = cost;
+		if(spendsCastleGateMovement)
+			destination.cost += static_cast<float>(movement - destination.movementLeft) / hlp->getMaxMovePoints(source.node->layer);
+
+		if(destination.isBetterWay())
+		{
+			destination.action = getTeleportDestAction();
+			config->nodeStorage->commit(destination, source);
+
+			if(destination.node->action == EPathNodeAction::TELEPORT_NORMAL)
+				push(destination.node);
+		}
+	}
+}
+
+void CPathfinder::expandNeighbours(CPathfinderHelper * hlp, uint8_t turn, int movement, float cost)
 {
 	//add accessible neighbouring nodes to the queue
 	for(EPathfindingLayer layer = EPathfindingLayer::LAND; layer < EPathfindingLayer::NUM_LAYERS; layer.advance(1))

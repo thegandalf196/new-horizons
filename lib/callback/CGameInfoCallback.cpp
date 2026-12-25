@@ -29,6 +29,7 @@
 #include "../IGameSettings.h"
 #include "../mapping/CMap.h"
 #include "../CPlayerState.h"
+#include "../pathfinder/CPathfinder.h"
 #include "../pathfinder/NewHorizonsElusive.h"
 
 #define ASSERT_IF_CALLED_WITH_PLAYER if(!getPlayerID()) {logGlobal->error(BOOST_CURRENT_FUNCTION); assert(0);}
@@ -759,6 +760,13 @@ void CGameInfoCallback::getVisibleTilesInRange(FowTilesType &tiles, int3 pos, in
 void CGameInfoCallback::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const
 {
 	gameState().calculatePaths(config);
+}
+
+std::unique_ptr<CPathfinder> CGameInfoCallback::beginPaths(const std::shared_ptr<PathfinderConfig> & config) const
+{
+	auto search = std::make_unique<CPathfinder>(gameState(), config);
+	search->begin();
+	return search;
 }
 
 const CArtifactSet * CGameInfoCallback::getArtSet(const ArtifactLocation & loc) const
