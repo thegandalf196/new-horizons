@@ -1,13 +1,10 @@
 {
 	"core:centaurAxe": {
 		"bonuses": {
-			"attack": {
-				"val": 5
-			},
-			"meleeDamage": {
-				"type": "PERCENTAGE_DAMAGE_BOOST",
-				"subtype": "damageTypeMelee",
-				"val": 3,
+			"attack": null,
+			"charge": {
+				"type": "JOUSTING",
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE",
 				"limiters": [
 					{
@@ -18,7 +15,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Attack by 5. The melee attacks of your creatures deal 3% more damage."
+			"description": "While equipped, your creatures charge: each hex a creature moves before its melee attack adds 2% damage."
 		}
 	},
 	"core:blackshardOfTheDeadKnight": {
@@ -27,7 +24,7 @@
 			"livingEnemies": {
 				"type": "HATES_TRAIT",
 				"subtype": "LIVING",
-				"val": 8,
+				"val": 10,
 				"valueType": "ADDITIVE_VALUE",
 				"limiters": [
 					{
@@ -38,7 +35,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, your creatures deal 8% more damage to living enemies."
+			"description": "While equipped, your creatures have +10% damage against living enemies."
 		}
 	},
 	"core:greaterGnollsFlail": {
@@ -94,29 +91,28 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Attack by 10 and the damage of the hero's Fire spells by 15%. This follows the spell's element, not its Magic School."
+			"description": "While equipped, increases the hero's Attack by 10 and the damage of Fire spells, cast by the hero or by creatures, by 15%. This follows the spell's element, not its Magic School."
 		}
 	},
 	"core:shieldOfTheDwarvenLords": {
 		"bonuses": {
-			"defence": {
-				"val": 5
-			},
-			"meleeResistance": {
+			"defence": null,
+			"standFirm": {
 				"type": "RESISTANCE",
 				"subtype": "resistanceMelee",
-				"val": 300,
+				"val": 1500,
 				"valueType": "ADDITIVE_VALUE",
 				"limiters": [
 					{
 						"type": "CREATURE_LEVEL_LIMITER",
 						"parameters": [1]
-					}
+					},
+					"UNIT_DEFENDING"
 				]
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Defense by 5. Your creatures have +3% Melee Resistance."
+			"description": "While equipped, your creatures have +15% Melee Resistance while they Defend."
 		}
 	},
 	"core:shieldOfTheYawningDead": {
@@ -224,6 +220,463 @@
 		},
 		"text": {
 			"description": "While equipped, your creatures have +10% Melee and Ranged Resistance. The hero loses 10% of their own Attack; Attack from other items is not reduced."
+		}
+	},
+	"core:crownOfTheSupremeMagi": {
+		"bonuses": {
+			"knowledge": null,
+			"battleMana": {
+				"type": "COMBAT_MANA_BONUS",
+				"val": 20,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero starts every battle with 20 extra Mana. What is left of it is lost when the battle ends."
+		}
+	},
+	"core:thunderHelmet": {
+		"bonuses": {
+			"knowledge": null,
+			"spellpower": null,
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementAir",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"ownKnowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": 10,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			}
+		},
+		"text": {
+			"description": "While equipped, Air spells, cast by the hero or by creatures, have +15% damage and the hero gains 10% of their own Knowledge. Knowledge from other items is not counted."
+		}
+	},
+	"core:breastplateOfPetrifiedWood": {
+		"bonuses": {
+			"spellpower": null,
+			"rangedResistance": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your shooters have +10% Ranged Resistance."
+		}
+	},
+	"core:ribCage": {
+		"bonuses": {
+			"spellpower": null,
+			"health": {
+				"type": "STACK_HEALTH",
+				"val": 10,
+				"valueType": "PERCENT_TO_BASE",
+				"limiters": ["IS_UNDEAD"]
+			}
+		},
+		"text": {
+			"description": "While equipped, the Undead in the hero's army have +10% Health."
+		}
+	},
+	"core:scalesOfTheGreaterBasilisk": {
+		"bonuses": {
+			"spellpower": null,
+			"meleeResistance": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [4]
+					}
+				]
+			},
+			"petrification": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "stoneGaze",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [4]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures of level 4 or higher have +10% Melee Resistance and cannot be petrified."
+		}
+	},
+	"core:tunicOfTheCyclopsKing": {
+		"bonuses": {
+			"spellpower": null,
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 20,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero has +20 Siege, as much as one rank of War Machines: the Ballista, the Catapult and the towers of a defended town hit harder."
+		}
+	},
+	"core:breastplateOfBrimstone": {
+		"bonuses": {
+			"spellpower": null,
+			"fireProtection": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementFire",
+				"val": -40,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures take 40% less damage from Fire spells, those of their own hero included."
+		}
+	},
+	"core:titansCuirass": {
+		"bonuses": {
+			"spellpower": null,
+			"knowledge": null,
+			"ownDefense": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": 15,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			},
+			"titanHealth": {
+				"type": "STACK_HEALTH",
+				"val": 10,
+				"valueType": "PERCENT_TO_BASE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [7]
+					}
+				]
+			},
+			"ownKnowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": -10,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero gains 15% of their own Defense and your creatures of level 7 have +10% Health. The hero loses 10% of their own Knowledge. Attributes from other items are not counted."
+		}
+	},
+	"core:sandalsOfTheSaint": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"spellpower": null,
+			"knowledge": null,
+			"movement": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"mixGood": {
+				"type": "ALIGNMENT_MIX",
+				"subtype": "alignmentGood",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"mixNeutral": {
+				"type": "ALIGNMENT_MIX",
+				"subtype": "alignmentNeutral",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, increases the hero's land Movement by 20. Good and Neutral creatures serve together in the hero's army without a Morale penalty."
+		}
+	},
+	"core:lionsShieldOfCourage": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"spellpower": null,
+			"knowledge": null,
+			"courage": {
+				"type": "MORALE",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			},
+			"meleeResistance": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures have +2 Morale and +10% Melee Resistance."
+		}
+	},
+	"core:redDragonFlameTongue": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"dragonDamage": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": ["DRAGON_NATURE"]
+			}
+		},
+		"text": {
+			"description": "While equipped, the melee attacks of the Dragons in the hero's army have +15% damage."
+		}
+	},
+	"core:dragonScaleArmor": {
+		"bonuses": {
+			"attack": null,
+			"defence": null,
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementFire",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"water": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementWater",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementAir",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"earth": {
+				"type": "ELEMENTAL_SPELL_DAMAGE_RECEIVED",
+				"subtype": "spellElementEarth",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your creatures take 25% less damage from Fire, Frost, Air and Earth spells. Spells without an element, such as Magic Arrow, are not reduced."
+		}
+	},
+	"core:dragonboneGreaves": {
+		"bonuses": {
+			"spellpower": null,
+			"knowledge": null,
+			"dragonSpeed": {
+				"type": "STACKS_SPEED",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": ["DRAGON_NATURE"]
+			}
+		},
+		"text": {
+			"description": "While equipped, the Dragons in the hero's army have +2 Speed."
+		}
+	},
+	"core:dragonWingTabard": {
+		"bonuses": {
+			"spellpower": null,
+			"knowledge": null,
+			"speed": {
+				"type": "STACKS_SPEED",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "FLYING"
+					}
+				]
+			},
+			"initiative": {
+				"type": "STACKS_INITIATIVE_BASE",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_INITIATIVE_BASE",
+						"bonusSourceType": "CREATURE_ABILITY"
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "FLYING"
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your flying creatures have +1 Speed and +1 Initiative."
+		}
+	},
+	"core:necklaceOfDragonteeth": {
+		"bonuses": {
+			"spellpower": null,
+			"knowledge": null,
+			"magicPenetration": {
+				"type": "RESISTANCE_PENETRATION",
+				"subtype": "resistanceMagic",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"text": {
+			"description": "While equipped, the magical damage of the hero's spells and of your creatures ignores 10 points of the target's Magic Resistance."
+		}
+	},
+	"core:crownOfDragontooth": {
+		"bonuses": {
+			"spellpower": null,
+			"knowledge": null,
+			"ownPower": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "spellpower",
+				"val": 15,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			},
+			"ownKnowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": 15,
+				"valueType": "PERCENT_TO_TARGET_TYPE",
+				"targetSourceType": "HERO_BASE_SKILL"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero gains 15% of their own Spell Power and 15% of their own Knowledge. Attributes from other items are not counted."
+		}
+	},
+	"core:spyglass": {
+		"bonuses": {
+			"morale": null,
+			"vision": {
+				"type": "SIGHT_RADIUS",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"text": {
+			"description": "While equipped, the hero sees 3 tiles farther."
+		}
+	},
+	"core:bowOfElvenCherrywood": {
+		"bonuses": {
+			"archery": null,
+			"lowShooters": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeRanged",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1, 4]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, the ranged attacks of your creatures of levels 1 to 3 have +10% damage."
+		}
+	},
+	"core:bowstringOfTheUnicornsMane": {
+		"bonuses": {
+			"archery": null,
+			"initiative": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, your shooters have +2 Initiative."
+		}
+	},
+	"core:angelFeatherArrows": {
+		"bonuses": {
+			"archery": null,
+			"armorPiercing": {
+				"type": "ENEMY_DEFENCE_REDUCTION",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"effectRange": "ONLY_DISTANCE_FIGHT",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"text": {
+			"description": "While equipped, the ranged attacks of your creatures ignore 20% of the target's Defense."
 		}
 	}
 }

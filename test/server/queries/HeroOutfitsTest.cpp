@@ -338,7 +338,7 @@ TEST_F(HeroOutfitsTest, TheSightWatchFollowsSwitchesDawnAndItemsPassedOn)
 	watch.start(*gameState(), SightWatch::Stage::COUNT);
 	const auto team = gameState()->getPlayerState(PLAYER)->team;
 	const int bare = hero->getSightRadius();
-	const int3 edge = hero->getSightCenter() + int3(bare + 1, 0, 0);
+	const int3 edge = hero->getSightCenter() + int3(bare + 3, 0, 0);
 	const int others = watch.watchers(team, edge);
 	const auto check = [&](const char * when, int watching)
 	{
@@ -349,7 +349,7 @@ TEST_F(HeroOutfitsTest, TheSightWatchFollowsSwitchesDawnAndItemsPassedOn)
 	give(hero, "core:spyglass", ArtifactPosition::MISC1);
 	check("put on during the day", 0);
 	handler->onNewTurn();
-	ASSERT_EQ(hero->getSightRadius(), bare + 1);
+	ASSERT_EQ(hero->getSightRadius(), bare + 3);
 	check("worn at dawn", 1);
 	switchOutfit(hero);
 	takeOff(ArtifactPosition::MISC1);

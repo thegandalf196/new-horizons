@@ -324,11 +324,11 @@ TEST_F(NewHorizonsMovementArtifactTest, ASightItemCountsFromTheNextDawn)
 	give(hero, "core:spyglass", ArtifactPosition::MISC1);
 	EXPECT_EQ(hero->getSightRadius(), sight);
 	handler->onNewTurn();
-	EXPECT_EQ(hero->getSightRadius(), sight + 1);
+	EXPECT_EQ(hero->getSightRadius(), sight + 3);
 	takeOff(ArtifactPosition::MISC1);
 	EXPECT_EQ(hero->getSightRadius(), sight);
 	move(hero, ArtifactPosition::BACKPACK_START, hero, ArtifactPosition::MISC1);
-	EXPECT_EQ(hero->getSightRadius(), sight + 1) << "It was worn at dawn and is worn now";
+	EXPECT_EQ(hero->getSightRadius(), sight + 3) << "It was worn at dawn and is worn now";
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, TheSightWatchFollowsASightItemAtDawn)
@@ -342,7 +342,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TheSightWatchFollowsASightItemAtDawn)
 	give(hero, "core:spyglass", ArtifactPosition::MISC1);
 	exact("put on");
 	handler->onNewTurn();
-	ASSERT_EQ(hero->getSightRadius(), sight + 1);
+	ASSERT_EQ(hero->getSightRadius(), sight + 3);
 	exact("the item counts");
 	takeOff(ArtifactPosition::MISC1);
 	exact("taken off");
@@ -358,7 +358,7 @@ TEST_F(NewHorizonsMovementArtifactTest, ASightItemPassedOnServesOneHeroADay)
 	move(hero, ArtifactPosition::MISC1, other, ArtifactPosition::MISC1);
 	EXPECT_EQ(other->getSightRadius(), sight);
 	handler->onNewTurn();
-	EXPECT_EQ(other->getSightRadius(), sight + 1);
+	EXPECT_EQ(other->getSightRadius(), sight + 3);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, ASaveInTheMiddleOfTheDayKeepsTheDawnOfSightItems)
@@ -382,7 +382,7 @@ TEST_F(NewHorizonsMovementArtifactTest, BoardingAndADayInTheTavernAreNoDawn)
 	rehire({5, 5, 0});
 	EXPECT_EQ(hero->getSightRadius(), sight);
 	handler->onNewTurn();
-	EXPECT_EQ(hero->getSightRadius(), sight + 1);
+	EXPECT_EQ(hero->getSightRadius(), sight + 3);
 }
 
 // Tired troops leave their hero a share of the daily Movement, and that share must not grow with
@@ -455,7 +455,7 @@ TEST_F(NewHorizonsMovementArtifactTest, ASaveWithoutTheNoteOfTheDawnCountsWhatIs
 	CGameState restored;
 	restored.preInit(LIBRARY);
 	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT});
-	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight + 1);
+	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight + 3);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, WingsServeOneHeroADay)
@@ -577,7 +577,7 @@ TEST(RewardMapFormat, KeepsTheShareOfMovementAboveTheLimit)
 TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 {
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
-	give(hero, "core:crownOfTheSupremeMagi", ArtifactPosition::HEAD);
+	give(hero, "core:helmOfHeavenlyEnlightenment", ArtifactPosition::HEAD);
 	handler->onNewTurn();
 	hero->setNormalSpellPoints(hero->manaLimit());
 	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 60);

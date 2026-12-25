@@ -1,86 +1,29 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "HeroCommandFixture.h"
+#include "ReworkedArtifactFixture.h"
 
-#include "../../../lib/GameConstants.h"
-#include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/DoubleDamageChance.h"
-#include "../../../lib/modding/CModHandler.h"
-#include "../../../lib/spells/CSpell.h"
 
-namespace
+/// Weapons and shields.
+class ReworkedArtifactsTest : public ReworkedArtifactFixture
 {
-/// Weapons and shields whose effect reaches the army. Both sides field the same creatures and only
-/// the attacking hero wears an item, so a difference between the sides comes from that item.
-class ReworkedArtifactsTest : public HeroCommandFixture
-{
-protected:
-	static constexpr int row = 2 * GameConstants::BFIELD_WIDTH;
-
-	void SetUp() override
-	{
-		HeroCommandFixture::SetUp();
-		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
-			GTEST_SKIP() << "Requires the New Horizons content module";
-	}
-
-	void mapLoaded(CMap * loaded) override
-	{
-		HeroCommandFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
-			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
-	}
-
-	void startBattleWearing(const char * artifact, ArtifactPosition slot)
-	{
-		startGame();
-		for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
-			attackerSideHero->setPrimarySkill(skill, 100, ChangeValueMode::ABSOLUTE);
-		attackBefore = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
-		defenseBefore = attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
-		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), slot);
-		startBattle();
-	}
-
-	CStack * own(const char * creature, int place = 0)
-	{
-		return addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(leftHex - 4 * GameConstants::BFIELD_WIDTH + place * row), 100);
-	}
-
-	CStack * enemy(const char * creature, int place = 0)
-	{
-		return addStack(BattleSide::DEFENDER, creatureByName(creature), BattleHex(rightHex + 1 - 4 * GameConstants::BFIELD_WIDTH + place * row), 100);
-	}
-
-	int64_t damage(const CStack * attacker, const CStack * defender, bool ranged = false) const
-	{
-		return battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, 0, ranged)).damage.max;
-	}
-
-	/// How much more, in percent, the first attack deals than the second.
-	static double percentMore(int64_t first, int64_t second)
-	{
-		return 100.0 * static_cast<double>(first) / static_cast<double>(second) - 100;
-	}
-
-	int gainedAttack() const { return attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK) - attackBefore; }
-	int gainedDefense() const { return attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE) - defenseBefore; }
-
-	int attackBefore = 0;
-	int defenseBefore = 0;
 };
-}
 
-TEST_F(ReworkedArtifactsTest, CentaurAxeStrengthensMeleeAttacksOnly)
+TEST_F(ReworkedArtifactsTest, CentaurAxeRewardsACharge)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:centaurAxe", ArtifactPosition::RIGHT_HAND));
 	const auto * ours = own("core:marksman");
 	const auto * theirs = enemy("core:marksman");
-	EXPECT_EQ(gainedAttack(), 5);
-	EXPECT_NEAR(percentMore(damage(ours, theirs), damage(theirs, ours)), 3, 0.5);
-	EXPECT_EQ(damage(ours, theirs, true), damage(theirs, ours, true));
+	const auto * cavalry = own("core:cavalier", 1);
+	const auto * theirCavalry = enemy("core:cavalier", 1);
+	const auto charge = [&](const CStack * attacker, const CStack * defender, int hexes)
+	{
+		return battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, hexes, false)).damage.max;
+	};
+	EXPECT_EQ(gainedAttack(), 0);
+	EXPECT_EQ(charge(ours, theirs, 0), charge(theirs, ours, 0));
+	EXPECT_NEAR(percentMore(charge(ours, theirs, 6), charge(theirs, ours, 6)), 12, 0.7);
+	EXPECT_GT(charge(cavalry, theirCavalry, 6), charge(theirCavalry, cavalry, 6)) << "adds to the Cavalier's own charge";
 }
 
 TEST_F(ReworkedArtifactsTest, BlackshardHurtsOnlyTheLiving)
@@ -93,9 +36,9 @@ TEST_F(ReworkedArtifactsTest, BlackshardHurtsOnlyTheLiving)
 	const auto * ourArmored = own("core:archangel", 2);
 	const auto * armored = enemy("core:archangel", 2);
 	EXPECT_EQ(gainedAttack(), 0);
-	EXPECT_NEAR(percentMore(damage(ours, living), damage(living, ours)), 8, 0.5);
+	EXPECT_NEAR(percentMore(damage(ours, living), damage(living, ours)), 10, 0.5);
 	// Damage bonuses add up, so the ranged share is measured where the shot has no Attack advantage.
-	EXPECT_NEAR(percentMore(damage(ours, armored, true), damage(living, ourArmored, true)), 8, 0.5);
+	EXPECT_NEAR(percentMore(damage(ours, armored, true), damage(living, ourArmored, true)), 10, 0.5);
 	EXPECT_EQ(damage(ours, undead), damage(living, ourUndead));
 }
 
@@ -147,24 +90,24 @@ TEST_F(ReworkedArtifactsTest, SwordOfHellfireBurnsHotter)
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:swordOfHellfire", ArtifactPosition::RIGHT_HAND));
 	const auto * ours = own("core:marksman");
 	const auto * theirs = enemy("core:marksman");
-	const auto cast = [&](const char * spell, const CGHeroInstance * hero)
-	{
-		return SpellID(SpellID::decode(spell)).toSpell()->adjustRawDamage(hero, theirs, 1000);
-	};
 	EXPECT_EQ(gainedAttack(), 10);
-	EXPECT_EQ(cast("core:fireball", attackerSideHero), 1150);
-	EXPECT_EQ(cast("core:iceBolt", attackerSideHero), 1000);
-	EXPECT_EQ(cast("core:fireball", defenderSideHero), 1000);
+	EXPECT_EQ(spellDamage("core:fireball", attackerSideHero, theirs), 1150);
+	EXPECT_EQ(spellDamage("core:iceBolt", attackerSideHero, theirs), 1000);
+	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, theirs), 1000);
 	EXPECT_EQ(damage(ours, theirs), damage(theirs, ours));
 }
 
-TEST_F(ReworkedArtifactsTest, DwarvenShieldProtectsInMelee)
+TEST_F(ReworkedArtifactsTest, DwarvenShieldProtectsWhoDefends)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:shieldOfTheDwarvenLords", ArtifactPosition::LEFT_HAND));
-	const auto * ours = own("core:marksman");
-	const auto * theirs = enemy("core:marksman");
-	EXPECT_EQ(gainedDefense(), 5);
-	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -3, 0.5);
+	auto * ours = own("core:marksman");
+	auto * theirs = enemy("core:marksman");
+	EXPECT_EQ(gainedDefense(), 0);
+	EXPECT_EQ(damage(theirs, ours), damage(ours, theirs));
+	for(auto * stack : {ours, theirs})
+		stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::STACK_GETS_TURN, BonusType::UNIT_DEFENDING,
+			BonusSource::OTHER, 0, BonusSourceID()));
+	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -15, 0.7);
 	EXPECT_EQ(damage(theirs, ours, true), damage(ours, theirs, true));
 }
 
@@ -220,6 +163,6 @@ TEST_F(ReworkedArtifactsTest, SentinelsShieldTakesAShareOfTheHerosOwnAttack)
 	EXPECT_EQ(gainedDefense(), 0);
 	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -10, 0.5);
 	EXPECT_NEAR(percentMore(damage(theirs, ours, true), damage(ours, theirs, true)), -10, 0.5);
-	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:centaurAxe")), ArtifactPosition::RIGHT_HAND);
-	EXPECT_EQ(gainedAttack(), -5) << "Attack from another item stays whole";
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:swordOfHellfire")), ArtifactPosition::RIGHT_HAND);
+	EXPECT_EQ(gainedAttack(), 0) << "Attack from another item stays whole";
 }

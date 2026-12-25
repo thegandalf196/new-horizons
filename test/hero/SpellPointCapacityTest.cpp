@@ -19,6 +19,7 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/campaign/CampaignState.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
@@ -61,6 +62,7 @@
 namespace
 {
 using KnowledgeArtifact = std::pair<ArtifactID, ArtifactPosition>;
+constexpr int KNOWLEDGE_OF_ONE_ITEM = 25;
 
 constexpr auto WISDOM_SKILL_ID = "new-horizons:wisdom";
 constexpr auto MYSTICISM_PERK_ID = "new-horizons:wisdom.mysticism";
@@ -68,15 +70,17 @@ constexpr auto INTELLIGENCE_PERK_ID = "new-horizons:wisdom.intelligence";
 constexpr auto SPELL_SCHOLAR_PERK_ID = "new-horizons:wisdom.spellScholar";
 constexpr auto SAGE_PERK_ID = "new-horizons:wisdom.sage";
 
+/// Items without Knowledge of their own: the fixture gives each of them KNOWLEDGE_OF_ONE_ITEM, so
+/// that these tests do not depend on what an item of the game does.
 const std::array<KnowledgeArtifact, 4> & knowledgeArtifacts()
 {
 	// Identifier decoding requires the initialized game library, not static
 	// initialization before the test environment has loaded its content.
 	static const std::array<KnowledgeArtifact, 4> artifacts = {{
-		{ArtifactID(ArtifactID::decode("core:thunderHelmet")), ArtifactPosition::HEAD},
-		{ArtifactID(ArtifactID::decode("core:swordOfJudgement")), ArtifactPosition::RIGHT_HAND},
-		{ArtifactID(ArtifactID::decode("core:necklaceOfDragonteeth")), ArtifactPosition::NECK},
-		{ArtifactID(ArtifactID::decode("core:dragonWingTabard")), ArtifactPosition::SHOULDERS}
+		{ArtifactID(ArtifactID::decode("core:admiralsHat")), ArtifactPosition::HEAD},
+		{ArtifactID(ArtifactID::decode("core:centaurAxe")), ArtifactPosition::RIGHT_HAND},
+		{ArtifactID(ArtifactID::decode("core:pendantOfDispassion")), ArtifactPosition::NECK},
+		{ArtifactID(ArtifactID::decode("core:recantersCloak")), ArtifactPosition::SHOULDERS}
 	}};
 	return artifacts;
 }
@@ -104,6 +108,7 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module for its saved spell-point rules";
 
+		grantKnowledgeToItems();
 		startGame(startsWithFortifiedTown());
 		ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
 	}
@@ -277,6 +282,22 @@ protected:
 		SetMana change(hero->id, SetMana::Operation::GRANT_BUFFER, value);
 		gameState()->apply(change);
 	}
+
+	void grantKnowledgeToItems()
+	{
+		for(const auto & [artifact, slot] : knowledgeArtifacts())
+		{
+			auto * type = const_cast<CArtifact *>(artifact.toArtifact());
+			ASSERT_NE(type, nullptr);
+			const auto granted = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL,
+				BonusSource::ARTIFACT, KNOWLEDGE_OF_ONE_ITEM, BonusSourceID(artifact), BonusSubtypeID(PrimarySkill::KNOWLEDGE));
+			type->addNewBonus(granted);
+			knowledgeOfItems.emplace_back(nullptr, [type, granted](void *) { type->removeBonus(granted); });
+		}
+	}
+
+	/// Takes the Knowledge from the item types again when the test ends.
+	std::vector<std::shared_ptr<void>> knowledgeOfItems;
 
 	void equipKnowledgeSet(CGHeroInstance * hero)
 	{
@@ -651,7 +672,7 @@ TEST_F(SpellPointCapacityTest, KnowledgeEquipmentRaisesCapacityWithoutRefillAndR
 	grantBuffer(attackerSideHero, 17);
 	expectPools(attackerSideHero, 80, 17, 80);
 
-	// These four real artifacts contribute +100 effective Knowledge in total.
+	// These four artifacts contribute +100 effective Knowledge in total.
 	equipKnowledgeSet(attackerSideHero);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 180);
 	expectPools(attackerSideHero, 80, 17, 180);
