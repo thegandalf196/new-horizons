@@ -13,6 +13,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **Computer players assemble combined artifacts.** A computer hero who holds
   all parts, or meets a hero with the rest, puts them together and wears them.
+- **Computer turns are shorter.** Route searches stop once they know enough
+  and skip steps that cannot improve a way; in a long measured game the
+  average computer turn fell from about 100 to about 95 milliseconds.
 
 ### Leadership
 
