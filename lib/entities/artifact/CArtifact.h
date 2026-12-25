@@ -104,6 +104,7 @@ class DLL_LINKAGE CArtifact final : public Artifact, public CBonusSystemNode,
 	FactionID manufacturer = FactionID::NONE;
 	// Bearer Type => ids of slots where artifact can be placed
 	std::map<ArtBearer, std::vector<ArtifactPosition>> possibleSlots;
+	std::vector<ArtifactPosition> alsoOccupied;
 
 public:
 	/// Bonuses that are created for each instance of artifact
@@ -146,6 +147,9 @@ public:
 	std::string nodeName() const override;
 	void addNewBonus(const std::shared_ptr<Bonus> & b) override;
 	const std::map<ArtBearer, std::vector<ArtifactPosition>> & getPossibleSlots() const;
+	/// Slots of a hero that the worn artifact fills beside its own, such as the left hand of a two-handed weapon.
+	/// They hold a lock with the same artifact.
+	const std::vector<ArtifactPosition> & getAlsoOccupied() const;
 
 	bool canBePutAt(const CArtifactSet * artSet, ArtifactPosition slot = ArtifactPosition::FIRST_AVAILABLE, bool assumeDestRemoved = false) const;
 	// Is used for testing purposes only

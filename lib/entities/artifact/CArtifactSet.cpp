@@ -150,6 +150,14 @@ CArtifactSet::ArtPlacementMap CArtifactSet::putArtifact(const ArtifactPosition &
 	};
 
 	putToSlot(slot, art, false);
+	const auto fillOtherSlots = [this, &putToSlot](const CArtifactInstance * worn)
+	{
+		if(bearerType() == ArtBearer::HERO)
+			for(const auto & other : worn->getType()->getAlsoOccupied())
+				putToSlot(other, worn, true);
+	};
+	if(ArtifactUtils::isSlotEquipment(slot))
+		fillOtherSlots(art);
 	if(art->getType()->isCombined() && ArtifactUtils::isSlotEquipment(slot))
 	{
 		const CArtifactInstance * mainPart = nullptr;
@@ -177,6 +185,7 @@ CArtifactSet::ArtPlacementMap CArtifactSet::putArtifact(const ArtifactPosition &
 			{
 				resArtPlacement.emplace(part.getArtifact(), part.slot);
 			}
+			fillOtherSlots(part.getArtifact());
 		}
 	}
 	return resArtPlacement;
@@ -222,6 +231,11 @@ void CArtifactSet::removeArtifact(const ArtifactPosition & slot)
 			}
 		}
 		eraseArtSlot(slot);
+		if(ArtifactUtils::isSlotEquipment(slot))
+			vstd::erase_if(artifactsWorn, [art](const auto & worn)
+			{
+				return worn.second.locked && (worn.second.getID() == art->getId() || art->isPart(worn.second.getArt()));
+			});
 	}
 }
 

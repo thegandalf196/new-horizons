@@ -186,6 +186,11 @@ bool CArtifact::isTradable() const
 	}
 }
 
+const std::vector<ArtifactPosition> & CArtifact::getAlsoOccupied() const
+{
+	return alsoOccupied;
+}
+
 bool CArtifact::canBePutAt(const CArtifactSet * artSet, ArtifactPosition slot, bool assumeDestRemoved) const
 {
 	auto simpleArtCanBePutAt = [this](const CArtifactSet * artSet, ArtifactPosition slot, bool assumeDestRemoved) -> bool
@@ -225,6 +230,8 @@ bool CArtifact::canBePutAt(const CArtifactSet * artSet, ArtifactPosition slot, b
 					if (fittingSet.getSlot(possibleSlot) == nullptr)
 						fittingSet.artifactsWorn.insert(std::make_pair(possibleSlot, ArtSlotInfo(fittingSet.cb)));
 					fittingSet.lockSlot(possibleSlot);
+					for(const auto & other : art->alsoOccupied)
+						fittingSet.artifactsWorn.insert_or_assign(other, ArtSlotInfo(fittingSet.cb)).first->second.locked = true;
 				}
 				else
 				{
@@ -235,7 +242,15 @@ bool CArtifact::canBePutAt(const CArtifactSet * artSet, ArtifactPosition slot, b
 		}
 		else
 		{
-			return simpleArtCanBePutAt(artSet, slot, assumeDestRemoved);
+			if(!simpleArtCanBePutAt(artSet, slot, assumeDestRemoved))
+				return false;
+			if(alsoOccupied.empty() || artSet->bearerType() != ArtBearer::HERO || ArtifactUtils::isSlotBackpack(slot))
+				return true;
+			CArtifactFittingSet fittingSet(artSet->getCallback(), artSet->bearerType());
+			fittingSet.artifactsWorn = artSet->artifactsWorn;
+			if(assumeDestRemoved)
+				fittingSet.removeArtifact(slot);
+			return std::ranges::all_of(alsoOccupied, [&fittingSet](const ArtifactPosition & other) { return fittingSet.isPositionFree(other); });
 		}
 	};
 

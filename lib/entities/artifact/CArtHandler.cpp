@@ -379,6 +379,9 @@ void CArtHandler::loadSlots(CArtifact * art, const JsonNode & node) const
 		}
 		std::sort(art->possibleSlots.at(ArtBearer::HERO).begin(), art->possibleSlots.at(ArtBearer::HERO).end());
 	}
+	for(const JsonNode & slot : node["alsoOccupies"].Vector())
+		if(const ArtifactPosition position(ArtifactPosition::decode(slot.String())); position != ArtifactPosition::PRE_FIRST)
+			art->alsoOccupied.push_back(position);
 }
 
 EArtifactClass CArtHandler::stringToClass(const std::string & className)

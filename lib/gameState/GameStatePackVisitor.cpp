@@ -1593,8 +1593,15 @@ void GameStatePackVisitor::visitBulkEraseArtifacts(BulkEraseArtifacts & pack)
 	for(const auto & slot : pack.posPack)
 	{
 		const auto slotInfo = artSet->getSlot(slot);
+		if(!slotInfo) // The other slot of an artifact that is already gone.
+			continue;
 		const ArtifactInstanceID artifactID = slotInfo->artifactID;
 		const CArtifactInstance * artifact = gs.getArtInstance(artifactID);
+		if(const auto own = slotInfo->locked ? artSet->getArtPos(artifact) : ArtifactPosition(ArtifactPosition::PRE_FIRST); own != ArtifactPosition::PRE_FIRST)
+		{
+			gs.getMap().removeArtifactInstance(*artSet, own);
+			continue;
+		}
 		if(slotInfo->locked)
 		{
 			logGlobal->debug("Erasing locked artifact: %s", artifact->getType()->getNameTranslated());

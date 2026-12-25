@@ -42,6 +42,7 @@ struct Holding
 struct Seat
 {
 	std::vector<ArtifactPosition> slots; ///< one for each piece
+	std::set<ArtifactPosition> covered; ///< further slots that a piece fills
 	std::map<ArtifactPosition, const CArtifactInstance *> pushed;
 	double cost = 0;
 };
@@ -80,9 +81,25 @@ class Dresser
 		if(!place || !place->getArt() || !place->locked)
 			return slot;
 		for(const auto & [position, worn] : wearer.artifactsWorn)
-			if(!worn.locked && worn.getArt() && worn.getArt()->isCombined() && worn.getArt()->isPart(place->getArt()))
+			if(!worn.locked && worn.getArt() && (worn.getArt() == place->getArt() || (worn.getArt()->isCombined() && worn.getArt()->isPart(place->getArt()))))
 				return position;
 		return {};
+	}
+
+	/// Adds a further slot that a piece fills. False when that slot cannot be cleared.
+	bool cover(ArtifactPosition slot, const std::set<ArtifactPosition> & reserved, Seat & seat) const
+	{
+		const auto origin = keeper(slot);
+		if(!origin || settled.contains(slot) || settled.contains(*origin) || reserved.contains(slot) || reserved.contains(*origin)
+			|| vstd::contains(seat.slots, slot))
+			return false;
+		const auto * present = movable(wearer, *origin);
+		if(!present && wearer.getArt(*origin))
+			return false;
+		if(present && seat.pushed.emplace(*origin, present).second)
+			seat.cost += worth(*present->getType());
+		seat.covered.insert(slot);
+		return true;
 	}
 
 	/// The cheapest slots to clear for these pieces, none of them in `reserved`.
@@ -97,7 +114,7 @@ class Dresser
 			const auto & possible = piece->getPossibleSlots().at(ArtBearer::HERO);
 			for(const auto slot : ArtifactUtils::commonWornSlots())
 			{
-				if(!vstd::contains(possible, slot) || settled.contains(slot) || reserved.contains(slot) || vstd::contains(result.slots, slot))
+				if(!vstd::contains(possible, slot) || settled.contains(slot) || reserved.contains(slot) || vstd::contains(result.slots, slot) || result.covered.contains(slot))
 					continue;
 				const auto origin = keeper(slot);
 				if(!origin || settled.contains(*origin) || reserved.contains(*origin))
@@ -119,6 +136,9 @@ class Dresser
 			result.cost += least;
 			if(displaced.second)
 				result.pushed.insert(displaced);
+			for(const auto other : piece->getAlsoOccupied())
+				if(!cover(other, reserved, result))
+					return {};
 		}
 		return result;
 	}
@@ -167,6 +187,7 @@ class Dresser
 				if(wears(holding) && holding.slot == slot)
 					holding.used = true;
 		settled.insert(seat.slots.begin(), seat.slots.end());
+		settled.insert(seat.covered.begin(), seat.covered.end());
 		plan.gain += gain;
 		return true;
 	}
