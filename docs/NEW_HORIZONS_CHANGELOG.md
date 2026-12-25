@@ -77,7 +77,7 @@ versions.
 
 ### Artifacts
 
-- **Fifty-six artifacts have a clear effect of their own.** Most of them gave
+- **Eighty-one artifacts have a clear effect of their own.** Most of them gave
   only points of Attack, Defense, Spell Power or Knowledge before. Damage
   percentages add to the other damage bonuses of an attack.
   - **Centaurs Axe**: +2% melee damage for each hex a creature moves before it attacks.
@@ -140,6 +140,39 @@ versions.
     to it. **Angelic Alliance**: battles start with Bless for 3 rounds.
     **Statue of Legion**: +25% growth. **Wizard's Well**: 50% of the maximum
     Mana each day.
+  - **Titan's Gladius**: +15% of the hero's own Attack, -10% of their own
+    Defense, and 10 points more damage with Charge! **Targ of the Rampaging
+    Ogre**: +5% Melee Resistance and 10 points more damage with Riposte!
+  - **Helmets for one School**: the hero casts its spells with more Spell
+    Power. Alabaster Unicorn: Light +5. Skull Helmet: Shadow +5. Helm of
+    Chaos: Chaos +10. Hellstorm Helmet: Havoc +15. Helm of Heavenly
+    Enlightenment: Light +20, with Bless and Cure at Basic rank.
+  - **Celestial Necklace of Bliss**: Light spells cost 25% less Mana.
+    **Sword of Judgement**: +20% damage against Undead and Inferno creatures
+    and +10 Spell Power for Light spells.
+  - **Dragon Scale Shield**: +5% Magic Resistance; Dragons take half the
+    damage of hero spells of levels 1 and 2. **Power of the Dragon Father**:
+    all creatures take half the damage of hero spells of levels 1 to 3;
+    Dragons have +3 Attack, Defense and Speed.
+  - **Speculum**: 2 more tiles of vision; the enemy hero's spells of level 1
+    cost 2 more Mana.
+  - **Amulet of the Undertaker**: Gold for fallen enemies after a victory.
+    **Vampire's Cowl**: Undead that do not shoot heal by 10% of the damage
+    they deal. **Dead Man's Boots**: +10 land Movement, +30 with only Undead
+    in the army. These three no longer add to Necromancy.
+  - **Diplomat's Ring**: the Diplomacy threshold is 10 points higher, even
+    without the Skill.
+  - **Cape of Conjuring**: the first spell with a duration lasts 2 rounds
+    longer. **Pendant of Total Recall**: the first spell cast a second time in
+    a battle is free. **Ring of the Magi**: Magic Resistance shortens the
+    hero's spells half as much.
+  - **Recanter's Cloak**, the **Orb of Inhibition**, the **Orb of
+    Vulnerability** and the **Hourglass of the Evil Hour** still act on both
+    sides but no longer switch anything off: great spells once each, dearer
+    and weaker spells, half the Magic Resistance, and Luck that runs out.
+  - **Diplomat's Suit** and **Mired in Neutrality**, two new Minor artifacts:
+    passage past one neutral army each week, and Morale, Luck and Resistance
+    for Neutral creatures.
   - **Ironfist of the Ogre**, a new Minor artifact for the right hand:
     Stronghold creatures deal +10% damage.
 - **Nineteen of these artifacts have a new price** that fits their new effect.
