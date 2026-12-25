@@ -116,7 +116,7 @@ class ReworkedArtifactTest(unittest.TestCase):
             text = self.artifacts[artifact]['text']['description']
             for bonus in self.bonuses(artifact):
                 value = abs(bonus['val'])
-                if bonus['type'].startswith('RESISTANCE') or bonus['type'] == 'COMBAT_EVENT_TRIGGER':
+                if bonus['type'].startswith('RESISTANCE') or (bonus['type'], bonus.get('subtype')) == ('COMBAT_EVENT_TRIGGER', 'vampirism'):
                     value //= 100
                 elif bonus['type'] == 'SPELL':
                     self.assertIn(('Basic', 'Advanced', 'Expert')[value - 1], text, artifact)

@@ -9,6 +9,7 @@
 		"hidden": true,
 		"itemEffect" : {
 			"subtypes" : {
+				"script.fireShield" : "Returns ${val}% of the melee damage it takes as Fire damage",
 				"script.vampirism" : "${val.signedBasisPoints} of the damage it deals as healing"
 			}
 		}
@@ -31,7 +32,10 @@
 
 	"ADDITIONAL_RETALIATION":
 	{
-		"graphics": {"icon": "NH_ability_additional_retaliation.png"}
+		"graphics": {"icon": "NH_ability_additional_retaliation.png"},
+		"itemEffect" : {
+			"text" : "${val.signed} retaliation each round"
+		}
 	},
 
 	"ADJACENT_SPELLCASTER":
@@ -140,7 +144,10 @@
 
 	"IGNORES_OPPORTUNITY_ATTACKS":
 	{
-		"description" : "{Permanent Shadow}\nThis unit's moves never provoke attacks of opportunity."
+		"description" : "{Permanent Shadow}\nThis unit's moves never provoke attacks of opportunity.",
+		"itemEffect" : {
+			"text" : "Never provokes attacks of opportunity"
+		}
 	},
 
 	"BEFORE_BATTLE_REPOSITION":
@@ -663,7 +670,10 @@
 			"spell.acidBreath": "NH_ability_acid_breath.png",
 			"spell.acidBreathDamage": "NH_ability_acid_breath.png",
 			"spell.dispelHelpful": "SPELLINT.def:0:36"
-		}}
+		}},
+		"itemEffect" : {
+			"text" : "${val}% chance to cast ${subtype.spell} with a melee attack"
+		}
 	},
 
 	"SPELL_BEFORE_ATTACK":
@@ -931,6 +941,7 @@
 	"HATES_TRAIT" : {
 		"itemEffect" : {
 			"subtypes" : {
+				"bonus.NON_LIVING" : "${val.signed}% damage against creatures neither living nor Undead",
 				"bonus.LIVING" : "${val.signed}% damage against living enemies",
 				"bonus.UNDEAD" : "${val.signed}% damage against Undead"
 			}

@@ -1225,5 +1225,515 @@
 			"description": "While equipped, the first of your Undead stacks destroyed in each battle rises again in the next round with 20% of its creatures.",
 			"event": "Five skeletons sit around a table and play dice with their own knuckles. The winner is wearing the rest."
 		}
+	},
+	"sunSceptre": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"dread": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": -2,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE",
+				"propagationUpdater": "BONUS_OWNER_UPDATER",
+				"limiters": [
+					"OPPOSITE_SIDE",
+					"IS_UNDEAD"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/sunSceptre-44.png",
+			"scenarioBonus": "nh/artifacts/sunSceptre-58x64.png",
+			"map": "nh/artifacts/sunSceptre-map.png"
+		},
+		"text": {
+			"name": "Ivory Sun Sceptre",
+			"description": "While equipped, the hero casts Light spells with +15 Spell Power, and enemy Undead have -2 Initiative.",
+			"event": "The crypt has been empty for years, but its walls are bright. In the middle of the floor stands a sceptre with a small sun on top."
+		}
+	},
+	"outriderSabre": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"pass": {
+				"type": "IGNORES_OPPORTUNITY_ATTACKS",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"anyOf",
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "cavalier",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "goblinWolfRider",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "blackKnight",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "nomad",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "boar",
+						"includeUpgrades": true
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/outriderSabre-44.png",
+			"scenarioBonus": "nh/artifacts/outriderSabre-58x64.png",
+			"map": "nh/artifacts/outriderSabre-map.png"
+		},
+		"text": {
+			"name": "Outrider's Sabre",
+			"description": "While equipped, Cavaliers, Wolf Riders, Black Knights, Nomads, Boars and their upgrades never provoke attacks of opportunity.",
+			"event": "A riderless horse follows you all day. In the evening you find the sabre on its saddle."
+		}
+	},
+	"hoarfrostShard": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"frost": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"slow": {
+				"type": "SPELL_AFTER_ATTACK",
+				"subtype": "slow",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"addInfo": [0, 2]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hoarfrostShard-44.png",
+			"scenarioBonus": "nh/artifacts/hoarfrostShard-58x64.png",
+			"map": "nh/artifacts/hoarfrostShard-map.png"
+		},
+		"text": {
+			"name": "Hoarfrost Shard",
+			"description": "While equipped, the hero's Frost spells deal 15% more damage. The melee attacks of your creatures have a 10% chance to Slow the target.",
+			"event": "A blade of ice is frozen into the river. The river melts in spring, the villagers say, but the blade never does."
+		}
+	},
+	"marrowWand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"curse": {
+				"type": "SPELL_DURATION",
+				"subtype": "core:curse",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"sorrow": {
+				"type": "SPELL_DURATION",
+				"subtype": "core:sorrow",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"frailty": {
+				"type": "SPELL_DURATION",
+				"subtype": "new-horizons:frailty",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"doom": {
+				"type": "SPELL_DURATION",
+				"subtype": "new-horizons:doom",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marrowWand-44.png",
+			"scenarioBonus": "nh/artifacts/marrowWand-58x64.png",
+			"map": "nh/artifacts/marrowWand-map.png"
+		},
+		"text": {
+			"name": "Marrow Wand",
+			"description": "While equipped, the hero's Curse, Sorrow, Frailty and Doom last 1 round longer.",
+			"event": "A bird's skull looks at you from the end of a long bone. It seems to disagree with your plans."
+		}
+	},
+	"gatebreakerMace": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"constructs": {
+				"type": "HATES_TRAIT",
+				"subtype": "NON_LIVING",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/gatebreakerMace-44.png",
+			"scenarioBonus": "nh/artifacts/gatebreakerMace-58x64.png",
+			"map": "nh/artifacts/gatebreakerMace-map.png"
+		},
+		"text": {
+			"name": "Gatebreaker Mace",
+			"description": "While equipped, your creatures deal +15% damage to golems, gargoyles, elementals and other creatures that are neither living nor Undead.",
+			"event": "The gate is open because it is in pieces, and among the pieces lies a mace. The owner went in and did not need it any more."
+		}
+	},
+	"geodeFocus": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/geodeFocus-44.png",
+			"scenarioBonus": "nh/artifacts/geodeFocus-58x64.png",
+			"map": "nh/artifacts/geodeFocus-map.png"
+		},
+		"text": {
+			"name": "Geode Focus",
+			"description": "While equipped, the hero casts Nature spells with +10 Spell Power.",
+			"event": "You crack a dull grey stone and look into a cave full of violet light. Somewhere inside, water is dripping."
+		}
+	},
+	"gravekeeperLantern": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			},
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/gravekeeperLantern-44.png",
+			"scenarioBonus": "nh/artifacts/gravekeeperLantern-58x64.png",
+			"map": "nh/artifacts/gravekeeperLantern-map.png"
+		},
+		"text": {
+			"name": "Gravekeeper's Lantern",
+			"description": "While equipped, the hero sees 2 tiles farther and casts Shadow spells with +5 Spell Power.",
+			"event": "A lantern burns on a fresh grave. There is no oil in it, and no wick."
+		}
+	},
+	"spikedBuckler": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"spikes": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "fireShield",
+				"val": 8,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "fireShield"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/spikedBuckler-44.png",
+			"scenarioBonus": "nh/artifacts/spikedBuckler-58x64.png",
+			"map": "nh/artifacts/spikedBuckler-map.png"
+		},
+		"text": {
+			"name": "Brawler's Spiked Buckler",
+			"description": "While equipped, enemies that hit your creatures in melee take 8% of that damage as Fire damage.",
+			"event": "A small round shield hangs above the door of a burned tavern. There is something on the spike."
+		}
+	},
+	"firstChargeHorn": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"charge": {
+				"type": "STACKS_SPEED",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/firstChargeHorn-44.png",
+			"scenarioBonus": "nh/artifacts/firstChargeHorn-58x64.png",
+			"map": "nh/artifacts/firstChargeHorn-map.png"
+		},
+		"text": {
+			"name": "Horn of the First Charge",
+			"description": "While equipped, your creatures have +2 Speed in the first round of each battle.",
+			"event": "On a windy hill a horn is blowing by itself. Your horses begin to run before you can stop them."
+		}
+	},
+	"companyPennon": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"pride": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1, 4]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/companyPennon-44.png",
+			"scenarioBonus": "nh/artifacts/companyPennon-58x64.png",
+			"map": "nh/artifacts/companyPennon-map.png"
+		},
+		"text": {
+			"name": "Company Pennon",
+			"description": "While equipped, your creatures of levels 1 to 3 have +1 Morale.",
+			"event": "Of the whole company only the flag has come back. Your youngest soldiers ask to carry it."
+		}
+	},
+	"marshbackShield": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_SPEED",
+						"bonusSourceType": "CREATURE_ABILITY",
+						"bonusMaxValue": 5
+					}
+				]
+			},
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_SPEED",
+						"bonusSourceType": "CREATURE_ABILITY",
+						"bonusMaxValue": 5
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marshbackShield-44.png",
+			"scenarioBonus": "nh/artifacts/marshbackShield-58x64.png",
+			"map": "nh/artifacts/marshbackShield-map.png"
+		},
+		"text": {
+			"name": "Marshback Shield",
+			"description": "While equipped, your creatures with a natural Speed of 5 or less have +10% Melee and Ranged Resistance.",
+			"event": "What you took for a stone in the swamp is a shell. Its former owner was never in a hurry either."
+		}
+	},
+	"parryingDagger": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"parry": {
+				"type": "ADDITIONAL_RETALIATION",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/parryingDagger-44.png",
+			"scenarioBonus": "nh/artifacts/parryingDagger-58x64.png",
+			"map": "nh/artifacts/parryingDagger-map.png"
+		},
+		"text": {
+			"name": "Parrying Dagger",
+			"description": "While equipped, each of your creature stacks can retaliate 1 more time in each round.",
+			"event": "Two duelists lie in the morning grass. Only one of them had a second dagger, and it did not help."
+		}
+	},
+	"handOfTallow": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"sleep": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": -3,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE",
+				"propagationUpdater": "BONUS_OWNER_UPDATER",
+				"limiters": [
+					"OPPOSITE_SIDE",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/handOfTallow-44.png",
+			"scenarioBonus": "nh/artifacts/handOfTallow-58x64.png",
+			"map": "nh/artifacts/handOfTallow-map.png"
+		},
+		"text": {
+			"name": "Hand of Tallow",
+			"description": "While equipped, enemy creatures have -3 Initiative in the first round of each battle.",
+			"event": "Five small flames burn on the fingers of a wax hand. The guards around it are fast asleep."
+		}
 	}
 }
