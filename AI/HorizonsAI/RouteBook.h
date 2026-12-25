@@ -30,6 +30,7 @@ class RouteBook
 	};
 	std::map<ObjectInstanceID,Page> pages;
 	std::vector<std::pair<ObjectInstanceID,int3>> heroes; ///< of the player on the map, when the first page was written
+	uint64_t memory = 0; ///< What the player's team remembered of the map when the first page was written, by number.
 	std::vector<std::shared_ptr<CPathsInfo>> blank; ///< Used pages: a map's worth of nodes is slow to allocate.
 	Page & open(CCallback & cb, const CGHeroInstance & hero);
 	void retire(Page & page);
@@ -53,7 +54,8 @@ public:
 	/// After every command: it may have moved a hero or removed an object.
 	void clear();
 	/// After a command that moved nobody and changed nothing on the map, such as a building or a recruitment:
-	/// keeps the pages of the heroes it left as they were. A hero that appeared or stepped aside clears the book.
+	/// keeps the pages of the heroes it left as they were. A hero that appeared or stepped aside clears the book,
+	/// and so does anything new the team learned of the map.
 	void recheck(CCallback & cb);
 };
 }

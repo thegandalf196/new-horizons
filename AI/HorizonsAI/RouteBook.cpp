@@ -31,7 +31,10 @@ RouteBook::Page::~Page() = default;
 RouteBook::Page & RouteBook::open(CCallback & cb, const CGHeroInstance & hero)
 {
 	if(pages.empty())
+	{
 		heroes = heroesOnMap(cb);
+		memory = cb.getMemoryRevision();
+	}
 	auto & page = pages[hero.id];
 	if(page.search || page.settled == complete)
 		return page;
@@ -124,7 +127,7 @@ void RouteBook::recheck(CCallback & cb)
 {
 	if(pages.empty())
 		return;
-	if(heroesOnMap(cb) != heroes)
+	if(cb.getMemoryRevision() != memory || heroesOnMap(cb) != heroes)
 	{
 		clear();
 		return;

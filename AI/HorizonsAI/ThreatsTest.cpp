@@ -12,6 +12,7 @@
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapping/CMap.h"
@@ -271,6 +272,16 @@ TEST_F(HorizonsThreats, routesOutliveATownsCommandUnlessItChangedTheHeroOrTheMap
 	other->setMovementPoints(100);
 	book.recheck(*cb);
 	EXPECT_EQ(book.of(*cb, *other).getPathInfo(other->visitablePos())->moveRemains, 100);
+	// A page made before the ground turned to swamp does not know of it until the team learned something.
+	const int kept = left();
+	map()->getTile(walker->visitablePos() + int3(1, 0, 0)).terrainType = TerrainId::SWAMP;
+	map()->getTile(walker->visitablePos()).terrainType = TerrainId::SWAMP;
+	book.recheck(*cb);
+	EXPECT_EQ(left(), kept) << "the team learned nothing";
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::COUNT);
+	gameState()->rememberedObjects.start(*gameState());
+	book.recheck(*cb);
+	EXPECT_NE(left(), kept) << "the team remembers something else";
 }
 
 TEST_F(HorizonsThreats, theLastTownCallsItsHeroBack)
