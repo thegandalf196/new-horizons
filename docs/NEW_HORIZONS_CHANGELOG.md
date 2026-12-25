@@ -142,6 +142,7 @@ versions.
     Mana each day.
   - **Ironfist of the Ogre**, a new Minor artifact for the right hand:
     Stronghold creatures deal +10% damage.
+- **Nineteen of these artifacts have a new price** that fits their new effect.
 - **The creature window lists what each artifact does for the creature,** one
   card for each item, with its picture. Items of the enemy appear as well
   where they act on the creature.

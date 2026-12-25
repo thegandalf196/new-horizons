@@ -258,6 +258,7 @@
 		}
 	},
 	"core:breastplateOfPetrifiedWood": {
+		"value": 2000,
 		"bonuses": {
 			"spellpower": null,
 			"rangedResistance": {
@@ -293,6 +294,7 @@
 		}
 	},
 	"core:scalesOfTheGreaterBasilisk": {
+		"value": 6000,
 		"bonuses": {
 			"spellpower": null,
 			"meleeResistance": {
@@ -392,6 +394,7 @@
 		}
 	},
 	"core:sandalsOfTheSaint": {
+		"value": 5000,
 		"bonuses": {
 			"attack": null,
 			"defence": null,
@@ -421,6 +424,7 @@
 		}
 	},
 	"core:lionsShieldOfCourage": {
+		"value": 10000,
 		"bonuses": {
 			"attack": null,
 			"defence": null,
@@ -522,6 +526,7 @@
 		}
 	},
 	"core:dragonboneGreaves": {
+		"value": 3000,
 		"bonuses": {
 			"spellpower": null,
 			"knowledge": null,
@@ -680,6 +685,7 @@
 		}
 	},
 	"core:statesmansMedal": {
+		"value": 3000,
 		"bonuses": {
 			"diplomacy": {
 				"val": 30
@@ -690,6 +696,7 @@
 		}
 	},
 	"core:ambassadorsSash": {
+		"value": 3000,
 		"bonuses": {
 			"diplomacy": null,
 			"impression": {
@@ -713,6 +720,7 @@
 		}
 	},
 	"core:collarOfConjuring": {
+		"value": 2000,
 		"bonuses": {
 			"duration": null,
 			"helpful": {
@@ -727,6 +735,7 @@
 		}
 	},
 	"core:ringOfConjuring": {
+		"value": 2000,
 		"bonuses": {
 			"duration": null,
 			"harmful": {
@@ -781,6 +790,7 @@
 		}
 	},
 	"core:spiritOfOppression": {
+		"value": 3000,
 		"bonuses": {
 			"moraleBlock": null,
 			"oppression": {
@@ -839,6 +849,7 @@
 		}
 	},
 	"core:bootsOfSpeed": {
+		"value": 4000,
 		"bonuses": {
 			"movement": {
 				"val": 30
@@ -849,6 +860,7 @@
 		}
 	},
 	"core:capeOfVelocity": {
+		"value": 8000,
 		"bonuses": {
 			"speed": {
 				"val": 1
@@ -867,6 +879,7 @@
 		}
 	},
 	"core:pendantOfDispassion": {
+		"value": 3000,
 		"bonuses": {
 			"confusion": {
 				"type": "SPELL_IMMUNITY",
@@ -880,6 +893,7 @@
 		}
 	},
 	"core:pendantOfSecondSight": {
+		"value": 4000,
 		"bonuses": {
 			"forgetfulness": {
 				"type": "SPELL_IMMUNITY",
@@ -893,6 +907,7 @@
 		}
 	},
 	"core:pendantOfHoliness": {
+		"value": 2000,
 		"bonuses": {
 			"massCurse": {
 				"type": "SPELL_IMMUNITY",
@@ -918,6 +933,7 @@
 		}
 	},
 	"core:pendantOfNegativity": {
+		"value": 4000,
 		"bonuses": {
 			"lightningBolt": null,
 			"chainLightning": null,
@@ -950,6 +966,7 @@
 		}
 	},
 	"core:armageddonsBlade": {
+		"value": 30000,
 		"bonuses": {
 			"attack": null,
 			"defence": null,
@@ -960,6 +977,7 @@
 		}
 	},
 	"core:angelicAlliance": {
+		"value": 75000,
 		"bonuses": {
 			"prayer": {
 				"subtype": "bless",
@@ -981,6 +999,7 @@
 		}
 	},
 	"core:wizardsWell": {
+		"value": 10000,
 		"bonuses": {
 			"mana": {
 				"val": 50
