@@ -101,9 +101,7 @@ PathfinderRuleSnapshot::PathfinderRuleSnapshot(const IGameInfoCallback & gameInf
 	: holesBlockDisembark(gameInfo.getSettings().getBoolean(EGameSettings::PATHFINDER_BLOCK_DISEMBARK_ON_HOLE))
 {
 	if(holesBlockDisembark)
-		for(const auto & object : gameInfo.gameState().getMap().getObjects())
-			if(object->ID == Obj::HOLE)
-				holes.push_back(object->anchorPos());
+		holes = gameInfo.getHoles();
 	std::sort(holes.begin(), holes.end());
 	try
 	{

@@ -51,6 +51,15 @@ const std::set<ArtifactID> & IGameInfoCallback::getRandomArtifactPoolExclusions(
 	return empty;
 }
 
+std::vector<int3> IGameInfoCallback::getHoles() const
+{
+	std::vector<int3> result;
+	for(const auto * object : gameState().getMap().getObjects())
+		if(object->ID == Obj::HOLE)
+			result.push_back(object->anchorPos());
+	return result;
+}
+
 std::vector<const CGObjectInstance *> IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const
 {
 	if(!hero)

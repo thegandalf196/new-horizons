@@ -195,6 +195,8 @@ public:
 	virtual const CGObjectInstance * getTopObj(int3 pos) const = 0;
 	/// Returns whether it is possible to dig for Grail on specified tile
 	virtual EDiggingStatus getTileDigStatus(int3 tile, bool verbose = true) const = 0;
+	/// Returns the places of all dug holes on the map
+	virtual std::vector<int3> getHoles() const;
 	/// Calculates pathfinding data into specified pathfinder config
 	virtual void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const = 0;
 
