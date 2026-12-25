@@ -1074,6 +1074,7 @@ DEPRECATED. Configs and saves declaring it are converted to the [lifeDrain](../L
 Affected unit has chance to deal double damage on attack (Death Knight)
 
 - val: chance to trigger, percentage
+- effectRange: optional, limits the chance to melee (`ONLY_MELEE_FIGHT`) or ranged (`ONLY_DISTANCE_FIGHT`) attacks
 
 ### FEARFUL
 
