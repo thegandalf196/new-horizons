@@ -410,8 +410,8 @@ bool endsInDanger(const CGPath & path, int refuge, const std::function<bool(cons
 std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
 	const HeroCampaign & campaign, const Strategy & strategy, double worth)
 {
-	const auto & paths = strategy.routes(cb, hero);
 	const Destination goal{other.id, other.visitablePos()};
+	const auto & paths = strategy.routesToward(cb, hero, goal.tile);
 	CGPath path;
 	if(!paths.getPath(path, goal.tile) || !routeAllowed(path, campaign))
 		return std::nullopt;

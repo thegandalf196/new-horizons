@@ -20,12 +20,9 @@ namespace
 /// Keys of the attempts of a day; every place sends at most one caravan in it.
 constexpr int dispatched = -8, redirected = -10000;
 
-double daysTo(CCallback & cb, const Strategy & strategy, const CGHeroInstance & hero, const int3 & tile)
+double daysTo(CCallback & cb, const Strategy & strategy, const CGHeroInstance & hero, const int3 & tile, double limit)
 {
-	if(hero.visitablePos() == tile)
-		return 0;
-	const auto * node = strategy.routes(cb, hero).getPathInfo(tile);
-	return node->reachable() ? node->cost : std::numeric_limits<double>::max();
+	return hero.visitablePos() == tile ? 0 : strategy.daysTo(cb, hero, tile, limit);
 }
 
 struct Shipment
@@ -168,16 +165,27 @@ bool redirect(CCallback & cb, ObjectInstanceID muster, std::set<std::pair<Object
 ObjectInstanceID musterTown(CCallback & cb, const Strategy & strategy)
 {
 	const auto * leader = cb.getHero(strategy.leader());
-	ObjectInstanceID nearest;
-	double best = std::numeric_limits<double>::max();
-	if(leader)
-		for(const auto * town : cb.getTownsInfo())
-			if(const double days = daysTo(cb, strategy, *leader, town->visitablePos()); days < best && !strategy.threats().exposes(*town, 2))
+	if(!leader)
+		return {};
+	std::vector<const CGTownInstance *> havens;
+	for(const auto * town : cb.getTownsInfo())
+		if(!strategy.threats().exposes(*town, 2))
+			havens.push_back(town);
+	// A little further each time: mostly one is near, and the way to the others does not matter.
+	for(const double reach : {1.0, 2.0, 3.0, RouteBook::unreachable})
+	{
+		ObjectInstanceID nearest;
+		double best = reach;
+		for(const auto * town : havens)
+			if(const double days = daysTo(cb, strategy, *leader, town->visitablePos(), best); days < best)
 			{
 				best = days;
 				nearest = town->id;
 			}
-	return nearest;
+		if(nearest.hasValue())
+			return nearest;
+	}
+	return {};
 }
 
 bool sendCaravan(CCallback & cb, const Strategy & strategy, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve)
@@ -212,11 +220,11 @@ bool sendCaravan(CCallback & cb, const Strategy & strategy, std::set<std::pair<O
 		return false;
 	if(redirect(cb, muster, attempts))
 		return true;
-	const double approach = daysTo(cb, strategy, *leader, town->visitablePos());
+	const double detour = daysTo(cb, strategy, *leader, town->visitablePos(), RouteBook::unreachable) + settings.detour;
 	for(const auto & [origin, shipment] : offers)
 	{
 		// Where the leading hero comes by about as soon, it takes the troops itself.
-		if(origin == town || daysTo(cb, strategy, *leader, origin->visitablePos()) < approach + settings.detour || !cb.canReceiveCaravanCargo(town, shipment.cargo))
+		if(origin == town || daysTo(cb, strategy, *leader, origin->visitablePos(), detour) < detour || !cb.canReceiveCaravanCargo(town, shipment.cargo))
 			continue;
 		attempts.emplace(origin->id, dispatched);
 		const auto travel = cb.estimateCaravanTravel(origin->visitablePos(), town);

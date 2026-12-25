@@ -80,6 +80,9 @@ public:
 	double refitGain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero) const { return refitLedger.gain(cb, town, hero); }
 	/// Where the hero can walk from here, worked out once until the next command changes the map.
 	const CPathsInfo & routes(CCallback & cb, const CGHeroInstance & hero) const { return routeBook.of(cb, hero); }
+	/// For readers that need only the way to one place, or how far it is: these look no further than they must.
+	const CPathsInfo & routesToward(CCallback & cb, const CGHeroInstance & hero, const int3 & tile) const { return routeBook.toward(cb, hero, tile); }
+	double daysTo(CCallback & cb, const CGHeroInstance & hero, const int3 & tile, double limit = RouteBook::unreachable) const { return routeBook.days(cb, hero, tile, limit); }
 	void forgetRoutes() { routeBook.clear(); }
 	/// Instead of forgetting them, after a command that left the map as it was.
 	void recheckRoutes(CCallback & cb) { routeBook.recheck(cb); }

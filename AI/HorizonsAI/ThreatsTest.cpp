@@ -5,6 +5,7 @@
 #include "RewardRows.h"
 #include "Regions.h"
 #include "Retreat.h"
+#include "RouteBook.h"
 #include "Strategy.h"
 #include "Threats.h"
 #include "../../test/mock/TinyMapGameTest.h"
@@ -527,6 +528,92 @@ TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
 		}
 	EXPECT_GT(steps, 1000);
 	EXPECT_GT(guarded, 5);
+}
+
+/// A search may stop anywhere: what is nearer than its frontier is final, and it ends as an unbroken one does.
+/// The book relies on it for readers that want one place only.
+TEST_F(HorizonsThreats, aRouteSearchThatStopsAndGoesOnAgreesWithAnUnbrokenOne)
+{
+	startWithMap(meeting(5).monster({20, 20, 0}, CreatureID::ARCHER, 12).town({30, 12, 0}, FactionID::CASTLE, red)
+		.resource({8, 12, 0}, GameResID::GOLD, 10));
+	for(int y = 0; y < 60; ++y)
+	{
+		map()->getTile(int3(26, y, 0)).terrainType = TerrainId::ROCK;
+		map()->getTile(int3(45, y, 0)).terrainType = TerrainId::WATER;
+	}
+	revealMap(red);
+	auto * hero = findHeroAt({10, 10, 0});
+	hero->setMovementPoints(150);
+	const auto cb = makeCallback(red);
+	const auto configured = [&](CPathsInfo & paths)
+	{
+		auto config = std::make_shared<SingleHeroPathfinderConfig>(paths, *cb, hero);
+		config->options.turnLimit = 5;
+		return config;
+	};
+	CPathsInfo whole(cb->getMapSize(), hero);
+	cb->calculatePaths(configured(whole));
+	const auto same = [&](const CPathsInfo & paths, float settled)
+	{
+		int final = 0;
+		for(int x = 0; x < 72; ++x)
+			for(int y = 0; y < 72; ++y)
+				for(EPathfindingLayer layer = EPathfindingLayer::LAND; layer < EPathfindingLayer::NUM_LAYERS; layer.advance(1))
+				{
+					const auto * expected = whole.getNode(int3(x, y, 0), layer);
+					const auto * actual = paths.getNode(int3(x, y, 0), layer);
+					if(std::min(expected->getCost(), actual->getCost()) >= settled)
+						continue;
+					++final;
+					EXPECT_EQ(actual->getCost(), expected->getCost()) << x << ' ' << y;
+					EXPECT_EQ(actual->moveRemains, expected->moveRemains) << x << ' ' << y;
+					EXPECT_EQ(actual->turns, expected->turns) << x << ' ' << y;
+					EXPECT_EQ(actual->action, expected->action) << x << ' ' << y;
+					EXPECT_EQ(actual->theNodeBefore ? actual->theNodeBefore->coord : int3(-1), expected->theNodeBefore ? expected->theNodeBefore->coord : int3(-1)) << x << ' ' << y;
+				}
+		return final;
+	};
+	CPathsInfo paths(cb->getMapSize(), hero);
+	CPathfinder search(*gameState(), configured(paths));
+	search.begin();
+	int stops = 0, before = 0;
+	for(int steps = 0; search.step(); ++steps)
+		if(steps % 400 == 0)
+		{
+			const int final = same(paths, search.frontier());
+			EXPECT_GE(final, before);
+			before = final;
+			++stops;
+		}
+	EXPECT_GT(stops, 5);
+	EXPECT_EQ(search.frontier(), std::numeric_limits<float>::max());
+	EXPECT_GT(same(paths, search.frontier()), 2000);
+
+	const std::vector<int3> places{{11, 10, 0}, {30, 12, 0}, {14, 10, 0}, {20, 20, 0}, {45, 5, 0}, {26, 5, 0}, {70, 70, 0}, {8, 12, 0}};
+	for(const double limit : {0.5, 2.0, horizons::RouteBook::unreachable})
+	{
+		horizons::RouteBook book;
+		for(const auto & place : places)
+		{
+			const auto * node = whole.getPathInfo(place);
+			const double expected = node->reachable() ? node->getCost() : horizons::RouteBook::unreachable;
+			const double days = book.days(*cb, *hero, place, limit);
+			EXPECT_EQ(days < limit, expected < limit) << place.toString() << ' ' << limit;
+			if(expected < limit)
+				EXPECT_EQ(days, expected) << place.toString() << ' ' << limit;
+		}
+	}
+	horizons::RouteBook book;
+	for(const auto & place : places)
+	{
+		CGPath expected, actual;
+		ASSERT_EQ(book.toward(*cb, *hero, place).getPath(actual, place), whole.getPath(expected, place)) << place.toString();
+		ASSERT_EQ(actual.nodes.size(), expected.nodes.size()) << place.toString();
+		for(size_t i = 0; i < actual.nodes.size(); ++i)
+			EXPECT_EQ(actual.nodes[i].coord, expected.nodes[i].coord);
+		book.recheck(*cb); // Cuts the search short; the next reader starts it again if it has to.
+	}
+	same(book.of(*cb, *hero), std::numeric_limits<float>::max());
 }
 
 TEST(HorizonsRewards, onlyACloseFightIsPricedWithTheWholeArmy)
