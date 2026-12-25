@@ -230,7 +230,11 @@ class Dresser
 
 	void assemble()
 	{
-		std::set<const CArtifact *> open;
+		const auto byIdentifier = [](const CArtifact * left, const CArtifact * right)
+		{
+			return left->getId() < right->getId();
+		};
+		std::set<const CArtifact *, decltype(byIdentifier)> open(byIdentifier);
 		for(const auto & holding : holdings)
 			open.insert(holding.artifact->getType()->getPartOf().begin(), holding.artifact->getType()->getPartOf().end());
 		while(!open.empty())
