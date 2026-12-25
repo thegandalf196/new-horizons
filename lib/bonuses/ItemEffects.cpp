@@ -3,7 +3,7 @@
 #include "ItemEffects.h"
 
 #include "BonusSelector.h"
-#include "IBonusBearer.h"
+#include "CBonusSystemNode.h"
 #include "../CBonusTypeHandler.h"
 #include "../GameLibrary.h"
 #include "../entities/artifact/CArtifact.h"
@@ -58,6 +58,29 @@ std::string describe(const Bonus & bonus)
 			? "new-horizons.itemEffect.meleeOnly" : "new-horizons.itemEffect.rangedOnly");
 	return text;
 }
+
+/// Effects that wait for the creature to Defend; none for a creature that Defends already.
+std::vector<std::shared_ptr<const Bonus>> addedByDefending(const IBonusBearer & creature, const CSelector & selector, const BonusList & present)
+{
+	std::vector<std::shared_ptr<const Bonus>> result;
+	const auto * node = dynamic_cast<const CBonusSystemNode *>(&creature);
+	if(!node)
+		return result;
+	const auto stance = std::make_shared<Bonus>(BonusDuration::STACK_GETS_TURN, BonusType::UNIT_DEFENDING,
+		BonusSource::OTHER, 0, BonusSourceID());
+	for(const auto bonuses = node->getBonusesSupposing(stance, selector); const auto & bonus : *bonuses)
+	{
+		// Compared by content: an updater makes a new bonus for every question.
+		const bool known = std::any_of(present.begin(), present.end(), [&bonus](const auto & other)
+		{
+			return other->sid == bonus->sid && other->type == bonus->type && other->subtype == bonus->subtype
+				&& other->val == bonus->val && other->effectRange == bonus->effectRange;
+		});
+		if(!known)
+			result.push_back(bonus);
+	}
+	return result;
+}
 }
 
 bool covers(const Bonus & bonus)
@@ -69,7 +92,12 @@ std::vector<Entry> onCreature(const IBonusBearer & creature)
 {
 	static const CSelector fromArtifacts = Selector::sourceTypeSel(BonusSource::ARTIFACT);
 	std::map<ArtifactID, std::vector<std::shared_ptr<const Bonus>>> byArtifact;
-	for(const auto bonuses = creature.getBonuses(fromArtifacts); const auto & bonus : *bonuses)
+	const auto present = creature.getBonuses(fromArtifacts);
+	for(const auto & bonus : *present)
+		if(covers(*bonus) && canUse(creature, *bonus))
+			byArtifact[bonus->sid.as<ArtifactID>()].push_back(bonus);
+	const auto waiting = addedByDefending(creature, fromArtifacts, *present);
+	for(const auto & bonus : waiting)
 		if(covers(*bonus) && canUse(creature, *bonus))
 			byArtifact[bonus->sid.as<ArtifactID>()].push_back(bonus);
 
@@ -82,7 +110,11 @@ std::vector<Entry> onCreature(const IBonusBearer & creature)
 		});
 		Entry entry{artifact, {}};
 		for(const auto & bonus : bonuses)
+		{
 			entry.text += (entry.text.empty() ? "" : "\n") + describe(*bonus);
+			if(std::ranges::find(waiting, bonus) != waiting.end())
+				entry.text += " " + LIBRARY->generaltexth->translate("new-horizons.itemEffect.whileDefending");
+		}
 		result.push_back(std::move(entry));
 	}
 	return result;

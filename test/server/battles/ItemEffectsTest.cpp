@@ -43,6 +43,17 @@ TEST_F(ItemEffectsTest, RangedEffectsAreListedForShootersOnly)
 	EXPECT_EQ(effectOf(own("core:swordsman", 1), "core:angelFeatherArrows"), "");
 }
 
+TEST_F(ItemEffectsTest, AnEffectOfDefendingIsListedBeforehand)
+{
+	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:shieldOfTheDwarvenLords", ArtifactPosition::LEFT_HAND));
+	auto * ours = own("core:swordsman");
+	EXPECT_EQ(effectOf(ours, "core:shieldOfTheDwarvenLords"), "+15% Melee Resistance while Defending");
+	EXPECT_FALSE(ours->hasBonusOfType(BonusType::UNIT_DEFENDING)) << "asking changes nothing";
+	ours->addNewBonus(std::make_shared<Bonus>(BonusDuration::STACK_GETS_TURN, BonusType::UNIT_DEFENDING,
+		BonusSource::OTHER, 0, BonusSourceID()));
+	EXPECT_EQ(effectOf(ours, "core:shieldOfTheDwarvenLords"), "+15% Melee Resistance");
+}
+
 TEST_F(ItemEffectsTest, SpellElementsAreListedForCreaturesThatCastThem)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:thunderHelmet", ArtifactPosition::HEAD));

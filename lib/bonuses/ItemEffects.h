@@ -20,6 +20,7 @@ struct Entry
 DLL_LINKAGE bool covers(const Bonus & bonus);
 /// The effects of artifacts on this creature, of its own hero or of the enemy, by artifact.
 /// An effect that this creature cannot use, such as ranged damage without shots, is left out.
+/// An effect that waits for the creature to Defend is listed with that condition.
 DLL_LINKAGE std::vector<Entry> onCreature(const IBonusBearer & creature);
 
 /// What the bonuses of an artifact that count a share of the hero's own attributes are worth for

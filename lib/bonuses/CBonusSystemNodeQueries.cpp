@@ -129,6 +129,19 @@ TConstBonusListPtr CBonusSystemNode::getUnstackedBonusesWithoutCaching(const CSe
 	return ret;
 }
 
+TConstBonusListPtr CBonusSystemNode::getBonusesSupposing(const std::shared_ptr<Bonus> & supposed, const CSelector & selector) const
+{
+	NativeBonusGraphAccess graphAccess;
+	BonusList allBonuses;
+	BonusList limitedBonuses;
+	getAllBonusesRec(allBonuses);
+	allBonuses.push_back(supposed);
+	limitBonuses(allBonuses, limitedBonuses);
+	auto ret = std::make_shared<BonusList>();
+	limitedBonuses.getBonuses(*ret, selector);
+	return ret;
+}
+
 bool CBonusSystemNode::cachedMayHaveBonusType(BonusType type) const
 {
 	// Only the existing published value and atomic generation are read here;

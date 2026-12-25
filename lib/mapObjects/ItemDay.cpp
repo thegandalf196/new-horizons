@@ -264,11 +264,14 @@ int32_t manaCostOfRemoval(const CGHeroInstance & hero, ArtifactPosition slot)
 	const auto items = itemsIn(hero, slot);
 	if(items.empty())
 		return 0;
-	int32_t knowledge = 0;
 	const TConstBonusListPtr bonuses = hero.getBonusesOfType(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::KNOWLEDGE));
-	for(const auto & bonus : *bonuses)
-		if(bonus->source == BonusSource::ARTIFACT && items.contains(bonus->sid.as<ArtifactID>()))
-			knowledge += bonus->val;
+	// A bonus can be a share of the hero's own Knowledge, so compare the totals and not the bonus values.
+	BonusList kept = *bonuses;
+	kept.remove_if([&items](const Bonus * bonus)
+	{
+		return bonus->source == BonusSource::ARTIFACT && items.contains(bonus->sid.as<ArtifactID>());
+	});
+	const int32_t knowledge = bonuses->totalValue() - kept.totalValue();
 	const int32_t left = hero.manaLimitForKnowledge(hero.getPrimSkillLevel(PrimarySkill::KNOWLEDGE) - knowledge, 0);
 	return std::max(0, hero.getNormalSpellPoints() - left);
 }

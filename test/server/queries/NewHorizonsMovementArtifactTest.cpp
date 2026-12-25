@@ -592,6 +592,19 @@ TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 25);
 }
 
+TEST_F(NewHorizonsMovementArtifactTest, RemovingAShareOfKnowledgeCostsItsPointsAndNotItsPercent)
+{
+	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 30, ChangeValueMode::ABSOLUTE);
+	give(hero, "core:thunderHelmet", ArtifactPosition::HEAD);
+	handler->onNewTurn();
+	hero->setNormalSpellPoints(hero->manaLimit());
+	const int before = hero->getNormalSpellPoints();
+	const int promised = newHorizonsItemDay::manaCostOfRemoval(*hero, ArtifactPosition::HEAD);
+	EXPECT_EQ(promised, 3);
+	takeOff(ArtifactPosition::HEAD);
+	EXPECT_EQ(hero->getNormalSpellPoints(), before - promised);
+}
+
 TEST_F(NewHorizonsMovementArtifactTest, QuietEyeOfTheDragonFollowsTheNewScaleAndAddsUp)
 {
 	const int attack = hero->getPrimSkillLevel(PrimarySkill::ATTACK);

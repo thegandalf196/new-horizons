@@ -116,6 +116,8 @@ public:
 
 	TConstBonusListPtr getAllBonuses(const CSelector &selector, const std::string &cachingStr = "") const override;
 	TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override;
+	/// The unstacked bonuses this node would have with one more bonus of its own. Changes nothing and is not cached.
+	TConstBonusListPtr getBonusesSupposing(const std::shared_ptr<Bonus> & supposed, const CSelector & selector) const;
 
 	/// Returns first bonus matching selector
 	std::shared_ptr<const Bonus> getFirstBonus(const CSelector & selector) const;
