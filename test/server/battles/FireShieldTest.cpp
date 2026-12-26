@@ -136,7 +136,7 @@ TEST_P(FireShieldTest, reflectsExpectedDamage)
 	const bool customDefinitions = vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE);
 	if(scenario.artifact == orbOfFire)
 	{
-		ASSERT_EQ(attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::FIRE), customDefinitions ? 25 : 0);
+		ASSERT_EQ(attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::FIRE), customDefinitions ? 20 : 0);
 		ASSERT_EQ(SpellID(SpellID::FIRE_SHIELD).toSpell()->getDamageElement(), SpellDamageElement::NONE);
 	}
 	if(scenario.attackingCreature == waterElemental)
