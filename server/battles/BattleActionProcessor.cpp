@@ -252,31 +252,6 @@ static void recordDivineRetributionDamage(const CBattleInfoCallback & battle, CG
 		gameHandler.sendAndApply(updates);
 }
 
-static bool canonicalLandMineHexIsEmpty(const CBattleInfoCallback & battle,
-	const AccessibilityInfo & accessibility, const BattleHex & hex)
-{
-	if(!hex.isAvailable()
-		|| accessibility[hex.toInt()] != EAccessibility::ACCESSIBLE
-		|| battle.battleGetUnitByPos(hex, true)
-		|| !battle.battleGetAllObstaclesOnPos(hex, false).empty())
-		return false;
-
-	if(!battle.hasFortifications())
-		return true;
-
-	const auto wallPart = battle.battleHexToWallPart(hex);
-	if(wallPart == EWallPart::INVALID)
-		return true;
-	if(wallPart == EWallPart::INDESTRUCTIBLE_PART
-		|| wallPart == EWallPart::INDESTRUCTIBLE_PART_OF_GATE
-		|| wallPart == EWallPart::BOTTOM_TOWER
-		|| wallPart == EWallPart::UPPER_TOWER)
-		return false;
-
-	const auto wallState = battle.battleGetWallState(wallPart);
-	return wallState == EWallState::NONE || wallState == EWallState::DESTROYED;
-}
-
 static bool isSanctifiedHostileTarget(const CBattleInfoCallback & battle,
 	const battle::Unit * attacker, const battle::Unit * target, bool ranged)
 {
@@ -489,7 +464,7 @@ static bool validateCanonicalLandMineTargets(const CBattleInfoCallback & battle,
 	{
 		if(destination.unitValue != nullptr || !destination.hexValue.isValid()
 			|| !selected.insert(destination.hexValue.toInt()).second
-			|| !canonicalLandMineHexIsEmpty(battle, accessibility, destination.hexValue))
+			|| !newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, destination.hexValue))
 			return false;
 	}
 	return true;
@@ -507,7 +482,7 @@ static bool validateCanonicalQuicksandTargets(const CBattleInfoCallback & battle
 	{
 		if(destination.unitValue != nullptr
 			|| !selected.insert(destination.hexValue.toInt()).second
-			|| !newHorizonsMagic::quicksandPlacementHexIsLegal(battle, destination.hexValue))
+			|| !newHorizonsMagic::placedSpellHexIsLegal(battle, destination.hexValue))
 			return false;
 	}
 	return true;
@@ -617,7 +592,7 @@ static bool validateCanonicalFireWallAction(const CBattleInfoCallback & battle,
 	BattleHex current = start;
 	for(int index = 0; index < 3; ++index)
 	{
-		if(!canonicalLandMineHexIsEmpty(battle, accessibility, current))
+		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, current))
 			return false;
 		expandedTarget.emplace_back(current);
 		if(index != 2)

@@ -191,7 +191,7 @@ TEST_F(NewHorizonsQuicksandRuntimeTest, MireShaperPaidSixPatchCastRejectsShortDu
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1800, ChangeValueMode::ABSOLUTE);
 	const auto mana = attackerSideHero->getManaAvailable();
 	for(const int hex : {70, 71, 72, 73, 74, 75})
-		ASSERT_TRUE(newHorizonsMagic::quicksandPlacementHexIsLegal(*battle(), BattleHex(hex)));
+		ASSERT_TRUE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(hex)));
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		quicksandAction({70, 71, 72, 73, 74})));
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),

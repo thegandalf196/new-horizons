@@ -254,35 +254,6 @@ BattleHex::EDir fireWallDirectionBetween(const BattleHex & start, const BattleHe
 	return BattleHex::NONE;
 }
 
-bool canonicalLandMineHexIsEmpty(const CBattleInfoCallback & battle, const BattleHex & hex)
-{
-	if(!hex.isAvailable()
-		|| battle.battleGetUnitByPos(hex, true)
-		|| !battle.battleGetAllObstaclesOnPos(hex, false).empty())
-		return false;
-	return battle.getAccessibility()[hex.toInt()] == EAccessibility::ACCESSIBLE;
-}
-
-bool canonicalFireWallHexIsEmpty(const CBattleInfoCallback & battle, const BattleHex & hex)
-{
-	if(!canonicalLandMineHexIsEmpty(battle, hex))
-		return false;
-	if(!battle.hasFortifications())
-		return true;
-
-	const auto wallPart = battle.battleHexToWallPart(hex);
-	if(wallPart == EWallPart::INVALID)
-		return true;
-	if(wallPart == EWallPart::INDESTRUCTIBLE_PART
-		|| wallPart == EWallPart::INDESTRUCTIBLE_PART_OF_GATE
-		|| wallPart == EWallPart::BOTTOM_TOWER
-		|| wallPart == EWallPart::UPPER_TOWER)
-		return false;
-
-	const auto wallState = battle.battleGetWallState(wallPart);
-	return wallState == EWallState::NONE || wallState == EWallState::DESTROYED;
-}
-
 bool isTransfigureMatterObstacle(const CObstacleInstance * obstacle)
 {
 	if(!obstacle || obstacle->obstacleType != CObstacleInstance::USUAL)
@@ -769,10 +740,7 @@ bool BattleActionsController::repeatedPlacementHexIsLegal(const BattleHex & hex)
 	if(!repeatedPlacementModeActive() || !owner.getBattle())
 		return false;
 
-	if(quicksandPlacementModeActive())
-		return newHorizonsMagic::quicksandPlacementHexIsLegal(*owner.getBattle(), hex);
-
-	return canonicalLandMineHexIsEmpty(*owner.getBattle(), hex);
+	return newHorizonsMagic::placedSpellHexIsLegal(*owner.getBattle(), hex);
 }
 
 bool BattleActionsController::repeatedPlacementHexIsSelected(const BattleHex & hex) const
@@ -1518,7 +1486,7 @@ bool BattleActionsController::fireWallPlacementLineIsLegal(const BattleHex & sta
 	const auto & battle = *owner.getBattle();
 	for(int index = 0; index < 3; ++index)
 	{
-		if(!canonicalFireWallHexIsEmpty(battle, current))
+		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, current))
 			return false;
 		if(index != 2)
 			current = current.cloneInDirection(direction, false);

@@ -3,12 +3,20 @@
 #include "../server/battles/HeroCommandFixture.h"
 #include "../PerkStateFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
+#include "../../AI/HorizonsBattleAI/RoundOutlook.h"
+#include "../../AI/HorizonsBattleAI/SpellAims.h"
+#include "../../lib/CPlayerState.h"
 #include "../../lib/CStack.h"
+#include "../../lib/battle/CObstacleInstance.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/callback/AIFactory.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/callback/CBattleGameInterface.h"
+#include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/spells/CSpell.h"
+#include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/spells/NewHorizonsMagic.h"
 
 namespace
 {
@@ -61,16 +69,21 @@ protected:
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(skill, perk));
 	}
 
-	void lineUp()
+	void prepareCaster(bool fortifiedTown = false)
 	{
 		useCommands = keepHeroRules;
-		startGame();
+		startGame(fortifiedTown);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto * school : {"light", "shadow", "nature", "sorcery", "chaos", "havoc"})
 			if(const auto skill = SecondarySkill::decode("new-horizons:" + std::string(school) + "Magic"); skill >= 0)
 				attackerSideHero->setSecSkillLevel(SecondarySkill(skill), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 60, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 300);
+	}
+
+	void lineUp()
+	{
+		prepareCaster();
 		startBattle();
 		const auto swordsman = creatureByName("core:swordsman");
 		infantry = addStack(BattleSide::ATTACKER, swordsman, BattleHex(6, 5), 40);
@@ -263,3 +276,69 @@ TEST_F(HorizonsBattleAISpellUse, MassSorrowFollowsMassCurse)
 	decide(infantry);
 	expectCast(spell);
 }
+
+/// An assault on a town whose moat lies in the way the enemy on foot is about to take.
+class HorizonsBattleAIPlacedSpell : public HorizonsBattleAISpellUse, public ::testing::WithParamInterface<const char *>
+{
+protected:
+	void besiege()
+	{
+		prepareCaster(true);
+		const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns();
+		ASSERT_EQ(towns.size(), 1u);
+		ASSERT_NO_FATAL_FAILURE(startBattle(towns.front()));
+		ASSERT_TRUE(battle()->hasFortifications());
+		const auto swordsman = creatureByName("core:swordsman");
+		infantry = addStack(BattleSide::ATTACKER, swordsman, BattleHex(2, 5), 40);
+		hostileInfantry = addStack(BattleSide::DEFENDER, swordsman, BattleHex(7, 5), 90);
+		auto moat = std::make_shared<SpellCreatedObstacle>();
+		moat->uniqueID = 731;
+		moat->ID = SpellID(SpellID::decode("core:castleMoat"));
+		moat->obstacleType = CObstacleInstance::MOAT;
+		moat->casterSide = BattleSide::DEFENDER;
+		moat->passable = true;
+		moat->trap = true;
+		moat->pos = BattleHex(6, 5);
+		for(const int row : {3, 4, 5, 6, 7})
+			moat->customSize.insert(BattleHex(6, row));
+		battle()->obstacles.push_back(moat);
+		beginCombat();
+	}
+};
+
+TEST_P(HorizonsBattleAIPlacedSpell, EveryAimBesideAMoatIsOneTheServerTakes)
+{
+	ASSERT_NO_FATAL_FAILURE(besiege());
+	const auto id = learn(GetParam());
+	const auto * spell = id.toSpell();
+	decide(infantry);
+	const auto seen = callback->getBattle(BattleID(0));
+	const horizonsCombat::RoundOutlook outlook(*seen, *infantry);
+	const auto places = horizonsCombat::trapHexes(*seen, outlook);
+	ASSERT_FALSE(places.empty());
+	for(const auto & place : places)
+		EXPECT_TRUE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), place.hex)) << place.hex.toInt();
+	spells::BattleCast cast(seen.get(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto mechanics = spell->battleMechanics(&cast);
+	// Quicksand takes neither fewer nor more places than the hero lays patches.
+	const int patches = id == SpellID(SpellID::QUICKSAND) ? mechanics->getNewHorizonsQuicksandPatchCount() : 2;
+	const auto aims = horizonsCombat::spellAims(*seen, outlook, *attackerSideHero, *spell, *mechanics, patches);
+	ASSERT_FALSE(aims.empty());
+	for(const auto & aim : aims)
+	{
+		const bool lawful = std::ranges::all_of(aim, [&](const auto & place)
+		{
+			return newHorizonsMagic::placedSpellHexIsLegal(*battle(), place.hexValue);
+		});
+		EXPECT_EQ(mechanics->canBeCastAt(aim), lawful);
+	}
+	expectCast(id);
+}
+
+INSTANTIATE_TEST_SUITE_P(OnTheGround, HorizonsBattleAIPlacedSpell,
+	::testing::Values("core:landMine", "core:quicksand", "core:fireWall"),
+	[](const ::testing::TestParamInfo<const char *> & info)
+	{
+		const std::string key = info.param;
+		return key.substr(key.find(':') + 1);
+	});

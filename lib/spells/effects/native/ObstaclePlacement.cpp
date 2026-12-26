@@ -3,6 +3,8 @@
 #include "../../../entities/hero/NewHorizonsConfluxSpellSpecialties.h"
 #include "ObstaclePlacement.h"
 #include "../../ISpellMechanics.h"
+#include "../../NewHorizonsMagic.h"
+#include "../../../battle/AccessibilityInfo.h"
 #include "../../../combatScripts/NativeJsonParameters.h"
 #include <vcmi/spells/Spell.h>
 
@@ -52,11 +54,12 @@ bool ObstaclePlacement::selectedQuicksand(const Mechanics & mechanics)
 bool ObstaclePlacement::selectedValid(const Mechanics & mechanics, const Target & target, int count)
 {
 	if(static_cast<int>(target.size()) != count) return false;
+	const auto accessibility = mechanics.battle()->getAccessibility();
 	std::bitset<GameConstants::BFIELD_SIZE> seen;
 	for(const auto & destination : target)
 	{
 		const auto hex = destination.hexValue;
-		if(destination.unitValue || !hex.isAvailable() || seen[hex.toInt()] || !structure::hexAvailable(*mechanics.battle(), hex, true)) return false;
+		if(destination.unitValue || !hex.isAvailable() || seen[hex.toInt()] || !newHorizonsMagic::placedSpellHexIsLegal(*mechanics.battle(), accessibility, hex)) return false;
 		seen.set(hex.toInt());
 	}
 	return true;

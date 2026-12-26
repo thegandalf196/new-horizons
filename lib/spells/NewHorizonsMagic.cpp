@@ -1436,12 +1436,16 @@ bool quicksandSelectedPlacementEnabled(const JsonNode & rules, const SpellID spe
 		&& found->second["selectedPlacement"].Bool();
 }
 
-bool quicksandPlacementHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex)
+bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex)
+{
+	return hex.isAvailable() && placedSpellHexIsLegal(battle, battle.getAccessibility(), hex);
+}
+
+bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex)
 {
 	if(!hex.isAvailable())
 		return false;
 
-	const auto accessibility = battle.getAccessibility();
 	if(accessibility[hex.toInt()] != EAccessibility::ACCESSIBLE
 		|| battle.battleGetUnitByPos(hex, true)
 		|| !battle.battleGetAllObstaclesOnPos(hex, false).empty())

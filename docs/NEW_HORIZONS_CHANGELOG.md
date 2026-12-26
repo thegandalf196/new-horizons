@@ -19,6 +19,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **A new day starts sooner still.** The pause between the last turn of a day
   and the next day fell from about 107 to about 75 milliseconds in the same long
   measured game.
+- **Computer heroes lay traps where they may.** They no longer try to place Land
+  Mines, Fire Walls or Quicksand in a moat, which cost them the attempt.
 
 ## 0.96.0-beta.2 — Released 2026-12-25
 

@@ -10,6 +10,8 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
+#include "../../lib/battle/AccessibilityInfo.h"
+#include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
 #include "../../lib/spells/NewHorizonsRealityWarp.h"
 #include "../../lib/spells/NewHorizonsVengefulVines.h"
@@ -291,6 +293,7 @@ std::vector<TrapHex> trapHexes(const CPlayerBattleCallback & battle, const Round
 	{
 		return !stack->prey || stack->shoots || stack->distance <= 1 || stack->unit->hasBonusOfType(BonusType::FLYING);
 	});
+	const auto accessibility = battle.getAccessibility();
 	std::vector<TrapHex> result;
 	std::set<int> taken;
 	for(bool found = true; found && result.size() < MOST;)
@@ -301,7 +304,7 @@ std::vector<TrapHex> trapHexes(const CPlayerBattleCallback & battle, const Round
 			const auto goal = walker->prey->getPosition();
 			BattleHex best = BattleHex::INVALID;
 			for(const auto hex : walker->unit->getSurroundingHexes())
-				if(hex.isAvailable() && !taken.contains(hex.toInt()) && !battle.battleGetUnitByPos(hex, true)
+				if(hex.isAvailable() && !taken.contains(hex.toInt()) && newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, hex)
 					&& (!best.isAvailable() || BattleHex::getDistance(hex, goal) < BattleHex::getDistance(best, goal)))
 					best = hex;
 			if(!best.isAvailable())

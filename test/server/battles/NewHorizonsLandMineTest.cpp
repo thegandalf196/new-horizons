@@ -148,6 +148,42 @@ TEST_F(NewHorizonsLandMineRuntimeTest, ServerRejectsBattlefieldSpecificImpassabl
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 }
 
+TEST_F(NewHorizonsLandMineRuntimeTest, TheSpellTheServerAndTheInterfaceRefuseTheSameHexes)
+{
+	prepareLandMine();
+	auto moat = std::make_shared<SpellCreatedObstacle>();
+	moat->uniqueID = 731;
+	moat->ID = SpellID(SpellID::decode("core:rampartMoat"));
+	moat->obstacleType = CObstacleInstance::MOAT;
+	moat->casterSide = BattleSide::DEFENDER;
+	moat->passable = true;
+	moat->trap = true;
+	moat->pos = BattleHex(77);
+	for(const int hex : {61, 77, 111})
+		moat->customSize.insert(BattleHex(hex));
+	battle()->obstacles.push_back(moat);
+
+	const auto * spell = SpellID(SpellID::LAND_MINE).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto mechanics = spell->battleMechanics(&cast);
+	ASSERT_EQ(mechanics->getNewHorizonsLandMinePatchCount(), 2);
+	const BattleHex clear(70);
+	int legal = 0;
+	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
+	{
+		const BattleHex hex(index);
+		if(hex == clear)
+			continue;
+		const bool rule = newHorizonsMagic::placedSpellHexIsLegal(*battle(), hex);
+		legal += rule;
+		EXPECT_EQ(mechanics->canBeCastAt({battle::Destination(clear), battle::Destination(hex)}), rule) << index;
+	}
+	EXPECT_GT(legal, 100);
+	EXPECT_FALSE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(77)));
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), landMineAction({77, 76})));
+	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), landMineAction({75, 76})));
+}
+
 TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHostileGroundTrigger)
 {
 	prepareLandMine();

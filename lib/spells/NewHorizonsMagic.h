@@ -25,6 +25,7 @@ class CGHeroInstance;
 class CBattleInfoCallback;
 class BattleHex;
 class ResourceSet;
+struct AccessibilityInfo;
 
 namespace battle
 {
@@ -341,9 +342,12 @@ DLL_LINKAGE std::optional<int> quicksandPatchCount(const JsonNode & rules, const
 /// True only when the saved v3 spell row opts into player-selected Quicksand
 /// placement. Markerless v3 snapshots retain their random legacy placement.
 DLL_LINKAGE bool quicksandSelectedPlacementEnabled(const JsonNode & rules, SpellID spell);
-/// Checks whether an available battlefield hex is empty, accessible ground
-/// suitable for an authoritative Quicksand patch placement.
-DLL_LINKAGE bool quicksandPlacementHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex);
+/// May a spell that is laid on chosen hexes (Land Mine, Fire Wall, placed Quicksand) be laid here?
+/// The hex must be empty, accessible ground; a moat or any other obstacle is not. The one rule for
+/// the server, the player's interface, the spells' own check and the computer's aims.
+/// Give the accessibility of the battle when asking about several hexes.
+DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex);
+DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex);
 /// Empower Spell's additive multiplier for this saved ordinary hero cast. The
 /// threshold uses only listed cost × the explicit variant × Wisdom, before
 /// battle creature auras, Metamagic reductions, or Overcharge are applied.
