@@ -503,6 +503,31 @@ TEST_F(HorizonsAttack, anEnemyTownAStrongerArmyReachesFirstIsLeftAlone)
 	EXPECT_DOUBLE_EQ(strategy.conquestWorth(*cb, *findFirst<CGTownInstance>()), horizons::townWorth(*cb, *findFirst<CGTownInstance>()));
 }
 
+/// The town may have got a defender since it was last seen.
+TEST_F(HorizonsAttack, aTownOutOfSightIsLookedAtBeforeItIsEntered)
+{
+	const auto open = plan(1);
+	const auto * town = findFirst<CGTownInstance>();
+	const auto * hero = findHeroByOwner(red);
+	const int sight = SightWatch::watchRadius(*hero);
+	const auto away = [&](const int3 & tile) { return static_cast<int>(tile.dist(town->visitablePos(), int3::DIST_2D)); };
+	ASSERT_GT(away(hero->visitablePos()), sight);
+	ASSERT_TRUE(open);
+	ASSERT_EQ(open->objective.object, town->id);
+	EXPECT_LT(away(open->steps.back()), sight) << "a town that needs no second look is walked into";
+
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	const auto cb = makeCallback(red);
+	ASSERT_FALSE(cb->isSeenNow(town->visitablePos()));
+	horizons::Strategy fresh;
+	fresh.reconsider(*cb);
+	const auto wary = horizons::planAdventure(*cb, *hero, {}, fresh);
+	ASSERT_TRUE(wary);
+	ASSERT_EQ(wary->objective.object, town->id);
+	EXPECT_EQ(away(wary->steps.back()), sight) << "it stops where it sees the town";
+}
+
 /// The search looks at each tile's guards once and prices each step once. Both must say what a fresh look says.
 TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
 {

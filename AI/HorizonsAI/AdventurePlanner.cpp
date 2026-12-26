@@ -11,6 +11,7 @@
 #include "TownVisits.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
+#include "../../lib/gameState/SightWatch.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -359,12 +360,16 @@ std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero
 		result.steps.push_back(*result.teleportExit);
 		return result;
 	}
+	// What is known of a place nobody watches may be out of date: the hero walks until it sees the place and decides there again.
+	const bool remembered = cb.isVisible(best.goal.tile) && !cb.isSeenNow(best.goal.tile);
+	const int sight = remembered ? SightWatch::watchRadius(hero) : 0;
 	auto previous = hero.visitablePos();
 	for(auto it = std::next(best.path.nodes.rbegin()); it != best.path.nodes.rend(); ++it)
 	{
 		if(it->turns || it->layer != result.layer || it->isTeleportAction() || campaign.crossed.contains({previous,it->coord})) break;
 		result.steps.push_back(it->coord);
 		previous = it->coord;
+		if(remembered && it->coord.z == best.goal.tile.z && static_cast<int>(it->coord.dist(best.goal.tile, int3::DIST_2D)) <= sight) break;
 		if(it->action != EPathNodeAction::NORMAL || !cb.getVisitableObjs(it->coord,false).empty())
 		{
 			const auto next = std::next(it);
