@@ -104,7 +104,7 @@ public:
 	{
 		if(pack.what == ObjProperty::OWNER || pack.what == ObjProperty::ID)
 			memory.expectChange(gs, pack.id);
-		else if(pack.what == ObjProperty::REWARD_CLEARED)
+		else if(pack.what == ObjProperty::REWARD_CLEARED || pack.what == ObjProperty::NEW_HORIZONS_WEEKLY_PAYMENT)
 			actOrRenewal(pack.id);
 		else
 			memory.expectAct(gs, pack.id);

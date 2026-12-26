@@ -27,6 +27,21 @@ of this version do not open in earlier ones.
   way. If something out of your sight has closed it, the caravan takes another way or
   waits until the way is open, and the In Transit page shows it as Blocked.
 
+### Adventure map
+
+- **Windmills, Water Wheels and Mystical Gardens take your flag.** The first
+  visit raises the flag and pays at once. From then on the structure delivers its
+  goods to you at the start of every week, without a visit, until an enemy hero
+  takes the flag. Each structure pays once a week, whoever holds it; the
+  right-click text says whether this week is already paid. Unowned ones fly a
+  grey flag.
+- **Tax Collector and Gold Sniffer still reward a visit there.** Once a week each
+  of the two collects its bonus on top of what the structure delivered. On the
+  visit that raises the flag for the first payment you get the bonus at once.
+- **They are listed in the kingdom overview and in the world view.** With Fog of
+  War, you see two tiles around each one you own. They take flags without it too.
+- **In older saves they start unowned.** The next visit raises the flag.
+
 ### Battle
 
 - **Status words no longer cross the frame of the creature panel.** HOLDING,

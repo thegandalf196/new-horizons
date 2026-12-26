@@ -1374,6 +1374,7 @@ set(lib_MAIN_SRCS
 	entities/hero/LentPerks.cpp
 	entities/hero/HomelandRegalia.cpp
 	entities/hero/ItemLimits.cpp
+	mapObjects/WeeklyFlaggedStructure.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2559,6 +2560,7 @@ set(lib_MAIN_HEADERS
 	UnlockGuard.h
 	vcmi_endian.h
 	GameLibrary.h
+	mapObjects/WeeklyPayment.h
 )
 
 if (NOT ENABLE_MINIMAL_LIB)

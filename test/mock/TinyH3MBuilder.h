@@ -192,6 +192,9 @@ public:
 	/// Normal mine owned by `owner`. `type` is the H3 mine subID (0..6).
 	TinyH3MBuilder & mine(const int3 & pos, MapObjectSubID type, PlayerColor owner);
 
+	/// Object without data of its own in the map file, such as a Windmill.
+	TinyH3MBuilder & plainObject(const int3 & pos, MapObjectID id, MapObjectSubID subid = MapObjectSubID(0));
+
 	// ---- quest objects -------------------------------------------------
 
 	/// Keymaster Tent. Subid encodes the keymaster colour (0..7).

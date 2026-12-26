@@ -2,8 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1218**, `NEW_HORIZONS_REMEMBERED_OBJECTS`;
+The current writer uses format **1219**, `NEW_HORIZONS_WEEKLY_STRUCTURES`;
 the minimum accepted format stays **1209**.
+
+### Structures that take a flag
+
+Format 1219 appends to every rewardable object whether it takes a flag, and its
+`WeeklyPayment` ([WeeklyPayment.h](../../lib/mapObjects/WeeklyPayment.h)): which of the
+rewards rolled for this week was paid, and which bonuses visiting heroes took from it.
+The owner is the ordinary owner of a map object. An older save has no flags: content
+says which objects take one, and they load unowned with nothing recorded for the week.
 
 ### What teams remember
 

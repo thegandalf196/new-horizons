@@ -200,9 +200,11 @@ set(vcmiservercommon_SRCS
 		ItemVisits.cpp
 	battles/ItemFallenEnemies.cpp
 		LentPerkChoice.cpp
+		processors/WeeklyDeliveryReport.cpp
 )
 
 set(vcmiservercommon_HEADERS
+		processors/WeeklyDeliveryReport.h
 		CommandArmyAdmission.h
 		HardLeadershipGate.h
 		StdInc.h

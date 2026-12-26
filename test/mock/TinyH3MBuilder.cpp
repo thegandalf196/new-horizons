@@ -402,6 +402,17 @@ TinyH3MBuilder & TinyH3MBuilder::mine(const int3 & pos, MapObjectSubID type, Pla
 	return *this;
 }
 
+TinyH3MBuilder & TinyH3MBuilder::plainObject(const int3 & pos, MapObjectID id, MapObjectSubID subid)
+{
+	ObjectSpec spec;
+	spec.id            = id;
+	spec.subid         = subid;
+	spec.position      = pos;
+	spec.templateIndex = registerTemplate(spec.id, spec.subid);
+	registerObject(std::move(spec));
+	return *this;
+}
+
 TinyH3MBuilder & TinyH3MBuilder::keymaster(const int3 & pos, int color)
 {
 	ObjectSpec spec;
@@ -1091,6 +1102,12 @@ void TinyH3MBuilder::writeObjects(TinyH3MWriter & w) const
 			case Obj::KEYMASTER:
 			case Obj::BORDERGUARD:
 				// readGeneric — no body bytes. Subid (keymaster colour) lives in the template.
+				break;
+
+			case Obj::WINDMILL:
+			case Obj::WATER_WHEEL:
+			case Obj::MYSTICAL_GARDEN:
+				// readGeneric — no body bytes.
 				break;
 
 			case Obj::BORDER_GATE:

@@ -1244,6 +1244,7 @@ set(test_SRCS
 		hero/FourOfferProgressionTest.cpp
 		server/EstatesHoarderQuoteTest.cpp
 		server/EstatesTransactionsTest.cpp
+		server/WeeklyStructuresTest.cpp
 		server/CoreStewardshipTest.cpp
 		server/GovernorOnlyStewardsTest.cpp
 		server/GovernorResearchFixtureExportTest.cpp

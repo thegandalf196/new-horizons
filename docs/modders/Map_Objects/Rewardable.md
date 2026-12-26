@@ -123,6 +123,13 @@ portion are additive.
 "variables" : {
 }
 
+// If present, the object takes the flag of its visitor. At every reset of "visitors" its owner receives the resources of the
+// first reward that the calendar allows, without a visit; other parts of the reward need a visit. It pays once per reset,
+// whoever holds it. "sightRadius" is how far the owner sees around it. Meant for "visitMode" : "once" with a weekly reset.
+"weeklyFlag" : {
+  "sightRadius" : 2
+},
+
 // If true, hero can not move to visitable tile of the object and will access this object from adjacent tile (e.g. Treasure Chest)
 "blockedVisitable" : true,
 

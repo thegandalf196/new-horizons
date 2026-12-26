@@ -368,6 +368,16 @@
 			}
 		},
 		
+		"weeklyFlag" : {
+			"type" : "object",
+			"additionalProperties" : false,
+			"required" : [ "sightRadius" ],
+			"description" : "The object takes the flag of its visitor and pays the resources of its reward to the owner at every reset",
+			"properties" : {
+				"sightRadius" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+
 		// Properties that might appear since this node is shared with object config
 		"compatibilityIdentifiers" : { },
 		"blockedVisitable" : { },
