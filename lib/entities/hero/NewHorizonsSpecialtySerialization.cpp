@@ -121,6 +121,7 @@ void validateCurrentSpecialtyRules(const JsonNode & development)
 	current.resistanceBonuses = true;
 	current.magicShotAndGrounding = true;
 	current.hazardousBeastsBonuses = true;
+	current.itemEffectBonuses = true;
 	current.fortressSpecialties = true;
 	current.ordinaryCreatureSpecialties = true;
 	current.adjacencyFilters = true;

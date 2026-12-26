@@ -112,6 +112,9 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;
+	case Version::NEW_HORIZONS_ITEM_EFFECTS: // The bonus types of the 0.97 artifacts, refused by older writers.
+		profile = Version::NEW_HORIZONS_ITEM_EFFECTS;
+		break;
 	case Version::NEW_HORIZONS_OUTFITS: // Hero equipment state only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_ITEM_MOVEMENT: // Hero item Movement of the day only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_PENDING_HERO_CHOICES: // Hero choice queue only; the Hazardous Beasts bonus profile.
@@ -173,6 +176,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 		version = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 	else if(matches(Version::NEW_HORIZONS_HAZARDOUS_BEASTS))
 		version = Version::NEW_HORIZONS_HAZARDOUS_BEASTS;
+	else if(matches(Version::NEW_HORIZONS_ITEM_EFFECTS))
+		version = Version::NEW_HORIZONS_ITEM_EFFECTS;
 	else throw std::invalid_argument("Unknown or partial owned bonus capture capabilities");
 	return OwnedBonusCaptureCodec(version);
 }

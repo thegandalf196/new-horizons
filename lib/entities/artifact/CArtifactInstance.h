@@ -137,7 +137,8 @@ public:
 		if(!h.saving && h.loadingGamestate)
 		{
 			init();
-			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_MOVEMENT))
+			// These values are stored with the item; the last format change also changed those of the resource carts.
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_EFFECTS))
 				refreshInstanceBonuses();
 		}
 	}

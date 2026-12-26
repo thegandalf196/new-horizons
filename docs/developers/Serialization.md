@@ -2,8 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1216**, `NEW_HORIZONS_OUTFITS`;
+The current writer uses format **1217**, `NEW_HORIZONS_ITEM_EFFECTS`;
 the minimum accepted format stays **1209**.
+
+### Bonus types of artifacts
+
+Format 1217 adds the bonus types that begin with `SCHOOL_SPELL_POWER`. They stand at the
+end of `BONUS_LIST`, so every older save keeps its numbers, and a writer of an older format
+refuses them. The effects of an artifact type are read from the content and not from the
+save. Only `instanceBonuses` are stored with the item: a save from format 1216 or earlier
+takes the current values when it loads.
 
 ### Worn items and the day
 
@@ -43,9 +51,7 @@ before the first one, and the costumes of a player use the same plan with artifa
 Format 1215 has no outfits; outfit I is then worn and outfit II begins as its copy.
 
 A hero from format 1214 or earlier has no record. Every item worn at that moment then
-counts as worn since morning. A writer of an older format omits the record. The same
-load gives each artifact the current values of its type's `instanceBonuses`, which are
-stored with the artifact.
+counts as worn since morning. A writer of an older format omits the record.
 
 ### Pending hero choices
 
