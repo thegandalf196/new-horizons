@@ -74,6 +74,8 @@ void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficul
 	// The game's default is Hard since 2026-12-21. Fixtures were written for the
 	// Soft rules, so they keep them unless a test requests another mode.
 	startInfo.extraOptionsInfo.leadershipMode = LeadershipMode::SOFT;
+	// They also tell every player the truth unless a test asks for Fog of War.
+	startInfo.extraOptionsInfo.fogOfWar = false;
 
 	auto header = mapService->loadMapHeader(ResourcePath(startInfo.mapname));
 	ASSERT_NE(header.get(), nullptr) << "TinyH3M scenario header failed to load";

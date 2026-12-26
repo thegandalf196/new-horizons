@@ -190,6 +190,7 @@ int main(int argc, char * argv[])
 		("governors", po::value<std::string>(), "New Horizons Governors (on or off) requested for a --testmap game")
 		("days-march", po::value<std::string>(), "New Horizons Day's March (on or off) requested for a --testmap game")
 		("caravans", po::value<std::string>(), "New Horizons Caravans (on or off) requested for a --testmap game")
+		("fog-of-war", po::value<std::string>(), "New Horizons Fog of War (on or off) requested for a --testmap game")
 		("spectate,s", "enable spectator interface for AI-only games")
 		("spectate-ignore-hero", "wont follow heroes on adventure map")
 		("spectate-hero-speed", po::value<int>(), "hero movement speed on adventure map")
@@ -399,7 +400,7 @@ int main(int argc, char * argv[])
 		session["aiSolo"].Bool() = false;
 	
 		const std::pair<const char *, const char *> nhOptionFlags[] = {{"leadership-mode", "leadershipMode"},
-			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}};
+			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}, {"fog-of-war", "fogOfWar"}};
 		for(const auto & option : nhOptionFlags)
 			if(vm.count(option.first))
 				session[option.second].String() = vm[option.first].as<std::string>();

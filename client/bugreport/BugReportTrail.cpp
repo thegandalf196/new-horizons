@@ -85,6 +85,7 @@ void noteGame(const CCallback & game)
 		+ toggle("governors", game.areGovernorsEnabled())
 		+ toggle("daysMarch", game.isDaysMarchEnabled())
 		+ toggle("caravans", game.areCaravansEnabled())
+		+ toggle("fogOfWar", game.isFogOfWarEnabled())
 		+ ", " + shown("vcmi.optionsTab.neutralArmySize.title") + " " + std::to_string(settings.getInteger(EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT)) + "%"
 		+ ", " + shown("vcmi.optionsTab.recruitmentGrowth.title") + " " + std::to_string(newHorizonsRecruitmentGrowth::percentage(settings)) + "%");
 

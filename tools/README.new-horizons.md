@@ -137,6 +137,8 @@ Add `--days-march on|off` the same way to start it with Day's March on
 (the default) or off; the host logs `Day's March: on` or `off`.
 Add `--caravans on|off` the same way to start it with Caravans on (the
 default) or off; the host logs `Caravans: on` or `Caravans: off`.
+Add `--fog-of-war on|off` the same way to start it with Fog of War on or off; the
+host logs `Fog of War: on` or `Fog of War: off`.
 To validate an unpromoted Linux snapshot, follow the explicit candidate/profile
 recipe in [LINUX_PLAYABLE_SNAPSHOT.md](ci/LINUX_PLAYABLE_SNAPSHOT.md).
 Do not launch the original binary directly and assume this profile is applied.

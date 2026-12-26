@@ -20,7 +20,7 @@
 struct DLL_LINKAGE ExtraOptionsInfo
 {
 	/// Whether new games start with Fog of War. The only place that decides it.
-	static constexpr bool FOG_OF_WAR_DEFAULT = false;
+	static constexpr bool FOG_OF_WAR_DEFAULT = true;
 
 	bool cheatsAllowed = true;
 	bool unlimitedReplay = false;

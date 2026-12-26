@@ -53,7 +53,7 @@ public:
 		CONCEAL ///< heroes and boats out of sight are also hidden from the players' callbacks
 	};
 
-	/// Stage the developer setting asks for.
+	/// Stage of a match: the whole rule with Fog of War, otherwise what the developer setting asks for.
 	static Stage configuredStage(bool fogOfWarRule);
 	/// Tiles around itself that an object of a player watches. Exploring keeps getSightRadius().
 	static int watchRadius(const CGObjectInstance & object);
@@ -65,8 +65,6 @@ public:
 	size_t rebuild(const CGameState & gs);
 
 	bool active() const { return stage != Stage::OFF; }
-	/// The map and the minimap show what is not seen now. Needs newHorizons.fogOfWarPreview as well.
-	bool isDrawn() const { return drawn; }
 	/// Another value after every change of the counts, also after start().
 	uint64_t getRevision() const { return revision; }
 	/// Tiles that may have come into the team's view since settle(). They need not be explored.
@@ -154,5 +152,4 @@ private:
 	bool checked = false; ///< compare with a full rebuild at each turn start
 	size_t changedCounts = 0; ///< since the last turn start
 	uint64_t revision = 0;
-	bool drawn = false;
 };

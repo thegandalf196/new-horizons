@@ -65,6 +65,7 @@ Values capture(const ExtraOptionsInfo & info)
 	values.governors = info.governors.value_or(true);
 	values.daysMarch = info.requestedDaysMarch();
 	values.caravans = info.requestedCaravans();
+	values.fogOfWar = info.requestedFogOfWar();
 	return values;
 }
 
@@ -88,6 +89,8 @@ void apply(const Values & values, ExtraOptionsInfo & info)
 		info.daysMarch = values.daysMarch;
 	if(values.caravans != current.caravans)
 		info.caravans = values.caravans;
+	if(values.fogOfWar != current.fogOfWar)
+		info.fogOfWar = values.fogOfWar;
 }
 
 void restoreBuiltIn(ExtraOptionsInfo & info)
@@ -98,6 +101,7 @@ void restoreBuiltIn(ExtraOptionsInfo & info)
 	info.governors.reset();
 	info.daysMarch.reset();
 	info.caravans.reset();
+	info.fogOfWar.reset();
 }
 
 bool isBuiltIn(const ExtraOptionsInfo & info)
@@ -117,6 +121,7 @@ std::optional<Values> read(const JsonNode & stored)
 	values.governors = readSwitch(stored["governors"], builtIn.governors);
 	values.daysMarch = readSwitch(stored["daysMarch"], builtIn.daysMarch);
 	values.caravans = readSwitch(stored["caravans"], builtIn.caravans);
+	values.fogOfWar = readSwitch(stored["fogOfWar"], builtIn.fogOfWar);
 	return values;
 }
 
@@ -130,6 +135,7 @@ JsonNode write(const Values & values)
 	node["governors"].Bool() = values.governors;
 	node["daysMarch"].Bool() = values.daysMarch;
 	node["caravans"].Bool() = values.caravans;
+	node["fogOfWar"].Bool() = values.fogOfWar;
 	return node;
 }
 

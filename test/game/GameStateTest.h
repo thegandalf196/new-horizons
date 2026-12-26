@@ -112,6 +112,8 @@ public:
 		// The game's default is Hard since 2026-12-21. Fixtures were written for the
 		// Soft rules, so they keep them unless a test requests another mode.
 		si.extraOptionsInfo.leadershipMode = LeadershipMode::SOFT;
+		// They also tell every player the truth unless a test asks for Fog of War.
+		si.extraOptionsInfo.fogOfWar = false;
 
 		std::unique_ptr<CMapHeader> header = mapService.loadMapHeader(ResourcePath(si.mapname));
 		ASSERT_NE(header.get(), nullptr) << "Failed to load map header for: " << mapName;

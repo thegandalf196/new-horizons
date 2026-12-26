@@ -38,6 +38,7 @@ struct Values
 	bool governors = true;
 	bool daysMarch = true;
 	bool caravans = true;
+	bool fogOfWar = ExtraOptionsInfo::FOG_OF_WAR_DEFAULT;
 
 	bool operator==(const Values & other) const = default;
 };

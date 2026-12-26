@@ -888,18 +888,13 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
-			"required" : [ "lobbyDefaults", "sightWatchStage", "sightWatchCheck", "fogOfWarPreview" ],
+			"required" : [ "lobbyDefaults", "sightWatchStage", "sightWatchCheck" ],
 			"properties" : {
 				"sightWatchStage" : {
-					"description" : "Developer switch for the fog of war prototype. 0 is off, 1 counts which explored tiles are seen now, 2 also hides heroes and boats out of sight from the players.",
+					"description" : "Developer switch for matches without Fog of War. 0 is off, 1 counts which explored tiles are seen now, 2 plays them with the whole rule.",
 					"type" : "number",
 					"enum" : [ 0, 1, 2 ],
 					"default" : 0
-				},
-				"fogOfWarPreview" : {
-					"description" : "Developer switch for the unfinished Fog of War. Adds its row to the NH Options tab, which sets sightWatchStage, and darkens land that nobody watches now while sightWatchStage is not 0.",
-					"type" : "boolean",
-					"default" : false
 				},
 				"sightWatchCheck" : {
 					"description" : "Developer check for the fog of war prototype: count again from nothing at each turn start, compare what is remembered of objects with a full memory, and report every difference. Slow.",
@@ -945,6 +940,10 @@
 						"caravans" : {
 							"type" : "boolean",
 							"default" : true
+						},
+						"fogOfWar" : {
+							"description" : "Absent in defaults stored before the option existed: the client then uses the built-in default.",
+							"type" : "boolean"
 						}
 					}
 				}

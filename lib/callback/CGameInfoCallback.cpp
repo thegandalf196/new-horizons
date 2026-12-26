@@ -512,7 +512,7 @@ bool CGameInfoCallback::isVisible(int3 pos) const
 
 bool CGameInfoCallback::distinguishesRememberedLand() const
 {
-	return gameState().sightWatch.isDrawn() && getPlayerID().has_value() && getPlayerID()->isValidPlayer();
+	return gameState().sightWatch.conceals() && getPlayerID().has_value() && getPlayerID()->isValidPlayer();
 }
 
 bool CGameInfoCallback::isSeenNow(int3 pos) const

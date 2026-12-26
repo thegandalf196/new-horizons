@@ -45,8 +45,7 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addGovernorsRow();
 	void addMarchRow();
 	void addCaravansRow();
-	/// Only with the developer setting newHorizons.fogOfWarPreview; not a match rule yet.
-	void addFogOfWarPreviewRow();
+	void addFogOfWarRow();
 	void addFooterLine();
 	void addDefaultsRow();
 	void addRestoreButton();
@@ -62,7 +61,7 @@ public:
 	static std::vector<LeadershipMode> selectableModes();
 	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),
 	/// `--governors=on|off` (session.governors), `--days-march=on|off`
-	/// (session.daysMarch) and `--caravans=on|off` (session.caravans) fill the
-	/// new-game request before the game starts.
+	/// (session.daysMarch), `--caravans=on|off` (session.caravans) and
+	/// `--fog-of-war=on|off` (session.fogOfWar) fill the new-game request before the game starts.
 	static void applyCommandLineRequest();
 };

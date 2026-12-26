@@ -246,7 +246,6 @@ void SightWatch::start(const CGameState & gs, Stage requested)
 {
 	stage = requested;
 	checked = settings["newHorizons"]["sightWatchCheck"].Bool();
-	drawn = conceals() || (active() && settings["newHorizons"]["fogOfWarPreview"].Bool());
 	changedCounts = 0;
 	++revision;
 	counts.clear();

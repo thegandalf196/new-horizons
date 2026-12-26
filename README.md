@@ -57,7 +57,7 @@ See [Creature abilities and changes](https://github.com/thegandalf196/new-horizo
 - **Town development.** Towns have a Town Level and a specialization that comes with the town's name. A hero appointed governor earns experience for administering the town and can commission projects in six fields: Terrain, Economic, Military, Magic, Logistics and Faction. See [Governors and regional projects](https://github.com/thegandalf196/new-horizons/wiki/Towns#governors-and-regional-projects).
 - **Caravans** move recruited creatures and garrisons between friendly towns.
 - **Day's March.** Troops keep the share of the day's march they have left when they pass from hero to hero, so relaying an army through several heroes no longer carries it further in one day. See [Day's March](https://github.com/thegandalf196/new-horizons/wiki/Progression#days-march).
-- **Your choice per match.** The NH Options tab of a new game sets the Leadership rule, neutral army size and recruitment growth, and turns Town Development, March and Caravans on or off. A Restore defaults button sets every option back to the game's default.
+- **Your choice per match.** The NH Options tab of a new game sets the Leadership rule, neutral army size and recruitment growth, and turns Town Development, March, Caravans and Fog of War on or off. A Restore defaults button sets every option back to the game's default.
 
 ![An Academy town in its desert setting. The bar under the town view shows the town's name with its Town Level, the governor's crown on the town portrait and the Caravans button at the right.](docs/images/readme/town-screen-academy-town-level.jpg)
 

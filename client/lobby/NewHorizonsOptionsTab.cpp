@@ -21,7 +21,6 @@
 #include "../../lib/StartInfo.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/callback/CCallback.h"
-#include "../../lib/gameState/SightWatch.h"
 #include "../../lib/mapObjects/NewHorizonsNeutralArmies.h"
 #include "../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
 #include "../../lib/mapping/CMapHeader.h"
@@ -120,6 +119,16 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 			[enabled](const ExtraOptionsInfo & info) { return info.caravans == enabled; });
 		logGlobal->info("Requested Caravans from the command line: %s", caravans.String());
 	}
+	const auto & fogOfWar = settings["session"]["fogOfWar"];
+	if(fogOfWar.isString() && !fogOfWar.String().empty())
+	{
+		if(fogOfWar.String() != "on" && fogOfWar.String() != "off")
+			throw std::runtime_error("Unknown --fog-of-war " + fogOfWar.String() + "; use on or off");
+		const std::optional<bool> enabled = fogOfWar.String() == "on";
+		submitCommandLineRequest("Fog of War", [enabled](ExtraOptionsInfo & info) { info.fogOfWar = enabled; },
+			[enabled](const ExtraOptionsInfo & info) { return info.fogOfWar == enabled; });
+		logGlobal->info("Requested Fog of War from the command line: %s", fogOfWar.String());
+	}
 }
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
@@ -140,8 +149,7 @@ void NewHorizonsOptionsTab::buildRows()
 	addGovernorsRow();
 	addMarchRow();
 	addCaravansRow();
-	if(settings["newHorizons"]["fogOfWarPreview"].Bool())
-		addFogOfWarPreviewRow();
+	addFogOfWarRow();
 	// Not match rules: the footer keeps the player's own default for the rows above.
 	addFooterLine();
 	addDefaultsRow();
@@ -342,19 +350,20 @@ void NewHorizonsOptionsTab::addCaravansRow()
 	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 
-void NewHorizonsOptionsTab::addFogOfWarPreviewRow()
+void NewHorizonsOptionsTab::addFogOfWarRow()
 {
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.fogOfWar.title";
 	row.helpTextId = "vcmi.optionsTab.fogOfWar.help";
 	row.helpHeight = newHorizonsOptionsLayout::TOGGLE_HELP;
-	// A setting of this computer, read when a match starts or loads. Nothing of it travels or is saved.
-	row.enabled = [](const StartInfo &) { return SightWatch::configuredStage(false) != SightWatch::Stage::OFF; };
-	row.toggled = [](bool on)
+	row.enabled = [](const StartInfo & start)
 	{
-		Settings stage = settings.write["newHorizons"]["sightWatchStage"];
-		stage->Integer() = static_cast<int>(on ? SightWatch::Stage::COUNT : SightWatch::Stage::OFF);
+		// A running game shows the captured rule: saves older than the request carry none.
+		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
+			return GAME->interface()->cb->isFogOfWarEnabled();
+		return start.extraOptionsInfo.requestedFogOfWar();
 	};
+	row.apply = [](ExtraOptionsInfo & info, bool on) { info.fogOfWar = on; };
 	addRow<NewHorizonsToggleRow>(std::move(row));
 }
 

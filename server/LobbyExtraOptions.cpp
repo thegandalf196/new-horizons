@@ -32,7 +32,8 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode()
 		|| pack.extraOptionsInfo.governors.value_or(true) != current.governors.value_or(true)
 		|| pack.extraOptionsInfo.requestedDaysMarch() != current.requestedDaysMarch()
-		|| pack.extraOptionsInfo.requestedCaravans() != current.requestedCaravans();
+		|| pack.extraOptionsInfo.requestedCaravans() != current.requestedCaravans()
+		|| pack.extraOptionsInfo.requestedFogOfWar() != current.requestedFogOfWar();
 	const bool freshScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::NEW_GAME
 		&& (!srv.mi || !srv.mi->mapHeader || !srv.mi->mapHeader->battleOnly);
 	if(changed && !freshScenario)

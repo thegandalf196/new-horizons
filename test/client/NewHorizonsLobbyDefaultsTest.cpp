@@ -15,6 +15,7 @@ newHorizonsLobbyDefaults::Values lobbyDefaultsTestValues()
 	values.governors = false;
 	values.daysMarch = false;
 	values.caravans = false;
+	values.fogOfWar = !ExtraOptionsInfo::FOG_OF_WAR_DEFAULT;
 	return values;
 }
 }
@@ -38,6 +39,7 @@ TEST(NewHorizonsLobbyDefaults, StoredDefaultsAreRequestedOnceWhenTheLobbyOpens)
 	EXPECT_EQ(opened.request->governors, false);
 	EXPECT_EQ(opened.request->daysMarch, false);
 	EXPECT_EQ(opened.request->caravans, false);
+	EXPECT_EQ(opened.request->fogOfWar, !ExtraOptionsInfo::FOG_OF_WAR_DEFAULT);
 	// Options of other tabs travel in the same request and must stay as they are.
 	EXPECT_FALSE(opened.request->cheatsAllowed);
 	EXPECT_TRUE(opened.request->unlimitedReplay);
@@ -132,6 +134,7 @@ TEST(NewHorizonsLobbyDefaults, InvalidStoredValuesFallBackPerOption)
 	mistyped["governors"].String() = "off";
 	mistyped["daysMarch"].Integer() = 0;
 	mistyped["caravans"].Struct();
+	mistyped["fogOfWar"].Integer() = 1;
 	values = newHorizonsLobbyDefaults::read(mistyped);
 	ASSERT_TRUE(values);
 	EXPECT_EQ(*values, builtIn);
@@ -183,6 +186,7 @@ TEST(NewHorizonsLobbyDefaults, UncheckingClearsTheStoredDefault)
 	EXPECT_TRUE(cleared["governors"].Bool());
 	EXPECT_TRUE(cleared["daysMarch"].Bool());
 	EXPECT_TRUE(cleared["caravans"].Bool());
+	EXPECT_EQ(cleared["fogOfWar"].Bool(), ExtraOptionsInfo::FOG_OF_WAR_DEFAULT);
 
 	// With nothing stored the next lobby keeps the built-in options and stores nothing.
 	newHorizonsLobbyDefaults::LobbySession session;
@@ -239,9 +243,15 @@ TEST(NewHorizonsLobbyDefaults, SettingsSchemaDeclaresEveryStoredOptionWithItsBui
 	std::set<std::string> required;
 	for(const auto & name : declared["required"].Vector())
 		required.insert(name.String());
-	EXPECT_EQ(required.size(), cleared.Struct().size());
+	// Fog of War is newer than the stored defaults of some players. A default here would
+	// be read as their choice, so it is left out and the built-in one applies.
+	EXPECT_TRUE(declared["properties"]["fogOfWar"].isStruct());
+	EXPECT_TRUE(declared["properties"]["fogOfWar"]["default"].isNull());
+	EXPECT_EQ(required.size() + 1, cleared.Struct().size());
 	for(const auto & [name, value] : cleared.Struct())
 	{
+		if(name == "fogOfWar")
+			continue;
 		EXPECT_TRUE(required.count(name)) << name;
 		EXPECT_EQ(declared["properties"][name]["default"], value) << name;
 	}
@@ -263,7 +273,7 @@ TEST(NewHorizonsLobbyDefaults, RestoringDefaultsDropsEveryRequestAndKeepsOtherTa
 	EXPECT_EQ(lobby.requestedLeadershipMode(), LeadershipMode::HARD) << "Hard is the default";
 	// No explicit request survives, so a map's own rule applies again.
 	EXPECT_FALSE(lobby.leadershipMode || lobby.neutralArmySizePercent || lobby.recruitmentGrowthPercent
-		|| lobby.governors || lobby.daysMarch || lobby.caravans);
+		|| lobby.governors || lobby.daysMarch || lobby.caravans || lobby.fogOfWar);
 	EXPECT_FALSE(lobby.cheatsAllowed);
 	EXPECT_TRUE(lobby.unlimitedReplay);
 

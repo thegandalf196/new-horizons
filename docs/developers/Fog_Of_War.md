@@ -2,22 +2,23 @@
 
 ## Status
 
-Under construction, planned for 0.98. Without developer settings nothing of it
-exists for a player: no option, no change on the map or the minimap, no start option, and
-nothing but an empty list in saves. The accepted gameplay rules are in the private design
-library; this page describes the engine side and the contracts that later steps
+A match option in the NH Options tab. The accepted gameplay rules are in the private
+design library; this page describes the engine side and the contracts that later steps
 build on.
+
+- `ExtraOptionsInfo::FOG_OF_WAR_DEFAULT` alone decides whether new games start with it.
+- The host captures the request into `CGameState::fogOfWarEnabled` when a match begins. It
+  is saved, and never changes afterwards. A save from before the option loads with it off.
+- A match with the option on runs at stage 2, one without it at the stage of the
+  developer setting.
+- `--fog-of-war on|off` asks for it in a `--testmap` game.
 
 | Developer setting (`newHorizons.`) | Default | Effect |
 | --- | --- | --- |
-| `sightWatchStage` | 0 | 1 counts what is seen now, 2 also answers players from what their team remembers and draws the map that way |
-| `fogOfWarPreview` | false | adds the **Fog of War** row to the NH Options tab and draws remembered land dark at stage 1; stage 2 always does |
+| `sightWatchStage` | 0 | for matches without the option: 1 counts what is seen now, 2 plays them with the whole rule |
 | `sightWatchCheck` | false | counts everything again at each turn start and reports differences; also checks what is remembered of objects |
 
-The row of the preview sets `sightWatchStage` to 0 or 1 on this computer. The
-stage is read when a match starts or loads. It is not a match rule yet: it is not
-sent to the host, not saved, and not part of "Use as default" or "Restore
-defaults". The rule and its save field come with the step that hides something.
+The stage is read when a match starts or loads.
 
 A tile has three states for a team:
 

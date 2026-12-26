@@ -9,6 +9,21 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+Saves from 0.95.0 and 0.96.0-beta.2 load, and keep playing without Fog of War. Saves
+of this version do not open in earlier ones.
+
+### Fog of War
+
+- **New games start with Fog of War.** Switch it off in the NH Options tab. Land you
+  have explored but do not watch now turns dark and pale, on the map and on the
+  minimap. You see it as you last saw it: mines keep the flag they had, beaten guards
+  still stand, and heroes who walk there are not shown. It becomes current when you
+  see it again.
+- **What you watch.** Heroes, towns and everything that carries your flag watch the
+  land around them. A town watches 7 tiles, 9 with a Fort, 11 with a Citadel and 13
+  with a Castle.
+- **Computer players follow the same rule.** They know only what they have seen.
+
 ### Battle
 
 - **Status words no longer cross the frame of the creature panel.** HOLDING,
