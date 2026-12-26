@@ -13,6 +13,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **Status words no longer cross the frame of the creature panel.** HOLDING,
   DEFEND, WAIT, SHIELD and the others stand at the top of the portrait.
+- **A Fire Wall burns on all three of its hexes.** Only the first hex showed a
+  flame, although the other two hurt just as much.
 
 ### Computer players
 

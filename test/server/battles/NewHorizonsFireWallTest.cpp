@@ -47,6 +47,7 @@ class NewHorizonsFireWallRuntimeTest : public HeroCommandFixture
 {
 protected:
 	bool omitGroundedFlyerPolicy = false;
+	int32_t schoolRank = 3;
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
@@ -79,7 +80,7 @@ protected:
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
+			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, schoolRank, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 		attackerSideHero->addSpellToSpellbook(SpellID::FIRE_WALL);
 	}
 
@@ -533,4 +534,55 @@ TEST_F(NewHorizonsFireWallRuntimeTest, StationaryHazardsStillBurnOncePerFireWall
 	battle()->nextTurn(foe->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
 	EXPECT_EQ(health - foe->getAvailableHealth(), 166);
+}
+
+class NewHorizonsFireWallFlamesTest : public NewHorizonsFireWallRuntimeTest, public ::testing::WithParamInterface<int>
+{
+};
+
+TEST_P(NewHorizonsFireWallFlamesTest, EveryBurningHexShowsAFlameUntilTheWallExpires)
+{
+	schoolRank = GetParam();
+	prepareFireWall();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		fireWallAction(BattleHex(70), BattleHex::BOTTOM_RIGHT)));
+	ASSERT_EQ(battle()->obstacles.size(), 1u);
+	const auto * wall = dynamic_cast<const SpellCreatedObstacle *>(battle()->obstacles.front().get());
+	ASSERT_NE(wall, nullptr);
+	EXPECT_EQ(wall->getAffectedTiles().size(), 3u);
+	EXPECT_EQ(wall->getRenderTiles(), wall->getAffectedTiles());
+
+	// A saved battle and the pack that announces a removal both carry the mark.
+	CMemorySerializer saved;
+	saved.oser & *wall;
+	SpellCreatedObstacle restored;
+	saved.iser & restored;
+	EXPECT_EQ(restored.getRenderTiles(), wall->getAffectedTiles());
+	ObstacleChanges removal;
+	restored.toInfo(removal, BattleChanges::EOperation::REMOVE);
+	EXPECT_TRUE(removal.data["obstacle"]["renderAtEachHex"].Bool());
+	EXPECT_EQ(removal.data["obstacle"]["customSize"].Vector().size(), 3u);
+
+	endRound();
+	ASSERT_EQ(battle()->obstacles.size(), 1u);
+	EXPECT_EQ(battle()->obstacles.front()->getRenderTiles().size(), 3u);
+}
+
+INSTANTIATE_TEST_SUITE_P(EverySchoolRank, NewHorizonsFireWallFlamesTest, ::testing::Values(0, 1, 2, 3));
+
+TEST_F(NewHorizonsFireWallRuntimeTest, AWallOfTheDefendingHeroShowsAFlameOnEveryHex)
+{
+	prepareFireWall();
+	if(!defenderSideHero->hasSpellbook())
+		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	defenderSideHero->addSpellToSpellbook(SpellID::FIRE_WALL);
+	setTestSpellPointTotal(defenderSideHero, 100);
+	auto * unit = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(100), 10);
+	battle()->activeStack = unit->unitId();
+	auto action = fireWallAction(BattleHex(72), BattleHex::LEFT);
+	action.side = BattleSide::DEFENDER;
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), action));
+	ASSERT_EQ(battle()->obstacles.size(), 1u);
+	EXPECT_EQ(battle()->obstacles.front()->getAffectedTiles().size(), 3u);
+	EXPECT_EQ(battle()->obstacles.front()->getRenderTiles(), battle()->obstacles.front()->getAffectedTiles());
 }

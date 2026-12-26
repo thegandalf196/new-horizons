@@ -333,6 +333,9 @@ TEST_P(HorizonsBattleAIPlacedSpell, EveryAimBesideAMoatIsOneTheServerTakes)
 		EXPECT_EQ(mechanics->canBeCastAt(aim), lawful);
 	}
 	expectCast(id);
+	for(const auto & obstacle : battle()->obstacles)
+		if(obstacle->ID == SpellID::FIRE_WALL && obstacle->obstacleType == CObstacleInstance::SPELL_CREATED)
+			EXPECT_EQ(obstacle->getRenderTiles(), obstacle->getAffectedTiles());
 }
 
 INSTANTIATE_TEST_SUITE_P(OnTheGround, HorizonsBattleAIPlacedSpell,
