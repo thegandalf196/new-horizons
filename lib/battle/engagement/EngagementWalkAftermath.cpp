@@ -28,6 +28,7 @@
 #include "../StrongholdArmyCasualties.h"
 #include "../../CCreatureHandler.h"
 #include "../../bonuses/BonusList.h"
+#include "../../entities/hero/HomelandRegalia.h"
 #include "../../bonuses/BonusSelector.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -69,6 +70,9 @@ void engagementAttackerFields(const CBattleInfoCallback & battle, EngagementPart
 		actorUnit.add(newHorizonsShroud::ambusherSpentMarker());
 	if(flank.shadowAssault)
 		victimUnit.add(newHorizonsShroud::shadowAssaultSpentMarker(flank.side));
+	if(flank.guarded && actor.alive())
+		for(const auto & bonus : homelandRegalia::flankingResistance())
+			actorUnit.add(bonus);
 	if(flank.evasiveShroud && actor.alive())
 	{
 		static const CSelector evasive([](const Bonus * bonus) { return newHorizonsShroud::isEvasiveShroudProtection(bonus); });

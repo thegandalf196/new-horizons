@@ -247,6 +247,25 @@ WRITERS = {
     "FrozenAttackResolution.cpp": {
         "resolveFrozenAttack": (1, WALKED, "Frozen and Shatter", ["newHorizonsFrozen::isFrozen"]),
     },
+    "ItemFallenEnemies.cpp": {
+        "count": (1, OUTSIDE, "marks a destroyed stack as counted, when the battle settles after an action", []),
+        "raise": (1, OUTSIDE, "Skeletons from a destroyed stack, when the battle settles after an action", []),
+        "spreadDread": (1, REMAINING, "enemy Morale after a stack is destroyed in melee: it decides later activations, "
+                        "so no damage, answer or count of this attack changes", []),
+        "sweep": (1, REMAINING, "a share of a melee blow on one more enemy next to the target, never the attacker or "
+                  "the target, whose forecast it leaves as it is", []),
+    },
+    "ItemRoundEffects.cpp": {
+        "cleanse": (2, OUTSIDE, "round", []),
+        "echoSpells": (2, OUTSIDE, "round", []),
+        "encourageSurvivors": (1, OUTSIDE, "round", []),
+        "frightenBloodied": (1, OUTSIDE, "round", []),
+        "guardAfterFlanking": (1, SHARED, "the Resistance of a flanker with the Homeland Regalia",
+                               ["homelandRegalia::flankingResistance"]),
+        "mendMostWounded": (1, OUTSIDE, "round", []),
+        "payInBlood": (1, OUTSIDE, "round", []),
+        "raiseFirstFallen": (2, OUTSIDE, "round", []),
+    },
     "NewHorizonsParalyzingGaze.cpp": {
         "applyAfterShot": (1, WALKED, "Paralyzing Gaze's mark", ["newHorizonsParalyzingGaze::marker"]),
         "consumeRetaliation": (2, WALKED, "Paralyzing Gaze answering in place of a retaliation",
