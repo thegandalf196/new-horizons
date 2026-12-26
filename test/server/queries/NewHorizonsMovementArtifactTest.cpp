@@ -577,7 +577,7 @@ TEST(RewardMapFormat, KeepsTheShareOfMovementAboveTheLimit)
 TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 {
 	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
-	give(hero, "core:helmOfHeavenlyEnlightenment", ArtifactPosition::HEAD);
+	give(hero, "new-horizons:doctorCap", ArtifactPosition::HEAD);
 	handler->onNewTurn();
 	hero->setNormalSpellPoints(hero->manaLimit());
 	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*hero, ArtifactPosition::FEET), 30);

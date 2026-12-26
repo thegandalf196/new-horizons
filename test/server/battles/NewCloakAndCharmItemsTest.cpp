@@ -25,12 +25,6 @@ protected:
 		return stack->valOfBonuses(Selector::type()(type).And(Selector::sourceTypeSel(BonusSource::ARTIFACT)));
 	}
 
-	void cast(const char * id, const CGHeroInstance * hero, const CStack * target)
-	{
-		spells::BattleCast event(battle(), hero, spells::Mode::HERO, spell(id));
-		event.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
-	}
-
 	void begin(bool firstRound = false) { itemRoundEffects::beginRound(*gameHandler, *battle(), firstRound); }
 
 	static int64_t lost(const CStack * stack) { return int64_t{stack->getMaxHealth()} * stack->unitBaseAmount() - stack->getAvailableHealth(); }
@@ -53,11 +47,12 @@ TEST_F(NewCloakAndCharmItemsTest, MantleHalvesTheFirstHarmfulSpellOnly)
 	EXPECT_TRUE(itemSpellRules::softenHarm(*men, slow));
 	EXPECT_EQ(slow.turnsRemain, 2);
 	EXPECT_EQ(slow.val, -4);
-	cast("core:magicArrow", defenderSideHero, men);
+	beginCombat();
+	castFreely("core:magicArrow", defenderSideHero, men);
 	const auto first = lost(men);
 	ASSERT_GT(first, 0);
 	EXPECT_FALSE(itemSpellRules::firstHostileSpellWaits(*others)) << "one spell for the whole army";
-	cast("core:magicArrow", defenderSideHero, others);
+	castFreely("core:magicArrow", defenderSideHero, others);
 	EXPECT_NEAR(static_cast<double>(lost(others)), 2.0 * static_cast<double>(first), 2);
 }
 
@@ -115,14 +110,15 @@ TEST_F(NewCloakAndCharmItemsTest, StormComesBackOnce)
 {
 	wear("new-horizons:bottledStorm", ArtifactPosition::NECK);
 	auto * target = enemy("core:naga");
-	cast("core:lightningBolt", attackerSideHero, target);
+	beginCombat();
+	castFreely("core:lightningBolt", attackerSideHero, target);
 	const auto first = lost(target);
 	ASSERT_GT(first, 1);
 	begin();
 	EXPECT_EQ(lost(target), first + first / 2);
 	begin();
 	EXPECT_EQ(lost(target), first + first / 2);
-	cast("core:lightningBolt", attackerSideHero, target);
+	castFreely("core:lightningBolt", attackerSideHero, target);
 	const auto after = lost(target);
 	begin();
 	EXPECT_EQ(lost(target), after) << "only the first spell of the battle";
@@ -176,8 +172,9 @@ TEST_F(NewCloakAndCharmItemsTest, MandrakeWorksOnceAWeek)
 	const auto regeneration = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell("new-horizons:regeneration")->getId()));
 	auto * men = own("core:swordsman");
 	auto * dead = own("core:skeleton", 1);
+	beginCombat();
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::WEEKLY_OPENING_SPELL,
-		BonusSource::HERO_SPECIAL, 3, BonusSourceID(), BonusSubtypeID(spell("new-horizons:regeneration")->getId())));
+		BonusSource::HERO_SPECIAL, 3, BonusSourceID(attackerSideHero->getHeroTypeID()), BonusSubtypeID(spell("new-horizons:regeneration")->getId())));
 	itemOpenings::castWaitingSpells(*gameHandler, *battle(), *attackerSideHero);
 	EXPECT_TRUE(men->hasBonus(regeneration));
 	EXPECT_FALSE(dead->hasBonus(regeneration));
@@ -221,8 +218,9 @@ TEST_F(NewCloakAndCharmItemsTest, SmallCharmsReachTheRightCreatures)
 	auto * elf = own("core:woodElf");
 	auto * men = own("core:swordsman", 1);
 	auto * dead = own("core:skeleton", 2);
-	EXPECT_EQ(fromItems(elf, BonusType::STACK_HEALTH), 10);
-	EXPECT_EQ(fromItems(men, BonusType::STACK_HEALTH), 0);
+	const auto raised = [](const CStack * stack) { return static_cast<int>(stack->getMaxHealth()) - static_cast<int>(stack->unitType()->getBaseHitPoints()); };
+	EXPECT_EQ(raised(elf), elf->unitType()->getBaseHitPoints() / 10);
+	EXPECT_EQ(raised(men), 0);
 	EXPECT_EQ(fromItems(men, BonusType::HP_REGENERATION), 5);
 	EXPECT_EQ(fromItems(dead, BonusType::HP_REGENERATION), 0);
 	EXPECT_EQ(fromItems(men, BonusType::PRIMARY_SKILL), -1);

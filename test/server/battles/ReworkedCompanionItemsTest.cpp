@@ -35,8 +35,8 @@ protected:
 TEST_F(ReworkedCompanionItemsTest, DragonShieldHalvesSmallHeroSpells)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:dragonScaleShield", ArtifactPosition::LEFT_HAND));
-	const auto * dragon = own("core:faerieDragon");
-	const auto * theirs = enemy("core:faerieDragon");
+	const auto * dragon = own("core:fairieDragon");
+	const auto * theirs = enemy("core:fairieDragon");
 	const auto * men = own("core:swordsman", 1);
 	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, dragon), 500);
 	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, theirs), 1000);
@@ -49,7 +49,7 @@ TEST_F(ReworkedCompanionItemsTest, DragonFatherGuardsEveryCreatureOnce)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:powerOfTheDragonFather", ArtifactPosition::TORSO));
 	const auto * men = own("core:swordsman");
-	const auto * dragon = own("core:faerieDragon", 1);
+	const auto * dragon = own("core:fairieDragon", 1);
 	EXPECT_EQ(spellDamage("core:magicArrow", defenderSideHero, men), 500);
 	EXPECT_EQ(spellDamage("core:magicArrow", defenderSideHero, dragon), 500) << "the Shield inside adds nothing";
 	EXPECT_EQ(men->valOfBonuses(BonusType::LEVEL_SPELL_IMMUNITY), 0);

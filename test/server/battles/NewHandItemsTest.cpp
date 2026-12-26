@@ -31,12 +31,6 @@ protected:
 		return stack->valOfBonuses(Selector::type()(type).And(Selector::sourceTypeSel(BonusSource::ARTIFACT)));
 	}
 
-	void cast(const char * id, const CGHeroInstance * hero, const CStack * target)
-	{
-		spells::BattleCast event(battle(), hero, spells::Mode::HERO, spell(id));
-		event.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
-	}
-
 	static std::shared_ptr<Bonus> harm(const char * id, int rounds)
 	{
 		auto result = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT, -1,
@@ -119,14 +113,15 @@ TEST_F(NewHandItemsTest, StormRodLetsLightningJumpOnce)
 	auto * neighbour = addStack(BattleSide::DEFENDER, creatureByName("core:naga"),
 		BattleHex(target->getPosition().toInt() - 1), 60);
 	auto * far = enemy("core:naga", 2);
+	beginCombat();
 	const auto before = std::array{target->getAvailableHealth(), neighbour->getAvailableHealth(), far->getAvailableHealth()};
-	cast("core:lightningBolt", attackerSideHero, target);
+	castFreely("core:lightningBolt", attackerSideHero, target);
 	const auto whole = before[0] - target->getAvailableHealth();
 	ASSERT_GT(whole, 0);
 	EXPECT_EQ(before[1] - neighbour->getAvailableHealth(), whole * 40 / 100);
 	EXPECT_EQ(far->getAvailableHealth(), before[2]);
 	const auto after = neighbour->getAvailableHealth();
-	cast("core:magicArrow", attackerSideHero, target);
+	castFreely("core:magicArrow", attackerSideHero, target);
 	EXPECT_EQ(neighbour->getAvailableHealth(), after) << "no other spell jumps";
 }
 
@@ -178,6 +173,7 @@ TEST_F(NewHandItemsTest, ShieldTurnsOneSpellForTheWholeArmy)
 	auto * men = own("core:swordsman");
 	auto * others = own("core:swordsman", 1);
 	auto * theirs = enemy("core:naga");
+	beginCombat();
 	EXPECT_FALSE(newHorizonsMirrorScales::ready(*men)) << "the item is not the creature's own ability";
 	EXPECT_TRUE(newHorizonsMirrorScales::itemReady(*battle(), *men));
 	EXPECT_FALSE(newHorizonsMirrorScales::itemReady(*battle(), *theirs));
@@ -189,11 +185,11 @@ TEST_F(NewHandItemsTest, ShieldTurnsOneSpellForTheWholeArmy)
 	ASSERT_NE(turned(men), nullptr);
 	EXPECT_EQ(turned(men)->unitSide(), BattleSide::DEFENDER);
 	const auto health = men->getAvailableHealth();
-	cast("core:magicArrow", defenderSideHero, men);
+	castFreely("core:magicArrow", defenderSideHero, men);
 	EXPECT_EQ(men->getAvailableHealth(), health);
 	EXPECT_EQ(turned(men), nullptr);
 	EXPECT_EQ(turned(others), nullptr);
-	cast("core:magicArrow", defenderSideHero, others);
+	castFreely("core:magicArrow", defenderSideHero, others);
 	EXPECT_LT(others->getAvailableHealth(), others->getMaxHealth() * 100);
 }
 

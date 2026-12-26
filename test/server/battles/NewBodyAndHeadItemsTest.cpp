@@ -91,9 +91,12 @@ TEST_F(NewBodyAndHeadItemsTest, SpellPowerOfGroups)
 	EXPECT_EQ(gainedPower("core:cure"), 0);
 	takeOff(ArtifactPosition::HEAD);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:astrologerTurban")), ArtifactPosition::HEAD);
-	ASSERT_EQ(gameHandler->gameState().getCalendar().getDayOfWeek(), 1);
+	gameState()->day = 1;
 	EXPECT_EQ(gainedPower("core:bless"), 10) << "Light on the first day";
 	EXPECT_EQ(gainedPower("core:curse"), 0);
+	gameState()->day = 7;
+	EXPECT_EQ(gainedPower("core:bless"), 5) << "every School on the seventh day";
+	EXPECT_EQ(gainedPower("core:curse"), 5);
 }
 
 TEST_F(NewBodyAndHeadItemsTest, PlumedHelmMakesOrdersMoreEfficient)

@@ -186,16 +186,16 @@ TEST_F(ResistanceEffectCastsTest, PreciseCastingComesFromARealHerosOwnCastOnly)
 	EXPECT_EQ(slowPenaltyOf(*resistant)->val, resistance::resistedMagnitude(whole, 3000, resistance::MagnitudeRounding::NEAREST));
 }
 
-TEST_F(ResistanceEffectCastsTest, TheOrbOfVulnerabilityLeavesARealCastWhole)
+TEST_F(ResistanceEffectCastsTest, TheOrbOfVulnerabilityHalvesWhatARealCastMeets)
 {
 	equipCaster = [this](CGHeroInstance &)
 	{
 		giveArtifact(attackerSideHero, ArtifactID(RESISTANCE_CAST_ORB_OF_VULNERABILITY), ArtifactPosition::MISC1);
 	};
 	prepare(SpellID::SLOW, 50);
-	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *resistant).value_or(0), 0);
+	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *resistant).value_or(0), 2500);
 	castAtBoth(SpellID::SLOW);
-	EXPECT_EQ(slowPenaltyOf(*resistant)->val, slowPenaltyOf(*plain)->val);
+	EXPECT_EQ(slowPenaltyOf(*resistant)->val, resistance::resistedMagnitude(slowPenaltyOf(*plain)->val, 2500, resistance::MagnitudeRounding::NEAREST));
 }
 
 TEST_F(ResistanceEffectCastsTest, CreatureAfflictionsShortenOnceWithoutCasterPerks)

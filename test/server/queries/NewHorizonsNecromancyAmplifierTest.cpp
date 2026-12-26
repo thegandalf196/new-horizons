@@ -321,6 +321,14 @@ protected:
 	const Worn boots{"core:deadMansBoots", ArtifactPosition::FEET};
 	const Worn cloak{"core:cloakOfTheUndeadKing", ArtifactPosition::SHOULDERS};
 
+	/// 25 points from two single items; no item of the current set gives such points alone.
+	void lendSinglePoints() const
+	{
+		for(const auto & [item, points] : {std::pair{amulet, 10}, std::pair{boots, 15}})
+			attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::UNDEAD_RAISE_PERCENTAGE,
+				BonusSource::ARTIFACT, points, BonusSourceID(ArtifactID(ArtifactID::decode(item.artifact)))));
+	}
+
 	/// Skeletons a hero with this rank of Necromancy (0: without the Skill) raises.
 	int32_t raised(int rank, const std::vector<Worn> & equipment, bool amplifier = false)
 	{
@@ -349,29 +357,9 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsNecromancyArtifactTest, AmuletOfTheUndertakerAddsFivePoints)
+TEST_F(NewHorizonsNecromancyArtifactTest, ThePartsOfTheCloakRaiseNoMoreSkeletons)
 {
-	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet}), 15);
-}
-
-TEST_F(NewHorizonsNecromancyArtifactTest, VampiresCowlAddsTenPoints)
-{
-	EXPECT_EQ(raised(MasteryLevel::BASIC, {cowl}), 20);
-}
-
-TEST_F(NewHorizonsNecromancyArtifactTest, DeadMansBootsAddFifteenPoints)
-{
-	EXPECT_EQ(raised(MasteryLevel::EXPERT, {boots}), 45);
-}
-
-TEST_F(NewHorizonsNecromancyArtifactTest, AllArtifactsTogetherAddAtMostFifteenPoints)
-{
-	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet, cowl, boots}), 25);
-}
-
-TEST_F(NewHorizonsNecromancyArtifactTest, TheAmplifierCountsBesideTheArtifactLimit)
-{
-	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet, cowl, boots}, true), 35);
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {amulet, cowl, boots}), 10);
 }
 
 TEST_F(NewHorizonsNecromancyArtifactTest, ThePartsDoNothingForAHeroWithoutNecromancy)
@@ -379,18 +367,29 @@ TEST_F(NewHorizonsNecromancyArtifactTest, ThePartsDoNothingForAHeroWithoutNecrom
 	EXPECT_EQ(raised(MasteryLevel::NONE, {amulet, cowl, boots}), 0);
 }
 
-// The parts still count, limited to 15; the Cloak's own 10 come on top of that limit.
-TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingAddsTenPointsAboveTheLimitOfItsParts)
+TEST_F(NewHorizonsNecromancyArtifactTest, SingleItemsTogetherAddAtMostFifteenPoints)
 {
-	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak}), 30 + 15 + 10);
+	lendSinglePoints();
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {}), 10 + 15);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, TheAmplifierCountsBesideTheArtifactLimit)
+{
+	lendSinglePoints();
+	EXPECT_EQ(raised(MasteryLevel::BASIC, {}, true), 10 + 15 + 10);
+}
+
+TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingAddsTenPoints)
+{
+	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak}), 30 + 10);
 }
 
 TEST_F(NewHorizonsNecromancyArtifactTest, ALooseArtifactBesideTheCloakAddsNothing)
 {
-	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak, amulet}), 30 + 15 + 10);
+	EXPECT_EQ(raised(MasteryLevel::EXPERT, {cloak, amulet}), 30 + 10);
 }
 
 TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingRaisesForAnyHeroAsBasicNecromancy)
 {
-	EXPECT_EQ(raised(MasteryLevel::NONE, {cloak}), 10 + 15 + 10);
+	EXPECT_EQ(raised(MasteryLevel::NONE, {cloak}), 10 + 10);
 }

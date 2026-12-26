@@ -4,9 +4,14 @@
 #include "HeroCommandFixture.h"
 
 #include "../../../lib/GameConstants.h"
+#include "../../../lib/CStack.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/BattleInfo.h"
+#include "../../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ISpellMechanics.h"
+#include "../../../server/ServerSpellCastEnvironment.h"
 
 /// A battle in which one item is worn. Both sides field the same creatures and only
 /// the attacking hero wears an item, so a difference between the sides comes from that item.
@@ -44,14 +49,37 @@ protected:
 		startBattle();
 	}
 
+	/// 100 creatures that came with the army. A stack from addStack() counts as summoned,
+	/// and most items take no notice of summoned stacks.
+	CStack * fieldStack(BattleSide side, const CreatureID & creature, const BattleHex & position)
+	{
+		const auto id = battle()->battleNextUnitId();
+		battle()->generateNewStack(id, CStackBasicDescriptor(creature, 100), side, SlotID(0), position);
+		auto * stack = battle()->getStack(id);
+		stack->localInit(battle());
+		battle()->nodeHasChanged();
+		return stack;
+	}
+
 	CStack * own(const char * creature, int place = 0)
 	{
-		return addStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(leftHex - 4 * GameConstants::BFIELD_WIDTH + place * row), 100);
+		return fieldStack(BattleSide::ATTACKER, creatureByName(creature), BattleHex(leftHex - 4 * GameConstants::BFIELD_WIDTH + place * row));
 	}
 
 	CStack * enemy(const char * creature, int place = 0)
 	{
-		return addStack(BattleSide::DEFENDER, creatureByName(creature), BattleHex(rightHex + 1 - 4 * GameConstants::BFIELD_WIDTH + place * row), 100);
+		return fieldStack(BattleSide::DEFENDER, creatureByName(creature), BattleHex(rightHex + 1 - 4 * GameConstants::BFIELD_WIDTH + place * row));
+	}
+
+	/// The hero casts outside the usual limit of one action each round.
+	void castFreely(const char * id, const CGHeroInstance * hero, const CStack * target)
+	{
+		const auto side = hero == attackerSideHero ? BattleSide::ATTACKER : BattleSide::DEFENDER;
+		setTestSpellPointTotal(side == BattleSide::ATTACKER ? attackerSideHero : defenderSideHero, 100);
+		battle()->getSide(side).heroActionAllowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::SPELL,
+			HeroActionAllowanceState::GrantSource::OTHER, battle()->getRound());
+		spells::BattleCast event(battle(), hero, spells::Mode::HERO, SpellID(SpellID::decode(id)).toSpell());
+		event.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
 	}
 
 	int64_t damage(const CStack * attacker, const CStack * defender, bool ranged = false) const

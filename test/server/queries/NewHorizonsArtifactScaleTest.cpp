@@ -126,8 +126,9 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	ASSERT_NE(vialHero, nullptr);
 	ASSERT_NE(dragonBaseline, nullptr);
 
-	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 40);
-	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 40);
+	// The Helm strengthens Light spells and leaves the attributes alone.
+	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
+	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 10);
 
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
 	CGameHandler gameHandler(server, gameState());
@@ -150,11 +151,11 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	const int gladiusAttackWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	const int gladiusDefenseWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
 	removeEquippedArtifact(gladiusHero, titansGladius);
-	EXPECT_EQ(gladiusAttackWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK), 60);
-	EXPECT_EQ(gladiusDefenseWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE), -15);
+	EXPECT_EQ(gladiusAttackWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK), 1) << "15% of the hero's own 10";
+	EXPECT_EQ(gladiusDefenseWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE), -2);
 
 	const auto manaCapacityWithHelmet = knowledgeHero->manaLimit();
-	ASSERT_EQ(manaCapacityWithHelmet, 40);
+	ASSERT_EQ(manaCapacityWithHelmet, 10);
 	SetMana fillMana(knowledgeHero->id, SetMana::Operation::SET_NORMAL, manaCapacityWithHelmet);
 	gameState()->apply(fillMana);
 	ASSERT_EQ(knowledgeHero->getNormalSpellPoints(), manaCapacityWithHelmet);

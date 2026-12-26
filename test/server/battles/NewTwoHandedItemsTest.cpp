@@ -224,9 +224,7 @@ TEST_F(NewTwoHandedItemsTest, ThinMoonShinesOnTheFirstSpell)
 	EXPECT_EQ(power(), 70);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*attackerSideHero), 2500);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*defenderSideHero), 0);
-	auto * target = enemy("core:naga");
-	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell("core:magicArrow"));
-	event.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
+	battle()->getSide(BattleSide::ATTACKER).usedSpellsHistory.push_back(spell("core:magicArrow")->getId());
 	settle();
 	EXPECT_EQ(power(), 50);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*attackerSideHero), 0);
@@ -238,14 +236,10 @@ TEST_F(NewTwoHandedItemsTest, FrostSpellsSlow)
 	const auto slowed = [](const CStack * stack) { return stack->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell("core:slow")->getId()))); };
 	auto * frozen = enemy("core:naga");
 	auto * struckByLightning = enemy("core:naga", 1);
-	const auto cast = [this](const char * id, const CStack * target)
-	{
-		spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell(id));
-		event.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
-	};
-	cast("core:lightningBolt", struckByLightning);
+	beginCombat();
+	castFreely("core:lightningBolt", attackerSideHero, struckByLightning);
 	EXPECT_FALSE(slowed(struckByLightning));
-	cast("core:iceBolt", frozen);
+	castFreely("core:iceBolt", attackerSideHero, frozen);
 	EXPECT_TRUE(slowed(frozen));
 }
 

@@ -573,9 +573,10 @@ TEST_F(NewHorizonsLearningArtifactTest, StoicWatchmanTeachesTheHighestSpellUpToL
 	EXPECT_EQ(learnedAfterVictory({"core:stoicWatchman"}, everyLevel), std::set<SpellID>{SpellID::INFERNO});
 }
 
-TEST_F(NewHorizonsLearningArtifactTest, EmblemOfCognizanceTeachesTheHighestSpellOfAnyLevel)
+// It also lends Eagle Eye, which teaches the other spells of the enemy hero.
+TEST_F(NewHorizonsLearningArtifactTest, EmblemOfCognizanceTeachesTheHighestSpellAndLendsEagleEye)
 {
-	EXPECT_EQ(learnedAfterVictory({"core:emblemOfCognizance"}, everyLevel), std::set<SpellID>{SpellID::CHAIN_LIGHTNING});
+	EXPECT_EQ(learnedAfterVictory({"core:emblemOfCognizance"}, everyLevel), std::set<SpellID>(everyLevel.begin(), everyLevel.end()));
 }
 
 TEST_F(NewHorizonsLearningArtifactTest, TwoLearningArtifactsTeachOneSpellByTheBetterLimit)
