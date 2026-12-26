@@ -4729,7 +4729,7 @@
 			"SHOULDERS"
 		],
 		"class": "RELIC",
-		"value": 21000,
+		"value": 17000,
 		"components": [
 			"core:statesmansMedal",
 			"core:diplomatsRing",

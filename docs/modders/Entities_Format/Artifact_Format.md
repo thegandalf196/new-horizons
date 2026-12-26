@@ -53,6 +53,10 @@ In order to make functional artifact you also need:
 	"slot":	"HEAD", 
 	"slot":	[ "LEFT_HAND", "RIGHT_HAND" ],
 
+	// Slots that the artifact closes while a hero wears it, besides its own. They must be free when it is put on.
+	// A combined artifact closes such slots of its parts too. Used for items that take both hands.
+	"alsoOccupies": [ "LEFT_HAND" ],
+
 	// Cost of this artifact, in gold
 	"value": 12000, 
 

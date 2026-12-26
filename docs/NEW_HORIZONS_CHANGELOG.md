@@ -76,6 +76,31 @@ versions.
 
 ### Artifacts
 
+- **126 new artifacts.** They appear on random maps, in rewards and at the
+  Artifact Merchants. Each has one or two effects that its text states in full.
+  - **Two-handed weapons and staves** take the place of a weapon and a shield.
+    One sweeps through a second enemy, one makes the fallen rise as Skeletons
+    until the battle ends, one Slows all that its Frost spells hurt.
+  - **Items that lend a perk** to a hero who has the Skill at the right rank.
+    With the Splitlight Prism you choose the perk yourself, once a week.
+  - **Items for Siege and Supply** help your war machines, your Tent and your Cart.
+  - **Items for the map**: passage without a fight, cheaper buildings, Gold for
+    towns without a hero, more Movement on difficult land.
+- **Six new combinations.** Collect all the parts and put them together.
+  - **Homeland Regalia**: the Skill that only the hero's own town teaches is
+    almost one rank stronger, and it has one more effect. The artifact window
+    shows what it does for your hero.
+  - **Marshal's Panoply**: the first Order in each battle also holds through the next round.
+  - **The Living Wall**: your stacks can retaliate once more each round while they Hold.
+  - **The Breaker's Harness**: your Catapult fires once before the battle when you attack a town.
+  - **The Four Elements**: after a damaging spell of one element, the next of a
+    different element deals 20% more damage.
+  - **Vestments of the Night**: the first spell of the enemy hero in each battle
+    costs twice its Mana.
+- **There is a Tome for each of the six Schools,** and all of them can be found
+  again. The Tomes of Shadow and Chaos are new.
+- **Artifacts together have limits:** 60% more damage for one element, 40 Siege
+  and 40 Supply. The texts of these artifacts say so.
 - **Eighty-one artifacts have a clear effect of their own.** Most of them gave
   only points of Attack, Defense, Spell Power or Knowledge before. Damage
   percentages add to the other damage bonuses of an attack.
