@@ -313,4 +313,31 @@ TEST_F(CaravanTest, AKnownBlockIsStillRefused)
 	EXPECT_EQ(troopCount(*origin, archer), 11);
 	EXPECT_TRUE(gameState()->caravans.empty());
 }
+
+TEST_F(CaravanTest, WhatACaravanTakesFromADwellingStaysSecret)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	revealMap(enemy);
+	startFogOfWar();
+	ASSERT_FALSE(gameState()->sightWatch.isSeenNow(*gameState(), gameState()->getPlayerTeam(enemy)->id, firstDwelling->visitablePos()));
+	const auto stockFor = [&](PlayerColor player)
+	{
+		return dynamic_cast<const CGDwelling &>(*makeCallback(player)->getObj(firstDwelling->id)).creatures.front().first;
+	};
+	SetResources treasury;
+	treasury.mode = ChangeValueMode::ABSOLUTE;
+	treasury.player = owner;
+	treasury.res = firstDwelling->getTotalRecruitmentCost(archer, 3);
+	gameState()->apply(treasury);
+
+	CaravanCommand order;
+	order.action = caravans::Action::Recruit;
+	order.player = owner;
+	order.destination = target->id;
+	order.expectedNextId = gameState()->nextCaravanId;
+	order.purchases = {{firstDwelling->id, 0, archer, 3}};
+	ASSERT_TRUE(handler->handleCaravanCommand(order));
+	EXPECT_EQ(stockFor(owner), 5U);
+	EXPECT_EQ(stockFor(enemy), 8U);
+}
 }

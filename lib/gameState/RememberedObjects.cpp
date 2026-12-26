@@ -17,6 +17,7 @@
 #include "../mapObjects/ObjectTemplate.h"
 #include "../mapping/CMap.h"
 #include "../networkPacks/NetPackVisitor.h"
+#include "../networkPacks/CaravanPacks.h"
 #include "../networkPacks/PacksForClient.h"
 #include "../serializer/CMemorySerializer.h"
 
@@ -85,6 +86,12 @@ public:
 			visitRebalanceStacks(move);
 	}
 	void visitSetAvailableCreatures(SetAvailableCreatures & pack) override { memory.expectAct(gs, pack.tid); }
+	/// The towns it serves are remembered anyway.
+	void visitCaravanUpdate(CaravanUpdate & pack) override
+	{
+		for(const auto & order : pack.purchases)
+			memory.expectAct(gs, order.dwelling);
+	}
 	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override { actOrRenewal(pack.id); }
 	void visitSetRewardableConfiguration(SetRewardableConfiguration & pack) override { actOrRenewal(pack.objectID); }
 	void visitRemoveObject(RemoveObject & pack) override { memory.expectChange(gs, pack.objectID); }
