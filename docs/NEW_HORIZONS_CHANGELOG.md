@@ -14,6 +14,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Status words no longer cross the frame of the creature panel.** HOLDING,
   DEFEND, WAIT, SHIELD and the others stand at the top of the portrait.
 
+### Computer players
+
+- **A new day starts sooner still.** The pause between the last turn of a day
+  and the next day fell from about 107 to about 75 milliseconds in the same long
+  measured game.
+
 ## 0.96.0-beta.2 — Released 2026-12-25
 
 A New Knight and Shorter Waits
