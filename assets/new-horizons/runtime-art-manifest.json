@@ -74231,6 +74231,86 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breachPauldron-44.png",
+      "selection": "Breach Pauldron: 44x44 inventory picture",
+      "sha256": "a824d438709b4fe5db3ef45748ef1b4bf35d6e81430b40b1101b53f4aa6d230c",
+      "size": 3479,
+      "source": "Mods/new-horizons/Artifacts/breachPauldron-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breachPauldron-58x64.png",
+      "selection": "Breach Pauldron: 58x64 reward picture",
+      "sha256": "f13efb8ce47c3c1e822b55d69096332f470a620216c47677ecec2fe1038c91b8",
+      "size": 7871,
+      "source": "Mods/new-horizons/Artifacts/breachPauldron-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breachPauldron-map-frame.png",
+      "selection": "Breach Pauldron: 64x32 adventure map picture",
+      "sha256": "f6e9fd361d999c440c58dc5faea65c86940154ff0e8e46c6fae91391b23d345e",
+      "size": 2182,
+      "source": "Mods/new-horizons/Artifacts/breachPauldron-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breachPauldron-map.json",
+      "selection": "Breach Pauldron: adventure map animation",
+      "sha256": "4a4743f10671530aa19f8d11143dfdd7d07accef85f5fd4583cbc69a8199db4d",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/breachPauldron-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breakerHarness-44.png",
+      "selection": "The Breaker's Harness: 44x44 inventory picture",
+      "sha256": "81e7d5bde9f09b9f8ee64e1dae462ca562eb32e492d225827b32c4b8f8d3dae5",
+      "size": 4239,
+      "source": "Mods/new-horizons/Artifacts/breakerHarness-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breakerHarness-58x64.png",
+      "selection": "The Breaker's Harness: 58x64 reward picture",
+      "sha256": "7ec076a78289d22fe5a9a1dfd7100eb2331fc05c9283d2a5c58cfa9b6af0ff45",
+      "size": 8124,
+      "source": "Mods/new-horizons/Artifacts/breakerHarness-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breakerHarness-map-frame.png",
+      "selection": "The Breaker's Harness: 64x32 adventure map picture",
+      "sha256": "768fd39cb7444a1424f8c53a2ad2c07902a03c5d50b7d36a7b301a75a7283b1a",
+      "size": 2454,
+      "source": "Mods/new-horizons/Artifacts/breakerHarness-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/breakerHarness-map.json",
+      "selection": "The Breaker's Harness: adventure map animation",
+      "sha256": "7c2187181d2e62c7cb3a53a1ef4ac4a2c839a44e66efc9eb4b086992b6d8882e",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/breakerHarness-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/briarBloodRing-44.png",
       "selection": "Briar-Blood Ring: 44x44 inventory picture",
       "sha256": "a1ce132b0d8f710de489b1940daa340029ebec13241d5ee53f094e291b04a510",
@@ -74266,6 +74346,46 @@
       "sha256": "d643ccac1419ba7397f6acac17bd39b6547d4cc12967e80bb5c69e3ca4f6291a",
       "size": 151,
       "source": "Mods/new-horizons/Artifacts/briarBloodRing-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/captainGorget-44.png",
+      "selection": "Captain's Gorget: 44x44 inventory picture",
+      "sha256": "76b67c9f36cd8553f707f0a561354969390de525c987589b55eaa829099a0cba",
+      "size": 3264,
+      "source": "Mods/new-horizons/Artifacts/captainGorget-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/captainGorget-58x64.png",
+      "selection": "Captain's Gorget: 58x64 reward picture",
+      "sha256": "4efdd07573241f00f31e6093770b6c207e268ac244baed94d58e7f402893e914",
+      "size": 7429,
+      "source": "Mods/new-horizons/Artifacts/captainGorget-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/captainGorget-map-frame.png",
+      "selection": "Captain's Gorget: 64x32 adventure map picture",
+      "sha256": "8b791cb93d662581524703d389d2ffe9b06bf9bdb846eb86651c8f4b784ea2fc",
+      "size": 2036,
+      "source": "Mods/new-horizons/Artifacts/captainGorget-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/captainGorget-map.json",
+      "selection": "Captain's Gorget: adventure map animation",
+      "sha256": "d5f17fad2421e99650ffa582157ef491d9d08f350b7efcfafd8d7bab4b6226c8",
+      "size": 150,
+      "source": "Mods/new-horizons/Artifacts/captainGorget-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -75111,6 +75231,86 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/foundationMaul-44.png",
+      "selection": "Foundation Maul: 44x44 inventory picture",
+      "sha256": "69a91e4d3bc4d07fa2c8781a4f627df911d8002860eef5f02fc7f40f29ce7111",
+      "size": 2518,
+      "source": "Mods/new-horizons/Artifacts/foundationMaul-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/foundationMaul-58x64.png",
+      "selection": "Foundation Maul: 58x64 reward picture",
+      "sha256": "16cdcdc49565de57f3a6f5efc46ef13c0a508f09355d7c31fba3e72f52c1ad5d",
+      "size": 6867,
+      "source": "Mods/new-horizons/Artifacts/foundationMaul-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/foundationMaul-map-frame.png",
+      "selection": "Foundation Maul: 64x32 adventure map picture",
+      "sha256": "0f47928b00e48da38ec21600a8cf9f57e45a119f532397a316604a594b807f9a",
+      "size": 1624,
+      "source": "Mods/new-horizons/Artifacts/foundationMaul-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/foundationMaul-map.json",
+      "selection": "Foundation Maul: adventure map animation",
+      "sha256": "3245020893c9bbcf2fc3d605211fb93234dbf1fbfbbce706b99c8d1487a707f8",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/foundationMaul-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/fourElements-44.png",
+      "selection": "The Four Elements: 44x44 inventory picture",
+      "sha256": "89ef51f5dac1f3470db75bd163a5641e03906b548a2f4fd665dcdaf689b15d6e",
+      "size": 4011,
+      "source": "Mods/new-horizons/Artifacts/fourElements-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/fourElements-58x64.png",
+      "selection": "The Four Elements: 58x64 reward picture",
+      "sha256": "2be38edcc95f213e5c8d848fa8f3858407d518ab82677643d9e30ef0824e3788",
+      "size": 8233,
+      "source": "Mods/new-horizons/Artifacts/fourElements-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/fourElements-map-frame.png",
+      "selection": "The Four Elements: 64x32 adventure map picture",
+      "sha256": "67aa2e7d8b7f8d22e886659efd85af7e5e86a3fe32a2c896e263cb534f3ca2bb",
+      "size": 2388,
+      "source": "Mods/new-horizons/Artifacts/fourElements-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/fourElements-map.json",
+      "selection": "The Four Elements: adventure map animation",
+      "sha256": "9c923a2cd579d00f2e2c75d584abb583c8cb42320c24b1a009e87aec19fd2980",
+      "size": 149,
+      "source": "Mods/new-horizons/Artifacts/fourElements-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/gatebreakerMace-44.png",
       "selection": "Gatebreaker Mace: 44x44 inventory picture",
       "sha256": "bf01cf8aad9f6141a494c0b0b612b2b8997b202375c429a8c024a6ec4172b9db",
@@ -75591,6 +75791,46 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/hazelWand-44.png",
+      "selection": "Hazel Wand: 44x44 inventory picture",
+      "sha256": "dbea075729aef129abfdd7f4e06ed560c4cbbd0d74757bf8cad907d0a3825a84",
+      "size": 1945,
+      "source": "Mods/new-horizons/Artifacts/hazelWand-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/hazelWand-58x64.png",
+      "selection": "Hazel Wand: 58x64 reward picture",
+      "sha256": "6afb89db127340b6ae908c261c288c3c2030ebb66a080b8648118782e0b3cbe8",
+      "size": 6919,
+      "source": "Mods/new-horizons/Artifacts/hazelWand-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/hazelWand-map-frame.png",
+      "selection": "Hazel Wand: 64x32 adventure map picture",
+      "sha256": "0534d92487139c3efa03e181284682c796168370aa0ae8a69aadd763ccd8c147",
+      "size": 1354,
+      "source": "Mods/new-horizons/Artifacts/hazelWand-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/hazelWand-map.json",
+      "selection": "Hazel Wand: adventure map animation",
+      "sha256": "fb473f3a3557ddf3eb6cb2febf0e71324a5c624dcf17724f353cbb0afb3e54f0",
+      "size": 146,
+      "source": "Mods/new-horizons/Artifacts/hazelWand-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/headsmanBroadblade-44.png",
       "selection": "Headsman's Broadblade: 44x44 inventory picture",
       "sha256": "d0234022e5ae2ee72e63aef7935f160cd5e4d7e340e21e14850e39d8321182ea",
@@ -75631,6 +75871,46 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/headsmanMask-44.png",
+      "selection": "Mask of the Headsman: 44x44 inventory picture",
+      "sha256": "11d6966405e4dbbad7c8162ca7d98b64d70fadb89b504d1028c6d9122c32ec04",
+      "size": 3492,
+      "source": "Mods/new-horizons/Artifacts/headsmanMask-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/headsmanMask-58x64.png",
+      "selection": "Mask of the Headsman: 58x64 reward picture",
+      "sha256": "6635d11c95eec741cdefebff23550fe69f79302a8fbd91ddc3e26602d46374ec",
+      "size": 7737,
+      "source": "Mods/new-horizons/Artifacts/headsmanMask-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/headsmanMask-map-frame.png",
+      "selection": "Mask of the Headsman: 64x32 adventure map picture",
+      "sha256": "0a65564f9e023ab6dd05ed1dbd5f0fd0f35f7138668d7a86e5299fa5a082f883",
+      "size": 2211,
+      "source": "Mods/new-horizons/Artifacts/headsmanMask-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/headsmanMask-map.json",
+      "selection": "Mask of the Headsman: adventure map animation",
+      "sha256": "7928959312fe38c984b070776dc2db6a057e040ef2ba05738b9bc4942b9b4edf",
+      "size": 149,
+      "source": "Mods/new-horizons/Artifacts/headsmanMask-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/heartwoodBow-44.png",
       "selection": "Heartwood Bow: 44x44 inventory picture",
       "sha256": "c0ce0d1a5c83ce7a1d18ce1c9aa1a26250c69846e4507e8cb5208f435a110e4e",
@@ -75666,6 +75946,46 @@
       "sha256": "32d3513bfab329e15ba3ffa2ccde082b2fe12a9a8bca4bef3a4de7961e5d3c69",
       "size": 149,
       "source": "Mods/new-horizons/Artifacts/heartwoodBow-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/herbalistBasket-44.png",
+      "selection": "Herbalist's Basket: 44x44 inventory picture",
+      "sha256": "82ddcc5f05e21b09d9b389f1bccc1b97210161b0958628bdd6c405822c06f2bc",
+      "size": 3969,
+      "source": "Mods/new-horizons/Artifacts/herbalistBasket-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/herbalistBasket-58x64.png",
+      "selection": "Herbalist's Basket: 58x64 reward picture",
+      "sha256": "c11cf26545a1eb2cc7655c842d3643e1fa39b3e9e4afa4931a791a73c777a2ab",
+      "size": 8274,
+      "source": "Mods/new-horizons/Artifacts/herbalistBasket-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/herbalistBasket-map-frame.png",
+      "selection": "Herbalist's Basket: 64x32 adventure map picture",
+      "sha256": "74756a29a36b88840e6d8c1965cd253ee595aac006611af5713586dbe81f7c2d",
+      "size": 2493,
+      "source": "Mods/new-horizons/Artifacts/herbalistBasket-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/herbalistBasket-map.json",
+      "selection": "Herbalist's Basket: adventure map animation",
+      "sha256": "791cc417ae5e527300817d3b5ab4a4ec74ef566e029dd48bf126ae432345a022",
+      "size": 152,
+      "source": "Mods/new-horizons/Artifacts/herbalistBasket-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -75746,6 +76066,46 @@
       "sha256": "b5d56fcc84078e4d9829be182a83744cd60913d0acc8267a57a3bd8afd1b49e2",
       "size": 151,
       "source": "Mods/new-horizons/Artifacts/hoarfrostShard-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/homelandRegalia-44.png",
+      "selection": "Homeland Regalia: 44x44 inventory picture",
+      "sha256": "e532e4d083d8aa9cdc0c3b25c8de3fb2b436a7cc4c0efd240202aa93b22bc82f",
+      "size": 3737,
+      "source": "Mods/new-horizons/Artifacts/homelandRegalia-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/homelandRegalia-58x64.png",
+      "selection": "Homeland Regalia: 58x64 reward picture",
+      "sha256": "f03221446cc13803d801a4b7e9ce7913ea93c2a8b6fa1f3545eb95e2f2343fd4",
+      "size": 8304,
+      "source": "Mods/new-horizons/Artifacts/homelandRegalia-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/homelandRegalia-map-frame.png",
+      "selection": "Homeland Regalia: 64x32 adventure map picture",
+      "sha256": "5f8da28365b81e6020f48e011406a8b614d6138364a79f963b1e6a9b838f1da5",
+      "size": 2230,
+      "source": "Mods/new-horizons/Artifacts/homelandRegalia-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/homelandRegalia-map.json",
+      "selection": "Homeland Regalia: adventure map animation",
+      "sha256": "596dec45f50c8f3612f9b745e084c51330d0bc093799e27d3e7c251ddc95d546",
+      "size": 152,
+      "source": "Mods/new-horizons/Artifacts/homelandRegalia-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -76191,6 +76551,46 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/livingWall-44.png",
+      "selection": "The Living Wall: 44x44 inventory picture",
+      "sha256": "9a343c61a87b1e80360e85d28c23ec418ba23910a4e2e03e17d69cb6965069ce",
+      "size": 3237,
+      "source": "Mods/new-horizons/Artifacts/livingWall-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/livingWall-58x64.png",
+      "selection": "The Living Wall: 58x64 reward picture",
+      "sha256": "e6f4390b04160d85aab6a5853ada9e679c84c5ec3398b45e2ac537f2aeeb4ddd",
+      "size": 7622,
+      "source": "Mods/new-horizons/Artifacts/livingWall-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/livingWall-map-frame.png",
+      "selection": "The Living Wall: 64x32 adventure map picture",
+      "sha256": "decac88dca2d552227d655a18d8de94e78f1e95685dc6dab6ca1fa94082fe8da",
+      "size": 1982,
+      "source": "Mods/new-horizons/Artifacts/livingWall-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/livingWall-map.json",
+      "selection": "The Living Wall: adventure map animation",
+      "sha256": "b1ecb4669e9b5fee1b2b5fad527fa5ac9fd8594d2878d01a223e2112a0fff7f6",
+      "size": 147,
+      "source": "Mods/new-horizons/Artifacts/livingWall-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/longMarchStandard-44.png",
       "selection": "Standard of the Long March: 44x44 inventory picture",
       "sha256": "de1e45d79cc123817b96c80478e958e4e157beccfcdd8247d10deef3ac5172f1",
@@ -76426,6 +76826,46 @@
       "sha256": "e6be80caa6362f34a43e953e635237cbe9af6ad9a541cce8d1550dd50140096a",
       "size": 148,
       "source": "Mods/new-horizons/Artifacts/marshalHelm-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/marshalPanoply-44.png",
+      "selection": "Marshal's Panoply: 44x44 inventory picture",
+      "sha256": "b5eaec7fcf58be41f0d7a2345c5e3407916c50bd93cd2278d1a910ce389cde3b",
+      "size": 3910,
+      "source": "Mods/new-horizons/Artifacts/marshalPanoply-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/marshalPanoply-58x64.png",
+      "selection": "Marshal's Panoply: 58x64 reward picture",
+      "sha256": "1d74ed53b0551f624e0b3cfc88ec22da8b0c252f81396f046e26b072a01bf2ed",
+      "size": 8152,
+      "source": "Mods/new-horizons/Artifacts/marshalPanoply-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/marshalPanoply-map-frame.png",
+      "selection": "Marshal's Panoply: 64x32 adventure map picture",
+      "sha256": "4351db9d71dade513e89872eee4260bed80e895b312468f22173e9e95355a703",
+      "size": 2297,
+      "source": "Mods/new-horizons/Artifacts/marshalPanoply-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/marshalPanoply-map.json",
+      "selection": "Marshal's Panoply: adventure map animation",
+      "sha256": "5714a76b8e218010c1825ac075f63411afa7234aa83f44181d284946222f0a19",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/marshalPanoply-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -76788,6 +77228,86 @@
       "source": "Mods/new-horizons/Artifacts/mothInAmber-map.json"
     },
     {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/nightVestments-44.png",
+      "selection": "Vestments of the Night: 44x44 inventory picture",
+      "sha256": "a377115758825684c3337817fb6d9e5260b6ddc76766b2a5e6853b19339de20a",
+      "size": 3143,
+      "source": "Mods/new-horizons/Artifacts/nightVestments-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/nightVestments-58x64.png",
+      "selection": "Vestments of the Night: 58x64 reward picture",
+      "sha256": "4f10eb30c4e19648fde0958f6a9c061f5ea34a6eced9b9902e672e682e1ebb8a",
+      "size": 7563,
+      "source": "Mods/new-horizons/Artifacts/nightVestments-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/nightVestments-map-frame.png",
+      "selection": "Vestments of the Night: 64x32 adventure map picture",
+      "sha256": "be09610ced721b09c7c21ca89617607ed4f306a09db10c2280649a257b0bd9b7",
+      "size": 1897,
+      "source": "Mods/new-horizons/Artifacts/nightVestments-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/nightVestments-map.json",
+      "selection": "Vestments of the Night: adventure map animation",
+      "sha256": "d1362d12f3e19706c4640531eced157ddf8d98394969ee563e8551efd792233b",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/nightVestments-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/oathTorque-44.png",
+      "selection": "Oath-Torque: 44x44 inventory picture",
+      "sha256": "80cc4d1ec588c22a9c12775e55d5b80dcacebdc1459de48ed59f2b96a5cfaca0",
+      "size": 2945,
+      "source": "Mods/new-horizons/Artifacts/oathTorque-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/oathTorque-58x64.png",
+      "selection": "Oath-Torque: 58x64 reward picture",
+      "sha256": "9ce9b3e4a2880e68acb42217b0b3ee996fb6fefa697c483c79479464f8476b58",
+      "size": 7613,
+      "source": "Mods/new-horizons/Artifacts/oathTorque-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/oathTorque-map-frame.png",
+      "selection": "Oath-Torque: 64x32 adventure map picture",
+      "sha256": "8e235e8d16ff40d271638b06f5032b697c85f519a0f837e868fd3c9b8f01ffb0",
+      "size": 1863,
+      "source": "Mods/new-horizons/Artifacts/oathTorque-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/oathTorque-map.json",
+      "selection": "Oath-Torque: adventure map animation",
+      "sha256": "3b856927e44f1f34ec97d6f4b4227c769c0a958d6376961c5047d15ec097ba81",
+      "size": 147,
+      "source": "Mods/new-horizons/Artifacts/oathTorque-map.json"
+    },
+    {
       "approval": "Owner-selected 2026-12-23 (selection relayed by the orchestrator); rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
@@ -77026,6 +77546,46 @@
       "sha256": "08ff8bf45ef3173117471e9eabb8250b853d97342781a8b8f70b1ddff7600523",
       "size": 153,
       "source": "Mods/new-horizons/Artifacts/pilgrimBellStaff-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/pilgrimSandals-44.png",
+      "selection": "Pilgrim's Sandals: 44x44 inventory picture",
+      "sha256": "4d1b6c214adf28b60d35fb6f6321af1d794ba536a65220d113a232814935f599",
+      "size": 3747,
+      "source": "Mods/new-horizons/Artifacts/pilgrimSandals-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/pilgrimSandals-58x64.png",
+      "selection": "Pilgrim's Sandals: 58x64 reward picture",
+      "sha256": "144eb08a0487f0c27fe79572cd28822d3b61454b7bf5b23ed427cb8a7147f848",
+      "size": 7796,
+      "source": "Mods/new-horizons/Artifacts/pilgrimSandals-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/pilgrimSandals-map-frame.png",
+      "selection": "Pilgrim's Sandals: 64x32 adventure map picture",
+      "sha256": "f6ec0074d5856401342b1330e23e0728a270a333fcbf34cb668f9119b2796c61",
+      "size": 2317,
+      "source": "Mods/new-horizons/Artifacts/pilgrimSandals-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/pilgrimSandals-map.json",
+      "selection": "Pilgrim's Sandals: adventure map animation",
+      "sha256": "d66ecb5e5c0fd9362f53e6d06fddec25f0abe5a172efa498ff281a8150ac4073",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/pilgrimSandals-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -77671,6 +78231,46 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/siegePavise-44.png",
+      "selection": "Siege Pavise: 44x44 inventory picture",
+      "sha256": "5454f807714b876df1a223c47986d866432c7fea8cfb6b9b327be2214b2c5b91",
+      "size": 3121,
+      "source": "Mods/new-horizons/Artifacts/siegePavise-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/siegePavise-58x64.png",
+      "selection": "Siege Pavise: 58x64 reward picture",
+      "sha256": "7e093f2ba1654d3f09d0b312ba6758f5b42778eb9c03fe5028f78cc70f806b9e",
+      "size": 7379,
+      "source": "Mods/new-horizons/Artifacts/siegePavise-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/siegePavise-map-frame.png",
+      "selection": "Siege Pavise: 64x32 adventure map picture",
+      "sha256": "6dcbb86c91bccf82ec15a44596e25cbad5609b1524e7b73c998803194459d5d3",
+      "size": 1974,
+      "source": "Mods/new-horizons/Artifacts/siegePavise-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/siegePavise-map.json",
+      "selection": "Siege Pavise: adventure map animation",
+      "sha256": "4d7b1e6ca0fcd9d18833ea76e49021c2bde403079bbd08ad40411b9afcf0dced",
+      "size": 148,
+      "source": "Mods/new-horizons/Artifacts/siegePavise-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/skyCowl-44.png",
       "selection": "Feathered Sky-Cowl: 44x44 inventory picture",
       "sha256": "ef01279f100550a5f98b23b167451bbc35de2a4d8a02bdb99a5d24699781531e",
@@ -77706,6 +78306,86 @@
       "sha256": "b29a8bc2773106049fd8f31bf45387df7f5b1b9a80adb8458a9f2c1534061d23",
       "size": 144,
       "source": "Mods/new-horizons/Artifacts/skyCowl-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/slowAdvanceDrum-44.png",
+      "selection": "Drum of the Slow Advance: 44x44 inventory picture",
+      "sha256": "a553121130bca4e4e7ec93eb5e097c9c4682c6e3e4351e4d9dce5d8ef0e8a7d6",
+      "size": 4391,
+      "source": "Mods/new-horizons/Artifacts/slowAdvanceDrum-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/slowAdvanceDrum-58x64.png",
+      "selection": "Drum of the Slow Advance: 58x64 reward picture",
+      "sha256": "d584572ca428991bf603d522bfe83fe3e4eccfc37c6f5e1bd1f4ff18de228cf2",
+      "size": 8401,
+      "source": "Mods/new-horizons/Artifacts/slowAdvanceDrum-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/slowAdvanceDrum-map-frame.png",
+      "selection": "Drum of the Slow Advance: 64x32 adventure map picture",
+      "sha256": "19ed7a3d965ae4b4ba3a2223dde88b8dbe6a2c8d56ee63a6a84c6b540b42e78f",
+      "size": 2672,
+      "source": "Mods/new-horizons/Artifacts/slowAdvanceDrum-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/slowAdvanceDrum-map.json",
+      "selection": "Drum of the Slow Advance: adventure map animation",
+      "sha256": "971e560c9ebf1c582f91b0588614c97ac3ac00cfe7956efd6614bf29a1f4f822",
+      "size": 152,
+      "source": "Mods/new-horizons/Artifacts/slowAdvanceDrum-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/smithIronBand-44.png",
+      "selection": "Smith's Iron Band: 44x44 inventory picture",
+      "sha256": "81c0da4ff4cb261372c264c5fc2977c8a6823397687bb3c2e0643ced56c68cf1",
+      "size": 4031,
+      "source": "Mods/new-horizons/Artifacts/smithIronBand-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/smithIronBand-58x64.png",
+      "selection": "Smith's Iron Band: 58x64 reward picture",
+      "sha256": "fc780b25efa8365b375d5c1f9425d5566b046d01e2f04493b9b62e3dd571e5a0",
+      "size": 7853,
+      "source": "Mods/new-horizons/Artifacts/smithIronBand-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/smithIronBand-map-frame.png",
+      "selection": "Smith's Iron Band: 64x32 adventure map picture",
+      "sha256": "af2abf117be76229ec67008c29105a29fa842ec6e1b0d4d844ab008a83d1ff71",
+      "size": 2555,
+      "source": "Mods/new-horizons/Artifacts/smithIronBand-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/smithIronBand-map.json",
+      "selection": "Smith's Iron Band: adventure map animation",
+      "sha256": "14dbca5496d513ecdb229994e09ac4160cff1edbfa68c8e86129470982f9b27a",
+      "size": 150,
+      "source": "Mods/new-horizons/Artifacts/smithIronBand-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -77786,6 +78466,46 @@
       "sha256": "7a9b63e0442037f7000ea35ab9eff2c9f1277422724c7d1e5ef2c3d1869238c8",
       "size": 150,
       "source": "Mods/new-horizons/Artifacts/spikedBuckler-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/splitlightPrism-44.png",
+      "selection": "Splitlight Prism: 44x44 inventory picture",
+      "sha256": "c486bc3c79b642f01ed7afa8e86b2242e4820329c750f54297b0077cca226560",
+      "size": 2114,
+      "source": "Mods/new-horizons/Artifacts/splitlightPrism-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/splitlightPrism-58x64.png",
+      "selection": "Splitlight Prism: 58x64 reward picture",
+      "sha256": "13c53d707467ffdede2cb9d8b430b3a2359014521f2b0a2becdfa757f1b88e3e",
+      "size": 6974,
+      "source": "Mods/new-horizons/Artifacts/splitlightPrism-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/splitlightPrism-map-frame.png",
+      "selection": "Splitlight Prism: 64x32 adventure map picture",
+      "sha256": "aa8507570c1691b38f7b1675d0ee4b7a17e26470b9595492ae9c3f88940c662e",
+      "size": 1516,
+      "source": "Mods/new-horizons/Artifacts/splitlightPrism-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/splitlightPrism-map.json",
+      "selection": "Splitlight Prism: adventure map animation",
+      "sha256": "72a4cb43a9ea2d581a38e9d03358894c30d3197ccfbe284ec66da429ec09e863",
+      "size": 152,
+      "source": "Mods/new-horizons/Artifacts/splitlightPrism-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
@@ -78031,6 +78751,46 @@
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
       "family": "reworked-artifact-pictures",
       "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/threshingFlail-44.png",
+      "selection": "Threshing Flail: 44x44 inventory picture",
+      "sha256": "03e27cff51f6758984aede22b86ee35652bbbbf89ba9df3d27bab52591546f28",
+      "size": 2452,
+      "source": "Mods/new-horizons/Artifacts/threshingFlail-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/threshingFlail-58x64.png",
+      "selection": "Threshing Flail: 58x64 reward picture",
+      "sha256": "cc928c98f654c52422f9086855b5c1300f21a48ae7dd8830e34231d9f17d96ac",
+      "size": 7185,
+      "source": "Mods/new-horizons/Artifacts/threshingFlail-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/threshingFlail-map-frame.png",
+      "selection": "Threshing Flail: 64x32 adventure map picture",
+      "sha256": "cb147ec0b2fa707cd5aae58b9a682eb8482cf787103decf354318965dcf0cf2f",
+      "size": 1668,
+      "source": "Mods/new-horizons/Artifacts/threshingFlail-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/threshingFlail-map.json",
+      "selection": "Threshing Flail: adventure map animation",
+      "sha256": "1ad203a09056bc6098c1589e611ce17aced58b52fb38359a44b0af023648ae77",
+      "size": 151,
+      "source": "Mods/new-horizons/Artifacts/threshingFlail-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
       "resource": "SPRITES/nh/artifacts/tidesilkRobe-44.png",
       "selection": "Tidesilk Robe: 44x44 inventory picture",
       "sha256": "afde0dde59464eef4cb01053a7c13cd07c9e0496d288bc67407ecca4241d7980",
@@ -78106,6 +78866,126 @@
       "sha256": "2f515b9ef54b5af1215158ee66d3dd1ecaf849572306a6f2cbac1be9babcd963",
       "size": 154,
       "source": "Mods/new-horizons/Artifacts/tidewardenTrident-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfChaos-44.png",
+      "selection": "Tome of Chaos: 44x44 inventory picture",
+      "sha256": "c73c6d77184af801788eb53be08fa658492e981186b4ef1c16443dc4a86a97c8",
+      "size": 3501,
+      "source": "Mods/new-horizons/Artifacts/tomeOfChaos-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfChaos-58x64.png",
+      "selection": "Tome of Chaos: 58x64 reward picture",
+      "sha256": "089823c10b6c79bed6879850d48295b6b7daf3e89ba83d17b8bc897e17289c6b",
+      "size": 7807,
+      "source": "Mods/new-horizons/Artifacts/tomeOfChaos-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfChaos-map-frame.png",
+      "selection": "Tome of Chaos: 64x32 adventure map picture",
+      "sha256": "4aa46e5474f74e2e64f509cbf4181881d18df52842d1aca357b043e566ac3330",
+      "size": 2326,
+      "source": "Mods/new-horizons/Artifacts/tomeOfChaos-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfChaos-map.json",
+      "selection": "Tome of Chaos: adventure map animation",
+      "sha256": "bde2058baa9f65aecb102943329a07b80b320b91bb0278b79cb4e4c4a498f662",
+      "size": 148,
+      "source": "Mods/new-horizons/Artifacts/tomeOfChaos-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfLight-44.png",
+      "selection": "Tome of Light: 44x44 inventory picture",
+      "sha256": "579d759954e49cdcbfc1b1359d2bd152071ed5856b9623739adb15c813d59ff0",
+      "size": 3133,
+      "source": "Mods/new-horizons/Artifacts/tomeOfLight-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfLight-58x64.png",
+      "selection": "Tome of Light: 58x64 reward picture",
+      "sha256": "bb9fea976522d6d289aa1b231e31afadc786e47aa41f1b633b47dad3b3716b3b",
+      "size": 7599,
+      "source": "Mods/new-horizons/Artifacts/tomeOfLight-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfLight-map-frame.png",
+      "selection": "Tome of Light: 64x32 adventure map picture",
+      "sha256": "4a6da91c74076a8a9b96270b7c2c7eb61e969fcf05e109ba053d5d90004f0480",
+      "size": 2193,
+      "source": "Mods/new-horizons/Artifacts/tomeOfLight-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfLight-map.json",
+      "selection": "Tome of Light: adventure map animation",
+      "sha256": "7f8a2ea7331ba23805a45781cba0cc6e38e2e595907cff7e130141c9b3e0e6ca",
+      "size": 148,
+      "source": "Mods/new-horizons/Artifacts/tomeOfLight-map.json"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfShadow-44.png",
+      "selection": "Tome of Shadow: 44x44 inventory picture",
+      "sha256": "7551de494239c338707ef4928c762e9c190d88f6f7d0d942f22071f76b4c1e26",
+      "size": 3336,
+      "source": "Mods/new-horizons/Artifacts/tomeOfShadow-44.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfShadow-58x64.png",
+      "selection": "Tome of Shadow: 58x64 reward picture",
+      "sha256": "0e1052c0f33296cfa8b73d17f6e358ff0873d9b1bc7b918f8decef300f9ea2cc",
+      "size": 7781,
+      "source": "Mods/new-horizons/Artifacts/tomeOfShadow-58x64.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfShadow-map-frame.png",
+      "selection": "Tome of Shadow: 64x32 adventure map picture",
+      "sha256": "e2505054213174641949a2b74a213760866197a18c0a1e152188fa71b1134af2",
+      "size": 2208,
+      "source": "Mods/new-horizons/Artifacts/tomeOfShadow-map-frame.png"
+    },
+    {
+      "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
+      "family": "reworked-artifact-pictures",
+      "origin": "Original New Horizons artwork: painted picture reduced to the native size. No third-party pixels.",
+      "resource": "SPRITES/nh/artifacts/tomeOfShadow-map.json",
+      "selection": "Tome of Shadow: adventure map animation",
+      "sha256": "ec5de94ae0e168a3e39370757e387dbbf0b52594f54cd8b73d2fdaa0676641c9",
+      "size": 149,
+      "source": "Mods/new-horizons/Artifacts/tomeOfShadow-map.json"
     },
     {
       "approval": "Provisional draft integrated for play; the owner decides after playing. Rendered check recorded separately.",
