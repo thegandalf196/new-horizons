@@ -131,7 +131,8 @@ bool newHorizonsLevelUp::canReroll(const CGameHandler & handler, const CGHeroIns
 {
 	const auto & current = hero.getChoices().current;
 	if(!current || current->kind != HeroChoiceKind::ADVANCEMENT || !current->rerollAvailable || current->answer
-		|| !newHorizonsHeroes::quickStudyRerollInterval(hero.getPerkState().getRules()))
+		|| !newHorizonsHeroes::quickStudyRerollInterval(hero.getPerkState().getRules())
+		|| !mayExchangeOffer(hero))
 		return false;
 	const auto offer = currentOffer(hero);
 	return !rerollCandidates(handler, hero, offer, 0).empty() || !rerollCandidates(handler, hero, offer, 1).empty();
