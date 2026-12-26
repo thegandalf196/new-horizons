@@ -948,6 +948,23 @@
 			"description": "While equipped, your creatures take 50% less damage from Air spells, those of their own hero included."
 		}
 	},
+	"core:inexhaustibleCartOfLumber": {
+		"bonuses": {
+			"supply": {
+				"type": "SUPPLY_RATING",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"instanceBonuses": {
+			"wood": {
+				"val": 2
+			}
+		},
+		"text": {
+			"description": "While equipped, brings 2 Wood each day and increases the hero's Supply by 10."
+		}
+	},
 	"core:inexhaustibleCartOfOre": {
 		"bonuses": {
 			"siege": {

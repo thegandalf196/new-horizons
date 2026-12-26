@@ -6,6 +6,7 @@
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/bonuses/Limiters.h"
+#include "../../lib/entities/hero/CompiledPerkCatalogue.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace NK2AI::itemEffectScore
@@ -71,6 +72,20 @@ int32_t worth(const Bonus & bonus)
 			return bonus.val * 200;
 		case BonusType::ELEMENT_SPELL_SLOW:
 			return bonus.val * 2000;
+		case BonusType::LENT_PERK:
+			return 5000;
+		case BonusType::LENT_PERK_CHOICE:
+			return 8000;
+		case BonusType::SUPPLY_RATING: // only while a tent or a cart works
+			return bonus.val * 100;
+		case BonusType::HATES_DEPLETED: // about one attack of three
+			return bonus.val * 300;
+		case BonusType::FORTIFICATION_DAMAGE_RECEIVED: // only in a siege
+			return -bonus.val * 60;
+		case BonusType::FIRST_SPELL_COST:
+			return -bonus.val * 500;
+		case BonusType::SMALL_LOSSES_RETURN:
+			return bonus.val * 400;
 		case BonusType::HERO_SPELL_DAMAGE_RECEIVED: // for one level of spells
 			return -bonus.val * 30;
 		case BonusType::COMBAT_EVENT_TRIGGER: // healing by the damage dealt, basis points
@@ -178,6 +193,18 @@ int32_t worth(const Bonus & bonus)
 
 double reach(const CGHeroInstance & hero, const Bonus & bonus)
 {
+	// A perk is lent only to a hero who knows its Skill, and is worth nothing to one who has the perk.
+	if(bonus.type == BonusType::LENT_PERK)
+	{
+		const std::string skillId = bonus.stacking.substr(0, bonus.stacking.find('.'));
+		const auto perk = hero.getPerkId(skillId, bonus.stacking);
+		const auto * catalogue = hero.getPerkState().compiledCatalogue();
+		const auto * definition = catalogue ? catalogue->definition(perk) : nullptr;
+		return definition && hero.getSecSkillLevel(definition->skill) >= definition->requiredRank
+			&& !hero.getPerkState().hasSelection(perk) ? 1 : 0;
+	}
+	if(bonus.type == BonusType::LENT_PERK_CHOICE)
+		return std::ranges::any_of(hero.secSkills, [](const auto & skill) { return skill.second >= MasteryLevel::EXPERT; }) ? 1 : 0;
 	const bool forSpells = bonus.type == BonusType::SCHOOL_SPELL_POWER || bonus.type == BonusType::SPELL_COST_PERCENTAGE;
 	if(!forSpells)
 		return shareOfArmy(hero, bonus);

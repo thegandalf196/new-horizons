@@ -3151,6 +3151,11 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 	const bool ordinarySideHero = newHorizonsOrdinarySpell
 		&& (casterSide == BattleSide::ATTACKER || casterSide == BattleSide::DEFENDER)
 		&& getBattle()->getSideHero(casterSide) == caster;
+	if(const int32_t first = ordinarySideHero ? itemSpellRules::firstSpellCost(*caster, getBattle()->getWisdomCombatState(casterSide)) : 0)
+	{
+		const int32_t before = std::exchange(ret, std::max(1, ret + first));
+		recordStage(SpellCostStage::Kind::ITEMS, before, ret);
+	}
 	const auto spellAllowance = ordinarySideHero
 		? battleGetSpellActionAllowance(casterSide, sp->getId()) : std::nullopt;
 	if(spellAllowance

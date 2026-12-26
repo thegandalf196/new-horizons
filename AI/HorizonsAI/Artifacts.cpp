@@ -6,6 +6,7 @@
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactFittingSet.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/entities/hero/LentPerks.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
 
@@ -344,6 +345,11 @@ bool equip(CCallback & cb, const CGHeroInstance & wearer, const CGHeroInstance *
 	{
 		logAi->debug("HorizonsAI hero %d assembles artifact %d in slot %d, %d parts put on for it", hero, assembly.combination.getNum(), assembly.slot.getNum(), assembly.added);
 		cb.assembleArtifacts(wearer.id, assembly.slot, true, assembly.combination);
+	}
+	if(const auto choices = newHorizonsLentPerks::choices(wearer); !choices.empty())
+	{
+		logAi->debug("HorizonsAI hero %d is lent the perk %s", hero, choices.front().perkId);
+		cb.chooseLentPerk(wearer.id, choices.front().perkId);
 	}
 	return !plan.empty();
 }

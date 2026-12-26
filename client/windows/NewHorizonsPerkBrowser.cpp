@@ -26,8 +26,13 @@
 #include "../widgets/TextControls.h"
 
 #include "../../lib/CSkillHandler.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/hero/LentPerks.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
 
 namespace
 {
@@ -37,10 +42,13 @@ class PerkBrowserHelpArea : public CHoverableArea
 	std::string details;
 	std::optional<SecondarySkill> parentSkill;
 	int skillRank;
+	std::function<void()> choose; ///< asks for a yes or no before it is called
 
 public:
-	PerkBrowserHelpArea(const Rect & area, std::string description_, std::string details_, std::optional<SecondarySkill> parentSkill_, int skillRank_)
+	PerkBrowserHelpArea(const Rect & area, std::string description_, std::string details_, std::optional<SecondarySkill> parentSkill_, int skillRank_,
+		std::function<void()> choose_ = {})
 		: description(std::move(description_)), details(std::move(details_)), parentSkill(std::move(parentSkill_)), skillRank(skillRank_)
+		, choose(std::move(choose_))
 	{
 		// CIntObject has already adjusted the child to the parent's screen origin.
 		// Match LRClickableAreaWText's local-rectangle convention when replacing
@@ -56,7 +64,10 @@ public:
 		if(parentSkill)
 			components.push_back(std::make_shared<CComponent>(ComponentType::SEC_SKILL,
 				*parentSkill, skillRank, CComponent::small));
-		GAME->interface()->showInfoDialog(description, components, 0, details);
+		if(choose)
+			GAME->interface()->showYesNoDialog(description, choose, nullptr, components);
+		else
+			GAME->interface()->showInfoDialog(description, components, 0, details);
 	}
 
 	void showPopupWindow(const Point &) override
@@ -137,7 +148,18 @@ std::string perkHelpText(const CGHeroInstance & hero, const std::string & skillI
 	return newHorizonsPerkHelp::format(&hero, skillId, perk.name,
 		newHorizonsPerkHelp::tierName(perk.requiredRank), perk.description)
 		+ "\n\n" + newHorizonsPerkAvailability::explanation(evaluation, newHorizonsPerkHelp::skillName(&hero, skillId))
-		+ "\nImplementation: " + effectStatus + ". This browser is read-only; it does not unlock perks.";
+		+ "\nImplementation: " + effectStatus + ". This browser is read-only; it does not unlock perks."
+		+ (!hero.getPerkState().hasSelection(skillId, perk.id) && newHorizonsLentPerks::lends(hero, perk.id)
+			? "\n\n" + LIBRARY->generaltexth->translate("new-horizons.artifact.perkLent") : std::string());
+}
+
+/// The perk, and the question whether the item that the hero wears shall lend it.
+std::string perkChoiceQuestion(const CGHeroInstance & hero, const newHorizonsHeroes::PerkDefinition & perk)
+{
+	MetaString question;
+	question.appendTextID("new-horizons.artifact.perkChoice");
+	question.replaceName(newHorizonsLentPerks::choosingItem(hero));
+	return "{" + perk.name + "}\n\n" + perk.description + "\n\n" + question.toString();
 }
 
 /// One perk: icon and name directly on the column.  A learned perk gets the
@@ -146,7 +168,7 @@ void addPerkRow(std::vector<std::shared_ptr<CIntObject>> & elements, const CGHer
 	const std::string & skillId, const newHorizonsHeroes::PerkDefinition & perk, const Rect & row)
 {
 	const auto & perkState = hero.getPerkState();
-	const bool learned = perkState.hasSelection(skillId, perk.id);
+	const bool learned = perkState.hasSelection(skillId, perk.id) || newHorizonsLentPerks::lends(hero, perk.id);
 	if(learned)
 		elements.push_back(std::make_shared<TransparentFilledRectangle>(row, ColorRGBA(231, 194, 86, 28),
 			ColorRGBA(231, 194, 86, 255)));
@@ -158,8 +180,18 @@ void addPerkRow(std::vector<std::shared_ptr<CIntObject>> & elements, const CGHer
 
 	auto parentSkill = newHorizonsPerkHelp::skillEntity(skillId);
 	const int skillRank = std::clamp(hero.getPerkSkillRank(skillId), 1, 3);
-	elements.push_back(std::make_shared<PerkBrowserHelpArea>(row, perkHelpText(hero, skillId, perk), perk.details,
-		std::move(parentSkill), skillRank));
+	std::string help = perkHelpText(hero, skillId, perk);
+	std::function<void()> choose;
+	if(hero.getOwner() == GAME->interface()->playerID && newHorizonsLentPerks::isChoice(hero, perk.id))
+	{
+		help = perkChoiceQuestion(hero, perk);
+		choose = [heroId = hero.id, perkId = perk.id]
+		{
+			ENGINE->windows().popWindows(1);
+			GAME->interface()->cb->chooseLentPerk(heroId, perkId);
+		};
+	}
+	elements.push_back(std::make_shared<PerkBrowserHelpArea>(row, help, perk.details, std::move(parentSkill), skillRank, choose));
 }
 
 /// Height of the tallest rank text; every column's perk grid starts below it.

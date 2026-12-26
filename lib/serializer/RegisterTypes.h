@@ -386,4 +386,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<HeroChoiceReply>(334);
 	s.template registerType<HeroOutfitChanged>(335);
 	s.template registerType<SwitchHeroOutfit>(336);
+	s.template registerType<ChooseLentPerk>(337);
 }

@@ -12,6 +12,7 @@
 #include "../entities/hero/NewHorizonsCommandAdmission.h"
 #include "../entities/hero/NewHorizonsFourOfferProgression.h"
 #include "../entities/hero/CHeroClass.h"
+#include "../entities/hero/LentPerks.h"
 #include <stdexcept>
 
 namespace
@@ -120,8 +121,10 @@ newHorizonsHeroes::PerkId CGHeroInstance::getPerkId(std::string_view skill, std:
 
 bool CGHeroInstance::hasActivePerk(const newHorizonsHeroes::PerkId & perk) const
 {
-	const auto * definition = perkState.selectedDefinition(perk);
-	return definition && definition->active && getSecSkillLevel(definition->skill) >= definition->requiredRank;
+	const auto * catalogue = perkState.compiledCatalogue();
+	const auto * definition = catalogue ? catalogue->definition(perk) : nullptr;
+	return definition && definition->active && getSecSkillLevel(definition->skill) >= definition->requiredRank
+		&& (perkState.hasSelection(perk) || newHorizonsLentPerks::lends(*this, perk));
 }
 
 bool CGHeroInstance::hasActivePerk(newHorizonsHeroes::BuiltinCombatPerk perk) const

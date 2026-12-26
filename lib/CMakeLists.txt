@@ -1371,6 +1371,7 @@ set(lib_MAIN_SRCS
 	bonuses/ItemEffects.cpp
 	spells/ItemGrimoire.cpp
 	spells/ItemSpellRules.cpp
+	entities/hero/LentPerks.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2046,6 +2047,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsPerkRules.h
 	entities/hero/LegacyPerkPresentation.h
 	entities/hero/NewHorizonsPerkTypes.h
+	entities/hero/LentPerks.h
 	entities/hero/NewHorizonsPerkState.h
 	entities/hero/NewHorizonsQuartermaster.h
 	entities/hero/NewHorizonsQuartermasterMigration.h

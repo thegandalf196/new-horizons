@@ -5,6 +5,7 @@
 #include "CGHeroInstance.h"
 #include "MiscObjects.h"
 #include "../bonuses/BonusList.h"
+#include "../bonuses/BonusParameters.h"
 #include "../entities/artifact/CArtifactInstance.h"
 #include "../pathfinder/NewHorizonsMovementBonuses.h"
 #include "../spells/NewHorizonsMagic.h"
@@ -174,6 +175,11 @@ bool slotBeginsTomorrow(const CGHeroInstance & hero, ArtifactPosition slot)
 				&& !hero.wasWornAtDawn(bonus->sid.as<ArtifactID>()))
 				return true;
 	}
+	const TConstBonusListPtr lent = hero.getBonusesOfType(BonusType::LENT_PERK);
+	for(const auto & bonus : *lent)
+		if(bonus->source == BonusSource::ARTIFACT && bonus->parameters && bonus->parameters->toNumber() == 1
+			&& items.contains(bonus->sid.as<ArtifactID>()) && !hero.wasWornAtDawn(bonus->sid.as<ArtifactID>()))
+			return true;
 	if(!changesMovement(hero))
 		return false;
 	const auto day = hero.getItemDay();

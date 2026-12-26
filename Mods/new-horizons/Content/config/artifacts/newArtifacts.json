@@ -4164,5 +4164,505 @@
 			"description": "While equipped, enemies that hit your creatures in melee take 15% of that damage as Fire damage. The hero has +5 Spell Power for Nature spells. It takes both hands.",
 			"event": "The club has grown thorns on the handle as well. It likes you, or you would have noticed them sooner."
 		}
+	},
+	"foundationMaul": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 30,
+				"valueType": "BASE_NUMBER"
+			},
+			"stone": {
+				"type": "HATES_TRAIT",
+				"subtype": "NON_LIVING",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/foundationMaul-44.png",
+			"scenarioBonus": "nh/artifacts/foundationMaul-58x64.png",
+			"map": "nh/artifacts/foundationMaul-map.png"
+		},
+		"text": {
+			"name": "Foundation Maul",
+			"description": "While equipped, increases the hero's Siege by 30. Your creatures deal 20% more damage to creatures that are neither living nor Undead. It takes both hands.",
+			"event": "The first stone of the town was set with this maul. It would remember how to take it out again."
+		}
+	},
+	"threshingFlail": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"chain": {
+				"type": "RESISTANCE_PENETRATION",
+				"subtype": "resistanceMelee",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:offense.breakthrough"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/threshingFlail-44.png",
+			"scenarioBonus": "nh/artifacts/threshingFlail-58x64.png",
+			"map": "nh/artifacts/threshingFlail-map.png"
+		},
+		"text": {
+			"name": "Threshing Flail",
+			"description": "While equipped, the melee attacks of your creatures ignore 5 points of the target's Melee Resistance. A hero with Advanced Offense has the perk Breakthrough. It takes both hands.",
+			"event": "The barn door is locked, but there is a round hole in it, and another one in the wall behind."
+		}
+	},
+	"headsmanMask": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"finish": {
+				"type": "HATES_DEPLETED",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:offense.executioner"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/headsmanMask-44.png",
+			"scenarioBonus": "nh/artifacts/headsmanMask-58x64.png",
+			"map": "nh/artifacts/headsmanMask-map.png"
+		},
+		"text": {
+			"name": "Mask of the Headsman",
+			"description": "While equipped, your creatures deal 5% more damage to stacks with fewer than half of their creatures. A hero with Basic Offense has the perk Executioner.",
+			"event": "A black hood lies on the block. It has two holes for the eyes and none for the ears."
+		}
+	},
+	"hazelWand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"first": {
+				"type": "FIRST_SPELL_COST",
+				"val": -2,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:spellcraft.arcaneFocus"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hazelWand-44.png",
+			"scenarioBonus": "nh/artifacts/hazelWand-58x64.png",
+			"map": "nh/artifacts/hazelWand-map.png"
+		},
+		"text": {
+			"name": "Hazel Wand",
+			"description": "While equipped, the hero's first spell in each battle costs 2 Mana less. A hero with Basic Spellcraft has the perk Arcane Focus.",
+			"event": "You break a straight twig from a hazel bush. The bush does not mind, and the twig seems to have been waiting."
+		}
+	},
+	"siegePavise": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"cover": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:armorer.pavise"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/siegePavise-44.png",
+			"scenarioBonus": "nh/artifacts/siegePavise-58x64.png",
+			"map": "nh/artifacts/siegePavise-map.png"
+		},
+		"text": {
+			"name": "Siege Pavise",
+			"description": "While equipped, your shooters have +5% Ranged Resistance. A hero with Basic Armorer has the perk Pavise.",
+			"event": "A tall shield stands alone in the field. Behind it the grass is still flat where someone waited out the arrows."
+		}
+	},
+	"splitlightPrism": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"choice": {
+				"type": "LENT_PERK_CHOICE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/splitlightPrism-44.png",
+			"scenarioBonus": "nh/artifacts/splitlightPrism-58x64.png",
+			"map": "nh/artifacts/splitlightPrism-map.png"
+		},
+		"text": {
+			"name": "Splitlight Prism",
+			"description": "While equipped, the hero has one more Basic perk for battle, of a Skill that the hero has at Expert rank. To choose it, click that Skill in the hero window, and then a perk that you have not taken. You can choose another perk each week.",
+			"event": "One ray of light goes into the glass, and many come out. Each of them shows a road that you did not take."
+		}
+	},
+	"oathTorque": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"oath": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"noRetreat": {
+				"type": "BATTLE_CAN_FLEE",
+				"val": -100,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"noSurrender": {
+				"type": "BATTLE_CAN_SURRENDER",
+				"val": -100,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:discipline.veteranCohesion"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/oathTorque-44.png",
+			"scenarioBonus": "nh/artifacts/oathTorque-58x64.png",
+			"map": "nh/artifacts/oathTorque-map.png"
+		},
+		"text": {
+			"name": "Oath-Torque",
+			"description": "While equipped, your creatures deal 3% more damage. The hero cannot flee or surrender. A hero with Advanced Discipline has the perk Veteran Cohesion.",
+			"event": "Two wolf heads look at each other across the opening of the ring. They have sworn something, and now so have you."
+		}
+	},
+	"pilgrimSandals": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"road": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:learning.historian",
+				"addInfo": 1
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/pilgrimSandals-44.png",
+			"scenarioBonus": "nh/artifacts/pilgrimSandals-58x64.png",
+			"map": "nh/artifacts/pilgrimSandals-map.png"
+		},
+		"text": {
+			"name": "Pilgrim's Sandals",
+			"description": "While equipped, the hero has 10 more land Movement. A hero with Basic Learning has the perk Historian. The perk begins on the day after the hero puts the sandals on.",
+			"event": "A pair of sandals stands at the door of a chapel. The soles are thin, and the pilgrim has gone on without them."
+		}
+	},
+	"slowAdvanceDrum": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"melee": {
+				"type": "WAIT_ATTACK_DAMAGE",
+				"subtype": "damageTypeMelee",
+				"val": 4,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"ranged": {
+				"type": "WAIT_ATTACK_DAMAGE",
+				"subtype": "damageTypeRanged",
+				"val": 4,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:battlecraft.reserve"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/slowAdvanceDrum-44.png",
+			"scenarioBonus": "nh/artifacts/slowAdvanceDrum-58x64.png",
+			"map": "nh/artifacts/slowAdvanceDrum-map.png"
+		},
+		"text": {
+			"name": "Drum of the Slow Advance",
+			"description": "While equipped, your creatures deal 4% more damage with their first attack after they Wait. A hero with Basic Battlecraft has the perk Reserve.",
+			"event": "The drummer beats one stroke for each step, and there is a long time between the steps. Nobody has ever stopped them."
+		}
+	},
+	"captainGorget": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"guard": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 300,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:battlecraft.tactics"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/captainGorget-44.png",
+			"scenarioBonus": "nh/artifacts/captainGorget-58x64.png",
+			"map": "nh/artifacts/captainGorget-map.png"
+		},
+		"text": {
+			"name": "Captain's Gorget",
+			"description": "While equipped, your creatures have +3% Melee Resistance. A hero with Basic Battlecraft has the perk Tactics.",
+			"event": "The collar of steel is engraved with a small map. It is the plan of a battle that was won before noon."
+		}
+	},
+	"herbalistBasket": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"supply": {
+				"type": "SUPPLY_RATING",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"herbs": {
+				"type": "SMALL_LOSSES_RETURN",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 3
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/herbalistBasket-44.png",
+			"scenarioBonus": "nh/artifacts/herbalistBasket-58x64.png",
+			"map": "nh/artifacts/herbalistBasket-map.png"
+		},
+		"text": {
+			"name": "Herbalist's Basket",
+			"description": "While equipped, increases the hero's Supply by 15. After a victory, 5% of the lost creatures of levels 1 to 3 return, counted for each kind.",
+			"event": "Mushrooms, bandages and a blue bottle. The herbalist has written on every one of them what it must never be mixed with."
+		}
+	},
+	"breachPauldron": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"cover": {
+				"type": "FORTIFICATION_DAMAGE_RECEIVED",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/breachPauldron-44.png",
+			"scenarioBonus": "nh/artifacts/breachPauldron-58x64.png",
+			"map": "nh/artifacts/breachPauldron-map.png"
+		},
+		"text": {
+			"name": "Breach Pauldron",
+			"description": "While equipped, increases the hero's Siege by 15. The towers and the moat of an enemy town deal 20% less damage to your creatures.",
+			"event": "The iron plate has been hit by a stone from a tower. The stone lies next to it, in two pieces."
+		}
+	},
+	"smithIronBand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			},
+			"supply": {
+				"type": "SUPPLY_RATING",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/smithIronBand-44.png",
+			"scenarioBonus": "nh/artifacts/smithIronBand-58x64.png",
+			"map": "nh/artifacts/smithIronBand-map.png"
+		},
+		"text": {
+			"name": "Smith's Iron Band",
+			"description": "While equipped, increases the hero's Siege by 10 and the hero's Supply by 10.",
+			"event": "A plain ring of iron hangs from a nail in the smithy. It fits every wheel, and, as it turns out, your finger."
+		}
 	}
 }

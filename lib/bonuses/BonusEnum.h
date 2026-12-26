@@ -328,6 +328,13 @@ class JsonNode;
 	BONUS_NAME(EXECUTION_DREAD) /*hero: Morale that all enemies lose when a stack is destroyed in melee; parameter - the most they can lose*/ \
 	BONUS_NAME(FIRST_SPELL_POWER) /*hero: Spell Power for the first spell of a battle; parameter - points of Magic Resistance that it ignores*/ \
 	BONUS_NAME(ELEMENT_SPELL_SLOW) /*hero: rounds for which damaging spells of an element Slow the enemies that they hurt; subtype - the element*/ \
+	BONUS_NAME(LENT_PERK) /*hero: a perk of a Skill that the hero has, while the item is worn; stacking - the perk; parameter 1 - only from the next dawn on*/ \
+	BONUS_NAME(LENT_PERK_CHOICE) /*hero: may choose one perk to be lent, a new one each week*/ \
+	BONUS_NAME(SUPPLY_RATING) /*hero: additive Supply rating*/ \
+	BONUS_NAME(HATES_DEPLETED) /*creature: additional damage against stacks with fewer than half of their creatures, percent*/ \
+	BONUS_NAME(FORTIFICATION_DAMAGE_RECEIVED) /*creature: change of the damage from the towers and the moat of a town, percent*/ \
+	BONUS_NAME(FIRST_SPELL_COST) /*hero: change of the price of the first spell in each battle, in Mana*/ \
+	BONUS_NAME(SMALL_LOSSES_RETURN) /*hero: share of the lost creatures of low levels that return after a victory, percent; parameter - the highest level*/ \
 
 	/* end of list */
 

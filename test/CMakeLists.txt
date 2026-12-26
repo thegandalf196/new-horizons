@@ -1341,6 +1341,7 @@ set(test_SRCS
 		server/battles/ReworkedArmorAndAmmunitionTest.cpp
 		server/NewTownItemsTest.cpp
 		server/battles/NewTwoHandedItemsTest.cpp
+		server/battles/NewPerkItemsTest.cpp
 )
 
 set(test_HEADERS

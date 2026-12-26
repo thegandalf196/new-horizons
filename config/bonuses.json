@@ -102,6 +102,7 @@
 		},
 		"itemEffect" : {
 			"subtypes" : {
+				"bonusSubtype.resistanceMelee" : "${val.signedBasisPoints} Melee Penetration",
 				"bonusSubtype.resistanceMagic" : "${val.signedBasisPoints} Magic Penetration"
 			}
 		}
@@ -1003,6 +1004,21 @@
 	"EXECUTION_DREAD" : {},
 	"FIRST_SPELL_POWER" : {},
 	"ELEMENT_SPELL_SLOW" : {},
+	"LENT_PERK" : {},
+	"LENT_PERK_CHOICE" : {},
+	"SUPPLY_RATING" : {},
+	"HATES_DEPLETED" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% damage against stacks with fewer than half of their creatures"
+		}
+	},
+	"FORTIFICATION_DAMAGE_RECEIVED" : {
+		"itemEffect" : {
+			"text" : "${val.signed}% damage received from towers and moats"
+		}
+	},
+	"FIRST_SPELL_COST" : {},
+	"SMALL_LOSSES_RETURN" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

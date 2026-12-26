@@ -25,6 +25,7 @@ public:
 	static const BonusCustomSource undeadMoraleDebuff; // -2
 	static const BonusCustomSource newHorizonsNoQuarter;
 	static const BonusCustomSource newHorizonsGraveDust;
+	static const BonusCustomSource lentPerk;
 };
 
 class DLL_LINKAGE BonusCustomSubtype : public StaticIdentifier<BonusCustomSubtype>

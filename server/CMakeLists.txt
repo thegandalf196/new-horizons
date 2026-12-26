@@ -199,6 +199,7 @@ set(vcmiservercommon_SRCS
 	battles/ItemVictoryRewards.cpp
 		ItemVisits.cpp
 	battles/ItemFallenEnemies.cpp
+		LentPerkChoice.cpp
 )
 
 set(vcmiservercommon_HEADERS

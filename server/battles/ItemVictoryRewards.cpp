@@ -65,6 +65,26 @@ CreatureLoss returning(const CGHeroInstance & winner, const BattleResult & resul
 	return worst;
 }
 
+std::vector<CreatureLoss> smallOnesReturning(const CGHeroInstance & winner, const BattleResult & result)
+{
+	std::vector<CreatureLoss> returned;
+	const auto offers = winner.getBonusesOfType(BonusType::SMALL_LOSSES_RETURN);
+	if(offers->empty())
+		return returned;
+	for(const auto & [creature, count] : result.casualties.at(result.winner))
+	{
+		if(count <= 0 || !creature.hasValue() || creature.toCreature()->special)
+			continue;
+		int64_t percent = 0;
+		for(const auto & offer : *offers)
+			if(!offer->parameters || creature.toCreature()->getLevel() <= offer->parameters->toNumber())
+				percent += offer->val;
+		if(const int64_t back = count * std::clamp<int64_t>(percent, 0, 100) / 100; back > 0)
+			returned.push_back({creature, static_cast<int32_t>(back)});
+	}
+	return returned;
+}
+
 int32_t skeletonsFromFallen(const CGHeroInstance & winner, const BattleResult & result)
 {
 	const int64_t percent = std::clamp(winner.valOfBonuses(BonusType::FALLEN_BECOME_SKELETONS), 0, 100);
@@ -143,6 +163,8 @@ void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleRe
 		tell(handler, winner, "new-horizons.artifact.quickVictory", movement, std::nullopt);
 	}
 	join(handler, winner, returning(winner, result), "new-horizons.artifact.lossesReturn");
+	for(const auto & kind : smallOnesReturning(winner, result))
+		join(handler, winner, kind, "new-horizons.artifact.smallLossesReturn");
 	join(handler, winner, {CreatureID(CreatureID::decode("core:skeleton")), skeletonsFromFallen(winner, result)},
 		"new-horizons.artifact.fallenSkeletons");
 }

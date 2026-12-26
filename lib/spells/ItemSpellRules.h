@@ -26,6 +26,8 @@ DLL_LINKAGE int32_t firstSpellPenetration(const IBonusBearer & hero);
 DLL_LINKAGE int32_t reducedCost(const CGHeroInstance & hero, const spells::Spell & spell, int32_t cost);
 /// Points that an item of the other hero adds to this spell.
 DLL_LINKAGE int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel);
+/// Points by which the first spell of the battle is cheaper or dearer.
+DLL_LINKAGE int32_t firstSpellCost(const CGHeroInstance & hero, const WisdomCombatState & casts);
 /// The first spell of a School, or the first repeated spell, costs nothing in a battle.
 DLL_LINKAGE bool castIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts);
 

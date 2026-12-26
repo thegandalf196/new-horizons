@@ -416,6 +416,7 @@ void ChangeArtifactsCostume::visitTyped(ICPackVisitor & visitor)
 
 void HeroOutfitChanged::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroOutfitChanged(*this); }
 void SwitchHeroOutfit::visitTyped(ICPackVisitor & visitor) { visitor.visitSwitchHeroOutfit(*this); }
+void ChooseLentPerk::visitTyped(ICPackVisitor & visitor) { visitor.visitChooseLentPerk(*this); }
 void HeroMasteryOffer::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryOffer(*this); }
 void HeroMasteryDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryDialog(*this); }
 void HeroMasteryChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryChosen(*this); }

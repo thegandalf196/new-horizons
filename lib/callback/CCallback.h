@@ -76,6 +76,7 @@ public:
 	void sortBackpackArtifactsByCost(const ObjectInstanceID hero) override;
 	void sortBackpackArtifactsByClass(const ObjectInstanceID hero) override;
 	void switchHeroOutfit(ObjectInstanceID hero) override;
+	void chooseLentPerk(ObjectInstanceID hero, const std::string & perkId) override;
 	void manageHeroCostume(ObjectInstanceID hero, size_t costumeIdx, bool saveCostume) override;
 	void eraseArtifactByClient(const ArtifactLocation & al) override;
 	bool buildBuilding(const CGTownInstance *town, BuildingID buildingID) override;

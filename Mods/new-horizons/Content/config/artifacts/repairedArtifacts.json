@@ -161,10 +161,16 @@
 				"type": "LEARN_BATTLE_SPELL_LEVEL_LIMIT",
 				"val": 5,
 				"valueType": "INDEPENDENT_MAX"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:learning.eagleEye"
 			}
 		},
 		"text": {
-			"description": "While equipped, a victory over a hero teaches your hero the highest spell of any level that the enemy hero cast and your hero can learn. Several artifacts of this kind do not add up."
+			"description": "While equipped, a victory over a hero teaches your hero the highest spell of any level that the enemy hero cast and your hero can learn. Several artifacts of this kind do not add up. A hero with Basic Learning has the perk Eagle Eye."
 		}
 	}
 }

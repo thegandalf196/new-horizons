@@ -297,6 +297,14 @@ void CCallback::switchHeroOutfit(ObjectInstanceID hero)
 	sendRequest(pack);
 }
 
+void CCallback::chooseLentPerk(ObjectInstanceID hero, const std::string & perkId)
+{
+	ChooseLentPerk pack;
+	pack.hero = hero;
+	pack.perkId = perkId;
+	sendRequest(pack);
+}
+
 void CCallback::manageHeroCostume(ObjectInstanceID hero, size_t costumeIndex, bool saveCostume)
 {
 	ManageEquippedArtifacts mea(hero, costumeIndex, saveCostume);

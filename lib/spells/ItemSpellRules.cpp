@@ -118,6 +118,11 @@ int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel)
 	return std::max(0, enemy.valOfBonuses(BonusType::ENEMY_SPELL_COST, BonusSubtypeID(BonusCustomSubtype::spellLevel(spellLevel))));
 }
 
+int32_t firstSpellCost(const CGHeroInstance & hero, const WisdomCombatState & casts)
+{
+	return casts.completedCasts.empty() && hero.hasBonusOfType(BonusType::FIRST_SPELL_COST) ? hero.valOfBonuses(BonusType::FIRST_SPELL_COST) : 0;
+}
+
 bool castIsFree(const CGHeroInstance & hero, const spells::Spell & spell, const WisdomCombatState & casts)
 {
 	if(hero.hasBonusOfType(BonusType::FIRST_REPEATED_SPELL_FREE) && casts.priorCasts(spell.getId()) == 1

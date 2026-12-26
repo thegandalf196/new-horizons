@@ -860,6 +860,49 @@ Damaging spells of the element also cast Basic Slow on the enemies that they hur
 - subtype: spellElementAir, spellElementEarth, spellElementFire or spellElementWater
 - val: rounds
 
+### LENT_PERK
+
+The affected hero has a perk without having chosen it, as long as the hero has the Skill of the perk at the rank that the perk requires
+
+- stacking: full identifier of the perk, such as `new-horizons:offense.executioner`
+- val: 1
+- addInfo: 1 if an item lends the perk only when the hero wore it at dawn. Use it for perks that act on the adventure map
+
+### LENT_PERK_CHOICE
+
+The affected hero may choose one Basic perk of a Skill known at Expert rank, in the list of perks of that Skill. The game lends it as LENT_PERK. The hero may choose another one each week
+
+### SUPPLY_RATING
+
+Increases the Supply rating of the affected hero
+
+- val: points of Supply
+
+### HATES_DEPLETED
+
+Affected unit deals more damage when attacking a stack that has fewer than half of its creatures
+
+- val: additional damage in percent
+
+### FORTIFICATION_DAMAGE_RECEIVED
+
+Changes the damage that the towers and the moat of a town deal to the affected unit
+
+- val: change in percent, negative for less damage
+
+### FIRST_SPELL_COST
+
+Changes the price of the first spell that the affected hero casts in each battle
+
+- val: change in Mana, negative for a lower price. A spell always costs at least 1 Mana
+
+### SMALL_LOSSES_RETURN
+
+After a victory a share of the lost creatures of low levels returns to the affected hero
+
+- val: share in percent of each kind of creature, rounded down
+- addInfo: highest level of these creatures
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

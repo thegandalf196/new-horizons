@@ -64,6 +64,7 @@ public:
 	void visitManageBackpackArtifacts(ManageBackpackArtifacts & pack) override;
 	void visitManageEquippedArtifacts(ManageEquippedArtifacts & pack) override;
 	void visitSwitchHeroOutfit(SwitchHeroOutfit & pack) override;
+	void visitChooseLentPerk(ChooseLentPerk & pack) override;
 	void visitAssembleArtifacts(AssembleArtifacts & pack) override;
 	void visitEraseArtifactByClient(EraseArtifactByClient & pack) override;
 	void visitBuyArtifact(BuyArtifact & pack) override;

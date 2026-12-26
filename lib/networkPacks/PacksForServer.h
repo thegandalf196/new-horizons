@@ -608,6 +608,22 @@ struct DLL_LINKAGE SwitchHeroOutfit : public CPackForServer
 	}
 };
 
+/// The perk that a worn item shall lend to the hero for this week.
+struct DLL_LINKAGE ChooseLentPerk : public CPackForServer
+{
+	ObjectInstanceID hero;
+	std::string perkId;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & static_cast<CPackForServer&>(*this);
+		h & hero;
+		h & perkId;
+	}
+};
+
 struct DLL_LINKAGE AssembleArtifacts : public CPackForServer
 {
 	AssembleArtifacts() = default;
