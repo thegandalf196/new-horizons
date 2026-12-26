@@ -43,14 +43,11 @@ class DLL_LINKAGE RememberedObjects
 {
 public:
 	using Picture = std::optional<ObjectPicture>;
-	struct Record
-	{
-		/// The old picture, or nothing when the team does not know that the object exists.
-		Picture picture;
-		/// The object as it was, for players who ask about it. Only while SightWatch conceals. Never changes.
-		std::shared_ptr<const CGObjectInstance> standIn;
-	};
-	using Records = std::map<ObjectInstanceID, Record>;
+	/// The old picture, or nothing when the team does not know that the object exists.
+	using Records = std::map<ObjectInstanceID, Picture>;
+	/// Objects as the team last saw them, for players who ask. Every record with a picture has one, and so has an
+	/// object that looks as before but may be different inside. Only while SightWatch conceals. A copy never changes.
+	using StandIns = std::map<ObjectInstanceID, std::shared_ptr<const CGObjectInstance>>;
 
 	/// The picture an object leaves in memory. Heroes and boats leave none: out of sight they are gone.
 	static Picture livePicture(const CGameState & gs, ObjectInstanceID id);
@@ -76,6 +73,7 @@ public:
 
 	/// Every object whose remembered state differs from the live one.
 	const Records & differences(TeamID team) const;
+	const StandIns & standIns(TeamID team) const;
 	/// Another number after every change of what the team remembers, also after start(). A route search
 	/// for the team is out of date when this differs, just as when the map it saw has changed.
 	uint64_t getRevision(TeamID team) const;
@@ -94,20 +92,31 @@ private:
 	{
 		ObjectInstanceID id;
 		Picture before;
-		std::shared_ptr<const CGObjectInstance> standIn; ///< of the object before, if some team needs one
 		std::set<TeamID> witnesses; ///< teams that saw the object just before
 	};
 
+	/// The pack may change the picture of the object.
 	void expectChange(CGameState & gs, ObjectInstanceID id);
+	/// Somebody does something to the object that may leave its picture as it is. What the calendar does to
+	/// objects without an owner is no secret.
+	void expectAct(CGameState & gs, ObjectInstanceID id);
+	/// The calendar makes the object as good as new, which everybody knows.
+	void expectRenewal(const CGameState & gs, ObjectInstanceID id);
+	/// Copy the object for every team that knows it, does not see it and has no copy yet.
+	void keepStandIns(CGameState & gs, ObjectInstanceID id);
+	/// Towns of rivals change in too many ways to wait for a pack that says so.
+	void keepTowns(CGameState & gs, TeamID team);
 	/// The records of one team, and the tiles where seeing something can end one of them.
 	struct Memory
 	{
 		Records records;
+		StandIns standIns;
+		bool unmarked = false; ///< a copy was made since mark()
 		uint64_t revision = 0;
 		MapTilesStorage<uint8_t> marks;
 		std::vector<int3> markedTiles;
 
-		/// Mark the remembered place of every record and the place where its object is now.
+		/// Mark the remembered place of every record and the place where its object is now, and those with a copy.
 		void mark(const CGameState & gs);
 		bool isMarked(const int3 & tile) const { return marks[tile] != 0; }
 	};
@@ -115,8 +124,9 @@ private:
 	void record(const CGameState & gs, const Change & change);
 	/// The last pack brought a marked tile into the team's view.
 	bool sawMarkedTile(const CGameState & gs, TeamID team, const Memory & memory) const;
-	/// End the records of everything the team sees now or saw in passing, and of land that turned black again.
+	/// End the records and copies of everything the team sees now or saw in passing, and of land that turned black again.
 	void recall(const CGameState & gs, TeamID team, Memory & memory);
+	void recallStandIns(const CGameState & gs, TeamID team, Memory & memory);
 	void followMaps(CGameState & gs, const std::set<TeamID> & changed);
 
 	std::map<TeamID, Memory> memories; ///< one for every team while SightWatch is active
@@ -126,5 +136,7 @@ private:
 	std::optional<Change> pending; ///< between prepare() and follow() of one pack
 	std::map<TeamID, std::set<int3>> uncovered; ///< by the last pack; seen for a moment even if nobody watches the tile
 	bool landHidden = false; ///< the last pack turned explored land black again
+	/// Copies out of use and the day it happened. Somebody may still hold one for the rest of a turn.
+	std::vector<std::pair<int, std::shared_ptr<const CGObjectInstance>>> retired;
 	std::shared_ptr<RememberedObjectsCheck> check;
 };

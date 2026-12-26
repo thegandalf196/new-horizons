@@ -17,8 +17,9 @@ namespace caravans
 DLL_LINKAGE void reserveGovernorDispatch(const CGameState & state, Journey & journey,
 	GovernorDispatchState & reservations);
 DLL_LINKAGE int governorDailyMovement(const CGameState & state, const Journey & journey);
+/// On the map as `known` tells it: the game itself for a journey, the player's memory for an estimate.
 DLL_LINKAGE std::optional<std::vector<CaravanRouteStep>> governorRoute(
-	const CGameState & state, const Journey & journey);
+	const CGameState & state, const Journey & journey, const IGameInfoCallback & known);
 DLL_LINKAGE int governorTerrainCost(const CGameState & state, ObjectInstanceID sponsor,
 	PlayerColor owner, int3 position, int original, int ordinary);
 DLL_LINKAGE bool validGovernorJourney(const Journey & journey);

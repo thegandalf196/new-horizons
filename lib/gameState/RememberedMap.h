@@ -23,7 +23,7 @@ class DLL_LINKAGE RememberedMap final : public CGameInfoCallback
 public:
 	using CGameInfoCallback::getGuardingCreatures;
 
-	RememberedMap(CGameState & gs, TeamID team, const RememberedObjects::Records & records);
+	RememberedMap(CGameState & gs, TeamID team, const RememberedObjects::Records & records, const RememberedObjects::StandIns & standIns);
 	~RememberedMap();
 	RememberedMap(const RememberedMap &) = delete;
 	RememberedMap & operator=(const RememberedMap &) = delete;
@@ -69,6 +69,8 @@ private:
 		}
 	};
 
+	/// The object as the team last saw it, if that is not what it is now.
+	const CGObjectInstance * lastSeen(ObjectInstanceID id) const;
 	bool isHidden(const CGObjectInstance & object) const;
 	void refresh(const int3 & tile);
 	void markGuards(const int3 & tile, int change);
@@ -77,6 +79,7 @@ private:
 	CGameState & gs;
 	const TeamID team;
 	const RememberedObjects::Records & records;
+	const RememberedObjects::StandIns & standIns;
 	std::set<ObjectInstanceID> hidden; ///< heroes and boats out of the team's sight
 	std::map<int3, Patch> patches;
 	/// Patches no longer needed. A search kept under the same revision may still hold their tiles.

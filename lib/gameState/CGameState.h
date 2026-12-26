@@ -193,6 +193,8 @@ public:
 	using CNonConstInfoCallback::getGuardingCreatures;
 	const TerrainTile * getTile(int3 tile, bool verbose = true) const override;
 	const TerrainTile * getTileUnchecked(int3 tile) const override;
+	using CNonConstInfoCallback::getObjInstance;
+	const CGObjectInstance * getObjInstance(ObjectInstanceID oid) const override;
 	std::vector<const CGObjectInstance *> getGuardingCreatures(int3 tile) const override;
 	bool isTileGuardedUnchecked(int3 tile) const override;
 	bool checkForVisitableDir(const int3 & src, const int3 & dst) const override;

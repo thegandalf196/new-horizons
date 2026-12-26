@@ -165,7 +165,8 @@ int governorDailyMovement(const CGameState & state, const Journey & journey)
 		static_cast<int64_t>(state.getCaravanSettings().dailyMovement) + bonus));
 }
 
-std::optional<std::vector<CaravanRouteStep>> governorRoute(const CGameState & state, const Journey & journey)
+std::optional<std::vector<CaravanRouteStep>> governorRoute(
+	const CGameState & state, const Journey & journey, const IGameInfoCallback & known)
 {
 	const int movement = governorDailyMovement(state, journey);
 	const auto * sponsor = activeSponsor(state, journey);
@@ -177,7 +178,7 @@ std::optional<std::vector<CaravanRouteStep>> governorRoute(const CGameState & st
 		&& gateLink(state, *sponsor, journey))
 		return std::vector<CaravanRouteStep>{{destination->visitablePos(), movement}};
 	return findCaravanRoute(state, journey.owner, journey.position, destination->visitablePos(), movement,
-		sponsor ? sponsor->id : ObjectInstanceID::NONE);
+		sponsor ? sponsor->id : ObjectInstanceID::NONE, &known);
 }
 
 int governorTerrainCost(const CGameState & state, ObjectInstanceID sponsorID, PlayerColor owner,

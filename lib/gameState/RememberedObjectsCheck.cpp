@@ -9,9 +9,12 @@
 #include "RememberedObjectsCheck.h"
 
 #include "CGameState.h"
+#include "RememberedMap.h"
 #include "../mapObjects/CGObjectInstance.h"
 #include "../mapObjects/ObjectTemplate.h"
 #include "../mapping/CMap.h"
+#include "../networkPacks/PacksForClient.h"
+#include "../serializer/CMemorySerializer.h"
 
 RememberedObjectsCheck::RememberedObjectsCheck(const CGameState & gs)
 {
@@ -64,10 +67,56 @@ void RememberedObjectsCheck::follow(const CGameState & gs, const RememberedObjec
 	}
 }
 
+size_t RememberedObjectsCheck::contentsOf(const CGObjectInstance & object)
+{
+	CMemorySerializer memory;
+	memory.oser & &object;
+	const auto bytes = memory.extractBuffer();
+	return std::hash<std::string_view>()(std::string_view(reinterpret_cast<const char *>(bytes.data()), bytes.size()));
+}
+
+void RememberedObjectsCheck::followContents(const CGameState & gs, const CPackForClient & pack)
+{
+	const bool starts = dynamic_cast<const PlayerStartsTurn *>(&pack);
+	const bool ends = dynamic_cast<const PlayerEndsTurn *>(&pack);
+	std::map<ObjectInstanceID, size_t> live;
+	const auto now = [&](const CGObjectInstance & object)
+	{
+		const auto known = live.find(object.id);
+		return known != live.end() ? known->second : live.emplace(object.id, contentsOf(object)).first->second;
+	};
+	for(auto & [team, visible] : seen)
+	{
+		auto & before = contents[team];
+		// In view until this pack or still: the team knows all of it.
+		for(const auto id : visible)
+			before.erase(id);
+		if(!starts && !ends)
+			continue;
+		for(const auto * object : gs.getMap().getObjects())
+		{
+			if(!object->isVisitable() || object->ID == Obj::MONSTER || visible.contains(object->id))
+				continue;
+			const auto picture = RememberedObjects::livePicture(gs, object->id);
+			if(!picture || !RememberedObjects::isExplored(gs, team, *picture))
+				continue;
+			const auto known = before.find(object->id);
+			if(ends && known != before.end() && gs.rememberedObjects.mapOf(team).getObjInstance(object->id) == object && known->second != now(*object))
+			{
+				++secretsTold;
+				logGlobal->error("Remembered objects: team %d is told what happened out of sight to object %d of type %d at %s",
+					team.getNum(), object->id.getNum(), object->ID.getNum(), object->anchorPos().toString());
+			}
+			if(starts)
+				before[object->id] = now(*object);
+		}
+	}
+}
+
 size_t RememberedObjectsCheck::compare(const CGameState & gs, const RememberedObjects & records) const
 {
 	const auto pictures = livePictures(gs);
-	size_t different = 0;
+	size_t different = secretsTold;
 	for(const auto & [team, memory] : known)
 	{
 		const auto & changed = records.differences(team);
@@ -85,7 +134,7 @@ size_t RememberedObjectsCheck::compare(const CGameState & gs, const RememberedOb
 			const auto record = changed.find(id);
 			RememberedObjects::Picture remembered;
 			if(record != changed.end())
-				remembered = record->second.picture;
+				remembered = record->second;
 			else if(live != pictures.end() && RememberedObjects::isExplored(gs, team, live->second))
 				remembered = live->second;
 

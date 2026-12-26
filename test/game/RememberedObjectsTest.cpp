@@ -13,6 +13,7 @@
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjectConstructors/AObjectTypeHandler.h"
 #include "../../lib/mapObjectConstructors/CObjectClassesHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -91,9 +92,9 @@ protected:
 	ObjectPicture remembered(ObjectInstanceID id) const
 	{
 		const auto record = differences(RED).find(id);
-		if(record == differences(RED).end() || !record->second.picture)
+		if(record == differences(RED).end() || !record->second)
 			throw std::runtime_error("No remembered picture");
-		return *record->second.picture;
+		return *record->second;
 	}
 
 	void setProperty(ObjectInstanceID id, ObjProperty what, ObjPropertyID value)
@@ -223,7 +224,7 @@ TEST_F(RememberedObjectsTest, ANewObjectIsUnknownUntilSeen)
 	ASSERT_NO_FATAL_FAILURE(begin());
 	const auto unseen = spawn({20, 20, 0});
 	ASSERT_TRUE(differences(RED).contains(unseen));
-	EXPECT_FALSE(differences(RED).at(unseen).picture.has_value());
+	EXPECT_FALSE(differences(RED).at(unseen).has_value());
 	const auto seen = spawn({31, 31, 0});
 	EXPECT_FALSE(differences(RED).contains(seen));
 
@@ -250,7 +251,7 @@ TEST_F(RememberedObjectsTest, AMovedObjectIsMissedAtItsOldPlace)
 
 	place(RED, WOLVES + int3(0, 2, 0));
 	ASSERT_TRUE(differences(RED).contains(wolves));
-	EXPECT_FALSE(differences(RED).at(wolves).picture.has_value()) << "gone, and nobody told where to";
+	EXPECT_FALSE(differences(RED).at(wolves).has_value()) << "gone, and nobody told where to";
 	place(RED, {21, 22, 0});
 	EXPECT_TRUE(differences(RED).empty());
 
@@ -560,6 +561,99 @@ TEST_F(RememberedMapTest, ARememberedTileStaysWhereItIsWhileItSaysTheSame)
 	place(BLUE, GOLD + int3(0, 4, 0));
 	EXPECT_EQ(red->getTile(GOLD), tile);
 	EXPECT_EQ(red->getMemoryRevision(), revision);
+}
+
+TEST_F(RememberedMapTest, TheGarrisonOfATownIsTheOneLastSeen)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto * town = gameState()->players.at(BLUE).getTowns().front();
+	const auto troops = [&](const CGObjectInstance * asked)
+	{
+		InfoAboutTown info;
+		EXPECT_TRUE(red->getTownInfo(asked, info));
+		return info.army.size();
+	};
+	const auto before = town->stacksCount();
+	ASSERT_LT(before, GameConstants::ARMY_SIZE);
+	const auto * remembered = red->getTown(town->id);
+	EXPECT_NE(remembered, town) << "a town out of sight is never told live";
+
+	InsertNewStack reinforcement;
+	reinforcement.army = town->id;
+	reinforcement.slot = town->getFreeSlot();
+	reinforcement.type = CreatureID(0);
+	reinforcement.count = 500;
+	applyAndCheck(reinforcement, "reinforcement");
+	EXPECT_EQ(red->getTown(town->id)->stacksCount(), before);
+	EXPECT_EQ(dynamic_cast<const CGTownInstance *>(red->getObjInstance(town->id))->stacksCount(), before);
+	EXPECT_EQ(troops(town), before) << "a live pointer from before tells nothing new";
+	EXPECT_EQ(makeCallback(BLUE)->getTown(town->id), town);
+
+	place(RED, town->visitablePos() + int3(0, 3, 0));
+	EXPECT_EQ(red->getTown(town->id), town);
+	EXPECT_EQ(troops(remembered), before + 1);
+	EXPECT_EQ(remembered->stacksCount(), before) << "still safe to read";
+
+	place(RED, {30, 30, 0});
+	EXPECT_NE(red->getTown(town->id), town);
+	EXPECT_EQ(red->getTown(town->id)->stacksCount(), before + 1);
+}
+
+TEST_F(RememberedMapTest, WhatAnotherDoesOutOfSightIsSecretButTheCalendarIsNot)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	const auto guards = [&](const CGObjectInstance * object) { return dynamic_cast<const CArmedInstance *>(object)->stacksCount(); };
+	const auto guard = [&](int slot)
+	{
+		InsertNewStack pack;
+		pack.army = mine;
+		pack.slot = SlotID(slot);
+		pack.type = CreatureID(0);
+		pack.count = 5;
+		applyAndCheck(pack, "guards of the mine");
+	};
+	const auto acting = std::exchange(gameState()->actingPlayers, {});
+	guard(0);
+	EXPECT_EQ(guards(red->getObj(mine)), 1) << "nobody did it";
+
+	gameState()->actingPlayers = {BLUE};
+	const auto revision = red->getMemoryRevision();
+	guard(1);
+	EXPECT_EQ(guards(red->getObj(mine)), 1);
+	EXPECT_EQ(guards(gameState()->getObjInstance(mine)), 2);
+	EXPECT_EQ(red->getMemoryRevision(), revision) << "the player notices nothing";
+	setOwner(mine, BLUE);
+	EXPECT_EQ(guards(red->getObj(mine)), 1) << "the older memory counts";
+	EXPECT_EQ(red->getObj(mine)->getOwner(), PlayerColor::NEUTRAL);
+	setOwner(mine, PlayerColor::NEUTRAL);
+	EXPECT_EQ(guards(red->getObj(mine)), 1) << "looks as before, but is not";
+
+	place(RED, MINE + int3(0, 2, 0));
+	EXPECT_EQ(red->getObj(mine), gameState()->getObjInstance(mine));
+	gameState()->actingPlayers = acting;
+}
+
+TEST_F(RememberedMapTest, TheCheckFindsASecretThatIsTold)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	auto * mine = dynamic_cast<CArmedInstance *>(gameState()->getObjInstance(findObjectAt(MINE)->id));
+	ASSERT_NE(mine, nullptr);
+	const auto turn = [&](bool change)
+	{
+		PlayerStartsTurn starts;
+		starts.player = BLUE;
+		gameState()->apply(starts);
+		if(change)
+			mine->setCreature(SlotID(0), CreatureID(0), 5); // no pack says so
+		PlayerEndsTurn ends;
+		ends.player = BLUE;
+		gameState()->apply(ends);
+		return gameState()->rememberedObjects.verify(*gameState(), "turn");
+	};
+	gameState()->actingPlayers.clear();
+	EXPECT_EQ(turn(false), 0);
+	EXPECT_GT(turn(true), 0);
 }
 
 TEST_F(RememberedMapTest, WithoutConcealmentEverybodyIsToldTheTruth)

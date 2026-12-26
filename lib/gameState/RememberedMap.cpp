@@ -50,10 +50,11 @@ struct RememberedMap::Known
 	const CGObjectInstance * getObject(ObjectInstanceID id) const { return map.getObjInstance(id); }
 };
 
-RememberedMap::RememberedMap(CGameState & gs, TeamID team, const RememberedObjects::Records & records)
+RememberedMap::RememberedMap(CGameState & gs, TeamID team, const RememberedObjects::Records & records, const RememberedObjects::StandIns & standIns)
 	: gs(gs)
 	, team(team)
 	, records(records)
+	, standIns(standIns)
 {
 	restart();
 }
@@ -75,9 +76,15 @@ const TerrainTile * RememberedMap::getTile(int3 tile, bool verbose) const
 
 const CGObjectInstance * RememberedMap::getObjInstance(ObjectInstanceID id) const
 {
-	if(const auto record = records.find(id); record != records.end())
-		return record->second.standIn.get();
-	return hidden.contains(id) ? nullptr : gs.getObjInstance(id);
+	if(const auto * copy = lastSeen(id))
+		return copy;
+	return records.contains(id) || hidden.contains(id) ? nullptr : gs.getObjInstance(id);
+}
+
+const CGObjectInstance * RememberedMap::lastSeen(ObjectInstanceID id) const
+{
+	const auto copy = standIns.find(id);
+	return copy == standIns.end() ? nullptr : copy->second.get();
 }
 
 const CGObjectInstance * RememberedMap::getObj(ObjectInstanceID id, bool verbose) const
@@ -93,9 +100,9 @@ std::vector<const CGObjectInstance *> RememberedMap::getObjects() const
 		if(const auto * known = getObjInstance(object->id))
 			result.push_back(known);
 	const auto present = result.size();
-	for(const auto & [id, record] : records)
-		if(record.standIn && !map.getObject(id))
-			result.push_back(record.standIn.get());
+	for(const auto & [id, copy] : standIns)
+		if(!map.getObject(id))
+			result.push_back(copy.get());
 	if(result.size() != present)
 		std::ranges::sort(result, {}, [](const CGObjectInstance * object) { return object->id; });
 	return result;
@@ -163,15 +170,15 @@ std::optional<RememberedMap::Patch> RememberedMap::compare(const int3 & tile) co
 		{
 			if(hidden.contains(id))
 				return true;
-			const auto record = records.find(id);
-			return record != records.end() && (!record->second.standIn || !covers(*record->second.standIn));
+			const auto * copy = lastSeen(id);
+			return records.contains(id) && (!copy || !covers(*copy));
 		});
 		// Objects that are gone from here lie below any hero or boat.
 		const auto top = std::ranges::find_if(ids, [&](ObjectInstanceID id) { return movesFreely(*getObjInstance(id)); });
 		std::vector<ObjectInstanceID> gone;
 		if(rememberedHere)
 			for(const auto & [id, record] : records)
-				if(record.standIn && covers(*record.standIn) && !vstd::contains(ids, id))
+				if(const auto * copy = lastSeen(id); copy && covers(*copy) && !vstd::contains(ids, id))
 					gone.push_back(id);
 		ids.insert(top, gone.begin(), gone.end());
 		if(ids == before)
@@ -251,8 +258,8 @@ void RememberedMap::followRecords()
 			places.push_back(tile);
 	for(const auto & [id, record] : records)
 	{
-		if(record.standIn)
-			addPlace(map, *record.standIn, rememberedTiles);
+		if(const auto * copy = lastSeen(id))
+			addPlace(map, *copy, rememberedTiles);
 		if(const auto * live = map.getObject(id))
 			addPlace(map, *live, places);
 	}
@@ -300,7 +307,7 @@ bool RememberedMap::follow(const std::vector<int3> & changed, const std::vector<
 
 size_t RememberedMap::countErrors() const
 {
-	const RememberedMap fresh(gs, team, records);
+	const RememberedMap fresh(gs, team, records, standIns);
 	size_t errors = 0;
 	const auto complain = [&](const std::string & what)
 	{

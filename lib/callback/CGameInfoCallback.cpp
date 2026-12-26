@@ -179,6 +179,12 @@ const CGObjectInstance * CGameInfoCallback::getObj(const ObjectInstanceID objId,
 	return ret;
 }
 
+const CGObjectInstance * CGameInfoCallback::getObjInstance(ObjectInstanceID oid) const
+{
+	const auto * known = knownMap();
+	return known ? known->getObjInstance(oid) : MapInfoCallback::getObjInstance(oid);
+}
+
 void CGameInfoCallback::fillUpgradeInfo(const CArmedInstance *obj, SlotID stackPos, UpgradeInfo & out) const
 {
 	ERROR_RET_IF(!canGetFullInfo(obj), "Cannot get info about not owned object!");
@@ -309,6 +315,10 @@ int CGameInfoCallback::howManyTowns(PlayerColor Player) const
 bool CGameInfoCallback::getTownInfo(const CGObjectInstance * town, InfoAboutTown & dest, const CGObjectInstance * selectedObject) const
 {
 	ERROR_RET_VAL_IF(getPlayerID().has_value() && !isVisibleFor(town, *getPlayerID()), "Town is not visible!", false);  //it's not a town or it's not visible for layer
+	if(const auto * known = knownMap())
+		town = known->getObjInstance(town->id); // The caller may hold a pointer from before.
+	if(!town)
+		return false;
 	bool detailed = hasAccess(town->tempOwner);
 
 	if(town->ID == Obj::TOWN)

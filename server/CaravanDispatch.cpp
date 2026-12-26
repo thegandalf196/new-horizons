@@ -40,7 +40,7 @@ std::optional<caravans::Journey> prepareJourney(const CGameState & state, Player
 	journey.position = origin.visitablePos();
 	caravans::reserveGovernorDispatch(state, journey, reservations);
 	const int dailyMovement = caravans::governorDailyMovement(state, journey);
-	const auto route = caravans::governorRoute(state, journey);
+	const auto route = caravans::governorRoute(state, journey, state);
 	if(!route)
 		return std::nullopt;
 	journey.remainingDays = std::max(1, estimateCaravanRouteDays(*route, dailyMovement));

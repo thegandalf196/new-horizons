@@ -735,8 +735,14 @@ void CGTownInstance::setGarrisonedHero(CGHeroInstance *h)
 	updateMoraleBonusFromArmy(); //avoid giving morale bonus for same army twice
 }
 
-void CGTownInstance::forgetHeroes()
+void CGTownInstance::forgetHeroes(const CGTownInstance & original)
 {
+	if(const auto * hero = original.getGarrisonHero())
+	{
+		clearSlots();
+		for(const auto & [slot, stack] : hero->Slots())
+			setCreature(slot, stack->getCreatureID(), stack->getCount());
+	}
 	visitingHero = ObjectInstanceID::NONE;
 	garrisonHero = ObjectInstanceID::NONE;
 }

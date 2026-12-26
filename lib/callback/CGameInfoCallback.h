@@ -98,6 +98,8 @@ public:
 	//objects
 
 	const CGObjectInstance * getObj(ObjectInstanceID objId, bool verbose = true) const override; // Get with some checks and visibility checks. Raw get is MapInfoCallback::getObjInstance
+	/// Without the checks of getObj, but a player is still told only of what the team knows.
+	const CGObjectInstance * getObjInstance(ObjectInstanceID oid) const override;
 	std::vector<const CGObjectInstance *> getBlockingObjs(int3 pos) const;
 	std::vector<const CGObjectInstance *> getVisitableObjs(int3 pos, bool verbose = true) const;
 	std::vector<const CGObjectInstance *> getAllVisitableObjs() const;

@@ -26,8 +26,14 @@ std::shared_ptr<const CGObjectInstance> copyOf(CGameState & gs, const CGObjectIn
 {
 	auto copy = CMemorySerializer::deepCopyShared(object, &gs);
 	if(auto * town = dynamic_cast<CGTownInstance *>(copy.get()))
-		town->forgetHeroes();
+		town->forgetHeroes(static_cast<const CGTownInstance &>(object));
 	return copy;
+}
+
+/// They are gone when out of sight, or they grow and move by rules that everybody knows.
+bool hasNoSecrets(const CGObjectInstance & object)
+{
+	return object.ID == Obj::HERO || object.ID == Obj::BOAT || object.ID == Obj::MONSTER;
 }
 }
 
@@ -44,12 +50,43 @@ class RememberedObjectsPackVisitor final : public ICPackVisitor
 			memory.uncovered[state->second.team].insert(tiles.begin(), tiles.end());
 	}
 
+	void actOrRenewal(ObjectInstanceID id)
+	{
+		if(gs.actingPlayers.empty())
+			memory.expectRenewal(gs, id);
+		else
+			memory.expectAct(gs, id);
+	}
+
 public:
 	RememberedObjectsPackVisitor(RememberedObjects & memory, CGameState & gs)
 		: memory(memory)
 		, gs(gs)
 	{}
 
+	void visitChangeStackCount(ChangeStackCount & pack) override { memory.expectAct(gs, pack.army); }
+	void visitSetStackType(SetStackType & pack) override { memory.expectAct(gs, pack.army); }
+	void visitEraseStack(EraseStack & pack) override { memory.expectAct(gs, pack.army); }
+	void visitInsertNewStack(InsertNewStack & pack) override { memory.expectAct(gs, pack.army); }
+	void visitGiveStackExperience(GiveStackExperience & pack) override { memory.expectAct(gs, pack.id); }
+	void visitSwapStacks(SwapStacks & pack) override
+	{
+		memory.expectAct(gs, pack.srcArmy);
+		memory.expectAct(gs, pack.dstArmy);
+	}
+	void visitRebalanceStacks(RebalanceStacks & pack) override
+	{
+		memory.expectAct(gs, pack.srcArmy);
+		memory.expectAct(gs, pack.dstArmy);
+	}
+	void visitBulkRebalanceStacks(BulkRebalanceStacks & pack) override
+	{
+		for(auto & move : pack.moves)
+			visitRebalanceStacks(move);
+	}
+	void visitSetAvailableCreatures(SetAvailableCreatures & pack) override { memory.expectAct(gs, pack.tid); }
+	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override { actOrRenewal(pack.id); }
+	void visitSetRewardableConfiguration(SetRewardableConfiguration & pack) override { actOrRenewal(pack.objectID); }
 	void visitRemoveObject(RemoveObject & pack) override { memory.expectChange(gs, pack.objectID); }
 	void visitChangeObjPos(ChangeObjPos & pack) override { memory.expectChange(gs, pack.objid); }
 	void visitNewStructures(NewStructures & pack) override { memory.expectChange(gs, pack.tid); }
@@ -60,6 +97,10 @@ public:
 	{
 		if(pack.what == ObjProperty::OWNER || pack.what == ObjProperty::ID)
 			memory.expectChange(gs, pack.id);
+		else if(pack.what == ObjProperty::REWARD_CLEARED)
+			actOrRenewal(pack.id);
+		else
+			memory.expectAct(gs, pack.id);
 	}
 	void visitTryMoveHero(TryMoveHero & pack) override
 	{
@@ -135,6 +176,7 @@ void RememberedObjects::start(CGameState & gs)
 		{
 			auto & memory = memories[team.first];
 			memory.records.clear();
+			memory.standIns.clear();
 			memory.revision = firstRevision;
 			memory.mark(gs);
 			if(!gs.sightWatch.conceals())
@@ -143,12 +185,19 @@ void RememberedObjects::start(CGameState & gs)
 			if(map)
 				map->restart();
 			else
-				map = std::make_unique<RememberedMap>(gs, team.first, memory.records);
+				map = std::make_unique<RememberedMap>(gs, team.first, memory.records, memory.standIns);
 		}
+	retired.clear();
 	gs.getMap().followTiles(answers());
 	pending.reset();
 	uncovered.clear();
 	landHidden = false;
+	if(answers())
+		for(auto & [team, memory] : memories)
+		{
+			keepTowns(gs, team);
+			memory.mark(gs);
+		}
 	const bool checked = gs.sightWatch.active() && settings["newHorizons"]["sightWatchCheck"].Bool();
 	check = checked ? std::make_shared<RememberedObjectsCheck>(gs) : nullptr;
 }
@@ -169,16 +218,62 @@ void RememberedObjects::expectChange(CGameState & gs, ObjectInstanceID id)
 	Change change;
 	change.id = id;
 	change.before = livePicture(gs, id);
-	bool missed = false;
 	if(change.before)
 		for(const auto & team : gs.teams)
 			if(isWatched(gs, team.first, *change.before))
 				change.witnesses.insert(team.first);
-			else
-				missed |= isExplored(gs, team.first, *change.before);
-	if(missed && answers())
-		change.standIn = copyOf(gs, *gs.getObjInstance(id));
+	keepStandIns(gs, id);
 	pending = std::move(change);
+}
+
+void RememberedObjects::expectAct(CGameState & gs, ObjectInstanceID id)
+{
+	const auto * object = answers() ? gs.getObjInstance(id) : nullptr;
+	if(!object || hasNoSecrets(*object) || (gs.actingPlayers.empty() && !object->getOwner().isValidPlayer()))
+		return;
+	keepStandIns(gs, id);
+}
+
+void RememberedObjects::expectRenewal(const CGameState & gs, ObjectInstanceID id)
+{
+	const auto * object = answers() ? gs.getObjInstance(id) : nullptr;
+	if(!object || object->ID == Obj::TOWN)
+		return;
+	for(auto & [team, memory] : memories)
+		if(const auto kept = memory.standIns.find(id); kept != memory.standIns.end() && !memory.records.contains(id))
+		{
+			retired.emplace_back(gs.day, kept->second);
+			memory.standIns.erase(kept);
+			memory.revision = ++lastRevision;
+			memory.unmarked = true;
+		}
+}
+
+void RememberedObjects::keepStandIns(CGameState & gs, ObjectInstanceID id)
+{
+	const auto picture = answers() ? livePicture(gs, id) : std::nullopt;
+	if(!picture)
+		return;
+	std::shared_ptr<const CGObjectInstance> copy;
+	for(auto & [team, memory] : memories)
+	{
+		if(memory.standIns.contains(id) || memory.records.contains(id) || !isExplored(gs, team, *picture) || isWatched(gs, team, *picture))
+			continue;
+		if(!copy)
+			copy = copyOf(gs, *gs.getObjInstance(id));
+		memory.standIns.emplace(id, copy);
+		memory.unmarked = true;
+	}
+}
+
+void RememberedObjects::keepTowns(CGameState & gs, TeamID team)
+{
+	for(const auto & id : gs.getMap().getAllTowns())
+	{
+		const auto owner = gs.players.find(gs.getTown(id)->getOwner());
+		if(owner != gs.players.end() && owner->second.team != team && !memories.at(team).standIns.contains(id))
+			keepStandIns(gs, id);
+	}
 }
 
 void RememberedObjects::follow(CGameState & gs, CPackForClient & pack)
@@ -196,10 +291,16 @@ void RememberedObjects::follow(CGameState & gs, CPackForClient & pack)
 	std::set<TeamID> changed;
 	for(auto & [team, memory] : memories)
 	{
-		if(pending || landHidden || sawMarkedTile(gs, team, memory))
+		if(pending || landHidden || memory.unmarked || sawMarkedTile(gs, team, memory))
 		{
 			recall(gs, team, memory);
 			memory.mark(gs);
+		}
+		if(answers() && (landHidden || uncovered.contains(team) || !gs.sightWatch.wentOutOfView(team).empty()))
+		{
+			keepTowns(gs, team);
+			if(memory.unmarked)
+				memory.mark(gs);
 		}
 		if(memory.revision > before)
 			changed.insert(team);
@@ -207,10 +308,14 @@ void RememberedObjects::follow(CGameState & gs, CPackForClient & pack)
 	pending.reset();
 	if(answers())
 		followMaps(gs, changed);
+	if(dynamic_cast<const NewTurn *>(&pack))
+		std::erase_if(retired, [&](const auto & copy) { return copy.first + 1 < static_cast<int>(gs.day); });
 
 	if(!check)
 		return;
 	check->follow(gs, *this);
+	if(answers())
+		check->followContents(gs, pack);
 	if(const auto * turn = dynamic_cast<const PlayerStartsTurn *>(&pack))
 		verify(gs, turn->player.toString());
 }
@@ -268,9 +373,9 @@ void RememberedObjects::record(const CGameState & gs, const Change & change)
 		auto & memory = started->second;
 		auto & known = memory.records;
 		memory.revision = ++lastRevision;
-		const auto remembered = known.try_emplace(change.id, knownBefore ? Record{change.before, change.standIn} : Record{}).first;
+		const auto remembered = known.try_emplace(change.id, knownBefore ? change.before : std::nullopt).first;
 		// The change may undo an older one, or remove what the team never knew of.
-		if(remembered->second.picture == now)
+		if(remembered->second == now)
 			known.erase(remembered);
 	}
 }
@@ -284,16 +389,20 @@ void RememberedObjects::Memory::mark(const CGameState & gs)
 		marks[tile] = 0;
 	markedTiles.clear();
 	for(const auto & [id, remembered] : records)
-		for(const auto & picture : {remembered.picture, livePicture(gs, id)})
+		for(const auto & picture : {remembered, livePicture(gs, id)})
 			if(picture)
 				vstd::concatenate(markedTiles, picture->coveredTiles(gs));
+	for(const auto & [id, copy] : standIns)
+		if(const auto picture = records.contains(id) ? std::nullopt : livePicture(gs, id))
+			vstd::concatenate(markedTiles, picture->coveredTiles(gs));
+	unmarked = false;
 	for(const auto & tile : markedTiles)
 		marks[tile] = 1;
 }
 
 bool RememberedObjects::sawMarkedTile(const CGameState & gs, TeamID team, const Memory & memory) const
 {
-	if(memory.records.empty())
+	if(memory.records.empty() && memory.standIns.empty())
 		return false;
 	const auto marked = [&](const int3 & tile) { return memory.isMarked(tile); };
 	const auto passing = uncovered.find(team);
@@ -304,15 +413,15 @@ bool RememberedObjects::sawMarkedTile(const CGameState & gs, TeamID team, const 
 void RememberedObjects::recall(const CGameState & gs, TeamID team, Memory & memory)
 {
 	auto & known = memory.records;
-	const auto forget = [&](Record & record)
+	const auto forget = [&](Picture & record)
 	{
-		record = {};
+		record.reset();
 		memory.revision = ++lastRevision;
 	};
 	for(auto entry = known.begin(); entry != known.end();)
 	{
 		const auto now = livePicture(gs, entry->first);
-		const auto & remembered = entry->second.picture;
+		const auto & remembered = entry->second;
 		const bool placeSeen = remembered && isGlimpsed(gs, team, *remembered);
 		if((now && isGlimpsed(gs, team, *now)) || (placeSeen && !now))
 		{
@@ -336,6 +445,27 @@ void RememberedObjects::recall(const CGameState & gs, TeamID team, Memory & memo
 		}
 		++entry;
 	}
+	recallStandIns(gs, team, memory);
+}
+
+void RememberedObjects::recallStandIns(const CGameState & gs, TeamID team, Memory & memory)
+{
+	std::erase_if(memory.standIns, [&](const auto & entry)
+	{
+		const auto record = memory.records.find(entry.first);
+		bool ends = record != memory.records.end() && !record->second;
+		if(record == memory.records.end())
+		{
+			const auto now = livePicture(gs, entry.first);
+			ends = !now || isGlimpsed(gs, team, *now) || !isExplored(gs, team, *now);
+		}
+		if(ends)
+		{
+			retired.emplace_back(gs.day, entry.second);
+			memory.revision = ++lastRevision;
+		}
+		return ends;
+	});
 }
 
 bool RememberedObjects::isWatched(const CGameState & gs, TeamID team, const ObjectPicture & picture)
@@ -363,4 +493,11 @@ const RememberedObjects::Records & RememberedObjects::differences(TeamID team) c
 	static const Records none;
 	const auto known = memories.find(team);
 	return known == memories.end() ? none : known->second.records;
+}
+
+const RememberedObjects::StandIns & RememberedObjects::standIns(TeamID team) const
+{
+	static const StandIns none;
+	const auto known = memories.find(team);
+	return known == memories.end() ? none : known->second.standIns;
 }

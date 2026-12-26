@@ -503,6 +503,10 @@ void CCallback::dig( const CGObjectInstance *hero )
 
 int CCallback::inspectNeutralArmy(ObjectInstanceID army)
 {
+	// An army out of sight cannot be counted. The server would refuse.
+	const auto * object = gameState().getObjInstance(army);
+	if(knownMap() && object && !RememberedObjects::isWatched(gameState(), gameState().getPlayerTeam(*getPlayerID())->id, ObjectPicture(*object)))
+		return -1;
 	InspectNeutralArmy pack;
 	pack.army = army;
 	return sendRequest(pack);

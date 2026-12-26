@@ -1337,6 +1337,11 @@ const TerrainTile * CGameState::getTileUnchecked(int3 tile) const
 	return map->isInTheMap(tile) ? &std::as_const(*map).getTile(tile) : nullptr;
 }
 
+const CGObjectInstance * CGameState::getObjInstance(ObjectInstanceID oid) const
+{
+	return std::as_const(*map).getObject(oid);
+}
+
 std::vector<const CGObjectInstance *> CGameState::getGuardingCreatures(int3 tile) const
 {
 	return guardingCreatures(tile);

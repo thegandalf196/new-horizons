@@ -55,7 +55,7 @@ void advanceCaravan(CGameHandler & handler, const Caravan & caravan)
 		next.status = Status::AwaitingRedirection;
 		next.remainingDays = -1;
 	}
-	else if(const auto route = governorRoute(state, caravan))
+	else if(const auto route = governorRoute(state, caravan, state))
 	{
 		next.status = Status::Travelling;
 		moveAlongRoute(next, *route, dailyMovement);
@@ -105,7 +105,7 @@ bool CGameHandler::redirectCaravan(const CaravanCommand & command)
 	Journey journey = at->second;
 	journey.setDestination(target->id, target->getOwner());
 	const int dailyMovement = governorDailyMovement(state, journey);
-	const auto route = governorRoute(state, journey);
+	const auto route = governorRoute(state, journey, state);
 	journey.status = route ? Status::Travelling : Status::Blocked;
 	journey.remainingDays = route ? std::max(1, estimateCaravanRouteDays(*route, dailyMovement)) : -1;
 	if(journey == static_cast<const Journey &>(at->second))

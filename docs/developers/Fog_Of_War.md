@@ -122,8 +122,22 @@ map, except for the tiles and objects that the team knows otherwise.
   through a guard that was beaten unseen only as a fight, and past a hidden hero as if
   nobody stood there. The simulation still moves heroes on the live map and stops them
   at what they did not know of.
-- A record then also keeps a stand-in, a copy of the object made just before the unseen
-  change. A stand-in never changes. The copy of a town forgets its heroes.
+- An object that changed unseen is answered by a stand-in, a copy made just before the
+  change. A stand-in never changes. Every record with a picture has one. So has an object
+  that looks as before but was used, emptied or manned out of sight; a pack that does such
+  a thing has to call `expectAct` in `RememberedObjectsPackVisitor`.
+- Towns of other teams are copied as soon as they go out of sight, because they change in
+  too many ways. The copy forgets the heroes in the town. The troops of a hero in the
+  garrison stay with it, so the town is not taken for empty.
+- What the calendar does to objects without an owner is no secret: weekly growth shows, and
+  an object that begins anew loses its stand-in (`expectRenewal`). Wandering monsters have
+  no stand-in for their numbers either.
+- A stand-in that is no longer needed stays in memory for another day, since somebody may
+  hold a pointer to it. Pointers to objects must not be kept from turn to turn.
+- `getObj`, `getObjInstance` and `getTownInfo` all answer this way. `getTownInfo` looks the
+  town up again, so an old pointer to the live town tells nothing new.
+- A caravan estimate uses the same map; the caravan itself travels on the live one.
+- A neutral army can be counted only while it is in sight.
 - New questions about tiles, objects or guards have to be answered through `gameInfo`, and
   a new virtual question of that kind needs an answer in `RememberedMap`. A search that
   reads `CMap` directly tells the truth to everybody.
@@ -133,7 +147,9 @@ map, except for the tiles and objects that the team knows otherwise.
   or because somebody appeared or went out of sight. Pointers to tiles and objects, and
   routes, may be kept only while it stays the same.
 
-`sightWatchCheck` compares each of these maps with one built anew at every turn start.
+`sightWatchCheck` compares each of these maps with one built anew at every turn start. It
+also compares the contents of every object out of sight at the start and the end of each
+turn, and logs an error when a team would be told of the difference.
 
 ## State to save
 
@@ -166,8 +182,6 @@ rule that does must save them in the same change:
 
 These paths go around the memory and have to be closed before the rule can hide anything:
 
-- `getTownInfo` gives a live estimate of the army of a town out of sight, and the pointer
-  to such a town its live heroes, army and buildings, unless the team has a record of it;
 - a removed hero is announced to every computer player, and town visits, property
   changes and new objects to everyone who explored the place;
 - the adventure map, the world view and the minimap draw live objects;
