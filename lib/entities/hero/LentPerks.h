@@ -14,6 +14,8 @@ namespace newHorizonsLentPerks
 /// Whether an item lends this perk now. The rank of the Skill is not checked here.
 DLL_LINKAGE bool lends(const CGHeroInstance & hero, const newHorizonsHeroes::PerkId & perk);
 DLL_LINKAGE bool lends(const CGHeroInstance & hero, const std::string & perkId);
+/// The perks of this Skill that work now only because an item lends them.
+DLL_LINKAGE std::vector<std::string> workingOf(const CGHeroInstance & hero, const std::string & skillId);
 
 /// Whether a worn item lets the hero choose a perk, and the hero has not yet chosen one this week.
 DLL_LINKAGE bool mayChoose(const CGHeroInstance & hero);

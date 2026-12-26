@@ -16030,6 +16030,7 @@
 		"new-horizons.artifact.fallenSkeletons": "The last tenant moves in: %d %s join you.",
 		"new-horizons.artifact.perkChoice": "Shall the %s lend this perk to the hero? You can choose another one next week.",
 		"new-horizons.artifact.perkLent": "An item that the hero wears lends this perk.",
+		"new-horizons.artifact.perkLentCell": "It takes no place among the three perks that the hero can choose for this Skill.",
 		"new-horizons.artifact.keptSpell": "The moth in the amber keeps %s for your next battle.",
 		"new-horizons.artifact.lossesReturn": "The ferryman gives back %d %s.",
 		"new-horizons.artifact.smallLossesReturn": "The herbs help: %d %s return.",

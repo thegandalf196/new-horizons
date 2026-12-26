@@ -68,6 +68,19 @@ bool lends(const CGHeroInstance & hero, const std::string & perkId)
 	return anyLent(hero, [&perkId](const std::string & lent) { return lent == perkId; });
 }
 
+std::vector<std::string> workingOf(const CGHeroInstance & hero, const std::string & skillId)
+{
+	std::vector<std::string> result;
+	anyLent(hero, [&](const std::string & perkId)
+	{
+		if(skillOf(perkId) == skillId && hero.hasActivePerk(skillId, perkId)
+			&& !hero.getPerkState().hasSelection(skillId, perkId) && !vstd::contains(result, perkId))
+			result.push_back(perkId);
+		return false;
+	});
+	return result;
+}
+
 bool mayChoose(const CGHeroInstance & hero)
 {
 	static const CSelector spent = Selector::type()(BonusType::LENT_PERK_CHOICE).And(Selector::sourceTypeSel(BonusSource::OTHER));

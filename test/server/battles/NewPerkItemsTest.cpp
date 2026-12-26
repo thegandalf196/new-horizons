@@ -35,10 +35,15 @@ TEST_F(NewPerkItemsTest, AnItemLendsItsPerkToAHeroWithTheSkill)
 	learn("new-horizons:offense", 1);
 	EXPECT_TRUE(executioner());
 	EXPECT_FALSE(attackerSideHero->getPerkState().hasSelection("new-horizons:offense", "new-horizons:offense.executioner"));
+	EXPECT_EQ(newHorizonsLentPerks::workingOf(*attackerSideHero, "new-horizons:offense"),
+		std::vector<std::string>{"new-horizons:offense.executioner"});
+	EXPECT_TRUE(newHorizonsLentPerks::workingOf(*attackerSideHero, "new-horizons:armorer").empty());
 	takeOff(ArtifactPosition::HEAD);
 	EXPECT_FALSE(executioner());
+	EXPECT_TRUE(newHorizonsLentPerks::workingOf(*attackerSideHero, "new-horizons:offense").empty());
 	giveArtifact(attackerSideHero, item("new-horizons:threshingFlail"), ArtifactPosition::RIGHT_HAND);
 	EXPECT_FALSE(breakthrough()) << "it needs Advanced Offense";
+	EXPECT_TRUE(newHorizonsLentPerks::workingOf(*attackerSideHero, "new-horizons:offense").empty());
 	learn("new-horizons:offense", 2);
 	EXPECT_TRUE(breakthrough());
 }

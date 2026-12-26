@@ -9,7 +9,10 @@
 #include "NewHorizonsSylvanHybridPerkIcons.h"
 
 #include "../../lib/CSkillHandler.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/entities/hero/LentPerks.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 
 namespace
 {
@@ -21,21 +24,35 @@ std::string tierSlotText(const newHorizonsPerkAvailability::TierSlot & slot, con
 		+ "\n" + newHorizonsPerkAvailability::explanation(evaluation, skillName);
 }
 
+std::array<std::string, 3> nameCaptions(const std::string & perkName)
+{
+	const auto spacePos = perkName.find(' ');
+	if(spacePos != std::string::npos && perkName.length() > 8)
+		return {"", perkName.substr(0, spacePos), perkName.substr(spacePos + 1)};
+	return {perkName, "", ""};
+}
+
 std::array<std::string, 3> slotCaptions(const newHorizonsPerkAvailability::TierSlot & slot)
 {
 	if(slot.selectedPerk)
-	{
-		const auto & perkName = slot.selectedPerk->name;
-		const auto spacePos = perkName.find(' ');
-		if(spacePos != std::string::npos && perkName.length() > 8)
-			return {"", perkName.substr(0, spacePos), perkName.substr(spacePos + 1)};
-		return {perkName, "", ""};
-	}
+		return nameCaptions(slot.selectedPerk->name);
 	if(slot.status == newHorizonsPerkAvailability::Status::AVAILABLE)
 		return {"Available", "", ""};
 	if(slot.status == newHorizonsPerkAvailability::Status::LOCKED)
 		return {"Locked", "", ""};
 	return {newHorizonsPerkAvailability::statusName(slot.status), "", ""};
+}
+
+/// The perk that an item lends, shown in the first cells that no chosen perk fills.
+std::optional<newHorizonsHeroes::PerkDefinition> lentPerkOfCell(const CGHeroInstance & hero, const std::string & skillId, std::size_t cell)
+{
+	const auto & perkState = hero.getPerkState();
+	const std::size_t chosen = std::ranges::count_if(perkState.getSelected(),
+		[&skillId](const auto & selection) { return selection.skillId == skillId; });
+	const auto lent = newHorizonsLentPerks::workingOf(hero, skillId);
+	if(cell < chosen || cell - chosen >= lent.size())
+		return std::nullopt;
+	return newHorizonsHeroes::perkDefinition(perkState.getRules(), skillId, lent[cell - chosen]);
 }
 }
 
@@ -68,6 +85,17 @@ HeroPerkSlotView heroPerkSlotView(const CGHeroInstance & hero, std::size_t skill
 			+ "\n\n" + newHorizonsPerkAvailability::explanation(evaluation, skillName);
 		view.hint = skillName + ": " + perk.name;
 		view.details = perk.details;
+	}
+	else if(const auto lent = selectionSlots ? lentPerkOfCell(hero, skillId, ability) : std::nullopt)
+	{
+		view.captions = nameCaptions(lent->name);
+		view.icon = newHorizonsHybridCapturedPerkIcon(lent->id, lent->name, perkState.getRules());
+		view.text = newHorizonsPerkHelp::format(&hero, skillId, lent->name,
+			newHorizonsPerkHelp::tierName(lent->requiredRank), lent->description)
+			+ "\n\n" + LIBRARY->generaltexth->translate("new-horizons.artifact.perkLent") + " "
+			+ LIBRARY->generaltexth->translate("new-horizons.artifact.perkLentCell");
+		view.hint = skillName + ": " + lent->name;
+		view.details = lent->details;
 	}
 	else
 	{
