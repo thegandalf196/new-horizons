@@ -51,7 +51,6 @@ versions.
   average computer turn fell from about 100 to about 95 milliseconds.
 - **A new day starts sooner.** The pause between the last turn of a day and the
   next day fell from about 0.3 to about 0.1 seconds in the same game.
-
 - **Computer players value the new artifact effects,** and count an effect only
   for the creatures of their army that it reaches.
 

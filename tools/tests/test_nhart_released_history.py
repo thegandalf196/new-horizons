@@ -43,6 +43,7 @@ LATER_ADDITIONS = {
     'elementResistanceArtwork': (16,), 'holdingStanceArtwork': (6,), 'priestessBoltArtwork': (1,),
     'plasmaPaletteImport': (3,), 'hazardousBeastsArtwork': (96,), 'heroOrderEffectArtwork': (154,),
     'heroChoiceMarkerArtwork': (1,), 'hortenillaPortraitArtwork': (2,),
+    'reworkedArtifactArtwork': (456,),
 }
 
 
