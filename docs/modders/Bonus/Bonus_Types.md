@@ -903,6 +903,42 @@ After a victory a share of the lost creatures of low levels returns to the affec
 - val: share in percent of each kind of creature, rounded down
 - addInfo: highest level of these creatures
 
+### HOMELAND_REGALIA
+
+The Skill of the affected hero's own town is stronger: a little less than one rank, and one effect of its own. The numbers for the nine Skills are in `lib/entities/hero/HomelandRegalia.h`.
+
+- val: 1
+
+### FIRST_ORDER_LASTS
+
+The first Order that the affected hero gives in each battle also holds through the next round, like the Orders of a hero with the perk Iron Will.
+
+- val: 1
+
+### HOLDING_RETALIATIONS
+
+Affected units can retaliate more often each round while they Hold.
+
+- val: number of additional retaliations
+
+### OPENING_CATAPULT
+
+When the affected hero attacks a town with walls, the hero's Catapult fires once before the battle begins.
+
+- val: 1
+
+### CHANGED_ELEMENT_DAMAGE
+
+After a damaging spell of one element, the affected hero's next damaging spell of a different element deals more damage. It adds to ELEMENTAL_SPELL_DAMAGE.
+
+- val: additional damage, percentage
+
+### ENEMY_FIRST_SPELL_COST
+
+The first spell that the enemy hero casts in each battle costs more Mana. The spellbook shows the higher price.
+
+- val: additional price, percentage. 100 - the spell costs twice its Mana
+
 ### ORDER_DAMAGE
 
 Adds to the damage percentage of an Order while affected hero commands it

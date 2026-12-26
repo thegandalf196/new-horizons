@@ -26,6 +26,7 @@ public:
 	static const BonusCustomSource newHorizonsNoQuarter;
 	static const BonusCustomSource newHorizonsGraveDust;
 	static const BonusCustomSource lentPerk;
+	static const BonusCustomSource changedElement;
 };
 
 class DLL_LINKAGE BonusCustomSubtype : public StaticIdentifier<BonusCustomSubtype>

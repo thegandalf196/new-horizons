@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "BeastAbility.h"
 #include "../bonuses/IBonusBearer.h"
+#include "../entities/hero/HomelandRegalia.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -34,7 +35,9 @@ int32_t potency(const IBonusBearer & bearer, Ability ability)
 	if(!bearer.mayHaveBonusType(BonusType::BEAST_ABILITY))
 		return 0;
 	const int32_t value = bearer.valOfBonuses(BonusType::BEAST_ABILITY, subtypeFor(ability));
-	return value >= UNLOCKED ? value : 0;
+	if(value < UNLOCKED)
+		return 0;
+	return homelandRegalia::worn(bearer) ? value * (100 + homelandRegalia::BEAST_STRENGTH_PERCENT) / 100 : value;
 }
 
 bool has(const IBonusBearer & bearer, Ability ability)

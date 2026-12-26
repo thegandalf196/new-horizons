@@ -93,6 +93,7 @@ struct FlankEffects
 	bool shadowAssault = false;
 	bool evasiveShroud = false;
 	bool noEscape = false;
+	bool guarded = false; ///< the attacker gains the Resistance of the Homeland Regalia
 	BattleSide side = BattleSide::NONE; ///< the attacking side, for Shadow Assault's marker
 };
 /// `counter`: the blow answers an attack (makeAttack's counterAttack).

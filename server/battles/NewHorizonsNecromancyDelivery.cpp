@@ -67,6 +67,10 @@ std::optional<RaisedArmyDelivery> selectRaisedArmyDelivery(const CGHeroInstance 
 	const PlayerState * ownerState, const PreparedBattleNecromancy & prepared)
 {
 	const bool enhanced = prepared.enhanced.reclaimerZombiesRaised > 0;
+	// Without a place for Wights the same creatures rise as Skeletons.
+	if(strengthensNecromancy(hero))
+		if(auto selected = delivery(hero, withWights(enhanced ? prepared.enhanced : prepared.ordinary)))
+			return selected;
 	if(enhanced)
 		if(auto selected = delivery(hero, prepared.enhanced))
 			return selected;

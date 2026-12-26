@@ -11,6 +11,9 @@
 #include "../../lib/battle/Unit.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/PercentageFormatting.h"
@@ -120,6 +123,9 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 {
 	std::string result = artifact.getDescriptionTranslated();
+	if(hero && artifact.hasBonusOfType(BonusType::HOMELAND_REGALIA))
+		if(const auto effect = homelandRegalia::effectTextID(*hero); !effect.empty())
+			return result + "\n\n" + LIBRARY->generaltexth->translate(effect);
 	const auto faction = artifact.manufacturingFaction();
 	if(faction.getNum() < 0 || faction.getNum() >= 9)
 		return result;

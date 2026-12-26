@@ -196,7 +196,7 @@ bool carryAuthorized(const HeroOrderState & order, const CGHeroInstance * hero)
 {
 	if(!order.ironWillLifetime && !order.warcast.unbroken)
 		return newHorizonsDivineMandate::hasDivineDisciplinePerk(hero);
-	return (!order.ironWillLifetime || newHorizonsIronWill::hasPerk(hero))
+	return (!order.ironWillLifetime || newHorizonsIronWill::mayCarry(hero))
 		&& (!order.warcast.unbroken || hasPerk(hero, UNBROKEN_COMMAND));
 }
 

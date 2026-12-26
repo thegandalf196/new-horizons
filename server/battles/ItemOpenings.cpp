@@ -4,6 +4,7 @@
 
 #include "../CGameHandler.h"
 
+#include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/bonuses/BonusSelector.h"
@@ -97,6 +98,25 @@ void castWaitingSpells(CGameHandler & handler, const CBattleInfoCallback & battl
 	handler.sendAndApply(used);
 	if(keeper)
 		castOnArmy(handler, battle, hero, keeper, spell);
+}
+
+void fireCatapult(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+{
+	if(side != BattleSide::ATTACKER || !hero.hasBonusOfType(BonusType::OPENING_CATAPULT) || battle.getAttackableWallParts().empty())
+		return;
+	const auto machines = battle.battleGetStacksIf([side](const CStack * stack)
+	{
+		return stack->unitSide() == side && stack->alive() && stack->isCatapult();
+	});
+	if(machines.empty())
+		return;
+	const auto * catapult = machines.front();
+	const auto ability = catapult->getFirstBonus(Selector::type()(BonusType::CATAPULT));
+	if(!ability || ability->subtype == BonusSubtypeID())
+		return;
+	spells::BattleCast shot(&battle, catapult, spells::Mode::SPELL_LIKE_ATTACK, ability->subtype.as<SpellID>().toSpell());
+	shot.setSpellLevel(catapult->valOfBonuses(Selector::typeSubtype(BonusType::CATAPULT_EXTRA_SHOTS, ability->subtype)));
+	shot.cast(handler.spellcastEnvironment(), battle::Target());
 }
 
 void keepLastSpell(CGameHandler & handler, const CGHeroInstance & winner, const std::vector<SpellID> & cast)

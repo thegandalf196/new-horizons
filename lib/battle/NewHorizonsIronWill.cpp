@@ -6,6 +6,7 @@
 #include "NewHorizonsIronWill.h"
 #include "CBattleInfoCallback.h"
 #include "Unit.h"
+#include "../bonuses/BonusSelector.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsArchery.h"
 
@@ -17,6 +18,30 @@ bool hasPerk(const CGHeroInstance * hero)
 		&& hero->hasActivePerk(SKILL, PERK);
 }
 
+namespace
+{
+bool spent(const CGHeroInstance & hero)
+{
+	static const CSelector marker = Selector::type()(BonusType::FIRST_ORDER_LASTS).And(Selector::sourceTypeSel(BonusSource::OTHER));
+	return hero.hasBonus(marker);
+}
+}
+
+bool mayCarry(const CGHeroInstance * hero)
+{
+	return hasPerk(hero) || (hero && hero->hasBonusOfType(BonusType::FIRST_ORDER_LASTS));
+}
+
+bool firstOrderLasts(const CGHeroInstance * hero)
+{
+	return hero && hero->hasBonusOfType(BonusType::FIRST_ORDER_LASTS) && !spent(*hero);
+}
+
+Bonus firstOrderSpent()
+{
+	return Bonus(BonusDuration::ONE_BATTLE, BonusType::FIRST_ORDER_LASTS, BonusSource::OTHER, 0, BonusSourceID());
+}
+
 std::vector<uint32_t> recipients(const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order)
 {
@@ -24,7 +49,7 @@ std::vector<uint32_t> recipients(const CBattleInfoCallback & battle,
 	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		|| order.command == HeroCommand::SECOND_WIND || order.command == HeroCommand::VANGUARD
 		|| !heroCommands::isActive(order.command)
-		|| !hasPerk(battle.battleGetFightingHero(side)))
+		|| (!hasPerk(battle.battleGetFightingHero(side)) && !firstOrderLasts(battle.battleGetFightingHero(side))))
 		return result;
 	const auto * hero = battle.battleGetFightingHero(side);
 	for(const auto * unit : battle.battleAliveUnits())

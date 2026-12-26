@@ -21,6 +21,8 @@ struct CreatureLoss
 CreatureLoss returning(const CGHeroInstance & winner, const BattleResult & result);
 /// The part that returns of every kind of creature of low level.
 std::vector<CreatureLoss> smallOnesReturning(const CGHeroInstance & winner, const BattleResult & result);
+/// The Fortress creatures that return to a hero with the Homeland Regalia.
+std::vector<CreatureLoss> beastsReturning(const CGHeroInstance & winner, const BattleResult & result);
 /// Skeletons for the living kinds of which nothing is left. Read after the losses have been taken from the army.
 int32_t skeletonsFromFallen(const CGHeroInstance & winner, const BattleResult & result);
 void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleResult & result, int32_t rounds);

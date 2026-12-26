@@ -47,6 +47,7 @@ const BonusCustomSource BonusCustomSource::undeadMoraleDebuff(-2);
 const BonusCustomSource BonusCustomSource::newHorizonsNoQuarter(0x4E51);
 const BonusCustomSource BonusCustomSource::newHorizonsGraveDust(0x4E47);
 const BonusCustomSource BonusCustomSource::lentPerk(0x4E4C);
+const BonusCustomSource BonusCustomSource::changedElement(0x4E4D);
 
 BonusCustomSubtype BonusCustomSubtype::spellLevel(int level)
 {

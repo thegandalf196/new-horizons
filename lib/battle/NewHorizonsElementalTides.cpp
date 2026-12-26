@@ -11,6 +11,7 @@
 #include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../nativeRules/CompiledDevelopmentRules.h"
 #include <algorithm>
 #include <limits>
@@ -69,6 +70,11 @@ Bonus tidesBonus(BonusType type, int value, std::string_view stackingKey, const 
 	return bonus;
 }
 
+int waterSlowPercent(const Profile & profile)
+{
+	return Coefficients::waterSlowPercent[profile.rank] + (profile.regalia ? homelandRegalia::WATER_TIDE_PERCENT : 0);
+}
+
 void appendTideBundle(std::vector<Bonus> & result, const Profile & profile, CreatureID creature, Tide tide, int strength)
 {
 	if(strength <= 0)
@@ -86,10 +92,10 @@ void appendTideBundle(std::vector<Bonus> & result, const Profile & profile, Crea
 	switch(tide)
 	{
 		case Tide::FIRE:
-			add(BonusType::GENERAL_DAMAGE_PREMY, Coefficients::fireDamagePercent[rank], "Fire Tide");
+			add(BonusType::GENERAL_DAMAGE_PREMY, Coefficients::fireDamagePercent[rank] + (profile.regalia ? homelandRegalia::TIDE_PERCENT : 0), "Fire Tide");
 			break;
 		case Tide::AIR:
-			add(BonusType::STACKS_INITIATIVE, Coefficients::airInitiativePercent[rank], "Air Tide");
+			add(BonusType::STACKS_INITIATIVE, Coefficients::airInitiativePercent[rank] + (profile.regalia ? homelandRegalia::TIDE_PERCENT : 0), "Air Tide");
 			add(BonusType::PRIMARY_SKILL, Coefficients::airAttack[rank], "Air Tide", BonusSubtypeID(PrimarySkill::ATTACK));
 			add(BonusType::STACKS_SPEED, Coefficients::airSpeed[rank], "Air Tide");
 			if(full && profile.has(Perk::GALE_STRIKE) && elementalFamily(creature) == familyMask(Tide::AIR))
@@ -100,7 +106,7 @@ void appendTideBundle(std::vector<Bonus> & result, const Profile & profile, Crea
 			break;
 		case Tide::EARTH:
 			add(BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS,
-				Coefficients::earthPhysicalReductionBasisPoints[rank], "Earth Tide");
+				Coefficients::earthPhysicalReductionBasisPoints[rank] + (profile.regalia ? homelandRegalia::EARTH_TIDE_REDUCTION : 0), "Earth Tide");
 			if(full)
 				result.push_back(tidesBonus(BonusType::ADDITIONAL_RETALIATION, Coefficients::earthRetaliations,
 					key, "Earth Tide"));
@@ -166,6 +172,7 @@ Profile captureProfile(const CGHeroInstance * hero)
 	for(size_t index = 0; index < PERK_COUNT; ++index)
 		result.perks[index] = hero->hasActivePerk(newHorizonsElementalAttunement::SKILL_ID,
 			prefix + std::string(TIDES_PERK_SUFFIXES[index]));
+	result.regalia = homelandRegalia::worn(hero);
 	return result;
 }
 
@@ -225,11 +232,12 @@ std::vector<Bonus> roundBonuses(const Profile & profile, CreatureID creature, in
 	if(!tide || profile.rank < 1 || profile.rank > 3)
 		return result;
 	appendTideBundle(result, profile, creature, *tide, baseStrength(profile, creature, *tide));
-	if(profile.has(Perk::LINGERING_TIDE) && round >= 2)
+	const bool firstTideStays = profile.regalia && round == 2;
+	if(round >= 2 && (firstTideStays || profile.has(Perk::LINGERING_TIDE)))
 	{
-		// The previous tide lasts one more round at half of the strength it had.
+		// The previous tide lasts one more round at half of the strength it had, the first tide of a hero with the Regalia at all of it.
 		const auto previous = *tideForRound(round - 1);
-		appendTideBundle(result, profile, creature, previous, baseStrength(profile, creature, previous) / 2);
+		appendTideBundle(result, profile, creature, previous, baseStrength(profile, creature, previous) / (firstTideStays ? 1 : 2));
 	}
 	const bool elementalLike = riderKind(creature) == Rider::ELEMENTAL
 		|| (riderKind(creature) == Rider::BIRD && profile.has(Perk::PHOENIX_TIDE));
@@ -331,7 +339,7 @@ HitEffects attackerHitEffects(const CBattleInfoCallback & battle, const battle::
 	if(profile.rank == 0)
 		return result;
 	if(const int water = ridingStrength(attacker, Tide::WATER); water > 0)
-		result.slowPercent = tidesScaled(Coefficients::waterSlowPercent[profile.rank], water);
+		result.slowPercent = tidesScaled(waterSlowPercent(profile), water);
 	if(profile.has(Perk::EMBER_WAKE))
 		if(const int fire = ridingStrength(attacker, Tide::FIRE); fire > 0)
 			result.emberWakePercent = tidesScaled(Coefficients::emberWakeDefensePercent, fire);
@@ -346,7 +354,7 @@ int riptidePercent(const CBattleInfoCallback & battle, const battle::Unit & defe
 	if(!profile.has(Perk::RIPTIDE))
 		return 0;
 	const int water = ridingStrength(defender, Tide::WATER);
-	return water > 0 ? tidesScaled(Coefficients::waterSlowPercent[profile.rank], water) : 0;
+	return water > 0 ? tidesScaled(waterSlowPercent(profile), water) : 0;
 }
 
 int bedrockReductionPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & info)

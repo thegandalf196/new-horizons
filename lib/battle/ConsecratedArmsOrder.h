@@ -12,7 +12,7 @@ namespace consecratedArms
 /// state and must not be cleared between its removal and addition stages.
 DLL_LINKAGE SetStackEffect orderEffects(const CBattleInfoCallback & battle, BattleSide side,
 	const std::vector<uint32_t> & recipients, const std::vector<Prayer> & selected,
-	const Policy & policy, int actualFaith);
+	const Policy & policy, int actualFaith, int extraRounds = 0);
 /// The candidates that can hold a prayer (living, owned, ordinary stacks), sorted and unique.
 DLL_LINKAGE std::vector<uint32_t> prayerHolders(const CBattleInfoCallback & battle, BattleSide side,
 	const std::vector<uint32_t> & candidates);
@@ -20,7 +20,7 @@ DLL_LINKAGE std::vector<uint32_t> prayerHolders(const CBattleInfoCallback & batt
 /// still refreshes existing prayers on every other recipient of the Order.
 DLL_LINKAGE SetStackEffect chosenOrderEffects(const CBattleInfoCallback & battle, BattleSide side,
 	const std::vector<uint32_t> & recipients, uint32_t chosenRecipient, const std::vector<Prayer> & selected,
-	const Policy & policy, int actualFaith);
+	const Policy & policy, int actualFaith, int extraRounds = 0);
 /// Specialty grants (Anointed Ranks, Sermon): the chosen prayer(s) reach one
 /// holder with an explicit potency Faith; duration still follows actual Faith.
 DLL_LINKAGE SetStackEffect specialtyPrayerEffects(const CBattleInfoCallback & battle, BattleSide side,

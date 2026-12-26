@@ -6,6 +6,7 @@
 #include "CBattleInfoCallback.h"
 #include "Unit.h"
 #include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 
@@ -99,7 +100,7 @@ TQuantity summonedCount(const CGHeroInstance & hero, TQuantity count)
 {
 	if(count <= 0)
 		return 0;
-	const int percent = perk(hero, "endlessLegion") ? 50 : 30;
+	const int percent = (perk(hero, "endlessLegion") ? 50 : 30) + (homelandRegalia::worn(&hero) ? homelandRegalia::GATE_POINTS : 0);
 	return static_cast<TQuantity>(std::max<int64_t>(1, static_cast<int64_t>(count) * percent / 100));
 }
 

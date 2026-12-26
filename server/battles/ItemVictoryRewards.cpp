@@ -9,6 +9,7 @@
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/CBattleInfoEssentials.h"
 #include "../../lib/bonuses/BonusParameters.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -80,6 +81,21 @@ std::vector<CreatureLoss> smallOnesReturning(const CGHeroInstance & winner, cons
 			if(!offer->parameters || creature.toCreature()->getLevel() <= offer->parameters->toNumber())
 				percent += offer->val;
 		if(const int64_t back = count * std::clamp<int64_t>(percent, 0, 100) / 100; back > 0)
+			returned.push_back({creature, static_cast<int32_t>(back)});
+	}
+	return returned;
+}
+
+std::vector<CreatureLoss> beastsReturning(const CGHeroInstance & winner, const BattleResult & result)
+{
+	std::vector<CreatureLoss> returned;
+	if(!homelandRegalia::worn(&winner) || winner.getPerkSkillRank("new-horizons:bulwarkOfTheMire") <= 0)
+		return returned;
+	for(const auto & [creature, count] : result.casualties.at(result.winner))
+	{
+		if(count <= 0 || !creature.hasValue() || creature.toCreature()->special || creature.toCreature()->getFactionID() != FactionID::FORTRESS)
+			continue;
+		if(const int64_t back = int64_t{count} * homelandRegalia::BEASTS_RETURN_PERCENT / 100; back > 0)
 			returned.push_back({creature, static_cast<int32_t>(back)});
 	}
 	return returned;
@@ -165,6 +181,8 @@ void grant(CGameHandler & handler, const CGHeroInstance & winner, const BattleRe
 	join(handler, winner, returning(winner, result), "new-horizons.artifact.lossesReturn");
 	for(const auto & kind : smallOnesReturning(winner, result))
 		join(handler, winner, kind, "new-horizons.artifact.smallLossesReturn");
+	for(const auto & kind : beastsReturning(winner, result))
+		join(handler, winner, kind, "new-horizons.artifact.beastsReturn");
 	join(handler, winner, {CreatureID(CreatureID::decode("core:skeleton")), skeletonsFromFallen(winner, result)},
 		"new-horizons.artifact.fallenSkeletons");
 }

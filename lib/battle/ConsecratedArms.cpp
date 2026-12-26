@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "ConsecratedArms.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../json/JsonNode.h"
 #include <algorithm>
 #include <array>
@@ -20,7 +21,7 @@ void Policy::validate() const
 {
 	if(rank < 0 || rank > 3 || (perks & ~uint16_t{0x3ff}) || (!rank && perks))
 		throw std::runtime_error("Invalid Consecrated Arms policy");
-	if(rankFaithBonus < 0 || rankFaithBonus > 100 || ferventAdditionalFaith < 0 || ferventAdditionalFaith > 100)
+	if(rankFaithBonus < 0 || rankFaithBonus > 200 || ferventAdditionalFaith < 0 || ferventAdditionalFaith > 100)
 		throw std::runtime_error("Invalid Consecrated Arms captured Faith bonuses");
 	if(std::popcount(static_cast<unsigned>(perks & 0x00f)) > 1
 		|| std::popcount(static_cast<unsigned>(perks & 0x0f0)) > 1
@@ -49,6 +50,8 @@ Policy capturePolicy(const CGHeroInstance * hero)
 	result.rank = std::clamp(hero->getPerkSkillRank(SKILL), 0, 3);
 	const auto & authored = hero->getPerkState().getRules()["divineMandatePolicy"];
 	result.rankFaithBonus = static_cast<int>(authored["potencyFaithBonusByRank"].Vector().at(result.rank).Integer());
+	if(result.rank && homelandRegalia::worn(hero))
+		result.rankFaithBonus += homelandRegalia::PRAYER_FAITH;
 	result.ferventAdditionalFaith = static_cast<int>(authored["ferventInvocationAdditionalFaith"].Integer());
 	result.chosen = chosenPrayers(hero->getPerkState().getRules());
 	static constexpr std::array<const char *, 10> keys = {

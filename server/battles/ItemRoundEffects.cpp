@@ -10,10 +10,13 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/RedemptionEvent.h"
 #include "../../lib/bonuses/BonusParameters.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/battle/resistance/DamageClassification.h"
+#include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
 
 namespace itemRoundEffects
@@ -342,6 +345,39 @@ void beginRound(CGameHandler & handler, const CBattleInfoCallback & battle, bool
 		for(int32_t left = hero->valOfBonuses(BonusType::ROUND_CLEANSE); left > 0; --left)
 			if(!cleanse(handler, battle, side))
 				break;
+	}
+}
+
+void guardAfterFlanking(CGameHandler & handler, const CBattleInfoCallback & battle, const battle::Unit & attacker)
+{
+	if(!attacker.alive())
+		return;
+	SetStackEffect guard;
+	guard.battleID = battle.getBattle()->getBattleID();
+	guard.toAdd.emplace_back(attacker.unitId(), homelandRegalia::flankingResistance());
+	handler.sendAndApply(guard);
+}
+
+void rememberElement(CGameHandler & handler, const CGHeroInstance & hero, const CSpell & spell)
+{
+	const int32_t percent = hero.valOfBonuses(BonusType::CHANGED_ELEMENT_DAMAGE);
+	const auto last = spell.getDamageElement();
+	if(percent <= 0 || last == SpellDamageElement::NONE)
+		return;
+	const BonusSourceID source(BonusCustomSource::changedElement);
+	RemoveBonus earlier(GiveBonus::ETarget::OBJECT);
+	earlier.whoID = hero.id;
+	earlier.source = BonusSource::OTHER;
+	earlier.id = source;
+	if(hero.hasBonusFrom(BonusSource::OTHER, source))
+		handler.sendAndApply(earlier);
+	for(const auto element : {SpellDamageElement::AIR, SpellDamageElement::FIRE, SpellDamageElement::WATER, SpellDamageElement::EARTH})
+	{
+		if(element == last)
+			continue;
+		GiveBonus next(GiveBonus::ETarget::OBJECT, hero.id, Bonus(BonusDuration::ONE_BATTLE, BonusType::ELEMENTAL_SPELL_DAMAGE,
+			BonusSource::OTHER, percent, source, BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(element)))));
+		handler.giveHeroBonus(&next);
 	}
 }
 }

@@ -20,6 +20,7 @@
 #include "NewHorizonsSylvanTacticsV2.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusList.h"
+#include "../entities/hero/HomelandRegalia.h"
 
 #include <algorithm>
 #include <limits>
@@ -103,6 +104,7 @@ FlankEffects flankEffects(const CBattleInfoCallback & battle, const battle::Unit
 	const auto * hero = battle.battleGetOwnerHero(&attacker);
 	result.noEscape = newHorizonsShroud::hasNoEscape(hero) && result.flanking;
 	result.evasiveShroud = newHorizonsShroud::hasEvasiveShroud(hero) && result.flanking;
+	result.guarded = result.flanking && newHorizonsShroud::rank(hero) > 0 && homelandRegalia::worn(hero);
 	result.ambusher = result.flanking && newHorizonsShroud::ambusherDamagePercent(hero, &attacker) > 0;
 	result.side = battle.playerToSide(battle.battleGetOwner(&attacker));
 	result.shadowAssault = result.flanking

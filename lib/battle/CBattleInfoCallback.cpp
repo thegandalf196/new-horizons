@@ -3191,7 +3191,8 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 	if(manaIncrease != 0)
 		recordStage(SpellCostStage::Kind::ENEMY_ARMY, afterAllies, afterEnemies);
 	const auto * enemyHero = ordinarySideHero ? getBattle()->getSideHero(otherSide(casterSide)) : nullptr;
-	const int32_t enemyItems = enemyHero ? itemSpellRules::addedByEnemy(*enemyHero, battleGetSpellLevel(sp->getId())) : 0;
+	const int32_t enemyItems = enemyHero ? itemSpellRules::addedByEnemy(*enemyHero, battleGetSpellLevel(sp->getId()))
+		+ itemSpellRules::addedToFirstSpell(*enemyHero, getBattle()->getWisdomCombatState(casterSide), afterEnemies) : 0;
 	const int32_t beforeMinimum = afterEnemies + enemyItems;
 	if(enemyItems != 0)
 		recordStage(SpellCostStage::Kind::ENEMY_ITEMS, afterEnemies, beforeMinimum);

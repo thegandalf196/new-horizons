@@ -335,6 +335,12 @@ class JsonNode;
 	BONUS_NAME(FORTIFICATION_DAMAGE_RECEIVED) /*creature: change of the damage from the towers and the moat of a town, percent*/ \
 	BONUS_NAME(FIRST_SPELL_COST) /*hero: change of the price of the first spell in each battle, in Mana*/ \
 	BONUS_NAME(SMALL_LOSSES_RETURN) /*hero: share of the lost creatures of low levels that return after a victory, percent; parameter - the highest level*/ \
+	BONUS_NAME(HOMELAND_REGALIA) /*hero: the Skill of the hero's own town is stronger; see HomelandRegalia.h*/ \
+	BONUS_NAME(FIRST_ORDER_LASTS) /*hero: the first Order of each battle also holds through the next round*/ \
+	BONUS_NAME(HOLDING_RETALIATIONS) /*creature: additional retaliations each round while the creature Holds*/ \
+	BONUS_NAME(OPENING_CATAPULT) /*hero: the Catapult fires once before a battle at a town that the hero attacks*/ \
+	BONUS_NAME(CHANGED_ELEMENT_DAMAGE) /*hero: additional damage of a spell whose element differs from that of the last one, percent*/ \
+	BONUS_NAME(ENEMY_FIRST_SPELL_COST) /*hero: change of the price of the first spell of the enemy hero in each battle, percent*/ \
 
 	/* end of list */
 

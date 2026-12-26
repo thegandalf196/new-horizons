@@ -1019,6 +1019,16 @@
 	},
 	"FIRST_SPELL_COST" : {},
 	"SMALL_LOSSES_RETURN" : {},
+	"HOMELAND_REGALIA" : {},
+	"FIRST_ORDER_LASTS" : {},
+	"HOLDING_RETALIATIONS" : {
+		"itemEffect" : {
+			"text" : "${val.signed} retaliations each round while Holding"
+		}
+	},
+	"OPENING_CATAPULT" : {},
+	"CHANGED_ELEMENT_DAMAGE" : {},
+	"ENEMY_FIRST_SPELL_COST" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

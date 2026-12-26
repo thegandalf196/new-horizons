@@ -20,6 +20,7 @@ void BattleFlowProcessor::castOpeningSpells(const CBattleInfoCallback & battle)
 
 		itemOpenings::borrowEnemySpell(*gameHandler, battle, i, *h);
 		itemOpenings::castWaitingSpells(*gameHandler, battle, *h);
+		itemOpenings::fireCatapult(*gameHandler, battle, i, *h);
 
 		TConstBonusListPtr bl = h->getBonusesOfType(BonusType::OPENING_BATTLE_SPELL);
 

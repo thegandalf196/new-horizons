@@ -11,10 +11,12 @@
 #include "../../lib/battle/PassiveDivineMandateSpellPool.h"
 #include "../../lib/battle/HeroOrderRecipients.h"
 #include "../../lib/battle/Unit.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/CRandomGenerator.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 
@@ -80,6 +82,15 @@ void BattleActionProcessor::grantConsecratedPrayers(const CBattleInfoCallback & 
 	const auto policy = consecratedArms::capturePolicy(issuingHero);
 	const int faith = consecratedArms::actualFaith(*issuingHero);
 	const auto recipients = heroCommands::recipientIds(battle, side, order);
+	const bool firstPrayer = homelandRegalia::firstPrayerWaits(*issuingHero);
+	const int extraRounds = firstPrayer ? homelandRegalia::FIRST_PRAYER_ROUNDS : 0;
+	const auto spendFirstPrayer = [this, firstPrayer, issuingHero]
+	{
+		if(!firstPrayer)
+			return;
+		GiveBonus spent(GiveBonus::ETarget::OBJECT, issuingHero->id, homelandRegalia::firstPrayerSpent());
+		gameHandler->giveHeroBonus(&spent);
+	};
 	if(policy.chosen)
 	{
 		// Version 4: admitted before StartAction, so no draw. Empty without a recipient or when the prayer was skipped.
@@ -90,8 +101,9 @@ void BattleActionProcessor::grantConsecratedPrayers(const CBattleInfoCallback & 
 			return;
 		}
 		auto effects = consecratedArms::chosenOrderEffects(battle, side, recipients,
-			action.prayerRecipient, prayers, policy, faith);
+			action.prayerRecipient, prayers, policy, faith, extraRounds);
 		gameHandler->sendAndApply(effects);
+		spendFirstPrayer();
 		presentPrayerGrant(*gameHandler, battle, effects, prayers, policy, faith, action.prayerRecipient);
 		grantBenediction(battle, action, action.prayerChoices);
 		return;
@@ -100,8 +112,9 @@ void BattleActionProcessor::grantConsecratedPrayers(const CBattleInfoCallback & 
 	const int first = rng.nextInt(5);
 	const int second = policy.has(consecratedArms::Perk::ANTIPHONAL_PRAYER) ? rng.nextInt(4) : 0;
 	const auto prayers = consecratedArms::selectPrayers(policy, first, second);
-	auto effects = consecratedArms::orderEffects(battle, side, recipients, prayers, policy, faith);
+	auto effects = consecratedArms::orderEffects(battle, side, recipients, prayers, policy, faith, extraRounds);
 	gameHandler->sendAndApply(effects);
+	spendFirstPrayer();
 	presentPrayerGrant(*gameHandler, battle, effects, prayers, policy, faith, std::nullopt);
 }
 

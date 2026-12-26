@@ -19,6 +19,7 @@
 #include "NewHorizonsShroud.h"
 #include "NewHorizonsBloodrage.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../spells/NewHorizonsMagic.h"
 
 namespace
@@ -291,6 +292,8 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 				+ newHorizonsShroud::backstabDamagePercent(attackerHero)
 				+ newHorizonsShroud::ambusherDamagePercent(attackerHero, info.attacker);
 			p.payload.shroudFlankingDamagePercent += battleEncircledDoomDamagePercent(info);
+			if(newHorizonsShroud::rank(attackerHero) > 0 && homelandRegalia::worn(attackerHero))
+				p.payload.shroudFlankingDamagePercent += homelandRegalia::FLANKING_DAMAGE_PERCENT;
 			p.payload.meleeDefenseIgnorePercent += newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
 				attackerHero, info.defender, playerToSide(p.readAttackerOwner(*this, info)));
 		}

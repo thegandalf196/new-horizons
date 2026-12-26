@@ -15,6 +15,7 @@ RESISTANCE_LIMIT = 1500        # basis points, from one item
 
 # Bonuses that act on the hero, the map or the towns: the creature window has nothing to say.
 NOT_ON_CREATURES = {
+    'CHANGED_ELEMENT_DAMAGE', 'ENEMY_FIRST_SPELL_COST', 'FIRST_ORDER_LASTS', 'HOMELAND_REGALIA', 'OPENING_CATAPULT',
     'FIRST_SPELL_COST', 'LENT_PERK', 'LENT_PERK_CHOICE', 'SMALL_LOSSES_RETURN', 'SUPPLY_RATING',
     'ELEMENT_SPELL_SLOW', 'EXECUTION_DREAD', 'FALLEN_ENEMIES_RISE', 'FIRST_SPELL_POWER', 'MANA_FROM_FALLEN', 'ROUND_MENDING',
     'NO_TERRAIN_PENALTY', 'BLOODIED_ENEMY_MORALE', 'BORROWED_SPELL', 'DISGUISED', 'EMPTY_TOWN_GOLD', 'FALLEN_BECOME_SKELETONS', 'FIRST_LOSS_MORALE', 'GUARDED_TREASURE', 'KEEPS_LAST_SPELL', 'LEVEL_OFFER_SWAP', 'LOSSES_RETURN', 'MARKETPLACE_ACCESS', 'MIRRORED_SPELL', 'ROUGH_TERRAIN_DISCOUNT', 'SPELL_ECHO', 'TOWN_VISIT_GOLD', 'VISIT_MOVEMENT', 'WEEKLY_OPENING_SPELL',
@@ -70,7 +71,11 @@ class ReworkedArtifactTest(unittest.TestCase):
                 self.assertTrue(entry['text']['description'].startswith('While equipped, '))
                 self.assertEqual('alsoOccupies' in entry, entry['text']['description'].endswith(' It takes both hands.'))
                 self.assertTrue(entry['text']['name'] and entry['text']['event'])
-                self.assertEqual(entry['value'], PRICES[entry['class']])
+                if 'components' in entry:
+                    self.assertGreaterEqual(len(entry['components']), 3)
+                    self.assertGreaterEqual(entry['value'], sum(PRICES[self.new[part]['class']] for part in entry['components'] if part in self.new))
+                else:
+                    self.assertEqual(entry['value'], PRICES[entry['class']])
                 self.assertEqual(entry['graphics'], {
                     'image': f'nh/artifacts/{artifact}-44.png', 'scenarioBonus': f'nh/artifacts/{artifact}-58x64.png',
                     'map': f'nh/artifacts/{artifact}-map.png'})
@@ -127,7 +132,7 @@ class ReworkedArtifactTest(unittest.TestCase):
                     continue
                 elif bonus['type'] == 'DIPLOMACY_ARMY_STRENGTH_MULTIPLIER':
                     value -= 100
-                if value and bonus['type'] not in ('BATTLE_CAN_FLEE', 'BATTLE_CAN_SURRENDER', 'DISGUISED', 'FIRST_SCHOOL_SPELL_FREE', 'LENT_PERK', 'LENT_PERK_CHOICE', 'LEVEL_OFFER_SWAP', 'MAGIC_MIRROR', 'PASSES_NEUTRAL_ARMY'):
+                if value and bonus['type'] not in ('BATTLE_CAN_FLEE', 'BATTLE_CAN_SURRENDER', 'DISGUISED', 'FIRST_ORDER_LASTS', 'FIRST_SCHOOL_SPELL_FREE', 'HOMELAND_REGALIA', 'LENT_PERK', 'LENT_PERK_CHOICE', 'LEVEL_OFFER_SWAP', 'MAGIC_MIRROR', 'OPENING_CATAPULT', 'PASSES_NEUTRAL_ARMY'):
                     self.assertRegex(text, rf'(?<!\d){value}(?!\d)', artifact)
 
 

@@ -4664,5 +4664,205 @@
 			"description": "While equipped, increases the hero's Siege by 10 and the hero's Supply by 10.",
 			"event": "A plain ring of iron hangs from a nail in the smithy. It fits every wheel, and, as it turns out, your finger."
 		}
+	},
+	"homelandRegalia": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "RELIC",
+		"value": 21000,
+		"components": [
+			"core:statesmansMedal",
+			"core:diplomatsRing",
+			"core:ambassadorsSash",
+			"laurelOfVictory"
+		],
+		"bonuses": {
+			"homeland": {
+				"type": "HOMELAND_REGALIA",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/homelandRegalia-44.png",
+			"scenarioBonus": "nh/artifacts/homelandRegalia-58x64.png",
+			"map": "nh/artifacts/homelandRegalia-map.png"
+		},
+		"text": {
+			"name": "Homeland Regalia",
+			"description": "While equipped, the Skill that only the hero's own town teaches is almost one rank stronger, and it has one more effect. The parts keep their own effects.",
+			"event": "Sash, medal, ring and laurel lie together again. In the towns they come from, people would stand up."
+		}
+	},
+	"marshalPanoply": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "RELIC",
+		"value": 30000,
+		"components": [
+			"marshalHelm",
+			"captainTabard",
+			"longMarchStandard"
+		],
+		"bonuses": {
+			"order": {
+				"type": "FIRST_ORDER_LASTS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marshalPanoply-44.png",
+			"scenarioBonus": "nh/artifacts/marshalPanoply-58x64.png",
+			"map": "nh/artifacts/marshalPanoply-map.png"
+		},
+		"text": {
+			"name": "Marshal's Panoply",
+			"description": "While equipped, the hero's first Order in each battle also holds through the next round. It takes both hands. The parts keep their own effects.",
+			"event": "The helmet, the coat and the flag of one marshal. The orders are still in the pocket of the coat."
+		}
+	},
+	"livingWall": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "RELIC",
+		"value": 18000,
+		"components": [
+			"bastionGreatHelm",
+			"blackironPlate",
+			"gatewardenHalberd"
+		],
+		"bonuses": {
+			"wall": {
+				"type": "HOLDING_RETALIATIONS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/livingWall-44.png",
+			"scenarioBonus": "nh/artifacts/livingWall-58x64.png",
+			"map": "nh/artifacts/livingWall-map.png"
+		},
+		"text": {
+			"name": "The Living Wall",
+			"description": "While equipped, each of your stacks can retaliate 1 more time each round while it Holds. It takes both hands. The parts keep their own effects.",
+			"event": "They stood in the gap where the wall had been. After some time nobody could tell the difference."
+		}
+	},
+	"breakerHarness": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "RELIC",
+		"value": 11000,
+		"components": [
+			"core:tunicOfTheCyclopsKing",
+			"breachPauldron",
+			"wallWalkerGreaves"
+		],
+		"bonuses": {
+			"opening": {
+				"type": "OPENING_CATAPULT",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/breakerHarness-44.png",
+			"scenarioBonus": "nh/artifacts/breakerHarness-58x64.png",
+			"map": "nh/artifacts/breakerHarness-map.png"
+		},
+		"text": {
+			"name": "The Breaker's Harness",
+			"description": "While equipped, the hero's Catapult fires once before the battle begins when the hero attacks a town. The parts keep their own effects.",
+			"event": "You put on the tunic, the plate and the boots, and look at the town. A stone in the wall moves a little."
+		}
+	},
+	"fourElements": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "RELIC",
+		"value": 24000,
+		"components": [
+			"core:orbOfTheFirmament",
+			"core:orbOfSilt",
+			"core:orbOfTempestuousFire",
+			"core:orbOfDrivingRain"
+		],
+		"bonuses": {
+			"change": {
+				"type": "CHANGED_ELEMENT_DAMAGE",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/fourElements-44.png",
+			"scenarioBonus": "nh/artifacts/fourElements-58x64.png",
+			"map": "nh/artifacts/fourElements-map.png"
+		},
+		"text": {
+			"name": "The Four Elements",
+			"description": "While equipped, after a damaging spell of one element, the hero's next damaging spell of a different element deals 20% more damage. The parts keep their own effects.",
+			"event": "The four orbs turn around each other. None of them wants to be first, and none of them wants to be last."
+		}
+	},
+	"nightVestments": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "RELIC",
+		"value": 15000,
+		"components": [
+			"moonsilverCirclet",
+			"constellationMantle",
+			"thinMoonStaff"
+		],
+		"bonuses": {
+			"silence": {
+				"type": "ENEMY_FIRST_SPELL_COST",
+				"val": 100,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/nightVestments-44.png",
+			"scenarioBonus": "nh/artifacts/nightVestments-58x64.png",
+			"map": "nh/artifacts/nightVestments-map.png"
+		},
+		"text": {
+			"name": "Vestments of the Night",
+			"description": "While equipped, the first spell of the enemy hero in each battle costs 100% more Mana. It takes both hands. The parts keep their own effects.",
+			"event": "The moon, the stars and the dark between them. Whoever speaks first on such a night pays for it."
+		}
 	}
 }

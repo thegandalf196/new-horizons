@@ -60,7 +60,7 @@ PrayerSnapshot scanPrayers(const battle::Unit & unit)
 			throw std::runtime_error("Consecrated Arms prayer is missing captured inputs");
 		const auto & captured = marker.parameters->toVector();
 		if(captured.size() != 3 || captured[0] != 1 || captured[1] < 0 || captured[1] > 0x3ff
-			|| captured[2] < 1 || captured[2] > 3 || marker.val < 0 || marker.turnsRemain > 5
+			|| captured[2] < 1 || captured[2] > 3 || marker.val < 0 || marker.turnsRemain > 6
 			|| marker.sid != sourceID()
 			|| marker.valType != BonusValueType::ADDITIVE_VALUE || marker.subtype != BonusSubtypeID()
 			|| marker.targetSourceType != BonusSource::OTHER || marker.effectRange != BonusLimitEffect::NO_LIMIT

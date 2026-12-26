@@ -4,6 +4,9 @@
  */
 #include "StdInc.h"
 #include "NecromancyItems.h"
+#include "HomelandRegalia.h"
+#include "NewHorizonsNecromancy.h"
+#include "NewHorizonsReclaimer.h"
 
 #include "../../bonuses/BonusList.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -25,6 +28,27 @@ int raisingRank(const CGHeroInstance & hero)
 	return std::clamp(result, 0, 3);
 }
 
+bool strengthensNecromancy(const CGHeroInstance & hero)
+{
+	return hero.getNewHorizonsNecromancyRank() > 0 && homelandRegalia::worn(&hero);
+}
+
+NecromancyResult withWights(const NecromancyResult & raised)
+{
+	auto result = raised;
+	const int32_t wights = raised.skeletonsRaised / homelandRegalia::RAISED_FOR_ONE_WIGHT;
+	if(!raised.applied || wights <= 0)
+		return result;
+	// A Wight counts for six Skeletons in the summary. The hero pays nothing for the better body.
+	const auto mana = raised.manaRecovered;
+	result.skeletonsRaised -= wights;
+	result.wightsRaised += wights;
+	result.skeletonsOffered += 5 * wights;
+	finalizeRaisedResult(result, 0, 0, nullptr);
+	result.manaRecovered = mana;
+	return result;
+}
+
 int32_t itemPercentagePoints(const CGHeroInstance & hero)
 {
 	int64_t single = 0;
@@ -34,6 +58,7 @@ int32_t itemPercentagePoints(const CGHeroInstance & hero)
 		if(bonus->source == BonusSource::ARTIFACT)
 			(bonus->sid.as<ArtifactID>().toArtifact()->isCombined() ? combined : single) += bonus->val;
 	return static_cast<int32_t>(std::clamp<int64_t>(single, 0, MAX_ITEM_PERCENTAGE_POINTS)
-		+ std::clamp<int64_t>(combined, 0, 100));
+		+ std::clamp<int64_t>(combined, 0, 100)
+		+ (strengthensNecromancy(hero) ? homelandRegalia::RAISING_POINTS : 0));
 }
 }

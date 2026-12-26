@@ -7,9 +7,11 @@
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/NewHorizonsIronWill.h"
 #include "../../lib/battle/HeroOrderEffects.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
 
@@ -97,6 +99,11 @@ bool BattleActionProcessor::doHeroCommandAction(const CBattleInfoCallback & batt
 		if(state->warcast.meditation)
 			if(const auto * hero = battle.battleGetFightingHero(ba.side))
 				gameHandler->restoreSpellPoints(hero->id, newHorizonsWarcast::MEDITATION_MANA);
+		if(const auto * hero = battle.battleGetFightingHero(ba.side); newHorizonsIronWill::firstOrderLasts(hero))
+		{
+			GiveBonus spent(GiveBonus::ETarget::OBJECT, hero->id, newHorizonsIronWill::firstOrderSpent());
+			gameHandler->giveHeroBonus(&spent);
+		}
 		castPassiveDivineMandate(battle, ba, *state);
 		if(ba.command == HeroCommand::FOCUS_FIRE)
 			performVolleyCommand(battle, ba.side);

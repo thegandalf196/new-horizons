@@ -12,6 +12,8 @@ namespace itemOpenings
 void borrowEnemySpell(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero);
 /// The weekly spell of an item and the spell kept from the last victory.
 void castWaitingSpells(CGameHandler & handler, const CBattleInfoCallback & battle, const CGHeroInstance & hero);
+/// One shot of the Catapult of a hero who attacks a town with walls.
+void fireCatapult(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero);
 /// After a victory: keeps the last helpful spell that the hero has cast.
 void keepLastSpell(CGameHandler & handler, const CGHeroInstance & winner, const std::vector<SpellID> & cast);
 }

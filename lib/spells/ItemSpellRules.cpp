@@ -118,6 +118,13 @@ int32_t addedByEnemy(const CGHeroInstance & enemy, int32_t spellLevel)
 	return std::max(0, enemy.valOfBonuses(BonusType::ENEMY_SPELL_COST, BonusSubtypeID(BonusCustomSubtype::spellLevel(spellLevel))));
 }
 
+int32_t addedToFirstSpell(const CGHeroInstance & enemy, const WisdomCombatState & casts, int32_t cost)
+{
+	if(cost <= 0 || !casts.completedCasts.empty() || !enemy.hasBonusOfType(BonusType::ENEMY_FIRST_SPELL_COST))
+		return 0;
+	return static_cast<int32_t>(int64_t{cost} * std::max(0, enemy.valOfBonuses(BonusType::ENEMY_FIRST_SPELL_COST)) / 100);
+}
+
 int32_t firstSpellCost(const CGHeroInstance & hero, const WisdomCombatState & casts)
 {
 	return casts.completedCasts.empty() && hero.hasBonusOfType(BonusType::FIRST_SPELL_COST) ? hero.valOfBonuses(BonusType::FIRST_SPELL_COST) : 0;

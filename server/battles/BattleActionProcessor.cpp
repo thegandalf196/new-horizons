@@ -45,6 +45,7 @@
 #include "../../lib/battle/NewHorizonsHeroicSpirit.h"
 #include "../../lib/battle/OrderActionTransition.h"
 #include "BattleActionProcessor.h"
+#include "ItemRoundEffects.h"
 #include "ItemFallenEnemies.h"
 #include "HeroOrderLog.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
@@ -984,6 +985,7 @@ bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle
 	battleBallistaPerks::afterHeroSpell(*gameHandler, battle, *h, *s, volleyTarget,
 		[&](const CStack * ballista, const CStack * enemy)
 		{ makeAttack(battle, ballista, enemy, {.targetHex = enemy->getPosition(), .first = true, .ranged = true}); });
+	itemRoundEffects::rememberElement(*gameHandler, *h, *s);
 	gameHandler->useChargeBasedSpell(h->id, ba.spell);
 
 	return true;
@@ -3237,6 +3239,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	}
 	bool noEscapeTriggered = false;
 	bool evasiveShroudTriggered = false;
+	bool regaliaGuardTriggered = false;
 	bool ambusherTriggered = false;
 	bool shadowAssaultTriggered = false;
 	int32_t ambusherAttackerCount = 0;
@@ -3254,6 +3257,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				counterAttack);
 			noEscapeTriggered = flank.noEscape;
 			evasiveShroudTriggered = flank.evasiveShroud;
+			regaliaGuardTriggered = flank.guarded;
 			ambusherTriggered = flank.ambusher;
 			shadowAssaultAttackingSide = flank.side;
 			shadowAssaultTriggered = flank.shadowAssault;
@@ -3335,6 +3339,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		message.lines.push_back(std::move(line));
 		gameHandler->sendAndApply(message);
 	}
+	if(regaliaGuardTriggered)
+		itemRoundEffects::guardAfterFlanking(*gameHandler, battle, *attacker);
 	if(evasiveShroudTriggered && attacker->alive())
 	{
 		SetStackEffect evasiveShroud;

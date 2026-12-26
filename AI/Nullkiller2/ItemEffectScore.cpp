@@ -7,6 +7,7 @@
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/bonuses/Limiters.h"
 #include "../../lib/entities/hero/CompiledPerkCatalogue.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace NK2AI::itemEffectScore
@@ -86,6 +87,18 @@ int32_t worth(const Bonus & bonus)
 			return -bonus.val * 500;
 		case BonusType::SMALL_LOSSES_RETURN:
 			return bonus.val * 400;
+		case BonusType::HOMELAND_REGALIA: // almost one rank of the strongest Skill of a hero
+			return 20000;
+		case BonusType::FIRST_ORDER_LASTS:
+			return 8000;
+		case BonusType::HOLDING_RETALIATIONS: // while it Holds
+			return bonus.val * 6000;
+		case BonusType::OPENING_CATAPULT: // only in a siege
+			return 3000;
+		case BonusType::CHANGED_ELEMENT_DAMAGE: // about one spell of two
+			return bonus.val * 200;
+		case BonusType::ENEMY_FIRST_SPELL_COST:
+			return bonus.val * 60;
 		case BonusType::HERO_SPELL_DAMAGE_RECEIVED: // for one level of spells
 			return -bonus.val * 30;
 		case BonusType::COMBAT_EVENT_TRIGGER: // healing by the damage dealt, basis points
@@ -205,6 +218,8 @@ double reach(const CGHeroInstance & hero, const Bonus & bonus)
 	}
 	if(bonus.type == BonusType::LENT_PERK_CHOICE)
 		return std::ranges::any_of(hero.secSkills, [](const auto & skill) { return skill.second >= MasteryLevel::EXPERT; }) ? 1 : 0;
+	if(bonus.type == BonusType::HOMELAND_REGALIA)
+		return homelandRegalia::skillOfTown(hero).empty() ? 0 : 1;
 	const bool forSpells = bonus.type == BonusType::SCHOOL_SPELL_POWER || bonus.type == BonusType::SPELL_COST_PERCENTAGE;
 	if(!forSpells)
 		return shareOfArmy(hero, bonus);

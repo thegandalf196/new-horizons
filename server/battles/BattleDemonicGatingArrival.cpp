@@ -8,6 +8,7 @@
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
@@ -80,6 +81,9 @@ void grantArrivalBonuses(CGameHandler & game, const CBattleInfoCallback & battle
 	const ArrivalPerks & perks, bool endPhase, bool beacon)
 {
 	auto bonuses = newHorizonsDemonicGating::arrivalBonuses(perks, endPhase, beacon);
+	if(homelandRegalia::worn(perks.hero))
+		bonuses.emplace_back(BonusDuration::ONE_BATTLE, BonusType::STACKS_INITIATIVE_FLAT, BonusSource::OTHER,
+			homelandRegalia::GATED_INITIATIVE, BonusSourceID());
 	if(!bonuses.empty())
 	{
 		SetStackEffect effect;
