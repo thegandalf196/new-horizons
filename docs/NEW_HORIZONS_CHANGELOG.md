@@ -113,7 +113,6 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   - **Inexhaustible Cart of Ore**: 2 Ore each day and +10 Siege.
   - **Tomes** now follow the Magic Schools: Havoc, Sorcery, Light and Nature.
     A Tome lets the hero cast every spell that their rank in the School allows.
-    Tomes still do not appear at random.
   - **Armageddon's Blade**: +15 Spell Power, with Armageddon and the immunity
     to it. **Angelic Alliance**: battles start with Bless for 3 rounds.
     **Statue of Legion**: +25% growth. **Wizard's Well**: 50% of the maximum
