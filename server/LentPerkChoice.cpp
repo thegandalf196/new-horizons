@@ -3,6 +3,7 @@
 #include "CGameHandler.h"
 #include "ServerNetPackVisitors.h"
 
+#include "../lib/callback/IGameInfoCallback.h"
 #include "../lib/entities/hero/LentPerks.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 

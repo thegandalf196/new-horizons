@@ -25,54 +25,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   measured game.
 - **Computer heroes lay traps where they may.** They no longer try to place Land
   Mines, Fire Walls or Quicksand in a moat, which cost them the attempt.
-
-## 0.96.0-beta.2 — Released 2026-12-25
-
-A New Knight and Shorter Waits
-
-**Saves from 0.94.x, 0.95.0, 0.96.0-beta.1 and Beta 23 to Beta 26 load.**
-0.96.0-beta.2 writes save format 1216, the same as 0.96.0-beta.1, and accepts
-format 1209 and later. A game saved in it does not open in 0.95.0 or earlier
-versions.
-
-### Heroes
-
-- **Lady Hortenilla takes the place of Sir Mullich.** She is a Knight with Basic
-  Consecrated Arms, Basic Discipline and the Inspirational Leader perk. Her
-  specialty, Always in a hurry, gives all her creatures +1 Speed, and +1 more at
-  every 8th hero level. In an older save she replaces him too.
-
-### Computer players
-
-- **Computer players assemble combined artifacts.** A computer hero who holds
-  all parts, or meets a hero with the rest, puts them together and wears them.
-- **Computer turns are shorter.** Route searches stop once they know enough
-  and skip steps that cannot improve a way; in a long measured game the
-  average computer turn fell from about 100 to about 95 milliseconds.
-- **A new day starts sooner.** The pause between the last turn of a day and the
-  next day fell from about 0.3 to about 0.1 seconds in the same game.
 - **Computer players value the new artifact effects,** and count an effect only
   for the creatures of their army that it reaches.
-
-### Leadership
-
-- **The Unlimited mode is named Off again.** The modes are Off, Soft and Hard;
-  the rules are unchanged.
-
-### Hero window
-
-- **The fifth miscellaneous slot is visible again.** It always worked, but an
-  empty one had no frame in the hero window and the exchange window.
-- **Long hero names are shown whole.** A name that is too wide for the large
-  letters uses smaller ones instead of losing its end.
-
-### Creature window
-
-- **Initiative outside battle is the one of the battle.** Points from Skills
-  and perks, such as Sylvan Tactics and Animal Instinct, are included.
-- **The elemental Orbs no longer add an empty card to every creature.**
-  Creatures that cast a spell of the element, such as the Faerie Dragon, have
-  a card with the bonus.
 
 ### Artifacts
 
@@ -203,6 +157,52 @@ versions.
 - **The creature window lists what each artifact does for the creature,** one
   card for each item, with its picture. Items of the enemy appear as well
   where they act on the creature.
+
+## 0.96.0-beta.2 — Released 2026-12-25
+
+A New Knight and Shorter Waits
+
+**Saves from 0.94.x, 0.95.0, 0.96.0-beta.1 and Beta 23 to Beta 26 load.**
+0.96.0-beta.2 writes save format 1216, the same as 0.96.0-beta.1, and accepts
+format 1209 and later. A game saved in it does not open in 0.95.0 or earlier
+versions.
+
+### Heroes
+
+- **Lady Hortenilla takes the place of Sir Mullich.** She is a Knight with Basic
+  Consecrated Arms, Basic Discipline and the Inspirational Leader perk. Her
+  specialty, Always in a hurry, gives all her creatures +1 Speed, and +1 more at
+  every 8th hero level. In an older save she replaces him too.
+
+### Computer players
+
+- **Computer players assemble combined artifacts.** A computer hero who holds
+  all parts, or meets a hero with the rest, puts them together and wears them.
+- **Computer turns are shorter.** Route searches stop once they know enough
+  and skip steps that cannot improve a way; in a long measured game the
+  average computer turn fell from about 100 to about 95 milliseconds.
+- **A new day starts sooner.** The pause between the last turn of a day and the
+  next day fell from about 0.3 to about 0.1 seconds in the same game.
+
+### Leadership
+
+- **The Unlimited mode is named Off again.** The modes are Off, Soft and Hard;
+  the rules are unchanged.
+
+### Hero window
+
+- **The fifth miscellaneous slot is visible again.** It always worked, but an
+  empty one had no frame in the hero window and the exchange window.
+- **Long hero names are shown whole.** A name that is too wide for the large
+  letters uses smaller ones instead of losing its end.
+
+### Creature window
+
+- **Initiative outside battle is the one of the battle.** Points from Skills
+  and perks, such as Sylvan Tactics and Animal Instinct, are included.
+- **The elemental Orbs no longer add an empty card to every creature.**
+  Creatures that cast a spell of the element, such as the Faerie Dragon, have
+  a card with the bonus.
 
 ## 0.96.0-beta.1 — Released 2026-12-25
 

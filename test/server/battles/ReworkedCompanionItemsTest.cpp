@@ -2,10 +2,12 @@
 #include "StdInc.h"
 #include "ReworkedArtifactFixture.h"
 
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/battle/resistance/ResistanceMagic.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
 #include "../../../lib/entities/hero/NewHorizonsDiplomacy.h"
 #include "../../../lib/mapObjects/ItemDay.h"
+#include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../lib/spells/SpellBonusProvenance.h"
 #include "../../../server/battles/ItemVictoryRewards.h"
@@ -40,7 +42,7 @@ TEST_F(ReworkedCompanionItemsTest, DragonShieldHalvesSmallHeroSpells)
 	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, theirs), 1000);
 	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, men), 1000);
 	EXPECT_EQ(spellDamage("core:meteorShower", defenderSideHero, dragon), 1000);
-	EXPECT_EQ(men->valOfBonuses(BonusType::RESISTANCE, BonusSubtypeID(BonusCustomSubtype::resistanceMagic)), 500);
+	EXPECT_EQ(men->valOfBonuses(BonusType::RESISTANCE, resistance::subtypeFor(resistance::Kind::MAGIC)), 500);
 }
 
 TEST_F(ReworkedCompanionItemsTest, DragonFatherGuardsEveryCreatureOnce)
@@ -104,7 +106,7 @@ TEST_F(ReworkedCompanionItemsTest, OrbOfVulnerabilityHalvesProtection)
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:orbOfVulnerability", ArtifactPosition::MISC1));
 	auto * guarded = enemy("core:swordsman");
 	guarded->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE, BonusSource::OTHER, 4000,
-		BonusSourceID(), BonusSubtypeID(BonusCustomSubtype::resistanceMagic), BonusValueType::ADDITIVE_VALUE));
+		BonusSourceID(), resistance::subtypeFor(resistance::Kind::MAGIC), BonusValueType::ADDITIVE_VALUE));
 	const auto * immune = enemy("core:blackDragon", 1);
 	const auto * bolt = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	const auto used = [&](const battle::Unit & target)

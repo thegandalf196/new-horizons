@@ -12,6 +12,7 @@
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../networkPacks/PacksForClientBattle.h"
+#include "../../../networkPacks/SetStackEffect.h"
 #include "../../../texts/MetaString.h"
 #include "../../SpellHitNotes.h"
 #include "../../../texts/CGeneralTextHandler.h"

@@ -7,6 +7,7 @@
 #include "../../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../../lib/battle/NewHorizonsElementalTides.h"
 #include "../../../lib/battle/NewHorizonsIronWill.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../../lib/entities/hero/HomelandRegalia.h"
 #include "../../../lib/entities/hero/NecromancyItems.h"
@@ -163,7 +164,7 @@ TEST_F(NewCombinationsTest, FlankingGuardDoesNotAddUp)
 	const auto * men = own("core:swordsman");
 	const auto resistance = [men]
 	{
-		return men->valOfBonuses(BonusType::RESISTANCE, BonusSubtypeID(BonusCustomSubtype::resistanceMelee));
+		return men->valOfBonuses(BonusType::RESISTANCE, resistance::subtypeFor(resistance::Kind::MELEE));
 	};
 	const auto before = resistance();
 	itemRoundEffects::guardAfterFlanking(*gameHandler, *battle(), *men);

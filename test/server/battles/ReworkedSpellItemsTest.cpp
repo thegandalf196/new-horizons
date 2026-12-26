@@ -146,7 +146,7 @@ TEST_F(ReworkedSpellItemsTest, RecantersCloakAllowsGreatSpellsOnce)
 	attackerSideHero->addSpellToSpellbook(spell(LIGHT)->getId());
 	for(const auto * skill : {"new-horizons:havocMagic", "new-horizons:lightMagic"})
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->mana = 500;
+	attackerSideHero->setNormalSpellPoints(500);
 	own("core:swordsman");
 	enemy("core:swordsman");
 	beginCombat();

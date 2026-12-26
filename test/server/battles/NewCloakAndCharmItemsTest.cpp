@@ -3,6 +3,7 @@
 #include "ReworkedArtifactFixture.h"
 
 #include "../../../lib/bonuses/BonusSelector.h"
+#include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/ItemSpellRules.h"
 #include "../../../server/battles/ItemOpenings.h"
 #include "../../../server/battles/ItemRoundEffects.h"

@@ -23,7 +23,7 @@
 namespace spells
 {
 
-BonusCaster::BonusCaster(const Caster * actualCaster_, std::shared_ptr<Bonus> bonus_):
+BonusCaster::BonusCaster(const Caster * actualCaster_, std::shared_ptr<const Bonus> bonus_):
 	ProxyCaster(actualCaster_),
 	bonus(std::move(bonus_))
 {

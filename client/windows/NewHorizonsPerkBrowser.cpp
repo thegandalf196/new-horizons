@@ -159,7 +159,7 @@ std::string perkChoiceQuestion(const CGHeroInstance & hero, const newHorizonsHer
 	MetaString question;
 	question.appendTextID("new-horizons.artifact.perkChoice");
 	question.replaceName(newHorizonsLentPerks::choosingItem(hero));
-	return "{" + perk.name + "}\n\n" + perk.description + "\n\n" + question.toString();
+	return "{" + perk.name + "}\n\n" + perk.description + "\n\n" + question.toString(&GAME->translator());
 }
 
 /// One perk: icon and name directly on the column.  A learned perk gets the

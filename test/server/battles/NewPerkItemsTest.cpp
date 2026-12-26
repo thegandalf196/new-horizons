@@ -3,6 +3,7 @@
 #include "ReworkedArtifactFixture.h"
 
 #include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/entities/hero/LentPerks.h"
 #include "../../../lib/mapObjects/ItemDay.h"
 #include "../../../lib/spells/ObstacleCasterProxy.h"
@@ -99,7 +100,7 @@ TEST_F(NewPerkItemsTest, FlailReachesAroundTheShield)
 	auto * target = enemy("core:ogre");
 	const auto before = damage(hunter, target);
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::RESISTANCE, BonusSource::OTHER, 2000,
-		BonusSourceID(), BonusSubtypeID(BonusCustomSubtype::resistanceMelee)));
+		BonusSourceID(), resistance::subtypeFor(resistance::Kind::MELEE)));
 	EXPECT_NEAR(percentMore(damage(hunter, target), before), -15, 0.5);
 }
 
@@ -113,18 +114,20 @@ TEST_F(NewPerkItemsTest, PauldronShieldsFromTowersAndMoat)
 	const auto shot = [this](const CStack * from, const CStack * target)
 	{
 		BattleAttackInfo info(from, target, 0, true);
-		info.machineBaseDamage = 1000;
+		info.sampledBaseDamage = 1000;
 		return battle()->calculateDmgRange(info).damage.max;
 	};
 	EXPECT_NEAR(percentMore(shot(tower, mine), shot(towerOfMine, other)), -20, 1);
 
 	SpellCreatedObstacle moat;
 	moat.obstacleType = CObstacleInstance::MOAT;
-	moat.ID = SpellID(SpellID::decode("core:castleMoatTrigger"));
+	const SpellID trigger(SpellID::decode("core:castleMoatTrigger"));
+	moat.ID = trigger.getNum();
+	moat.trigger = trigger;
 	moat.minimalDamage = 100;
 	const spells::ObstacleCasterProxy proxy(PlayerColor(1), nullptr, moat);
-	EXPECT_EQ(proxy.getSpellBonus(moat.ID.toSpell(), 0, mine), 80);
-	EXPECT_EQ(proxy.getSpellBonus(moat.ID.toSpell(), 0, other), 100);
+	EXPECT_EQ(proxy.getSpellBonus(trigger.toSpell(), 0, mine), 80);
+	EXPECT_EQ(proxy.getSpellBonus(trigger.toSpell(), 0, other), 100);
 }
 
 TEST_F(NewPerkItemsTest, TheFirstSpellOfTheWandIsCheaper)

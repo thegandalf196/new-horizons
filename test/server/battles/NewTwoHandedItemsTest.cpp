@@ -126,17 +126,17 @@ TEST_F(NewTwoHandedItemsTest, HarvestCountsEveryStackOnce)
 	auto * first = enemy("core:pikeman");
 	auto * second = enemy("core:pikeman", 1);
 	auto * mine = own("core:pikeman");
-	attackerSideHero->mana = 10;
+	attackerSideHero->setNormalSpellPoints(10);
 	settle();
-	EXPECT_EQ(attackerSideHero->mana, 10);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 10);
 	kill(first, 100);
 	kill(mine, 100);
 	settle();
 	settle();
-	EXPECT_EQ(attackerSideHero->mana, 16);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 16);
 	kill(second, 100);
 	settle();
-	EXPECT_EQ(attackerSideHero->mana, 22);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 22);
 }
 
 TEST_F(NewTwoHandedItemsTest, VigilRaisesTheLivingOnly)

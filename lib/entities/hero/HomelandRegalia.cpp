@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "HomelandRegalia.h"
 
+#include "../../battle/resistance/ResistanceCollect.h"
 #include "../../bonuses/BonusSelector.h"
 #include "../../mapObjects/CGHeroInstance.h"
 
@@ -51,14 +52,14 @@ Bonus firstPrayerSpent()
 std::vector<Bonus> flankingResistance()
 {
 	std::vector<Bonus> result;
-	for(const auto & subtype : {BonusCustomSubtype::resistanceMelee, BonusCustomSubtype::resistanceRanged})
+	for(const auto & subtype : {resistance::subtypeFor(resistance::Kind::MELEE), resistance::subtypeFor(resistance::Kind::RANGED)})
 	{
-		Bonus resistance(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::RESISTANCE, BonusSource::OTHER,
-			FLANKING_RESISTANCE, BonusSourceID(), BonusSubtypeID(subtype));
+		Bonus guard(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::RESISTANCE, BonusSource::OTHER,
+			FLANKING_RESISTANCE, BonusSourceID(), subtype);
 		// A second flanking attack before that turn adds nothing.
-		resistance.stacking = "homelandRegalia";
-		resistance.description.appendTextID("new-horizons.artifact.flankingResistance");
-		result.push_back(std::move(resistance));
+		guard.stacking = "homelandRegalia";
+		guard.description.appendTextID("new-horizons.artifact.flankingResistance");
+		result.push_back(std::move(guard));
 	}
 	return result;
 }

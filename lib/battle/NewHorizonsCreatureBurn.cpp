@@ -159,7 +159,7 @@ newHorizonsOrdinaryStrike::EffectPlan plan(const CBattleInfoCallback & battle,
 	Bonus next = marker(hero, attack.attacker->unitId(), budget);
 	if(fromSpecialty <= 0)
 	{
-		const auto item = attack.attacker->getFirstBonus(Selector::type()(BonusType::MELEE_BURN));
+		const auto item = attack.attacker->getBonus(Selector::type()(BonusType::MELEE_BURN));
 		if(!item || item->source != BonusSource::ARTIFACT)
 			return result;
 		next.source = BonusSource::ARTIFACT;

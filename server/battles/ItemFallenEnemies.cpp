@@ -170,7 +170,7 @@ void spreadDread(CGameHandler & handler, const CBattleInfoCallback & battle, con
 	{
 		if(!battle.battleMatchOwner(&attacker, unit) || unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
 			continue;
-		const auto present = unit->getFirstBonus(dread);
+		const auto present = unit->getBonus(dread);
 		const auto lost = std::min<int64_t>(most, (present ? -int64_t{present->val} : 0) + executions * item->val);
 		if(present && -present->val == lost)
 			continue;

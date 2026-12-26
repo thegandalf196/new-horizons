@@ -10,6 +10,7 @@
 #include "../battle/WisdomCombatState.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusCustomTypes.h"
+#include "../bonuses/BonusParameters.h"
 #include "../bonuses/BonusSelector.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -71,7 +72,7 @@ int32_t firstSpellPenetration(const IBonusBearer & hero)
 {
 	if(!hero.mayHaveBonusType(BonusType::FIRST_SPELL_POWER) || !firstSpellWaits(hero))
 		return 0;
-	const auto item = hero.getFirstBonus(Selector::type()(BonusType::FIRST_SPELL_POWER));
+	const auto item = hero.getBonus(Selector::type()(BonusType::FIRST_SPELL_POWER));
 	return item && item->parameters ? item->parameters->toNumber() * 100 : 0;
 }
 

@@ -20,7 +20,7 @@ namespace spells
 class DLL_LINKAGE BonusCaster : public ProxyCaster
 {
 public:
-	BonusCaster(const Caster * actualCaster_, std::shared_ptr<Bonus> bonus_);
+	BonusCaster(const Caster * actualCaster_, std::shared_ptr<const Bonus> bonus_);
 	virtual ~BonusCaster();
 
 	std::string getCasterNameTextID() const override;
@@ -28,7 +28,7 @@ public:
 	void spendMana(ServerCallback * server, const int spellCost) const override;
 
 private:
-	std::shared_ptr<Bonus> bonus;
+	std::shared_ptr<const Bonus> bonus;
 };
 
 } // namespace spells

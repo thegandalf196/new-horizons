@@ -5,6 +5,7 @@
 #include "CSpell.h"
 #include "CSpellHandler.h"
 #include "NewHorizonsMagic.h"
+#include "NewHorizonsSpellAvailability.h"
 #include "../GameLibrary.h"
 #include "../StartInfo.h"
 #include "../bonuses/Bonus.h"
