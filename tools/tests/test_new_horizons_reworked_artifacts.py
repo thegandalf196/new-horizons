@@ -12,6 +12,12 @@ PRICES = {'TREASURE': 1500, 'MINOR': 3000, 'MAJOR': 6000, 'RELIC': 12000}
 FLAT_ATTRIBUTE_LIMIT = 20      # one hero level
 OWN_ATTRIBUTE_LIMIT = 30       # percent of the hero's own attribute, from all items together
 RESISTANCE_LIMIT = 1500        # basis points, from one item
+IGNORED_DEFENSE_LIMIT = 50     # percent, from everything one hero can wear
+PENETRATION_LIMIT = 2500       # basis points of one Resistance, from everything one hero can wear
+# Original artifacts take their slot from the original table, which this test cannot read.
+ORIGINAL_WEAPONS = {'core:greaterGnollsFlail'}
+# The game itself limits what artifacts add together; one artifact alone stays below that.
+LIMITED_BY_THE_GAME = {'SIEGE_RATING': 40, 'SUPPLY_RATING': 40, 'ELEMENTAL_SPELL_DAMAGE': 60, 'UNDEAD_RAISE_PERCENTAGE': 15}
 
 # Bonuses that act on the hero, the map or the towns: the creature window has nothing to say.
 NOT_ON_CREATURES = {
@@ -107,6 +113,32 @@ class ReworkedArtifactTest(unittest.TestCase):
                 if bonus['type'] == 'RESISTANCE':
                     self.assertLessEqual(bonus['val'], RESISTANCE_LIMIT, artifact)
                     self.assertEqual(bonus['valueType'], 'ADDITIVE_VALUE', artifact)
+
+    def most_worn(self, kind):
+        """The largest sum of one bonus that a hero can wear: one artifact for a named slot, all of the others."""
+        best = {}
+        for artifact, definition in self.everything.items():
+            slot = 'RIGHT_HAND' if artifact in ORIGINAL_WEAPONS else definition.get('slot')
+            slot = slot if isinstance(slot, list) else [slot]
+            place = slot[0] if len(slot) == 1 and slot[0] not in (None, 'MISC', 'RING') else artifact
+            for bonus in (definition.get('bonuses') or {}).values():
+                if bonus and bonus.get('type') == kind and bonus.get('val', 0) > 0:
+                    sums = best.setdefault(bonus.get('subtype'), {})
+                    sums[place] = max(sums.get(place, 0), bonus['val'])
+        return {subtype: sum(sums.values()) for subtype, sums in best.items()}
+
+    def test_what_ignores_protection_stays_within_its_limit_together(self):
+        for kind, limit in (('ENEMY_DEFENCE_REDUCTION', IGNORED_DEFENSE_LIMIT), ('RESISTANCE_PENETRATION', PENETRATION_LIMIT)):
+            worn = self.most_worn(kind)
+            self.assertTrue(worn, kind)
+            for subtype, total in worn.items():
+                self.assertLessEqual(total, limit, (kind, subtype))
+
+    def test_one_artifact_stays_below_the_limits_of_the_game(self):
+        for artifact, definition in self.everything.items():
+            for bonus in (definition.get('bonuses') or {}).values():
+                if bonus and bonus.get('type') in LIMITED_BY_THE_GAME:
+                    self.assertLessEqual(bonus.get('val', 0), LIMITED_BY_THE_GAME[bonus['type']], artifact)
 
     def test_the_creature_window_can_state_every_effect_on_creatures(self):
         types = load('config/bonuses.json')
