@@ -117,6 +117,13 @@ protected:
 			map()->getTile({passage.x, 26, 0}).terrainType = ETerrainId::GRASS;
 	}
 
+	/// Everybody knows only what their team has seen, from now on.
+	void startFogOfWar()
+	{
+		gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+		gameState()->rememberedObjects.start(*gameState());
+	}
+
 	void moveEnemy(int3 position)
 	{
 		const auto * hero = findHeroByOwner(enemy);

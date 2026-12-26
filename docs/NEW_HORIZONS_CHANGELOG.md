@@ -23,6 +23,9 @@ of this version do not open in earlier ones.
   land around them. A town watches 7 tiles, 9 with a Fort, 11 with a Citadel and 13
   with a Castle.
 - **Computer players follow the same rule.** They know only what they have seen.
+- **Caravans leave by the map you know.** A town sends its caravan when you know an open
+  way. If something out of your sight has closed it, the caravan takes another way or
+  waits until the way is open, and the In Transit page shows it as Blocked.
 
 ### Battle
 

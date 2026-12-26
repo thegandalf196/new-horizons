@@ -156,7 +156,10 @@ map, except for the tiles and objects that the team knows otherwise.
   hold a pointer to it. Pointers to objects must not be kept from turn to turn.
 - `getObj`, `getObjInstance` and `getTownInfo` all answer this way. `getTownInfo` looks the
   town up again, so an old pointer to the live town tells nothing new.
-- A caravan estimate uses the same map; the caravan itself travels on the live one.
+- A caravan is planned on the same map (`caravans::plannedRoute`): the estimate, the server's
+  answer to a dispatch and to a redirection. The caravan itself travels on the live one, and
+  waits as `Blocked` when it finds no way there. A refusal must never tell what the team has
+  not seen.
 - A neutral army can be counted only while it is in sight.
 - New questions about tiles, objects or guards have to be answered through `gameInfo`, and
   a new virtual question of that kind needs an answer in `RememberedMap`. A search that

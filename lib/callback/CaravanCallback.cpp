@@ -5,7 +5,6 @@
 #include "../caravan/CaravanDelivery.h"
 #include "../caravan/GovernorCaravanProjects.h"
 #include "../gameState/CGameState.h"
-#include "../gameState/RememberedMap.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapping/CMap.h"
 #include "../networkPacks/CaravanPacks.h"
@@ -36,11 +35,10 @@ std::vector<const caravans::Caravan *> CCallback::getActiveCaravans() const
 
 namespace
 {
-std::optional<caravans::TravelEstimate> travelEstimate(
-	const CGameState & state, const caravans::Journey & journey, const RememberedMap * known)
+std::optional<caravans::TravelEstimate> travelEstimate(const CGameState & state, const caravans::Journey & journey)
 {
 	const int dailyMovement = caravans::governorDailyMovement(state, journey);
-	const auto route = known ? caravans::governorRoute(state, journey, *known) : caravans::governorRoute(state, journey, state);
+	const auto route = caravans::plannedRoute(state, journey);
 	if(!route)
 		return std::nullopt;
 	uint64_t movement = 0;
@@ -59,7 +57,7 @@ std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(uint32_
 		return std::nullopt;
 	caravans::Journey journey = found->second;
 	journey.setDestination(town->id, town->getOwner());
-	return travelEstimate(gameState(), journey, knownMap());
+	return travelEstimate(gameState(), journey);
 }
 
 std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(int3 from, const CGTownInstance * town) const
@@ -86,7 +84,7 @@ std::optional<caravans::TravelEstimate> CCallback::estimateCaravanTravel(int3 fr
 	}
 	auto reservations = gameState().caravanGovernorDispatches;
 	caravans::reserveGovernorDispatch(gameState(), journey, reservations);
-	return travelEstimate(gameState(), journey, knownMap());
+	return travelEstimate(gameState(), journey);
 }
 
 int CCallback::dispatchDwellingCaravans(ObjectInstanceID destination, const std::vector<caravans::DwellingOrder> & selections)

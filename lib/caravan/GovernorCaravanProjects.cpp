@@ -1,8 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GovernorCaravanProjects.h"
+#include "../CPlayerState.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../gameState/CGameState.h"
+#include "../gameState/RememberedMap.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapping/CMap.h"
 
@@ -179,6 +181,14 @@ std::optional<std::vector<CaravanRouteStep>> governorRoute(
 		return std::vector<CaravanRouteStep>{{destination->visitablePos(), movement}};
 	return findCaravanRoute(state, journey.owner, journey.position, destination->visitablePos(), movement,
 		sponsor ? sponsor->id : ObjectInstanceID::NONE, &known);
+}
+
+std::optional<std::vector<CaravanRouteStep>> plannedRoute(const CGameState & state, const Journey & journey)
+{
+	const auto * team = state.rememberedObjects.answers() && journey.owner.isValidPlayer() ? state.getPlayerTeam(journey.owner) : nullptr;
+	if(!team)
+		return governorRoute(state, journey, state);
+	return governorRoute(state, journey, state.rememberedObjects.mapOf(team->id));
 }
 
 int governorTerrainCost(const CGameState & state, ObjectInstanceID sponsorID, PlayerColor owner,
