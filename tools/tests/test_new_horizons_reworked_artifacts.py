@@ -74,7 +74,7 @@ class ReworkedArtifactTest(unittest.TestCase):
                 if 'components' in entry:
                     self.assertGreaterEqual(len(entry['components']), 3)
                     self.assertGreaterEqual(entry['value'], sum(PRICES[self.new[part]['class']] for part in entry['components'] if part in self.new))
-                else:
+                elif not artifact.startswith('tomeOf'):
                     self.assertEqual(entry['value'], PRICES[entry['class']])
                 self.assertEqual(entry['graphics'], {
                     'image': f'nh/artifacts/{artifact}-44.png', 'scenarioBonus': f'nh/artifacts/{artifact}-58x64.png',

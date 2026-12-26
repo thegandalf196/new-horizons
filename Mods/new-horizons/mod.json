@@ -12918,12 +12918,7 @@
 			}
 		},
 		"artifacts": {
-			"randomPoolExclusions": [
-				"core:tomeOfAirMagic",
-				"core:tomeOfFireMagic",
-				"core:tomeOfWaterMagic",
-				"core:tomeOfEarthMagic"
-			]
+			"randomPoolExclusions": []
 		},
 		"towns": {
 			"specializations": {

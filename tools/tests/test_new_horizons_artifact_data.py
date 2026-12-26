@@ -27,13 +27,13 @@ class ArtifactPoolDataTest(unittest.TestCase):
         self.assertEqual(core['bootsOfLevitation']['bonuses']['waterWalking']['type'], 'WATER_WALKING')
         self.assertEqual(core['angelWings']['bonuses']['fly']['type'], 'FLYING_MOVEMENT')
 
-    def test_only_retired_elemental_tomes_are_excluded(self):
-        rules = load('config/newHorizonsArtifacts.json')
-        self.assertEqual(set(rules['randomPoolExclusions']), {
-            'core:tomeOfAirMagic', 'core:tomeOfFireMagic',
-            'core:tomeOfWaterMagic', 'core:tomeOfEarthMagic',
-        })
-        self.assertEqual(len(rules['randomPoolExclusions']), 4)
+    def test_every_school_has_a_tome_in_the_random_pool(self):
+        self.assertEqual(load('config/newHorizonsArtifacts.json'), {'randomPoolExclusions': []})
+        folder = 'Mods/new-horizons/Content/config/artifacts/'
+        artifacts = {**load(folder + 'reworkedArtifacts.json'), **load(folder + 'newArtifacts.json')}
+        schools = [entry['bonuses']['spells']['subtype'] for key, entry in artifacts.items() if key.split(':')[-1].startswith('tomeOf')]
+        self.assertEqual(sorted(schools), ['new-horizons:' + school for school in
+            ('chaos', 'havoc', 'light', 'nature', 'shadow', 'sorcery')])
 
     def test_base_mode_empty_and_module_matches_canonical(self):
         self.assertEqual(load('config/gameConfig.json')['settings']['artifacts'],

@@ -832,6 +832,11 @@
 				"subtype": "new-horizons:light"
 			}
 		},
+		"graphics": {
+			"image": "nh/artifacts/tomeOfLight-44.png",
+			"scenarioBonus": "nh/artifacts/tomeOfLight-58x64.png",
+			"map": "nh/artifacts/tomeOfLight-map.png"
+		},
 		"text": {
 			"name": "Tome of Light",
 			"description": "While equipped, the hero can cast every Light spell that their rank in Light Magic allows."

@@ -4165,6 +4165,62 @@
 			"event": "The club has grown thorns on the handle as well. It likes you, or you would have noticed them sooner."
 		}
 	},
+	"tomeOfShadow": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "RELIC",
+		"value": 20000,
+		"bonuses": {
+			"spells": {
+				"type": "SPELLS_OF_SCHOOL",
+				"subtype": "new-horizons:shadow",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tomeOfShadow-44.png",
+			"scenarioBonus": "nh/artifacts/tomeOfShadow-58x64.png",
+			"map": "nh/artifacts/tomeOfShadow-map.png"
+		},
+		"text": {
+			"name": "Tome of Shadow",
+			"description": "While equipped, the hero can cast every Shadow spell that their rank in Shadow Magic allows.",
+			"event": "The book lies open, and the page is darker than the ink. You can read it only when you do not look straight at it."
+		}
+	},
+	"tomeOfChaos": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "RELIC",
+		"value": 20000,
+		"bonuses": {
+			"spells": {
+				"type": "SPELLS_OF_SCHOOL",
+				"subtype": "new-horizons:chaos",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tomeOfChaos-44.png",
+			"scenarioBonus": "nh/artifacts/tomeOfChaos-58x64.png",
+			"map": "nh/artifacts/tomeOfChaos-map.png"
+		},
+		"text": {
+			"name": "Tome of Chaos",
+			"description": "While equipped, the hero can cast every Chaos spell that their rank in Chaos Magic allows.",
+			"event": "One page laughs and the next one weeps. When you turn back, they have changed places."
+		}
+	},
 	"foundationMaul": {
 		"type": [
 			"HERO"
