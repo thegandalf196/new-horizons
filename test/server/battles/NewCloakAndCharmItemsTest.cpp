@@ -3,6 +3,7 @@
 #include "ReworkedArtifactFixture.h"
 
 #include "../../../lib/bonuses/BonusSelector.h"
+#include "../../../lib/mapObjects/ItemDay.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/ItemSpellRules.h"
 #include "../../../server/battles/ItemOpenings.h"
@@ -168,14 +169,11 @@ TEST_F(NewCloakAndCharmItemsTest, MothKeepsTheLastHelpfulSpell)
 TEST_F(NewCloakAndCharmItemsTest, MandrakeWorksOnceAWeek)
 {
 	wear("new-horizons:bottledMandrake", ArtifactPosition::MISC1);
-	attackerSideHero->recordItemDay({});
+	newHorizonsItemDay::beginDay(*attackerSideHero);
 	const auto regeneration = Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell("new-horizons:regeneration")->getId()));
 	auto * men = own("core:swordsman");
 	auto * dead = own("core:skeleton", 1);
 	beginCombat();
-	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::WEEKLY_OPENING_SPELL,
-		BonusSource::HERO_SPECIAL, 3, BonusSourceID(attackerSideHero->getHeroTypeID()), BonusSubtypeID(spell("new-horizons:regeneration")->getId())));
-	itemOpenings::castWaitingSpells(*gameHandler, *battle(), *attackerSideHero);
 	EXPECT_TRUE(men->hasBonus(regeneration));
 	EXPECT_FALSE(dead->hasBonus(regeneration));
 	auto * late = own("core:swordsman", 2);

@@ -1301,7 +1301,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsRegeneration)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1327,7 +1327,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsHydrasVitality)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1617,7 +1617,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsHydrasVitality)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()) || target.size() != 1)
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, getHeroCaster()) || target.size() != 1)
 			return false;
 
 		// Human creature targeting can arrive as a hex-only destination. Generic
@@ -1658,7 +1658,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsRegeneration)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()))
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, getHeroCaster()))
 			return false;
 		if(newHorizonsMassRegeneration)
 			return isMassive() && !target.empty();

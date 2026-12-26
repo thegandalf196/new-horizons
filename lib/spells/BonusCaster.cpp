@@ -31,6 +31,11 @@ BonusCaster::BonusCaster(const Caster * actualCaster_, std::shared_ptr<const Bon
 
 BonusCaster::~BonusCaster() = default;
 
+bool BonusCaster::fromArtifact() const
+{
+	return bonus->source == BonusSource::ARTIFACT;
+}
+
 std::string BonusCaster::getCasterNameTextID() const
 {
 	switch(bonus->source)

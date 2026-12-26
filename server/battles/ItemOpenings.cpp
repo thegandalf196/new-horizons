@@ -18,6 +18,7 @@
 #include "../../lib/spells/CSpellHandler.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
+#include "../../lib/spells/NewHorizonsRegeneration.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../../lib/spells/NewHorizonsSpellcraft.h"
 
@@ -38,6 +39,20 @@ void castOnArmy(CGameHandler & handler, const CBattleInfoCallback & battle, cons
 	const std::shared_ptr<const Bonus> & item, SpellID spell)
 {
 	const spells::BonusCaster caster(&hero, item);
+	// These two spells take one living stack at a time and know no massive form.
+	if(newHorizonsRegenerationEffects::isSpell(spell.toSpell(), hero.getMagicRules())
+		|| spell.toSpell()->getJsonKey() == "new-horizons:hydrasVitality")
+	{
+		for(const auto * unit : battle.battleGetUnitsIf([&](const battle::Unit * candidate)
+			{ return battle.battleMatchOwner(hero.getOwner(), candidate, true) && newHorizonsRegenerationEffects::eligible(candidate); }))
+		{
+			spells::BattleCast single(&battle, &caster, spells::Mode::PASSIVE, spell.toSpell());
+			single.setSpellLevel(EXPERT);
+			single.setExactEffectDuration(item->val);
+			single.castIfPossible(handler.spellcastEnvironment(), spells::Target{spells::Destination(unit)});
+		}
+		return;
+	}
 	spells::BattleCast cast(&battle, &caster, spells::Mode::PASSIVE, spell.toSpell());
 	cast.setSpellLevel(EXPERT);
 	cast.setExactEffectDuration(item->val);

@@ -26,6 +26,8 @@ public:
 	std::string getCasterNameTextID() const override;
 	void getCastDescription(const Spell * spell, const battle::Units & attacked, MetaString & text) const override;
 	void spendMana(ServerCallback * server, const int spellCost) const override;
+	/// Whether an artifact of the hero casts the spell.
+	bool fromArtifact() const;
 
 private:
 	std::shared_ptr<const Bonus> bonus;
