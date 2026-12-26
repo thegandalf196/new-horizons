@@ -16,6 +16,7 @@ namespace horizons
 {
 class Strategy;
 class TownLedger;
+enum class SecondLook;
 struct Destination
 {
 	ObjectInstanceID object = ObjectInstanceID::NONE;
@@ -48,6 +49,9 @@ DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroIns
 /// Whether the hero stands in an own town a visible enemy army could take, and staying helps: with it
 /// the town holds, or it is the last one.
 bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero, const Strategy & strategy);
+/// Whether the hero has to look at its goal again before it goes in: nobody of its team sees the place now, so that what
+/// is known of it may be out of date. Never without Fog of War.
+DLL_LINKAGE bool needsSecondLook(const CCallback & cb, const Destination & goal, SecondLook setting);
 /// Today's leg of the walk to another hero of the same player, for a meeting the planner itself did not choose.
 /// `worth` is what the meeting yields, on the scale of the planner's rewards.
 DLL_LINKAGE std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,

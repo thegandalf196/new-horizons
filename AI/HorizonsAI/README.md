@@ -40,7 +40,7 @@ The pathfinder ends a route at a wandering guard or a hostile garrison, so a pla
 - A rival none of whose armies was seen yet counts with `safety.unseenShare` of the own strongest army around its towns. A hero with nothing to do walks to an own town within `safety.homeDays` days.
 
 - An enemy town or hero is attacked at the usual margin against everything that could stand there on arrival: garrison, visitor, and the strongest other enemy hero that reaches the place no later than the attacker (`relief`, two days at most). Targets more than `attacks.reachDays` away are left alone. Beating a hero that could take an own town is worth `attacks.threatShare` of that town.
-- With Fog of War, a hero on the way to a place its player does not see at the moment stops at the first tile from which it sees the place, and plans again: a hero may stand in the town by now, or the treasure may be gone.
+- With Fog of War, a hero on the way to a town or garrison of others that its player does not see at the moment stops at the first tile from which it sees the place, and plans again: a hero may have moved in. `safety.secondLook` extends this to every goal (`all`) or turns it off (`none`).
 - No hero is hired in a town, other than the last one, that an enemy it cannot stop reaches within `safety.hireDays` days.
 - `Retreat` lets a hero leave a battle at its start when its army is below `safety.fleeRatio` of the enemy's. The army is lost either way. The hero and the artifacts are not, and it can be hired again.
 

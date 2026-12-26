@@ -205,6 +205,9 @@
 		// It keeps its experience and artifacts and can be hired again.
 		"fleeRatio" : 0.35,
 		"fleeLevel" : 1,
+		// With Fog of War: before which goals out of sight a hero stops as soon as it sees them, to decide again. "holds" are the towns and
+		// garrisons of other players and of nobody, where a hero may have moved in; "all" adds everything else, such as mines and treasure; or "none".
+		"secondLook" : "holds",
 		// No hero is hired while an enemy the town cannot stop is so many days away, unless it is the last town.
 		"hireDays" : 2,
 		// A rival whose army nobody saw yet is taken to have this share of our own strongest.

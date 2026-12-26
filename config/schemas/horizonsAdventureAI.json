@@ -121,7 +121,7 @@
 		},
 		"safety" : {
 			"type" : "object",
-			"required" : [ "reachMargin", "escortReach", "townReach", "boldScore", "memoryDays", "fleeRatio", "fleeLevel", "hireDays", "unseenShare", "homeDays" ],
+			"required" : [ "reachMargin", "escortReach", "townReach", "boldScore", "memoryDays", "fleeRatio", "fleeLevel", "secondLook", "hireDays", "unseenShare", "homeDays" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
@@ -131,6 +131,7 @@
 				"memoryDays" : { "type" : "integer", "minimum" : 0 },
 				"fleeRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"fleeLevel" : { "type" : "integer", "minimum" : 1 },
+				"secondLook" : { "type" : "string", "enum" : [ "none", "holds", "all" ] },
 				"hireDays" : { "type" : "number", "minimum" : 0, "maximum" : 2 },
 				"unseenShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"homeDays" : { "type" : "number", "minimum" : 0 }

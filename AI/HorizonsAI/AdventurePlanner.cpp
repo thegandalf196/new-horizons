@@ -360,16 +360,15 @@ std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero
 		result.steps.push_back(*result.teleportExit);
 		return result;
 	}
-	// What is known of a place nobody watches may be out of date: the hero walks until it sees the place and decides there again.
-	const bool remembered = cb.isVisible(best.goal.tile) && !cb.isSeenNow(best.goal.tile);
-	const int sight = remembered ? SightWatch::watchRadius(hero) : 0;
+	const bool secondLook = needsSecondLook(cb, best.goal, adventureSettings().safety.secondLook);
+	const int sight = secondLook ? SightWatch::watchRadius(hero) : 0;
 	auto previous = hero.visitablePos();
 	for(auto it = std::next(best.path.nodes.rbegin()); it != best.path.nodes.rend(); ++it)
 	{
 		if(it->turns || it->layer != result.layer || it->isTeleportAction() || campaign.crossed.contains({previous,it->coord})) break;
 		result.steps.push_back(it->coord);
 		previous = it->coord;
-		if(remembered && it->coord.z == best.goal.tile.z && static_cast<int>(it->coord.dist(best.goal.tile, int3::DIST_2D)) <= sight) break;
+		if(secondLook && it->coord.z == best.goal.tile.z && static_cast<int>(it->coord.dist(best.goal.tile, int3::DIST_2D)) <= sight) break;
 		if(it->action != EPathNodeAction::NORMAL || !cb.getVisitableObjs(it->coord,false).empty())
 		{
 			const auto next = std::next(it);
@@ -410,6 +409,17 @@ bool endsInDanger(const CGPath & path, int refuge, const std::function<bool(cons
 			{ return node.moveRemains - stop->moveRemains <= left && !endangered(node.coord); });
 }
 
+}
+
+bool needsSecondLook(const CCallback & cb, const Destination & goal, SecondLook setting)
+{
+	if(setting == SecondLook::NONE || !cb.isVisible(goal.tile) || cb.isSeenNow(goal.tile))
+		return false;
+	if(setting == SecondLook::ALL)
+		return true;
+	const auto * object = cb.getObj(goal.object, false);
+	return object && (object->ID == Obj::TOWN || object->ID == Obj::GARRISON || object->ID == Obj::GARRISON2)
+		&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES;
 }
 
 std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,

@@ -528,6 +528,39 @@ TEST_F(HorizonsAttack, aTownOutOfSightIsLookedAtBeforeItIsEntered)
 	EXPECT_EQ(away(wary->steps.back()), sight) << "it stops where it sees the town";
 }
 
+TEST_F(HorizonsThreats, theSettingSaysWhichGoalsOutOfSightAreLookedAtAgain)
+{
+	startWithMap(meeting(1).town({40, 10, 0}, FactionID::CASTLE, blue).townGarrison({}).town({40, 40, 0}, FactionID::CASTLE, red).townGarrison({})
+		.mine({60, 20, 0}, MapObjectSubID(0), blue).resource({50, 50, 0}, GameResID::GOLD, 10));
+	revealMap(red);
+	const auto goalAt = [&](Obj kind, PlayerColor owner)
+	{
+		for(const auto * object : map()->getObjects())
+			if(object->ID == kind && object->getOwner() == owner)
+				return horizons::Destination{object->id, object->visitablePos()};
+		return horizons::Destination{};
+	};
+	const auto enemyTown = goalAt(Obj::TOWN, blue), ownTown = goalAt(Obj::TOWN, red), mine = goalAt(Obj::MINE, blue), gold = goalAt(Obj::RESOURCE, PlayerColor::UNFLAGGABLE);
+	const auto cb = makeCallback(red);
+	using horizons::SecondLook;
+	using horizons::needsSecondLook;
+	for(const auto & goal : {enemyTown, ownTown, mine, gold})
+	{
+		ASSERT_TRUE(goal.object.hasValue());
+		EXPECT_FALSE(needsSecondLook(*cb, goal, SecondLook::ALL)) << "without the fog all known land is in sight";
+	}
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	EXPECT_TRUE(needsSecondLook(*cb, enemyTown, SecondLook::HOLDS));
+	EXPECT_FALSE(needsSecondLook(*cb, ownTown, SecondLook::HOLDS));
+	EXPECT_FALSE(needsSecondLook(*cb, mine, SecondLook::HOLDS));
+	EXPECT_FALSE(needsSecondLook(*cb, gold, SecondLook::HOLDS));
+	EXPECT_TRUE(needsSecondLook(*cb, enemyTown, SecondLook::ALL));
+	EXPECT_TRUE(needsSecondLook(*cb, mine, SecondLook::ALL));
+	EXPECT_TRUE(needsSecondLook(*cb, gold, SecondLook::ALL));
+	EXPECT_FALSE(needsSecondLook(*cb, enemyTown, SecondLook::NONE));
+}
+
 /// The search looks at each tile's guards once and prices each step once. Both must say what a fresh look says.
 TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
 {

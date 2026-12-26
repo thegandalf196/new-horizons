@@ -19,7 +19,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 ### Computer players
 
 - **With Fog of War, computer heroes look before they enter.** A hero on its way to
-  a place out of sight stops where it sees the place and decides again.
+  a town or garrison out of sight stops where it sees the place and decides again.
 - **A new day starts sooner still.** The pause between the last turn of a day
   and the next day fell from about 107 to about 75 milliseconds in the same long
   measured game.

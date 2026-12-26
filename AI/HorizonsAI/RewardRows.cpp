@@ -76,6 +76,8 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	safety.memoryDays = static_cast<int>(caution["memoryDays"].Integer());
 	safety.fleeRatio = caution["fleeRatio"].Float();
 	safety.fleeLevel = static_cast<int>(caution["fleeLevel"].Integer());
+	const auto & look = caution["secondLook"].String();
+	safety.secondLook = look == "all" ? SecondLook::ALL : look == "holds" ? SecondLook::HOLDS : SecondLook::NONE;
 	safety.hireDays = caution["hireDays"].Float();
 	safety.unseenShare = caution["unseenShare"].Float();
 	safety.homeDays = caution["homeDays"].Float();

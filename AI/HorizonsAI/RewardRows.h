@@ -75,6 +75,14 @@ struct HeroSettings
 	int target(int day, int towns) const;
 };
 
+/// Goals out of sight that a hero looks at again before it goes in.
+enum class SecondLook
+{
+	NONE,
+	HOLDS, ///< places of others an army may stand in: their towns and garrisons
+	ALL
+};
+
 struct SafetySettings
 {
 	double reachMargin = 1;      ///< an enemy is taken to reach so many times the way its assumed movement covers
@@ -86,6 +94,7 @@ struct SafetySettings
 	int fleeLevel = 0;           ///< from this level on; a new hero costs as much as one hired again
 	double unseenShare = 0;      ///< of our strongest army, for a rival none of whose armies was seen yet
 	double homeDays = 0;         ///< a hero with nothing to do goes home when an own town is so near
+	SecondLook secondLook = SecondLook::NONE; ///< what may have changed since it was seen
 	double hireDays = 0;         ///< no hire while an enemy the town cannot stop is so many days away, except in the last town
 };
 
