@@ -369,7 +369,8 @@ void rememberElement(CGameHandler & handler, const CGHeroInstance & hero, const 
 	earlier.whoID = hero.id;
 	earlier.source = BonusSource::OTHER;
 	earlier.id = source;
-	if(hero.hasBonusFrom(BonusSource::OTHER, source))
+	// One pack removes one bonus, and an earlier spell left one for each other element.
+	for(auto left = hero.getBonuses(Selector::source(BonusSource::OTHER, source))->size(); left > 0; --left)
 		handler.sendAndApply(earlier);
 	for(const auto element : {SpellDamageElement::AIR, SpellDamageElement::FIRE, SpellDamageElement::WATER, SpellDamageElement::EARTH})
 	{
