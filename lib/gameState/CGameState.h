@@ -187,6 +187,16 @@ public:
 	void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const override;
 	std::vector<const CGObjectInstance*> guardingCreatures (int3 pos) const;
 
+	// Route searches of the simulation ask these for every tile. The game itself has nothing to remember, so it
+	// answers from the map at once.
+	using CNonConstInfoCallback::getTile;
+	using CNonConstInfoCallback::getGuardingCreatures;
+	const TerrainTile * getTile(int3 tile, bool verbose = true) const override;
+	const TerrainTile * getTileUnchecked(int3 tile) const override;
+	std::vector<const CGObjectInstance *> getGuardingCreatures(int3 tile) const override;
+	bool isTileGuardedUnchecked(int3 tile) const override;
+	bool checkForVisitableDir(const int3 & src, const int3 & dst) const override;
+
 	/// Creates instance of spell scroll artifact with provided spell
 	CArtifactInstance * createScroll(const SpellID & spellId);
 

@@ -1324,6 +1324,34 @@ std::vector<const CGObjectInstance*> CGameState::guardingCreatures (int3 pos) co
 	return guardRules::guards(*map, pos);
 }
 
+const TerrainTile * CGameState::getTile(int3 tile, bool verbose) const
+{
+	const auto * result = getTileUnchecked(tile);
+	if(!result && verbose)
+		logGlobal->error("Tile %s is not on the map!", tile.toString());
+	return result;
+}
+
+const TerrainTile * CGameState::getTileUnchecked(int3 tile) const
+{
+	return map->isInTheMap(tile) ? &std::as_const(*map).getTile(tile) : nullptr;
+}
+
+std::vector<const CGObjectInstance *> CGameState::getGuardingCreatures(int3 tile) const
+{
+	return guardingCreatures(tile);
+}
+
+bool CGameState::isTileGuardedUnchecked(int3 tile) const
+{
+	return !guardingCreatures(tile).empty();
+}
+
+bool CGameState::checkForVisitableDir(const int3 & src, const int3 & dst) const
+{
+	return map->checkForVisitableDir(src, &std::as_const(*map).getTile(dst), dst);
+}
+
 bool CGameState::isVisibleFor(int3 pos, PlayerColor player) const
 {
 	if (!map->isInTheMap(pos))
