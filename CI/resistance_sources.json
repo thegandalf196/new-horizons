@@ -140,7 +140,7 @@
 	},
 	"factorSlots": {
 		"_comment": "Every slot of the nativeDamage::factors() array. attackDefense: the Attack against Defense layer. attacker: the attacker's output. attackerQuirk: Magic and Psychic Elementals against the immune, kept distinct by the balance sheet. vulnerability: the target takes more. legacyStage: the older capped protection, off when the attack uses Resistance. neutralised: asks usesResistance(info) and is off then.",
-		"count": 24,
+		"count": 25,
 		"slots": {
 			"0": {
 				"class": "attackDefense",
@@ -237,6 +237,10 @@
 			"23": {
 				"class": "attacker",
 				"token": "REVENGE"
+			},
+			"24": {
+				"class": "vulnerability",
+				"token": "fortification"
 			}
 		}
 	},

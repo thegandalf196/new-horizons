@@ -754,6 +754,16 @@
 					"count": 1,
 					"status": "notYet",
 					"missing": "The overflow is withheld from a primary that bears the bonus because the roll may turn the spell; decided with the mirror's form without a roll."
+				},
+				"AI/Nullkiller2/ItemEffectScore.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The worth of an artifact that turns the first hostile spell; it reads no chance."
+				},
+				"Mods/new-horizons/Content/config/artifacts/newArtifacts.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The Still-Water Shield turns one single-target spell in each battle, always; there is no chance to draw."
 				}
 			}
 		},
@@ -1477,6 +1487,11 @@
 					"count": 2,
 					"status": "outside",
 					"reason": "Restricts ballista targeting and its follow-up. Ballistas are outside the bearer roster."
+				},
+				"server/battles/ItemOpenings.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode of the Catapult shot before a siege; it strikes walls only."
 				}
 			}
 		},
@@ -2100,6 +2115,16 @@
 				"rows": [
 					"core:slow"
 				]
+			},
+			"lib/spells/ItemSpellRules.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "shortens the rounds of a hostile spell on the wearer's own army; it adds no effect"
+			},
+			"server/battles/ItemRoundEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "Morale from what happens in the battle, not from magic: fear after heavy losses, and courage for the wearer's own army"
 			}
 		},
 		"recorders": {
@@ -2543,6 +2568,18 @@
 			"server/battles/BattleBroodArrival.cpp": {
 				"status": "outside",
 				"reason": "marks a brood on its own side; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/effects/native/DamageApplication.cpp": {
+				"status": "outside",
+				"reason": "the marker of a waiting echo, a share of the damage that Magic Resistance has already reduced"
+			},
+			"server/battles/ItemFallenEnemies.cpp": {
+				"status": "outside",
+				"reason": "counters, and Morale lost at the sight of an execution; not a magical effect"
+			},
+			"server/battles/ItemRoundEffects.cpp": {
+				"status": "outside",
+				"reason": "markers, removals, effects on the own side, and Morale lost through heavy losses; not magical effects"
 			}
 		}
 	}

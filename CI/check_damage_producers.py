@@ -83,6 +83,11 @@ PRODUCERS = {
     "server/battles/BattleCreatureBurn.cpp": [(MAGIC, "creature Burn")],
     "server/battles/BattleDemonicGatingArrival.cpp": [(MAGIC, "Demonic Gating hellfire")],
     "server/battles/BattleFlowProcessor.cpp": [(MAGIC, "Divine Retribution payout")],
+    "server/battles/ItemFallenEnemies.cpp": [(MELEE, "the sweep of a two-handed sword through a second enemy")],
+    "server/battles/ItemRoundEffects.cpp": [
+        (UNCLASSIFIED, "the blood price of an artifact: a health cost, not a hit"),
+        (MAGIC, "the echo of a spell at the start of the next round"),
+    ],
     "server/battles/TentMultiTargetExecution.cpp": [(MAGIC, "Tent fumes")],
 }
 
@@ -102,6 +107,7 @@ DAMAGE_CALLERS = {
     "lib/spells/RunicReturn.cpp": [(MAGIC, "the Runic return of damage Magic Resistance kept out of a spell")],
     "lib/spells/effects/native/DamageApplication.cpp": [
         (SPELL, "spell damage; a moat is a non-magical spell, so its damage is unclassified (recorded exception: terrain)"),
+        (SPELL, "the arc of a spell to a second enemy next to its target"),
         (SPELL, "spell damage with an overflow witness; moats as above"),
     ],
     "lib/spells/effects/native/LifeDrain.cpp": [(SPELL, "life drain of the cast spell")],
