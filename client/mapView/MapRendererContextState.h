@@ -47,6 +47,16 @@ enum class EWorldViewIcon
 	ICONS_TOTAL = 19 * 9 // 8 players + neutral set at the end
 };
 
+/// From NH_weeklyWorldView, which follows VwSymbol in the numbering of overlay images. Same order of owners.
+enum class EWeeklyWorldViewIcon
+{
+	WINDMILL = 0,
+	WATER_WHEEL = 1,
+	MYSTICAL_GARDEN = 2,
+
+	ICONS_PER_PLAYER = 3
+};
+
 struct MapRendererContextState
 {
 public:

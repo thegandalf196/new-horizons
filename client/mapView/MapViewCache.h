@@ -103,6 +103,7 @@ class MapViewCache
 	void ensureCanvases();
 
 	std::shared_ptr<CAnimation> iconsStorage;
+	std::shared_ptr<CAnimation> weeklyIconsStorage;
 
 	Canvas getTile(const int3 & coordinates);
 	void updateTile(const std::shared_ptr<IMapRendererContext> & context, const int3 & coordinates);

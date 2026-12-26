@@ -44,6 +44,7 @@ MapViewCache::MapViewCache(const std::shared_ptr<MapViewModel> & model, bool use
 	, overlayWasVisible(false)
 	, mapRenderer(new MapRenderer())
 	, iconsStorage(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("VwSymbol"), EImageBlitMode::COLORKEY))
+	, weeklyIconsStorage(ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("NH_weeklyWorldView"), EImageBlitMode::COLORKEY))
 {
 	Point visibleSize = model->getTilesVisibleDimensions();
 	terrainChecksum.resize(boost::extents[visibleSize.x][visibleSize.y]);
@@ -113,6 +114,10 @@ std::shared_ptr<IImage> MapViewCache::getOverlayImageForTile(const std::shared_p
 
 	if(imageIndex < iconsStorage->size())
 		return iconsStorage->getImage(imageIndex);
+
+	constexpr auto firstWeeklyIcon = static_cast<size_t>(EWorldViewIcon::ICONS_TOTAL);
+	if(imageIndex >= firstWeeklyIcon && imageIndex - firstWeeklyIcon < weeklyIconsStorage->size())
+		return weeklyIconsStorage->getImage(imageIndex - firstWeeklyIcon);
 	return nullptr;
 }
 

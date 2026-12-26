@@ -36,6 +36,7 @@
     "support-equipment-cart-icons",
     "support-equipment-carts",
     "sylvan-alliance-perk-icons",
+    "weekly-structure-flags",
     "wisps-and-projectiles"
   ],
   "requiredFamilyCounts": {
@@ -74,6 +75,7 @@
     "support-equipment-cart-icons": 18,
     "support-equipment-carts": 207,
     "sylvan-alliance-perk-icons": 42,
+    "weekly-structure-flags": 37,
     "wisps-and-projectiles": 208
   },
   "entries": [
@@ -1176,6 +1178,56 @@
       "sha256": "2e6c4af36837d9d4b7985bdd738ddfa253db917d7e9001eef75e413514c72be8",
       "size": 1438,
       "source": "Mods/new-horizons/Content/sprites/ADVMAP/NHBUGREPORTBEETLE.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Deliberate modification of the original map sprite: only the pixels of a small flag are added, in the palette colour that the renderer replaces with the colour of the owner.",
+      "resource": "SPRITES/AVMwmsn0.def",
+      "selection": "Windmill on snow, flag post by the door",
+      "sha256": "4b7e53119ce500cb7cd6249e219b81c03605f665c1778c168510ee98919726e9",
+      "size": 42122,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/AVMwmsn0.def"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Deliberate modification of the original map sprite: only the pixels of a small flag are added, in the palette colour that the renderer replaces with the colour of the owner.",
+      "resource": "SPRITES/AVMwndd0.def",
+      "selection": "Windmill, flag post by the door",
+      "sha256": "29c94ef77ff76ad4976b5cabd7484f9ab8dc7a040c9be966b22fad0a5f9f1abb",
+      "size": 41377,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/AVMwndd0.def"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Deliberate modification of the original map sprite: only the pixels of a small flag are added, in the palette colour that the renderer replaces with the colour of the owner.",
+      "resource": "SPRITES/AVMwwhl0.def",
+      "selection": "Water Wheel, flag on the gable",
+      "sha256": "178655f6c801d221148cf6b61f68600b80d152fedf441d01665f5924878b733c",
+      "size": 45248,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/AVMwwhl0.def"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Deliberate modification of the original map sprite: only the pixels of a small flag are added, in the palette colour that the renderer replaces with the colour of the owner.",
+      "resource": "SPRITES/AVMwwsn0.def",
+      "selection": "Water Wheel on snow, flag on the gable",
+      "sha256": "e99b623621e3b41410483beaafa2d46e4ae0af5f40075554919baaa396057975",
+      "size": 6959,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/AVMwwsn0.def"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Deliberate modification of the original map sprite: only the pixels of a small flag are added, in the palette colour that the renderer replaces with the colour of the owner.",
+      "resource": "SPRITES/AVTmyst0.def",
+      "selection": "Mystical Garden, flag behind the rocks",
+      "sha256": "8ea5f699971f1356f57fb42264587367c8df7b5268b39c249ca6224eb87d95be",
+      "size": 38723,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/AVTmyst0.def"
     },
     {
       "approval": "Existing user-selected Magi artwork; reuse of the same packed frame bytes",
@@ -53318,6 +53370,26 @@
       "source": "Mods/new-horizons/Images/NH_warcasting_rankart_v2_expert_small.png"
     },
     {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "New Horizons descriptor",
+      "resource": "SPRITES/NH_weeklyOverview.json",
+      "selection": "Animation descriptor of the kingdom overview pictures",
+      "sha256": "c479e1281d24d5edced8bc535912c31493fe3f9db88e7a0bdb5f83c357339310",
+      "size": 320,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/NH_weeklyOverview.json"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "New Horizons descriptor",
+      "resource": "SPRITES/NH_weeklyWorldView.json",
+      "selection": "Animation descriptor of the world view symbols, three per owner",
+      "sha256": "3e9d7589271f1ebda9cd66889c96b2998079ed9481efa36d8234c321f446c6d2",
+      "size": 2685,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/NH_weeklyWorldView.json"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "selected-mixed-original-based-UI-and-independently-authored-icons",
@@ -81396,6 +81468,306 @@
       "sha256": "4b867ff54cb4ba758ecf5a16c338bb1b1c2547b6830d4ac8e87f9b06a60d63e8",
       "size": 1641,
       "source": "Mods/new-horizons/Images/nh/support-review/faction-carts/tower/prop.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Reduced from the original map sprite of the structure, with an outline, for the kingdom overview.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-overview.png",
+      "selection": "Kingdom overview picture, mystical-garden",
+      "sha256": "1dc4a1378e8bb4728c1720b969a4cc7a5a9a096fd39767bce5f2b2baadb88bff",
+      "size": 4135,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-overview.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-blue.png",
+      "selection": "World view symbol, mystical-garden-worldview-blue",
+      "sha256": "93635979e68185bb50aafa1e166463ae6be18809b091cb20802e8ca54f73022c",
+      "size": 716,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-blue.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-green.png",
+      "selection": "World view symbol, mystical-garden-worldview-green",
+      "sha256": "aa42252bf2df44547440efbe603b2cf9c03591bcda55b0cb18cd0c7016708e68",
+      "size": 644,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-green.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-orange.png",
+      "selection": "World view symbol, mystical-garden-worldview-orange",
+      "sha256": "df6b105041615ca3c0ddb2615d3d081b10ac7443445bfc73d65ed37140211138",
+      "size": 727,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-orange.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-pink.png",
+      "selection": "World view symbol, mystical-garden-worldview-pink",
+      "sha256": "4b74291d2cdd9a739ed6da68d857df780b7086f00cd37ecfef2f537a87816982",
+      "size": 700,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-pink.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-purple.png",
+      "selection": "World view symbol, mystical-garden-worldview-purple",
+      "sha256": "e72996a26c6442c7338e74293b86e4bdb94687a58ade048ed24a0cc3e9ba1b30",
+      "size": 733,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-purple.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-red.png",
+      "selection": "World view symbol, mystical-garden-worldview-red",
+      "sha256": "4f29e611dfdae9afb4349c86c3e7aeffcbe48103d3d619388ccab4bae9215a31",
+      "size": 691,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-red.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-tan.png",
+      "selection": "World view symbol, mystical-garden-worldview-tan",
+      "sha256": "d9b99e8992ef13ffd266cf4785fd5155a5b1d434ba5606ce1f9ec3e7c976697e",
+      "size": 745,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-tan.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-teal.png",
+      "selection": "World view symbol, mystical-garden-worldview-teal",
+      "sha256": "66d0fcf6dce044c5f980a778a3b54d9a94e1bde8b6e2dd92c8ff7e4a6bceb613",
+      "size": 724,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-teal.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/mystical-garden-worldview-unowned.png",
+      "selection": "World view symbol, mystical-garden-worldview-unowned",
+      "sha256": "4c1e8b9526e05f2b97886d3dc6c16c4b141eebc70471db42e2dbc06a1fd59e76",
+      "size": 740,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/mystical-garden-worldview-unowned.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Reduced from the original map sprite of the structure, with an outline, for the kingdom overview.",
+      "resource": "SPRITES/nh/weekly/water-wheel-overview.png",
+      "selection": "Kingdom overview picture, water-wheel",
+      "sha256": "acb7977131103a138ef35259b7d709320589fccf6bb34fd4fe64c966d3bdf46b",
+      "size": 4373,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-overview.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-blue.png",
+      "selection": "World view symbol, water-wheel-worldview-blue",
+      "sha256": "f59c389315ad7506ff780cdd7ec4af290ac2314aadab07079e467fb20304dfc1",
+      "size": 773,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-blue.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-green.png",
+      "selection": "World view symbol, water-wheel-worldview-green",
+      "sha256": "58f703da417669618c68fb045fac7013a9b3182d09af9e55225b5066d503e1d4",
+      "size": 694,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-green.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-orange.png",
+      "selection": "World view symbol, water-wheel-worldview-orange",
+      "sha256": "cecce053240be5a55ca3a643ab75a093e2bed2d7188bcc73c0e7e07f3f432bbd",
+      "size": 808,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-orange.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-pink.png",
+      "selection": "World view symbol, water-wheel-worldview-pink",
+      "sha256": "a53682b9f783ea196066b6135be296f04e49ade0efb33123041b485c7de5fd12",
+      "size": 788,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-pink.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-purple.png",
+      "selection": "World view symbol, water-wheel-worldview-purple",
+      "sha256": "4b3d9a3c26b7d1a8d46ea9f0c57cad2cf7f713c1bfb2537488b441e2a9002376",
+      "size": 801,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-purple.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-red.png",
+      "selection": "World view symbol, water-wheel-worldview-red",
+      "sha256": "4e8819213a2601868619d14d7872af6a582964b0e40a2d2cc3d3eff1447d5420",
+      "size": 772,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-red.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-tan.png",
+      "selection": "World view symbol, water-wheel-worldview-tan",
+      "sha256": "0047aa4f10e5f0a677c6219416e51b4b50337fc38d1baf7b2ee502fcf7919073",
+      "size": 789,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-tan.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-teal.png",
+      "selection": "World view symbol, water-wheel-worldview-teal",
+      "sha256": "ccb4032f207edec3f3e937755f0cf0337c0fffe9eae6b4ac6d8e6b010d85d27d",
+      "size": 788,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-teal.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/water-wheel-worldview-unowned.png",
+      "selection": "World view symbol, water-wheel-worldview-unowned",
+      "sha256": "6daa81d5f7ad64780ca7c912be54fe39d96a93b4b030f8d48a7c5aad543a2c05",
+      "size": 800,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/water-wheel-worldview-unowned.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Reduced from the original map sprite of the structure, with an outline, for the kingdom overview.",
+      "resource": "SPRITES/nh/weekly/windmill-overview.png",
+      "selection": "Kingdom overview picture, windmill",
+      "sha256": "f3b048d3a5976cc68d39c6f72d304279ceadfe15ca6636afcde50a0ac5c25100",
+      "size": 2911,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-overview.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-blue.png",
+      "selection": "World view symbol, windmill-worldview-blue",
+      "sha256": "e54cbc359318044ebf5944900248aaf2d5d1620794462f5709d58232479e5e92",
+      "size": 682,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-blue.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-green.png",
+      "selection": "World view symbol, windmill-worldview-green",
+      "sha256": "a611515d282f1f6601acf7f6e1d9fea1e4881af62a6cba4a278a0d380c18b961",
+      "size": 632,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-green.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-orange.png",
+      "selection": "World view symbol, windmill-worldview-orange",
+      "sha256": "0b329f4f22ffff9daf4aacba3a11408b86bc70758e4f5df427ef14df252fa87a",
+      "size": 700,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-orange.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-pink.png",
+      "selection": "World view symbol, windmill-worldview-pink",
+      "sha256": "dbef9a4daea311e914ed529ddb9ec392655a43f45ac408176c95266e2051341a",
+      "size": 695,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-pink.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-purple.png",
+      "selection": "World view symbol, windmill-worldview-purple",
+      "sha256": "694c86e07f84bbb790874b86bc45b59fc53c3230eaf1ad77aa9d71184582cd3d",
+      "size": 701,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-purple.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-red.png",
+      "selection": "World view symbol, windmill-worldview-red",
+      "sha256": "65aa1594dd20d38bb6830c5ef5239c59bea8ea1828c0e84e5d39b44c25125836",
+      "size": 653,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-red.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-tan.png",
+      "selection": "World view symbol, windmill-worldview-tan",
+      "sha256": "d7769103a57cf71199440b79d85adeb13d0508660495faf0ac4e50aebd62aaa0",
+      "size": 702,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-tan.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-teal.png",
+      "selection": "World view symbol, windmill-worldview-teal",
+      "sha256": "afd2b14fb30f99daa79a463ab18c2c977db7df72847f6623ca0a2f4de67dc50e",
+      "size": 699,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-teal.png"
+    },
+    {
+      "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
+      "family": "weekly-structure-flags",
+      "origin": "Drawn for New Horizons on the owner-coloured plate of the original world view symbols.",
+      "resource": "SPRITES/nh/weekly/windmill-worldview-unowned.png",
+      "selection": "World view symbol, windmill-worldview-unowned",
+      "sha256": "7d8a63c381eb5825a4ff5adcfc5560067bf95638841b5089eec49dc26baf834a",
+      "size": 696,
+      "source": "Mods/new-horizons/WeeklyStructures/SPRITES/nh/weekly/windmill-worldview-unowned.png"
     },
     {
       "approval": "Owner-approved handoff artwork selected for corrective integration; actual runtime rendering is verified separately.",

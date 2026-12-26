@@ -274,6 +274,10 @@ void CKingdomInterface::generateObjectsList(const std::vector<const CGObjectInst
 	idToImage[std::make_pair( 20, 0)] = 86;//Conflux
 	idToImage[std::make_pair( 87, 0)] = 87;//Harbor
 
+	// The animation of the list has no free frame, so these have their own. They come last.
+	constexpr int FIRST_WEEKLY_STRUCTURE = 10000;
+	const std::map<MapObjectID, int> weeklyStructureImages = {{Obj::WINDMILL, 0}, {Obj::WATER_WHEEL, 1}, {Obj::MYSTICAL_GARDEN, 2}};
+
 	std::map<int, OwnedObjectInfo> visibleObjects;
 	for(const CGObjectInstance * object : ownedObjects)
 	{
@@ -303,6 +307,17 @@ void CKingdomInterface::generateObjectsList(const std::vector<const CGObjectInst
 					info.hoverText = object->getObjectName().toString(&GAME->translator());
 					info.imageID = object->subID;
 				}
+			}
+		}
+
+		if(const auto weekly = weeklyStructureImages.find(object->ID); weekly != weeklyStructureImages.end())
+		{
+			OwnedObjectInfo & info = visibleObjects[FIRST_WEEKLY_STRUCTURE + weekly->second];
+			if(info.count++ == 0)
+			{
+				info.hoverText = object->getObjectName().toString(&GAME->translator());
+				info.imagePath = AnimationPath::builtin("NH_weeklyOverview");
+				info.imageID = weekly->second;
 			}
 		}
 

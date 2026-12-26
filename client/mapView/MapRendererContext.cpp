@@ -529,6 +529,14 @@ size_t MapRendererAdventureMovingContext::objectImageIndex(ObjectInstanceID obje
 	return frameIndex;
 }
 
+/// Structures that take a flag and pay their owner every week.
+static size_t weeklyStructureOverlay(const ObjectPosInfo & object, EWeeklyWorldViewIcon icon)
+{
+	const int owner = object.owner.isValidPlayer() ? object.owner.getNum() : PlayerColor::PLAYER_LIMIT.getNum();
+	return static_cast<size_t>(EWorldViewIcon::ICONS_TOTAL)
+		+ static_cast<size_t>(owner) * static_cast<size_t>(EWeeklyWorldViewIcon::ICONS_PER_PLAYER) + static_cast<size_t>(icon);
+}
+
 size_t MapRendererWorldViewContext::selectOverlayImageForObject(const ObjectPosInfo & object) const
 {
 	size_t ownerIndex = PlayerColor::PLAYER_LIMIT.getNum() * static_cast<size_t>(EWorldViewIcon::ICONS_PER_PLAYER);
@@ -554,6 +562,12 @@ size_t MapRendererWorldViewContext::selectOverlayImageForObject(const ObjectPosI
 			return ownerIndex + static_cast<size_t>(EWorldViewIcon::MINE_WOOD) + object.subId;
 		case Obj::RESOURCE:
 			return ownerIndex + static_cast<size_t>(EWorldViewIcon::RES_WOOD) + object.subId;
+		case Obj::WINDMILL:
+			return weeklyStructureOverlay(object, EWeeklyWorldViewIcon::WINDMILL);
+		case Obj::WATER_WHEEL:
+			return weeklyStructureOverlay(object, EWeeklyWorldViewIcon::WATER_WHEEL);
+		case Obj::MYSTICAL_GARDEN:
+			return weeklyStructureOverlay(object, EWeeklyWorldViewIcon::MYSTICAL_GARDEN);
 	}
 	return std::numeric_limits<size_t>::max();
 }
