@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsCapabilityRules.h"
+#include "ItemLimits.h"
 #include "../../battle/NewHorizonsMachineSpecialties.h"
 #include "NewHorizonsQuartermaster.h"
 #include "CompiledPerkCatalogue.h"
@@ -42,7 +43,7 @@ std::optional<newHorizonsHeroes::SiegeCapabilities> CGHeroInstance::getSiegeCapa
 		result.siegeRating = compiled ? compiled->rating(rank)
 			: newHorizonsHeroes::capabilitySiegeRating(capabilityRules, rank);
 		if(capabilityRules["rulesetVersion"].Integer() >= 4)
-			result.siegeRating = std::max(0, result.siegeRating + valOfBonuses(BonusType::SIEGE_RATING));
+			result.siegeRating = std::max(0, result.siegeRating + newHorizonsItemLimits::machineRating(*this, BonusType::SIEGE_RATING));
 		result.ballistaDamage = newHorizonsMachineSpecialties::siegeOutput(*this, capabilityRules, result.siegeRating, "ballistaDamage");
 		result.catapultStructuralDamage = newHorizonsMachineSpecialties::siegeOutput(*this, capabilityRules, result.siegeRating, "catapultStructuralDamage");
 		result.firstAidHealing = getCapturedSiegeOutput(result.siegeRating, "firstAidHealing");
@@ -61,7 +62,7 @@ std::optional<newHorizonsHeroes::SiegeCapabilities> CGHeroInstance::getSiegeCapa
 			result.supplyRating = newHorizonsQuartermaster::supplyForRank(supplyRank)
 				+ (newHorizonsQuartermaster::hasPerk(this, newHorizonsQuartermaster::Perk::MasterQuartermaster)
 					? newHorizonsQuartermaster::MASTER_QUARTERMASTER_SUPPLY : 0)
-				+ valOfBonuses(BonusType::SUPPLY_RATING);
+				+ newHorizonsItemLimits::machineRating(*this, BonusType::SUPPLY_RATING);
 			result.firstAidHealing = getCapturedSiegeOutput(result.supplyRating, "firstAidHealing");
 			result.firstAidControlChance = compiled ? compiled->directControlChance(supplyRank)
 				: newHorizonsHeroes::capabilityDirectControlChance(capabilityRules, supplyRank);

@@ -243,6 +243,27 @@ TEST_F(NewCombinationsTest, AChangedElementIsStronger)
 	EXPECT_EQ(bonusOf(SpellDamageElement::WATER), 0);
 }
 
+TEST_F(NewCombinationsTest, ArtifactsTogetherHaveALimit)
+{
+	startGame();
+	const auto before = attackerSideHero->getSiegeCapabilities();
+	ASSERT_TRUE(before);
+	grant(BonusType::SIEGE_RATING, 30);
+	EXPECT_EQ(attackerSideHero->getSiegeCapabilities()->siegeRating, before->siegeRating + 30);
+	grant(BonusType::SIEGE_RATING, 25);
+	EXPECT_EQ(attackerSideHero->getSiegeCapabilities()->siegeRating, before->siegeRating + 40);
+
+	const auto fire = [this](BonusSource source, int value)
+	{
+		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::ELEMENTAL_SPELL_DAMAGE, source, value,
+			BonusSourceID(), BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(SpellDamageElement::FIRE)))));
+		return attackerSideHero->getElementalSpellDamageBonus(SpellDamageElement::FIRE);
+	};
+	EXPECT_EQ(fire(BonusSource::ARTIFACT, 55), 55);
+	EXPECT_EQ(fire(BonusSource::ARTIFACT, 25), 60);
+	EXPECT_EQ(fire(BonusSource::SECONDARY_SKILL, 10), 70) << "what does not come from artifacts is not limited";
+}
+
 TEST_F(NewCombinationsTest, NightDoublesThePriceOfTheFirstEnemySpell)
 {
 	startGame();

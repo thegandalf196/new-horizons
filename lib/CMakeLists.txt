@@ -1373,6 +1373,7 @@ set(lib_MAIN_SRCS
 	spells/ItemSpellRules.cpp
 	entities/hero/LentPerks.cpp
 	entities/hero/HomelandRegalia.cpp
+	entities/hero/ItemLimits.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2050,6 +2051,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsPerkTypes.h
 	entities/hero/LentPerks.h
 	entities/hero/HomelandRegalia.h
+	entities/hero/ItemLimits.h
 	entities/hero/NewHorizonsPerkState.h
 	entities/hero/NewHorizonsQuartermaster.h
 	entities/hero/NewHorizonsQuartermasterMigration.h

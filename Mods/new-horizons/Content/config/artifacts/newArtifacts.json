@@ -139,7 +139,7 @@
 		},
 		"text": {
 			"name": "Emberweave Robe",
-			"description": "While equipped, the hero's Fire spells deal 15% more damage and the hero's Frost spells 15% less.",
+			"description": "While equipped, the hero's Fire spells deal 15% more damage and the hero's Frost spells 15% less. Artifacts add at most 60% to the damage of one element.",
 			"event": "The weaver's hut has burned to the ground. In the ashes lies a red robe without a single scorch."
 		}
 	},
@@ -173,7 +173,7 @@
 		},
 		"text": {
 			"name": "Tidesilk Robe",
-			"description": "While equipped, the hero's Frost spells deal 15% more damage and the hero's Fire spells 15% less.",
+			"description": "While equipped, the hero's Frost spells deal 15% more damage and the hero's Fire spells 15% less. Artifacts add at most 60% to the damage of one element.",
 			"event": "The tide has left a robe of blue silk on the stones. It is dry, and cold to the touch."
 		}
 	},
@@ -488,7 +488,7 @@
 		},
 		"text": {
 			"name": "Feathered Sky-Cowl",
-			"description": "While equipped, the hero's Air spells deal 10% more damage, and your flying creatures have +1 Initiative.",
+			"description": "While equipped, the hero's Air spells deal 10% more damage, and your flying creatures have +1 Initiative. Artifacts add at most 60% to the damage of one element.",
 			"event": "High on a cliff, in a nest much too large for any eagle, lies a helm with a beak and two white wings."
 		}
 	},
@@ -1357,7 +1357,7 @@
 		},
 		"text": {
 			"name": "Hoarfrost Shard",
-			"description": "While equipped, the hero's Frost spells deal 15% more damage. The melee attacks of your creatures have a 10% chance to Slow the target.",
+			"description": "While equipped, the hero's Frost spells deal 15% more damage. The melee attacks of your creatures have a 10% chance to Slow the target. Artifacts add at most 60% to the damage of one element.",
 			"event": "A blade of ice is frozen into the river. The river melts in spring, the villagers say, but the blade never does."
 		}
 	},
@@ -1831,7 +1831,7 @@
 		},
 		"text": {
 			"name": "Kilnheart Falchion",
-			"description": "While equipped, the hero's Fire spells deal 10% more damage. The melee attacks of your creatures set the target on fire: at its next turn it takes 10% of that damage again.",
+			"description": "While equipped, the hero's Fire spells deal 10% more damage. The melee attacks of your creatures set the target on fire: at its next turn it takes 10% of that damage again. Artifacts add at most 60% to the damage of one element.",
 			"event": "The potter used it to stir the kiln. The kiln has been cold for a hundred years, and the blade still glows."
 		}
 	},
@@ -3094,7 +3094,7 @@
 		},
 		"text": {
 			"name": "Staff of Nine Feathers",
-			"description": "While equipped, the hero's Air spells deal 25% more damage. Your creatures have +1 Initiative. It takes both hands.",
+			"description": "While equipped, the hero's Air spells deal 25% more damage. Your creatures have +1 Initiative. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "Nine feathers hang on a staff in still air, and all nine of them are moving."
 		}
 	},
@@ -3131,7 +3131,7 @@
 		},
 		"text": {
 			"name": "Staff of the Banked Fire",
-			"description": "While equipped, the hero's Fire spells deal 25% more damage. The hero has +10 Spell Power for Havoc spells. It takes both hands.",
+			"description": "While equipped, the hero's Fire spells deal 25% more damage. The hero has +10 Spell Power for Havoc spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "The ashes of the camp are cold. The staff that someone pushed into them is not."
 		}
 	},
@@ -3168,7 +3168,7 @@
 		},
 		"text": {
 			"name": "Rootstone Staff",
-			"description": "While equipped, the hero's Earth spells deal 20% more damage. The hero has +15 Spell Power for Nature spells. It takes both hands.",
+			"description": "While equipped, the hero's Earth spells deal 20% more damage. The hero has +15 Spell Power for Nature spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "A root holds a boulder in its fist. When you pull, the root comes along and the boulder does not let go."
 		}
 	},
@@ -3559,7 +3559,7 @@
 		},
 		"text": {
 			"name": "Tidewarden's Trident",
-			"description": "While equipped, your creatures deal 8% more melee damage. The hero's Frost spells deal 15% more damage. It takes both hands.",
+			"description": "While equipped, your creatures deal 8% more melee damage. The hero's Frost spells deal 15% more damage. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "The tide goes out farther than it should. At the lowest mark a trident is waiting to be relieved."
 		}
 	},
@@ -3738,7 +3738,7 @@
 		},
 		"text": {
 			"name": "Staff of the Deep Shell",
-			"description": "While equipped, the hero's Frost spells deal 25% more damage and Slow the enemies that they hurt for 1 round. It takes both hands.",
+			"description": "While equipped, the hero's Frost spells deal 25% more damage and Slow the enemies that they hurt for 1 round. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "A shell sits on the staff and holds its breath. When you put your ear to it, it does not sound like the sea. It sounds like the bottom."
 		}
 	},
@@ -4203,7 +4203,7 @@
 		},
 		"text": {
 			"name": "Foundation Maul",
-			"description": "While equipped, increases the hero's Siege by 30. Your creatures deal 20% more damage to creatures that are neither living nor Undead. It takes both hands.",
+			"description": "While equipped, increases the hero's Siege by 30. Your creatures deal 20% more damage to creatures that are neither living nor Undead. Artifacts add at most 40 Siege in total. It takes both hands.",
 			"event": "The first stone of the town was set with this maul. It would remember how to take it out again."
 		}
 	},
@@ -4591,7 +4591,7 @@
 		},
 		"text": {
 			"name": "Herbalist's Basket",
-			"description": "While equipped, increases the hero's Supply by 15. After a victory, 5% of the lost creatures of levels 1 to 3 return, counted for each kind.",
+			"description": "While equipped, increases the hero's Supply by 15. After a victory, 5% of the lost creatures of levels 1 to 3 return, counted for each kind. Artifacts add at most 40 Supply in total.",
 			"event": "Mushrooms, bandages and a blue bottle. The herbalist has written on every one of them what it must never be mixed with."
 		}
 	},
@@ -4629,7 +4629,7 @@
 		},
 		"text": {
 			"name": "Breach Pauldron",
-			"description": "While equipped, increases the hero's Siege by 15. The towers and the moat of an enemy town deal 20% less damage to your creatures.",
+			"description": "While equipped, increases the hero's Siege by 15. The towers and the moat of an enemy town deal 20% less damage to your creatures. Artifacts add at most 40 Siege in total.",
 			"event": "The iron plate has been hit by a stone from a tower. The stone lies next to it, in two pieces."
 		}
 	},
@@ -4661,7 +4661,7 @@
 		},
 		"text": {
 			"name": "Smith's Iron Band",
-			"description": "While equipped, increases the hero's Siege by 10 and the hero's Supply by 10.",
+			"description": "While equipped, increases the hero's Siege by 10 and the hero's Supply by 10. Artifacts add at most 40 of each in total.",
 			"event": "A plain ring of iron hangs from a nail in the smithy. It fits every wheel, and, as it turns out, your finger."
 		}
 	},
@@ -4829,7 +4829,7 @@
 		},
 		"text": {
 			"name": "The Four Elements",
-			"description": "While equipped, after a damaging spell of one element, the hero's next damaging spell of a different element deals 20% more damage. The parts keep their own effects.",
+			"description": "While equipped, after a damaging spell of one element, the hero's next damaging spell of a different element deals 20% more damage. Artifacts add at most 60% to the damage of one element. The parts keep their own effects.",
 			"event": "The four orbs turn around each other. None of them wants to be first, and none of them wants to be last."
 		}
 	},

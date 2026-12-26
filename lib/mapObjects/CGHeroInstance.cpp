@@ -9,6 +9,7 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/ItemLimits.h"
 #include "../entities/hero/FightingTroops.h"
 #include "../entities/hero/HardLeadershipAdmission.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
@@ -1496,7 +1497,7 @@ int32_t CGHeroInstance::getElementalSpellDamageBonus(SpellDamageElement element)
 	if(element == SpellDamageElement::NONE)
 		return 0;
 	const BonusSubtypeID subtype(BonusCustomSubtype(static_cast<int32_t>(element)));
-	return valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE, subtype);
+	return newHorizonsItemLimits::elementDamage(*this, subtype);
 }
 
 int64_t CGHeroInstance::getSpecificSpellBonus(const spells::Spell * spell, int64_t base) const

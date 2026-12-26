@@ -91,7 +91,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Attack by 10 and the damage of Fire spells, cast by the hero or by creatures, by 15%. This follows the spell's element, not its Magic School."
+			"description": "While equipped, increases the hero's Attack by 10 and the damage of Fire spells, cast by the hero or by creatures, by 15%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:shieldOfTheDwarvenLords": {
@@ -254,7 +254,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, Air spells, cast by the hero or by creatures, have +15% damage and the hero gains 10% of their own Knowledge. Knowledge from other items is not counted."
+			"description": "While equipped, Air spells, cast by the hero or by creatures, have +15% damage and the hero gains 10% of their own Knowledge. Knowledge from other items is not counted. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:breastplateOfPetrifiedWood": {
@@ -336,7 +336,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero has +20 Siege, as much as one rank of War Machines: the Ballista, the Catapult and the towers of a defended town hit harder."
+			"description": "While equipped, the hero has +20 Siege, as much as one rank of War Machines: the Ballista, the Catapult and the towers of a defended town hit harder. Artifacts add at most 40 Siege in total."
 		}
 	},
 	"core:breastplateOfBrimstone": {
@@ -756,7 +756,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the damage of Air spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+			"description": "While equipped, increases the damage of Air spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:orbOfSilt": {
@@ -766,7 +766,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the damage of Earth spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+			"description": "While equipped, increases the damage of Earth spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:orbOfTempestuousFire": {
@@ -776,7 +776,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the damage of Fire spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+			"description": "While equipped, increases the damage of Fire spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:orbOfDrivingRain": {
@@ -786,7 +786,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the damage of Frost spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School."
+			"description": "While equipped, increases the damage of Frost spells, cast by the hero or by creatures, by 20%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:spiritOfOppression": {
@@ -962,7 +962,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, brings 2 Wood each day and increases the hero's Supply by 10."
+			"description": "While equipped, brings 2 Wood each day and increases the hero's Supply by 10. Artifacts add at most 40 Supply in total."
 		}
 	},
 	"core:inexhaustibleCartOfOre": {
@@ -979,7 +979,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, brings 2 Ore each day and increases the hero's Siege by 10."
+			"description": "While equipped, brings 2 Ore each day and increases the hero's Siege by 10. Artifacts add at most 40 Siege in total."
 		}
 	},
 	"core:armageddonsBlade": {
