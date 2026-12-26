@@ -128,7 +128,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero raises 25 percentage points more of the fallen as Skeletons. A hero without Necromancy raises Skeletons as if at Basic rank. Other artifacts add nothing further."
+			"description": "While equipped, the hero raises 10 percentage points more of the fallen as Skeletons. A hero without Necromancy raises Skeletons as if at Basic rank. The parts keep their own effects."
 		}
 	},
 	"core:birdOfPerception": {
