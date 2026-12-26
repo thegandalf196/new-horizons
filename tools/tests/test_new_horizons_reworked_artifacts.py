@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Limits that every artifact with a reworked effect keeps, and its text against its numbers."""
+import re
 import unittest
 
-from test_new_horizons_content import load
+from test_new_horizons_content import ROOT, load
 
 FOLDER = 'Mods/new-horizons/Content/'
 OVERLAY = 'config/artifacts/reworkedArtifacts.json'
@@ -151,6 +152,14 @@ class ReworkedArtifactTest(unittest.TestCase):
                     subtypes = {key.split('.')[-1] for key in effect.get('subtypes', {})}
                     limited = bonus.get('valueType') == 'INDEPENDENT_MIN' and 'limit' in effect
                     self.assertTrue('text' in effect or limited or bonus.get('subtype') in subtypes, (artifact, bonus['type'], bonus.get('subtype')))
+
+    def test_the_game_reads_the_additional_number_of_every_bonus(self):
+        source = (ROOT / 'lib/json/JsonBonus.cpp').read_text(encoding='utf-8')
+        known = set(re.findall(r'case BonusType::(\w+):', source))
+        for key, artifact in self.everything.items():
+            for name, bonus in (artifact.get('bonuses') or {}).items():
+                if isinstance(bonus, dict) and 'addInfo' in bonus:
+                    self.assertIn(bonus['type'], known, f'{key}.{name}: the parser drops addInfo of this type')
 
     def test_descriptions_state_every_number(self):
         for artifact in self.artifacts:
