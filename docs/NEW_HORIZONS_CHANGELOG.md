@@ -73,6 +73,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **Computer heroes remember who they just saw.** With Fog of War, a computer hero that
   walked away from a stronger enemy forgot it at once and could stop within its reach.
+- **Computer heroes judge better how far an enemy gets.** An army on its home
+  ground comes further in a day than one on foreign ground.
 
 ## 0.97.0-beta.2 — Released 2026-12-27
 

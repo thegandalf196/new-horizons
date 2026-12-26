@@ -310,24 +310,12 @@ bool CGHeroInstance::hasNewHorizonsTerrainAffinity(TerrainId terrain,
 	if(!usesNewHorizonsMovement())
 		return false;
 
-	// The hero's own faction/bonus affinity is sufficient.  Qualify the base
-	// implementation because CGHeroInstance::isNativeTerrain is the legacy
-	// army-wide override below.
-	if(AFactionMember::isNativeTerrain(terrain))
-		return true;
-
-	// An empty army is not an army composed of native creatures.  Without this
-	// guard the old all-of-empty-set behavior would remove every terrain cost.
-	// A projected roster is intentionally used only for this affinity decision;
-	// movement pools remain the hero's own independent values.
+	// Qualify the base implementation because CGHeroInstance::isNativeTerrain is
+	// the legacy army-wide override. A projected roster is intentionally used only
+	// for this affinity decision; movement pools remain the hero's own values.
 	const CCreatureSet & army = projectedArmy ? *projectedArmy : *this;
-	if(army.Slots().empty())
-		return false;
-
-	for(const auto & stack : army.Slots())
-		if(!stack.second->isNativeTerrain(terrain))
-			return false;
-	return true;
+	return newHorizonsMovement::terrainAffinity(AFactionMember::isNativeTerrain(terrain), army.Slots(),
+		[terrain](const auto & stack) { return stack.second->isNativeTerrain(terrain); });
 }
 
 bool CGHeroInstance::isCoastVisitable() const

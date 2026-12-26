@@ -11,6 +11,7 @@
 
 #include "../GameConstants.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 
@@ -66,6 +67,14 @@ DLL_LINKAGE int pursuitMarchRestoration(int remainingMovement, int maximumDailyM
 /// percentage-to-all stage.
 DLL_LINKAGE int maximumDailyMovement(std::int64_t baseValue,
 	std::int64_t percentageToBase, std::int64_t percentageToAll, std::int64_t additive);
+
+/// Whether an army pays the ordinary price for a terrain: its hero is at home there, or it has troops and all of them are.
+/// The hero's own movement asks with everything the game knows, a forecast with what a player is shown.
+template<typename Troops, typename IsNative>
+bool terrainAffinity(bool heroNative, const Troops & troops, IsNative && troopNative)
+{
+	return heroNative || (!troops.empty() && std::all_of(troops.begin(), troops.end(), troopNative));
+}
 
 /// Returns the final cost of one adventure-map step. Terrain, road, and
 /// special-travel multipliers are represented as exact rational constants and

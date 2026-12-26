@@ -9,10 +9,15 @@
 #include "Strategy.h"
 #include "Threats.h"
 #include "../../test/mock/TinyMapGameTest.h"
+#include "../../lib/CCreatureHandler.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/TerrainHandler.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/faction/CFaction.h"
+#include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/gameState/CGameState.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
@@ -61,6 +66,21 @@ TEST(HorizonsMarch, anArmyWalksADaysAllowanceAroundWallsAndStopsAtGuards)
 	EXPECT_FALSE(reaches(guarded, map, 11, 2));
 }
 
+TEST(HorizonsMarch, foreignGroundCostsMoreAndARoadLess)
+{
+	KnownMap map(int3(40, 1, 1), KnownMap::Tile::OPEN);
+	std::ranges::fill(map.terrain, TerrainId(ETerrainId::SWAMP));
+	std::vector<bool> home(16, false);
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 140);
+	std::fill(map.road.begin(), map.road.end(), true);
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 100);
+	std::fill(map.road.begin(), map.road.end(), false);
+	home[ETerrainId::SWAMP] = true;
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 100);
+	std::ranges::fill(map.terrain, TerrainId(ETerrainId::SAND));
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 180);
+}
+
 TEST(HorizonsMarch, landInTheFogIsNotCrossed)
 {
 	KnownMap map(int3(10, 1, 1), KnownMap::Tile::OPEN);
@@ -82,6 +102,40 @@ TEST(HorizonsMarch, theShoreIsReachedFromBothSidesButNotCrossed)
 	EXPECT_TRUE(reaches(sailor, map, 5, 0));
 	EXPECT_TRUE(reaches(sailor, map, 4, 0)) << "an army beside the water";
 	EXPECT_FALSE(reaches(sailor, map, 3, 0));
+}
+
+TEST_F(HorizonsThreats, anEnemyPaysForTheGroundWhatTheGameTakesFromIt)
+{
+	startWithMap(meeting(400));
+	revealMap(red);
+	const auto cb = makeCallback(red);
+	const auto * enemy = findHeroAt({14, 10, 0});
+	InfoAboutHero shown;
+	ASSERT_TRUE(cb->getHeroInfo(enemy, shown));
+	const auto home = horizons::homeGround(enemy->getHeroClass()->faction.toFaction(), shown.army);
+	const auto troops = horizons::homeGround(nullptr, shown.army);
+	for(const auto & terrain : LIBRARY->terrainTypeHandler->objects)
+	{
+		EXPECT_EQ(home.at(terrain->getId().getNum()), enemy->hasNewHorizonsTerrainAffinity(terrain->getId())) << terrain->getJsonKey();
+		EXPECT_EQ(troops.at(terrain->getId().getNum()), LIBRARY->creh->objects[CreatureID::ARCHER]->getFactionID().toFaction()->isNativeTerrain(terrain->getId()));
+	}
+	// Knights and archers are at home on grass. A day takes them 20 tiles there, 14 over foreign ground and 11 through sand.
+	const double weak = 1;
+	const auto reach = [&](TerrainId ground)
+	{
+		for(int x = 0; x < 72; ++x)
+			for(int y = 0; y < 72; ++y)
+				map()->getTile(int3(x, y, 0)).terrainType = ground;
+		horizons::Strategy strategy;
+		strategy.reconsider(*cb);
+		int furthest = 0;
+		while(strategy.threats().endangers(*cb, enemy->visitablePos() + int3(1 + furthest, 0, 0), weak))
+			++furthest;
+		return furthest;
+	};
+	EXPECT_EQ(reach(ETerrainId::GRASS), 20);
+	EXPECT_EQ(reach(ETerrainId::SWAMP), 14);
+	EXPECT_EQ(reach(ETerrainId::SAND), 11);
 }
 
 TEST_F(HorizonsThreats, aHeroNextToAStrongerArmyWalksOutOfItsReach)

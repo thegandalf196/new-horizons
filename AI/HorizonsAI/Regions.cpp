@@ -12,7 +12,7 @@
 namespace horizons
 {
 KnownMap::KnownMap(const int3 & extent, Tile fill)
-	: size(extent), tiles(static_cast<size_t>(extent.x) * extent.y * extent.z, fill), ground(tiles.size(), Ground::PLAIN)
+	: size(extent), tiles(static_cast<size_t>(extent.x) * extent.y * extent.z, fill), terrain(tiles.size(), TerrainId::NONE), road(tiles.size())
 {
 }
 
@@ -52,16 +52,6 @@ bool closesItsTile(const CGObjectInstance & object, PlayerColor player)
 }
 }
 
-namespace
-{
-KnownMap::Ground groundOf(const TerrainTile & tile)
-{
-	constexpr int plainCost = 100;
-	return tile.hasRoad() ? KnownMap::Ground::ROAD : tile.getTerrainID() == ETerrainId::SAND ? KnownMap::Ground::SAND
-		: tile.getTerrain()->moveCost > plainCost ? KnownMap::Ground::ROUGH : KnownMap::Ground::PLAIN;
-}
-}
-
 KnownMap readKnownMap(CCallback & cb)
 {
 	KnownMap known(cb.getMapSize());
@@ -96,8 +86,8 @@ KnownMap readKnownMap(CCallback & cb)
 				auto & kind = known.tiles[known.index(pos)];
 				const bool free = tile->entrableTerrain() && (tile->visitable() || !tile->blocked());
 				kind = !free ? KnownMap::Tile::SOLID : tile->isLand() ? KnownMap::Tile::OPEN : KnownMap::Tile::WATER;
-				if(kind == KnownMap::Tile::OPEN)
-					known.ground[known.index(pos)] = groundOf(*tile);
+				known.terrain[known.index(pos)] = tile->getTerrainID();
+				known.road[known.index(pos)] = tile->hasRoad();
 				if(kind != KnownMap::Tile::OPEN || closed.contains(pos))
 					continue;
 				const auto guard = cb.guardingCreaturePosition(pos);

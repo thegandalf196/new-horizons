@@ -11,6 +11,8 @@
 class CCallback;
 class CGHeroInstance;
 class CGTownInstance;
+class CFaction;
+struct ArmyDescriptor;
 
 namespace horizons
 {
@@ -18,11 +20,15 @@ struct KnownMap;
 
 inline constexpr int beyondReach = std::numeric_limits<int>::max();
 
+/// The terrains, by number, an army pays the ordinary price for, judged by what a player is shown of it: the hero's
+/// class and the kinds of its troops. Its skills and artifacts are its secret.
+DLL_LINKAGE std::vector<bool> homeGround(const CFaction * faction, const ArmyDescriptor & army);
+
 /// Movement an army needs over the known land to each tile, `beyondReach` where it exceeds the
 /// allowance. Blockers stop it, and land the player cannot see is not guessed at. It also strikes
 /// from the shore at a boat beside it, and an army at sea sails and strikes at the shore; neither
-/// goes on from there the same day.
-DLL_LINKAGE std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement);
+/// goes on from there the same day. An army whose `home` is empty is at home everywhere.
+DLL_LINKAGE std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement, const std::vector<bool> & home = {});
 
 /// A visible enemy hero with the land it reaches in the next two turns.
 struct Menace
@@ -85,6 +91,7 @@ private:
 		int3 place;
 		int day = 0, level = 1;
 		double strength = 0;
+		std::vector<bool> home;
 	};
 	/// The strongest army a player showed on the last day one was seen.
 	struct Rival

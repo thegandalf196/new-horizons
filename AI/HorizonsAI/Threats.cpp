@@ -6,7 +6,13 @@
 #include "Regions.h"
 #include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/CCreatureHandler.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/TerrainHandler.h"
+#include "../../lib/entities/faction/CFaction.h"
+#include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/gameState/HeroSightings.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
@@ -43,27 +49,36 @@ std::vector<const CGHeroInstance *> visibleEnemies(CCallback & cb)
 
 namespace
 {
-/// The cost of a step from one kind of ground to a neighbour, worked out once: a flood asks for it at every edge.
+/// The cost of a step, worked out once for each case: a flood asks for it at every edge.
 class StepCosts
 {
-	std::array<std::array<std::array<int,2>,2>,4> costs; ///< by ground, whether both tiles have a road, and diagonal
+	std::array<std::array<std::array<int,2>,2>,3> costs; ///< by ground, whether both tiles have a road, and diagonal
 public:
+	enum Ground : uint8_t { HOME, FOREIGN, DESERT };
 	StepCosts()
 	{
-		for(const auto ground : {KnownMap::Ground::PLAIN, KnownMap::Ground::ROUGH, KnownMap::Ground::SAND, KnownMap::Ground::ROAD})
+		for(const auto ground : {HOME, FOREIGN, DESERT})
 			for(const bool road : {false, true})
 				for(const bool diagonal : {false, true})
-					costs[static_cast<size_t>(ground)][road][diagonal] = newHorizonsMovement::stepCost(diagonal,
-						ground != KnownMap::Ground::ROUGH && ground != KnownMap::Ground::SAND, ground == KnownMap::Ground::SAND, road);
+					costs[ground][road][diagonal] = newHorizonsMovement::stepCost(diagonal, ground == HOME, ground == DESERT, road);
 	}
-	int of(KnownMap::Ground from, KnownMap::Ground to, bool diagonal) const
-	{
-		return costs[static_cast<size_t>(from)][from == KnownMap::Ground::ROAD && to == KnownMap::Ground::ROAD][diagonal];
-	}
+	int of(Ground ground, bool road, bool diagonal) const { return costs[ground][road][diagonal]; }
 };
 }
 
-std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement)
+std::vector<bool> homeGround(const CFaction * faction, const ArmyDescriptor & army)
+{
+	std::vector<bool> result;
+	for(const auto & terrain : LIBRARY->terrainTypeHandler->objects)
+	{
+		const auto id = terrain->getId();
+		result.push_back(newHorizonsMovement::terrainAffinity(faction && faction->isNativeTerrain(id), army,
+			[id](const auto & stack) { return stack.second.getCreature()->getFactionID().toEntity(LIBRARY)->isNativeTerrain(id); }));
+	}
+	return result;
+}
+
+std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement, const std::vector<bool> & home)
 {
 	static const StepCosts steps;
 	std::vector<int> best(known.tiles.size(), beyondReach);
@@ -73,6 +88,13 @@ std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movem
 	for(const auto & blocker : known.blockers)
 		for(const auto & tile : blocker.tiles)
 			closed[known.index(tile)] = true;
+	const auto groundOf = [&](size_t tile)
+	{
+		const auto terrain = known.terrain[tile];
+		if(home.empty() || known.tiles[tile] == KnownMap::Tile::WATER || (terrain.getNum() >= 0 && terrain.getNum() < static_cast<int>(home.size()) && home[terrain.getNum()]))
+			return StepCosts::HOME;
+		return terrain == ETerrainId::SAND ? StepCosts::DESERT : StepCosts::FOREIGN;
+	};
 	std::multimap<size_t,size_t> exits;
 	for(const auto & [entrance, exit] : known.passages)
 		if(known.contains(exit))
@@ -115,14 +137,15 @@ std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movem
 			for(auto [exit, end] = exits.equal_range(index); exit != end; ++exit)
 				arrive(exit->second, spent);
 			const int x = static_cast<int>(index % width), y = static_cast<int>(index / width % height);
-			const auto ground = known.ground[index];
+			const auto ground = groundOf(index);
+			const bool road = known.road[index];
 			for(int dy = y > 0 ? -1 : 0; dy <= (y + 1 < height ? 1 : 0); ++dy)
 				for(int dx = x > 0 ? -1 : 0; dx <= (x + 1 < width ? 1 : 0); ++dx)
 					if(dx || dy)
 					{
 						const auto neighbour = static_cast<size_t>(static_cast<int>(index) + dy * width + dx);
 						if(best[neighbour] > spent)
-							arrive(neighbour, spent + steps.of(ground, known.ground[neighbour], dx && dy));
+							arrive(neighbour, spent + steps.of(ground, road && known.road[neighbour], dx && dy));
 					}
 		}
 	return best;
@@ -171,7 +194,10 @@ void Threats::look(CCallback & cb)
 	{
 		const auto * witness = heroes.empty() ? enemy : heroes.front();
 		const double strength = margin * assessOpposition(*enemy, *witness, cb).expected;
-		sightings[enemy->id] = {enemy->visitablePos(), today, static_cast<int>(enemy->level), strength};
+		InfoAboutHero shown;
+		cb.getHeroInfo(enemy, shown, witness);
+		sightings[enemy->id] = {enemy->visitablePos(), today, static_cast<int>(enemy->level), strength,
+			homeGround(enemy->getHeroClass()->faction.toFaction(), shown.army)};
 		auto & rival = rivals[enemy->getOwner()];
 		rival = {today, rival.day == today ? std::max(rival.strength, strength) : strength};
 		seen.insert(enemy->id);
@@ -205,8 +231,10 @@ void Threats::lookAtTowns(CCallback & cb, const KnownMap & known)
 			&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES ? std::max(unseen, strongestOf(object->getOwner())) : 0;
 		if(strength <= 0 || std::ranges::none_of(heroes, [&](const CGHeroInstance * hero) { return days(hero->visitablePos(), place) <= 2; }))
 			continue;
+		// Whose army comes out is not known; most heroes are at home where their town is.
+		const auto home = homeGround(static_cast<const CGTownInstance *>(object)->getFactionID().toFaction(), ArmyDescriptor());
 		// It counts as two days away at the rim, so only heroes who keep that far from any army mind it.
-		Menace stronghold{object->id, strength, march, marchCosts(known, place, static_cast<int>(reach * march))};
+		Menace stronghold{object->id, strength, march, marchCosts(known, place, static_cast<int>(reach * march), home)};
 		for(auto & cost : stronghold.costs)
 			if(cost != beyondReach)
 				cost += static_cast<int>((2 - reach) * march);
@@ -246,7 +274,7 @@ void Threats::reconsider(CCallback & cb, const KnownMap & known)
 		const auto & sighting = sightings.at(id);
 		const int march = assumedMarch(sighting.level);
 		const int walked = (today - sighting.day) * march;
-		Menace menace{id, sighting.strength, march, marchCosts(known, sighting.place, 2 * march + walked)};
+		Menace menace{id, sighting.strength, march, marchCosts(known, sighting.place, 2 * march + walked, sighting.home)};
 		if(walked)
 			for(auto & cost : menace.costs)
 				if(cost != beyondReach)
