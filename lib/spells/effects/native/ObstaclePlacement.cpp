@@ -136,9 +136,9 @@ SpellCreatedObstacle ObstaclePlacement::descriptor(const Mechanics & mechanics, 
 	result.animation = AnimationPath::builtin(assets["animation"].String());
 	result.removalAnimation = AnimationPath::builtin(assets["removalAnimation"].String());
 	result.customSize = footprint;
-	// The whole wall is one obstacle, so that a creature burns once per activation;
-	// its flame picture is one hex wide and has to be drawn on every hex.
-	result.renderAtEachHex = fireWall(mechanics);
+	// The picture belongs to the shape in the spell's data. When the code puts more hexes than that into
+	// one obstacle, as for the Fire Wall, the picture has to be drawn on every hex.
+	result.renderAtEachHex = footprint.size() > paths(assets["shape"]).size();
 	return result;
 }
 }

@@ -1343,6 +1343,7 @@ set(test_SRCS
 		server/battles/NewTwoHandedItemsTest.cpp
 		server/battles/NewPerkItemsTest.cpp
 		server/battles/NewCombinationsTest.cpp
+		spells/effects/ObstaclePictureTest.cpp
 )
 
 set(test_HEADERS
