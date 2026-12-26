@@ -10,8 +10,8 @@ build on.
 
 | Developer setting (`newHorizons.`) | Default | Effect |
 | --- | --- | --- |
-| `sightWatchStage` | 0 | 1 counts what is seen now, 2 also answers players from what their team remembers |
-| `fogOfWarPreview` | false | adds the **Fog of War** row to the NH Options tab and draws remembered land dark while the stage is not 0 |
+| `sightWatchStage` | 0 | 1 counts what is seen now, 2 also answers players from what their team remembers and draws the map that way |
+| `fogOfWarPreview` | false | adds the **Fog of War** row to the NH Options tab and draws remembered land dark at stage 1; stage 2 always does |
 | `sightWatchCheck` | false | counts everything again at each turn start and reports differences; also checks what is remembered of objects |
 
 The row of the preview sets `sightWatchStage` to 0 or 1 on this computer. The
@@ -49,6 +49,25 @@ The map and the minimap ask `CGameInfoCallback::isSeenNow`, and
   no remembered land.
 - The minimap follows `getSightRevision`, because land goes out of sight without
   any news about its tiles.
+
+## Drawing remembered objects
+
+At stage 2 the map, the world view and the minimap show the objects as the player knows them.
+
+- `MapRendererContextState` holds the objects that are drawn. It starts from
+  `CGameInfoCallback::getKnownObjects`, and `shownObject` finds the picture for an id: the
+  stand-in, or the live object.
+- `MapViewController::followMemory` runs before the map is drawn. When `getMemoryRevision`
+  has changed it exchanges the objects that the player now knows otherwise. An object in an
+  animation is left alone until the animation ends.
+- What happens out of sight has no animation and no sound, and the camera does not follow it
+  in the turn of a rival. `CGameInfoCallback::isSeenNow(object)` answers whether the player
+  watches any part of an object.
+- A remembered object stands still.
+- Notices about removed and new objects, changed properties and town visits go only to those
+  who see the object (`watches` before a change, `isToldLive` after it, in
+  `NetPacksClient.cpp`).
+- The View spells show what is there now.
 
 ## Counting what is seen
 
@@ -180,10 +199,8 @@ rule that does must save them in the same change:
 
 ## Where unseen things still show
 
-These paths go around the memory and have to be closed before the rule can hide anything:
-
-- a removed hero is announced to every computer player, and town visits, property
-  changes and new objects to everyone who explored the place;
-- the adventure map, the world view and the minimap draw live objects;
-- the object search and the Keymaster and Obelisk popups read live objects;
-- `CGObjectInstance::isVisibleFor` asks only whether the land is explored.
+- A removed hero is still announced to every computer player, so that none keeps a pointer
+  to it.
+- `getObjInstance` with the id of an object on land that was never explored finds it.
+- `CGObjectInstance::isVisibleFor` asks only whether the land is explored. Ask the callback
+  instead.

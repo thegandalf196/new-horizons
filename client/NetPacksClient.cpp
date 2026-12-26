@@ -53,6 +53,7 @@
 #include "../lib/mapObjects/CGMarket.h"
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/gameState/CGameState.h"
+#include "../lib/gameState/RememberedMap.h"
 #include "../lib/CStack.h"
 #include "../lib/CCreatureHandler.h"
 #include "../lib/battle/BattleInfo.h"
@@ -73,6 +74,28 @@ void callAllInterfaces(CClient & cl, void (T::*ptr)(Args...), Args2 && ...args)
 {
 	for(auto pInt : cl.playerint)
 		((*pInt.second).*ptr)(std::forward<Args2>(args)...);
+}
+
+/// The player sees the object at this moment, or it is the player's own.
+static bool watches(const CGameState & gs, const CGObjectInstance & object, PlayerColor player)
+{
+	if(!gs.isVisibleFor(&object, player))
+		return false;
+	const auto state = gs.players.find(player);
+	if(!gs.sightWatch.conceals() || state == gs.players.end() || object.getOwner() == player)
+		return true;
+	return object.ID == Obj::HERO || object.ID == Obj::BOAT // answered above
+		|| RememberedObjects::isWatched(gs, state->second.team, ObjectPicture(object));
+}
+
+/// After a change: the player knows the object as it is now.
+static bool isToldLive(const CGameState & gs, const CGObjectInstance & object, PlayerColor player)
+{
+	if(!gs.isVisibleFor(&object, player))
+		return false;
+	const auto state = gs.players.find(player);
+	return !gs.rememberedObjects.answers() || state == gs.players.end()
+		|| gs.rememberedObjects.mapOf(state->second.team).getObjInstance(object.id) == &object;
 }
 
 //calls all normal interfaces and privileged ones, playerints may be updated when iterating over it, so we need a copy
@@ -449,7 +472,7 @@ void ApplyFirstClientNetPackVisitor::visitRemoveObject(RemoveObject & pack)
 		//below line contains little cheat for AI so it will be aware of deletion of enemy heroes that moved or got re-covered by FoW
 		//TODO: loose requirements as next AI related crashes appear, for example another pack.player collects object that got re-covered by FoW, unsure if AI code workarounds this
 		const auto * playerState = cl.gameInfo().getPlayerState(i->first);
-		if(gs.isVisibleFor(o, i->first) || (playerState && !playerState->human && o->ID == Obj::HERO && o->tempOwner != i->first))
+		if(watches(gs, *o, i->first) || (playerState && !playerState->human && o->ID == Obj::HERO && o->tempOwner != i->first))
 		{
 			i->second->objectRemoved(o, pack.initiator);
 			if (h && h->inBoat())
@@ -599,7 +622,7 @@ void ApplyClientNetPackVisitor::visitSetHeroesInTown(SetHeroesInTown & pack)
 		if(!i->first.isValidPlayer())
 			continue;
 
-		if(gs.isVisibleFor(t, i->first) ||
+		if(isToldLive(gs, *t, i->first) ||
 			(hGarr && gs.isVisibleFor(hGarr, i->first)) ||
 			(hVisit && gs.isVisibleFor(hVisit, i->first)))
 		{
@@ -650,7 +673,7 @@ void ApplyFirstClientNetPackVisitor::visitSetObjectProperty(SetObjectProperty & 
 	//inform all players that see this object
 	for(auto it = cl.playerint.cbegin(); it != cl.playerint.cend(); ++it)
 	{
-		if(gs.isVisibleFor(gs.getObjInstance(pack.id), it->first))
+		if(watches(gs, *gs.getObjInstance(pack.id), it->first))
 			callInterfaceIfPresent(cl, it->first, &IGameEventsReceiver::beforeObjectPropertyChanged, &pack);
 	}
 
@@ -667,7 +690,7 @@ void ApplyClientNetPackVisitor::visitSetObjectProperty(SetObjectProperty & pack)
 	//inform all players that see this object
 	for(auto it = cl.playerint.cbegin(); it != cl.playerint.cend(); ++it)
 	{
-		if(gs.isVisibleFor(gs.getObjInstance(pack.id), it->first))
+		if(isToldLive(gs, *gs.getObjInstance(pack.id), it->first))
 			callInterfaceIfPresent(cl, it->first, &IGameEventsReceiver::objectPropertyChanged, &pack);
 	}
 
@@ -1168,7 +1191,7 @@ void ApplyClientNetPackVisitor::visitNewObject(NewObject & pack)
 
 	for(auto i=cl.playerint.begin(); i!=cl.playerint.end(); i++)
 	{
-		if(gs.isVisibleFor(obj, i->first))
+		if(isToldLive(gs, *obj, i->first))
 			i->second->newObject(obj);
 	}
 

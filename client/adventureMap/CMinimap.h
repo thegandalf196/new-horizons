@@ -33,8 +33,8 @@ class CMinimapInstance : public CIntObject
 	ColorRGBA getTileColor(const int3 & pos, bool minimapShowHeroes) const;
 
 	bool isRemembered(const int3 & pos) const;
-	void redrawMinimap();
 public:
+	void redrawMinimap();
 	CMinimapInstance(const Point & position, const Point & dimensions, int level);
 	~CMinimapInstance();
 
@@ -54,6 +54,7 @@ class CMinimap : public CIntObject
 	Rect screenArea;
 	int level;
 	uint64_t sightRevision = 0; ///< what is seen now, as the minimap shows it
+	uint64_t memoryRevision = 0; ///< what the player remembers, as the minimap shows it
 
 	void gesturePanning(const Point & initialPosition, const Point & currentPosition, const Point & lastUpdateDistance) override;
 	void clickPressed(const Point & cursorPosition) override;

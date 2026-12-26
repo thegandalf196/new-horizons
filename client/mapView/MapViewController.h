@@ -58,6 +58,7 @@ private:
 	const int zoomTileDeadArea = 4;
 	Point targetTileSize = Point(32, 32);
 	bool wasInDeadZone = true;
+	std::pair<PlayerColor, uint64_t> followedMemory; ///< whose memory is shown, and its revision
 
 	bool isEventInstant(const CGObjectInstance * obj, const PlayerColor & initiator);
 	bool isEventVisible(const CGObjectInstance * obj, const PlayerColor & initiator);
@@ -65,6 +66,10 @@ private:
 
 	void fadeOutObject(const CGObjectInstance * obj);
 	void fadeInObject(const CGObjectInstance * obj);
+
+	/// The player notices what happens on the tile or to the object.
+	bool isNoticed(const int3 & tile) const;
+	bool isNoticed(const CGObjectInstance * obj) const;
 
 	void removeObject(const CGObjectInstance * obj);
 	void addObject(const CGObjectInstance * obj);
@@ -101,6 +106,8 @@ public:
 	void setTileSize(const Point & tileSize, bool setTarget = true);
 	void modifyTileSize(int stepsChange, bool useDeadZone);
 	void tick(uint32_t timePassed);
+	/// Show the objects as the player knows them now. Needed before the view is drawn.
+	void followMemory();
 	void afterRender();
 
 	void activateAdventureContext(uint32_t animationTime);

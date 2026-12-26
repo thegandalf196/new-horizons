@@ -58,8 +58,14 @@ public:
 
 	MapTilesStorage<MapObjectsList> objects;
 	std::map<ObjectInstanceID, ObjectTilesList> usedTiles;
+	/// What was added, and where it stood. Only to compare: the object may be gone.
+	std::map<ObjectInstanceID, std::pair<const CGObjectInstance *, int3>> shown;
 
 	void addObject(const CGObjectInstance * object);
 	void addMovingObject(const CGObjectInstance * object, const int3 & tileFrom, const int3 & tileDest);
-	void removeObject(const CGObjectInstance * object);
+	void removeObject(ObjectInstanceID object);
+	bool isShown(const CGObjectInstance & object) const;
 };
+
+/// The object as the player knows it. One that the player no longer knows of is still found while its animation ends.
+const CGObjectInstance * shownObject(ObjectInstanceID id);

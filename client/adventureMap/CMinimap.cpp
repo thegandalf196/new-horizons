@@ -287,6 +287,7 @@ void CMinimap::update()
 
 	OBJECT_CONSTRUCTION;
 	sightRevision = GAME->interface()->cb->getSightRevision();
+	memoryRevision = GAME->interface()->cb->getMemoryRevision();
 	minimap = std::make_shared<CMinimapInstance>(Point(0,0), pos.dimensions(), level);
 	redraw();
 }
@@ -295,6 +296,16 @@ void CMinimap::tick(uint32_t msPassed)
 {
 	// Land goes out of sight without any news about its tiles, for example behind a hero.
 	const auto revision = GAME->interface()->cb->getSightRevision();
+	const auto memory = GAME->interface()->cb->getMemoryRevision();
+	if(minimap && memoryRevision != memory && GAME->interface()->cb->answersFromMemory())
+	{
+		// A flag may change on land that was in sight all the time or still is not.
+		sightRevision = revision;
+		memoryRevision = memory;
+		minimap->redrawMinimap();
+		redraw();
+		return;
+	}
 	if(!minimap || sightRevision == revision)
 		return;
 

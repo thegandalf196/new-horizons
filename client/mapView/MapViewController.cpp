@@ -337,10 +337,55 @@ bool MapViewController::isEventVisible(const CGObjectInstance * obj, const Playe
 			return false;
 	}
 
-	if(obj->isVisitable())
-		return context->isVisible(obj->visitablePos());
-	else
-		return context->isVisible(obj->anchorPos());
+	return isNoticed(obj) && context->isVisible(obj->isVisitable() ? obj->visitablePos() : obj->anchorPos());
+}
+
+bool MapViewController::isNoticed(const int3 & tile) const
+{
+	return context->isVisible(tile) && (!GAME->interface()->cb->answersFromMemory() || GAME->interface()->cb->isSeenNow(tile));
+}
+
+bool MapViewController::isNoticed(const CGObjectInstance * obj) const
+{
+	return !GAME->interface()->cb->answersFromMemory() || GAME->interface()->cb->isSeenNow(obj);
+}
+
+void MapViewController::followMemory()
+{
+	const auto & cb = *GAME->interface()->cb;
+	const std::pair memory(GAME->interface()->playerID, cb.getMemoryRevision());
+	if(!cb.answersFromMemory() || followedMemory == memory)
+		return;
+
+	// Whoever is in an animation is taken care of when it ends.
+	std::set<ObjectInstanceID> animated;
+	if(movementContext)
+		animated.insert(movementContext->target);
+	for(const auto & fading : {fadingInContext, fadingOutContext})
+		if(fading)
+			animated.insert(fading->target);
+
+	const auto remove = [&](ObjectInstanceID id)
+	{
+		view->invalidate(context, id);
+		state->removeObject(id);
+	};
+	std::set<ObjectInstanceID> outdated;
+	for(const auto & entry : state->shown)
+		outdated.insert(entry.first);
+	for(const auto * object : cb.getKnownObjects())
+	{
+		outdated.erase(object->id);
+		if(animated.contains(object->id) || state->isShown(*object))
+			continue;
+		remove(object->id);
+		addObject(object);
+	}
+	for(const auto id : outdated)
+		if(!animated.contains(id))
+			remove(id);
+	if(animated.empty())
+		followedMemory = memory;
 }
 
 bool MapViewController::isEventVisible(const CGHeroInstance * obj, const int3 & from, const int3 & dest)
@@ -368,13 +413,7 @@ bool MapViewController::isEventVisible(const CGHeroInstance * obj, const int3 & 
 			return false;
 	}
 
-	if(context->isVisible(obj->convertToVisitablePos(from)))
-		return true;
-
-	if(context->isVisible(obj->convertToVisitablePos(dest)))
-		return true;
-
-	return false;
+	return isNoticed(obj->convertToVisitablePos(from)) || isNoticed(obj->convertToVisitablePos(dest));
 }
 
 void MapViewController::fadeOutObject(const CGObjectInstance * obj)
@@ -421,13 +460,17 @@ void MapViewController::fadeInObject(const CGObjectInstance * obj)
 
 void MapViewController::removeObject(const CGObjectInstance * obj)
 {
+	// The player still remembers it. Heroes and boats are remembered by nobody.
+	if(obj->ID != Obj::HERO && obj->ID != Obj::BOAT && !isNoticed(obj))
+		return;
+
 	if (obj->ID == Obj::BOAT)
 	{
 		auto * boat = dynamic_cast<const CGBoat*>(obj);
 		if (boat->getBoardedHero())
 		{
 			view->invalidate(context, boat->getBoardedHero()->id);
-			state->removeObject(boat->getBoardedHero());
+			state->removeObject(boat->getBoardedHero()->id);
 		}
 	}
 
@@ -437,16 +480,20 @@ void MapViewController::removeObject(const CGObjectInstance * obj)
 		if (hero->inBoat())
 		{
 			view->invalidate(context, hero->getBoat()->id);
-			state->removeObject(hero->getBoat());
+			state->removeObject(hero->getBoat()->id);
 		}
 	}
 
 	view->invalidate(context, obj->id);
-	state->removeObject(obj);
+	state->removeObject(obj->id);
 }
 
 void MapViewController::addObject(const CGObjectInstance * obj)
 {
+	// An object the player knows otherwise, or not at all, is up to followMemory().
+	if(GAME->interface()->cb->answersFromMemory() && GAME->interface()->cb->getObjInstance(obj->id) != obj)
+		return;
+
 	state->addObject(obj);
 	view->invalidate(context, obj->id);
 }

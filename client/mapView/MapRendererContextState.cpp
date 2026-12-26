@@ -22,17 +22,28 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/CMap.h"
 
+const CGObjectInstance * shownObject(ObjectInstanceID id)
+{
+	const auto * told = GAME->interface()->cb->getObjInstance(id);
+	return told ? told : GAME->map().getMap()->getObject(id);
+}
+
 static bool compareObjectBlitOrder(ObjectInstanceID left, ObjectInstanceID right)
 {
-	//FIXME: remove mh access
-	return CMap::compareObjectBlitOrder(GAME->map().getMap()->getObject(left), GAME->map().getMap()->getObject(right));
+	const auto * leftObject = shownObject(left);
+	const auto * rightObject = shownObject(right);
+	// One that is gone stays in the list only until the view has followed the memory.
+	// Until then it comes first, so that the order stays a strict one.
+	if(!leftObject || !rightObject)
+		return !leftObject && rightObject;
+	return CMap::compareObjectBlitOrder(leftObject, rightObject);
 }
 
 MapRendererContextState::MapRendererContextState()
 	: objects(GAME->interface()->cb->getMapSize())
 {
 	logGlobal->debug("Loading map objects");
-	for(const auto & obj : GAME->map().getMap()->getObjects())
+	for(const auto * obj : GAME->interface()->cb->getKnownObjects())
 		addObject(obj);
 	logGlobal->debug("Done loading map objects");
 }
@@ -42,6 +53,8 @@ void MapRendererContextState::addObject(const CGObjectInstance * obj)
 	if(!obj)
 		return;
 
+	removeObject(obj->id);
+	shown[obj->id] = {obj, obj->anchorPos()};
 	for(int fx = 0; fx < obj->getWidth(); ++fx)
 	{
 		for(int fy = 0; fy < obj->getHeight(); ++fy)
@@ -62,6 +75,8 @@ void MapRendererContextState::addObject(const CGObjectInstance * obj)
 
 void MapRendererContextState::addMovingObject(const CGObjectInstance * object, const int3 & tileFrom, const int3 & tileDest)
 {
+	removeObject(object->id);
+	shown[object->id] = {object, object->anchorPos()};
 	int xFrom = std::min(tileFrom.x, tileDest.x) - object->getWidth();
 	int xDest = std::max(tileFrom.x, tileDest.x);
 	int yFrom = std::min(tileFrom.y, tileDest.y) - object->getHeight();
@@ -85,10 +100,19 @@ void MapRendererContextState::addMovingObject(const CGObjectInstance * object, c
 	}
 }
 
-void MapRendererContextState::removeObject(const CGObjectInstance * object)
+void MapRendererContextState::removeObject(ObjectInstanceID object)
 {
-	for (const auto & usedTile : usedTiles[object->id])
-		vstd::erase(objects[usedTile], object->id);
+	shown.erase(object);
+	const auto tiles = usedTiles.find(object);
+	if(tiles == usedTiles.end())
+		return;
+	for(const auto & usedTile : tiles->second)
+		vstd::erase(objects[usedTile], object);
+	usedTiles.erase(tiles);
+}
 
-	usedTiles.erase(object->id);
+bool MapRendererContextState::isShown(const CGObjectInstance & object) const
+{
+	const auto known = shown.find(object.id);
+	return known != shown.end() && known->second == std::pair(&object, object.anchorPos());
 }

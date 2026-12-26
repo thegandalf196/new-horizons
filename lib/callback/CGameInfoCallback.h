@@ -74,11 +74,17 @@ public:
 	bool distinguishesRememberedLand() const;
 	/// The player's team explored the tile and watches it now.
 	bool isSeenNow(int3 pos) const;
+	/// It watches any part of the object. Always true for the player's own.
+	bool isSeenNow(const CGObjectInstance * obj) const;
 	/// Changes with every change of what any team sees now, so that a picture of it can be kept.
 	uint64_t getSightRevision() const;
 	/// Another number after every change of what the player remembers of objects out of sight; the same while
 	/// nothing is remembered. Routes found under another number are out of date.
 	uint64_t getMemoryRevision() const;
+	/// The player is told what the team remembers, which may differ from what is.
+	bool answersFromMemory() const;
+	/// Every object on the map, or those the player knows of as the team last saw them.
+	std::vector<const CGObjectInstance *> getKnownObjects() const;
 
 	//armed object
 

@@ -119,6 +119,9 @@ void MapAudioPlayer::addObject(const CGObjectInstance * obj)
 
 void MapAudioPlayer::removeObject(const CGObjectInstance * obj)
 {
+	// Its sound would end for no visible reason.
+	if(GAME->interface()->cb->answersFromMemory() && obj->ID != Obj::HERO && obj->ID != Obj::BOAT && !GAME->interface()->cb->isSeenNow(obj))
+		return;
 	for(int z = 0; z < GAME->interface()->cb->getMapSize().z; z++)
 		for(int x = 0; x < GAME->interface()->cb->getMapSize().x; x++)
 			for(int y = 0; y < GAME->interface()->cb->getMapSize().y; y++)
@@ -131,7 +134,9 @@ std::vector<AudioPath> MapAudioPlayer::getAmbientSounds(const int3 & tile)
 
 	for(auto & objectID : objects[tile.z][tile.x][tile.y])
 	{
-		const auto & object = GAME->map().getMap()->getObject(objectID);
+		const auto * object = GAME->interface()->cb->getObjInstance(objectID);
+		if(!object && GAME->interface()->cb->answersFromMemory())
+			continue; // The player does not know of it.
 
 		assert(object);
 		if (!object)

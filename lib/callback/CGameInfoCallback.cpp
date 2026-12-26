@@ -527,6 +527,29 @@ uint64_t CGameInfoCallback::getSightRevision() const
 	return gameState().sightWatch.getRevision();
 }
 
+bool CGameInfoCallback::isSeenNow(const CGObjectInstance * obj) const
+{
+	const auto player = getPlayerID();
+	if(!distinguishesRememberedLand() || obj->getOwner() == *player)
+		return isVisible(obj);
+	const auto & gs = gameState();
+	if(obj->ID == Obj::HERO || obj->ID == Obj::BOAT)
+		return gs.isVisibleFor(obj, *player) && isSeenNow(obj->visitablePos());
+	return RememberedObjects::isWatched(gs, gs.getPlayerTeam(*player)->id, ObjectPicture(*obj));
+}
+
+bool CGameInfoCallback::answersFromMemory() const
+{
+	return knownMap() != nullptr;
+}
+
+std::vector<const CGObjectInstance *> CGameInfoCallback::getKnownObjects() const
+{
+	if(const auto * known = knownMap())
+		return known->getObjects();
+	return gameState().getMap().getObjects();
+}
+
 uint64_t CGameInfoCallback::getMemoryRevision() const
 {
 	const auto player = getPlayerID();

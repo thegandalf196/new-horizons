@@ -192,7 +192,7 @@ const MapRendererBaseContext::MapObjectsList & MapRendererBaseContext::getObject
 
 const CGObjectInstance * MapRendererBaseContext::getObject(ObjectInstanceID objectID) const
 {
-	return GAME->map().getMap()->getObject(objectID);
+	return shownObject(objectID);
 }
 
 const CGPath * MapRendererBaseContext::currentPath() const
@@ -338,6 +338,10 @@ size_t MapRendererAdventureContext::objectImageIndex(ObjectInstanceID objectID, 
 	if(groupSize == 0)
 		return 0;
 
+	// What is only remembered stands still.
+	if(GAME->interface()->cb->answersFromMemory() && !GAME->interface()->cb->isSeenNow(getObject(objectID)))
+		return 0;
+
 	// usign objectID for frameCounter to add pseudo-random element per-object.
 	// Without it, animation of multiple visible objects of the same type will always be in sync
 	size_t baseFrameTime = 180;
@@ -366,7 +370,8 @@ MapTextOverlay MapRendererAdventureContext::overlayText(const int3 & coordinates
 	if(!isVisible(coordinates))
 		return {};
 
-	const auto & tile = getMapTile(coordinates);
+	const auto * known = GAME->interface()->cb->getTile(coordinates, false);
+	const auto & tile = known ? *known : getMapTile(coordinates);
 
 	if(!tile.visitable())
 		return {};
