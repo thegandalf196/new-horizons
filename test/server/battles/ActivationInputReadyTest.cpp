@@ -3,6 +3,7 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "../../../lib/GameLibrary.h"
+#include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/gameState/ReplayLog.h"
 #include "../../../lib/network/NetworkInterface.h"
@@ -225,6 +226,8 @@ TEST_F(ActivationInputReadyTest, HistoricalBattleSnapshotDefaultsReadinessToIdle
 	auto completed = ready(prepared);
 	gameState()->apply(completed);
 	constexpr auto version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	// The markers of battle moments for items came later, and this format refuses them.
+	battle()->removeBonuses(Selector::type()(BonusType::BATTLE_MOMENT));
 	CMemorySerializer wire;
 	wire.oser.version = wire.iser.version = version;
 	battleStartFixture::writeDescriptors(*battle(), wire);

@@ -165,12 +165,24 @@ void CArmedInstance::updateMoraleBonusFromArmy()
 	else if(undeadModifier)
 		removeBonus(undeadModifier);
 
-	// Items that serve a wholly Undead army ask for this marker.
+	markUndeadArmy(onlyUndead);
+}
+
+void CArmedInstance::markUndeadArmy(bool onlyUndead)
+{
 	const auto marker = getExportedBonusList().getFirst(Selector::type()(BonusType::UNDEAD_ARMY));
 	if(onlyUndead && !marker)
 		addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::UNDEAD_ARMY, BonusSource::ARMY, 0, BonusSourceID()));
 	else if(!onlyUndead && marker)
 		removeBonus(marker);
+}
+
+void CArmedInstance::renewUndeadArmyMark()
+{
+	markUndeadArmy(!Slots().empty() && std::all_of(Slots().begin(), Slots().end(), [](const auto & slot)
+	{
+		return slot.second->hasBonusOfType(BonusType::UNDEAD);
+	}));
 }
 
 void CArmedInstance::armyChanged()

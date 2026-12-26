@@ -35,6 +35,7 @@ private:
 	bool canMixAlignment(EAlignment alignment) const;
 
 	void attachUnitsToArmy();
+	void markUndeadArmy(bool onlyUndead);
 
 protected:
 	virtual CBonusSystemNode & whereShouldBeAttached(CGameState & gs);
@@ -45,6 +46,8 @@ public:
 
 	void randomizeArmy(FactionID type);
 	virtual void updateMoraleBonusFromArmy();
+	/// Items that serve a wholly Undead army ask for this mark. A save from before those items does not have it.
+	void renewUndeadArmyMark();
 	virtual const CGHeroInstance * moraleCommander() const;
 
 	void armyChanged() override;

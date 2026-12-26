@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "../serializer/PreCaravanWorldFixture.h"
+#include "../serializer/UndeadArmyMarks.h"
 
 #include <gtest/gtest.h>
 
@@ -348,6 +349,7 @@ TEST_F(RandomArtifactPoolExclusionsTest, OldSaveDefaultsCapturedPolicyToEmpty)
 	InstalledArtifactPoolSetting emptyBase(settingFor(ArtifactSet{}));
 	startGame();
 	useHistoricalTavernPrices();
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	CMemorySerializer writer;
 	writer.oser.version = oldVersion;
 	writer.oser & *gameState();

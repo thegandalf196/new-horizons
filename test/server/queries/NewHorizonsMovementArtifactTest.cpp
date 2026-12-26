@@ -7,6 +7,7 @@
 #include "NewHorizonsItemFixture.h"
 #include "../battles/FullGameSnapshotTypes.h"
 #include "../../OriginalDataRequirement.h"
+#include "../../serializer/UndeadArmyMarks.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
@@ -157,6 +158,7 @@ TEST_F(NewHorizonsMovementArtifactTest, AnOlderSaveCountsWornItemsSinceMorningAn
 	for(const auto & bonus : hero->getArt(ArtifactPosition::RIGHT_RING)->getExportedBonusList())
 		bonus->val = 1;
 
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	CMemorySerializer older;
 	older.oser.version = ESerializationVersion::NEW_HORIZONS_PENDING_HERO_CHOICES;
 	older.oser & *gameState();
@@ -449,6 +451,7 @@ TEST_F(NewHorizonsMovementArtifactTest, ASaveWithoutTheNoteOfTheDawnCountsWhatIs
 	handler->onNewTurn();
 	const int sight = hero->getSightRadius();
 	give(hero, "core:spyglass", ArtifactPosition::MISC1);
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	CMemorySerializer older;
 	older.oser.version = ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT;
 	older.oser & *gameState();

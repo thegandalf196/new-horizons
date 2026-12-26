@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../serializer/UndeadArmyMarks.h"
 #include "../../PerkStateFixture.h"
 #include "../../PerkTestSetup.h"
 #include "../../HeroLevelUpTestReplies.h"
@@ -414,6 +415,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, StartedGameKeepsItsCapturedSkillRoll
 		hero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	}
 	ASSERT_TRUE(hero->getChoices().empty());
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	// A game of an earlier format has no waiting choices to read.
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS,
 		ESerializationVersion::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES, ESerializationVersion::CURRENT})

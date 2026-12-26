@@ -1780,10 +1780,15 @@ void CGameState::restoreBonusSystemTree()
 	for(auto & heroID : map->getHeroesInPool())
 		map->tryGetFromHeroPool(heroID)->artDeserializationFix(*this, map->tryGetFromHeroPool(heroID));
 
+	const auto renewHero = [](CGHeroInstance & hero)
+	{
+		newHorizonsHeroes::renewArmySpeed(hero);
+		hero.renewUndeadArmyMark();
+	};
 	for(auto * hero : map->getObjects<CGHeroInstance>())
-		newHorizonsHeroes::renewArmySpeed(*hero);
+		renewHero(*hero);
 	for(const auto heroID : map->getHeroesInPool())
-		newHorizonsHeroes::renewArmySpeed(*map->tryGetFromHeroPool(heroID));
+		renewHero(*map->tryGetFromHeroPool(heroID));
 
 	// Saved Normal values are decoded before hero bonuses are rebuilt. Reconcile
 	// only after the complete bonus tree and artifact attachments are restored.

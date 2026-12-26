@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "FullGameSnapshotTypes.h"
 #include "ReworkedArtifactFixture.h"
+#include "../../serializer/UndeadArmyMarks.h"
 
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
@@ -126,6 +127,7 @@ TEST_F(ReworkedTrinketsTest, ACartFromAnOlderSaveBringsTheAmountOfToday)
 	const auto stored = cart->getExportedBonusList().getFirst(Selector::type()(BonusType::GENERATE_RESOURCE));
 	ASSERT_NE(stored, nullptr);
 	stored->val = 1;
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_OUTFITS, ESerializationVersion::CURRENT})
 	{
 		SCOPED_TRACE(static_cast<int>(version));
@@ -140,6 +142,23 @@ TEST_F(ReworkedTrinketsTest, ACartFromAnOlderSaveBringsTheAmountOfToday)
 		const int today = loaded->valOfBonuses(Selector::type()(BonusType::GENERATE_RESOURCE).And(Selector::sourceTypeSel(BonusSource::ARTIFACT)));
 		EXPECT_EQ(today, version == ESerializationVersion::CURRENT ? 1 : 2);
 	}
+}
+
+TEST_F(ReworkedTrinketsTest, AnUndeadArmyFromAnOlderSaveCountsForTheBoots)
+{
+	startGame();
+	attackerSideHero->clearSlots();
+	attackerSideHero->setCreature(SlotID(0), CreatureID(CreatureID::SKELETON), 10);
+	ASSERT_TRUE(attackerSideHero->hasBonusOfType(BonusType::UNDEAD_ARMY));
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
+	CMemorySerializer memory;
+	memory.oser.version = ESerializationVersion::NEW_HORIZONS_OUTFITS;
+	memory.oser & *gameState();
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadReplaySnapshot(ReplayPayload{memory.extractBuffer(), ESerializationVersion::NEW_HORIZONS_OUTFITS});
+	EXPECT_TRUE(restored.getHero(attackerSideHero->id)->hasBonusOfType(BonusType::UNDEAD_ARMY));
+	EXPECT_FALSE(restored.getHero(defenderSideHero->id)->hasBonusOfType(BonusType::UNDEAD_ARMY));
 }
 
 TEST_F(ReworkedTrinketsTest, StatesmansMedalLowersThePriceOfSurrender)

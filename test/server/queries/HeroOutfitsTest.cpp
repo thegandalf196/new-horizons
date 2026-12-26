@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons tests. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../serializer/UndeadArmyMarks.h"
 
 #include "NewHorizonsItemFixture.h"
 #include "../battles/FullGameSnapshotTypes.h"
@@ -244,6 +245,7 @@ TEST_F(HeroOutfitsTest, ASaveKeepsBothOutfitsAndAnOlderOneHasNone)
 	EXPECT_TRUE(kept.secondWorn);
 	EXPECT_EQ(kept.other, hero->getOutfits().other);
 
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	CMemorySerializer older;
 	older.oser.version = ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT;
 	older.oser & *gameState();
