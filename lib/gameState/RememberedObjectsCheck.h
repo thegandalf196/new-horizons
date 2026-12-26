@@ -17,7 +17,8 @@ struct CPackForClient;
 class RememberedObjectsCheck
 {
 public:
-	explicit RememberedObjectsCheck(const CGameState & gs);
+	/// Begins with what the records say, which a save may have brought.
+	RememberedObjectsCheck(const CGameState & gs, const RememberedObjects & records);
 
 	void follow(const CGameState & gs, const RememberedObjects & records);
 	/// While players are answered from memory: what others do in their turn to an object out of the team's sight

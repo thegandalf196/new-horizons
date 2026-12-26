@@ -292,6 +292,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	scenarioOps->applyMapStartOptions(*map);
 	captureLeadershipMode();
 	captureDaysMarch();
+	captureFogOfWar();
 
 	day = 0;
 
@@ -324,7 +325,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	buildBonusSystemTree();
 	initVisitingAndGarrisonedHeroes();
 	initFogOfWar();
-	sightWatch.start(*this, SightWatch::configuredStage());
+	sightWatch.start(*this, SightWatch::configuredStage(fogOfWarEnabled));
 	rememberedObjects.start(*this);
 
 	for(auto & elem : teams)
@@ -1823,7 +1824,7 @@ void CGameState::restoreBonusSystemTree()
 		campaign->setGamestate(this);
 
 	rebuildObjectControlHistory();
-	sightWatch.start(*this, SightWatch::configuredStage());
+	sightWatch.start(*this, SightWatch::configuredStage(fogOfWarEnabled));
 	rememberedObjects.start(*this);
 }
 

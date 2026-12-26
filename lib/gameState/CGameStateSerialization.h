@@ -74,6 +74,12 @@ void CGameState::serializeWorldOptions(Handler & h)
 	if(!h.saving)
 		leadershipMode = leadershipModes::fromWire(leadershipWire);
 	h & daysMarchEnabled;
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMEMBERED_OBJECTS))
+		h & fogOfWarEnabled;
+	else if(h.saving && fogOfWarEnabled)
+		throw std::runtime_error("Cannot write the New Horizons Fog of War rule to an older format");
+	else if(!h.saving)
+		fogOfWarEnabled = false;
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 		h & nextAstrologyWeek;
 	else if(h.saving && nextAstrologyWeek.known())
@@ -105,6 +111,8 @@ void CGameState::serializeWorldMapAndReplay(Handler & h)
 		h & nextBattleID;
 		h & replayLog;
 	}
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMEMBERED_OBJECTS))
+		h & rememberedObjects;
 }
 
 template <typename Handler>

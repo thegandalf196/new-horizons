@@ -104,6 +104,7 @@ void CGameState::updateOnLoad(const StartInfo & si)
 	const auto capturedGovernorsRequest = scenarioOps->extraOptionsInfo.governors;
 	const auto capturedDaysMarchRequest = scenarioOps->extraOptionsInfo.daysMarch;
 	const auto capturedCaravansRequest = scenarioOps->extraOptionsInfo.caravans;
+	const auto capturedFogOfWarRequest = scenarioOps->extraOptionsInfo.fogOfWar;
 	scenarioOps->extraOptionsInfo = si.extraOptionsInfo;
 	scenarioOps->extraOptionsInfo.neutralArmySizePercent = capturedNeutralRequest;
 	// A load never applies lobby growth. Restart uses the original start
@@ -120,11 +121,13 @@ void CGameState::updateOnLoad(const StartInfo & si)
 	scenarioOps->extraOptionsInfo.governors = capturedGovernorsRequest;
 	scenarioOps->extraOptionsInfo.daysMarch = capturedDaysMarchRequest;
 	scenarioOps->extraOptionsInfo.caravans = capturedCaravansRequest;
+	scenarioOps->extraOptionsInfo.fogOfWar = capturedFogOfWarRequest;
 	logGlobal->info("Loaded Leadership mode: %s%s", leadershipModes::key(leadershipMode),
 		leadershipBypass ? " with the nhnoleadership bypass on" : "");
 	logGlobal->info("Loaded Governors: %s", areGovernorsEnabled() ? "on" : "off");
 	logGlobal->info("Loaded Day's March: %s", daysMarchEnabled ? "on" : "off");
 	logGlobal->info("Loaded Caravans: %s", caravanSettings.enabled ? "on" : "off");
+	logGlobal->info("Loaded Fog of War: %s", fogOfWarEnabled ? "on" : "off");
 	scenarioOps->turnTimerInfo = si.turnTimerInfo;
 	scenarioOps->simturnsInfo = si.simturnsInfo;
 }

@@ -117,7 +117,7 @@ protected:
 	/// Put the hero so that it stands on the tile.
 	void place(PlayerColor player, const int3 & tile)
 	{
-		auto * hero = findHeroByOwner(player);
+		const auto * hero = gameState()->players.at(player).getHeroes().front(); // the map of the fixture is gone after a load
 		TryMoveHero pack;
 		pack.id = hero->id;
 		pack.start = hero->anchorPos();
@@ -396,19 +396,19 @@ TEST_F(RememberedObjectsTest, HeroesLeaveNoPicture)
 	EXPECT_TRUE(differences(RED).empty());
 }
 
-TEST_F(RememberedObjectsTest, OnlyTheSightWatchKeepsRecordsAndSavesStayTheSame)
+TEST_F(RememberedObjectsTest, OnlyTheSightWatchKeepsAndSavesRecords)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());
 	const auto mine = findObjectAt(MINE)->id;
 	setOwner(mine, BLUE);
 	ASSERT_EQ(differences(RED).size(), 1);
-	const auto saved = gameState()->saveToMemory();
-	gameState()->rememberedObjects.start(*gameState());
+	const auto size = gameState()->saveToMemory().size();
+	restart();
 	EXPECT_TRUE(differences(RED).empty());
-	EXPECT_TRUE(saved == gameState()->saveToMemory());
+	EXPECT_LT(gameState()->saveToMemory().size(), size);
 
-	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::OFF);
-	gameState()->rememberedObjects.start(*gameState());
+	stage = SightWatch::Stage::OFF;
+	restart();
 	setOwner(mine, PlayerColor::NEUTRAL);
 	EXPECT_TRUE(differences(RED).empty());
 }
@@ -654,6 +654,59 @@ TEST_F(RememberedMapTest, TheCheckFindsASecretThatIsTold)
 	gameState()->actingPlayers.clear();
 	EXPECT_EQ(turn(false), 0);
 	EXPECT_GT(turn(true), 0);
+}
+
+TEST_F(RememberedMapTest, ASavedGameRemembersTheSame)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const auto mine = findObjectAt(MINE)->id;
+	const auto gold = findObjectAt(GOLD)->id;
+	const auto town = gameState()->players.at(BLUE).getTowns().front()->id;
+	const auto troops = red->getTown(town)->stacksCount();
+	setOwner(mine, BLUE);
+	remove(gold);
+	const auto wolves = spawn({50, 40, 0});
+	InsertNewStack reinforcement;
+	reinforcement.army = town;
+	reinforcement.slot = gameState()->getTown(town)->getFreeSlot();
+	reinforcement.type = CreatureID(0);
+	reinforcement.count = 500;
+	applyAndCheck(reinforcement, "reinforcement");
+	const auto before = differences(RED);
+	ASSERT_EQ(before.size(), 3);
+
+	const auto saved = gameState()->saveToMemory();
+	const auto load = [&](SightWatch::Stage next)
+	{
+		{
+			Settings stored = settings.write["newHorizons"]["sightWatchStage"];
+			stored->Integer() = static_cast<int>(next);
+		}
+		gameState()->loadFromMemory(saved);
+		EXPECT_EQ(gameState()->rememberedObjects.verify(*gameState(), "load"), 0);
+	};
+	load(SightWatch::Stage::CONCEAL);
+	ASSERT_EQ(differences(RED).size(), 3);
+	EXPECT_EQ(remembered(mine).owner, PlayerColor::NEUTRAL);
+	EXPECT_EQ(remembered(mine).anchor, before.at(mine)->anchor);
+	EXPECT_EQ(red->getObj(mine)->getOwner(), PlayerColor::NEUTRAL);
+	EXPECT_EQ(gameState()->getObjInstance(mine)->getOwner(), BLUE);
+	EXPECT_EQ(known(GOLD), std::vector{gold});
+	EXPECT_FALSE(lists(wolves));
+	EXPECT_EQ(red->getTown(town)->stacksCount(), troops);
+	EXPECT_EQ(gameState()->getTown(town)->stacksCount(), troops + 1);
+
+	// The memory goes on as before the save.
+	place(RED, MINE + int3(0, 2, 0));
+	EXPECT_EQ(red->getObj(mine), gameState()->getObjInstance(mine));
+	place(RED, GOLD + int3(0, 2, 0));
+	EXPECT_TRUE(known(GOLD).empty());
+
+	load(SightWatch::Stage::COUNT);
+	EXPECT_EQ(differences(RED).size(), 3);
+	EXPECT_TRUE(gameState()->rememberedObjects.standIns(gameState()->players.at(RED).team).empty());
+	load(SightWatch::Stage::OFF);
+	EXPECT_TRUE(differences(RED).empty());
 }
 
 TEST_F(RememberedMapTest, WithoutConcealmentEverybodyIsToldTheTruth)

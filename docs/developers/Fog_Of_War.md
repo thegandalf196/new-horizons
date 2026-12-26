@@ -3,8 +3,8 @@
 ## Status
 
 Under construction, planned for 0.98. Without developer settings nothing of it
-exists for a player: no option, no change on the map or the minimap, no field in
-saves or start options. The accepted gameplay rules are in the private design
+exists for a player: no option, no change on the map or the minimap, no start option, and
+nothing but an empty list in saves. The accepted gameplay rules are in the private design
 library; this page describes the engine side and the contracts that later steps
 build on.
 
@@ -173,6 +173,14 @@ turn, and logs an error when a team would be told of the difference.
 ## State to save
 
 The counts are derived. They are never saved and are built again at start and load.
+
+What a team remembers is not derived, so a save keeps the records and the stand-ins of
+`RememberedObjects` (`NEW_HORIZONS_REMEMBERED_OBJECTS`). `start` takes over what was
+loaded, as far as the stage in use needs it: stage 1 drops the stand-ins, stage 0
+everything. A game saved at stage 1 has no stand-ins, so stage 2 begins without its
+remembered pictures. The stand-ins are read apart from the world, so that they do not join
+its tree of bonuses. A last sighting of each enemy hero is still to be added.
+
 Two lists in `SightWatch` are not derived, because the visit that caused them is
 over. They are not saved yet, and nothing in the game adds to them yet. The first
 rule that does must save them in the same change:
@@ -193,9 +201,6 @@ rule that does must save them in the same change:
   its owner and its `DARKNESS` bonus, and is to be kept beside the watching
   objects, without a last day.
 - `FULL_MAP_DARKNESS` should become one flag per team, not a painted area.
-- The records of `RememberedObjects` are not derived either and are not saved yet: a
-  loaded game starts without any. Save them before a rule reads them. A last sighting
-  of each enemy hero is still to be added.
 
 ## Where unseen things still show
 

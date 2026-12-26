@@ -349,7 +349,7 @@ void NewHorizonsOptionsTab::addFogOfWarPreviewRow()
 	row.helpTextId = "vcmi.optionsTab.fogOfWar.help";
 	row.helpHeight = newHorizonsOptionsLayout::TOGGLE_HELP;
 	// A setting of this computer, read when a match starts or loads. Nothing of it travels or is saved.
-	row.enabled = [](const StartInfo &) { return SightWatch::configuredStage() != SightWatch::Stage::OFF; };
+	row.enabled = [](const StartInfo &) { return SightWatch::configuredStage(false) != SightWatch::Stage::OFF; };
 	row.toggled = [](bool on)
 	{
 		Settings stage = settings.write["newHorizons"]["sightWatchStage"];

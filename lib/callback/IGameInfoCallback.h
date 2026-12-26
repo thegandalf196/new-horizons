@@ -131,6 +131,8 @@ public:
 	/// Captured match-wide Caravans rule. Off: no dispatch, Caravan UI or caravan-support
 	/// projects for anyone. Contexts without a world keep it on.
 	virtual bool areCaravansEnabled() const { return true; }
+	/// Captured match-wide Fog of War rule; contexts without a world keep it off.
+	virtual bool isFogOfWarEnabled() const { return false; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable

@@ -49,6 +49,11 @@ bool CGameInfoCallback::areCaravansEnabled() const
 	return gameState().getCaravanSettings().enabled;
 }
 
+bool CGameInfoCallback::isFogOfWarEnabled() const
+{
+	return gameState().fogOfWarEnabled;
+}
+
 const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const
 {
 	return gameState().getHeroCapabilityRules();

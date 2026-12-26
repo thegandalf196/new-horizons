@@ -39,7 +39,7 @@ struct DLL_LINKAGE DarkArea
 /// team's objects that watch the tile, and follows every pack that moves or changes such an object.
 /// See docs/developers/Fog_Of_War.md.
 ///
-/// Prototype behind the developer setting newHorizons.sightWatchStage. The counts are derived
+/// Runs in matches with the Fog of War rule, or by the developer setting newHorizons.sightWatchStage. The counts are derived
 /// from the game state and are not saved: they are built at start and load. With the developer
 /// setting newHorizons.sightWatchCheck they are also built again at each turn start, where a
 /// difference from the followed counts is reported as an error.
@@ -54,7 +54,7 @@ public:
 	};
 
 	/// Stage the developer setting asks for.
-	static Stage configuredStage();
+	static Stage configuredStage(bool fogOfWarRule);
 	/// Tiles around itself that an object of a player watches. Exploring keeps getSightRadius().
 	static int watchRadius(const CGObjectInstance & object);
 

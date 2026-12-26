@@ -160,9 +160,13 @@ bool RememberedObjects::isExplored(const CGameState & gs, TeamID team, const Obj
 void RememberedObjects::start(CGameState & gs)
 {
 	firstRevision = ++lastRevision;
-	const auto sameTeams = [&](const auto & kept)
+	auto kept = std::exchange(loaded, {});
+	pending.reset();
+	uncovered.clear();
+	landHidden = false;
+	const auto sameTeams = [&](const auto & existing)
 	{
-		return std::ranges::equal(kept, gs.teams, {}, [](const auto & entry) { return entry.first; }, [](const auto & entry) { return entry.first; });
+		return std::ranges::equal(existing, gs.teams, {}, [](const auto & entry) { return entry.first; }, [](const auto & entry) { return entry.first; });
 	};
 	if(!gs.sightWatch.conceals() || !sameTeams(maps))
 		maps.clear();
@@ -178,6 +182,8 @@ void RememberedObjects::start(CGameState & gs)
 			memory.records.clear();
 			memory.standIns.clear();
 			memory.revision = firstRevision;
+			if(const auto saved = kept.find(team.first); saved != kept.end())
+				takeOver(gs, team.first, memory, std::move(saved->second));
 			memory.mark(gs);
 			if(!gs.sightWatch.conceals())
 				continue;
@@ -189,9 +195,6 @@ void RememberedObjects::start(CGameState & gs)
 		}
 	retired.clear();
 	gs.getMap().followTiles(answers());
-	pending.reset();
-	uncovered.clear();
-	landHidden = false;
 	if(answers())
 		for(auto & [team, memory] : memories)
 		{
@@ -199,7 +202,19 @@ void RememberedObjects::start(CGameState & gs)
 			memory.mark(gs);
 		}
 	const bool checked = gs.sightWatch.active() && settings["newHorizons"]["sightWatchCheck"].Bool();
-	check = checked ? std::make_shared<RememberedObjectsCheck>(gs) : nullptr;
+	check = checked ? std::make_shared<RememberedObjectsCheck>(gs, *this) : nullptr;
+}
+
+void RememberedObjects::takeOver(const CGameState & gs, TeamID team, Memory & memory, Kept && kept)
+{
+	memory.records = std::move(kept.records);
+	if(gs.sightWatch.conceals())
+	{
+		memory.standIns = std::move(kept.standIns);
+		// A game saved while nobody was answered from memory has no copies to answer with.
+		std::erase_if(memory.records, [&](const auto & entry) { return entry.second && !memory.standIns.contains(entry.first); });
+	}
+	recall(gs, team, memory);
 }
 
 void RememberedObjects::prepare(CGameState & gs, CPackForClient & pack)

@@ -90,8 +90,10 @@ public:
 	void visitPlayerStartsTurn(PlayerStartsTurn & pack) override { watch.checkAtTurnStart(gs, pack.player); }
 };
 
-SightWatch::Stage SightWatch::configuredStage()
+SightWatch::Stage SightWatch::configuredStage(bool fogOfWarRule)
 {
+	if(fogOfWarRule)
+		return Stage::CONCEAL;
 	switch(settings["newHorizons"]["sightWatchStage"].Integer())
 	{
 	case 1:

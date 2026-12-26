@@ -11,11 +11,13 @@
 
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/CPlayerState.h"
+#include "../../lib/StartInfo.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
+#include "../../lib/serializer/CMemorySerializer.h"
 #include "../../client/render/RememberedLandTone.h"
 
 namespace
@@ -268,7 +270,7 @@ TEST_F(SightWatchTest, ALoadedGameBuildsTheCountsAgain)
 		stored->Integer() = stage;
 	};
 	setStage(1);
-	EXPECT_EQ(SightWatch::configuredStage(), SightWatch::Stage::COUNT);
+	EXPECT_EQ(SightWatch::configuredStage(false), SightWatch::Stage::COUNT);
 	const auto saved = gameState()->saveToMemory();
 	watch().start(*gameState(), SightWatch::Stage::OFF);
 	EXPECT_TRUE(saved == gameState()->saveToMemory()) << "the counts are not saved";
@@ -438,7 +440,72 @@ INSTANTIATE_TEST_SUITE_P(Setting, FogOfWarPreviewTest, ::testing::Bool(),
 TEST(FogOfWarPreviewSetting, IsOffByDefault)
 {
 	EXPECT_FALSE(settings["newHorizons"]["fogOfWarPreview"].Bool());
-	EXPECT_EQ(SightWatch::configuredStage(), SightWatch::Stage::OFF);
+	EXPECT_EQ(SightWatch::configuredStage(false), SightWatch::Stage::OFF);
+}
+
+/// Parameter: the new-game Fog of War request (absent, on or off).
+class FogOfWarRuleTest : public SightWatchTest, public ::testing::WithParamInterface<std::optional<bool>>
+{
+protected:
+	bool expectedOn() const { return GetParam().value_or(ExtraOptionsInfo::FOG_OF_WAR_DEFAULT); }
+
+	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
+	{
+		info.extraOptionsInfo.fogOfWar = GetParam();
+	}
+};
+
+TEST_P(FogOfWarRuleTest, SurvivesSaveAndLoadAndIgnoresTheLobby)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	builder.size(36, false).playerActive(SIGHT_RED).playerActive(SIGHT_BLUE)
+		.hero({8, 8, 0}, HeroTypeID(0), SIGHT_RED).hero({30, 30, 0}, HeroTypeID(20), SIGHT_BLUE);
+	ASSERT_NO_FATAL_FAILURE(startWithMap(std::move(builder)));
+	EXPECT_EQ(gameState()->fogOfWarEnabled, expectedOn());
+	EXPECT_EQ(watch().conceals(), expectedOn());
+	EXPECT_EQ(CCallback(gameState(), SIGHT_RED, nullptr).isFogOfWarEnabled(), expectedOn());
+
+	CGameState loaded;
+	loaded.preInit(LIBRARY);
+	ASSERT_NO_THROW(loaded.loadFromMemory(gameState()->saveToMemory()));
+	EXPECT_EQ(loaded.fogOfWarEnabled, expectedOn());
+	EXPECT_EQ(loaded.sightWatch.conceals(), expectedOn());
+	StartInfo incoming = *loaded.getStartInfo();
+	incoming.mode = EStartMode::LOAD_GAME;
+	incoming.extraOptionsInfo.fogOfWar = !expectedOn();
+	loaded.updateOnLoad(incoming);
+	EXPECT_EQ(loaded.fogOfWarEnabled, expectedOn()) << "a lobby choice never changes a saved match";
+	EXPECT_EQ(loaded.getStartInfo()->extraOptionsInfo.fogOfWar, GetParam());
+}
+
+INSTANTIATE_TEST_SUITE_P(AllRequests, FogOfWarRuleTest, ::testing::Values(std::nullopt, true, false),
+	[](const auto & info) { return std::string(info.param ? (*info.param ? "on" : "off") : "absent"); });
+
+TEST(FogOfWarRuleSerialization, OlderFormatsHaveNoRequestAndRefuseOne)
+{
+	for(const auto request : {std::optional<bool>{}, std::optional(true), std::optional(false)})
+	{
+		ExtraOptionsInfo source;
+		source.fogOfWar = request;
+		CMemorySerializer wire;
+		source.serialize(wire.oser);
+		ExtraOptionsInfo target;
+		target.serialize(wire.iser);
+		EXPECT_EQ(target.fogOfWar, request);
+
+		CMemorySerializer older;
+		older.oser.version = ESerializationVersion::NEW_HORIZONS_ITEM_EFFECTS;
+		older.iser.version = ESerializationVersion::NEW_HORIZONS_ITEM_EFFECTS;
+		if(request.value_or(false))
+		{
+			EXPECT_THROW(source.serialize(older.oser), std::runtime_error);
+			continue;
+		}
+		source.serialize(older.oser);
+		target.fogOfWar = true;
+		target.serialize(older.iser);
+		EXPECT_FALSE(target.fogOfWar);
+	}
 }
 
 TEST(RememberedLandTone, LosesMostColourAndAboutFortyPercentOfTheBrightness)

@@ -2,8 +2,22 @@
 
 ## Current save boundary
 
-The current writer uses format **1217**, `NEW_HORIZONS_ITEM_EFFECTS`;
+The current writer uses format **1218**, `NEW_HORIZONS_REMEMBERED_OBJECTS`;
 the minimum accepted format stays **1209**.
+
+### What teams remember
+
+Format 1218 keeps what each team remembers of objects out of its sight
+([Fog_Of_War.md](Fog_Of_War.md#state-to-save)). The list is empty while Fog of War is
+off. An older save has no such list: what is explored is remembered as it stands when
+the save is loaded.
+
+The same format appends the match-wide Fog of War switch (a boolean) to the world
+options after Day's March, and an optional new-game request to `ExtraOptionsInfo`
+after the Caravans request. The host captures the request into the world during
+initialization; loading never reads it again. Older saves load with the rule off,
+whatever new games start with. A writer of an older format refuses the rule or a
+request for it when it is on.
 
 ### Bonus types of artifacts
 

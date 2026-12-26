@@ -121,6 +121,8 @@ public:
 	/// Captured match-wide Day's March rule (on by default). Off removes march left,
 	/// its movement limit, warnings and AI planning. Saves before format 1191 load as on.
 	bool daysMarchEnabled = true;
+	/// Captured match-wide Fog of War rule. Older saves load with it off, whatever new games start with.
+	bool fogOfWarEnabled = false;
 
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
@@ -365,6 +367,8 @@ public:
 	void captureLeadershipMode();
 	/// Admits the new-game Day's March request into the world (host initialization only).
 	void captureDaysMarch();
+	/// Admits the new-game Fog of War request into the world (host initialization only).
+	void captureFogOfWar();
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
 	void validateGovernorResearchSerialization(bool supported) const;

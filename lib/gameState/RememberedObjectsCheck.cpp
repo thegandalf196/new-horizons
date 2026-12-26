@@ -16,7 +16,7 @@
 #include "../networkPacks/PacksForClient.h"
 #include "../serializer/CMemorySerializer.h"
 
-RememberedObjectsCheck::RememberedObjectsCheck(const CGameState & gs)
+RememberedObjectsCheck::RememberedObjectsCheck(const CGameState & gs, const RememberedObjects & records)
 {
 	const auto pictures = livePictures(gs);
 	for(const auto & entry : gs.teams)
@@ -28,6 +28,12 @@ RememberedObjectsCheck::RememberedObjectsCheck(const CGameState & gs)
 				known[team].emplace(id, picture);
 			if(RememberedObjects::isWatched(gs, team, picture))
 				seen[team].insert(id);
+		}
+		for(const auto & [id, remembered] : records.differences(team))
+		{
+			known[team].erase(id);
+			if(remembered)
+				known[team].emplace(id, *remembered);
 		}
 	}
 }

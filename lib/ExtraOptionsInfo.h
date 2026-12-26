@@ -15,9 +15,13 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <stdexcept>
 
 struct DLL_LINKAGE ExtraOptionsInfo
 {
+	/// Whether new games start with Fog of War. The only place that decides it.
+	static constexpr bool FOG_OF_WAR_DEFAULT = false;
+
 	bool cheatsAllowed = true;
 	bool unlimitedReplay = false;
 	/// if set, client stores every received netpack on disk so the whole game can be replayed later
@@ -40,6 +44,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// Fresh-world Caravans request; absence keeps the installed rule (on). The host
 	/// captures it into the world's caravan settings during initialization.
 	std::optional<bool> caravans;
+	/// Fresh-world Fog of War request; absence means FOG_OF_WAR_DEFAULT. The host captures it
+	/// into the world before initialization, so a later default never changes a saved match.
+	std::optional<bool> fogOfWar;
 
 	void validateNeutralArmySize() const;
 	void validateRecruitmentGrowth() const;
@@ -49,6 +56,7 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	static bool governorsFromWire(int32_t value);
 	bool requestedDaysMarch() const { return daysMarch.value_or(true); }
 	bool requestedCaravans() const { return caravans.value_or(true); }
+	bool requestedFogOfWar() const { return fogOfWar.value_or(FOG_OF_WAR_DEFAULT); }
 
 	bool operator == (const ExtraOptionsInfo & other) const = default;
 
@@ -81,5 +89,11 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			governors = governorsWire ? std::optional(governorsFromWire(*governorsWire)) : std::nullopt;
 		h & daysMarch;
 		h & caravans;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMEMBERED_OBJECTS))
+			h & fogOfWar;
+		else if(h.saving && fogOfWar.value_or(false))
+			throw std::runtime_error("Cannot write a New Horizons Fog of War request to an older format");
+		else if(!h.saving)
+			fogOfWar.reset();
 	}
 };
