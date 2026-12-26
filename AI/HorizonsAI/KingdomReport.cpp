@@ -1,7 +1,9 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "KingdomReport.h"
+#include "GuardForecast.h"
 #include "RewardRows.h"
+#include "Strategy.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
@@ -14,6 +16,7 @@
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
+#include "../../lib/pathfinder/CGPathNode.h"
 #include "../../lib/LeadershipMode.h"
 #include "../../lib/ResourceSet.h"
 #include <sstream>
@@ -156,5 +159,67 @@ void reportKingdom(CCallback & cb, const char * moment)
 		reportTown(cb, *town, moment);
 	for(const auto * hero : heroes)
 		reportHero(*hero, moment);
+}
+
+namespace
+{
+/// The nearest own town and the best other army the hero can get to, whether each is safe with it, and the open ground furthest from the enemy.
+std::string exitsText(CCallback & cb, const Strategy & strategy, const CGHeroInstance & hero, double narrow, bool endangered)
+{
+	const auto & paths = strategy.routes(cb, hero);
+	const auto & threats = strategy.threats();
+	const double power = fieldPower(hero);
+	std::ostringstream text;
+	for(const auto * town : cb.getTownsInfo())
+	{
+		const auto * node = paths.getPathInfo(town->visitablePos());
+		if(node->reachable() && node->cost <= 3 && (!town->getVisitingHero() || town->getVisitingHero() == &hero))
+			text << " town:" << town->id.getNum() << ":" << node->cost << ":" << (threats.endangers(cb, town->visitablePos(), power, narrow) ? "falls" : "holds");
+	}
+	for(const auto * other : cb.getHeroesInfo())
+	{
+		const auto * node = paths.getPathInfo(other->visitablePos());
+		if(other == &hero || other->isGarrisoned() || !node->reachable() || node->cost > 3)
+			continue;
+		const double together = (fieldStrength(*other) + fieldStrength(hero)) * std::max(1.0, other->getHeroStrength());
+		text << " army:" << other->id.getNum() << ":" << node->cost << ":" << static_cast<int64_t>(fieldPower(*other)) << ":"
+			<< (threats.endangers(cb, other->visitablePos(), together, narrow) ? "falls" : "holds");
+	}
+	if(!endangered)
+		return text.str();
+	double furthest = 0;
+	const auto size = cb.getMapSize();
+	int3 tile(0, 0, hero.visitablePos().z);
+	for(tile.y = 0; tile.y < size.y; ++tile.y)
+		for(tile.x = 0; tile.x < size.x; ++tile.x)
+			if(const auto * node = paths.getPathInfo(tile); node->reachable() && !node->turns && node->accessible == EPathAccessibility::ACCESSIBLE)
+				furthest = std::max(furthest, threats.respite(tile, power));
+	text << " ground:" << furthest;
+	return text.str();
+}
+}
+
+void reportExits(CCallback & cb, const Strategy & strategy, const char * moment)
+{
+	if(!logAi->isTraceEnabled())
+		return;
+	std::ostringstream enemies;
+	const auto outlook = Threats::enemyOutlook(cb); // Four numbers for each enemy: the hero and its place.
+	for(size_t i = 0; i + 3 < outlook.size(); i += 4)
+		enemies << " " << outlook[i] << ":" << outlook[i + 1] << ":" << outlook[i + 2] << ":" << outlook[i + 3];
+	logAi->trace("HorizonsAI exits %s player %s sees%s", moment, cb.getPlayerID()->toString(), enemies.str());
+	const auto & threats = strategy.threats();
+	const double narrow = adventureSettings().safety.reachMargin;
+	const bool atStart = std::string_view(moment) == "start";
+	for(const auto * hero : cb.getHeroesInfo())
+	{
+		if(hero->isGarrisoned())
+			continue;
+		const double power = fieldPower(*hero);
+		const auto * menace = threats.endangers(cb, hero->visitablePos(), power, narrow);
+		logAi->trace("HorizonsAI exits %s hero %d power %.0f enemy %d of power %.0f respite %.2f%s", moment, hero->id.getNum(), power,
+			menace ? menace->hero.getNum() : -1, menace ? menace->strength : 0.0, threats.respite(hero->visitablePos(), power),
+			atStart ? exitsText(cb, strategy, *hero, narrow, menace != nullptr) : std::string());
+	}
 }
 }

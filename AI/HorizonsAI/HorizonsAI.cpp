@@ -68,6 +68,7 @@ void HorizonsAI::yourTurn(QueryID id)
 	for(const auto * hero : cb->getHeroesInfo())
 		dawn[hero->id] = {hero->visitablePos(), hero->movementPointsRemaining()};
 	horizons::reportKingdom(*cb, "start");
+	exitsDue = true;
 	reply(id, 0);
 	if(pending.empty())
 		advance();
@@ -371,6 +372,8 @@ void HorizonsAI::advance()
 	if(++actions <= maximumActions)
 	{
 		reviewStrategy();
+		if(std::exchange(exitsDue, false))
+			horizons::reportExits(*cb, strategy, "start");
 		if(developTownsOnly())
 			return;
 		if(!skipGovernors)
@@ -398,6 +401,7 @@ void HorizonsAI::advance()
 	if(landTraveler())
 		return;
 	reportIdleHeroes();
+	horizons::reportExits(*cb, strategy, "end");
 	horizons::reportKingdom(*cb, "end");
 	ending = true;
 	sent.reset();

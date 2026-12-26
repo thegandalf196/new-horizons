@@ -42,6 +42,7 @@ class HorizonsAI final : public CAdventureAI
 	double reviewedTroops = 0; ///< the strongest army when the goals were last worked out
 	/// Every hero rests while a goal lacks power: the gold kept for halls buys troops today.
 	bool powerFirst = false;
+	bool exitsDue = false; ///< The report on where endangered heroes could go is still to be written this turn.
 	horizons::TownLedger ledger;
 	std::vector<int64_t> settledTowns; ///< the outlook with which the towns last found nothing to do
 	horizons::BattleRecord record;
