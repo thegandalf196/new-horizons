@@ -29731,6 +29731,114 @@
         "selectionRecordSha256": "48b3886a19aec7b2bccbedb42d48d3aecd286a549bb5bf2f702b8395abe1ba1c"
       },
       "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately."
+    },
+    {
+      "baselineArchiveSha256": "f8cb24fbba03523254de9e7d75189a5dac524a6b8546b51bb425ac7ad52e933a",
+      "baselineManifestSha256": "f5988d5c631485dc2586a665abf4438faabc4d8ccfff357245ce917a5a0829c2",
+      "baselineEntriesSha256": "2b90f120555f8853b8346b526cd915e3368ff9f53bcbca7810f19dfc25875cbb",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 8226,
+      "entryCount": 8240,
+      "newArchiveSha256": "ca57c329240a2b2f7b8d5571955789d46927510f426e17027ea4136056284c2c",
+      "resources": [
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-01.png",
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-02.png",
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-03.png",
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-04.png",
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-05.png",
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-06.png",
+        "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-07.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-01.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-02.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-03.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-04.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-05.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-06.png",
+        "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-07.png"
+      ],
+      "replacedEntries": [
+        {
+          "previous": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
+            "family": "cabir-and-master",
+            "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
+            "resource": "SPRITES/NH_CabirCompleteHandoff.json",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e",
+            "sha256": "71c2969e5a06cbce6cd828fa6cccdf4aff306ad31f421b86c60687195b205258",
+            "size": 4126,
+            "source": "Mods/new-horizons/Content/sprites/NH_CabirCompleteHandoff.json"
+          },
+          "current": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; group2: Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+            "family": "cabir-and-master",
+            "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
+            "resource": "SPRITES/NH_CabirCompleteHandoff.json",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; breathing-loop-2026-12-27",
+            "sha256": "47f05d8e0eef536238d574cb86aa2f7383a5cd5f0a76a5ae17f65447c278ea95",
+            "size": 4385,
+            "source": "Mods/new-horizons/Content/sprites/NH_CabirCompleteHandoff.json"
+          },
+          "restoreSequenceFrames": {
+            "group": 2,
+            "frames": [
+              "idle/frame-00.png"
+            ]
+          }
+        },
+        {
+          "previous": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; group1 Provisional draft integration; not Final; rendered acceptance pending",
+            "family": "cabir-and-master",
+            "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
+            "resource": "SPRITES/NH_CabirMasterCompleteHandoff.json",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; provisional-master-cabir-group1-2026-10-23",
+            "sha256": "2f4b15d9f317c0209d50bfdd6c94abc735bc0f7f77579e084b057f6cdd24ea71",
+            "size": 4416,
+            "source": "Mods/new-horizons/Content/sprites/NH_CabirMasterCompleteHandoff.json"
+          },
+          "current": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; group1 Provisional draft integration; not Final; rendered acceptance pending; group2: Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+            "family": "cabir-and-master",
+            "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
+            "resource": "SPRITES/NH_CabirMasterCompleteHandoff.json",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; provisional-master-cabir-group1-2026-10-23; breathing-loop-2026-12-27",
+            "sha256": "23143e201036900b590985d79fa6ccc7b70121861994db2d9b204afeae525051",
+            "size": 4675,
+            "source": "Mods/new-horizons/Content/sprites/NH_CabirMasterCompleteHandoff.json"
+          },
+          "restoreSequenceFrames": {
+            "group": 2,
+            "frames": [
+              "idle/frame-00.png"
+            ]
+          }
+        }
+      ],
+      "perks": [],
+      "statuses": [],
+      "cabirBreathingArtwork": {
+        "family": "cabir-and-master",
+        "resources": [
+          "SPRITES/NH_CabirCompleteHandoff.json",
+          "SPRITES/NH_CabirMasterCompleteHandoff.json",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-01.png",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-02.png",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-03.png",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-04.png",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-05.png",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-06.png",
+          "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-07.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-01.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-02.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-03.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-04.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-05.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-06.png",
+          "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-07.png"
+        ],
+        "selectionRecordSha256": "9cb6827a2b4434053ffccb4383ee0f1951661685f60db236c832949a6275e02e"
+      },
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately."
     }
   ]
 }

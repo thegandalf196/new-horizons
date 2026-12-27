@@ -43,7 +43,7 @@
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
     "builtin-skills-perks-orders-and-ui": 4129,
-    "cabir-and-master": 218,
+    "cabir-and-master": 232,
     "casting-glows": 864,
     "conflux-faerie-and-elemental-nexus": 115,
     "conflux-hero-portraits": 10,
@@ -1790,13 +1790,13 @@
       "source": "Mods/new-horizons/Images/NH_CONFLUX_ELEMENTAL_NEXUS.json"
     },
     {
-      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
+      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; group2: Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
       "family": "cabir-and-master",
       "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
       "resource": "SPRITES/NH_CabirCompleteHandoff.json",
-      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e",
-      "sha256": "71c2969e5a06cbce6cd828fa6cccdf4aff306ad31f421b86c60687195b205258",
-      "size": 4126,
+      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; breathing-loop-2026-12-27",
+      "sha256": "47f05d8e0eef536238d574cb86aa2f7383a5cd5f0a76a5ae17f65447c278ea95",
+      "size": 4385,
       "source": "Mods/new-horizons/Content/sprites/NH_CabirCompleteHandoff.json"
     },
     {
@@ -1830,13 +1830,13 @@
       "source": "Mods/new-horizons/Content/sprites/NH_CabirHandoffNativeMap.json"
     },
     {
-      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; group1 Provisional draft integration; not Final; rendered acceptance pending",
+      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; group1 Provisional draft integration; not Final; rendered acceptance pending; group2: Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
       "family": "cabir-and-master",
       "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
       "resource": "SPRITES/NH_CabirMasterCompleteHandoff.json",
-      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; provisional-master-cabir-group1-2026-10-23",
-      "sha256": "2f4b15d9f317c0209d50bfdd6c94abc735bc0f7f77579e084b057f6cdd24ea71",
-      "size": 4416,
+      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; provisional-master-cabir-group1-2026-10-23; breathing-loop-2026-12-27",
+      "sha256": "23143e201036900b590985d79fa6ccc7b70121861994db2d9b204afeae525051",
+      "size": 4675,
       "source": "Mods/new-horizons/Content/sprites/NH_CabirMasterCompleteHandoff.json"
     },
     {
@@ -56130,6 +56130,76 @@
       "source": "Mods/new-horizons/Holding/queueHolding.png"
     },
     {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-01.png",
+      "selection": "Cabir Master standing loop, frame 2 of 8",
+      "sha256": "90adc2d455434d1389f944026ef1d66455cd6d23279247eaaa7c96b657c3545a",
+      "size": 6984,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-01.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-02.png",
+      "selection": "Cabir Master standing loop, frame 3 of 8",
+      "sha256": "a76f3cff71889cf6c31ecc85ceaf12f63ecfc196634924cb05aa48019a9b28a0",
+      "size": 7053,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-02.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-03.png",
+      "selection": "Cabir Master standing loop, frame 4 of 8",
+      "sha256": "f6e47b77668320ad464902bb42ba4edc98de8358f22af6c317fbac23b033b98d",
+      "size": 7063,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-03.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-04.png",
+      "selection": "Cabir Master standing loop, frame 5 of 8",
+      "sha256": "dc2586f546720e495dcb944e5ee57b3a98f4abd5743e440435d5acc78e0be8d4",
+      "size": 7093,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-04.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-05.png",
+      "selection": "Cabir Master standing loop, frame 6 of 8",
+      "sha256": "8b0d758c83a32b660511654b786b6f7d70ac187aced7ea3c7a803fecfec480b3",
+      "size": 7102,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-05.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-06.png",
+      "selection": "Cabir Master standing loop, frame 7 of 8",
+      "sha256": "c068c04a245a3e037f34aac0bfb096753246495df4d97fbf60e6c604a6b39ae7",
+      "size": 7054,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-06.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-07.png",
+      "selection": "Cabir Master standing loop, frame 8 of 8",
+      "sha256": "9207ededcdce63474f522a56e52c3d81e9c68f01399469a488542b9c403465e6",
+      "size": 7017,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/breathing-v1/frame-07.png"
+    },
+    {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
       "family": "cabir-and-master",
       "origin": "selected-original-Lizardman-derived-modified-creature-art-and-descriptors",
@@ -56998,6 +57068,76 @@
       "sha256": "a7b7441eb685e13bd8bbc6c9ce3fb820f43d407464ead1d8e1a6510c731f50fe",
       "size": 6939,
       "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir-master/battle/walk/frame-06.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-01.png",
+      "selection": "Cabir standing loop, frame 2 of 8",
+      "sha256": "4fec451f2ce5878c33dd826a6034fece2c295c90e10c961425546b94b7aae7cd",
+      "size": 6816,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-01.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-02.png",
+      "selection": "Cabir standing loop, frame 3 of 8",
+      "sha256": "2f0662acef7fc33e13da0b846bd8598307e1d71b9f251f97f821be45144dbdec",
+      "size": 6895,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-02.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-03.png",
+      "selection": "Cabir standing loop, frame 4 of 8",
+      "sha256": "3116d50a1a5facec974dbc9301d4bbefe31f955250e5864e999ed4ff48f093ab",
+      "size": 6898,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-03.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-04.png",
+      "selection": "Cabir standing loop, frame 5 of 8",
+      "sha256": "8e8a40d39ed41cf3937ca5598003406eeb5f9dd9771f3a1c1a80914e2c193a01",
+      "size": 6910,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-04.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-05.png",
+      "selection": "Cabir standing loop, frame 6 of 8",
+      "sha256": "d7769e79d7438389737b19a4d51a272b23b772db81eebd74cc2cfbac4f6a71a0",
+      "size": 6923,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-05.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-06.png",
+      "selection": "Cabir standing loop, frame 7 of 8",
+      "sha256": "486021ea1efc3b0221bf80c59ecad26c5a84c71822edc1d759aca14807208585",
+      "size": 6894,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-06.png"
+    },
+    {
+      "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately.",
+      "family": "cabir-and-master",
+      "origin": "Derived from the selected standing frame of the same creature by a small local warp of the chest, head, tail and cloth; nothing is repainted and the feet are unchanged.",
+      "resource": "SPRITES/cabir-complete-handoff/cabir/battle/breathing-v1/frame-07.png",
+      "selection": "Cabir standing loop, frame 8 of 8",
+      "sha256": "4a29ca4d92466b3c9b01a9ec2f9602eedaa7c35b6ba32ac7b5d845376163fc9e",
+      "size": 6858,
+      "source": "Mods/new-horizons/Images/cabir-complete-handoff/cabir/battle/breathing-v1/frame-07.png"
     },
     {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",

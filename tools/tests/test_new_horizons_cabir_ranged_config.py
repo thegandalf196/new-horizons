@@ -102,6 +102,12 @@ class CabirRangedConfigTest(unittest.TestCase):
             self.assertTrue(payload.startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertGreater(len(payload), 8)
 
+    def test_creatures_with_eight_standing_frames_breathe_at_the_original_speed(self):
+        # The client reads animationTime.idle as standing frames per second; original creatures use 10.
+        for graphics in (creature["graphics"] for creature in self.creatures.values()):
+            with self.subTest(animation=graphics["animation"]):
+                self.assertEqual(graphics["animationTime"]["idle"], 10)
+
     def test_both_cabir_forms_have_normal_shooter_ammunition_and_missile(self):
         expected_missile = self.creatures["core:masterGremlin"]["graphics"]["missile"]
         self.assertEqual(expected_missile["projectile"], "NH_CabirHandoffFireball.def")

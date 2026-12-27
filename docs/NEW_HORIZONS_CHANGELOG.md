@@ -9,6 +9,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Creatures
+
+- **Cabirs breathe while they stand.** The Cabir and the Cabir Master were still between
+  their moves. They now have a gentle standing motion like the other creatures.
+
 ### Fog of War
 
 - **You see where a rival hero was last seen.** When a rival hero leaves your sight, a

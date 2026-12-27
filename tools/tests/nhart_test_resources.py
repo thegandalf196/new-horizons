@@ -93,6 +93,10 @@ def resource_before_wave(name, waves, index, reader=None):
                 if (len(payload), hashlib.sha256(payload).hexdigest()) != (old['size'], old['sha256']):
                     raise ValueError('Historical Plasma descriptor changed')
                 continue
+            if 'cabirBreathingArtwork' in wave:
+                from .nhart_cabir_breathing import historical_payload as still_payload
+                payload = still_payload(replacement, payload)
+                continue
             if 'waterIceRestoration' in wave:
                 from .nhart_water_ice_restoration import historical_payload
                 payload = historical_payload(wave, replacement, payload)

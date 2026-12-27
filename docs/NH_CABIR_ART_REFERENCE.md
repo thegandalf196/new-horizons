@@ -16,6 +16,8 @@ This direction does not establish rendered projectile alignment.
 
 The older lava/trousers generated design and its proportion studies are not the
 selected replacement identity. Standing previews are not complete walk cycles.
+The standing loop has eight frames at ten frames per second. The first is the selected
+standing frame, and the other seven are small warps of it with the feet unchanged.
 Preserve shared geometry, camera, width, height, tail and whole-sole contact across
 contact/passing/recovery frames. Different frame hashes do not prove good motion.
 

@@ -38,7 +38,7 @@
 			"animationTime": {
 				"attack": 1,
 				"walk": 0.75,
-				"idle": 1
+				"idle": 10
 			},
 			"missile": {
 				"projectile": "NH_CabirHandoffFireball.def",
@@ -120,7 +120,7 @@
 			"animationTime": {
 				"attack": 1,
 				"walk": 0.75,
-				"idle": 1
+				"idle": 10
 			},
 			"missile": {
 				"projectile": "NH_CabirHandoffFireball.def",
