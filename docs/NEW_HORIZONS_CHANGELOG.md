@@ -57,6 +57,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Pandora's Boxes on random maps teach spells you can learn.** Boxes with spells could
   hold spells that New Horizons no longer has, and those taught nothing.
 
+### Combat
+
+- **A petrified stack no longer strikes back.** When a Pre-emptive Strike petrified a
+  stack that was about to answer, it still answered. It now stays petrified and does not.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

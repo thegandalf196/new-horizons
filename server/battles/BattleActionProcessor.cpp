@@ -2846,6 +2846,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				.counter = true, .retaliation = true, .preemptiveDamagePercent = percent});
 			if(!attacker->alive() || armorerLastStandEndedActivation(attacker) || !defender->alive())
 				return;
+			// The strike may have petrified a stack that was about to answer: it answers no more.
+			if(attack.counter && !attacker->ableToRetaliate())
+				return;
 		}
 	}
 

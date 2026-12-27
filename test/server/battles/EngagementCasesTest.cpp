@@ -527,6 +527,39 @@ TEST_F(EngagementCasesTest, ADescriptionScopeReadsAChangedUnitAgain)
 	remove(attacker, defender);
 }
 
+TEST_F(EngagementCasesTest, AStackPetrifiedByThePreemptiveStrikeAnswersNoMore)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:battlecraft",
+		{"new-horizons:battlecraft.entrench", "new-horizons:battlecraft.preEmptiveStrike", "new-horizons:battlecraft.battlefieldMastery"}));
+	startBattle();
+	beginCombat();
+	int petrifiedBeforeAnswering = 0;
+	int answers = 0;
+	afterAttack = [&](const CStack * attacker, const CStack * defender)
+	{
+		const auto strikes = std::ranges::count_if(server.attacks, [attacker](const BattleAttack & made)
+		{
+			return made.stackAttacking == attacker->unitId();
+		});
+		const bool answered = std::ranges::any_of(server.attacks, [](const BattleAttack & made) { return made.counter(); });
+		answers += answered ? 1 : 0;
+		if(!defender->alive() || !defender->isFrozen())
+			return;
+		EXPECT_FALSE(answered) << "a petrified stack struck back";
+		petrifiedBeforeAnswering += strikes == 2 ? 1 : 0;
+	};
+	// A stack that Holds and is then given another action, as Second Wind does.
+	verifyRows(Striker::SINGLE, Target::PLAIN, [this](CStack * attacker, CStack *)
+	{
+		spend(attacker, [](battle::CUnitState & state) { state.defending = true; });
+		grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::STONE_GAZE)));
+	}, {{10, 30}, {20, 20}});
+	afterAttack = {};
+	EXPECT_GT(petrifiedBeforeAnswering, 0);
+	EXPECT_GT(answers, 0);
+}
+
 TEST_F(EngagementCasesTest, DefiantAnswersThroughAParalyzingGaze)
 {
 	startGame();

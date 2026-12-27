@@ -377,6 +377,9 @@ bool engagementPreempts(const CBattleInfoCallback & battle, EngagementParty & pa
 		outcome.blows.push_back(std::move(result));
 		if(!victimUnit->state().alive() || !actor.alive() || spent.ended)
 			return false;
+		// A stack about to answer the attacker's blow may have lost its answer to the strike.
+		if(attackersBlow && (!victimUnit->state().ableToRetaliate() || spent.answersLost[1]))
+			return false;
 	}
 	return true;
 }
