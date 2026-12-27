@@ -9,6 +9,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.97.0-beta.2 — Released 2026-12-27
+
+Tournament Mode
+
+**Saves from 0.94.x, 0.95.0, the 0.96.0 betas, 0.97.0-beta.1 and Beta 23 to Beta 26
+load** and continue as ordinary matches. 0.97.0-beta.2 writes save format 1221 and
+accepts format 1209 and later. A game saved in it does not open in 0.97.0-beta.1
+or earlier versions.
+
 ### Tournament mode
 
 - **Play any map as a tournament.** Turn it on in NH Options before a new game. You and
