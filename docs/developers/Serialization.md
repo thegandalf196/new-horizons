@@ -2,8 +2,14 @@
 
 ## Current save boundary
 
-The current writer uses format **1219**, `NEW_HORIZONS_WEEKLY_STRUCTURES`;
+The current writer uses format **1220**, `NEW_HORIZONS_HERO_SIGHTINGS`;
 the minimum accepted format stays **1209**.
+
+### Last sightings of heroes
+
+Format 1220 keeps where each team last saw the rival heroes that are out of its sight
+([Fog_Of_War.md](Fog_Of_War.md#last-sightings-of-heroes)). The list is empty while Fog of
+War is off, and it starts empty in an older save.
 
 ### Structures that take a flag
 

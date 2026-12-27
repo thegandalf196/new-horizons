@@ -113,6 +113,10 @@ void CGameState::serializeWorldMapAndReplay(Handler & h)
 	}
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMEMBERED_OBJECTS))
 		h & rememberedObjects;
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_SIGHTINGS))
+		h & heroSightings;
+	else if(!h.saving)
+		heroSightings = {};
 }
 
 template <typename Handler>

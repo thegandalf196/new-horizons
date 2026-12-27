@@ -327,8 +327,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_ITEM_EFFECTS = 1217, // the bonus types of the 0.97 artifacts, and new daily amounts of the resource carts
 	NEW_HORIZONS_REMEMBERED_OBJECTS = 1218, // what each team remembers of objects out of its sight
 	NEW_HORIZONS_WEEKLY_STRUCTURES = 1219, // flags on Windmills, Water Wheels and Mystical Gardens, and what each paid this week
+	NEW_HORIZONS_HERO_SIGHTINGS = 1220, // where each team last saw the rival heroes that are out of its sight
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_WEEKLY_STRUCTURES,
+	CURRENT = NEW_HORIZONS_HERO_SIGHTINGS,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

@@ -46,6 +46,7 @@
 #include "GameStatistics.h"
 #include "NewHorizonsAstrology.h"
 #include "ReplayLog.h"
+#include "HeroSightings.h"
 #include "RememberedObjects.h"
 #include "SightWatch.h"
 #include "BattleRootLifetime.h"
@@ -163,8 +164,10 @@ public:
 
 	/// Which tiles each team sees at this moment; derived, not saved.
 	SightWatch sightWatch;
-	/// What each team remembers of objects that changed out of its sight; not saved yet.
+	/// What each team remembers of objects that changed out of its sight.
 	RememberedObjects rememberedObjects;
+	/// Where each team last saw the rival heroes that are out of its sight.
+	HeroSightings heroSightings;
 
 	/// recording of this game, filled by the server and stored as part of every savegame
 	ReplayLog replayLog;

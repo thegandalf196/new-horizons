@@ -124,7 +124,7 @@ nothing reads the records.
   together with the objects on it.
 - Records are looked at only when they can end. `SightWatch::cameIntoView` lists the
   tiles a pack brought into view, and each team marks the tiles of its records.
-- Heroes and boats leave no picture. Out of sight they are gone.
+- Heroes and boats leave no picture. Out of sight they are gone; see [sightings](#last-sightings-of-heroes).
 - The day of an unseen change is not kept, because showing it would tell that
   something happened.
 
@@ -175,6 +175,23 @@ map, except for the tiles and objects that the team knows otherwise.
 also compares the contents of every object out of sight at the start and the end of each
 turn, and logs an error when a team would be told of the difference.
 
+## Last sightings of heroes
+
+At stage 2 `HeroSightings` (`lib/gameState/HeroSightings.h`) keeps for each team where it lost
+sight of a rival hero: the place, the day, the hero and owner, and the army in the words for
+quantities that a player sees. A hero in disguise leaves no army.
+
+- `follow` does nothing while the heroes on the map, the sight counts, the explored land and
+  the day stay the same. Otherwise it compares the heroes in view with those before, so it needs no
+  list of packs.
+- A sighting ends when the team sees the hero again or hires them, when the place comes into
+  view again or turns black, or after `LAST_DAYS`. Going into a town or falling in sight makes none.
+- The interface and the AI read the same record through
+  `CGameInfoCallback::getHeroSightings`. `getSightingsRevision` tells when to look again.
+- The map draws a faded hero or boat there (`client/adventureMap/HeroGhosts.h`). It has the
+  number of the real hero, exists only in `MapRendererContextState`, and gives way as soon as
+  the player sees the hero.
+
 ## State to save
 
 The counts are derived. They are never saved and are built again at start and load.
@@ -184,7 +201,7 @@ What a team remembers is not derived, so a save keeps the records and the stand-
 loaded, as far as the stage in use needs it: stage 1 drops the stand-ins, stage 0
 everything. A game saved at stage 1 has no stand-ins, so stage 2 begins without its
 remembered pictures. The stand-ins are read apart from the world, so that they do not join
-its tree of bonuses. A last sighting of each enemy hero is still to be added.
+its tree of bonuses. The last sightings of heroes are saved beside them.
 
 Two lists in `SightWatch` are not derived, because the visit that caused them is
 over. They are not saved yet, and nothing in the game adds to them yet. The first

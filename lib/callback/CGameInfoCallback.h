@@ -12,6 +12,7 @@
 #include "MapInfoCallback.h"
 #include "../spells/SpellCostBreakdown.h"
 
+struct HeroSighting;
 struct SThievesGuildInfo;
 class ITranslator;
 class CPathfinder;
@@ -84,6 +85,10 @@ public:
 	uint64_t getMemoryRevision() const;
 	/// The player is told what the team remembers, which may differ from what is.
 	bool answersFromMemory() const;
+	/// Where the team last saw the rival heroes that it does not see now. Empty unless answersFromMemory().
+	const std::map<ObjectInstanceID, HeroSighting> & getHeroSightings() const;
+	/// Another number after every change of any team's sightings.
+	uint64_t getSightingsRevision() const;
 	/// Every object on the map, or those the player knows of as the team last saw them.
 	std::vector<const CGObjectInstance *> getKnownObjects() const;
 

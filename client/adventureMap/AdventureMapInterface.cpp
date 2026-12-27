@@ -16,6 +16,7 @@
 #include "CMinimap.h"
 #include "CList.h"
 #include "CInfoBar.h"
+#include "HeroGhosts.h"
 #include "MapAudioPlayer.h"
 #include "TurnTimerWidget.h"
 #include "AdventureMapWidget.h"
@@ -698,6 +699,10 @@ void AdventureMapInterface::onTileHovered(const int3 &targetPosition)
 			text.append(" (" + std::to_string(targetPosition.x) + ", " + std::to_string(targetPosition.y) + ", " + std::to_string(targetPosition.z) + ")");
 		ENGINE->statusbar()->write(text);
 	}
+	else if(const auto * sighting = heroGhosts::at(targetPosition))
+	{
+		ENGINE->statusbar()->write(heroGhosts::line(*sighting));
+	}
 	else if(isTargetPositionVisible)
 	{
 		std::string tileTooltipText = GAME->map().getTerrainDescr(targetPosition, false);
@@ -882,6 +887,12 @@ void AdventureMapInterface::onTileRightClicked(const int3 &mapPos)
 	}
 
 	const CGObjectInstance * obj = getActiveObject(mapPos);
+	const auto * sighting = obj ? nullptr : heroGhosts::at(mapPos);
+	if(sighting)
+	{
+		CRClickPopup::createAndPush(heroGhosts::description(*sighting));
+		return;
+	}
 	if(!obj)
 	{
 		// Bare or undiscovered terrain

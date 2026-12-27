@@ -9,6 +9,7 @@
  */
 
 #include "StdInc.h"
+#include "../adventureMap/HeroGhosts.h"
 #include "../PerfTrace.h"
 #include "MapViewController.h"
 
@@ -353,7 +354,7 @@ bool MapViewController::isNoticed(const CGObjectInstance * obj) const
 void MapViewController::followMemory()
 {
 	const auto & cb = *GAME->interface()->cb;
-	const std::pair memory(GAME->interface()->playerID, cb.getMemoryRevision());
+	const std::tuple memory(GAME->interface()->playerID, cb.getMemoryRevision(), cb.getSightingsRevision());
 	if(!cb.answersFromMemory() || followedMemory == memory)
 		return;
 
@@ -365,11 +366,6 @@ void MapViewController::followMemory()
 		if(fading)
 			animated.insert(fading->target);
 
-	const auto remove = [&](ObjectInstanceID id)
-	{
-		view->invalidate(context, id);
-		state->removeObject(id);
-	};
 	std::set<ObjectInstanceID> outdated;
 	for(const auto & entry : state->shown)
 		outdated.insert(entry.first);
@@ -378,12 +374,21 @@ void MapViewController::followMemory()
 		outdated.erase(object->id);
 		if(animated.contains(object->id) || state->isShown(*object))
 			continue;
-		remove(object->id);
+		removeShown(object->id);
 		addObject(object);
+	}
+	for(const auto & [id, sighting] : cb.getHeroSightings())
+	{
+		outdated.erase(id);
+		if(animated.contains(id) || cb.getObjInstance(id))
+			continue;
+		removeShown(id);
+		state->addGhost(heroGhosts::create(id, sighting));
+		view->invalidate(context, id);
 	}
 	for(const auto id : outdated)
 		if(!animated.contains(id))
-			remove(id);
+			removeShown(id);
 	if(animated.empty())
 		followedMemory = memory;
 }
@@ -458,8 +463,21 @@ void MapViewController::fadeInObject(const CGObjectInstance * obj)
 	fadingInContext->progress = 0.0;
 }
 
+void MapViewController::removeShown(ObjectInstanceID id)
+{
+	view->invalidate(context, id);
+	state->removeObject(id);
+}
+
 void MapViewController::removeObject(const CGObjectInstance * obj)
 {
+	// Where a hero was last seen is up to followMemory().
+	const auto remove = [this](ObjectInstanceID id)
+	{
+		if(!state->isGhost(id))
+			removeShown(id);
+	};
+
 	// The player still remembers it. Heroes and boats are remembered by nobody.
 	if(obj->ID != Obj::HERO && obj->ID != Obj::BOAT && !isNoticed(obj))
 		return;
@@ -469,8 +487,7 @@ void MapViewController::removeObject(const CGObjectInstance * obj)
 		auto * boat = dynamic_cast<const CGBoat*>(obj);
 		if (boat->getBoardedHero())
 		{
-			view->invalidate(context, boat->getBoardedHero()->id);
-			state->removeObject(boat->getBoardedHero()->id);
+			remove(boat->getBoardedHero()->id);
 		}
 	}
 
@@ -479,13 +496,11 @@ void MapViewController::removeObject(const CGObjectInstance * obj)
 		auto * hero = dynamic_cast<const CGHeroInstance*>(obj);
 		if (hero->inBoat())
 		{
-			view->invalidate(context, hero->getBoat()->id);
-			state->removeObject(hero->getBoat()->id);
+			remove(hero->getBoat()->id);
 		}
 	}
 
-	view->invalidate(context, obj->id);
-	state->removeObject(obj->id);
+	remove(obj->id);
 }
 
 void MapViewController::addObject(const CGObjectInstance * obj)
@@ -494,6 +509,7 @@ void MapViewController::addObject(const CGObjectInstance * obj)
 	if(GAME->interface()->cb->answersFromMemory() && GAME->interface()->cb->getObjInstance(obj->id) != obj)
 		return;
 
+	removeShown(obj->id);
 	state->addObject(obj);
 	view->invalidate(context, obj->id);
 }
@@ -630,6 +646,7 @@ void MapViewController::onHeroMoved(const CGHeroInstance * obj, const int3 & fro
 		adventureContext = movementContext;
 		context = movementContext;
 
+		removeShown(movingObject->id);
 		state->addMovingObject(movingObject, from, dest);
 
 		movementContext->target = movingObject->id;

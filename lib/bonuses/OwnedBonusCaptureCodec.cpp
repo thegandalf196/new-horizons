@@ -112,6 +112,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;
+	case Version::NEW_HORIZONS_HERO_SIGHTINGS: // Where rival heroes were last seen only.
 	case Version::NEW_HORIZONS_WEEKLY_STRUCTURES: // Flags and payments of map objects only; the bonus profile of the 0.97 artifacts.
 	case Version::NEW_HORIZONS_REMEMBERED_OBJECTS: // Fog of War switch and memory only; the item effects bonus profile.
 	case Version::NEW_HORIZONS_ITEM_EFFECTS: // The bonus types of the 0.97 artifacts, refused by older writers.

@@ -11,6 +11,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ### Fog of War
 
+- **You see where a rival hero was last seen.** When a rival hero leaves your sight, a
+  faded picture stays at that place. Point at it to read how long ago that was, and
+  right-click it for the army as it looked then. It goes when you see the place or the
+  hero again, and after 7 days.
 - **A loaded game keeps a rival's caravans secret.** After loading, a rival's creature
   dwelling out of your sight could show how many creatures a caravan had left there.
   It now shows what you last saw.

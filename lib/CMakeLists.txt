@@ -1375,6 +1375,7 @@ set(lib_MAIN_SRCS
 	entities/hero/HomelandRegalia.cpp
 	entities/hero/ItemLimits.cpp
 	mapObjects/WeeklyFlaggedStructure.cpp
+	gameState/HeroSightings.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2094,6 +2095,7 @@ set(lib_MAIN_HEADERS
 	gameState/InfoAboutArmy.h
 	gameState/ReplayLog.h
 	gameState/ReplayPayload.h
+	gameState/HeroSightings.h
 	gameState/RememberedMap.h
 	gameState/RememberedObjects.h
 	gameState/RememberedObjectsCheck.h

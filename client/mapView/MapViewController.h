@@ -58,7 +58,8 @@ private:
 	const int zoomTileDeadArea = 4;
 	Point targetTileSize = Point(32, 32);
 	bool wasInDeadZone = true;
-	std::pair<PlayerColor, uint64_t> followedMemory; ///< whose memory is shown, and its revision
+	/// Whose memory is shown, with the revisions of the memory and of the last sightings.
+	std::tuple<PlayerColor, uint64_t, uint64_t> followedMemory;
 
 	bool isEventInstant(const CGObjectInstance * obj, const PlayerColor & initiator);
 	bool isEventVisible(const CGObjectInstance * obj, const PlayerColor & initiator);
@@ -72,6 +73,7 @@ private:
 	bool isNoticed(const CGObjectInstance * obj) const;
 
 	void removeObject(const CGObjectInstance * obj);
+	void removeShown(ObjectInstanceID id);
 	void addObject(const CGObjectInstance * obj);
 
 	// IMapObjectObserver impl

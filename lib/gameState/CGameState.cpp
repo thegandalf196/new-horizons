@@ -327,6 +327,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initFogOfWar();
 	sightWatch.start(*this, SightWatch::configuredStage(fogOfWarEnabled));
 	rememberedObjects.start(*this);
+	heroSightings.start(*this);
 
 	for(auto & elem : teams)
 	{
@@ -1313,6 +1314,7 @@ void CGameState::afterChange(CPackForClient & pack, bool bonusesChanged)
 		return;
 	sightWatch.follow(*this, pack, bonusesChanged);
 	rememberedObjects.follow(*this, pack);
+	heroSightings.follow(*this, pack);
 	sightWatch.settle();
 }
 
@@ -1835,6 +1837,7 @@ void CGameState::restoreBonusSystemTree()
 	rebuildObjectControlHistory();
 	sightWatch.start(*this, SightWatch::configuredStage(fogOfWarEnabled));
 	rememberedObjects.start(*this);
+	heroSightings.start(*this);
 }
 
 void CGameState::buildGlobalTeamPlayerTree()

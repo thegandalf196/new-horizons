@@ -73,9 +73,17 @@ public:
 
 	void addObject(const CGObjectInstance * object);
 	void addMovingObject(const CGObjectInstance * object, const int3 & tileFrom, const int3 & tileDest);
+	/// Show where a rival hero was last seen. Any later news of the hero ends it.
+	void addGhost(std::shared_ptr<const CGObjectInstance> ghost);
+	bool isGhost(ObjectInstanceID id) const { return ghosts.contains(id); }
 	void removeObject(ObjectInstanceID object);
+	/// The object as the player knows it. One that the player no longer knows of is still found while its animation ends.
+	const CGObjectInstance * find(ObjectInstanceID id) const;
 	bool isShown(const CGObjectInstance & object) const;
-};
 
-/// The object as the player knows it. One that the player no longer knows of is still found while its animation ends.
-const CGObjectInstance * shownObject(ObjectInstanceID id);
+private:
+	void place(const CGObjectInstance & object);
+	bool isBelow(ObjectInstanceID left, ObjectInstanceID right) const;
+
+	std::map<ObjectInstanceID, std::shared_ptr<const CGObjectInstance>> ghosts;
+};

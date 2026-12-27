@@ -75,6 +75,7 @@ protected:
 	{
 		gameState()->sightWatch.start(*gameState(), stage);
 		gameState()->rememberedObjects.start(*gameState());
+		gameState()->heroSightings.start(*gameState());
 	}
 
 	void applyAndCheck(CPackForClient & pack, const std::string & step)
@@ -707,6 +708,79 @@ TEST_F(RememberedMapTest, ASavedGameRemembersTheSame)
 	EXPECT_TRUE(gameState()->rememberedObjects.standIns(gameState()->players.at(RED).team).empty());
 	load(SightWatch::Stage::OFF);
 	EXPECT_TRUE(differences(RED).empty());
+}
+
+TEST_F(RememberedMapTest, ARivalHeroIsRememberedWhereLastSeen)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const int3 meeting(40, 45, 0);
+	const int3 lookout(40, 41, 0);
+	const int3 far(60, 40, 0);
+	const auto rival = findHeroByOwner(BLUE)->id;
+	const auto sightings = [&]() -> const HeroSightings::Sightings & { return red->getHeroSightings(); };
+	EXPECT_TRUE(sightings().empty()) << "never seen";
+	place(RED, lookout);
+	place(BLUE, meeting);
+	EXPECT_TRUE(sightings().empty()) << "in sight";
+
+	place(BLUE, far);
+	EXPECT_EQ(red->getObj(rival, false), nullptr);
+	ASSERT_EQ(sightings().size(), 1);
+	const auto seen = sightings().at(rival);
+	EXPECT_EQ(seen.place, meeting);
+	EXPECT_EQ(seen.owner, BLUE);
+	EXPECT_EQ(seen.hero, findHeroByOwner(BLUE)->getHeroTypeID());
+	EXPECT_EQ(seen.day, gameState()->day);
+	EXPECT_EQ(seen.army.size(), findHeroByOwner(BLUE)->stacksCount());
+	EXPECT_GT(seen.getStrength(), 0);
+	EXPECT_TRUE(makeCallback(BLUE)->getHeroSightings().empty());
+
+	const auto revision = red->getSightingsRevision();
+	place(BLUE, far + int3(1, 0, 0));
+	EXPECT_EQ(red->getSightingsRevision(), revision) << "what happens out of sight is no news";
+	const auto configure = [](SightWatch::Stage next)
+	{
+		Settings stored = settings.write["newHorizons"]["sightWatchStage"];
+		stored->Integer() = static_cast<int>(next);
+	};
+	configure(SightWatch::Stage::CONCEAL); // The match itself has no Fog of War.
+	gameState()->loadFromMemory(gameState()->saveToMemory());
+	configure(SightWatch::Stage::OFF);
+	ASSERT_EQ(sightings().size(), 1);
+	EXPECT_EQ(sightings().at(rival).place, meeting);
+
+	place(RED, {30, 30, 0});
+	EXPECT_EQ(sightings().size(), 1);
+	place(RED, lookout);
+	EXPECT_TRUE(sightings().empty()) << "the place was seen empty";
+
+	place(BLUE, meeting);
+	place(RED, {30, 30, 0});
+	ASSERT_EQ(sightings().size(), 1) << "the watcher left";
+	place(BLUE, lookout);
+	EXPECT_EQ(sightings().at(rival).place, meeting);
+	gameState()->day += HeroSightings::LAST_DAYS;
+	place(BLUE, far);
+	EXPECT_EQ(sightings().size(), 1);
+	gameState()->day += 1;
+	place(BLUE, meeting);
+	EXPECT_TRUE(sightings().empty()) << "too old";
+
+	place(RED, lookout);
+	place(BLUE, far);
+	place(RED, {30, 30, 0});
+	ASSERT_EQ(sightings().size(), 1);
+	uncover({meeting}, ETileVisibility::HIDDEN);
+	EXPECT_TRUE(sightings().empty()) << "the land is black again";
+
+	place(RED, lookout);
+	place(BLUE, meeting);
+	place(BLUE, far);
+	EXPECT_TRUE(sightings().empty()) << "the rival stood on black land";
+	place(BLUE, meeting);
+	uncover({meeting});
+	place(BLUE, far);
+	EXPECT_EQ(sightings().size(), 1) << "the land was uncovered below the rival";
 }
 
 TEST_F(RememberedMapTest, WithoutConcealmentEverybodyIsToldTheTruth)

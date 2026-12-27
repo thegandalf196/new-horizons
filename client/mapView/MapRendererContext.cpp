@@ -192,7 +192,7 @@ const MapRendererBaseContext::MapObjectsList & MapRendererBaseContext::getObject
 
 const CGObjectInstance * MapRendererBaseContext::getObject(ObjectInstanceID objectID) const
 {
-	return shownObject(objectID);
+	return viewState.find(objectID);
 }
 
 const CGPath * MapRendererBaseContext::currentPath() const
@@ -215,6 +215,10 @@ Point MapRendererBaseContext::objectImageOffset(ObjectInstanceID objectID, const
 
 double MapRendererBaseContext::objectTransparency(ObjectInstanceID objectID, const int3 & coordinates) const
 {
+	// The land there is dark already, so half would hide the flag.
+	if(viewState.isGhost(objectID))
+		return 0.75;
+
 	const CGObjectInstance * object = getObject(objectID);
 
 	if(object->ID == Obj::HERO)
@@ -339,7 +343,7 @@ size_t MapRendererAdventureContext::objectImageIndex(ObjectInstanceID objectID, 
 		return 0;
 
 	// What is only remembered stands still.
-	if(GAME->interface()->cb->answersFromMemory() && !GAME->interface()->cb->isSeenNow(getObject(objectID)))
+	if(viewState.isGhost(objectID) || (GAME->interface()->cb->answersFromMemory() && !GAME->interface()->cb->isSeenNow(getObject(objectID))))
 		return 0;
 
 	// usign objectID for frameCounter to add pseudo-random element per-object.
@@ -589,6 +593,10 @@ size_t MapRendererWorldViewContext::overlayImageIndex(const int3 & coordinates) 
 
 	for(const auto & objectID : getObjects(coordinates))
 	{
+		// The icon says who is there now; the faded picture is enough for who was.
+		if(viewState.isGhost(objectID))
+			continue;
+
 		const auto * object = getObject(objectID);
 
 		if(!object || !object->visitableAt(coordinates))

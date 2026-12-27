@@ -543,6 +543,18 @@ bool CGameInfoCallback::answersFromMemory() const
 	return knownMap() != nullptr;
 }
 
+const HeroSightings::Sightings & CGameInfoCallback::getHeroSightings() const
+{
+	const auto player = getPlayerID();
+	const auto * team = player ? gameState().getPlayerTeam(*player) : nullptr;
+	return gameState().heroSightings.of(team ? team->id : TeamID::NO_TEAM);
+}
+
+uint64_t CGameInfoCallback::getSightingsRevision() const
+{
+	return gameState().heroSightings.getRevision();
+}
+
 std::vector<const CGObjectInstance *> CGameInfoCallback::getKnownObjects() const
 {
 	if(const auto * known = knownMap())

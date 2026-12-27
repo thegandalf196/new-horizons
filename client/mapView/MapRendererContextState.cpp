@@ -22,23 +22,6 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/CMap.h"
 
-const CGObjectInstance * shownObject(ObjectInstanceID id)
-{
-	const auto * told = GAME->interface()->cb->getObjInstance(id);
-	return told ? told : GAME->map().getMap()->getObject(id);
-}
-
-static bool compareObjectBlitOrder(ObjectInstanceID left, ObjectInstanceID right)
-{
-	const auto * leftObject = shownObject(left);
-	const auto * rightObject = shownObject(right);
-	// One that is gone stays in the list only until the view has followed the memory.
-	// Until then it comes first, so that the order stays a strict one.
-	if(!leftObject || !rightObject)
-		return !leftObject && rightObject;
-	return CMap::compareObjectBlitOrder(leftObject, rightObject);
-}
-
 MapRendererContextState::MapRendererContextState()
 	: objects(GAME->interface()->cb->getMapSize())
 {
@@ -54,20 +37,52 @@ void MapRendererContextState::addObject(const CGObjectInstance * obj)
 		return;
 
 	removeObject(obj->id);
-	shown[obj->id] = {obj, obj->anchorPos()};
-	for(int fx = 0; fx < obj->getWidth(); ++fx)
-	{
-		for(int fy = 0; fy < obj->getHeight(); ++fy)
-		{
-			int3 currTile(obj->anchorPos().x - fx, obj->anchorPos().y - fy, obj->anchorPos().z);
+	place(*obj);
+}
 
-			if(GAME->interface()->cb->isInTheMap(currTile) && obj->coveringAt(currTile))
+void MapRendererContextState::addGhost(std::shared_ptr<const CGObjectInstance> ghost)
+{
+	removeObject(ghost->id);
+	const auto & object = *ghost;
+	ghosts[object.id] = std::move(ghost);
+	place(object);
+}
+
+const CGObjectInstance * MapRendererContextState::find(ObjectInstanceID id) const
+{
+	if(const auto ghost = ghosts.find(id); ghost != ghosts.end())
+		return ghost->second.get();
+	const auto * told = GAME->interface()->cb->getObjInstance(id);
+	return told ? told : GAME->map().getMap()->getObject(id);
+}
+
+bool MapRendererContextState::isBelow(ObjectInstanceID left, ObjectInstanceID right) const
+{
+	const auto * leftObject = find(left);
+	const auto * rightObject = find(right);
+	// One that is gone stays in the list only until the view has followed the memory.
+	// Until then it comes first, so that the order stays a strict one.
+	if(!leftObject || !rightObject)
+		return !leftObject && rightObject;
+	return CMap::compareObjectBlitOrder(leftObject, rightObject);
+}
+
+void MapRendererContextState::place(const CGObjectInstance & object)
+{
+	const auto inOrder = [this](ObjectInstanceID left, ObjectInstanceID right) { return isBelow(left, right); };
+	const int3 anchor = object.anchorPos();
+	shown[object.id] = {&object, anchor};
+	for(int fx = 0; fx < object.getWidth(); ++fx)
+	{
+		for(int fy = 0; fy < object.getHeight(); ++fy)
+		{
+			const int3 currTile(anchor.x - fx, anchor.y - fy, anchor.z);
+
+			if(GAME->interface()->cb->isInTheMap(currTile) && object.coveringAt(currTile))
 			{
 				auto & container = objects[currTile];
-				auto position = std::ranges::upper_bound(container, obj->id, compareObjectBlitOrder);
-				container.insert(position, obj->id);
-
-				usedTiles[obj->id].push_back(currTile);
+				container.insert(std::ranges::upper_bound(container, object.id, inOrder), object.id);
+				usedTiles[object.id].push_back(currTile);
 			}
 		}
 	}
@@ -77,6 +92,7 @@ void MapRendererContextState::addMovingObject(const CGObjectInstance * object, c
 {
 	removeObject(object->id);
 	shown[object->id] = {object, object->anchorPos()};
+	const auto inOrder = [this](ObjectInstanceID left, ObjectInstanceID right) { return isBelow(left, right); };
 	int xFrom = std::min(tileFrom.x, tileDest.x) - object->getWidth();
 	int xDest = std::max(tileFrom.x, tileDest.x);
 	int yFrom = std::min(tileFrom.y, tileDest.y) - object->getHeight();
@@ -91,7 +107,7 @@ void MapRendererContextState::addMovingObject(const CGObjectInstance * object, c
 			if(GAME->interface()->cb->isInTheMap(currTile))
 			{
 				auto & container = objects[currTile];
-				auto position = std::ranges::upper_bound(container, object->id, compareObjectBlitOrder);
+				auto position = std::ranges::upper_bound(container, object->id, inOrder);
 				container.insert(position, object->id);
 
 				usedTiles[object->id].push_back(currTile);
@@ -103,6 +119,7 @@ void MapRendererContextState::addMovingObject(const CGObjectInstance * object, c
 void MapRendererContextState::removeObject(ObjectInstanceID object)
 {
 	shown.erase(object);
+	ghosts.erase(object);
 	const auto tiles = usedTiles.find(object);
 	if(tiles == usedTiles.end())
 		return;
