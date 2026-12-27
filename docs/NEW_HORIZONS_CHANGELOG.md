@@ -14,11 +14,11 @@ of this version do not open in earlier ones.
 
 ### Fog of War
 
-- **New games start with Fog of War.** Switch it off in the NH Options tab. Land you
-  have explored but do not watch now turns dark and pale, on the map and on the
-  minimap. You see it as you last saw it: mines keep the flag they had, beaten guards
-  still stand, and heroes who walk there are not shown. It becomes current when you
-  see it again.
+- **New games start with Fog of War.** Switch it off in the NH Options tab. Campaigns
+  play without it for now. Land you have explored but do not watch now turns dark and
+  pale, on the map and on the minimap. You see it as you last saw it: mines keep the
+  flag they had, beaten guards still stand, and heroes who walk there are not shown.
+  It becomes current when you see it again.
 - **What you watch.** Heroes, towns and everything that carries your flag watch the
   land around them. A town watches 7 tiles, 9 with a Fort, 11 with a Citadel and 13
   with a Castle.

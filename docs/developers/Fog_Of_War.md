@@ -9,6 +9,7 @@ build on.
 - `ExtraOptionsInfo::FOG_OF_WAR_DEFAULT` alone decides whether new games start with it.
 - The host captures the request into `CGameState::fogOfWarEnabled` when a match begins. It
   is saved, and never changes afterwards. A save from before the option loads with it off.
+- Campaign scenarios always start with it off, because their screen has no NH Options tab.
 - A match with the option on runs at stage 2, one without it at the stage of the
   developer setting.
 - `--fog-of-war on|off` asks for it in a `--testmap` game.

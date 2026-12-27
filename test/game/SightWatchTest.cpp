@@ -13,6 +13,9 @@
 #include "../../lib/CPlayerState.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/bonuses/Bonus.h"
+#include "../../lib/callback/GameRandomizer.h"
+#include "../../lib/campaign/CampaignHandler.h"
+#include "../../lib/campaign/CampaignState.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -435,6 +438,72 @@ TEST_P(FogOfWarRuleTest, SurvivesSaveAndLoadAndIgnoresTheLobby)
 }
 
 INSTANTIATE_TEST_SUITE_P(AllRequests, FogOfWarRuleTest, ::testing::Values(std::nullopt, true, false),
+	[](const auto & info) { return std::string(info.param ? (*info.param ? "on" : "off") : "absent"); });
+
+class FogOfWarCampaignTest : public ::testing::TestWithParam<std::optional<bool>>
+{
+public:
+	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
+
+protected:
+	std::shared_ptr<CampaignState> campaign;
+
+	void play(CampaignScenarioID scenario)
+	{
+		campaign->setCurrentMap(scenario);
+		campaign->setCurrentMapBonus(0);
+		StartInfo info;
+		info.mode = EStartMode::CAMPAIGN;
+		info.campState = campaign;
+		info.extraOptionsInfo.fogOfWar = GetParam();
+		const auto header = campaign->getMapHeader(scenario);
+		ASSERT_TRUE(header);
+		for(size_t index = 0; index < header->players.size(); ++index)
+		{
+			const auto & player = header->players[index];
+			if(!player.canHumanPlay && !player.canComputerPlay)
+				continue;
+			auto & settings = info.playerInfos[PlayerColor(index)];
+			settings.color = PlayerColor(index);
+			settings.castle = player.defaultCastle();
+			settings.hero = player.defaultHero();
+			if(player.canHumanPlay)
+				settings.connectedPlayerIDs.insert(PlayerConnectionID(1));
+		}
+
+		CGameState game;
+		game.preInit(LIBRARY);
+		GameRandomizer randomizer(game);
+		Load::ProgressAccumulator progress;
+		game.init(nullptr, &info, randomizer, progress, false);
+		EXPECT_FALSE(game.players.empty());
+		EXPECT_FALSE(game.fogOfWarEnabled);
+		EXPECT_FALSE(game.sightWatch.conceals());
+	}
+};
+
+TEST_P(FogOfWarCampaignTest, EveryScenarioStartsWithoutIt)
+{
+	campaign = CampaignHandler::getCampaign("DATA/GOOD1");
+	ASSERT_TRUE(campaign);
+	const auto next = [this]()
+	{
+		const auto scenarios = campaign->allScenarios();
+		const auto found = std::ranges::find_if(scenarios, [this](auto id) { return campaign->isAvailable(id); });
+		return found == scenarios.end() ? CampaignScenarioID::NONE : *found;
+	};
+	const auto first = next();
+	ASSERT_NE(first, CampaignScenarioID::NONE);
+	ASSERT_NO_FATAL_FAILURE(play(first));
+
+	campaign->setCurrentMapAsConquered({});
+	const auto second = next();
+	ASSERT_NE(second, CampaignScenarioID::NONE);
+	ASSERT_NE(second, first);
+	ASSERT_NO_FATAL_FAILURE(play(second));
+}
+
+INSTANTIATE_TEST_SUITE_P(AllRequests, FogOfWarCampaignTest, ::testing::Values(std::nullopt, true, false),
 	[](const auto & info) { return std::string(info.param ? (*info.param ? "on" : "off") : "absent"); });
 
 TEST(FogOfWarRuleSerialization, OlderFormatsHaveNoRequestAndRefuseOne)
