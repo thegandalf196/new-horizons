@@ -33,6 +33,7 @@
 #include "../../mapping/CMap.h"
 #include "../../mapping/CMapEditManager.h"
 #include "../../spells/CSpellHandler.h"
+#include "../../spells/NewHorizonsMagic.h"
 #include "../../spells/NewHorizonsSpellAvailability.h"
 #include "../../IGameSettings.h"
 
@@ -414,6 +415,23 @@ void TreasurePlacer::addPandoraBoxesWithCreatures()
 	}
 }
 
+/// The spells a random box may teach: those a hero can learn under this map's rules, in random order.
+/// Generation precedes CGameState's captured rules, so they come from the generated map's settings.
+template<typename Predicate>
+static std::vector<SpellID> randomTaughtSpells(const RmgMap & map, vstd::RNG & rand, size_t count, const Predicate & predicate)
+{
+	const auto & rules = map.mapInstance->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	std::vector<SpellID> spells;
+	for(const auto spellID : LIBRARY->spellh->getDefaultAllowed())
+		if(map.isAllowedSpell(spellID) && newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, spellID)
+			&& predicate(rules, spellID))
+			spells.push_back(spellID);
+	RandomGeneratorUtil::randomShuffle(spells, rand);
+	if(spells.size() > count)
+		spells.resize(count);
+	return spells;
+}
+
 void TreasurePlacer::addPandoraBoxesWithSpells()
 {
 	ObjectInfo oi(Obj::PANDORAS_BOX, 0);
@@ -425,19 +443,11 @@ void TreasurePlacer::addPandoraBoxesWithSpells()
 			auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::PANDORAS_BOX, 0);
 			auto obj = std::dynamic_pointer_cast<CGPandoraBox>(factory->create(map.mapInstance->cb, nullptr));
 
-			std::vector <const CSpell *> spells;
-			for(auto spellID : LIBRARY->spellh->getDefaultAllowed())
-			{
-				if(map.isAllowedSpell(spellID) && spellID.toSpell()->getLevel() == i)
-					spells.push_back(spellID.toSpell());
-			}
-			
-			RandomGeneratorUtil::randomShuffle(spells, zone.getRand());
 			Rewardable::VisitInfo reward;
-			for(int j = 0; j < std::min(12, static_cast<int>(spells.size())); j++)
+			reward.reward.spells = randomTaughtSpells(map, zone.getRand(), 12, [i](const JsonNode & rules, SpellID spell)
 			{
-				reward.reward.spells.push_back(spells[j]->id);
-			}
+				return newHorizonsMagic::spellLevel(rules, spell) == i;
+			});
 			reward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
 			obj->configuration.info.push_back(reward);
 			
@@ -458,19 +468,16 @@ void TreasurePlacer::addPandoraBoxesWithSpells()
 			auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::PANDORAS_BOX, 0);
 			auto obj = std::dynamic_pointer_cast<CGPandoraBox>(factory->create(map.mapInstance->cb, nullptr));
 
-			std::vector <const CSpell *> spells;
-			for(auto spellID : LIBRARY->spellh->getDefaultAllowed())
-			{
-				if(map.isAllowedSpell(spellID) && spellID.toSpell()->hasSchool(SpellSchool(i)))
-					spells.push_back(spellID.toSpell());
-			}
-			
-			RandomGeneratorUtil::randomShuffle(spells, zone.getRand());
+			// New Horizons spells belong to its own schools, not to the four original ones.
+			SpellSchool school(i);
+			const auto & schools = map.mapInstance->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS)["schools"].Vector();
+			if(!schools.empty())
+				school = SpellSchool(SpellSchool::decode(RandomGeneratorUtil::nextItem(schools, zone.getRand())->String()));
 			Rewardable::VisitInfo reward;
-			for(int j = 0; j < std::min(15, static_cast<int>(spells.size())); j++)
+			reward.reward.spells = randomTaughtSpells(map, zone.getRand(), 15, [school](const JsonNode & rules, SpellID spell)
 			{
-				reward.reward.spells.push_back(spells[j]->id);
-			}
+				return vstd::contains(newHorizonsMagic::spellSchools(rules, spell), school);
+			});
 			reward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
 			obj->configuration.info.push_back(reward);
 			
@@ -490,19 +497,8 @@ void TreasurePlacer::addPandoraBoxesWithSpells()
 		auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::PANDORAS_BOX, 0);
 		auto obj = std::dynamic_pointer_cast<CGPandoraBox>(factory->create(map.mapInstance->cb, nullptr));
 
-		std::vector <const CSpell *> spells;
-		for(auto spellID : LIBRARY->spellh->getDefaultAllowed())
-		{
-			if(map.isAllowedSpell(spellID))
-				spells.push_back(spellID.toSpell());
-		}
-		
-		RandomGeneratorUtil::randomShuffle(spells, zone.getRand());
 		Rewardable::VisitInfo reward;
-		for(int j = 0; j < std::min(60, static_cast<int>(spells.size())); j++)
-		{
-			reward.reward.spells.push_back(spells[j]->id);
-		}
+		reward.reward.spells = randomTaughtSpells(map, zone.getRand(), 60, [](const JsonNode &, SpellID) { return true; });
 		reward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
 		obj->configuration.info.push_back(reward);
 		

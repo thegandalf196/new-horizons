@@ -37,6 +37,19 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   set each day yourself, as before. The last fight can now be as late as day 196, so a
   best of 7 with a month between fights has room.
 
+### Creatures
+
+- **Genies cast the spells of New Horizons.** Their wishes still came from the original
+  spell list, with Haste, Stone Skin, Prayer and others that heroes can no longer learn.
+  A blessing is now Bless, Holy Armor, Guardian Spirit, Divine Retribution, Vampirism,
+  Sanctuary or, on a shooter, Focus Magic. A Master Genie's curse is Curse, Slow,
+  Misfortune, Sorrow or Forgetfulness.
+
+### Adventure map
+
+- **Pandora's Boxes on random maps teach spells you can learn.** Boxes with spells could
+  hold spells that New Horizons no longer has, and those taught nothing.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

@@ -518,6 +518,7 @@ set(test_SRCS
 		game/SightWatchTest.cpp
 		creatures/NewHorizonsCreatureCategoryRulesTest.cpp
 		creatures/NewHorizonsCreatureCategorySchemaTest.cpp
+		creatures/NewHorizonsCreatureSpellsTest.cpp
 		hero/NewHorizonsPrimaryProfileTest.cpp
 		hero/NewHorizonsStartingEquipmentProjectionTest.cpp
 		hero/NewHorizonsPrimaryGrowthTest.cpp
@@ -1013,6 +1014,7 @@ set(test_SRCS
 		server/battles/NewHorizonsSkillRewardApplicationTest.cpp
 		server/battles/NewHorizonsHeroGrowthTest.cpp
 		server/battles/NewHorizonsGenieSageTest.cpp
+		server/battles/NewHorizonsCreatureWishesTest.cpp
 		server/battles/NewHorizonsOrdinaryStrikeSpecialtyTest.cpp
 		server/battles/OrdinarySpecialtyVisibilityTest.cpp
 	server/battles/NewHorizonsOrdinaryScreenAndCounterTest.cpp

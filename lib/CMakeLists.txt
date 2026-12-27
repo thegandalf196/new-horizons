@@ -462,6 +462,7 @@ set(lib_MAIN_SRCS
 	battle/BattleProxy.cpp
 	battle/BattleStateInfoForRetreat.cpp
 	battle/CBattleInfoCallback.cpp
+	battle/CreatureWishes.cpp
 	battle/BattleMeleeApproachQueries.cpp
 	battle/BattleRetaliationPreview.cpp
 	battle/BattleReachQueries.cpp
@@ -1786,6 +1787,7 @@ set(lib_MAIN_HEADERS
 	battle/CurrentFireBasis.h
 	battle/BattleMeleeApproachQueries.h
 	battle/CBattleInfoCallback.h
+	battle/CreatureWishes.h
 	battle/BattleReach.h
 	battle/DamageCalculationTiming.h
 	battle/ResidualLife.h

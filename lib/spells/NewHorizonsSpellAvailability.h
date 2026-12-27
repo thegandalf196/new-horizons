@@ -39,6 +39,10 @@ DLL_LINKAGE bool spellAllowedBySavedRoster(const JsonNode & rules, SpellID spell
 /// marker. Missing markers preserve older snapshots; non-hero abilities retain
 /// their world-roster behavior.
 DLL_LINKAGE bool spellAllowedByHeroRoster(const JsonNode & rules, SpellID spell);
+/// The one answer to "is this spell part of the current rules": a spell of the books that heroes can
+/// use under the saved roster. Rules that retire a spell (Haste, Weakness) make this false. Every pool
+/// that picks spells by itself asks this. Creature and special abilities are not spells of the books.
+DLL_LINKAGE bool spellIsCurrent(const JsonNode & rules, SpellID spell);
 /// Spell-ID form rejects non-common abilities. It does not replace
 /// spellAllowedBySavedRoster for casting or other world membership.
 DLL_LINKAGE bool spellAvailableForOrdinaryAcquisition(const JsonNode & rules, SpellID spell);

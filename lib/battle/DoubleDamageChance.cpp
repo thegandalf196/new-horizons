@@ -3,6 +3,7 @@
 #include "DoubleDamageChance.h"
 
 #include "Unit.h"
+#include "../bonuses/BonusSelector.h"
 #include "../combatScripts/NativePreparedBonuses.h"
 
 namespace battle

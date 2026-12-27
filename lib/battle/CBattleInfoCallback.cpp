@@ -34,6 +34,7 @@
 #include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsDemonicGating.h"
 #include "BattleActivationPredicate.h"
+#include "CreatureWishes.h"
 #include "CurrentFireBasis.h"
 #include "NewHorizonsParalyzingGaze.h"
 #include "../spells/IncomingMagicalDamage.h"
@@ -3245,148 +3246,7 @@ std::vector<SpellID> CBattleInfoCallback::getAvailableBeneficialSpells(const bat
 	RETURN_IF_NOT_BATTLE({});
 	if(!caster || !subject)
 		return {};
-	//This is complete list. No spells from mods.
-	//todo: this should be Spellbook of caster Stack
-	static const std::set<SpellID> allPossibleSpells =
-	{
-		SpellID::AIR_SHIELD,
-		SpellID::ANTI_MAGIC,
-		SpellID::BLESS,
-		SpellID::BLOODLUST,
-		SpellID::COUNTERSTRIKE,
-		SpellID::CURE,
-		SpellID::FIRE_SHIELD,
-		SpellID::FORTUNE,
-		SpellID::HASTE,
-		SpellID::MAGIC_MIRROR,
-		SpellID::MIRTH,
-		SpellID::PRAYER,
-		SpellID::PRECISION,
-		SpellID::PROTECTION_FROM_AIR,
-		SpellID::PROTECTION_FROM_EARTH,
-		SpellID::PROTECTION_FROM_FIRE,
-		SpellID::PROTECTION_FROM_WATER,
-		SpellID::SHIELD,
-		SpellID::SLAYER,
-		SpellID::STONE_SKIN
-	};
-	std::vector<SpellID> beneficialSpells;
-	newHorizonsPuppetMaster::ActionControllerCaster actionCaster(caster,
-		battleGetActionController(caster));
-
-	auto getAliveEnemy = [&](const std::function<bool(const CStack *)> & pred) -> const CStack *
-	{
-		auto stacks = battleGetStacksIf([&](const CStack * stack)
-		{
-			return pred(stack) && stack->unitOwner() != subject->unitOwner() && stack->isValidTarget(false);
-		});
-
-		if(stacks.empty())
-			return nullptr;
-		else
-			return stacks.front();
-	};
-
-	for(const SpellID& spellID : allPossibleSpells)
-	{
-		std::stringstream cachingStr;
-		cachingStr << "source_" << vstd::to_underlying(BonusSource::SPELL_EFFECT) << "id_" << spellID.num;
-
-		if(subject->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spellID)), cachingStr.str()))
-			continue;
-
-		auto spellPtr = spellID.toSpell();
-		spells::Target target;
-		target.emplace_back(subject);
-
-		spells::BattleCast cast(this, &actionCaster, spells::Mode::CREATURE_ACTIVE, spellPtr);
-		if(const auto ability = caster->getBonus(Selector::type()(BonusType::RANDOM_SPELLCASTER)))
-		{
-			int level = std::max(0, ability->val);
-			if(const auto spellAbility = caster->getBonus(Selector::typeSubtype(
-				BonusType::SPELLCASTER, BonusSubtypeID(spellID))))
-				vstd::amax(level, spellAbility->val);
-			if(spellPtr->getLevel() > 0)
-				vstd::amax(level, caster->valOfBonuses(BonusType::MAGIC_SCHOOL_SKILL, BonusSubtypeID(SpellSchool::ANY)));
-			cast.setSpellLevel(level);
-		}
-
-		auto m = spellPtr->battleMechanics(&cast);
-		if (!m->canBeCastAt(target))
-			continue;
-
-		switch (spellID.toEnum())
-		{
-		case SpellID::SHIELD:
-		case SpellID::FIRE_SHIELD: // not if all enemy units are shooters
-		{
-			const auto * walker = getAliveEnemy([&](const CStack * stack) //look for enemy, non-shooting stack
-			{
-				return !stack->canShoot();
-			});
-
-			if(!walker)
-				continue;
-		}
-			break;
-		case SpellID::AIR_SHIELD: //only against active shooters
-		{
-			const auto * shooter = getAliveEnemy([&](const CStack * stack) //look for enemy, non-shooting stack
-			{
-				return stack->canShoot();
-			});
-			if(!shooter)
-				continue;
-		}
-			break;
-		case SpellID::ANTI_MAGIC:
-		case SpellID::MAGIC_MIRROR:
-		case SpellID::PROTECTION_FROM_AIR:
-		case SpellID::PROTECTION_FROM_EARTH:
-		case SpellID::PROTECTION_FROM_FIRE:
-		case SpellID::PROTECTION_FROM_WATER:
-		{
-			const BattleSide enemySide = otherSide(subject->unitSide());
-			//todo: only if enemy has spellbook
-			if (!battleHasHero(enemySide)) //only if there is enemy hero
-				continue;
-		}
-			break;
-		case SpellID::CURE: //only damaged units
-		{
-			//do not cast on affected by debuffs
-			if(subject->getFirstHPleft() == subject->getMaxHealth())
-				continue;
-		}
-			break;
-		case SpellID::BLOODLUST:
-		{
-			if(subject->canShoot()) //TODO: if can shoot - only if enemy units are adjacent
-				continue;
-		}
-			break;
-		case SpellID::PRECISION:
-		{
-			if(!subject->canShoot())
-				continue;
-		}
-			break;
-		case SpellID::SLAYER://only if monsters are present
-		{
-			const auto * kingMonster = getAliveEnemy([&](const CStack * stack) -> bool //look for enemy, non-shooting stack
-			{
-				return stack->hasBonusOfType(BonusType::KING);
-			});
-
-			if (!kingMonster)
-				continue;
-		}
-			break;
-		}
-		beneficialSpells.push_back(spellID);
-	}
-
-	return beneficialSpells;
+	return creatureWishes::available(*this, *caster, *subject, creatureWishes::Kind::BLESSING);
 }
 
 std::vector<SpellID> CBattleInfoCallback::getAvailableRandomCreatureSpells(const battle::Unit * caster,
@@ -3404,35 +3264,7 @@ std::vector<SpellID> CBattleInfoCallback::getAvailableRandomCreatureSpells(const
 	if(policy.getType() != JsonNode::JsonType::DATA_INTEGER
 		|| policy.Integer() != RANDOM_CREATURE_HOSTILE_ENCHANTMENTS_POLICY)
 		return {};
-	// Temporary single-creature enchantments only. No damage, area effects,
-	// control transfer, or arbitrary newly installed spells enter the wish pool.
-	static const std::set<SpellID> curses = {
-		SpellID::CURSE, SpellID::WEAKNESS, SpellID::SLOW,
-		SpellID::MISFORTUNE, SpellID::SORROW, SpellID::FORGETFULNESS
-	};
-	std::vector<SpellID> result;
-	newHorizonsPuppetMaster::ActionControllerCaster actionCaster(caster, battleGetActionController(caster));
-	for(const auto id : curses)
-	{
-		if(subject->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(id))))
-			continue;
-		const auto * spell = id.toSpell();
-		if(!spell->isNegative() || spell->isDamage())
-			continue;
-		spells::BattleCast cast(this, &actionCaster, spells::Mode::CREATURE_ACTIVE, spell);
-		int level = std::max(0, ability->val);
-		if(const auto spellAbility = caster->getBonus(Selector::typeSubtype(
-			BonusType::SPELLCASTER, BonusSubtypeID(id))))
-			vstd::amax(level, spellAbility->val);
-		if(spell->getLevel() > 0)
-			vstd::amax(level, caster->valOfBonuses(BonusType::MAGIC_SCHOOL_SKILL, BonusSubtypeID(SpellSchool::ANY)));
-		cast.setSpellLevel(level);
-		const spells::Target target{spells::Destination(subject)};
-		const auto mechanics = spell->battleMechanics(&cast);
-		if(!mechanics->isMassive() && mechanics->canBeCastAt(target))
-			result.push_back(id);
-	}
-	return result;
+	return creatureWishes::available(*this, *caster, *subject, creatureWishes::Kind::CURSE);
 }
 
 SpellID CBattleInfoCallback::getRandomCreatureSpell(vstd::RNG & rand, const battle::Unit * caster,
