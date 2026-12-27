@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../lib/battle/NewHorizonsSylvanTactics.h"
 #include "../../lib/entities/hero/NewHorizonsPerkState.h"
+#include "../OriginalDataRequirement.h"
 #include <stdexcept>
 #include <type_traits>
 
@@ -33,6 +34,8 @@ TEST(NewHorizonsValidatedPerkRules, EveryDefinitionMatchesTheStrictRawLookup)
 
 TEST(NewHorizonsValidatedPerkRules, AHeroAnswersFromItsOwnRulesLikeTheStrictRawLookup)
 {
+	// A hero's rules name Skills by identifier, which only a loaded game can resolve.
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = canonicalRules();
 	PerkState state;
 	state.replaceRules(rules);
