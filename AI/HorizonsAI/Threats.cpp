@@ -2,9 +2,11 @@
 #include "StdInc.h"
 #include "Threats.h"
 #include "GuardForecast.h"
+#include "MatchPlan.h"
 #include "Regions.h"
 #include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/HeroSightings.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
@@ -163,11 +165,13 @@ void Threats::look(CCallback & cb)
 {
 	const int today = cb.getCalendar().getCurrentDay();
 	const auto heroes = cb.getHeroesInfo();
+	const bool match = MatchPlan::read(cb).has_value();
+	const double margin = match ? adventureSettings().tournament.rivalStrength : 1;
 	std::set<ObjectInstanceID> seen;
 	for(const auto * enemy : visibleEnemies(cb))
 	{
 		const auto * witness = heroes.empty() ? enemy : heroes.front();
-		const double strength = assessOpposition(*enemy, *witness, cb).expected;
+		const double strength = margin * assessOpposition(*enemy, *witness, cb).expected;
 		sightings[enemy->id] = {enemy->visitablePos(), today, static_cast<int>(enemy->level), strength};
 		auto & rival = rivals[enemy->getOwner()];
 		rival = {today, rival.day == today ? std::max(rival.strength, strength) : strength};
@@ -176,8 +180,9 @@ void Threats::look(CCallback & cb)
 	std::erase_if(sightings, [&](const auto & entry)
 	{
 		// Seen earlier today, a hero that is gone now was beaten or moved by ourselves; enemies do not move in our turn.
+		// Where the hero is the match, a rival it only lost sight of stays in mind: the game remembers it for us.
 		const int age = today - entry.second.day;
-		return !seen.contains(entry.first) && (age <= 0 || age > adventureSettings().safety.memoryDays);
+		return !seen.contains(entry.first) && (age <= 0 ? !match || !cb.getHeroSightings().contains(entry.first) : age > adventureSettings().safety.memoryDays);
 	});
 }
 
@@ -268,7 +273,7 @@ void Threats::reviewTowns(CCallback & cb)
 				continue;
 			const auto * enemy = cb.getObj(menace.hero, false);
 			const double distance = enemy ? enemy->visitablePos().dist2d(pos) : 0;
-			const double value = 18000 + 3500 * town->hallLevel() + (last ? 12000 : 0);
+			const double value = 18000 + 3500 * town->hallLevel() + (last ? 12000 + (MatchPlan::read(cb) ? adventureSettings().tournament.lastTown : 0) : 0);
 			auto & invasion = invaded[town->id];
 			invasion.priority = std::max(invasion.priority, value / (1 + 0.08 * distance));
 			invasion.strength = std::max(invasion.strength, menace.strength);

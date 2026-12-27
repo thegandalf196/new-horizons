@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <map>
+#include <set>
 #include <vector>
 
 class CGHeroInstance;
@@ -138,6 +139,33 @@ struct ExplorationSettings
 	double armyRisk = 0;     ///< share of an escort's army that a look into the fog must be worth
 };
 
+/// Tournament mode, see MatchPlan.
+struct TournamentSettings
+{
+	struct Limits
+	{
+		double guardRatio = 1;  ///< a guard may have this share of the hero's power at most
+		double rivalRatio = 1;  ///< and the rival's hero this one
+		double reachMargin = 1; ///< takes the place of the safety setting of that name
+	};
+	Limits even, ahead;        ///< `ahead` while this side has won more fights
+	double rivalStrength = 1;  ///< an enemy army counts for so many times its estimate when the hero keeps out of its way
+	double rivalHero = 0;      ///< worth of beating the rival's hero outside a scheduled fight
+	double huntDays = 0;       ///< when it is no further away than this
+	double rivalTown = 0;      ///< added to the worth of a town of the rival
+	double lastTown = 0;       ///< added to the urgency of holding the last own town
+	double growthWeight = 1;   ///< for what makes the hero or its army stronger
+	std::set<MapObjectID> growth, income; ///< object types that do so, and those that pay over the usual horizon
+	double troopLimit = 0;     ///< troops waiting for the hero are worth so much at most
+	double troopShare = 0;     ///< of the hero's army, for which it goes to a town before a fight
+	double spellPointShare = 0; ///< of the limit, missing on the fight's morning, for which it spends the night at a Mage Guild
+	double spareDays = 0;      ///< left over when it sets out to gather the troops
+	int troopDays = 0;         ///< before a fight the towns spend on troops first
+	int hallDays = 0;          ///< before the last fight no hall is built any more
+	double urgentShare = 0;    ///< troops worth this share of the hero's army are fetched at once
+	double authorityWorth = 0; ///< added to a rank of Authority at a level-up under Hard Leadership
+};
+
 struct DLL_LINKAGE AdventureSettings
 {
 	std::map<MapObjectID,RewardRow> rewards;
@@ -150,6 +178,7 @@ struct DLL_LINKAGE AdventureSettings
 	AttackSettings attacks;
 	CaravanSettings caravans;
 	VisitSettings visits;
+	TournamentSettings tournament;
 	std::map<std::string, double> projects; ///< weekly worth of a governor project's effect that its quote does not price
 	GuardStrength guardStrength;
 	double experiencePoint = 0; ///< worth of one point of experience from a beaten guard

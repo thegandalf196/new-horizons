@@ -28,6 +28,18 @@ The pathfinder ends a route at a wandering guard or a hostile garrison, so a pla
 - `Artifacts` dresses a hero from its backpack and from a weaker hero it meets. An artifact knows every slot it takes, and it is put on when its price is above that of everything it pushes out. A hero who holds all parts of a combination, worn or packed or with the other hero, puts them on and assembles them; one who wears them all always does. Combinations are never taken apart. Every hero looks once a day, and again after a find. For a courier the gain counts at `heroes.artifactShare`.
 - Each goal is logged once a day with its value, required and held power and reason, each hero that did not move with why, and each battle with its projected and actual loss (`BattleRecord`).
 
+## Tournament mode
+
+`MatchPlan` holds everything the mode changes. `Strategy::match()` returns it, and nullptr while the mode is off. The numbers are in the `tournament` section of `adventure.json`.
+
+- A scheduled fight costs nothing, so the army on its morning counts. Before a fight the hero makes the round of the own towns whose troops add at least `troopShare` to its army, starting so that `spareDays` are left. Towns it cannot reach in time are left out, the smallest gain first. An errand from which it would come back too late waits, and troops worth `urgentShare` of its army are fetched at once. If it would lack spell points, it spends the last night in a town with a Mage Guild.
+- In the last `troopDays` before a fight the towns buy troops before they build, and nothing is saved for a hall. From `hallDays` before the last fight on no hall is started for its income. Taverns are built only on the way to a hall.
+- Under Hard the hero's Leadership is the size of the army, so a rank of Authority is worth `authorityWorth` more at a level-up.
+- What strengthens the hero or its army counts `growthWeight` times. Mines, towns and land count for the days left until the last fight.
+- The match is lost with the hero. Guards above `guardRatio` of its power are refused, it keeps `reachMargin` days away from a stronger army, and it never flees a battle. It keeps a rival in mind that it lost sight of on the same day, and goes to a threatened town only when that holds with it or is the last. All limits are tighter while the side is ahead.
+- The rival's hero is worth `rivalHero` when it can be caught within `huntDays` and has at most `rivalRatio` of the hero's power. That is the only thing that outranks the round of the towns.
+- Holding the last own town is worth `lastTown` more.
+
 ## Enemy armies in sight
 
 `Threats` is the one place that answers what an enemy army can do next turn. It works on what the player sees and nothing else.

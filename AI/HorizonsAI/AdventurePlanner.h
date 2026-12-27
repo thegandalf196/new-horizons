@@ -74,6 +74,7 @@ struct TownNeeds
 {
 	std::set<ObjectInstanceID> besieged, exposed, harbours;
 	std::map<ObjectInstanceID,double> escorts; ///< visiting heroes that carry only a small army, with the room left in it
+	bool troopsFirst = false; ///< before anything is built
 };
 bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
 	const TownNeeds & needs, TownLedger & ledger);

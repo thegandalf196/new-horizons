@@ -4,6 +4,7 @@
 #include "ArmyRefit.h"
 #include "Reinforcements.h"
 #include "Marketplace.h"
+#include "MatchPlan.h"
 #include "RewardRows.h"
 #include "Strategy.h"
 #include "TownPlan.h"
@@ -194,14 +195,14 @@ double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGH
 		if(const auto delivery = planDelivery(*town, hero, cb.getCalendar().getCurrentDay()))
 			gain = std::max(gain, delivery->value);
 		if(gain > 0)
-			return std::min({6000.0, room, gain});
+			return std::min({strategy.troopLimit(), room, gain});
 	}
 	// A visit may refill an empty external dwelling. Never create stock here.
 	// The server grant must arrive before recruitAt can spend real resources.
 	const auto & calendar = cb.getCalendar();
 	const auto week = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
 	const auto award = newHorizonsRecruitment::recruitersContactsAward(hero, dwelling, week);
-	return std::min(6000.0, nextRecruit(cb, dwelling, hero, {}, -1, award).power);
+	return std::min(strategy.troopLimit(), nextRecruit(cb, dwelling, hero, {}, -1, award).power);
 }
 
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
@@ -243,7 +244,8 @@ BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 {
 	BuildOrder order;
 	order.income = town.dailyIncome()[GameResID::GOLD];
-	order.hall = nextHall(cb,town);
+	const auto match = MatchPlan::read(cb);
+	order.hall = !match || match->hallPays() ? nextHall(cb,town) : BuildingID(BuildingID::NONE);
 	auto steps = missingFor(town,order.hall);
 	for(const auto & [id, building] : town.getTown()->buildings)
 	{
@@ -252,7 +254,8 @@ BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 		if(state == EBuildingState::NO_RESOURCES)
 			state = EBuildingState::ALLOWED;
 		const bool towardsHall = id == order.hall || vstd::contains(steps,id);
-		order.entries.push_back({{id, buildingPriority(id, towardsHall), towardsHall}, town.getBuildingCost(id), state,
+		const int usual = buildingPriority(id, towardsHall);
+		order.entries.push_back({{id, match ? match->buildingPriority(id, towardsHall, usual) : usual, towardsHall}, town.getBuildingCost(id), state,
 			building->mode == CBuilding::BUILD_GRAIL});
 	}
 	if(order.hall == BuildingID::NONE)
@@ -427,16 +430,21 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 				return true;
 			}
 		}
-		// A structure held up only by resources is traded for first, then built in the same turn.
-		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger)) return true;
+		const auto construct = [&]
+		{
+			// A structure held up only by resources is traded for first, then built in the same turn.
+			return (!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger))
+				|| build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id));
+		};
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.
-		if(build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id))) return true;
+		if(!needs.troopsFirst && construct()) return true;
 		const CArmedInstance * destination = supplied ? guest : nullptr;
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,troopReserve)) return true;
 		if(supplied || escort->second > 0)
 			if(refitVisitor(cb,*town,attempts,troopReserve,supplied ? std::numeric_limits<double>::max() : escort->second)) return true;
 		if(supplied && upgradeVisitor(cb,*town,attempts,troopReserve)) return true;
+		if(needs.troopsFirst && construct()) return true;
 		if(useBuilding(cb,*town,attempts)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && visitor->getOwner() == town->getOwner()
 			&& buySupportMachine(cb, *town, *visitor, attempts, reserve)) return true;

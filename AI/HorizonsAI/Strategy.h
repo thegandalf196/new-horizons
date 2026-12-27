@@ -4,6 +4,7 @@
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "ArmyRefit.h"
+#include "MatchPlan.h"
 #include "Regions.h"
 #include "RouteBook.h"
 #include "Threats.h"
@@ -76,6 +77,14 @@ public:
 	/// Looks at the enemy armies again when one appeared, moved or vanished or a town's garrison changed.
 	void watch(CCallback & cb);
 	const Threats & threats() const { return danger; }
+	/// What Tournament mode changes, or nullptr while it is off.
+	const MatchPlan * match() const { return tournament ? &*tournament : nullptr; }
+	/// The share of the hero's power that the defenders of a place may have.
+	double acceptRatio(bool rivalHero = false) const;
+	/// What a visit to an object of this type is worth in this match, as a multiple of its row.
+	double weigh(MapObjectID type) const { return tournament ? tournament->weigh(type) : 1; }
+	/// Troops waiting for a hero are worth no more than this to it.
+	double troopLimit() const;
 	/// What a hero's army would gain from the troops an own town holds or sells.
 	double refitGain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero) const { return refitLedger.gain(cb, town, hero); }
 	/// Where the hero can walk from here, worked out once until the next command changes the map.
@@ -150,6 +159,7 @@ private:
 	std::optional<Gathering> gather;
 	KnownMap known{int3(0, 0, 0)};
 	Threats danger;
+	std::optional<MatchPlan> tournament;
 	std::vector<int64_t> enemies, towns; ///< what the threats were last worked out for
 	mutable RefitLedger refitLedger;
 	mutable RouteBook routeBook;

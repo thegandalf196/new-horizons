@@ -100,7 +100,17 @@ bool Strategy::affords(CCallback & cb, const ResourceSet & price) const
 double Strategy::experienceWorth(const CGHeroInstance & hero) const
 {
 	const auto & settings = adventureSettings();
-	return settings.experiencePoint * (hero.id == leading ? 1 : settings.escortExperience);
+	return settings.experiencePoint * (hero.id == leading ? 1 : settings.escortExperience) * (tournament ? settings.tournament.growthWeight : 1);
+}
+
+double Strategy::acceptRatio(bool rivalHero) const
+{
+	return tournament ? tournament->acceptRatio(rivalHero) : adventureSettings().fights.acceptRatio;
+}
+
+double Strategy::troopLimit() const
+{
+	return tournament ? adventureSettings().tournament.troopLimit : 6000;
 }
 
 bool Strategy::commands(const CGHeroInstance & hero) const
@@ -147,6 +157,8 @@ double Strategy::stationWorth(CCallback & cb, const CGHeroInstance & hero, const
 double Strategy::caution(const CGHeroInstance & hero) const
 {
 	const auto & safety = adventureSettings().safety;
+	if(tournament)
+		return tournament->caution();
 	return commands(hero) ? safety.reachMargin : safety.escortReach;
 }
 
@@ -167,7 +179,9 @@ double Strategy::keyWorth(const CGObjectInstance & tent) const
 
 double Strategy::conquestWorth(CCallback & cb, const CGObjectInstance & town) const
 {
-	const double worth = townWorth(cb, town);
+	double worth = townWorth(cb, town);
+	if(tournament)
+		worth = worth * tournament->payoff(adventureSettings().goals.horizonDays) + (tournament->isRival(town.getOwner()) ? adventureSettings().tournament.rivalTown : 0);
 	const auto * strongest = cb.getHero(strong);
 	const double own = strongest ? fieldPower(*strongest) : 0;
 	const double theirs = danger.strongestOf(town.getOwner());
@@ -234,7 +248,7 @@ bool friendly(CCallback & cb, const CGObjectInstance & object)
 }
 
 /// What each area holds for the player, whoever collects it.
-std::vector<double> areaWorth(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible)
+std::vector<double> areaWorth(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, const Strategy & strategy)
 {
 	const auto & settings = adventureSettings();
 	std::vector<double> worth(regions.areas().size());
@@ -245,7 +259,7 @@ std::vector<double> areaWorth(CCallback & cb, const Regions & regions, const std
 		if(area < 0 || object->ID == Obj::HERO || object->ID == Obj::MONSTER || object->ID == Obj::GARRISON
 			|| object->ID == Obj::GARRISON2 || friendly(cb, *object))
 			continue;
-		worth[area] += object->ID == Obj::TOWN ? townWorth(cb, *object) : settings.rewardFor(*object, *cb.getPlayerID());
+		worth[area] += object->ID == Obj::TOWN ? townWorth(cb, *object) : settings.rewardFor(*object, *cb.getPlayerID()) * strategy.weigh(object->ID);
 	}
 	for(size_t area = 0; area < worth.size(); ++area)
 		worth[area] += std::min(settings.goals.unexploredLimit, settings.goals.unexploredTile * regions.areas()[area].frontier);
@@ -276,7 +290,7 @@ std::optional<Attacker> attackerWith(const CGHeroInstance * carrier)
 	return carrier ? std::optional<Attacker>(std::in_place, *carrier) : std::nullopt;
 }
 
-void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const std::optional<Attacker> & carrier, double power, bool patient)
+void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const std::optional<Attacker> & carrier, double power, bool patient, const MatchPlan * match)
 {
 	if(!carrier)
 	{
@@ -289,6 +303,9 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	const double cautious = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
 	goal.required = patient ? settings.expectedMargin * guard.expected : cautious;
 	goal.overdue = patient && power < cautious;
+	// Where the match is lost with the hero, the planner refuses a close fight, and so does the goal.
+	if(match)
+		goal.required = std::max(goal.required, guard.expected / std::max(0.01, match->acceptRatio(match->holdsRivalHero(cb, object))));
 	goal.carrier = carrier->hero.id;
 	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
@@ -389,6 +406,7 @@ bool Strategy::overdue(CCallback & cb, ObjectInstanceID target) const
 
 void Strategy::reconsider(CCallback & cb)
 {
+	tournament = MatchPlan::read(cb);
 	const auto player = *cb.getPlayerID();
 	const auto heroes = cb.getHeroesInfo();
 	std::vector<int3> starts;
@@ -417,7 +435,7 @@ void Strategy::reconsider(CCallback & cb)
 	known = readKnownMap(cb);
 	const Regions regions(known, starts);
 	const auto visible = cb.getAllVisitableObjs();
-	auto worth = areaWorth(cb, regions, visible);
+	auto worth = areaWorth(cb, regions, visible, *this);
 	followLeads(cb, regions, visible, worth);
 	priceKeys(cb, regions, visible, worth);
 	planCrossings(cb, regions, worth, carrier, power);
@@ -449,7 +467,7 @@ void Strategy::reconsider(CCallback & cb)
 					goal.key = tent->visitablePos();
 		}
 		else
-			demand(cb, goal, *blocker, attacker, power, overdue(cb, goal.target));
+			demand(cb, goal, *blocker, attacker, power, overdue(cb, goal.target), match());
 		for(const auto & [area, depth] : regions.beyond(exit))
 			if(const auto known = wayWorth.find(area); known == wayWorth.end() || known->second < goal.value)
 			{
@@ -468,7 +486,7 @@ void Strategy::reconsider(CCallback & cb)
 		goal.tile = object->visitablePos();
 		goal.value = conquestWorth(cb, *object);
 		const int area = regions.areaAt(goal.tile);
-		demand(cb, goal, *object, attacker, power, overdue(cb, goal.target));
+		demand(cb, goal, *object, attacker, power, overdue(cb, goal.target), match());
 		if(area >= 0 && !regions.areas()[area].reached)
 		{
 			const auto way = wayTo.find(area);
@@ -536,7 +554,7 @@ void Strategy::planDefence(CCallback & cb)
 			goal.target = id;
 			goal.tile = enemy->visitablePos();
 			goal.value = threatWorth(cb, id);
-			demand(cb, goal, *enemy, attackerWith(strongest), strongest ? fieldPower(*strongest) : 0, false);
+			demand(cb, goal, *enemy, attackerWith(strongest), strongest ? fieldPower(*strongest) : 0, false, match());
 			wanted.push_back(goal);
 		}
 	std::ranges::sort(wanted, [](const Goal & left, const Goal & right)

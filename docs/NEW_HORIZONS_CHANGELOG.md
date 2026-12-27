@@ -21,6 +21,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Your hero is your match.** There is no hiring and no Town Development. A side that
   loses its hero or its last town on the map loses at once. On a map for more players,
   you choose the rival, and the other seats stay empty and their towns neutral.
+- **The computer prepares for each fight.** Before a fight day its hero gathers the troops
+  of its towns and restores its spell points. It avoids close fights that could cost it
+  the match, and hunts your hero when it is clearly stronger.
 - **The adventure map shows the score** and the days until the next fight. Click it for
   the whole schedule.
 

@@ -176,8 +176,8 @@ void HorizonsAI::battleStart(const BattleID & battle, const CCreatureSet * attac
 
 void HorizonsAI::activeStack(const BattleID & battle, const CStack * stack)
 {
-	// Asked once: a refused retreat comes back as a prompt for the battle controller.
-	if(const auto view = cbc->getBattle(battle); !fled.contains(battle) && view && horizons::fleesFrom(*view, !cb->getTownsInfo().empty()))
+	// Asked once: a refused retreat comes back as a prompt for the battle controller. In Tournament mode a hero that leaves is as lost as a beaten one.
+	if(const auto view = cbc->getBattle(battle); !fled.contains(battle) && view && !horizons::MatchPlan::read(*cb) && horizons::fleesFrom(*view, !cb->getTownsInfo().empty()))
 	{
 		fled.insert(battle);
 		logAi->debug("HorizonsAI player %s flees from battle %d", playerID.toString(), battle.getNum());
@@ -264,7 +264,7 @@ void HorizonsAI::reviewStrategy()
 
 horizons::Spending HorizonsAI::spending() const
 {
-	return powerFirst ? horizons::Spending::POWER_FIRST
+	return powerFirst || (strategy.match() && strategy.match()->troopsFirst()) ? horizons::Spending::POWER_FIRST
 		: strategy.shortOfPower() ? horizons::Spending::POWER : horizons::Spending::GROWTH;
 }
 
@@ -292,6 +292,7 @@ bool HorizonsAI::developTowns()
 	const int reserve = horizons::hallReserve(*cb, ledger);
 	strategy.saveForHall(reserve);
 	horizons::TownNeeds needs;
+	needs.troopsFirst = strategy.match() && strategy.match()->troopsFirst();
 	for(const auto & [town, invasion] : strategy.threats().invasions())
 		needs.besieged.insert(town);
 	const auto towns = cb->getTownsInfo();
@@ -373,7 +374,11 @@ void HorizonsAI::advance()
 	{
 		reviewStrategy();
 		if(std::exchange(exitsDue, false))
+		{
 			horizons::reportExits(*cb, strategy, "start");
+			if(const auto * match = strategy.match())
+				match->report(*cb, strategy);
+		}
 		if(developTownsOnly())
 			return;
 		if(!skipGovernors)

@@ -3,7 +3,7 @@
 	"$schema" : "http://json-schema.org/draft-04/schema",
 	"title" : "HorizonsAI adventure settings",
 	"description" : "Object rewards and goal settings of the computer player's adventure controller",
-	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "safety", "attacks", "boats", "caravans", "visits", "projects", "exploration" ],
+	"required" : [ "rewards", "experiencePoint", "escortExperience", "guardStrength", "goals", "fights", "heroes", "safety", "attacks", "boats", "caravans", "visits", "projects", "tournament", "exploration" ],
 	"additionalProperties" : false,
 	"properties" : {
 		"rewards" : {
@@ -203,6 +203,49 @@
 				"warSeminars" : { "type" : "number", "minimum" : 0 },
 				"ballistaCrews" : { "type" : "number", "minimum" : 0 },
 				"bloodRites" : { "type" : "number", "minimum" : 0 }
+			}
+		},
+		"tournament" : {
+			"type" : "object",
+			"required" : [ "even", "ahead", "rivalStrength", "rivalHero", "huntDays", "rivalTown", "lastTown", "growthWeight", "growth", "income", "troopLimit", "troopShare", "spareDays", "urgentShare", "spellPointShare", "troopDays", "hallDays", "authorityWorth" ],
+			"additionalProperties" : false,
+			"properties" : {
+				"even" : {
+					"type" : "object",
+					"required" : [ "guardRatio", "rivalRatio", "reachMargin" ],
+					"additionalProperties" : false,
+					"properties" : {
+						"guardRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+						"rivalRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+						"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 }
+					}
+				},
+				"ahead" : {
+					"type" : "object",
+					"required" : [ "guardRatio", "rivalRatio", "reachMargin" ],
+					"additionalProperties" : false,
+					"properties" : {
+						"guardRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+						"rivalRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+						"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 }
+					}
+				},
+				"rivalStrength" : { "type" : "number", "minimum" : 1 },
+				"rivalHero" : { "type" : "number", "minimum" : 0 },
+				"huntDays" : { "type" : "number", "minimum" : 0 },
+				"rivalTown" : { "type" : "number", "minimum" : 0 },
+				"lastTown" : { "type" : "number", "minimum" : 0 },
+				"growthWeight" : { "type" : "number", "minimum" : 0 },
+				"growth" : { "type" : "array", "items" : { "type" : "string" } },
+				"income" : { "type" : "array", "items" : { "type" : "string" } },
+				"troopLimit" : { "type" : "number", "minimum" : 0 },
+				"troopShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"spareDays" : { "type" : "number", "minimum" : 0 },
+				"urgentShare" : { "type" : "number", "minimum" : 0 },
+				"spellPointShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+				"troopDays" : { "type" : "integer", "minimum" : 0 },
+				"hallDays" : { "type" : "integer", "minimum" : 0 },
+				"authorityWorth" : { "type" : "number", "minimum" : 0 }
 			}
 		},
 		"exploration" : {

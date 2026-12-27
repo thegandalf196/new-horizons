@@ -11,6 +11,46 @@
 
 namespace horizons
 {
+namespace
+{
+std::set<MapObjectID> readTypes(const JsonNode & names)
+{
+	std::set<MapObjectID> result;
+	for(const auto & name : names.Vector())
+		if(const auto type = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "object", name.String()))
+			result.insert(MapObjectID(*type));
+	return result;
+}
+
+TournamentSettings readTournament(const JsonNode & source)
+{
+	TournamentSettings result;
+	const auto limits = [](const JsonNode & each)
+	{
+		return TournamentSettings::Limits{each["guardRatio"].Float(), each["rivalRatio"].Float(), each["reachMargin"].Float()};
+	};
+	result.even = limits(source["even"]);
+	result.ahead = limits(source["ahead"]);
+	result.rivalStrength = source["rivalStrength"].Float();
+	result.rivalHero = source["rivalHero"].Float();
+	result.huntDays = source["huntDays"].Float();
+	result.rivalTown = source["rivalTown"].Float();
+	result.lastTown = source["lastTown"].Float();
+	result.growthWeight = source["growthWeight"].Float();
+	result.growth = readTypes(source["growth"]);
+	result.income = readTypes(source["income"]);
+	result.troopLimit = source["troopLimit"].Float();
+	result.troopShare = source["troopShare"].Float();
+	result.spellPointShare = source["spellPointShare"].Float();
+	result.spareDays = source["spareDays"].Float();
+	result.troopDays = static_cast<int>(source["troopDays"].Integer());
+	result.hallDays = static_cast<int>(source["hallDays"].Integer());
+	result.urgentShare = source["urgentShare"].Float();
+	result.authorityWorth = source["authorityWorth"].Float();
+	return result;
+}
+}
+
 AdventureSettings::AdventureSettings(const JsonNode & node)
 	: guardStrength(node["guardStrength"])
 {
@@ -104,6 +144,7 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	visits.blessing = schooling["blessing"].Float();
 	visits.spellPoint = schooling["spellPoint"].Float();
 	visits.spellLevel = schooling["spellLevel"].Float();
+	tournament = readTournament(node["tournament"]);
 	const auto & scouting = node["exploration"];
 	exploration.sample = scouting["sample"].Float();
 	exploration.townlessFactor = scouting["townlessFactor"].Float();
