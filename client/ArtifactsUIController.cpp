@@ -23,6 +23,7 @@
 #include "../lib/ConditionalWait.h"
 #include "../lib/GameLibrary.h"
 #include "../lib/callback/CCallback.h"
+#include "../lib/entities/artifact/ArtifactPopupText.h"
 #include "../lib/entities/artifact/ArtifactUtils.h"
 #include "../lib/entities/artifact/CArtifact.h"
 #include "../lib/entities/hero/HomelandRegalia.h"
@@ -73,7 +74,7 @@ struct AssemblyOption
 /// What the item does, and what the Homeland Regalia does for this hero.
 MetaString itemText(const CArtifact & item, const CGHeroInstance & hero)
 {
-	MetaString message = MetaString::createFromTextID(item.getDescriptionTextID());
+	MetaString message = MetaString::createFromRawString(artifactPopupText::describe(item));
 	const auto regalia = item.hasBonusOfType(BonusType::HOMELAND_REGALIA) ? homelandRegalia::effectTextID(hero) : std::string();
 	if(!regalia.empty())
 	{

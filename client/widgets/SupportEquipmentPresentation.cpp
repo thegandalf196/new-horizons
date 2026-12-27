@@ -9,6 +9,7 @@
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/Unit.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/hero/HomelandRegalia.h"
@@ -135,8 +136,7 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	const bool isCart = machine == CreatureID::AMMO_CART;
 	const int siege = isCart ? newHorizonsCartEffects::cartScaling(hero) : newHorizonsEquipment::tentScaling(hero);
 	const auto markers = std::to_string(supportMachineMarkers::startingMarkers(hero, isCart));
-	result = artifact.getNameTranslated() + ". ";
-	result += isCart
+	result = isCart
 		? "Faction support machine with " + markers
 			+ " hit markers; its effect ends when it is destroyed."
 		: "Faction First Aid Tent. Battlefield unit with " + markers + " hit markers, Initiative "
@@ -144,6 +144,11 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	result += "\n\nEffective Supply: " + std::to_string(siege) + ".\n";
 	result += isCart ? cart(faction, siege) : tent(hero, faction, siege);
 	return result;
+}
+
+std::string popupText(const CArtifact & artifact, const CGHeroInstance * hero)
+{
+	return artifactPopupText::withHeader(artifact, description(artifact, hero));
 }
 
 const CArtifact * deployedTentVariant(const CBattleInfoCallback & battle, const battle::Unit & unit)

@@ -335,7 +335,7 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 		if(curArt->getType()->manufacturingFaction() != FactionID::NONE
 			&& (curArt->getType()->getWarMachine() == CreatureID::FIRST_AID_TENT
 				|| curArt->getType()->getWarMachine() == CreatureID::AMMO_CART))
-			artPlace->text = supportEquipmentPresentation::description(*curArt->getType(), curHero);
+			artPlace->text = supportEquipmentPresentation::popupText(*curArt->getType(), curHero);
 		if(slotInfo->locked)
 			return;
 		artPlace->hoverText += itemDayText(*curHero, slot);

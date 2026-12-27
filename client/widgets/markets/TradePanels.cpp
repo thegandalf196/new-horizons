@@ -21,6 +21,7 @@
 
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/callback/CCallback.h"
+#include "../../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../../lib/entities/artifact/CArtHandler.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -198,7 +199,7 @@ void CTradeableItem::showPopupWindow(const Point & cursorPosition)
 	case EType::ARTIFACT_TYPE:
 	case EType::ARTIFACT:
 		if (id >= 0)
-			CRClickPopup::createAndPush(LIBRARY->artifacts()->getByIndex(id)->getDescriptionTranslated());
+			CRClickPopup::createAndPush(artifactPopupText::describe(*ArtifactID(id).toArtifact()));
 		break;
 	}
 }

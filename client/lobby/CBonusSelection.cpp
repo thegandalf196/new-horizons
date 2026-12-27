@@ -48,6 +48,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/campaign/CampaignState.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CFaction.h"
@@ -415,7 +416,7 @@ void CBonusSelection::createBonusesIcons()
 				{
 					const auto & bonusValue = bonus.getValue<CampaignBonusArtifact>();
 					bonusButton->addPopupCallback([bonusValue](){
-						CRClickPopup::createAndPush(bonusValue.artifact.toArtifact()->getDescriptionTranslated(), 
+						CRClickPopup::createAndPush(artifactPopupText::describe(*bonusValue.artifact.toArtifact()),
 							std::make_shared<CComponent>(ComponentType::ARTIFACT, bonusValue.artifact));
 					});
 					break;
@@ -445,7 +446,8 @@ void CBonusSelection::createBonusesIcons()
 				{
 					const auto & bonusValue = bonus.getValue<CampaignBonusSpellScroll>();
 					bonusButton->addPopupCallback([bonusValue](){
-						CRClickPopup::createAndPush(bonusValue.spell.toSpell()->getDescriptionTranslated(0), 
+						CRClickPopup::createAndPush(artifactPopupText::describe(*ArtifactID(ArtifactID::SPELL_SCROLL).toArtifact(), bonusValue.spell)
+							+ "\n\n" + bonusValue.spell.toSpell()->getDescriptionTranslated(0),
 							std::make_shared<CComponent>(ComponentType::SPELL_SCROLL, bonusValue.spell));
 					});
 					break;

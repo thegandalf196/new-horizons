@@ -21,6 +21,7 @@
 #include "../../gui/WindowHandler.h"
 
 #include "../../../lib/GameLibrary.h"
+#include "../../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
 #include "../../../lib/entities/artifact/CArtHandler.h"
 #include "../../../lib/entities/artifact/EArtifactClass.h"
@@ -54,37 +55,6 @@ static std::string artifactClassName(int serial)
 		case 3: return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.class.relic");
 		case 4: return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.class.scroll");
 		default: return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.class.other");
-	}
-}
-
-static std::string slotName(int pos)
-{
-	using P = ArtifactPositionBase;
-	switch(pos)
-	{
-		case P::HEAD:        return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.head");
-		case P::SHOULDERS:   return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.shoulders");
-		case P::NECK:        return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.neck");
-		case P::RIGHT_HAND:  return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.rightHand");
-		case P::LEFT_HAND:   return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.leftHand");
-		case P::TORSO:       return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.torso");
-		case P::RIGHT_RING:  return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.rightRing");
-		case P::LEFT_RING:   return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.leftRing");
-		case P::FEET:        return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.feet");
-		case P::MISC1:
-		case P::MISC2:
-		case P::MISC3:
-		case P::MISC4:
-		case P::MISC5:       return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.misc");
-		case P::MACH1:
-		case P::MACH2:
-		case P::MACH3:
-		case P::MACH4:       return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.warMachine");
-		case P::SPELLBOOK:   return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.spellbook");
-		default:
-			if(pos >= P::BACKPACK_START)
-				return LIBRARY->generaltexth->translate("vcmi.wiki.artifact.slot.backpack");
-			return "";
 	}
 }
 
@@ -123,26 +93,7 @@ std::vector<std::shared_ptr<CIntObject>> buildArtifactContent(
 		// Class name
 		const std::string cls = artifactClassName(art->getArtClassSerial());
 
-		// Hero slot names (deduplicated)
-		std::string slotsStr;
-		{
-			const auto & slotMap = art->getPossibleSlots();
-			auto it = slotMap.find(ArtBearer::HERO);
-			if(it != slotMap.end())
-			{
-				std::vector<std::string> seen;
-				for(const ArtifactPosition & pos : it->second)
-				{
-					std::string name = slotName(pos.num);
-					if(!name.empty() && std::find(seen.begin(), seen.end(), name) == seen.end())
-					{
-						seen.push_back(name);
-						if(!slotsStr.empty()) slotsStr += ", ";
-						slotsStr += name;
-					}
-				}
-			}
-		}
+		const std::string slotsStr = artifactPopupText::slotNames(*art);
 
 		// Combined badge
 		if(art->isCombined())
@@ -241,7 +192,7 @@ std::vector<std::shared_ptr<CIntObject>> buildArtifactContent(
 		widgets.push_back(std::make_shared<WikiClickable>(
 			Rect(MARGIN, curY, tableW, rowH),
 			std::move(lclick),
-			[artId](){ CRClickPopup::createAndPush(LIBRARY->arth->objects[artId.getNum()]->getDescriptionTranslated()); },
+			[artId](){ CRClickPopup::createAndPush(artifactPopupText::describe(*artId.toArtifact())); },
 			blueStyle, clipRect));
 		curY += rowH;
 	};

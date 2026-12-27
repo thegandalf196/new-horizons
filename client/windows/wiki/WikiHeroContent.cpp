@@ -32,6 +32,7 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/hero/EHeroGender.h"
+#include "../../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../../lib/entities/artifact/CArtifact.h"
 #include "../../../lib/entities/artifact/CArtHandler.h"
 #include "../../../lib/constants/Enumerations.h"
@@ -118,7 +119,7 @@ static void appendStartingWarMachines(std::vector<std::shared_ptr<CIntObject>> &
 					lclick = [navigateCallback, key = artifact->getJsonKey()](){ navigateCallback(WikiCategory::ARTIFACT, key); };
 				popup = [artifact]()
 				{
-					CRClickPopup::createAndPush(CInfoWindow::genText(artifact->getNameTranslated(), artifact->getDescriptionTranslated()));
+					CRClickPopup::createAndPush(artifactPopupText::describe(*artifact));
 				};
 			}
 			else if(navigateCallback)

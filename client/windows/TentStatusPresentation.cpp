@@ -169,8 +169,7 @@ std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & u
 	{
 		if(const auto * variant = newHorizonsEquipment::deployedMachineVariant(context->hero, unit))
 			result.push_back({actionValue(*context), variant->getCreatureIconSmall(),
-				"{" + variant->getNameTranslated() + "}\n\n"
-					+ supportEquipmentPresentation::description(*variant, context->hero)});
+				supportEquipmentPresentation::popupText(*variant, context->hero)});
 	}
 	else if(unit.isAmmoCart())
 	{
@@ -182,8 +181,7 @@ std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & u
 			{
 				const int siege = newHorizonsCartEffects::cartScaling(hero);
 				result.push_back({cartSummary(battle, hero, unit.unitSide(), faction, siege), variant->getCreatureIconSmall(),
-					"{" + variant->getNameTranslated() + "}\n\n"
-						+ supportEquipmentPresentation::description(*variant, hero)});
+					supportEquipmentPresentation::popupText(*variant, hero)});
 			}
 		}
 	}
@@ -198,8 +196,7 @@ std::vector<Row> rows(const CBattleInfoCallback & battle, const battle::Unit & u
 				const auto * equipped = hero->getArt(ArtifactPosition::MACH2);
 				const auto * variant = equipped ? equipped->getType() : nullptr;
 				result.push_back({std::move(*summary), variant ? variant->getCreatureIconSmall() : std::string(),
-					variant ? "{" + variant->getNameTranslated() + "}\n\n"
-						+ supportEquipmentPresentation::description(*variant, hero) : std::string()});
+					variant ? supportEquipmentPresentation::popupText(*variant, hero) : std::string()});
 			}
 		}
 	}

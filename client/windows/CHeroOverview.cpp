@@ -26,6 +26,7 @@
 #include "events/InputHandler.h"
 
 #include "../../lib/IGameSettings.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/hero/CHeroClass.h"
@@ -263,7 +264,7 @@ void CHeroOverview::genStartingWarMachines()
 			imageWarMachine.push_back(std::make_shared<CAnimImage>(presentation.animation, presentation.frame, 0, position.x, position.y));
 			if(presentation.artifact)
 				startingEquipmentHelp.push_back(std::make_shared<LRClickableAreaWText>(Rect(position, Point(32, 32)),
-					presentation.name, presentation.name + "\n\n" + presentation.artifact->getDescriptionTranslated()));
+					presentation.name, artifactPopupText::describe(*presentation.artifact)));
 			if(starting.showsStackChances() && iStack<stacksCountChances.size())
 				labelArmyCount.push_back(std::make_shared<CLabel>(302 + i * (32 + space) + 51, 5 * borderOffset + yOffset + 144, FONT_SMALL, ETextAlignment::TOPLEFT, grayedColor, std::to_string(stacksCountChances[iStack]) + "%"));
 			i++;

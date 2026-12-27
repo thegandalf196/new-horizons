@@ -48,6 +48,7 @@
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/entities/faction/CTownHandler.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -833,7 +834,7 @@ void BattleOnlyModeHeroSelector::selectArtifact(int slot, ArtifactID artifactId)
 
 		auto artifactId = artifacts.at(index);
 		std::shared_ptr<CComponent> comp = std::make_shared<CComponent>(ComponentType::ARTIFACT, artifactId);
-		CRClickPopup::createAndPush(artifactId.toArtifact()->getDescriptionTranslated(), CInfoWindow::TCompsInfo(1, comp));
+		CRClickPopup::createAndPush(artifactPopupText::describe(*artifactId.toArtifact()), CInfoWindow::TCompsInfo(1, comp));
 	};
 	ENGINE->windows().pushWindow(window);
 }
@@ -872,7 +873,7 @@ void BattleOnlyModeHeroSelector::setArtifactIcons()
 				return;
 
 			std::shared_ptr<CComponent> comp = std::make_shared<CComponent>(ComponentType::ARTIFACT, artId);
-			CRClickPopup::createAndPush(artId.toArtifact()->getDescriptionTranslated(), CInfoWindow::TCompsInfo(1, comp));
+			CRClickPopup::createAndPush(artifactPopupText::describe(*artId.toArtifact()), CInfoWindow::TCompsInfo(1, comp));
 		});
 	}
 }

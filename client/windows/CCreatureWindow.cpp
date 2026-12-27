@@ -517,7 +517,7 @@ void CStackWindow::MainSection::initializePortrait()
 			ENGINE->windows().createAndPushWindow<WikiWindow>(WikiWindow::Style::BROWN, WikiEntryKey{WikiCategory::CREATURE, cre->getJsonKey()});
 	}, [this, variant]()
 	{
-		std::string description = variant ? supportEquipmentPresentation::description(*variant, parent->info->owner)
+		std::string description = variant ? supportEquipmentPresentation::popupText(*variant, parent->info->owner)
 			: parent->info->creature->getDescriptionTranslated();
 		const auto * unit = parent->info->stack;
 		const auto * battle = unit ? unit->getBattle() : nullptr;

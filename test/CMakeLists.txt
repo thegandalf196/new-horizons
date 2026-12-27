@@ -1365,6 +1365,7 @@ set(test_SRCS
 		server/battles/NewPerkItemsTest.cpp
 		server/battles/NewCombinationsTest.cpp
 		spells/effects/ObstaclePictureTest.cpp
+		entity/ArtifactPopupTextTest.cpp
 )
 
 set(test_HEADERS

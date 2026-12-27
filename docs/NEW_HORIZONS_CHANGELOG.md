@@ -41,6 +41,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Moving artifacts and troops is much faster.** The hero window and the window where two
   heroes meet took a moment to answer after every artifact or creature stack you moved.
 
+### Artifacts
+
+- **Every artifact shows its name when you right-click it.** The name was missing on
+  the new and the changed artifacts.
+- **The line under the name says where the artifact is worn,** such as Helm, Ring,
+  Both Hands or Miscellaneous.
+
 ## 0.97.0-beta.1 — Released 2026-12-27
 
 Fog, Flags and 126 New Artifacts

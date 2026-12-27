@@ -16,7 +16,7 @@
 #include "../callback/IGameEventCallback.h"
 #include "../callback/IGameRandomizer.h"
 #include "../constants/StringConstants.h"
-#include "../entities/artifact/ArtifactUtils.h"
+#include "../entities/artifact/ArtifactPopupText.h"
 #include "../entities/artifact/CArtifact.h"
 #include "../entities/ResourceTypeHandler.h"
 #include "../entities/creature/NewHorizonsMusterRules.h"
@@ -550,16 +550,7 @@ MetaString CGArtifact::getObjectName() const
 MetaString CGArtifact::getPopupText(PlayerColor player) const
 {
 	if (settings["general"]["enableUiEnhancements"].Bool())
-	{
-		// spell scroll description carries a placeholder for the spell name that must be erased
-		if (getArtifactType() == ArtifactID::SPELL_SCROLL)
-		{
-			std::string description = getArtifactType().toEntity(LIBRARY)->getDescriptionTranslated();
-			ArtifactUtils::insertScrrollSpellName(description, SpellID::NONE);
-			return MetaString::createFromRawString(description);
-		}
-		return MetaString::createFromTextID(getArtifactType().toEntity(LIBRARY)->getDescriptionTextID());
-	}
+		return MetaString::createFromRawString(artifactPopupText::describe(*getArtifactType().toArtifact())); // names no spell of a scroll
 	else
 		return getObjectName();
 }

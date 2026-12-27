@@ -1376,6 +1376,7 @@ set(lib_MAIN_SRCS
 	entities/hero/ItemLimits.cpp
 	mapObjects/WeeklyFlaggedStructure.cpp
 	gameState/HeroSightings.cpp
+	entities/artifact/ArtifactPopupText.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -1973,6 +1974,7 @@ set(lib_MAIN_HEADERS
 	constants/StringConstants.h
 
 	entities/artifact/ArtBearer.h
+	entities/artifact/ArtifactPopupText.h
 	entities/artifact/ArtifactUtils.h
 	entities/artifact/ArtSlotInfo.h
 	entities/artifact/CArtHandler.h

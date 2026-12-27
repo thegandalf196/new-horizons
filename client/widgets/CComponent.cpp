@@ -27,7 +27,7 @@
 #include "../windows/InfoWindows.h"
 #include "TextControls.h"
 
-#include "../../lib/entities/artifact/ArtifactUtils.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtHandler.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CFaction.h"
@@ -290,13 +290,9 @@ std::string CComponent::getDescription() const
 		case ComponentType::CREATURE:
 			return "";
 		case ComponentType::ARTIFACT:
-			return LIBRARY->artifacts()->getById(data.subType.as<ArtifactID>())->getDescriptionTranslated();
+			return artifactPopupText::describe(*data.subType.as<ArtifactID>().toArtifact());
 		case ComponentType::SPELL_SCROLL:
-		{
-			auto description = ArtifactID(ArtifactID::SPELL_SCROLL).toEntity(LIBRARY)->getDescriptionTranslated();
-			ArtifactUtils::insertScrrollSpellName(description, data.subType.as<SpellID>());
-			return description;
-		}
+			return artifactPopupText::describe(*ArtifactID(ArtifactID::SPELL_SCROLL).toArtifact(), data.subType.as<SpellID>());
 		case ComponentType::SPELL:
 		{
 			auto description = spellbookPresentation::descriptionWithElement(*data.subType.as<SpellID>().toSpell(), std::max(0, data.value.value_or(0)), GAME->translator());
