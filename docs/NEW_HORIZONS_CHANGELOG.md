@@ -13,6 +13,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **Cabirs breathe while they stand.** The Cabir and the Cabir Master were still between
   their moves. They now have a gentle standing motion like the other creatures.
+- **Living Armor stands naturally.** Its standing motion ran ten times too slowly, and
+  its occasional move played after almost every breath. Both now match the original
+  creatures.
 
 ### Fog of War
 
