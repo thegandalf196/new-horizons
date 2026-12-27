@@ -8,6 +8,7 @@
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/gameState/TavernHeroesPool.h"
 #include "../../lib/mapping/CMap.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "../../lib/networkPacks/PacksForServer.h"
@@ -277,6 +278,28 @@ TEST_F(TournamentModeTest, AFightLeavesBothSidesAsTheyWere)
 		EXPECT_EQ(after.place, before.place);
 	}
 	EXPECT_TRUE(handler->turnOrder->isPlayerMakingTurn(RED)) << "the day goes on";
+}
+
+TEST_F(TournamentModeTest, ChargesSpentInAFightComeBack)
+{
+	ASSERT_NO_FATAL_FAILURE(begin({2, 4, 6}));
+	enterGame();
+	auto * hero = heroOf(RED);
+	ASSERT_TRUE(handler->giveHeroNewArtifact(hero, ArtifactID(ArtifactID::decode("core:centaurAxe")), ArtifactPosition::RIGHT_HAND));
+	auto * artifact = gameState()->getArtInstance(hero->getArt(ArtifactPosition::RIGHT_HAND)->getId());
+	artifact->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::ARTIFACT_CHARGE, BonusSource::ARTIFACT_INSTANCE, 3, BonusSourceID()));
+	ASSERT_EQ(artifact->getCharges(), 3);
+	ASSERT_NO_FATAL_FAILURE(playUntil(2));
+	ASSERT_NE(fight(), nullptr);
+
+	DischargeArtifact spent(artifact->getId(), 3);
+	spent.artLoc.emplace(hero->id, ArtifactPosition(ArtifactPosition::RIGHT_HAND));
+	handler->sendAndApply(spent);
+	ASSERT_EQ(artifact->getCharges(), 0);
+	handler->battles->cheatBattleVictory(BLUE);
+	ASSERT_NE(hero->getArt(ArtifactPosition::RIGHT_HAND), nullptr) << "the loser keeps its artifacts";
+	EXPECT_EQ(hero->getArt(ArtifactPosition::RIGHT_HAND)->getId(), artifact->getId());
+	EXPECT_EQ(artifact->getCharges(), 3);
 }
 
 TEST_F(TournamentModeTest, TheMajorityEndsTheMatch)
