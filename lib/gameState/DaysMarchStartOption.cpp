@@ -15,7 +15,6 @@ void CGameState::captureDaysMarch()
 
 void CGameState::captureFogOfWar()
 {
-	// The campaign screen has no NH Options tab yet, so nobody could switch it off there.
-	fogOfWarEnabled = scenarioOps->mode != EStartMode::CAMPAIGN && scenarioOps->extraOptionsInfo.requestedFogOfWar();
+	fogOfWarEnabled = scenarioOps->requestedFogOfWar();
 	logGlobal->info("Fog of War: %s", fogOfWarEnabled ? "on" : "off");
 }

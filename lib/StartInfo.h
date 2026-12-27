@@ -174,6 +174,12 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 
 	EMapDifficulty getDifficulty() const;
 
+	/// The request for this start. A campaign plays without Fog of War unless its screen asks for it.
+	bool requestedFogOfWar() const
+	{
+		return mode == EStartMode::CAMPAIGN ? extraOptionsInfo.fogOfWar.value_or(false) : extraOptionsInfo.requestedFogOfWar();
+	}
+
 	template <typename Handler>
 	void serialize(Handler &h)
 	{

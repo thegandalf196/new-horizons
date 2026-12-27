@@ -139,6 +139,14 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 		GAME->server().setExtraOptionsInfo(info);
 	});
 
+	addCallback("setCampaignFogOfWar", [](int index){
+		Settings entry = persistentStorage.write["startExtraOptions"]["campaign"]["fogOfWar"];
+		entry->Bool() = index;
+		ExtraOptionsInfo info = SEL->getStartInfo()->extraOptionsInfo;
+		info.fogOfWar = static_cast<bool>(index);
+		GAME->server().setExtraOptionsInfo(info);
+	});
+
 	addCallback("setTurnTimerAccumulate", [&](int index){
 		TurnTimerInfo info = SEL->getStartInfo()->turnTimerInfo;
 		info.accumulatingTurnTimer = index;
@@ -461,6 +469,19 @@ void OptionsTabBase::recreate(bool campaign)
 
 		buttonRecordGame->setSelectedSilent(SEL->getStartInfo()->extraOptionsInfo.recordGame);
 		buttonRecordGame->block(GAME->server().isGuest() || gameAlreadyStarted);
+	}
+
+	if(auto buttonFogOfWar = widget<CToggleButton>("buttonCampaignFogOfWar"))
+	{
+		// Other games have this rule in the NH Options tab. The kept choice is shown, because the
+		// campaign screen's own request may still be on its way to the host.
+		buttonFogOfWar->setSelectedSilent(persistentStorage["startExtraOptions"]["campaign"]["fogOfWar"].Bool());
+		buttonFogOfWar->block(GAME->server().isGuest());
+		if(!campaign)
+		{
+			buttonFogOfWar->disable();
+			widget<CLabel>("labelCampaignFogOfWar")->disable();
+		}
 	}
 
 	if(auto buttonTurnOptions = widget<CButton>("buttonTurnOptions"))

@@ -22,6 +22,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Heroes walk more smoothly with Fog of War on.** Each step of a hero took much longer to
   draw than without fog, on every kind of land and most of all on lava. A third to a
   half of that extra time is gone.
+- **Campaigns can have Fog of War.** Switch it on under Extra Options on the campaign
+  screen. It is off at first, and your choice is kept for the next scenarios.
 
 ### Interface
 

@@ -148,6 +148,7 @@ CBonusSelection::CBonusSelection()
 
 	if(GAME->server().getState() != EClientState::GAMEPLAY && settings["general"]["enableUiEnhancements"].Bool())
 	{
+		requestFogOfWar();
 		tabExtraOptions = std::make_shared<ExtraOptionsTab>();
 		tabExtraOptions->recActions = UPDATE | SHOWALL | LCLICK | RCLICK_POPUP;
 		tabExtraOptions->recreate(true);
@@ -158,6 +159,17 @@ CBonusSelection::CBonusSelection()
 
 	// Ensure campaign map info is synchronized even if player doesn't click any region manually.
 	GAME->server().setCampaignMap(GAME->server().campaignMap);
+}
+
+void CBonusSelection::requestFogOfWar()
+{
+	// Every scenario of a campaign has its own lobby; the player's last choice goes with them.
+	const bool chosen = persistentStorage["startExtraOptions"]["campaign"]["fogOfWar"].Bool();
+	if(!GAME->server().isHost() || GAME->server().si->requestedFogOfWar() == chosen)
+		return;
+	auto info = GAME->server().si->extraOptionsInfo;
+	info.fogOfWar = chosen;
+	GAME->server().setExtraOptionsInfo(info);
 }
 
 void CBonusSelection::createBonusesIcons()

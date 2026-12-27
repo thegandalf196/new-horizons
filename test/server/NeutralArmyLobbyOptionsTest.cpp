@@ -91,6 +91,31 @@ TEST_F(NeutralArmyLobbyOptionsTest, RecruitmentGrowthAcceptsOnlyHostChoicesInFre
 	EXPECT_EQ(server.si->extraOptionsInfo, before);
 }
 
+TEST_F(NeutralArmyLobbyOptionsTest, ACampaignAdmitsOnlyFogOfWar)
+{
+	server.si->mode = EStartMode::CAMPAIGN;
+	EXPECT_FALSE(server.si->requestedFogOfWar());
+	for(const bool on : {true, false})
+	{
+		auto requested = server.si->extraOptionsInfo;
+		requested.fogOfWar = on;
+		ASSERT_TRUE(submit(requested));
+		EXPECT_EQ(server.si->requestedFogOfWar(), on);
+	}
+	const auto before = server.si->extraOptionsInfo;
+	auto both = before;
+	both.fogOfWar = true;
+	both.caravans = false;
+	EXPECT_FALSE(submit(both));
+	EXPECT_EQ(server.si->extraOptionsInfo, before);
+
+	server.si->mode = EStartMode::LOAD_GAME;
+	auto loaded = before;
+	loaded.fogOfWar = true;
+	EXPECT_FALSE(submit(loaded));
+	EXPECT_EQ(server.si->extraOptionsInfo, before);
+}
+
 TEST_F(NeutralArmyLobbyOptionsTest, NonHostCannotApplyAnOtherwiseValidRequest)
 {
 	server.hostClientId = GameConnectionID(123);

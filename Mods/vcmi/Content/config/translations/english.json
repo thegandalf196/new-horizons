@@ -986,6 +986,8 @@
 	"vcmi.map.victoryCondition.eliminateMonsters.toOthers": "The enemy has defeated all of the monsters plaguing this land and claims victory!",
 	"vcmi.map.victoryCondition.eliminateMonsters.toSelf": "Congratulations! You have defeated all of the monsters plaguing this land and can claim victory!",
 	"vcmi.optionsTab.accumulate": "Accumulate",
+	"vcmi.optionsTab.campaignFogOfWar.help": "{Fog of War}\nLand you have explored but do not watch is shown as you last saw it. Your choice is kept for the next campaign scenarios.",
+	"vcmi.optionsTab.campaignFogOfWar.hover": "Fog of War",
 	"vcmi.optionsTab.cheatAllowed.help": "{Allow cheats}\nAllows the inputs of cheats during the game.",
 	"vcmi.optionsTab.cheatAllowed.hover": "Allow cheats",
 	"vcmi.optionsTab.chessFieldBase.help": "Used when {Turn Timer} reaches 0. Set once at game start. On reaching zero, ends current turn. Any ongoing combat with end with a loss.",

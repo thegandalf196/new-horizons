@@ -505,12 +505,12 @@ protected:
 		Load::ProgressAccumulator progress;
 		game.init(nullptr, &info, randomizer, progress, false);
 		EXPECT_FALSE(game.players.empty());
-		EXPECT_FALSE(game.fogOfWarEnabled);
-		EXPECT_FALSE(game.sightWatch.conceals());
+		EXPECT_EQ(game.fogOfWarEnabled, GetParam().value_or(false));
+		EXPECT_EQ(game.sightWatch.conceals(), GetParam().value_or(false));
 	}
 };
 
-TEST_P(FogOfWarCampaignTest, EveryScenarioStartsWithoutIt)
+TEST_P(FogOfWarCampaignTest, EveryScenarioStartsWithItOnlyWhenAsked)
 {
 	campaign = CampaignHandler::getCampaign("DATA/GOOD1");
 	ASSERT_TRUE(campaign);
