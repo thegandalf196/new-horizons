@@ -1,3 +1,4 @@
 {
-	"randomPoolExclusions": []
+	"randomPoolExclusions": [],
+	"merchantsStockCollections": true
 }

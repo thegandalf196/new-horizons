@@ -329,8 +329,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_WEEKLY_STRUCTURES = 1219, // flags on Windmills, Water Wheels and Mystical Gardens, and what each paid this week
 	NEW_HORIZONS_HERO_SIGHTINGS = 1220, // where each team last saw the rival heroes that are out of its sight
 	NEW_HORIZONS_TOURNAMENT = 1221, // the Tournament mode request, its schedule and score, and the tournament fight mark of a battle
+	NEW_HORIZONS_MERCHANT_RESERVATIONS = 1222, // the slot that a town Artifact Merchant keeps this week for a combination artifact
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_TOURNAMENT,
+	CURRENT = NEW_HORIZONS_MERCHANT_RESERVATIONS,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

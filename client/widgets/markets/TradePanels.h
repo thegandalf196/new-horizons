@@ -34,6 +34,7 @@ public:
 	const int32_t serial;
 	std::shared_ptr<CLabel> subtitle;
 	ClickPressedFunctor clickPressedCallback;
+	std::string popupNote; ///< a last line for the popup of an artifact
 
 	void setType(EType newType);
 	void setID(int32_t newID);

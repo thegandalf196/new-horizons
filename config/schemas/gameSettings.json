@@ -28,6 +28,10 @@
 					"uniqueItems" : true,
 					"items" : { "type" : "string", "minLength" : 3 },
 					"description" : "Artifact identifiers excluded from generated random pools, not explicitly authored items. Runtime validation resolves scoped identifiers; the native schema validator does not support pattern."
+				},
+				"merchantsStockCollections" : {
+					"type" : "boolean",
+					"description" : "Each week the Artifact Merchant of a town keeps one slot for a missing part of a combination artifact that its owner has started."
 				}
 			}
 		},

@@ -1825,6 +1825,12 @@ void GameStatePackVisitor::visitSetAvailableArtifacts(SetAvailableArtifacts & pa
 	}
 }
 
+void GameStatePackVisitor::visitSetMerchantReservation(SetMerchantReservation & pack)
+{
+	if(auto * town = gs.getTown(pack.town))
+		town->setMerchantReservation(pack.reservation);
+}
+
 void GameStatePackVisitor::visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack)
 {
 	if(auto * town = gs.getTown(pack.townId))

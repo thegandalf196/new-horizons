@@ -28,6 +28,24 @@ placements or reward expressions remain authored choices, including identifiers
 inside `anyOf`. This setting does not change artifact effects, erase inventory
 items, or replace the separate map allowed-artifact restrictions.
 
+## Merchants that stock what a kingdom collects
+
+```json
+{
+    "artifacts": {
+        "merchantsStockCollections": true
+    }
+}
+```
+
+At the start of each week, the Artifact Merchant of a town keeps one of its slots for a
+missing part of a combination artifact that the heroes of its owner have started. It takes
+the combination with the fewest missing parts (then the lowest artifact index), and of that
+the first missing part that the map allows and the random pool does not exclude. A combination
+without such a part is passed over for the next closest one; if none has one, the slot is an
+ordinary one. The choice is stored for the week. Off in `config/gameConfig.json`; New Horizons turns it on in
+`config/newHorizonsArtifacts.json`.
+
 ## Required data
 
 In order to make functional artifact you also need:

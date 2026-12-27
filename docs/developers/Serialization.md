@@ -2,8 +2,14 @@
 
 ## Current save boundary
 
-The current writer uses format **1221**, `NEW_HORIZONS_TOURNAMENT`;
+The current writer uses format **1222**, `NEW_HORIZONS_MERCHANT_RESERVATIONS`;
 the minimum accepted format stays **1209**.
+
+### Reserved slots of town merchants
+
+Format 1222 appends to every town the slot that its Artifact Merchant keeps this week for a
+combination artifact (`MerchantReservation`). In an older save every slot is an ordinary one
+until the next week begins.
 
 ### Tournament
 

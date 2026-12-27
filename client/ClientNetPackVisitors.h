@@ -126,6 +126,7 @@ public:
 	void visitCenterView(CenterView & pack) override;
 	void visitNewObject(NewObject & pack) override;
 	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override;
+	void visitSetMerchantReservation(SetMerchantReservation & pack) override;
 	void visitEntitiesChanged(EntitiesChanged & pack) override;
 	void visitPlayerCheated(PlayerCheated & pack) override;
 	void visitChangeTownName(ChangeTownName & pack) override;

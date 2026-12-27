@@ -16,6 +16,7 @@
 #include "../mapping/CMap.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
+#include "../mapObjects/EstatesArtifactQuote.h"
 
 //TODO make clean
 #define ASSERT_IF_CALLED_WITH_PLAYER if(!getPlayerID()) {logGlobal->error(BOOST_CURRENT_FUNCTION); assert(0);}
@@ -48,6 +49,36 @@ std::vector < const CGHeroInstance *> CPlayerSpecificInfoCallback::getHeroesInfo
 {
 	const auto * playerState = gameState().getPlayerState(*getPlayerID());
 	return playerState->getHeroes();
+}
+
+std::vector<ArtifactMerchantOffer> CPlayerSpecificInfoCallback::getArtifactMerchantOffers(const CGTownInstance * town, const CGHeroInstance * buyer) const
+{
+	std::vector<ArtifactMerchantOffer> result;
+	if(!town || !getPlayerID() || town->getOwner() != *getPlayerID() || !town->availableModes().contains(EMarketMode::RESOURCE_ARTIFACT))
+		return result;
+
+	const auto items = town->availableItemsIds(EMarketMode::RESOURCE_ARTIFACT);
+	for(size_t slot = 0; slot < items.size(); ++slot)
+	{
+		ArtifactMerchantOffer offer;
+		offer.artifact = items[slot].as<ArtifactID>();
+		if(!offer.artifact.hasValue())
+			continue;
+		int amount = 0;
+		if(!town->getOffer(GameResID(GameResID::GOLD), offer.artifact, offer.goldPrice, amount, EMarketMode::RESOURCE_ARTIFACT))
+			continue;
+		ResourceSet price;
+		price[EGameResID::GOLD] = offer.goldPrice;
+		offer.goldPrice = newHorizonsEstates::artifactPurchaseQuote(price, buyer).cost[EGameResID::GOLD];
+		offer.reserved = town->getMerchantReservation().slot == static_cast<int32_t>(slot);
+		result.push_back(offer);
+	}
+	return result;
+}
+
+std::vector<artifactCollections::StartedCollection> CPlayerSpecificInfoCallback::getStartedCollections() const
+{
+	return artifactCollections::started(getHeroesInfo());
 }
 
 int CPlayerSpecificInfoCallback::getHeroSerial(const CGHeroInstance * hero, bool includeGarrisoned) const

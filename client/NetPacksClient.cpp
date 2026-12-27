@@ -1222,6 +1222,11 @@ void ApplyClientNetPackVisitor::visitSetAvailableArtifacts(SetAvailableArtifacts
 	}
 }
 
+void ApplyClientNetPackVisitor::visitSetMerchantReservation(SetMerchantReservation & pack)
+{
+	callAllInterfaces(cl, &IGameEventsReceiver::availableArtifactsChanged, nullptr);
+}
+
 void ApplyClientNetPackVisitor::visitEntitiesChanged(EntitiesChanged & pack)
 {
 	callAllInterfaces(cl, &CGameInterface::invalidatePaths);

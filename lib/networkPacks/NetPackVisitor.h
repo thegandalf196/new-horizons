@@ -97,6 +97,7 @@ public:
 	virtual void visitOpenWindow(OpenWindow & pack) {}
 	virtual void visitNewObject(NewObject & pack) {}
 	virtual void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) {}
+	virtual void visitSetMerchantReservation(SetMerchantReservation & pack) {}
 	virtual void visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack) {}
 	virtual void visitSetNewHorizonsAdventureSpellUnlock(SetNewHorizonsAdventureSpellUnlock & pack) {}
 	virtual void visitNewArtifact(NewArtifact & pack) {}

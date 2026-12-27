@@ -199,7 +199,7 @@ void CTradeableItem::showPopupWindow(const Point & cursorPosition)
 	case EType::ARTIFACT_TYPE:
 	case EType::ARTIFACT:
 		if (id >= 0)
-			CRClickPopup::createAndPush(artifactPopupText::describe(*ArtifactID(id).toArtifact()));
+			CRClickPopup::createAndPush(artifactPopupText::describe(*ArtifactID(id).toArtifact()) + (popupNote.empty() ? "" : "\n\n" + popupNote));
 		break;
 	}
 }

@@ -388,4 +388,5 @@ void registerTypes(Serializer &s)
 	s.template registerType<SwitchHeroOutfit>(336);
 	s.template registerType<ChooseLentPerk>(337);
 	s.template registerType<TournamentFightEnded>(338);
+	s.template registerType<SetMerchantReservation>(339);
 }

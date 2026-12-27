@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "MerchantReservation.h"
 #include "../bonuses/BonusSerializationContext.h"
 
 #include "IMarket.h"
@@ -114,6 +115,7 @@ public:
 	/// Calendar month whose start produced the current stock (1 for the initial stock);
 	/// 0 in an older save, whose first refresh is at the next month start.
 	int32_t newHorizonsHouseOfWisdomRefreshMonth = 0;
+	MerchantReservation merchantReservation;
 	/// Guild tiers whose canonical New Horizons Adventure Spell has been
 	/// permanently unlocked for this town.
 	std::set<si32> newHorizonsAdventureSpellGuildLevelsUnlocked;
@@ -297,6 +299,11 @@ public:
 		else if(!h.saving)
 			specializationVisitLastWeek = -1;
 
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MERCHANT_RESERVATIONS))
+			h & merchantReservation;
+		else if(!h.saving)
+			merchantReservation = {};
+
 		if(!h.saving)
 			for(const auto guildLevel : newHorizonsAdventureSpellGuildLevelsUnlocked)
 				if(guildLevel < 1 || guildLevel > 5)
@@ -361,6 +368,9 @@ public:
 	int32_t getHouseOfWisdomRefreshMonth() const { return newHorizonsHouseOfWisdomRefreshMonth; }
 	/// Server only: on a month's first day, six new distinct eligible scrolls replace the stock.
 	void refreshHouseOfWisdomScrolls(IGameEventCallback & gameEvents, IGameRandomizer & gameRandomizer) const;
+	/// The slot that the Artifact Merchant keeps this week for a combination artifact of the kingdom.
+	const MerchantReservation & getMerchantReservation() const { return merchantReservation; }
+	void setMerchantReservation(const MerchantReservation & value) { merchantReservation = value; }
 	ObjectInstanceID getObjInstanceID() const override;
 	void updateAppearance();
 

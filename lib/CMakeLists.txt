@@ -1380,6 +1380,8 @@ set(lib_MAIN_SRCS
 	tournament/Tournament.cpp
 	tournament/TournamentSetup.cpp
 	tournament/FightSnapshot.cpp
+	entities/artifact/ArtifactCollections.cpp
+	mapObjects/MerchantReservation.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -1977,6 +1979,7 @@ set(lib_MAIN_HEADERS
 	constants/StringConstants.h
 
 	entities/artifact/ArtBearer.h
+	entities/artifact/ArtifactCollections.h
 	entities/artifact/ArtifactPopupText.h
 	entities/artifact/ArtifactUtils.h
 	entities/artifact/ArtSlotInfo.h
@@ -2186,6 +2189,7 @@ set(lib_MAIN_HEADERS
 	mapping/GovernorAdministrationState.h
 	gameState/GovernorInterregnum.h
 	mapObjects/EstatesArtifactQuote.h
+	mapObjects/MerchantReservation.h
 	networkPacks/EstatesPacks.h
 	networkPacks/NecropolisSpecialtyPacks.h
 	networkPacks/CartStoresPacks.h

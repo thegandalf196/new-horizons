@@ -118,8 +118,19 @@ bool CGameHandler::buyArtifact(const IMarket *m, const CGHeroInstance *h, GameRe
 		COMPLAIN_RET("You can't afford to buy this artifact!");
 
 	SetAvailableArtifacts saa;
-	if(dynamic_cast<const CGTownInstance *>(m))
+	std::optional<SetMerchantReservation> soldReservation;
+	int32_t coveredSlot = -1;
+	if(const auto * town = dynamic_cast<const CGTownInstance *>(m))
 	{
+		const auto & reservation = town->getMerchantReservation();
+		coveredSlot = reservation.slot;
+		if(reservation.isActive() && reservation.artifact == aid)
+		{
+			soldReservation.emplace();
+			soldReservation->town = town->id;
+			soldReservation->reservation = reservation;
+			soldReservation->reservation.artifact = ArtifactID::NONE;
+		}
 		saa.id = ObjectInstanceID::NONE;
 		saa.arts = gameState().getMap().townMerchantArtifacts;
 	}
@@ -131,14 +142,13 @@ bool CGameHandler::buyArtifact(const IMarket *m, const CGHeroInstance *h, GameRe
 	else
 		COMPLAIN_RET("Wrong marktet...");
 
-	bool found = false;
-	for (ArtifactID & art : saa.arts)
+	bool found = soldReservation.has_value();
+	for(int32_t slot = 0; !found && slot < static_cast<int32_t>(saa.arts.size()); ++slot)
 	{
-		if (art == aid)
+		if(slot != coveredSlot && saa.arts[slot] == aid)
 		{
-			art = ArtifactID();
+			saa.arts[slot] = ArtifactID();
 			found = true;
-			break;
 		}
 	}
 
@@ -149,7 +159,10 @@ bool CGameHandler::buyArtifact(const IMarket *m, const CGHeroInstance *h, GameRe
 		"The hero has no room for this artifact");
 
 	giveResource(h->tempOwner, rid, -b1);
-	sendAndApply(saa);
+	if(soldReservation)
+		sendAndApply(*soldReservation);
+	else
+		sendAndApply(saa);
 	if(!giveHeroNewArtifact(h, aid, ArtifactPosition::FIRST_AVAILABLE))
 		throw std::runtime_error("Prevalidated merchant artifact purchase failed");
 	completeHoarder(*this, h, quote);

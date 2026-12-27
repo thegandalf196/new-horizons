@@ -136,6 +136,7 @@ public:
 	void visitPlayerStartsTurn(PlayerStartsTurn & pack) override;
 	void visitNewObject(NewObject & pack) override;
 	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override;
+	void visitSetMerchantReservation(SetMerchantReservation & pack) override;
 	void visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack) override;
 	void visitSetNewHorizonsAdventureSpellUnlock(SetNewHorizonsAdventureSpellUnlock & pack) override;
 	void visitSetNewHorizonsAdventureSpellState(SetNewHorizonsAdventureSpellState & pack) override;

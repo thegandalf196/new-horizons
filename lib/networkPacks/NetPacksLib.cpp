@@ -284,6 +284,11 @@ void SetAvailableArtifacts::visitTyped(ICPackVisitor & visitor)
 	visitor.visitSetAvailableArtifacts(*this);
 }
 
+void SetMerchantReservation::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitSetMerchantReservation(*this);
+}
+
 void SetHouseOfWisdomScrolls::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitSetHouseOfWisdomScrolls(*this);

@@ -30,6 +30,7 @@
 
 #include "../ResourceSet.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
+#include "../mapObjects/MerchantReservation.h"
 #include "../mapObjects/NewHorizonsMagnateIncome.h"
 #include "../TurnTimerInfo.h"
 #include "../bonuses/Bonus.h"
@@ -1098,6 +1099,21 @@ struct DLL_LINKAGE SetAvailableArtifacts : public CPackForClient
 	{
 		h & id;
 		h & arts;
+	}
+};
+
+/// The slot that the Artifact Merchant of a town keeps this week, at the weekly choice and when its item is sold.
+struct DLL_LINKAGE SetMerchantReservation : public CPackForClient
+{
+	ObjectInstanceID town;
+	MerchantReservation reservation;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & town;
+		h & reservation;
 	}
 };
 

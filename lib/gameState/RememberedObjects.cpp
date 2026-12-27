@@ -93,6 +93,7 @@ public:
 			memory.expectAct(gs, order.dwelling);
 	}
 	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override { actOrRenewal(pack.id); }
+	void visitSetMerchantReservation(SetMerchantReservation & pack) override { actOrRenewal(pack.town); }
 	void visitSetRewardableConfiguration(SetRewardableConfiguration & pack) override { actOrRenewal(pack.objectID); }
 	void visitRemoveObject(RemoveObject & pack) override { memory.expectChange(gs, pack.objectID); }
 	void visitChangeObjPos(ChangeObjPos & pack) override { memory.expectChange(gs, pack.objid); }

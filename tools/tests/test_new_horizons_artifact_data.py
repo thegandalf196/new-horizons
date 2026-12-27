@@ -28,7 +28,8 @@ class ArtifactPoolDataTest(unittest.TestCase):
         self.assertEqual(core['angelWings']['bonuses']['fly']['type'], 'FLYING_MOVEMENT')
 
     def test_every_school_has_a_tome_in_the_random_pool(self):
-        self.assertEqual(load('config/newHorizonsArtifacts.json'), {'randomPoolExclusions': []})
+        self.assertEqual(load('config/newHorizonsArtifacts.json'),
+                         {'randomPoolExclusions': [], 'merchantsStockCollections': True})
         folder = 'Mods/new-horizons/Content/config/artifacts/'
         artifacts = {**load(folder + 'reworkedArtifacts.json'), **load(folder + 'newArtifacts.json')}
         schools = [entry['bonuses']['spells']['subtype'] for key, entry in artifacts.items() if key.split(':')[-1].startswith('tomeOf')]
@@ -37,7 +38,7 @@ class ArtifactPoolDataTest(unittest.TestCase):
 
     def test_base_mode_empty_and_module_matches_canonical(self):
         self.assertEqual(load('config/gameConfig.json')['settings']['artifacts'],
-                         {'randomPoolExclusions': []})
+                         {'randomPoolExclusions': [], 'merchantsStockCollections': False})
         self.assertEqual(load('Mods/new-horizons/mod.json')['settings']['artifacts'],
                          load('config/newHorizonsArtifacts.json'))
 

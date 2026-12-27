@@ -9,6 +9,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Artifacts
+
+- **The Artifact Merchants of your towns stock what you are collecting.** At the start
+  of each week, each one keeps a slot for a missing part of the combination artifact
+  that your heroes are closest to completing. If no part of it can be sold on this map,
+  the merchant looks at the next closest one. The price is the ordinary one, and rivals
+  get the same service.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

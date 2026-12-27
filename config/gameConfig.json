@@ -514,7 +514,9 @@
 		"artifacts" :
 		{
 			// Excludes items from random pools, without removing explicitly authored rewards.
-			"randomPoolExclusions" : []
+			"randomPoolExclusions" : [],
+			// The Artifact Merchant of a town keeps one slot a week for a missing part of a combination artifact that its owner has started.
+			"merchantsStockCollections" : false
 		},
 
 		"heroes" :
