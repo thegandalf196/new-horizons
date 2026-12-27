@@ -66,6 +66,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The line under the name says where the artifact is worn,** such as Helm, Ring,
   Both Hands or Miscellaneous.
 
+### Computer players
+
+- **A computer hero no longer waits for ever beside creatures that offer to join.** When
+  they asked for Gold and its army had no room, it accepted again every day and did
+  nothing else. It now fights them.
+
 ## 0.97.0-beta.1 — Released 2026-12-27
 
 Fog, Flags and 126 New Artifacts

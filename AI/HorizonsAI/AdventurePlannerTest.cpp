@@ -250,6 +250,9 @@ TEST_F(HorizonsCappedPlanner, poolingGivesTheCarrierOnlyWhatItsStackLimitsAdmit)
 	ASSERT_TRUE(pooled);
 	const double archer = CreatureID(CreatureID::ARCHER).toCreature()->getAIValue();
 	EXPECT_DOUBLE_EQ(pooled->value,static_cast<double>(limit - 2) * archer) << "Up to the Archers' limit and not one more";
+	EXPECT_TRUE(horizons::hasRoomForPaidJoiners(*carrier,CreatureID::ARCHER,limit - 2));
+	EXPECT_FALSE(horizons::hasRoomForPaidJoiners(*carrier,CreatureID::ARCHER,limit - 1)) << "They come whole or not at all";
+	EXPECT_FALSE(horizons::hasRoomForPaidJoiners(*carrier,CreatureID::SKELETON,1)) << "All slots are taken";
 }
 
 TEST_F(HorizonsCappedPlanner, creaturesOverTheLimitAreNoStrength)

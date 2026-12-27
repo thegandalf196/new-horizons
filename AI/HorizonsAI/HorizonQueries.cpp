@@ -283,7 +283,17 @@ void HorizonsAI::showBlockingDialog(const std::string &, const std::vector<Compo
 				reply(id,rank ? rank < MasteryLevel::EXPERT : hero->canLearnSkill(skill));
 				return;
 			}
-	reply(id,cancel ? 1 : 0);
+	reply(id,cancel && !refusesJoiners(components) ? 1 : 0);
+}
+
+bool HorizonsAI::refusesJoiners(const std::vector<Component> & components) const
+{
+	const auto * hero = movingHero != ObjectInstanceID::NONE ? cb->getHero(movingHero) : nullptr;
+	const auto joiners = std::ranges::find(components, ComponentType::CREATURE, &Component::type);
+	const bool paid = std::ranges::any_of(components, [](const Component & component)
+		{ return component.type == ComponentType::RESOURCE && component.value.value_or(0) > 0; });
+	return hero && paid && joiners != components.end()
+		&& !horizons::hasRoomForPaidJoiners(*hero, joiners->subType.as<CreatureID>(), joiners->value.value_or(0));
 }
 
 void HorizonsAI::showMapObjectSelectDialog(QueryID id, const Component &, const MetaString &, const MetaString &,

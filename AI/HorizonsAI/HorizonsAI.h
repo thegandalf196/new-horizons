@@ -70,6 +70,8 @@ class HorizonsAI final : public CAdventureAI
 	bool gatherForGoal(const CGHeroInstance & donor);
 	bool poolArmies();
 	bool handOver(const CGHeroInstance & donor, const CGHeroInstance & carrier);
+	/// Joiners that ask for Gold and have no room are fought, as the hero planned. The offer would stay open for ever.
+	bool refusesJoiners(const std::vector<Component> & components) const;
 	bool idle(const CGHeroInstance & hero) const;
 	bool everyoneIdle() const;
 	void reportIdleHeroes();

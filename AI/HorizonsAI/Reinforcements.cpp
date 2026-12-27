@@ -110,4 +110,13 @@ std::optional<Delivery> planDelivery(const CArmedInstance & donor, const CGHeroI
 	if(gain <= 0) return {};
 	return Delivery{keep,gain};
 }
+
+bool hasRoomForPaidJoiners(const CGHeroInstance & hero, CreatureID creature, int64_t count)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	if(!hard::active(hero))
+		return true;
+	const std::array rows{hard::IntakeRow{creature, count}};
+	return hard::planIntake(hero, hard::slotsOf(hero), rows, hard::IntakeMode::ATOMIC, hard::Distribution::SPREAD).complete();
+}
 }

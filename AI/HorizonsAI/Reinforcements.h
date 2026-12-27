@@ -19,4 +19,7 @@ DLL_LINKAGE int64_t commandCapacity(const CGHeroInstance & hero);
 /// smaller command, then the weaker army, and of two equal ones the hero with the higher id, so exactly
 /// one direction exists.
 DLL_LINKAGE bool poolsInto(const CGHeroInstance & donor, const CGHeroInstance & receiver);
+/// Whether a neutral stack that asks for Gold can join the hero: it comes whole or not at all, and an offer
+/// accepted without room for it changes nothing on the map.
+DLL_LINKAGE bool hasRoomForPaidJoiners(const CGHeroInstance & hero, CreatureID creature, int64_t count);
 }
