@@ -14,6 +14,7 @@ struct BattleAttack;
 struct BattleStackAttacked;
 struct DamageAttackInfo;
 namespace battle { class Unit; }
+namespace newHorizonsHeroes { class PerkState; }
 namespace newHorizonsSylvanTactics
 {
 inline constexpr int PERFECT_MOMENT_TOTAL_PERCENT = 350;
@@ -24,6 +25,9 @@ inline constexpr int DAPPLED_COVER_REDUCTION_PERCENT = 20;
 inline constexpr int DISRUPTIVE_INITIATIVE_PERCENT = -15;
 DLL_LINKAGE std::string capturedSkillName(const JsonNode & rules);
 DLL_LINKAGE std::string capturedRankDescription(const JsonNode & rules, int rank);
+/// The same for a hero's own rules, which need no new check.
+DLL_LINKAGE std::string capturedSkillName(const newHorizonsHeroes::PerkState & state);
+DLL_LINKAGE std::string capturedRankDescription(const newHorizonsHeroes::PerkState & state, int rank);
 DLL_LINKAGE std::vector<std::pair<std::string, int>> speedContributions(const CBattleInfoCallback & battle, const battle::Unit * unit);
 DLL_LINKAGE std::vector<std::pair<std::string, int>> rangedProtectionContributions(const CBattleInfoCallback & battle, const battle::Unit * unit);
 DLL_LINKAGE std::vector<int> rangedProtection(const CBattleInfoCallback & battle, const battle::Unit * unit);

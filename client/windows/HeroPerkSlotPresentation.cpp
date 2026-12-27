@@ -52,7 +52,7 @@ std::optional<newHorizonsHeroes::PerkDefinition> lentPerkOfCell(const CGHeroInst
 	const auto lent = newHorizonsLentPerks::workingOf(hero, skillId);
 	if(cell < chosen || cell - chosen >= lent.size())
 		return std::nullopt;
-	return newHorizonsHeroes::perkDefinition(perkState.getRules(), skillId, lent[cell - chosen]);
+	return perkState.findPerk(skillId, lent[cell - chosen]);
 }
 }
 

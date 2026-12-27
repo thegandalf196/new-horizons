@@ -132,7 +132,7 @@ inline std::string summary(const newHorizonsHeroes::PerkState & state,
 	std::string details = "Perks\nSelected: " + std::to_string(state.getSelected().size());
 	for(const auto & skillId : skillIds)
 	{
-		const auto skill = newHorizonsHeroes::perkSkill(state.getRules(), skillId);
+		const auto skill = state.findSkill(skillId);
 		if(!skill)
 			continue;
 		const int rank = rankFor(skillId);

@@ -36,6 +36,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   adventure map were solid black instead of half transparent, and the town showed
   shadows of flag poles that it does not have.
 
+### Interface
+
+- **Moving artifacts and troops is much faster.** The hero window and the window where two
+  heroes meet took a moment to answer after every artifact or creature stack you moved.
+
 ## 0.97.0-beta.1 — Released 2026-12-27
 
 Fog, Flags and 126 New Artifacts

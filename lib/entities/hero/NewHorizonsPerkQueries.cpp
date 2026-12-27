@@ -72,10 +72,9 @@ std::optional<PerkDefinition> ValidatedPerkRules::definition(std::string_view sk
 	return result;
 }
 
-std::optional<SkillDefinition> perkSkill(const JsonNode & rules, std::string_view skillId)
+std::optional<SkillDefinition> ValidatedPerkRules::skill(std::string_view skillId) const
 {
-	validatePerkRules(rules);
-	if(!usesPerkRules(rules))
+	if(!active)
 		return std::nullopt;
 	const auto it = rules["skills"].Struct().find(std::string(skillId));
 	if(it == rules["skills"].Struct().end())
@@ -83,6 +82,11 @@ std::optional<SkillDefinition> perkSkill(const JsonNode & rules, std::string_vie
 	SkillDefinition result;
 	parseSkill(it->second, result);
 	return result;
+}
+
+std::optional<SkillDefinition> perkSkill(const JsonNode & rules, std::string_view skillId)
+{
+	return ValidatedPerkRules(rules).skill(skillId);
 }
 
 std::optional<PerkDefinition> perkDefinition(const JsonNode & rules, std::string_view skillId,

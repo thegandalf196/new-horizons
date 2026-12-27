@@ -56,6 +56,10 @@ public:
 	void bindCapturedRules(std::shared_ptr<const nativeRules::CapturedPerkRules> rules);
 	const std::shared_ptr<const nativeRules::CapturedPerkRules> & capturedOwner() const { return capturedRules; }
 	const CompiledPerkCatalogue * compiledCatalogue() const;
+	/// A Skill or perk of the hero's own rules. These were checked when they were captured, so this is
+	/// fast enough for a window that shows every perk again after each change.
+	std::optional<SkillDefinition> findSkill(std::string_view skillId) const;
+	std::optional<PerkDefinition> findPerk(std::string_view skillId, std::string_view perkId) const;
 	bool hasSelection(const PerkId & id) const;
 	const CompiledPerkDefinition * selectedDefinition(const PerkId & id) const;
 

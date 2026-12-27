@@ -215,6 +215,7 @@ public:
 	ValidatedPerkRules(ValidatedPerkRules &&) = delete;
 	ValidatedPerkRules & operator=(ValidatedPerkRules &&) = delete;
 	std::optional<PerkDefinition> definition(std::string_view skillId, std::string_view perkId) const;
+	std::optional<SkillDefinition> skill(std::string_view skillId) const;
 	/// Codec compatibility only: this sealed view already admitted the unchanged catalogue.
 	void validateWeightedSerialization(bool supported, bool r2Supported = false,
 		bool strictSupported = false, bool optionalRerollSupported = false, bool passiveFactionSupported = false) const;
@@ -222,6 +223,8 @@ public:
 
 /// Parse one saved skill from a validated registry.  The returned value owns
 /// copies of all data and therefore remains stable if the source is changed.
+/// Checks the complete registry at every call, which takes milliseconds: for the rules of a
+/// hero ask PerkState::findSkill() and PerkState::findPerk() instead.
 DLL_LINKAGE std::optional<SkillDefinition> perkSkill(const JsonNode & rules, std::string_view skillId);
 
 /// Parse one saved perk from a validated registry.  Effects remain raw JSON;
