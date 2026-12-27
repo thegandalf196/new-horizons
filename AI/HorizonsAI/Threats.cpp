@@ -165,8 +165,7 @@ void Threats::look(CCallback & cb)
 {
 	const int today = cb.getCalendar().getCurrentDay();
 	const auto heroes = cb.getHeroesInfo();
-	const bool match = MatchPlan::read(cb).has_value();
-	const double margin = match ? adventureSettings().tournament.rivalStrength : 1;
+	const double margin = MatchPlan::read(cb) ? adventureSettings().tournament.rivalStrength : 1;
 	std::set<ObjectInstanceID> seen;
 	for(const auto * enemy : visibleEnemies(cb))
 	{
@@ -179,10 +178,10 @@ void Threats::look(CCallback & cb)
 	}
 	std::erase_if(sightings, [&](const auto & entry)
 	{
-		// Seen earlier today, a hero that is gone now was beaten or moved by ourselves; enemies do not move in our turn.
-		// Where the hero is the match, a rival it only lost sight of stays in mind: the game remembers it for us.
+		// Enemies do not move in our turn. One seen earlier today was beaten or moved by ourselves, unless we only lost
+		// sight of it: then the game remembers it for us.
 		const int age = today - entry.second.day;
-		return !seen.contains(entry.first) && (age <= 0 ? !match || !cb.getHeroSightings().contains(entry.first) : age > adventureSettings().safety.memoryDays);
+		return !seen.contains(entry.first) && (age <= 0 ? !cb.getHeroSightings().contains(entry.first) : age > adventureSettings().safety.memoryDays);
 	});
 }
 

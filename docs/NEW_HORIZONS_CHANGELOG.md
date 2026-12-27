@@ -65,6 +65,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Strike petrifies before its blow loses that blow, and its action is spent. The defender
   has nothing to answer and keeps its retaliation.
 
+### Computer players
+
+- **Computer heroes remember who they just saw.** With Fog of War, a computer hero that
+  walked away from a stronger enemy forgot it at once and could stop within its reach.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

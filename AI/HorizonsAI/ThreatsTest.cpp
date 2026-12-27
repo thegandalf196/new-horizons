@@ -15,6 +15,7 @@
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/pathfinder/CGPathNode.h"
@@ -526,6 +527,44 @@ TEST_F(HorizonsAttack, aTownOutOfSightIsLookedAtBeforeItIsEntered)
 	ASSERT_TRUE(wary);
 	ASSERT_EQ(wary->objective.object, town->id);
 	EXPECT_EQ(away(wary->steps.back()), sight) << "it stops where it sees the town";
+}
+
+/// A hero that walks on loses sight of an enemy, which still stands where it was.
+TEST_F(HorizonsThreats, anEnemyAHeroWalkedAwayFromIsNotForgottenTheSameDay)
+{
+	startWithMap(meeting(400));
+	revealMap(red);
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	gameState()->heroSightings.start(*gameState());
+	const auto * hero = findHeroAt({10, 10, 0});
+	const auto * enemy = findHeroByOwner(blue);
+	const auto place = enemy->visitablePos();
+	const auto beside = hero->visitablePos();
+	const auto put = [&](const CGHeroInstance & who, const int3 & tile)
+	{
+		ChangeObjPos relocate;
+		relocate.objid = who.id;
+		relocate.nPos = tile;
+		relocate.initiator = who.getOwner();
+		gameState()->apply(relocate);
+	};
+	const auto cb = makeCallback(red);
+	ASSERT_TRUE(cb->isSeenNow(place));
+	horizons::Strategy strategy;
+	strategy.reconsider(*cb);
+	ASSERT_NE(strategy.threats().endangers(*cb, beside, 1), nullptr);
+
+	put(*hero, int3(60, 60, 0));
+	ASSERT_FALSE(cb->isSeenNow(place));
+	strategy.reconsider(*cb);
+	EXPECT_NE(strategy.threats().endangers(*cb, beside, 1), nullptr);
+
+	put(*enemy, int3(5, 65, 0));
+	put(*hero, beside);
+	ASSERT_TRUE(cb->isSeenNow(place));
+	strategy.reconsider(*cb);
+	EXPECT_EQ(strategy.threats().endangers(*cb, beside, 1), nullptr) << "nobody stands there any more";
 }
 
 TEST_F(HorizonsThreats, theSettingSaysWhichGoalsOutOfSightAreLookedAtAgain)
