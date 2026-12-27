@@ -13,6 +13,7 @@
 
 class CGameState;
 class CGObjectInstance;
+class TeamSight;
 struct CPackForClient;
 
 /// Sight that outlasts its cause, such as a visited observatory: the team watches the disc until a day ends.
@@ -84,6 +85,8 @@ public:
 	void watchUntil(const TimedWatch & watch, int lastDay);
 	void darkenUntil(const DarkArea & area, int lastDay);
 
+	/// Answers for one team about many tiles, with the team looked up once. Take a new one after every pack.
+	TeamSight sightOf(const CGameState & gs, TeamID team) const;
 	/// The team has explored the tile and watches it; in the dark, from close by.
 	bool isSeenNow(const CGameState & gs, TeamID team, const int3 & tile) const;
 	/// Stage CONCEAL: this hero or boat, standing on the tile, is out of the player's sight.
@@ -93,6 +96,7 @@ public:
 
 private:
 	friend class SightWatchPackVisitor;
+	friend class TeamSight;
 
 	struct Source
 	{
@@ -152,4 +156,21 @@ private:
 	bool checked = false; ///< compare with a full rebuild at each turn start
 	size_t changedCounts = 0; ///< since the last turn start
 	uint64_t revision = 0;
+};
+
+/// What one team sees, see SightWatch::sightOf
+class DLL_LINKAGE TeamSight
+{
+	friend class SightWatch;
+
+	const MapTilesStorage<uint8_t> * explored = nullptr; ///< nullptr: the team knows nothing
+	const MapTilesStorage<SightWatch::TileCounts> * counts = nullptr; ///< nullptr: all explored land is seen
+
+	bool knows(const int3 & tile) const;
+
+public:
+	/// See SightWatch::isSeenNow
+	bool isSeenNow(const int3 & tile) const;
+	/// Explored, but nobody watches it now.
+	bool isRemembered(const int3 & tile) const;
 };

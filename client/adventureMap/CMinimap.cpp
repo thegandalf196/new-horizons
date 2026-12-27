@@ -30,14 +30,10 @@
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/TerrainHandler.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/SightWatch.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
-
-bool CMinimapInstance::isRemembered(const int3 & pos) const
-{
-	return GAME->interface()->cb->isVisible(pos) && !GAME->interface()->cb->isSeenNow(pos);
-}
 
 ColorRGBA CMinimapInstance::getTileColor(const int3 & pos, bool minimapShowHeroes) const
 {
@@ -85,7 +81,7 @@ void CMinimapInstance::refreshTile(const int3 &tile, bool minimapShowHeroes)
 		return;
 
 	if(!remembered.empty())
-		remembered[tile.y * GAME->interface()->cb->getMapSize().x + tile.x] = isRemembered(tile);
+		remembered[tile.y * GAME->interface()->cb->getMapSize().x + tile.x] = GAME->interface()->cb->getTeamSight().isRemembered(tile);
 	minimap->drawPoint(Point(tile.x, tile.y), getTileColor(tile, minimapShowHeroes));
 }
 
@@ -95,12 +91,14 @@ bool CMinimapInstance::refreshSight(bool minimapShowHeroes)
 		return false;
 
 	const int3 mapSizes = GAME->interface()->cb->getMapSize();
+	// Asked at every step of a hero, about every tile of the map.
+	const auto sight = GAME->interface()->cb->getTeamSight();
 	bool changed = false;
 	for (int y = 0; y < mapSizes.y; ++y)
 		for (int x = 0; x < mapSizes.x; ++x)
 		{
 			const int3 tile(x, y, level);
-			if(remembered[y * mapSizes.x + x] == isRemembered(tile))
+			if(remembered[y * mapSizes.x + x] == sight.isRemembered(tile))
 				continue;
 			refreshTile(tile, minimapShowHeroes);
 			changed = true;
@@ -116,10 +114,11 @@ void CMinimapInstance::redrawMinimap()
 	remembered.clear();
 	if(GAME->interface()->cb->distinguishesRememberedLand())
 	{
+		const auto sight = GAME->interface()->cb->getTeamSight();
 		remembered.resize(static_cast<size_t>(mapSizes.x) * mapSizes.y);
 		for (int y = 0; y < mapSizes.y; ++y)
 			for (int x = 0; x < mapSizes.x; ++x)
-				remembered[y * mapSizes.x + x] = isRemembered(int3(x, y, level));
+				remembered[y * mapSizes.x + x] = sight.isRemembered(int3(x, y, level));
 	}
 
 	for (int y = 0; y < mapSizes.y; ++y)
@@ -292,25 +291,32 @@ void CMinimap::update()
 	redraw();
 }
 
-void CMinimap::tick(uint32_t msPassed)
+bool CMinimap::followSight()
 {
-	// Land goes out of sight without any news about its tiles, for example behind a hero.
+	if(!minimap)
+		return false;
+
 	const auto revision = GAME->interface()->cb->getSightRevision();
 	const auto memory = GAME->interface()->cb->getMemoryRevision();
-	if(minimap && memoryRevision != memory && GAME->interface()->cb->answersFromMemory())
+	if(memoryRevision != memory && GAME->interface()->cb->answersFromMemory())
 	{
 		// A flag may change on land that was in sight all the time or still is not.
 		sightRevision = revision;
 		memoryRevision = memory;
 		minimap->redrawMinimap();
-		redraw();
-		return;
+		return true;
 	}
-	if(!minimap || sightRevision == revision)
-		return;
+	if(sightRevision == revision)
+		return false;
 
 	sightRevision = revision;
-	if(minimap->refreshSight(settings["adventure"]["minimapShowHeroes"].Bool()))
+	return minimap->refreshSight(settings["adventure"]["minimapShowHeroes"].Bool());
+}
+
+void CMinimap::tick(uint32_t msPassed)
+{
+	// Land goes out of sight without any news about its tiles, for example behind a hero.
+	if(followSight())
 		redraw();
 }
 
@@ -327,7 +333,10 @@ void CMinimap::onMapViewMoved(const Rect & visibleArea, int mapLevel)
 		update();
 	}
 	else
+	{
+		followSight(); // a step of a hero changes both, and one drawing shows both
 		redraw();
+	}
 }
 
 void CMinimap::setAIRadar(bool on)

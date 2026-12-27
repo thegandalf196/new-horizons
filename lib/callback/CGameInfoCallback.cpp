@@ -519,7 +519,12 @@ bool CGameInfoCallback::isSeenNow(int3 pos) const
 {
 	if(!distinguishesRememberedLand())
 		return isVisible(pos);
-	return gameState().sightWatch.isSeenNow(gameState(), gameState().getPlayerTeam(*getPlayerID())->id, pos);
+	return getTeamSight().isSeenNow(pos);
+}
+
+TeamSight CGameInfoCallback::getTeamSight() const
+{
+	return gameState().sightWatch.sightOf(gameState(), gameState().getPlayerTeam(*getPlayerID())->id);
 }
 
 uint64_t CGameInfoCallback::getSightRevision() const

@@ -432,15 +432,44 @@ bool SightWatch::isDark(TeamID team, const int3 & tile) const
 	return grid != counts.end() && grid->second.tiles[tile].dark > 0;
 }
 
+TeamSight SightWatch::sightOf(const CGameState & gs, TeamID team) const
+{
+	TeamSight sight;
+	const auto known = gs.teams.find(team);
+	if(known == gs.teams.end())
+		return sight;
+	sight.explored = &known->second.fogOfWarMap;
+	if(active())
+		sight.counts = &counts.at(team).tiles;
+	return sight;
+}
+
 bool SightWatch::isSeenNow(const CGameState & gs, TeamID team, const int3 & tile) const
 {
-	const auto known = gs.teams.find(team);
-	if(known == gs.teams.end() || !gs.getMap().isInTheMap(tile) || !known->second.fogOfWarMap[tile])
+	return sightOf(gs, team).isSeenNow(tile);
+}
+
+bool TeamSight::knows(const int3 & tile) const
+{
+	if(!explored)
 		return false;
-	if(!active())
+	const auto & size = explored->size();
+	return tile.x >= 0 && tile.y >= 0 && tile.z >= 0 && tile.x < size.x && tile.y < size.y && tile.z < size.z && (*explored)[tile];
+}
+
+bool TeamSight::isSeenNow(const int3 & tile) const
+{
+	if(!knows(tile))
+		return false;
+	if(!counts)
 		return true;
-	const auto & tileCounts = counts.at(team).tiles[tile];
+	const auto & tileCounts = (*counts)[tile];
 	return (tileCounts.dark ? tileCounts.nearby : tileCounts.all) > 0;
+}
+
+bool TeamSight::isRemembered(const int3 & tile) const
+{
+	return knows(tile) && !isSeenNow(tile);
 }
 
 bool SightWatch::conceals(const CGameState & gs, const CGObjectInstance & object, const int3 & tile, PlayerColor player) const

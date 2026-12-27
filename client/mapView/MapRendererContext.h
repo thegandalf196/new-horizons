@@ -31,7 +31,7 @@ public:
 	bool isInMap(const int3 & coordinates) const override;
 	bool isVisible(const int3 & coordinates) const override;
 	bool showRememberedLand() const override;
-	bool isSeenNow(const int3 & coordinates) const override;
+	TeamSight getSight() const override;
 	bool tileAnimated(const int3 & coordinates) const override;
 
 	bool isActiveHero(const CGObjectInstance* obj) const override;

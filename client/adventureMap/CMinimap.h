@@ -32,7 +32,6 @@ class CMinimapInstance : public CIntObject
 	//and redrawMinimap() calls this once per tile of the entire map
 	ColorRGBA getTileColor(const int3 & pos, bool minimapShowHeroes) const;
 
-	bool isRemembered(const int3 & pos) const;
 public:
 	void redrawMinimap();
 	CMinimapInstance(const Point & position, const Point & dimensions, int level);
@@ -62,6 +61,8 @@ class CMinimap : public CIntObject
 	void hover(bool on) override;
 	void mouseDragged(const Point & cursorPosition, const Point & lastUpdateDistance) override;
 	std::vector<ObjectInstanceID> getVisibleHeroes();
+	/// Brings the picture up to date with what is seen and remembered now. Returns whether it changed.
+	bool followSight();
 
 	/// relocates center of adventure map screen to currently hovered tile
 	void moveAdvMapSelection(const Point & positionGlobal);

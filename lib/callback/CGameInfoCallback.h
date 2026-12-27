@@ -17,6 +17,7 @@ struct SThievesGuildInfo;
 class ITranslator;
 class CPathfinder;
 class RememberedMap;
+class TeamSight;
 class Player;
 
 class DLL_LINKAGE CGameInfoCallback : public MapInfoCallback
@@ -79,6 +80,8 @@ public:
 	bool isSeenNow(int3 pos) const;
 	/// It watches any part of the object. Always true for the player's own.
 	bool isSeenNow(const CGObjectInstance * obj) const;
+	/// The same answers for many tiles. Asked only with distinguishesRememberedLand(); take a new one after every pack.
+	TeamSight getTeamSight() const;
 	/// Changes with every change of what any team sees now, so that a picture of it can be kept.
 	uint64_t getSightRevision() const;
 	/// Another number after every change of what the player remembers of objects out of sight; the same while

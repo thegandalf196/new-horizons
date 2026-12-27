@@ -372,6 +372,34 @@ TEST_F(SightWatchTest, ATimedWatchLastsUntilItsLastDay)
 	EXPECT_FALSE(seen());
 }
 
+TEST_F(SightWatchTest, OneLookAnswersForEveryTile)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	const CCallback red(gameState(), SIGHT_RED, nullptr);
+	watch().start(*gameState(), SightWatch::Stage::CONCEAL);
+	auto * hero = findHeroByOwner(SIGHT_RED);
+	ASSERT_NO_FATAL_FAILURE(move(*hero, {3, 70, 0}, TryMoveHero::TELEPORTATION));
+
+	const auto sight = red.getTeamSight();
+	const int3 size = red.getMapSize();
+	int seen = 0;
+	int remembered = 0;
+	// one tile more on each side, as the edge of the view asks for them
+	for(int z = -1; z <= size.z; ++z)
+		for(int x = -1; x <= size.x; ++x)
+			for(int y = -1; y <= size.y; ++y)
+			{
+				const int3 tile(x, y, z);
+				ASSERT_EQ(sight.isSeenNow(tile), red.isSeenNow(tile)) << tile.toString();
+				ASSERT_EQ(sight.isRemembered(tile), red.isInTheMap(tile) && red.isVisible(tile) && !red.isSeenNow(tile)) << tile.toString();
+				seen += sight.isSeenNow(tile);
+				remembered += sight.isRemembered(tile);
+			}
+	EXPECT_GT(seen, 0);
+	EXPECT_GT(remembered, 0);
+	EXPECT_FALSE(watch().sightOf(*gameState(), TeamID::NO_TEAM).isSeenNow(hero->visitablePos()));
+}
+
 TEST_F(SightWatchTest, OnlyTheWholeRuleShowsRememberedLand)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());

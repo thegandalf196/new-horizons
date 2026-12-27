@@ -17,6 +17,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the merchant looks at the next closest one. The price is the ordinary one, and rivals
   get the same service.
 
+### Fog of War
+
+- **Heroes walk more smoothly with Fog of War on.** Each step of a hero took much longer to
+  draw than without fog, on every kind of land and most of all on lava. A third to a
+  half of that extra time is gone.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

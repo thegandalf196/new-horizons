@@ -425,7 +425,7 @@ MapRendererRememberedLand::~MapRendererRememberedLand() = default;
 
 void MapRendererRememberedLand::prepareFrame(IMapRendererContext & context)
 {
-	shown = context.showRememberedLand();
+	sight = context.showRememberedLand() ? std::optional(context.getSight()) : std::nullopt;
 
 	const int factor = ENGINE->screenHandler().getScalingFactor();
 	if(factor != scalingFactor)
@@ -437,12 +437,17 @@ void MapRendererRememberedLand::prepareFrame(IMapRendererContext & context)
 	}
 }
 
-uint8_t MapRendererRememberedLand::checksum(IMapRendererContext & context, const int3 & coordinates, const NeighborTilesInfo * shroudInfo) const
+bool MapRendererRememberedLand::isWatched(const int3 & coordinates) const
 {
-	if(!shown || context.isSeenNow(coordinates))
+	return !sight || sight->isSeenNow(coordinates);
+}
+
+uint8_t MapRendererRememberedLand::checksum(const int3 & coordinates, const NeighborTilesInfo * shroudInfo) const
+{
+	if(isWatched(coordinates))
 		return NONE;
 
-	const NeighborTilesInfo watched(coordinates, [&context](const int3 & tile){ return context.isSeenNow(tile); });
+	const NeighborTilesInfo watched(coordinates, [this](const int3 & tile){ return isWatched(tile); });
 	const int bitmapID = watched.getBitmapID();
 
 	// The black shroud alone separates unexplored land from land that is watched up to the border.
@@ -922,11 +927,6 @@ static bool showsObjectsBeyondEdge(const IMapRendererContext & context, const in
 	return context.showBorder() && !context.getObjects(coordinates).empty() && context.isVisible(context.nearestInMap(coordinates));
 }
 
-static bool isWatchedBeyondEdge(const IMapRendererContext & context, const int3 & coordinates)
-{
-	return !context.showRememberedLand() || context.isSeenNow(context.nearestInMap(coordinates));
-}
-
 MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & context, const int3 & coordinates)
 {
 	// computes basic checksum to determine whether tile needs an update
@@ -939,7 +939,7 @@ MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & con
 		result[0] = rendererBorder.checksum(context, coordinates);
 		if(showsObjectsBeyondEdge(context, coordinates))
 		{
-			result[1] = isWatchedBeyondEdge(context, coordinates) ? 0 : 1; // differs from the empty border as well
+			result[1] = rendererRememberedLand.isWatched(context.nearestInMap(coordinates)) ? 0 : 1; // differs from the empty border as well
 			result[4] = rendererObjects.checksum(context, coordinates);
 		}
 		return result;
@@ -971,7 +971,7 @@ MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & con
 
 		if(!visible)
 			result[7] = rendererFow.checksum(context, coordinates, *neighborInfo);
-		result[rememberedLandChecksumIndex] = rendererRememberedLand.checksum(context, coordinates, neighborInfo ? &*neighborInfo : nullptr);
+		result[rememberedLandChecksumIndex] = rendererRememberedLand.checksum(coordinates, neighborInfo ? &*neighborInfo : nullptr);
 	}
 	return result;
 }
@@ -1013,7 +1013,7 @@ void MapRenderer::renderBeyondEdge(IMapRendererContext & context, Canvas & targe
 	if(!showsObjectsBeyondEdge(context, coordinates))
 		return;
 
-	if(isWatchedBeyondEdge(context, coordinates))
+	if(rendererRememberedLand.isWatched(context.nearestInMap(coordinates)))
 	{
 		rendererObjects.renderTile(context, target, coordinates);
 		return;

@@ -15,6 +15,7 @@
 #include "../../lib/Point.h"
 #include "../../lib/Rect.h"
 #include "../../lib/filesystem/ResourcePath.h"
+#include "../../lib/gameState/SightWatch.h"
 
 class ObjectInstanceID;
 class CGObjectInstance;
@@ -173,7 +174,7 @@ class MapRendererRememberedLand
 	int tilesInSheet = 0;
 	std::map<int, std::unique_ptr<Canvas>> masks; ///< by shroud bitmap, of the current scaling factor
 	int scalingFactor = 0;
-	bool shown = false;
+	std::optional<TeamSight> sight; ///< of this frame, nothing when remembered land is not told apart
 
 	const Canvas & getMask(const MapRendererFow & shroud, int bitmapID, std::unique_ptr<Canvas> & temporary);
 
@@ -186,8 +187,11 @@ public:
 
 	void prepareFrame(IMapRendererContext & context);
 
+	/// The tile keeps its colours. True for all of them when remembered land is not told apart.
+	bool isWatched(const int3 & coordinates) const;
+
 	/// shroudInfo: neighbour visibility of a tile that is not explored itself, or nullptr
-	uint8_t checksum(IMapRendererContext & context, const int3 & coordinates, const NeighborTilesInfo * shroudInfo) const;
+	uint8_t checksum(const int3 & coordinates, const NeighborTilesInfo * shroudInfo) const;
 
 	static constexpr int SHEET_SIDE = 16; ///< tiles in a row and in a column of the sheet
 	static constexpr int SHEET_CAPACITY = SHEET_SIDE * SHEET_SIDE;

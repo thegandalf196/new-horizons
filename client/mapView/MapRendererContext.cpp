@@ -24,6 +24,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/SightWatch.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapping/CMap.h"
@@ -136,9 +137,9 @@ bool MapRendererBaseContext::showRememberedLand() const
 	return !settingsSessionSpectate && GAME->interface()->cb->distinguishesRememberedLand();
 }
 
-bool MapRendererBaseContext::isSeenNow(const int3 & coordinates) const
+TeamSight MapRendererBaseContext::getSight() const
 {
-	return GAME->interface()->cb->isSeenNow(coordinates);
+	return GAME->interface()->cb->getTeamSight();
 }
 
 bool MapRendererBaseContext::isActiveHero(const CGObjectInstance * obj) const
