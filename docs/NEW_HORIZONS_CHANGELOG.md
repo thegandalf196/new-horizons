@@ -17,6 +17,11 @@ Fog, Flags and 126 New Artifacts
 playing without Fog of War. 0.97.0-beta.1 writes save format 1219 and accepts
 format 1209 and later. A game saved in it does not open in earlier versions.
 
+### Crashes fixed
+
+- **The campaign screen no longer closes the game.** This could happen when the mouse
+  passed over a campaign's picture.
+
 ### Fog of War
 
 - **New games start with Fog of War.** Switch it off in the NH Options tab. Campaigns

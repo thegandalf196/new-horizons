@@ -16,6 +16,7 @@
 #include "ISoundPlayer.h"
 
 #include "CMT.h"
+#include "VideoFrameBuffer.h"
 #include "../events/InputHandler.h"
 #include "GameEngine.h"
 #include "../render/Canvas.h"
@@ -311,18 +312,17 @@ bool CVideoInstance::loadNextFrame()
 	if(!frame)
 		return false;
 
-	uint8_t * data[4] = {};
-	int linesize[4] = {};
-
 	if(textureRGB)
 	{
-		av_image_alloc(data, linesize, scaledSize.x, scaledSize.y, AV_PIX_FMT_RGB32, 1);
-		sws_scale(sws, frame->data, frame->linesize, 0, getCodecContext()->height, data, linesize);
-		SDL_UpdateTexture(textureRGB, nullptr, data[0], linesize[0]);
-		av_freep(&data[0]);
+		const VideoFrameBuffer picture(scaledSize.x, scaledSize.y, AV_PIX_FMT_RGB32);
+		sws_scale(sws, frame->data, frame->linesize, 0, getCodecContext()->height, picture.data, picture.linesize);
+		SDL_UpdateTexture(textureRGB, nullptr, picture.data[0], picture.linesize[0]);
 	}
 	if(surface)
 	{
+		uint8_t * data[4] = {};
+		int linesize[4] = {};
+
 		// Avoid buffer overflow caused by sws_scale():
 		// http://trac.ffmpeg.org/ticket/9254
 

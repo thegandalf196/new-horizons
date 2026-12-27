@@ -827,6 +827,7 @@ set(vcmiclientcommon_HEADERS
 
 	ArtifactsUIController.h
 	CMT.h
+	VideoFrameBuffer.h
 	CPlayerInterface.h
 	DialogGateWait.h
 	GameEngine.h

@@ -15,6 +15,7 @@
 #include "ISoundPlayer.h"
 
 #include "CMT.h"
+#include "VideoFrameBuffer.h"
 #include "../events/InputHandler.h"
 #include "GameEngine.h"
 #include "../render/Canvas.h"
@@ -307,25 +308,24 @@ bool CVideoInstance::loadNextFrame()
 	if(!frame)
 		return false;
 
-	uint8_t * data[4] = {};
-	int linesize[4] = {};
-
 	if(textureYUV)
 	{
-		av_image_alloc(data, linesize, dimensions.x, dimensions.y, AV_PIX_FMT_YUV420P, 1);
-		sws_scale(sws, frame->data, frame->linesize, 0, getCodecContext()->height, data, linesize);
-		SDL_UpdateYUVTexture(textureYUV, nullptr, data[0], linesize[0], data[1], linesize[1], data[2], linesize[2]);
-		av_freep(&data[0]);
+		const VideoFrameBuffer picture(dimensions.x, dimensions.y, AV_PIX_FMT_YUV420P);
+		sws_scale(sws, frame->data, frame->linesize, 0, getCodecContext()->height, picture.data, picture.linesize);
+		SDL_UpdateYUVTexture(textureYUV, nullptr, picture.data[0], picture.linesize[0],
+			picture.data[1], picture.linesize[1], picture.data[2], picture.linesize[2]);
 	}
 	if(textureRGB)
 	{
-		av_image_alloc(data, linesize, dimensions.x, dimensions.y, AV_PIX_FMT_RGB32, 1);
-		sws_scale(sws, frame->data, frame->linesize, 0, getCodecContext()->height, data, linesize);
-		SDL_UpdateTexture(textureRGB, nullptr, data[0], linesize[0]);
-		av_freep(&data[0]);
+		const VideoFrameBuffer picture(dimensions.x, dimensions.y, AV_PIX_FMT_RGB32);
+		sws_scale(sws, frame->data, frame->linesize, 0, getCodecContext()->height, picture.data, picture.linesize);
+		SDL_UpdateTexture(textureRGB, nullptr, picture.data[0], picture.linesize[0]);
 	}
 	if(surface)
 	{
+		uint8_t * data[4] = {};
+		int linesize[4] = {};
+
 		// Avoid buffer overflow caused by sws_scale():
 		// http://trac.ffmpeg.org/ticket/9254
 
