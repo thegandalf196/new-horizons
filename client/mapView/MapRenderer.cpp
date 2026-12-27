@@ -916,6 +916,17 @@ void MapRenderer::prepareFrame(IMapRendererContext & context)
 	rendererRememberedLand.prepareFrame(context);
 }
 
+/// Known as soon as the tile of the map next to it is known
+static bool showsObjectsBeyondEdge(const IMapRendererContext & context, const int3 & coordinates)
+{
+	return context.showBorder() && !context.getObjects(coordinates).empty() && context.isVisible(context.nearestInMap(coordinates));
+}
+
+static bool isWatchedBeyondEdge(const IMapRendererContext & context, const int3 & coordinates)
+{
+	return !context.showRememberedLand() || context.isSeenNow(context.nearestInMap(coordinates));
+}
+
 MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & context, const int3 & coordinates)
 {
 	// computes basic checksum to determine whether tile needs an update
@@ -926,6 +937,11 @@ MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & con
 	if(!context.isInMap(coordinates))
 	{
 		result[0] = rendererBorder.checksum(context, coordinates);
+		if(showsObjectsBeyondEdge(context, coordinates))
+		{
+			result[1] = isWatchedBeyondEdge(context, coordinates) ? 0 : 1; // differs from the empty border as well
+			result[4] = rendererObjects.checksum(context, coordinates);
+		}
 		return result;
 	}
 
@@ -991,11 +1007,30 @@ Canvas MapRenderer::takeRememberedLand()
 	return rendererRememberedLand.takeSheet();
 }
 
+void MapRenderer::renderBeyondEdge(IMapRendererContext & context, Canvas & target, const int3 & coordinates)
+{
+	rendererBorder.renderTile(context, target, coordinates);
+	if(!showsObjectsBeyondEdge(context, coordinates))
+		return;
+
+	if(isWatchedBeyondEdge(context, coordinates))
+	{
+		rendererObjects.renderTile(context, target, coordinates);
+		return;
+	}
+
+	// The stone keeps its color; only the part of a remembered structure is darkened.
+	Canvas objects(Point(32, 32), CanvasScalingPolicy::AUTO);
+	rendererObjects.renderTile(context, objects, coordinates);
+	rendererRememberedLand.darken(rendererFow, objects, rememberedWhole);
+	target.drawTransparent(objects, Point(0, 0), 1.0);
+}
+
 void MapRenderer::renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates, const Canvas * rememberedLand)
 {
 	if(!context.isInMap(coordinates))
 	{
-		rendererBorder.renderTile(context, target, coordinates);
+		renderBeyondEdge(context, target, coordinates);
 		return;
 	}
 

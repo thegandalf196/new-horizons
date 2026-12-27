@@ -186,8 +186,12 @@ const TerrainTile & MapRendererBaseContext::getMapTile(const int3 & coordinates)
 
 const MapRendererBaseContext::MapObjectsList & MapRendererBaseContext::getObjects(const int3 & coordinates) const
 {
-	assert(isInMap(coordinates));
 	return viewState.objects[coordinates];
+}
+
+int3 MapRendererBaseContext::nearestInMap(const int3 & coordinates) const
+{
+	return viewState.objects.nearestInMap(coordinates);
 }
 
 const CGObjectInstance * MapRendererBaseContext::getObject(ObjectInstanceID objectID) const
@@ -459,10 +463,7 @@ MapRendererAdventureFadingContext::MapRendererAdventureFadingContext(const MapRe
 
 bool MapRendererAdventureFadingContext::tileAnimated(const int3 & coordinates) const
 {
-	if(!isInMap(coordinates))
-		return false;
-
-	auto objects = getObjects(coordinates);
+	const auto & objects = getObjects(coordinates);
 	if(vstd::contains(objects, target))
 		return true;
 
@@ -494,10 +495,7 @@ size_t MapRendererAdventureMovingContext::objectGroupIndex(ObjectInstanceID obje
 
 bool MapRendererAdventureMovingContext::tileAnimated(const int3 & coordinates) const
 {
-	if(!isInMap(coordinates))
-		return false;
-
-	auto objects = getObjects(coordinates);
+	const auto & objects = getObjects(coordinates);
 	if(vstd::contains(objects, target))
 		return true;
 

@@ -44,8 +44,11 @@ public:
 	/// returns tile by selected coordinates. Coordinates MUST be valid
 	virtual const TerrainTile & getMapTile(const int3 & coordinates) const = 0;
 
-	/// returns all objects visible on specified tile
+	/// returns all objects visible on specified tile. Beyond the edge of the map, those that reach over it
 	virtual const MapObjectsList & getObjects(const int3 & coordinates) const = 0;
+
+	/// returns the tile of the map next to one beyond its edge
+	virtual int3 nearestInMap(const int3 & coordinates) const = 0;
 
 	/// returns specific object by ID, or nullptr if not found
 	virtual const CGObjectInstance * getObject(ObjectInstanceID objectID) const = 0;

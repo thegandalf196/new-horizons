@@ -260,6 +260,8 @@ class MapRenderer
 	GovernorBorderOverlay governorBorder;
 
 	void renderLand(IMapRendererContext & context, Canvas & target, const int3 & coordinates);
+	/// The border, and what a weekly structure at the edge of the map shows on it
+	void renderBeyondEdge(IMapRendererContext & context, Canvas & target, const int3 & coordinates);
 
 public:
 	using TileChecksum = std::array<uint8_t, 10>;

@@ -9,8 +9,9 @@
  */
 #pragma once
 
+#include "MapObjectLists.h"
+
 #include "../../lib/GameConstants.h"
-#include "../../lib/mapping/MapTilesStorage.h"
 #include "../../lib/int3.h"
 
 #include <boost/container/small_vector.hpp>
@@ -66,7 +67,7 @@ public:
 	using MapObjectsList = std::vector<MapObject>;
 	using ObjectTilesList = boost::container::small_vector<int3, 16>;
 
-	MapTilesStorage<MapObjectsList> objects;
+	MapObjectLists<MapObjectsList> objects;
 	std::map<ObjectInstanceID, ObjectTilesList> usedTiles;
 	/// What was added, and where it stood. Only to compare: the object may be gone.
 	std::map<ObjectInstanceID, std::pair<const CGObjectInstance *, int3>> shown;

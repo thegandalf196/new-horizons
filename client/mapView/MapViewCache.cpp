@@ -131,7 +131,7 @@ void MapViewCache::invalidate(const std::shared_ptr<IMapRendererContext> & conte
 
 			int3 tile(entry.tileX, entry.tileY, cachedLevel);
 
-			if(context->isInMap(tile) && vstd::contains(context->getObjects(tile), object))
+			if(vstd::contains(context->getObjects(tile), object))
 				entry = TileChecksum{};
 		}
 	}

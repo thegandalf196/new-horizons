@@ -39,6 +39,7 @@ public:
 
 	const TerrainTile & getMapTile(const int3 & coordinates) const override;
 	const MapObjectsList & getObjects(const int3 & coordinates) const override;
+	int3 nearestInMap(const int3 & coordinates) const override;
 	const CGObjectInstance * getObject(ObjectInstanceID objectID) const override;
 	const CGPath * currentPath() const override;
 

@@ -20,6 +20,7 @@
 
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CRewardableObject.h"
 #include "../../lib/mapping/CMap.h"
 
 MapRendererContextState::MapRendererContextState()
@@ -67,20 +68,28 @@ bool MapRendererContextState::isBelow(ObjectInstanceID left, ObjectInstanceID ri
 	return CMap::compareObjectBlitOrder(leftObject, rightObject);
 }
 
+/// The flag of a weekly structure may stand above the top row of the map, and its owner has to be seen there too.
+static bool reachesOverMapEdge(const CGObjectInstance & object)
+{
+	const auto * rewardable = dynamic_cast<const CRewardableObject *>(&object);
+	return rewardable && rewardable->isWeeklyStructure();
+}
+
 void MapRendererContextState::place(const CGObjectInstance & object)
 {
 	const auto inOrder = [this](ObjectInstanceID left, ObjectInstanceID right) { return isBelow(left, right); };
 	const int3 anchor = object.anchorPos();
 	shown[object.id] = {&object, anchor};
+	const bool overEdge = reachesOverMapEdge(object);
 	for(int fx = 0; fx < object.getWidth(); ++fx)
 	{
 		for(int fy = 0; fy < object.getHeight(); ++fy)
 		{
 			const int3 currTile(anchor.x - fx, anchor.y - fy, anchor.z);
 
-			if(GAME->interface()->cb->isInTheMap(currTile) && object.coveringAt(currTile))
+			if((overEdge || objects.isInMap(currTile)) && object.coveringAt(currTile))
 			{
-				auto & container = objects[currTile];
+				auto & container = objects.edit(currTile);
 				container.insert(std::ranges::upper_bound(container, object.id, inOrder), object.id);
 				usedTiles[object.id].push_back(currTile);
 			}
@@ -106,7 +115,7 @@ void MapRendererContextState::addMovingObject(const CGObjectInstance * object, c
 
 			if(GAME->interface()->cb->isInTheMap(currTile))
 			{
-				auto & container = objects[currTile];
+				auto & container = objects.edit(currTile);
 				auto position = std::ranges::upper_bound(container, object->id, inOrder);
 				container.insert(position, object->id);
 
@@ -124,7 +133,7 @@ void MapRendererContextState::removeObject(ObjectInstanceID object)
 	if(tiles == usedTiles.end())
 		return;
 	for(const auto & usedTile : tiles->second)
-		vstd::erase(objects[usedTile], object);
+		objects.remove(usedTile, object);
 	usedTiles.erase(tiles);
 }
 

@@ -27,6 +27,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   dwelling out of your sight could show how many creatures a caravan had left there.
   It now shows what you last saw.
 
+### Adventure map pictures
+
+- **Flags show at the edge of the map.** The flag of a Windmill, Water Wheel or
+  Mystical Garden in the top rows of the map was cut off. The structure now shows
+  whole, over the stone border.
+
 ## 0.97.0-beta.1 — Released 2026-12-27
 
 Fog, Flags and 126 New Artifacts
