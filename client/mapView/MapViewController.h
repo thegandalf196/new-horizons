@@ -10,6 +10,7 @@
 #pragma once
 
 #include "IMapRendererObserver.h"
+#include "../../lib/constants/EntityIdentifiers.h"
 #include "../../lib/ConditionalWait.h"
 #include "../../lib/Point.h"
 
