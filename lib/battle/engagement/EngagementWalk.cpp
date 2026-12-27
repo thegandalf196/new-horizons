@@ -377,8 +377,8 @@ bool engagementPreempts(const CBattleInfoCallback & battle, EngagementParty & pa
 		outcome.blows.push_back(std::move(result));
 		if(!victimUnit->state().alive() || !actor.alive() || spent.ended)
 			return false;
-		// A stack about to answer the attacker's blow may have lost its answer to the strike.
-		if(attackersBlow && (!victimUnit->state().ableToRetaliate() || spent.answersLost[1]))
+		// The strike may have petrified the stack about to blow, or taken its answer.
+		if(!reactions::stillStrikes(victimUnit->state(), attackersBlow) || (attackersBlow && spent.answersLost[1]))
 			return false;
 	}
 	return true;
@@ -612,6 +612,10 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 			continue;
 		}
 		auto preempts = std::exchange(preempting, {});
+		if(blow.role == BlowRole::PRIMARY)
+			spent.blowCame = false;
+		else if(blow.role == BlowRole::RETALIATION && !spent.blowCame)
+			continue; // nothing came that it could answer
 		const bool attackersBlow = blow.actor == engagement.attacker;
 		auto * actorUnit = party.get(blow.actor);
 		const auto ward = blow.ward;
@@ -640,6 +644,7 @@ Outcome walk(const CBattleInfoCallback & battle, const Engagement & engagement, 
 			continue;
 		}
 		auto result = engagementStrike(view, party, blow, index, *actorUnit, *victimUnit, roll, chances, spent, outcome);
+		spent.blowCame = spent.blowCame || blow.role == BlowRole::PRIMARY;
 		walkRecord(engagement, outcome, blow.victim, attackersBlow, result.damage, result.kills);
 		outcome.blows.push_back(std::move(result));
 		if(std::ranges::any_of(engagement.shares, [index](const Share & share)

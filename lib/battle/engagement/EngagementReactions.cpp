@@ -21,6 +21,11 @@ int battlecraftPreemptive(const CBattleInfoCallback & battle, const Unit & attac
 		battle.battleGetRound());
 }
 
+bool stillStrikes(const Unit & actor, bool answering)
+{
+	return answering ? actor.ableToRetaliate() : actor.canMove();
+}
+
 std::vector<Blow> preempts(const CBattleInfoCallback & battle, const Unit & actor, const Unit & victim, const Blow & provoking)
 {
 	std::vector<Blow> result;

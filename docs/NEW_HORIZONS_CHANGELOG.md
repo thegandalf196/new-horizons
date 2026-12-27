@@ -61,6 +61,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **A petrified stack no longer strikes back.** When a Pre-emptive Strike petrified a
   stack that was about to answer, it still answered. It now stays petrified and does not.
+- **Neither does a petrified attacker strike.** An attacker that Brace or a Pre-emptive
+  Strike petrifies before its blow loses that blow, and its action is spent. The defender
+  has nothing to answer and keeps its retaliation.
 
 ## 0.97.0-beta.2 — Released 2026-12-27
 

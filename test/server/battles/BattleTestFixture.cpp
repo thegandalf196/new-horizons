@@ -118,7 +118,8 @@ void RecordingGameServer::record(CPackForClient & pack)
 		return;
 	}
 
-	if(!recording)
+	// A test may have cleared the casts it read; what follows belongs to none of them.
+	if(!recording || casts.empty())
 		return;
 
 	if(const auto * log = dynamic_cast<const BattleLogMessage *>(&pack))

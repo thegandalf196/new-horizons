@@ -1172,6 +1172,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	int begun = -1; // the attacker's blow whose target and conditions below were read
 	const CStack * attackTarget = nullptr;
 	bool frozenBeforeHit = false, featheredBeforeHit = false;
+	bool blowCame = false; // the attacker's latest blow was struck, so it can be answered
 	for(const auto & blow : engagement.blows)
 	{
 		const bool answer = blow.role == BlowRole::FIRST_STRIKE || blow.role == BlowRole::RETALIATION;
@@ -1193,6 +1194,8 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			featheredBeforeHit = newHorizonsCoordinatedMarks::deniesRetaliation(battle,
 				BattleAttackInfo(stack, attackTarget, movementResult.distance, false));
 		}
+		if(blow.role == BlowRole::PRIMARY)
+			blowCame = false;
 		if(blow.role == BlowRole::FIRST_STRIKE)
 		{
 			if(!firstStrike || !openingAttackTarget->ableToRetaliate() || stack->isInvincible() || longWeaponAttack || longReachAttack)
@@ -1213,14 +1216,14 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		{
 			// No distance on later blows. The originally selected Ward goes to makeAttack so Protect can
 			// consume its first interception atomically; attackTarget is the recipient that answers.
-			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .distance = (i ? 0 : movementResult.distance), .voluntaryFlightDistance = (i ? 0 : movementResult.voluntaryFlightDistance), .attackIndex = i, .first = i == 0, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .manaLeechSequenceSpent = &manaLeechSequenceSpent, .dreadCavalryDamagePercent = dreadCavalry.percent}, &destroyedEnemy, &relentlessAssault, nullptr, &dreadCavalry, &completedPrimaryTarget);
+			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .distance = (i ? 0 : movementResult.distance), .voluntaryFlightDistance = (i ? 0 : movementResult.voluntaryFlightDistance), .attackIndex = i, .first = i == 0, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .manaLeechSequenceSpent = &manaLeechSequenceSpent, .dreadCavalryDamagePercent = dreadCavalry.percent, .struck = &blowCame}, &destroyedEnemy, &relentlessAssault, nullptr, &dreadCavalry, &completedPrimaryTarget);
 			if(armorerLastStandEndedActivation(stack))
 				break;
 
 			if(const auto ferocity = ferocityApplied ? nullptr : stack->getBonus(Selector::type()(BonusType::FEROCITY)))
 				ferocityApplied = defenderInitialQuantity - destinationStack->getCount() >= (ferocity->parameters ? ferocity->parameters->toNumber() : 1);
 		}
-		else if(blow.role == BlowRole::RETALIATION)
+		else if(blow.role == BlowRole::RETALIATION && blowCame)
 		{
 			//we check retaliation twice, so if it unblocked during attack it will work only on next attack
 			bool counterBlocked = stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION);
@@ -2846,8 +2849,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				.counter = true, .retaliation = true, .preemptiveDamagePercent = percent});
 			if(!attacker->alive() || armorerLastStandEndedActivation(attacker) || !defender->alive())
 				return;
-			// The strike may have petrified a stack that was about to answer: it answers no more.
-			if(attack.counter && !attacker->ableToRetaliate())
+			if(!battle::engagement::reactions::stillStrikes(*attacker, attack.counter))
 				return;
 		}
 	}
@@ -2860,7 +2862,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	{
 		makeAttack(battle, defender, attacker, {.targetHex = attacker->getPosition(), .first = true,
 			.counter = true, .retaliation = true, .brace = true});
-		if(!attacker->alive() || armorerLastStandEndedActivation(attacker) || (defender && !defender->alive()))
+		if(!attacker->alive() || armorerLastStandEndedActivation(attacker) || (defender && !defender->alive())
+			|| !battle::engagement::reactions::stillStrikes(*attacker, false))
 			return;
 	}
 
@@ -3283,6 +3286,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	battleCreatureKillRewards::recordHostileKills(battle, *attacker, bat.bsa, attack.hostileCreatureKills);
 	battleFocusMagic::capturePresentation(bat, *attacker);
 	consecrated.redemption.record(battle, bat.bsa);
+	if(attack.struck)
+		*attack.struck = true;
 	if(stormHeraldHits.empty())
 		battleCreatureKillRewards::publishStrike(*gameHandler, battle, bat, soulHarvestGrowth);
 	else

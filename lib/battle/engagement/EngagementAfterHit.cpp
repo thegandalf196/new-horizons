@@ -191,6 +191,10 @@ std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, co
 	const auto spells = actor.getBonuses(Selector::type()(BonusType::SPELL_AFTER_ATTACK));
 	auto toCast = attackAbilityQueries::spellsForAttackCasting(spells, victim);
 	toCast.insert(additional.begin(), additional.end());
+	// The battle knows no unit on the hex a walked one moved to: whether a spell can be cast is
+	// asked about the live unit then.
+	const auto * live = battle.battleGetUnitByID(victim.unitId());
+	const auto & aimedAt = live && live->getPosition() != victim.getPosition() ? *live : victim;
 	for(const auto spellID : toCast)
 	{
 		const auto ability = attackAbilityQueries::parameters(actor, BonusType::SPELL_AFTER_ATTACK, spellID, ranged);
@@ -202,7 +206,7 @@ std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, co
 		const auto * spell = spellID.toSpell();
 		if(!spell)
 			continue;
-		AfterHitCast cast(battle, *spell, ability.spellLevel, actor, victim);
+		AfterHitCast cast(battle, *spell, ability.spellLevel, actor, aimedAt);
 		if(!cast.mechanics || !cast.mechanics->canBeCastAt(cast.target))
 			continue;
 		// rollSpellAfterAttack: a whole chance draws a roll that cannot fail.

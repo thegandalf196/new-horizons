@@ -52,7 +52,79 @@ protected:
 		state.secondaryTargetUnitId = secondary;
 		battle()->setHeroOrderState(BattleSide::DEFENDER, state);
 	}
+
+	/// Attacks met first by Brace or by a Pre-emptive Strike that petrifies the attacker half the
+	/// time. `judge` receives each attack that `petrified` describes: the attacker lost its blow or made it.
+	void meetPetrifyingStrikes(bool petrified, const std::function<void(const CStack *, const CStack *)> & judge)
+	{
+		int judged = 0;
+		const auto petrifying = [](CStack *, CStack * defender)
+		{
+			grant(defender, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::STONE_GAZE)));
+		};
+		afterAttack = [&](const CStack * attacker, const CStack * defender)
+		{
+			ASSERT_TRUE(attacker->alive() && defender->alive());
+			ASSERT_FALSE(server.attacks.empty());
+			ASSERT_EQ(server.attacks.front().stackAttacking, defender->unitId()) << "the defender strikes first";
+			// An attacker petrified after two strikes was petrified by the answer: it had struck by then.
+			if((attacker->isFrozen() && strikesOf(defender) == 1) != petrified)
+				return;
+			judge(attacker, defender);
+			++judged;
+		};
+		for(int seedValue = 1; seedValue <= 20; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << "Brace, seed " << seedValue);
+			order(HeroCommand::BRACE);
+			ASSERT_NO_FATAL_FAILURE(checkMove("core:swordsman", 20, 20, seedValue, petrifying));
+		}
+		EXPECT_GT(std::exchange(judged, 0), 0) << "Brace";
+		// These attackers do not move, so the Brace still in force does not meet them.
+		verifyPair("core:swordsman", "core:swordsman", {{20, 20}}, [&](CStack * attacker, CStack * defender)
+		{
+			defending(defender);
+			petrifying(attacker, defender);
+		});
+		EXPECT_GT(judged, 0) << "Pre-emptive Strike";
+		afterAttack = {};
+	}
+
+	int64_t strikesOf(const CStack * stack) const
+	{
+		return std::ranges::count_if(server.attacks, [stack](const BattleAttack & made) { return made.stackAttacking == stack->unitId(); });
+	}
+
+	void startWithPreemptiveStrike()
+	{
+		startGame();
+		ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
+		startBattle();
+		beginCombat();
+	}
 };
+
+TEST_F(EngagementReactionsTest, AnAttackerPetrifiedBeforeItsBlowStrikesNotAndIsNotAnswered)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithPreemptiveStrike());
+	meetPetrifyingStrikes(true, [this](const CStack * attacker, const CStack * defender)
+	{
+		EXPECT_EQ(strikesOf(attacker), 0) << "a petrified attacker struck";
+		EXPECT_EQ(defender->counterAttacks.available(), 1) << "no blow came, so no retaliation is spent";
+		EXPECT_NE(battle()->battleActiveUnit(), attacker) << "the attacker's action is spent";
+	});
+}
+
+TEST_F(EngagementReactionsTest, AnAttackerThatCanStillActStrikesAndIsAnswered)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithPreemptiveStrike());
+	meetPetrifyingStrikes(false, [this](const CStack * attacker, const CStack * defender)
+	{
+		EXPECT_EQ(strikesOf(attacker), 1);
+		EXPECT_EQ(strikesOf(defender), 2) << "the strike before the blow and the answer to it";
+		EXPECT_EQ(defender->counterAttacks.available(), 0);
+	});
+}
 
 TEST_F(EngagementReactionsTest, BattlecraftStrikesBeforeTheBlowItAnswers)
 {

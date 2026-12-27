@@ -69,6 +69,7 @@ struct EngagementSpent
 	std::array<bool, 2> gaze{false, false}; ///< a Paralyzing Gaze token waits on the unit
 	std::array<bool, 2> defiant{false, false}; ///< each battle side's Armorer Defiant, used this walk
 	int64_t previousDamage = 0;
+	bool blowCame = false; ///< the attacker's latest blow was struck, so it can be answered
 	int64_t shotKills = 0; ///< creatures the attacker's own blows killed, spells after them aside
 	std::optional<bool> barrage; ///< whether a Relentless Barrage goes on, once its first blow is met
 	bool provokerFrozen = false; ///< the previous blow's victim was Frozen before it

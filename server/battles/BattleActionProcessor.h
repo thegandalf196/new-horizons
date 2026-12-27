@@ -172,6 +172,7 @@ class BattleActionProcessor : boost::noncopyable
 		int dreadCavalryDamagePercent = 100;
 		int defenderVoluntaryTravelDistance = 0; // Matching ordinary retaliation only.
 		int64_t * hostileCreatureKills = nullptr; // Action-local normal-sequence receipt, never passed to Barrage.
+		bool * struck = nullptr; // Set once the blow is struck; a blow lost to a pre-emptive strike leaves it alone.
 		bool heroVolley = false; // Orrin's Volley Command shot: never provokes Counterfire.
 		BattleHex rangedChainOrigin = BattleHex::INVALID;
 		std::optional<AttackBaseDamageRoll> * sharedBaseRoll = nullptr;
