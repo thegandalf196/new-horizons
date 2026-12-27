@@ -32,6 +32,11 @@ add_executable(nhMapObjectListsTest ../client/tests/MapObjectListsTest.cpp)
 target_link_libraries(nhMapObjectListsTest PRIVATE vcmi)
 add_test(NAME nhMapObjectListsTest COMMAND nhMapObjectListsTest)
 set_tests_properties(nhMapObjectListsTest PROPERTIES TIMEOUT 30 LABELS "client;render")
+# How a translucent pixel lands on a picture that is itself transparent; no SDL.
+add_executable(nhTranslucentPixelTest ../client/tests/TranslucentPixelTest.cpp)
+target_compile_features(nhTranslucentPixelTest PRIVATE cxx_std_20)
+add_test(NAME nhTranslucentPixelTest COMMAND nhTranslucentPixelTest)
+set_tests_properties(nhTranslucentPixelTest PROPERTIES TIMEOUT 30 LABELS "nh-pure;client;render")
 # The conversion of video pictures against its known writes past the end; no video file needed.
 if(ENABLE_VIDEO AND ffmpeg_LIBRARIES)
 	add_executable(nhVideoFrameBufferTest ../client/tests/VideoFrameBufferTest.cpp)

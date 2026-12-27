@@ -724,6 +724,8 @@ AssetGenerator::CanvasPtr AssetGenerator::createAcademyMapLayer(
 	EImageBlitMode layer) const
 {
 	static constexpr int MAP_IMAGE_SIZE = 192;
+	// Below this row the original shadows fall from its flag poles and loose rocks, which our towns do not have
+	static constexpr int BUILDING_SHADOW_END = 160;
 	const Point size(MAP_IMAGE_SIZE, MAP_IMAGE_SIZE);
 	const AnimationPath originalDef = originalAnimation.addPrefix("SPRITES/");
 	if(!CResourceHandler::get()->existsResource(originalDef))
@@ -742,7 +744,8 @@ AssetGenerator::CanvasPtr AssetGenerator::createAcademyMapLayer(
 	auto result = ENGINE->renderHandler().createImage(size, CanvasScalingPolicy::IGNORE);
 	Canvas canvas = result->getCanvas();
 	canvas.drawColor(Rect(Point(0, 0), size), ColorRGBA());
-	canvas.draw(originalLayer, Point(0, 0));
+	const bool shadow = layer == EImageBlitMode::ONLY_SHADOW_HIDE_FLAG_COLOR;
+	canvas.draw(originalLayer, Point(0, 0), Rect(0, 0, MAP_IMAGE_SIZE, shadow ? BUILDING_SHADOW_END : MAP_IMAGE_SIZE));
 	return result;
 }
 

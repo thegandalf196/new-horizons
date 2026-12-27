@@ -32,6 +32,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Flags show at the edge of the map.** The flag of a Windmill, Water Wheel or
   Mystical Garden in the top rows of the map was cut off. The structure now shows
   whole, over the stone border.
+- **No black marks beside Academy towns.** The shadows of Academy towns on the
+  adventure map were solid black instead of half transparent, and the town showed
+  shadows of flag poles that it does not have.
 
 ## 0.97.0-beta.1 — Released 2026-12-27
 

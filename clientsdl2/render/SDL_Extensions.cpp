@@ -365,6 +365,8 @@ int CSDL_Ext::blit8bppAlphaTo24bppT(const SDL_Surface * src, const Rect & srcRec
 			const SDL_Color *colors = src->format->palette->colors;
 			uint8_t *colory = (uint8_t*)src->pixels + srcy*src->pitch + srcx;
 			uint8_t *py = (uint8_t*)dst->pixels + dstRect->y*dst->pitch + dstRect->x*bpp;
+			// the fourth byte says something only in formats that have an alpha channel
+			const bool mayBeTransparent = bpp == 4 && dst->format->Amask != 0;
 
 			for(int y=0; y<h; ++y, colory+=src->pitch, py+=dst->pitch)
 			{
@@ -374,10 +376,12 @@ int CSDL_Ext::blit8bppAlphaTo24bppT(const SDL_Surface * src, const Rect & srcRec
 				for(int x = 0; x < w; ++x)
 				{
 					const SDL_Color &tbc = colors[*color++]; //color to blit
-					if constexpr (useAlpha)
-						ColorPutter<bpp>::PutColorAlphaSwitch(p, tbc.r, tbc.g, tbc.b, int(alpha) * tbc.a / 255 );
+					const uint8_t opacity = useAlpha ? int(alpha) * tbc.a / 255 : tbc.a;
+
+					if(mayBeTransparent && opacity != SDL_ALPHA_OPAQUE && opacity != SDL_ALPHA_TRANSPARENT && ColorPutter<bpp>::GetAlpha(p) != SDL_ALPHA_OPAQUE)
+						ColorPutter<bpp>::PutColorOnTransparent(p, tbc.r, tbc.g, tbc.b, opacity);
 					else
-						ColorPutter<bpp>::PutColorAlphaSwitch(p, tbc.r, tbc.g, tbc.b, tbc.a);
+						ColorPutter<bpp>::PutColorAlphaSwitch(p, tbc.r, tbc.g, tbc.b, opacity);
 
 					p += bpp;
 				}

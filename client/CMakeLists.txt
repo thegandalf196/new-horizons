@@ -630,6 +630,7 @@ set(vcmiclientcommon_HEADERS
 	replay/ReplaySelectionWindow.h
 
 	render/AssetGenerator.h
+	render/TranslucentPixel.h
 	render/AssetGeneratorPanels.h
 	render/SupportTentArt.h
 	render/SupportTentFrameLayers.h
