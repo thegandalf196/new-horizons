@@ -472,6 +472,9 @@ bool CBattleInfoEssentials::battleCanFlee(const PlayerColor & player) const
 	if(side == BattleSide::NONE)
 		return false;
 
+	if(getBattle()->isTournamentFight())
+		return false;
+
 	//current player has no hero
 	if(!battleGetFightingHero(side))
 		return false;
@@ -517,6 +520,9 @@ bool CBattleInfoEssentials::battleCanSurrender(const PlayerColor & player) const
 	RETURN_IF_NOT_BATTLE(false);
 	const auto side = playerToSide(player);
 	if(side == BattleSide::NONE)
+		return false;
+
+	if(getBattle()->isTournamentFight())
 		return false;
 
 	//current player has no hero

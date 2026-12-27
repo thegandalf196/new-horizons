@@ -198,7 +198,7 @@ BattleResultResources BattleResultWindow::getResources(const BattleResult & br)
 		}
 
 		const CGHeroInstance * ourHero = owner.cb->getBattle(br.battleID)->battleGetMyHero();
-		if(ourHero)
+		if(ourHero && !owner.cb->getBattle(br.battleID)->getBattle()->isTournamentFight()) // a tournament fight teaches nothing
 		{
 			resources.resultText.appendTextID("core.genrltxt.305");
 			resources.resultText.replaceTextID(ourHero->getNameTextID());

@@ -9,6 +9,21 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Tournament mode
+
+- **Play any map as a tournament.** Turn it on in NH Options before a new game. You and
+  one computer rival have one hero each and meet in fights on days you choose: best of
+  3, 5 or 7. The first to win most of the fights wins the match.
+- **A fight costs nothing.** It takes place in the morning on open ground, and nobody can
+  flee or surrender. Afterwards both armies, spell points and artifact charges are as
+  they were, and nobody gains experience or spoils. The attacker changes from fight to
+  fight. A draw is fought again the next morning.
+- **Your hero is your match.** There is no hiring and no Town Development. A side that
+  loses its hero or its last town on the map loses at once. On a map for more players,
+  you choose the rival, and the other seats stay empty and their towns neutral.
+- **The adventure map shows the score** and the days until the next fight. Click it for
+  the whole schedule.
+
 ### Creatures
 
 - **Cabirs breathe while they stand.** The Cabir and the Cabir Master were still between

@@ -20,6 +20,8 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		pack.extraOptionsInfo.validateNeutralArmySize();
 		pack.extraOptionsInfo.validateRecruitmentGrowth();
 		pack.extraOptionsInfo.validateLeadershipMode();
+		if(pack.extraOptionsInfo.tournament)
+			pack.extraOptionsInfo.tournament->validate();
 	}
 	catch(const std::exception &)
 	{
@@ -33,7 +35,8 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		|| pack.extraOptionsInfo.governors.value_or(true) != current.governors.value_or(true)
 		|| pack.extraOptionsInfo.requestedDaysMarch() != current.requestedDaysMarch()
 		|| pack.extraOptionsInfo.requestedCaravans() != current.requestedCaravans()
-		|| pack.extraOptionsInfo.requestedFogOfWar() != current.requestedFogOfWar();
+		|| pack.extraOptionsInfo.requestedFogOfWar() != current.requestedFogOfWar()
+		|| pack.extraOptionsInfo.tournament != current.tournament;
 	const bool freshScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::NEW_GAME
 		&& (!srv.mi || !srv.mi->mapHeader || !srv.mi->mapHeader->battleOnly);
 	if(changed && !freshScenario)

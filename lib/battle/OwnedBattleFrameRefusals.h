@@ -18,6 +18,7 @@ public:
 	const scripting::Pool & getScriptContextPool() const override { throw std::logic_error("Owned battle query is outside its captured scope: getScriptContextPool"); }
 	int32_t getActiveStackID() const override { throw std::logic_error("Owned battle query is outside its captured scope: getActiveStackID"); }
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { throw std::logic_error("Owned battle query is outside its captured scope: getSeizeInitiativeState"); }
+	bool isTournamentFight() const override { throw std::logic_error("Owned battle query is outside its captured scope: isTournamentFight"); }
 	TStacks getStacksIf(const TStackFilter & predicate) const override { throw std::logic_error("Owned battle query is outside its captured scope: getStacksIf"); }
 	battle::Units getUnitsIf(const battle::UnitFilter & predicate) const override { throw std::logic_error("Owned battle query is outside its captured scope: getUnitsIf"); }
 	BattleField getBattlefieldType() const override { throw std::logic_error("Owned battle query is outside its captured scope: getBattlefieldType"); }

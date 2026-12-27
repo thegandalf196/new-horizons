@@ -1683,7 +1683,8 @@ void GameStatePackVisitor::visitDischargeArtifact(DischargeArtifact & pack)
 	auto artInst = gs.getArtInstance(pack.id);
 	assert(artInst);
 	artInst->discharge(pack.charges);
-	if(artInst->getType()->getRemoveOnDepletion() && artInst->getCharges() == 0 && pack.artLoc.has_value())
+	// The charges spent in a tournament fight come back, so an emptied artifact stays.
+	if(!gs.tournamentFightSnapshot && artInst->getType()->getRemoveOnDepletion() && artInst->getCharges() == 0 && pack.artLoc.has_value())
 	{
 		BulkEraseArtifacts ePack;
 		ePack.artHolder = pack.artLoc.value().artHolder;
@@ -2029,6 +2030,15 @@ void GameStatePackVisitor::visitBattleStart(BattleStart & pack)
 	if(pack.battleID != gs.nextBattleID)
 		throw std::runtime_error("BattleStart does not match the next battle identity");
 
+	// A retried fight keeps the snapshot of its first start: that is the morning it returns to.
+	if(pack.info->tournamentFight && !gs.tournamentFightSnapshot)
+	{
+		const auto * attacker = gs.getHero(pack.info->getSide(BattleSide::ATTACKER).heroID);
+		const auto * defender = gs.getHero(pack.info->getSide(BattleSide::DEFENDER).heroID);
+		if(!gs.tournamentMatch || !attacker || !defender)
+			throw std::runtime_error("Tournament fight without a tournament or a hero");
+		gs.tournamentFightSnapshot.emplace(gs, *attacker, *defender);
+	}
 	newHorizonsTraining::applyValidatedBatch(gs, pack.trainingEntry);
 	pack.info->battleID = gs.nextBattleID;
 	pack.info->localInit();
@@ -3106,6 +3116,19 @@ void GameStatePackVisitor::visitBattleCancelled(BattleCancelled & pack)
 
 	assert(battleIter != gs.currentBattles.end());
 	gs.currentBattles.erase(battleIter);
+}
+
+void GameStatePackVisitor::visitTournamentFightEnded(TournamentFightEnded & pack)
+{
+	auto rootMutation = gs.battleRootLifetime.mutate();
+	const auto battle = std::ranges::find_if(gs.currentBattles, [&pack](const auto & candidate) { return candidate->battleID == pack.battleID; });
+	if(battle == gs.currentBattles.end() || !(*battle)->tournamentFight || !gs.tournamentMatch || !gs.tournamentFightSnapshot)
+		throw std::runtime_error("Tournament fight ended without having started");
+	spellPointBonusGraphChanged = true;
+	gs.tournamentMatch->record(pack.attempt);
+	gs.currentBattles.erase(battle);
+	gs.tournamentFightSnapshot->restore(gs);
+	gs.tournamentFightSnapshot.reset();
 }
 
 void GameStatePackVisitor::visitBattleResultsApplied(BattleResultsApplied & pack)

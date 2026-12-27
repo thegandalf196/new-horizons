@@ -1377,6 +1377,9 @@ set(lib_MAIN_SRCS
 	mapObjects/WeeklyFlaggedStructure.cpp
 	gameState/HeroSightings.cpp
 	entities/artifact/ArtifactPopupText.cpp
+	tournament/Tournament.cpp
+	tournament/TournamentSetup.cpp
+	tournament/FightSnapshot.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2098,6 +2101,8 @@ set(lib_MAIN_HEADERS
 	gameState/ReplayLog.h
 	gameState/ReplayPayload.h
 	gameState/HeroSightings.h
+	tournament/Tournament.h
+	tournament/FightSnapshot.h
 	gameState/RememberedMap.h
 	gameState/RememberedObjects.h
 	gameState/RememberedObjectsCheck.h

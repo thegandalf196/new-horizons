@@ -2,8 +2,15 @@
 
 ## Current save boundary
 
-The current writer uses format **1220**, `NEW_HORIZONS_HERO_SIGHTINGS`;
+The current writer uses format **1221**, `NEW_HORIZONS_TOURNAMENT`;
 the minimum accepted format stays **1209**.
+
+### Tournament
+
+Format 1221 appends the optional tournament request to `ExtraOptionsInfo`, the optional
+`tournament::Match` (sides, days and fights so far) to the world options after the Fog of
+War switch, and the tournament mark to `BattleInfo`
+([Tournament.md](Tournament.md)). An older save loads as an ordinary match.
 
 ### Last sightings of heroes
 

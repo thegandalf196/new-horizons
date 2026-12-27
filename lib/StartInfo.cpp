@@ -46,6 +46,12 @@ void StartInfo::applyMapStartOptions(CMap & map) const
 	if(mode == EStartMode::NEW_GAME && !map.battleOnly && extraOptionsInfo.recruitmentGrowthPercent)
 		map.overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT,
 			JsonNode(*extraOptionsInfo.recruitmentGrowthPercent));
+	if(mode == EStartMode::NEW_GAME && !map.battleOnly && extraOptionsInfo.tournament)
+	{
+		// One hero per side: taverns and prisons, the interface and the AI all ask these two limits.
+		map.overrideGameSetting(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP, JsonNode(1));
+		map.overrideGameSetting(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP, JsonNode(1));
+	}
 }
 
 void StartInfo::validateNecromancyPolicySerialization() const
@@ -162,6 +168,15 @@ void LobbyInfo::verifyStateBeforeStart(bool ignoreNoHuman) const
 	{
 		if(!si->mapGenOptions->checkOptions())
 			throw std::domain_error(LIBRARY->generaltexth->translate("core.genrltxt.751"));
+	}
+
+	if(si->extraOptionsInfo.tournament && si->mode == EStartMode::NEW_GAME && !mi->mapHeader->battleOnly)
+	{
+		const auto humans = std::ranges::count_if(si->playerInfos, [](const auto & seat) { return seat.second.isControlledByHuman(); });
+		if(si->playerInfos.size() < 2)
+			throw std::domain_error(LIBRARY->generaltexth->translate("vcmi.tournament.error.onePlayer"));
+		if(humans > 1)
+			throw std::domain_error(LIBRARY->generaltexth->translate("vcmi.tournament.error.twoHumans"));
 	}
 }
 

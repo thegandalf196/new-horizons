@@ -49,6 +49,8 @@
 #include "HeroSightings.h"
 #include "RememberedObjects.h"
 #include "SightWatch.h"
+#include "../tournament/Tournament.h"
+#include "../tournament/FightSnapshot.h"
 #include "BattleRootLifetime.h"
 #include <optional>
 #include "RumorState.h"
@@ -124,6 +126,10 @@ public:
 	bool daysMarchEnabled = true;
 	/// Captured match-wide Fog of War rule. Older saves load with it off, whatever new games start with.
 	bool fogOfWarEnabled = false;
+	/// Schedule and score of Tournament mode; absent in an ordinary match and in older saves.
+	std::optional<tournament::Match> tournamentMatch;
+	/// The two heroes on the morning of the scheduled fight in progress. Never saved.
+	std::optional<tournament::FightSnapshot> tournamentFightSnapshot;
 
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
@@ -376,6 +382,12 @@ public:
 	void captureDaysMarch();
 	/// Admits the new-game Fog of War request into the world (host initialization only).
 	void captureFogOfWar();
+	/// Tournament mode (lib/tournament/TournamentSetup.cpp). Each does nothing in an ordinary match.
+	void admitTournamentRequest();
+	void openTournament();
+	void keepOneHeroPerTournamentSide(vstd::RNG & randomGenerator);
+	/// The end of a tournament for one side: the score, the loss of its hero or of its last town.
+	std::optional<EVictoryLossCheckResult> checkTournamentOutcome(PlayerColor player) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
 	void validateGovernorResearchSerialization(bool supported) const;

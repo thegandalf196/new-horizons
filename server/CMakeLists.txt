@@ -141,6 +141,7 @@ set(vcmiservercommon_SRCS
 		processors/PlayerMessageProcessor.cpp
 		processors/PlayerMessageLeadershipCheat.cpp
 		processors/TurnOrderProcessor.cpp
+		processors/TournamentProcessor.cpp
 
 		CGameHandler.cpp
 		SpellLearningRewards.cpp
@@ -266,6 +267,7 @@ set(vcmiservercommon_HEADERS
 		processors/NewTurnProcessor.h
 		processors/PlayerMessageProcessor.h
 		processors/TurnOrderProcessor.h
+		processors/TournamentProcessor.h
 
 		CGameHandler.h
 		NewHorizonsScholar.h

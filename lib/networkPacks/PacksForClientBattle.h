@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../tournament/Tournament.h"
 #include "../bonuses/BonusSerializationContext.h"
 
 #include "../battle/NewHorizonsAerialSupremacy.h"
@@ -661,6 +662,23 @@ struct DLL_LINKAGE BattleCancelled: public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		h & battleID;
+		assert(battleID != BattleID::NONE);
+	}
+};
+
+/// Ends a scheduled fight of Tournament mode: the battle goes, both heroes are again as they were that morning,
+/// and the match records the result. Takes the place of BattleResultAccepted, BattleResultsApplied and BattleEnded.
+struct DLL_LINKAGE TournamentFightEnded : public CPackForClient
+{
+	BattleID battleID = BattleID::NONE;
+	tournament::Attempt attempt;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & battleID;
+		h & attempt;
 		assert(battleID != BattleID::NONE);
 	}
 };

@@ -54,6 +54,12 @@ bool CGameInfoCallback::isFogOfWarEnabled() const
 	return gameState().fogOfWarEnabled;
 }
 
+const tournament::Match * CGameInfoCallback::getTournament() const
+{
+	const auto & match = gameState().tournamentMatch;
+	return match ? &*match : nullptr;
+}
+
 const JsonNode & CGameInfoCallback::getHeroCapabilityRules() const
 {
 	return gameState().getHeroCapabilityRules();

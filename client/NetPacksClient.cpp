@@ -996,6 +996,13 @@ void ApplyClientNetPackVisitor::visitBattleEnded(BattleEnded & pack)
 	callInterfaceIfPresent(cl, PlayerColor::SPECTATOR, &IGameEventsReceiver::battleEnded);
 }
 
+void ApplyClientNetPackVisitor::visitTournamentFightEnded(TournamentFightEnded & pack)
+{
+	for(const auto & side : cl.gameInfo().getTournament()->getSides())
+		callInterfaceIfPresent(cl, side, &IGameEventsReceiver::battleEnded);
+	callInterfaceIfPresent(cl, PlayerColor::SPECTATOR, &IGameEventsReceiver::battleEnded);
+}
+
 void ApplyClientNetPackVisitor::visitBattleUnitsChanged(BattleUnitsChanged & pack)
 {
 	callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::battleUnitsChanged, pack.battleID, pack.changedStacks);

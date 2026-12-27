@@ -55,6 +55,12 @@ void ApplyGhNetPackVisitor::visitDismissHero(DismissHero & pack)
 {
 	gh.throwIfWrongOwner(connection, &pack, pack.hid);
 	gh.throwIfPlayerNotActive(connection, &pack);
+	if(gh.gameInfo().getTournament())
+	{
+		gh.complain("The only hero of a tournament cannot be dismissed!");
+		result = false;
+		return;
+	}
 	result = gh.removeObject(gh.gameInfo().getObj(pack.hid), pack.player);
 }
 

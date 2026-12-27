@@ -80,6 +80,8 @@ public:
 		int helpHeight = 28;
 		int boxY = 0; ///< moves the checkbox down beside its texts
 		std::function<bool(const StartInfo &)> enabled;
+		/// Optional: another rule decides this one, so it cannot be changed.
+		std::function<bool(const StartInfo &)> locked;
 		std::function<void(ExtraOptionsInfo &, bool)> apply;
 		/// For a checkbox that is not a match rule: called instead of submitting `apply`.
 		std::function<void(bool)> toggled;

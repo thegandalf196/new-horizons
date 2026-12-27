@@ -21,6 +21,7 @@
 #include "BattleResultProcessor.h"
 
 #include "../CGameHandler.h"
+#include "../processors/TournamentProcessor.h"
 #include "../queries/QueriesProcessor.h"
 #include "../queries/BattleQueries.h"
 
@@ -226,7 +227,7 @@ void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInsta
 		gameHandler->queries->addQuery(newBattleQuery);
 	}
 
-	if (!restarted)
+	if (!restarted && !battle->tournamentFight)
 	{
 		tryLearnEnemySpellsPreBattle(battle, BattleSide::ATTACKER);
 		tryLearnEnemySpellsPreBattle(battle, BattleSide::DEFENDER);
@@ -365,6 +366,7 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 	bool isAttackerHuman = gameHandler->gameInfo().getPlayerState(bs.info->getSide(BattleSide::ATTACKER).color)->isHuman();
 
 	bool onlyOnePlayerHuman = isDefenderHuman != isAttackerHuman;
+	bs.info->tournamentFight = gameHandler->tournament->isFighting();
 	bs.info->replayAllowed = topBattleQuery == nullptr && onlyOnePlayerHuman;
 
 	gameHandler->sendAndApply(bs);

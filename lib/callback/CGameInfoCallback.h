@@ -40,6 +40,7 @@ public:
 	bool isDaysMarchEnabled() const override;
 	bool areCaravansEnabled() const override;
 	bool isFogOfWarEnabled() const override;
+	const tournament::Match * getTournament() const override;
 	const JsonNode & getHeroMasteryRules() const override;
 	const JsonNode & getHeroPerkRules() const override;
 	const nativeRules::CompiledCapabilityRules * getCompiledHeroCapabilityRules() const override;

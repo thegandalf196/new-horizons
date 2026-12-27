@@ -38,6 +38,7 @@
 #include "processors/NewTurnProcessor.h"
 #include "processors/PlayerMessageProcessor.h"
 #include "processors/TurnOrderProcessor.h"
+#include "processors/TournamentProcessor.h"
 #include "queries/BattleQueries.h"
 #include "queries/QueriesProcessor.h"
 #include "queries/MapEventQuery.h"
@@ -520,6 +521,7 @@ CGameHandler::CGameHandler(IGameServer & server)
 	, queries(std::make_unique<QueriesProcessor>())
 	, turnStartVisitScheduler(std::make_unique<TurnStartVisitScheduler>(*this, *queries))
 	, turnOrder(std::make_unique<TurnOrderProcessor>(this))
+	, tournament(std::make_unique<TournamentProcessor>(*this))
 	, turnTimerHandler(std::make_unique<TurnTimerHandler>(*this))
 	, newTurnProcessor(std::make_unique<NewTurnProcessor>(this))
 	, statistics(std::make_unique<StatisticDataSet>())

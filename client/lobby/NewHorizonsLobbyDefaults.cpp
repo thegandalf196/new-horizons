@@ -102,11 +102,13 @@ void restoreBuiltIn(ExtraOptionsInfo & info)
 	info.daysMarch.reset();
 	info.caravans.reset();
 	info.fogOfWar.reset();
+	info.tournament.reset();
 }
 
 bool isBuiltIn(const ExtraOptionsInfo & info)
 {
-	return capture(info) == Values();
+	// A tournament is chosen for one match and never stored as a default.
+	return !info.tournament && capture(info) == Values();
 }
 
 std::optional<Values> read(const JsonNode & stored)

@@ -210,10 +210,11 @@ protected:
 		expected.oser & uint32_t(1);
 		expected.oser & originalId;
 		expected.oser & int32_t(1);
-		// The battle stalemate window (format 1178) follows the lifetimes; set it aside and restore it.
+		// The battle stalemate window (format 1178) and the tournament mark follow the lifetimes; set them aside and restore them.
 		CMemorySerializer stalemateWriter;
 		auto stalemateState = battle()->getStalemateState();
 		stalemateWriter.oser & stalemateState;
+		stalemateWriter.oser & battle()->tournamentFight; // Format 1221 appends the mark of a tournament fight.
 		const auto stalemate = stalemateWriter.extractBuffer();
 		if(bytes.size() < stalemate.size() || !std::equal(stalemate.rbegin(), stalemate.rend(), bytes.rbegin()))
 			throw std::logic_error("Unexpected battle stalemate serialized tail");

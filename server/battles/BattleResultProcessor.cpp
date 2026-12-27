@@ -30,6 +30,7 @@
 #include "battle/BattleInfo.h"
 
 #include "../CGameHandler.h"
+#include "../processors/TournamentProcessor.h"
 #include "../TurnTimerHandler.h"
 #include "../processors/HeroPoolProcessor.h"
 #include "../queries/QueriesProcessor.h"
@@ -211,6 +212,9 @@ void BattleResultProcessor::endBattle(const CBattleInfoCallback & battle)
 		battleResult->exp[BattleSide::DEFENDER] = newHorizonsLearning::combatExperience(heroDefender,
 			battleResult->exp[BattleSide::DEFENDER], heroAttacker && heroDefeated && battleResult->winner == BattleSide::DEFENDER ? attackerTotalExperience : 0);
 
+	if(battle.getBattle()->isTournamentFight())
+		battleResult->exp = {};
+
 	auto attackerQuery = gameHandler->queries->topQuery(battle.sideToPlayer(BattleSide::ATTACKER));
 
 	QueryPtr battleQuery;
@@ -289,6 +293,12 @@ void BattleResultProcessor::endBattleConfirm(const CBattleInfoCallback & battle)
 	if(!typedBattleQuery)
 	{
 		logGlobal->trace("No battle query, battle end was confirmed by another player");
+		return;
+	}
+
+	if(battle.getBattle()->isTournamentFight())
+	{
+		gameHandler->queries->popIfTop(battleQueryPtr);
 		return;
 	}
 
@@ -503,6 +513,14 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 			return desiredBattle->battleID == battleID;
 		});
 	assert(battle != gameHandler->gameState().currentBattles.end());
+
+	if((*battle)->tournamentFight)
+	{
+		gameHandler->tournament->finishFight(**battle, result);
+		finishingBattles.erase(battleID);
+		battleResults.erase(battleID);
+		return;
+	}
 
 	const CGHeroInstance * winnerHero = nullptr;
 	const CGHeroInstance * loserHero = nullptr;

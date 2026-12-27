@@ -46,6 +46,7 @@ class NewHorizonsOptionsTab : public OptionsTabBase
 	void addMarchRow();
 	void addCaravansRow();
 	void addFogOfWarRow();
+	void addTournamentRow();
 	void addFooterLine();
 	void addDefaultsRow();
 	void addRestoreButton();
@@ -63,5 +64,6 @@ public:
 	/// `--governors=on|off` (session.governors), `--days-march=on|off`
 	/// (session.daysMarch), `--caravans=on|off` (session.caravans) and
 	/// `--fog-of-war=on|off` (session.fogOfWar) fill the new-game request before the game starts.
+	/// So do `--tournament=3|5|7` (session.tournament) and `--tournament-days=14,28,42` (session.tournamentDays).
 	static void applyCommandLineRequest();
 };

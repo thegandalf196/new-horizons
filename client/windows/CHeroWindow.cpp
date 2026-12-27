@@ -365,7 +365,7 @@ void CHeroWindow::refreshActionButtons()
 	if(!GAME->interface()->cb->howManyTowns() && GAME->interface()->cb->howManyHeroes() == 1)
 		noDismiss = true;
 
-	if(curHero->isMissionCritical())
+	if(curHero->isMissionCritical() || GAME->interface()->cb->getTournament())
 		noDismiss = true;
 
 	dismissButton->block(noDismiss);

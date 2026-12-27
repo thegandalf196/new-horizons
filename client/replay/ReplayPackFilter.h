@@ -74,6 +74,7 @@ class ReplayPackFilter final : public ICPackVisitor
 	void visitBattleResult(BattleResult & pack) override { markBattle(); }
 	void visitBattleResultAccepted(BattleResultAccepted & pack) override { markBattle(); }
 	void visitBattleCancelled(BattleCancelled & pack) override { markBattle(); }
+	void visitTournamentFightEnded(TournamentFightEnded & pack) override { markBattle(); }
 	void visitBattleLogMessage(BattleLogMessage & pack) override { markBattle(); }
 	void visitBattleStackMoved(BattleStackMoved & pack) override { markBattle(); }
 	void visitBattleUnitsChanged(BattleUnitsChanged & pack) override { markBattle(); }

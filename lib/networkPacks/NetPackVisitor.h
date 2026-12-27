@@ -268,6 +268,7 @@ public:
 	virtual void visitLobbyDelete(LobbyDelete & pack) {}
 	virtual void visitSaveLocalState(SaveLocalState & pack) {}
 	virtual void visitBattleCancelled(BattleCancelled & pack) {}
+	virtual void visitTournamentFightEnded(TournamentFightEnded & pack) {}
 	virtual void visitBattleResultAccepted(BattleResultAccepted & pack) {}
 	virtual void visitBattleStackMoved(BattleLogMessage & pack) {}
 	virtual void visitResponseStatistic(ResponseStatistic & pack) {}

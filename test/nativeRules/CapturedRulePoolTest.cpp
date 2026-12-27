@@ -149,8 +149,8 @@ TEST(CapturedRulePool, InvalidTableAdmissionPreservesExistingPool)
 
 TEST(CapturedRulePool, ResistanceRulesMinimumAndWriterRejectEarlierFormats)
 {
-	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_HERO_SIGHTINGS);
-	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1220);
+	EXPECT_EQ(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_TOURNAMENT);
+	EXPECT_EQ(static_cast<int>(ESerializationVersion::CURRENT), 1221);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_WEEKLY_STRUCTURES), 1219);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_REMEMBERED_OBJECTS), 1218);
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_ITEM_EFFECTS), 1217);

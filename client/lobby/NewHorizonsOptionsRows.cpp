@@ -109,5 +109,5 @@ int NewHorizonsToggleRow::height() const
 void NewHorizonsToggleRow::refresh(const StartInfo & start, bool editable)
 {
 	toggle->setSelectedSilent(definition.enabled(start));
-	toggle->block(!editable);
+	toggle->block(!editable || (definition.locked && definition.locked(start)));
 }

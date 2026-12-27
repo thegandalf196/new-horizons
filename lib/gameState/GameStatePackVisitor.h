@@ -187,6 +187,7 @@ public:
 	void visitBattleNextRound(BattleNextRound & pack) override;
 	void visitBattleDeploymentPhaseChanged(BattleDeploymentPhaseChanged & pack) override;
 	void visitBattleCancelled(BattleCancelled & pack) override;
+	void visitTournamentFightEnded(TournamentFightEnded & pack) override;
 	void visitBattleResultsApplied(BattleResultsApplied & pack) override;
 	void visitBattleEnded(BattleEnded & pack) override;
 	void visitBattleResultAccepted(BattleResultAccepted & pack) override;

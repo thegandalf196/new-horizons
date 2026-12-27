@@ -28,10 +28,12 @@ constexpr int toggleRowHeight(int helpHeight)
 	return TOGGLE_HELP_Y + helpHeight + TOGGLE_SPACING;
 }
 
-constexpr int LEADERSHIP_HELP = 40;
-constexpr int NEUTRAL_ARMY_HELP = 40;
-constexpr int RECRUITMENT_GROWTH_HELP = 28;
-constexpr int TOGGLE_HELP = 28;
+constexpr int LEADERSHIP_HELP = 39;
+constexpr int NEUTRAL_ARMY_HELP = 39;
+constexpr int RECRUITMENT_GROWTH_HELP = 26;
+constexpr int TOGGLE_HELP = 26;
+constexpr int ONE_LINE_HELP = 14; ///< Fog of War and Tournament
+constexpr int TOURNAMENT_BUTTON_Y = -5; ///< the schedule button ends above the line with the days
 
 constexpr int FIRST_ROW_Y = 92;
 constexpr int PANEL_BOTTOM = 573; ///< the panel's lower frame line

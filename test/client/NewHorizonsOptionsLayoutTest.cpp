@@ -9,17 +9,17 @@ namespace
 constexpr int TINY_LINE = 13;
 constexpr int CHECKBOX_HEIGHT = 23;
 
-int rowsBottom(int toggles)
+int rowsBottom(int oneLineToggles)
 {
 	return FIRST_ROW_Y + sliderRowHeight(LEADERSHIP_HELP) + sliderRowHeight(NEUTRAL_ARMY_HELP)
-		+ sliderRowHeight(RECRUITMENT_GROWTH_HELP) + toggles * toggleRowHeight(TOGGLE_HELP);
+		+ sliderRowHeight(RECRUITMENT_GROWTH_HELP) + 3 * toggleRowHeight(TOGGLE_HELP) + oneLineToggles * toggleRowHeight(ONE_LINE_HELP);
 }
 }
 
-TEST(NewHorizonsOptionsLayout, AFourthCheckboxRowFitsAboveTheFooter)
+TEST(NewHorizonsOptionsLayout, FogOfWarAndTournamentFitAboveTheFooter)
 {
-	EXPECT_LT(rowsBottom(4), FOOTER_LINE_Y);
-	EXPECT_GT(rowsBottom(5), FOOTER_LINE_Y) << "a fifth row needs a new layout";
+	EXPECT_LT(rowsBottom(2), FOOTER_LINE_Y);
+	EXPECT_GT(rowsBottom(3), FOOTER_LINE_Y) << "another row needs a new layout";
 }
 
 TEST(NewHorizonsOptionsLayout, TheFooterStaysInsideThePanel)
@@ -35,5 +35,6 @@ TEST(NewHorizonsOptionsLayout, HelpTextsKeepTheirLines)
 	EXPECT_GE(NEUTRAL_ARMY_HELP, 3 * TINY_LINE);
 	EXPECT_GE(RECRUITMENT_GROWTH_HELP, 2 * TINY_LINE);
 	EXPECT_GE(TOGGLE_HELP, 2 * TINY_LINE);
+	EXPECT_GE(ONE_LINE_HELP, TINY_LINE);
 	EXPECT_GT(toggleRowHeight(TOGGLE_HELP), CHECKBOX_HEIGHT);
 }

@@ -80,6 +80,12 @@ void CGameState::serializeWorldOptions(Handler & h)
 		throw std::runtime_error("Cannot write the New Horizons Fog of War rule to an older format");
 	else if(!h.saving)
 		fogOfWarEnabled = false;
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOURNAMENT))
+		h & tournamentMatch;
+	else if(h.saving && tournamentMatch)
+		throw std::runtime_error("Cannot write a New Horizons Tournament to an older format");
+	else if(!h.saving)
+		tournamentMatch.reset();
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 		h & nextAstrologyWeek;
 	else if(h.saving && nextAstrologyWeek.known())

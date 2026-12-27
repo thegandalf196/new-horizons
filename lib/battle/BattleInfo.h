@@ -70,6 +70,7 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	void restoreRangedFollowUps(const std::map<uint32_t, int32_t> & followUps);
 public:
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { return seizeInitiative; }
+	bool isTournamentFight() const override { return tournamentFight; }
 	const battleStalemate::State & getStalemateState() const override { return stalemate; }
 	void setStalemateState(const battleStalemate::State & state) override { state.validate(); stalemate = state; }
 	void setSeizeInitiativeState(const SeizeInitiativeState & state) override
@@ -475,6 +476,8 @@ public:
 	// Append new transient snapshot fields to preserve preceding BattleInfo offsets.
 	BattleDeploymentState deploymentState;
 	newHorizonsTraining::Batch trainingEntrySnapshot;
+	/// Set by the server for a scheduled fight of Tournament mode.
+	bool tournamentFight = false;
 	supportMachineMarkers::MarkerLedger machineMarkers; // transient: one action, never serialized
 	template <typename Handler> void validatePlagueSerialization(Handler & h) const
 	{
@@ -902,6 +905,12 @@ public:
 			restoreNoQuarterLifetimes(lifetimes);
 		}
 		h & stalemate;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOURNAMENT))
+			h & tournamentFight;
+		else if(h.saving && tournamentFight)
+			throw std::runtime_error("Cannot write a New Horizons Tournament fight to an older format");
+		else if(!h.saving)
+			tournamentFight = false;
 		if(!h.saving)
 		{
 			validateSeizeInitiativeSerialization(h);

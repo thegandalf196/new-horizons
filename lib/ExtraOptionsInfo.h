@@ -11,6 +11,7 @@
 #pragma once
 
 #include "LeadershipMode.h"
+#include "tournament/Tournament.h"
 
 #include <array>
 #include <cstdint>
@@ -47,6 +48,9 @@ struct DLL_LINKAGE ExtraOptionsInfo
 	/// Fresh-world Fog of War request; absence means FOG_OF_WAR_DEFAULT. The host captures it
 	/// into the world before initialization, so a later default never changes a saved match.
 	std::optional<bool> fogOfWar;
+	/// Fresh-world Tournament request; absence means an ordinary match. Offered for single maps only.
+	/// The host turns it into the world's tournament::Match before initialization.
+	std::optional<tournament::Request> tournament;
 
 	void validateNeutralArmySize() const;
 	void validateRecruitmentGrowth() const;
@@ -95,5 +99,11 @@ struct DLL_LINKAGE ExtraOptionsInfo
 			throw std::runtime_error("Cannot write a New Horizons Fog of War request to an older format");
 		else if(!h.saving)
 			fogOfWar.reset();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOURNAMENT))
+			h & tournament;
+		else if(h.saving && tournament)
+			throw std::runtime_error("Cannot write a New Horizons Tournament request to an older format");
+		else if(!h.saving)
+			tournament.reset();
 	}
 };

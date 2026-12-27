@@ -9,6 +9,7 @@
 #include "NewHorizonsOptionsTab.h"
 #include "NewHorizonsOptionsLayout.h"
 #include "NewHorizonsOptionsRows.h"
+#include "TournamentOptions.h"
 #include "CSelectionBase.h"
 #include "../CServerHandler.h"
 #include "../CPlayerInterface.h"
@@ -31,6 +32,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <sstream>
 #include <thread>
 
 namespace
@@ -66,6 +68,29 @@ void submitCommandLineRequest(const std::string & name, const std::function<void
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	if(!admitted(GAME->server().si->extraOptionsInfo))
 		throw std::runtime_error(name + " request was not admitted by the host");
+}
+}
+
+namespace
+{
+std::optional<tournament::Request> tournamentFromCommandLine()
+{
+	const auto & format = settings["session"]["tournament"];
+	if(!format.isString() || format.String().empty())
+		return std::nullopt;
+	auto request = tournament::Request::withDefaults(std::stoi(format.String()));
+	const auto & days = settings["session"]["tournamentDays"];
+	if(days.isString() && !days.String().empty())
+	{
+		request.days.clear();
+		std::istringstream list(days.String());
+		for(std::string day; std::getline(list, day, ',');)
+			request.days.push_back(std::stoi(day));
+		if(request.fights() != std::stoi(format.String()))
+			throw std::runtime_error("--tournament-days must name one day for each fight of --tournament");
+	}
+	request.validate();
+	return request;
 }
 }
 
@@ -129,6 +154,12 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 			[enabled](const ExtraOptionsInfo & info) { return info.fogOfWar == enabled; });
 		logGlobal->info("Requested Fog of War from the command line: %s", fogOfWar.String());
 	}
+	if(const auto request = tournamentFromCommandLine())
+	{
+		submitCommandLineRequest("Tournament", [&request](ExtraOptionsInfo & info) { info.tournament = request; },
+			[&request](const ExtraOptionsInfo & info) { return info.tournament == request; });
+		logGlobal->info("Requested a tournament from the command line: best of %d", request->fights());
+	}
 }
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
@@ -150,6 +181,7 @@ void NewHorizonsOptionsTab::buildRows()
 	addMarchRow();
 	addCaravansRow();
 	addFogOfWarRow();
+	addTournamentRow();
 	// Not match rules: the footer keeps the player's own default for the rows above.
 	addFooterLine();
 	addDefaultsRow();
@@ -313,8 +345,9 @@ void NewHorizonsOptionsTab::addGovernorsRow()
 		// request (and maps that disabled Governors) carry no request.
 		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
 			return GAME->interface()->cb->areGovernorsEnabled();
-		return start.extraOptionsInfo.governors.value_or(true);
+		return !start.extraOptionsInfo.tournament && start.extraOptionsInfo.governors.value_or(true);
 	};
+	row.locked = [](const StartInfo & start) { return start.extraOptionsInfo.tournament.has_value(); };
 	row.apply = [](ExtraOptionsInfo & info, bool enabled)
 	{
 		info.governors = enabled;
@@ -355,7 +388,7 @@ void NewHorizonsOptionsTab::addFogOfWarRow()
 	NewHorizonsToggleRow::Definition row;
 	row.titleTextId = "vcmi.optionsTab.fogOfWar.title";
 	row.helpTextId = "vcmi.optionsTab.fogOfWar.help";
-	row.helpHeight = newHorizonsOptionsLayout::TOGGLE_HELP;
+	row.helpHeight = newHorizonsOptionsLayout::ONE_LINE_HELP;
 	row.enabled = [](const StartInfo & start)
 	{
 		// A running game shows the captured rule: saves older than the request carry none.
@@ -365,6 +398,14 @@ void NewHorizonsOptionsTab::addFogOfWarRow()
 	};
 	row.apply = [](ExtraOptionsInfo & info, bool on) { info.fogOfWar = on; };
 	addRow<NewHorizonsToggleRow>(std::move(row));
+}
+
+void NewHorizonsOptionsTab::addTournamentRow()
+{
+	OBJECT_CONSTRUCTION;
+	auto row = std::make_shared<TournamentOptionsRow>(Point(NewHorizonsOptionsRow::LEFT, nextRowY));
+	nextRowY += row->height();
+	rows.push_back(std::move(row));
 }
 
 void NewHorizonsOptionsTab::addFooterLine()

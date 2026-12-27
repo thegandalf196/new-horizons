@@ -1155,7 +1155,17 @@ void CPlayerInterface::showBlockingDialog(const std::string &text, const std::ve
 
 		showYesNoDialog(text, [this, askID](){ cb->selectionMade(1, askID); }, [this, askID](){ cb->selectionMade(0, askID); }, intComps);
 	}
-	else if (selection)
+	else if (!selection) // an announcement that the game waits for
+	{
+		CInfoWindow::TCompsInfo shown;
+		for(const auto & component : components)
+			shown.push_back(std::make_shared<CComponent>(component));
+		auto window = CInfoWindow::create(text, playerID, shown);
+		window->buttons.front()->addCallback([this, askID](){ cb->selectionMade(1, askID); });
+		showingDialog->setBusy();
+		ENGINE->windows().pushWindow(window);
+	}
+	else
 	{
 		std::vector<std::shared_ptr<CSelectableComponent>> intComps;
 		for (auto & component : components)

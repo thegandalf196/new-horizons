@@ -1356,6 +1356,11 @@ void BattleResultAccepted::visitTyped(ICPackVisitor & visitor)
 	visitor.visitBattleResultAccepted(*this);
 }
 
+void TournamentFightEnded::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitTournamentFightEnded(*this);
+}
+
 void BattleCancelled::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitBattleCancelled(*this);

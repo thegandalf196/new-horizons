@@ -87,6 +87,8 @@ public:
 		static const SeizeInitiativeState empty;
 		return empty;
 	}
+	/// A scheduled fight of Tournament mode: nobody leaves it, and its results never reach the armies.
+	virtual bool isTournamentFight() const { return false; }
 	virtual const battleStalemate::State & getStalemateState() const
 	{
 		static const battleStalemate::State empty;

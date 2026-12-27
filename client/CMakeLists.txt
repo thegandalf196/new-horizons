@@ -24,6 +24,7 @@ set(vcmiclientcommon_SRCS
 	adventureMap/CResDataBar.cpp
 	adventureMap/MapAudioPlayer.cpp
 	adventureMap/TurnTimerWidget.cpp
+	adventureMap/TournamentCounter.cpp
 
 	battle/BattleSoulChainTargeting.cpp
 	battle/BattleStackAttacks.cpp
@@ -130,6 +131,7 @@ set(vcmiclientcommon_SRCS
 	lobby/NewHorizonsLobbyDefaults.cpp
 	lobby/NewHorizonsOptionsRows.cpp
 	lobby/NewHorizonsOptionsTab.cpp
+	lobby/TournamentOptions.cpp
 	lobby/OptionsTab.cpp
 	lobby/OptionsTabTooltip.cpp
 	lobby/OptionsTabBase.cpp
@@ -468,6 +470,7 @@ set(vcmiclientcommon_HEADERS
 	adventureMap/CResDataBar.h
 	adventureMap/MapAudioPlayer.h
 	adventureMap/TurnTimerWidget.h
+	adventureMap/TournamentCounter.h
 
 	battle/BattleTentTargeting.h
 	battle/TentRiderPresentation.h
@@ -578,6 +581,7 @@ set(vcmiclientcommon_HEADERS
 	lobby/NewHorizonsOptionsLayout.h
 	lobby/NewHorizonsOptionsRows.h
 	lobby/NewHorizonsOptionsTab.h
+	lobby/TournamentOptions.h
 	lobby/OptionsTab.h
 	lobby/OptionsTabBase.h
 	lobby/RandomMapTab.h

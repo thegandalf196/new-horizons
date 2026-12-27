@@ -12,6 +12,7 @@
 #include "TurnStartVisitScheduler.h"
 
 #include "CGameHandler.h"
+#include "processors/TournamentProcessor.h"
 #include "lib/gameState/CGameState.h"
 #include "queries/QueriesProcessor.h"
 
@@ -52,6 +53,7 @@ void TurnStartVisitScheduler::onQueryStackChanged(PlayerColor player)
 {
 	gameHandler.resumeHeroProgression(player);
 	processNext(player);
+	gameHandler.tournament->onQueryStackChanged();
 }
 
 bool TurnStartVisitScheduler::hasPending() const

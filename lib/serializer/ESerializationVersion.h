@@ -328,8 +328,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_REMEMBERED_OBJECTS = 1218, // what each team remembers of objects out of its sight
 	NEW_HORIZONS_WEEKLY_STRUCTURES = 1219, // flags on Windmills, Water Wheels and Mystical Gardens, and what each paid this week
 	NEW_HORIZONS_HERO_SIGHTINGS = 1220, // where each team last saw the rival heroes that are out of its sight
+	NEW_HORIZONS_TOURNAMENT = 1221, // the Tournament mode request, its schedule and score, and the tournament fight mark of a battle
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_HERO_SIGHTINGS,
+	CURRENT = NEW_HORIZONS_TOURNAMENT,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

@@ -272,6 +272,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initialOpts = si->copyForInitialization();
 	si = nullptr;
 	auto & randomGenerator = gameRandomizer.getDefault();
+	admitTournamentRequest();
 
 	switch(scenarioOps->mode)
 	{
@@ -304,6 +305,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	mapEventDispatcher = LIBRARY->scripts()->createMapScriptDispatcher(*this, true);
 	captureFreshWorldRules();
 	initGlobalBonuses();
+	openTournament();
 	initPlayerStates();
 	if (campaign)
 		campaign->placeCampaignHeroes(randomGenerator);
@@ -313,6 +315,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initRandomFactionsForPlayers(randomGenerator);
 	randomizeMapObjects(gameRandomizer);
 	placeStartingHeroes(randomGenerator);
+	keepOneHeroPerTournamentSide(randomGenerator);
 	initOwnedObjects();
 	initDifficulty();
 	adjustObjectsToMapBounds();
@@ -1412,6 +1415,9 @@ EVictoryLossCheckResult CGameState::checkForVictoryAndLoss(const PlayerColor & p
 
 	if (p->enteredLosingCheatCode)
 		return EVictoryLossCheckResult::defeat(messageLostSelf, messageLostOther);
+
+	if(const auto outcome = checkTournamentOutcome(player))
+		return *outcome;
 
 	for(const TriggeredEvent & event : map->triggeredEvents)
 	{
