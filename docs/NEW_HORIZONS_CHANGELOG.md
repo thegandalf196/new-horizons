@@ -9,8 +9,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
-Saves from 0.95.0 and 0.96.0-beta.2 load, and keep playing without Fog of War. Saves
-of this version do not open in earlier ones.
+## 0.97.0-beta.1 — Released 2026-12-27
+
+Fog, Flags and 126 New Artifacts
+
+**Saves from 0.94.x, 0.95.0, the 0.96.0 betas and Beta 23 to Beta 26 load**, and keep
+playing without Fog of War. 0.97.0-beta.1 writes save format 1219 and accepts
+format 1209 and later. A game saved in it does not open in earlier versions.
 
 ### Fog of War
 
