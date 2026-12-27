@@ -51,7 +51,7 @@ std::optional<Advance> recallDefender(CCallback & cb, const CGHeroInstance & her
 	if(!spell || !spell->isAdventure() || !hero.canCastThisSpell(spell)) return {};
 	const auto & mechanics = spell->getAdventureMechanics();
 	const auto * effect = mechanics.getEffectAs<TownPortalEffect>(&hero);
-	if(!effect || hero.movementPointsRemaining() < effect->getMovementPointsRequired()) return {};
+	if(!effect || hero.movementPointsRemaining() < effect->getMovementPointsRequired(&hero)) return {};
 	const CGTownInstance * nearest = nullptr;
 	if(!effect->townSelectionAllowed(&hero))
 	{

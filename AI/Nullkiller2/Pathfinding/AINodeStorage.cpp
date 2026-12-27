@@ -1578,7 +1578,7 @@ struct TownPortalFinder
 		, usesSharedDailyOpportunity(newHorizonsMagic::isAdventureSpell(hero->getMagicRules(), spellID))
 	{
 		townPortalEffect = townPortal->getAdventureMechanics().getEffectAs<TownPortalEffect>(hero);
-		movementNeeded = townPortalEffect->getMovementPointsRequired();
+		movementNeeded = townPortalEffect->getMovementPointsRequired(hero);
 		townSelectionAllowed = townPortalEffect->townSelectionAllowed(hero);
 	}
 

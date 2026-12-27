@@ -35,6 +35,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   its occasional move played after almost every breath. Both now match the original
   creatures.
 
+### Adventure Spells
+
+- **Town Portal works again.** It asked for more Movement than most heroes have in a
+  whole day and said the hero was too tired. Any hero with Movement left can now cast
+  it. It still ends the hero's movement for the day. Computer players can use it again too.
+
 ### Fog of War
 
 - **You see where a rival hero was last seen.** When a rival hero leaves your sight, a
