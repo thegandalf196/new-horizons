@@ -501,8 +501,12 @@ void CGameState::initDifficulty()
 	JsonNode config = JsonUtils::assembleFromFiles("config/difficulty.json");
 	config.setModScope(ModScope::scopeGame()); // FIXME: should be set to actual mod
 
-	const JsonNode & difficultyAI(config["ai"][GameConstants::DIFFICULTY_NAMES[scenarioOps->difficulty]]);
-	const JsonNode & difficultyHuman(config["human"][GameConstants::DIFFICULTY_NAMES[scenarioOps->difficulty]]);
+	// Both rows belong to the starting resources; the chess piece changes neither.
+	const std::string & row = difficultyChoices::configRow(scenarioOps->startingResources);
+	const JsonNode & difficultyAI(config["ai"][row]);
+	const JsonNode & difficultyHuman(config["human"][row]);
+	logGlobal->info("Computer's play: %s, starting resources: %s", difficultyChoices::key(scenarioOps->getComputerPlay()),
+		difficultyChoices::key(scenarioOps->startingResources));
 
 	auto setDifficulty = [this](PlayerState & state, const JsonNode & json)
 	{

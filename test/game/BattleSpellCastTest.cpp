@@ -221,7 +221,7 @@ public:
 	{
 		StartInfo si;
 		si.mapname = "anything";//does not matter, map service mocked
-		si.difficulty = 0;
+		si.setDifficultyLevel(0);
 		si.mode = EStartMode::NEW_GAME;
 
 		std::unique_ptr<CMapHeader> header = mapService.loadMapHeader(ResourcePath(si.mapname));
@@ -331,7 +331,7 @@ public:
 
 		StartInfo si;
 		si.mapname = "tiny";
-		si.difficulty = 0;
+		si.setDifficultyLevel(0);
 		si.mode = EStartMode::NEW_GAME;
 
 		std::unique_ptr<CMapHeader> header = tinyMapService->loadMapHeader(ResourcePath(si.mapname));

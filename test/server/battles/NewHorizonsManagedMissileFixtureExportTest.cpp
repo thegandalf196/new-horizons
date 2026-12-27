@@ -195,7 +195,7 @@ TEST_F(NewHorizonsManagedMissileFixtureExportTest, ExportOrdinaryGuildLearningAn
 	StartInfo info;
 	info.mapname = "NHManagedMissileGuild";
 	info.mode = EStartMode::NEW_GAME;
-	info.difficulty = static_cast<ui8>(EMapDifficulty::EASY);
+	info.setDifficultyLevel(static_cast<ui8>(EMapDifficulty::EASY));
 	const auto header = authoredService->loadMapHeader(ResourcePath(info.mapname));
 	ASSERT_NE(header, nullptr);
 	ASSERT_FALSE(header->players.at(1).canHumanPlay);

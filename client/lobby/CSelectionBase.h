@@ -25,6 +25,7 @@ class OptionsTab;
 class TurnOptionsTab;
 class ExtraOptionsTab;
 class NewHorizonsOptionsTab;
+class DifficultyCard;
 class SelectionTab;
 class BattleOnlyModeTab;
 class InfoCard;
@@ -90,6 +91,8 @@ class InfoCard : public CIntObject
 {
 	std::shared_ptr<CPicture> playerListBg;
 	std::shared_ptr<CPicture> background;
+	/// Boxes of the scenario card over the original ones; the chat covers other places.
+	std::shared_ptr<CPicture> scenarioBoxes;
 
 	std::shared_ptr<CAnimImage> iconsVictoryCondition;
 	std::shared_ptr<CAnimImage> iconsLossCondition;
@@ -101,15 +104,10 @@ class InfoCard : public CIntObject
 	std::shared_ptr<CLabel> labelScenarioDescription;
 	std::shared_ptr<CLabel> labelVictoryCondition;
 	std::shared_ptr<CLabel> labelLossCondition;
-	std::shared_ptr<CLabel> labelMapDiff;
-	std::shared_ptr<CLabel> labelPlayerDifficulty;
-	std::shared_ptr<CLabel> labelRating;
 	std::shared_ptr<CLabel> labelCampaignDescription;
 
 	std::shared_ptr<CLabel> mapName;
 	std::shared_ptr<CTextBox> mapDescription;
-	std::shared_ptr<CLabel> labelDifficulty;
-	std::shared_ptr<CLabel> labelDifficultyPercent;
 	std::shared_ptr<CLabel> labelVictoryConditionText;
 	std::shared_ptr<CLabel> labelLossConditionText;
 
@@ -118,13 +116,17 @@ class InfoCard : public CIntObject
 	std::shared_ptr<CButton> buttonOpenGlobalLobby;
 
 	std::shared_ptr<PvPBox> pvpBox;
+
+	void createScenarioCard();
+	void createConditions();
+
 public:
 
 	bool showChat;
 	std::shared_ptr<CChatBox> chat;
 	std::shared_ptr<CFlagBox> flagbox;
 
-	std::shared_ptr<CToggleGroup> iconDifficulty;
+	std::shared_ptr<DifficultyCard> difficulty;
 
 	InfoCard();
 	void disableLabelRedraws();

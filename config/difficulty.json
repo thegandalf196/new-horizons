@@ -1,11 +1,13 @@
-//Configured difficulty
+// What each step of Starting Resources gives. The rows keep the names of the chess pieces, which mods use:
+// pawn = Lavish, knight = Ample, rook = Fair, queen = Meagre, king = None.
+// The chess piece of the new-game screen (how the computer plays) does not choose a row here.
 {
 	"human":
 	{
 		"pawn":
 		{
 			"resources": { "wood" : 30, "mercury": 15, "ore": 30, "sulfur": 15, "crystal": 15, "gems": 15, "gold": 30000 },
-			//on easiest difficulty wandering creatures act as if hero had one more level of Diplomacy
+			//with Lavish resources wandering creatures act as if hero had one more level of Diplomacy
 			"globalBonuses": [
 				{
 					"type" : "WANDERING_CREATURES_JOIN_BONUS",

@@ -129,6 +129,9 @@ set(vcmiclientcommon_SRCS
 	lobby/CSelectionBase.cpp
 	lobby/TurnOptionsTab.cpp
 	lobby/ExtraOptionsTab.cpp
+	lobby/DifficultyCard.cpp
+	lobby/LobbyDifficulty.cpp
+	lobby/LobbyDifficultyRequest.cpp
 	lobby/NewHorizonsLobbyDefaults.cpp
 	lobby/NewHorizonsOptionsRows.cpp
 	lobby/NewHorizonsOptionsTab.cpp
@@ -139,6 +142,7 @@ set(vcmiclientcommon_SRCS
 	lobby/RandomMapTab.cpp
 	lobby/RandomMapTabTemplates.cpp
 	lobby/SelectionTab.cpp
+	lobby/StartingResourcesPanel.cpp
 
 	mainmenu/CCampaignScreen.cpp
 	mainmenu/CMainMenu.cpp
@@ -185,6 +189,7 @@ set(vcmiclientcommon_SRCS
 
 	render/AssetGenerator.cpp
 	render/AssetGeneratorExchange.cpp
+	render/AssetGeneratorLobby.cpp
 	render/AssetGeneratorAdventureMap.cpp
 	render/AssetGeneratorCreaturePanel.cpp
 	render/AssetGeneratorSupportTents.cpp
@@ -580,6 +585,9 @@ set(vcmiclientcommon_HEADERS
 	lobby/CSelectionBase.h
 	lobby/TurnOptionsTab.h
 	lobby/ExtraOptionsTab.h
+	lobby/DifficultyCard.h
+	lobby/DifficultyCardLayout.h
+	lobby/LobbyDifficulty.h
 	lobby/NewGameMode.h
 	lobby/NewHorizonsLobbyDefaults.h
 	lobby/NewHorizonsOptionsLayout.h
@@ -589,7 +597,9 @@ set(vcmiclientcommon_HEADERS
 	lobby/OptionsTab.h
 	lobby/OptionsTabBase.h
 	lobby/RandomMapTab.h
+	lobby/ScenarioCardLayout.h
 	lobby/SelectionTab.h
+	lobby/StartingResourcesPanel.h
 
 	mainmenu/CCampaignScreen.h
 	mainmenu/CMainMenu.h

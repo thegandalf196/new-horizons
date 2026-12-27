@@ -1384,6 +1384,7 @@ set(lib_MAIN_SRCS
 	entities/artifact/ArtifactCollections.cpp
 	mapObjects/MerchantReservation.cpp
 	tournament/FightSchedule.cpp
+	DifficultyChoices.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2578,6 +2579,7 @@ set(lib_MAIN_HEADERS
 	vcmi_endian.h
 	GameLibrary.h
 	mapObjects/WeeklyPayment.h
+	DifficultyChoices.h
 )
 
 if (NOT ENABLE_MINIMAL_LIB)

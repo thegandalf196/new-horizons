@@ -79,7 +79,7 @@ protected:
 		StartInfo start;
 		start.mapname = "NHGovernorResearchPoC";
 		start.mode = EStartMode::NEW_GAME;
-		start.difficulty = static_cast<ui8>(EMapDifficulty::EASY);
+		start.setDifficultyLevel(static_cast<ui8>(EMapDifficulty::EASY));
 		const auto header = exportedService->loadMapHeader(ResourcePath(start.mapname));
 		ASSERT_NE(header, nullptr);
 		for(int index = 0; index < static_cast<int>(header->players.size()); ++index)

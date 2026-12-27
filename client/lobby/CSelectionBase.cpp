@@ -12,8 +12,10 @@
 #include "CSelectionBase.h"
 #include "CBonusSelection.h"
 #include "CLobbyScreen.h"
+#include "DifficultyCard.h"
 #include "OptionsTab.h"
 #include "RandomMapTab.h"
+#include "ScenarioCardLayout.h"
 #include "SelectionTab.h"
 
 #include "../CPlayerInterface.h"
@@ -166,7 +168,9 @@ InfoCard::InfoCard()
 	labelSaveDate = std::make_shared<CLabel>(305, 38, FONT_SMALL, ETextAlignment::BOTTOMRIGHT, Colors::WHITE);
 	labelMapSize = std::make_shared<CLabel>(327, 57, FONT_TINY, ETextAlignment::CENTER, Colors::WHITE);
 	mapName = std::make_shared<CLabel>(26, 39, FONT_BIG, ETextAlignment::TOPLEFT, Colors::YELLOW, "", SEL->screenType == ESelectionScreen::campaignList ? 325 : 280);
-	Rect descriptionRect(26, 149, 320, 115);
+	if(SEL->screenType != ESelectionScreen::campaignList)
+		scenarioBoxes = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsScenarioCard.png"), scenarioCardLayout::LEFT, scenarioCardLayout::TOP);
+	Rect descriptionRect(26, scenarioCardLayout::DESCRIPTION_TEXT_TOP, 320, SEL->screenType == ESelectionScreen::campaignList ? 115 : scenarioCardLayout::DESCRIPTION_TEXT_HEIGHT);
 	mapDescription = std::make_shared<CTextBox>("", descriptionRect, 1);
 	if(!ENGINE->isRoeData())
 		playerListBg = std::make_shared<CPicture>(ImagePath::builtin("CHATPLUG.bmp"), 16, 276);
@@ -185,53 +189,49 @@ InfoCard::InfoCard()
 	}
 	else
 	{
-		background = std::make_shared<CPicture>(ImagePath::builtin("GSELPOP1.bmp"), 0, 0);
-		parent->addChild(background.get());
-		auto it = vstd::find(parent->children, this); //our position among parent children
-		parent->children.insert(it, background.get()); //put BG before us
-		parent->children.pop_back();
-		pos.w = background->pos.w;
-		pos.h = background->pos.h;
-		iconsMapSizes = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRMPSZ"), 0, 0, 313, 25);
-		iconsMapSizes->setFrame(iconsMapSizes->size() - 1); // use last available frame as "custom" icon
-
-		iconDifficulty = std::make_shared<CToggleGroup>(0);
-		{
-			constexpr std::array difButns = {"GSPBUT3.DEF", "GSPBUT4.DEF", "GSPBUT5.DEF", "GSPBUT6.DEF", "GSPBUT7.DEF"};
-
-			for(int i = 0; i < 5; i++)
-			{
-				auto button = std::make_shared<CToggleButton>(Point(110 + i * 32, 450), AnimationPath::builtin(difButns[i]), LIBRARY->generaltexth->zelp[24 + i]);
-
-				iconDifficulty->addToggle(i, button);
-				if(SEL->screenType != ESelectionScreen::newGame)
-					button->block(true);
-			}
-		}
-
-		flagbox = std::make_shared<CFlagBox>(Rect(24, 400, 335, 23));
-		labelMapDiff = std::make_shared<CLabel>(33, 430, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[494]);
-		labelPlayerDifficulty = std::make_shared<CLabel>(133, 430, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[492] + ":");
-		labelRating = std::make_shared<CLabel>(290, 430, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[218] + ":");
-		labelScenarioName = std::make_shared<CLabel>(26, 22, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[495]);
-		labelScenarioDescription = std::make_shared<CLabel>(26, 132, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[496]);
-		labelVictoryCondition = std::make_shared<CLabel>(26, 283, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[497]);
-		labelLossCondition = std::make_shared<CLabel>(26, 339, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[498]);
-		iconsVictoryCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRVICT"), 0, 0, 24, 302);
-		iconsLossCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRLOSS"), 0, 0, 24, 359);
-
-		labelVictoryConditionText = std::make_shared<CLabel>(60, 307, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
-		labelLossConditionText = std::make_shared<CLabel>(60, 366, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
-
-		labelDifficulty = std::make_shared<CLabel>(62, 472, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
-		labelDifficultyPercent = std::make_shared<CLabel>(311, 472, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
-
-		labelGroupPlayers = std::make_shared<CLabelGroup>(FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
-		disableLabelRedraws();
+		createScenarioCard();
 	}
 	setChat(false);
 	if (GAME->server().inLobbyRoom())
 		setChat(true); // FIXME: less ugly version?
+}
+
+void InfoCard::createScenarioCard()
+{
+	OBJECT_CONSTRUCTION;
+	background = std::make_shared<CPicture>(ImagePath::builtin("GSELPOP1.bmp"), 0, 0);
+	parent->addChild(background.get());
+	auto it = vstd::find(parent->children, this); //our position among parent children
+	parent->children.insert(it, background.get()); //put BG before us
+	parent->children.pop_back();
+	pos.w = background->pos.w;
+	pos.h = background->pos.h;
+	iconsMapSizes = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRMPSZ"), 0, 0, 313, 25);
+	iconsMapSizes->setFrame(iconsMapSizes->size() - 1); // use last available frame as "custom" icon
+	labelScenarioName = std::make_shared<CLabel>(26, 22, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[495]);
+	labelScenarioDescription = std::make_shared<CLabel>(26, 132, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[496]);
+
+	createConditions();
+	using Mode = DifficultyCard::Mode;
+	const bool savedGame = SEL->screenType == ESelectionScreen::loadGame || SEL->screenType == ESelectionScreen::saveGame;
+	const Mode mode = SEL->screenType == ESelectionScreen::newGame ? Mode::CHOOSE : savedGame ? Mode::ONLY_CHOSEN : Mode::READ_ONLY;
+	difficulty = std::make_shared<DifficultyCard>(Point(scenarioCardLayout::LEFT, scenarioCardLayout::DIFFICULTY_TOP), mode);
+
+	labelGroupPlayers = std::make_shared<CLabelGroup>(FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+	disableLabelRedraws();
+}
+
+void InfoCard::createConditions()
+{
+	OBJECT_CONSTRUCTION;
+	using namespace scenarioCardLayout;
+	iconsVictoryCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRVICT"), 0, 0, CONDITION_ICON_LEFT, VICTORY_TOP + CONDITION_ICON_DROP);
+	iconsLossCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRLOSS"), 0, 0, CONDITION_ICON_LEFT, LOSS_TOP + CONDITION_ICON_DROP);
+	labelVictoryCondition = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, VICTORY_TOP + CONDITION_HEADING_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[497]);
+	labelLossCondition = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, LOSS_TOP + CONDITION_HEADING_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[498]);
+	labelVictoryConditionText = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, VICTORY_TOP + CONDITION_TEXT_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
+	labelLossConditionText = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, LOSS_TOP + CONDITION_TEXT_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
+	flagbox = std::make_shared<CFlagBox>(Rect(24, FLAGS_TOP + 4, 335, 23));
 }
 
 void InfoCard::disableLabelRedraws()
@@ -242,8 +242,6 @@ void InfoCard::disableLabelRedraws()
 	mapDescription->label->setAutoRedraw(false);
 	labelVictoryConditionText->setAutoRedraw(false);
 	labelLossConditionText->setAutoRedraw(false);
-	labelDifficulty->setAutoRedraw(false);
-	labelDifficultyPercent->setAutoRedraw(false);
 }
 
 void InfoCard::changeSelection()
@@ -280,14 +278,7 @@ void InfoCard::changeSelection()
 	iconsLossCondition->setFrame(header->defeatIconIndex);
 	labelLossConditionText->setText(header->defeatMessage.toString(&GAME->translator()));
 	flagbox->recreate();
-	labelDifficulty->setText(GAME->translator().translate("core.arraytxt", 142 + vstd::to_underlying(mapInfo->mapHeader->difficulty)));
-	iconDifficulty->setSelected(SEL->getCurrentDifficulty());
-	if(SEL->screenType == ESelectionScreen::loadGame || SEL->screenType == ESelectionScreen::saveGame)
-		for(auto & button : iconDifficulty->buttons)
-			button.second->setEnabled(button.first == SEL->getCurrentDifficulty());
-
-	const std::array<std::string, 5> difficultyPercent = {"80%", "100%", "130%", "160%", "200%"};
-	labelDifficultyPercent->setText(difficultyPercent[SEL->getCurrentDifficulty()]);
+	difficulty->show(*SEL->getStartInfo(), mapInfo->mapHeader->difficulty);
 
 	OBJECT_CONSTRUCTION;
 	// FIXME: We recreate them each time because CLabelGroup don't use smart pointers
@@ -324,9 +315,7 @@ void InfoCard::clearSelection()
 
 	labelVictoryConditionText->setText("");
 	labelLossConditionText->setText("");
-	iconDifficulty->deactivate();
-	labelDifficulty->setText("");
-	labelDifficultyPercent->setText("");
+	difficulty->clear();
 }
 
 void InfoCard::toggleChat()
@@ -355,13 +344,9 @@ void InfoCard::setChat(bool activateChat)
 			iconsLossCondition->disable();
 			labelLossConditionText->disable();
 			labelGroupPlayers->enable();
-			labelMapDiff->disable();
-			labelPlayerDifficulty->disable();
-			labelRating->disable();
-			labelDifficulty->disable();
-			labelDifficultyPercent->disable();
+			scenarioBoxes->disable();
+			difficulty->disable();
 			flagbox->disable();
-			iconDifficulty->disable();
 			mapDescription->disable();
 			chat->enable();
 			pvpBox->enable();
@@ -398,13 +383,9 @@ void InfoCard::setChat(bool activateChat)
 			labelVictoryConditionText->enable();
 			labelLossConditionText->enable();
 			labelGroupPlayers->disable();
-			labelMapDiff->enable();
-			labelPlayerDifficulty->enable();
-			labelRating->enable();
-			labelDifficulty->enable();
-			labelDifficultyPercent->enable();
+			scenarioBoxes->enable();
+			difficulty->enable();
 			flagbox->enable();
-			iconDifficulty->enable();
 		}
 	}
 

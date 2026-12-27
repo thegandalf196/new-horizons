@@ -109,6 +109,7 @@ public:
 	void visitLobbySetExtraOptions(LobbySetExtraOptions & pack) override;
 	void visitLobbySetSimturns(LobbySetSimturns & pack) override;
 	void visitLobbySetDifficulty(LobbySetDifficulty & pack) override;
+	void visitLobbySetStartingResources(LobbySetStartingResources & pack) override;
 	void visitLobbyForceSetPlayer(LobbyForceSetPlayer & pack) override;
 	void visitLobbyQueryState(LobbyQueryState & pack) override;
 	void visitLobbyPvPAction(LobbyPvPAction & pack) override;

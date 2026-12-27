@@ -1,7 +1,18 @@
 # Difficulty
 
+The new-game screen has two independent choices.
+
+- **Computer's Play**, the chess piece, says how well the computer plays. The AI reads it with
+  `cb->getStartInfo()->getComputerPlay()`; no AI plays differently yet. Map objects, timed
+  events, quests, rewards and map scripts that are limited to certain difficulties follow the piece too.
+- **Starting Resources** selects the rows of this configuration, for human and computer players
+  alike, and the row of the `resources.weeklyBonusesAI` game setting. The rows keep the names of
+  the chess pieces: `pawn` is Lavish, `knight` Ample, `rook` Fair, `queen` Meagre and `king` None.
+
+A campaign scenario has one level, which stands for both.
+
 Since VCMI 1.4.0 there are more capabilities to configure difficulty parameters.
-It means, that modders can give different bonuses to AI or human players depending on selected difficulty
+It means, that modders can give different bonuses to AI or human players depending on the selected starting resources
 
 Difficulty configuration is located in [config/difficulty.json](../../config/difficulty.json) file and can be overridden by mods.
 
@@ -11,7 +22,7 @@ Difficulty configuration is located in [config/difficulty.json](../../config/dif
 {
 	"human": //parameters impacting human players only
 	{
-		"pawn": //parameters for specific difficulty
+		"pawn": //parameters for one step of the starting resources
 		{
 			//starting resources
 			"resources": { "wood" : 30, "mercury": 15, "ore": 30, "sulfur": 15, "crystal": 15, "gems": 15, "gold": 30000 },
@@ -27,7 +38,7 @@ Difficulty configuration is located in [config/difficulty.json](../../config/dif
 	},
 	"ai": //parameters impacting AI players only
 	{
-		"pawn": {}, //parameters for specific difficulty 
+		"pawn": {}, //parameters for one step of the starting resources
 		"knight": {},
 		"rook": {},
 		"queen": {},

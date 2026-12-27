@@ -91,6 +91,7 @@ public:
 	virtual void setPlayerHandicap(PlayerColor color, Handicap handicap) const = 0;
 	virtual void setPlayerOption(ui8 what, int32_t value, PlayerColor player) const = 0;
 	virtual void setDifficulty(int to) const = 0;
+	virtual void setStartingResources(EStartingResources to) const = 0;
 	virtual void setTurnTimerInfo(const TurnTimerInfo &) const = 0;
 	virtual void setSimturnsInfo(const SimturnsInfo &) const = 0;
 	virtual void setExtraOptionsInfo(const ExtraOptionsInfo & info) const = 0;
@@ -216,6 +217,7 @@ public:
 	void setPlayerHandicap(PlayerColor color, Handicap handicap) const override;
 	void setPlayerOption(ui8 what, int32_t value, PlayerColor player) const override;
 	void setDifficulty(int to) const override;
+	void setStartingResources(EStartingResources to) const override;
 	void setTurnTimerInfo(const TurnTimerInfo &) const override;
 	void setSimturnsInfo(const SimturnsInfo &) const override;
 	void setExtraOptionsInfo(const ExtraOptionsInfo &) const override;

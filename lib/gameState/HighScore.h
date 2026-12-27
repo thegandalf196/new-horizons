@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../DifficultyChoices.h"
 #include "../GameConstants.h"
 #include "../texts/MetaString.h"
 
@@ -18,6 +19,7 @@ class DLL_LINKAGE HighScoreParameter
 {
 public:
 	int difficulty;
+	EStartingResources startingResources = EStartingResources::AMPLE;
 	int day;
 	int townAmount;
 	bool usedCheat;
@@ -49,6 +51,16 @@ public:
 			scenarioName = MetaString::createFromRawString(legacyScenarioName);
 		}
 		h & playerName;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIFFICULTY_CHOICES))
+			h & startingResources;
+		else if(!h.saving)
+			startingResources = difficultyChoices::startingResources(difficulty);
+	}
+
+	/// Share of the basic score that the two difficulty choices grant.
+	int ratingPercent() const
+	{
+		return difficultyChoices::ratingPercent(difficultyChoices::computerPlay(difficulty), startingResources);
 	}
 };
 class DLL_LINKAGE HighScore

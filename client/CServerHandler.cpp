@@ -79,6 +79,7 @@
 #include <boost/uuid/uuid_generators.hpp>
 
 #include <vcmi/events/EventBus.h>
+#include "lobby/LobbyDifficulty.h"
 #include "lobby/NewHorizonsOptionsTab.h"
 
 
@@ -228,8 +229,9 @@ void CServerHandler::startLocalServerAndConnect(bool connectToLobby)
 
 	auto si = std::make_shared<StartInfo>();
 
-	auto lastDifficulty = settings["general"]["lastDifficulty"];
-	si->difficulty = lastDifficulty.Integer();
+	const auto choices = lobbyDifficulty::remembered(settings["general"]);
+	si->difficulty = static_cast<ui8>(choices.play);
+	si->startingResources = choices.resources;
 
 	logNetwork->trace("\tStarting local server");
 	try
@@ -600,6 +602,13 @@ void CServerHandler::setDifficulty(int to) const
 	LobbySetDifficulty lsd;
 	lsd.difficulty = to;
 	sendLobbyPack(lsd);
+}
+
+void CServerHandler::setStartingResources(EStartingResources to) const
+{
+	LobbySetStartingResources pack;
+	pack.startingResources = to;
+	sendLobbyPack(pack);
 }
 
 void CServerHandler::setSimturnsInfo(const SimturnsInfo & info) const
@@ -974,7 +983,10 @@ void CServerHandler::debugStartTest(std::string filename, bool save)
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	}
 	if(!save)
+	{
 		NewHorizonsOptionsTab::applyCommandLineRequest();
+		lobbyDifficulty::applyCommandLineRequest();
+	}
 	// "Click" on color to remove us from it
 	setPlayer(myFirstColor());
 	while(myFirstColor() != PlayerColor::CANNOT_DETERMINE)

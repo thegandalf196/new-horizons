@@ -202,6 +202,14 @@ void CHighScoreScreen::showAll(Canvas & to)
 	CWindowObject::showAll(to);
 }
 
+/// The name of the level when both choices match, as before the split; otherwise what they are worth.
+static std::string difficultyText(const HighScoreParameter & parameter)
+{
+	if(difficultyChoices::startingResources(parameter.difficulty) == parameter.startingResources)
+		return LIBRARY->generaltexth->translate("core.arraytxt." + std::to_string(142 + parameter.difficulty));
+	return std::to_string(parameter.ratingPercent()) + "%";
+}
+
 CHighScoreInputScreen::CHighScoreInputScreen(bool won, HighScoreCalculation calc, const StatisticDataSet & statistic)
 	: CWindowObject(BORDERED), won(won), calc(calc), stat(statistic)
 {
@@ -224,7 +232,7 @@ CHighScoreInputScreen::CHighScoreInputScreen(bool won, HighScoreCalculation calc
 			texts.push_back(std::make_shared<CMultiLineLabel>(Rect(textareaW * i + border - (textareaW / 2), 450, textareaW, 100), FONT_HIGH_SCORE, ETextAlignment::TOPCENTER, Colors::WHITE, LIBRARY->generaltexth->translate("core.genrltxt." + t[i])));
 
 		std::string creatureName = (calc.calculate().cheater) ? LIBRARY->generaltexth->translate("core.genrltxt.260") : (*LIBRARY->creh)[HighScoreCalculation::getCreatureForPoints(calc.calculate().total, calc.isCampaign)]->getNameSingularTranslated();
-		t = { std::to_string(calc.calculate().sumDays), std::to_string(calc.calculate().basic), LIBRARY->generaltexth->translate("core.arraytxt." + std::to_string((142 + calc.parameters[0].difficulty))), std::to_string(calc.calculate().total), creatureName };
+		t = { std::to_string(calc.calculate().sumDays), std::to_string(calc.calculate().basic), difficultyText(calc.parameters[0]), std::to_string(calc.calculate().total), creatureName };
 		for (int i = 0; i < 5; i++)
 			texts.push_back(std::make_shared<CMultiLineLabel>(Rect(textareaW * i + border - (textareaW / 2), 530, textareaW, 100), FONT_HIGH_SCORE, ETextAlignment::TOPCENTER, Colors::WHITE, t[i]));
  

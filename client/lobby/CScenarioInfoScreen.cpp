@@ -61,7 +61,6 @@ CScenarioInfoScreen::CScenarioInfoScreen()
 		FONT_SMALL, Colors::WHITE);
 	card->changeSelection();
 
-	card->iconDifficulty->setSelected(getCurrentDifficulty());
 	buttonBack = std::make_shared<CButton>(Point(584, 535), AnimationPath::builtin("SCNRBACK.DEF"), LIBRARY->generaltexth->zelp[105], [this](){ close();}, EShortcut::GLOBAL_CANCEL);
 }
 

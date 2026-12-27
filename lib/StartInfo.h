@@ -12,6 +12,7 @@
 #include "vstd/DateUtils.h"
 
 #include "GameConstants.h"
+#include "DifficultyChoices.h"
 #include "TurnTimerInfo.h"
 #include "ExtraOptionsInfo.h"
 #include "campaign/CampaignConstants.h"
@@ -135,7 +136,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	void validateNecromancyPolicySerialization() const;
 	void validateDefaultCreatureLineSerialization() const;
 	void validateCommandSerialization() const;
-	ui8 difficulty; //0=easy; 4=impossible
+	/// The chess piece, 0 (pawn) to 4 (king): how the computer plays, and which map objects,
+	/// events and quests exist. Read it as getComputerPlay() or getDifficulty().
+	ui8 difficulty;
+	/// What everyone starts with; independent of the piece.
+	EStartingResources startingResources = EStartingResources::AMPLE;
 
 	using TPlayerInfos = std::map<PlayerColor, PlayerSettings>;
 	TPlayerInfos playerInfos; //color indexed
@@ -173,6 +178,10 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	bool restrictedGarrisonsForAI() const;
 
 	EMapDifficulty getDifficulty() const;
+	/// The chess piece as the AI reads it: how well the computer is asked to play.
+	EComputerPlay getComputerPlay() const;
+	/// Sets both choices from one level: campaign scenarios, and games saved before the split.
+	void setDifficultyLevel(ui8 level);
 
 	/// The request for this start. A campaign plays without Fog of War unless its screen asks for it.
 	bool requestedFogOfWar() const
@@ -210,6 +219,17 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 			h & saveDirectory;
 		else if(!h.saving)
 			saveDirectory.clear();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIFFICULTY_CHOICES))
+		{
+			ui8 resourcesWire = static_cast<ui8>(startingResources);
+			h & resourcesWire;
+			if(!h.saving)
+				startingResources = difficultyChoices::startingResources(resourcesWire);
+		}
+		else if(h.saving && startingResources != difficultyChoices::startingResources(difficulty))
+			throw std::runtime_error("Cannot write separate New Horizons starting resources to an older format");
+		else if(!h.saving)
+			startingResources = difficultyChoices::startingResources(difficulty);
 	}
 
 	StartInfo()

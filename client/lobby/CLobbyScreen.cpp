@@ -148,8 +148,6 @@ void CLobbyScreen::createModeControls(ESelectionScreen screenType)
 			});
 		}
 
-		card->iconDifficulty->addCallback(std::bind(&IServerAPI::setDifficulty, &GAME->server(), _1));
-
 		buttonStart = std::make_shared<CButton>(Point(411, 535), AnimationPath::builtin("SCNRBEG.DEF"), LIBRARY->generaltexth->zelp[103], std::bind(&CLobbyScreen::start, this, false), EShortcut::LOBBY_BEGIN_STANDARD_GAME);
 		createScenarioButtons(screenType);
 		break;
@@ -347,9 +345,14 @@ void CLobbyScreen::startScenario(bool allowOnlyAI)
 		tabRand->saveOptions(*GAME->server().si->mapGenOptions);
 	}
 
-	// Save chosen difficulty
-	Settings lastDifficulty = settings.write["general"]["lastDifficulty"];
-	lastDifficulty->Integer() = getCurrentDifficulty();
+	// Save both difficulty choices; a loaded game is not a choice
+	if(screenType == ESelectionScreen::newGame)
+	{
+		Settings lastComputerPlay = settings.write["general"]["lastComputerPlay"];
+		lastComputerPlay->Integer() = getCurrentDifficulty();
+		Settings lastStartingResources = settings.write["general"]["lastStartingResources"];
+		lastStartingResources->Integer() = static_cast<int>(getStartInfo()->startingResources);
+	}
 
 	if (GAME->server().validateGameStart(allowOnlyAI))
 	{
@@ -479,19 +482,6 @@ void CLobbyScreen::updateAfterStateChange()
 	if(!isBattleSetup())
 		card->changeSelection();
 
-	if (card->iconDifficulty)
-	{
-		if (screenType == ESelectionScreen::loadGame)
-		{
-			// When loading the game, only one button in the difficulty toggle group should be enabled, so here disable all other buttons first, then make selection
-			card->iconDifficulty->setSelectedOnly(GAME->server().si->difficulty);
-		}
-		else
-		{
-			card->iconDifficulty->setSelected(GAME->server().si->difficulty);
-		}
-	}
-	
 	if(curTab && curTab == tabRand && GAME->server().si->mapGenOptions)
 		tabRand->setMapGenOptions(GAME->server().si->mapGenOptions);
 }

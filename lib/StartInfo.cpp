@@ -109,6 +109,8 @@ std::optional<std::string> StartInfo::differenceFromMatch(const StartInfo & runn
 		return "Different map name.";
 	if(difficulty != running.difficulty)
 		return "Different difficulty.";
+	if(startingResources != running.startingResources)
+		return "Different starting resources.";
 	if(playerInfos.size() != running.playerInfos.size())
 		return "Different number of players.";
 	// The numbers of the connected players are given anew by each lobby, so only the kind of each seat counts.
@@ -160,6 +162,17 @@ bool StartInfo::restrictedGarrisonsForAI() const
 EMapDifficulty StartInfo::getDifficulty() const
 {
 	return static_cast<EMapDifficulty>(difficulty);
+}
+
+EComputerPlay StartInfo::getComputerPlay() const
+{
+	return difficultyChoices::computerPlay(difficulty);
+}
+
+void StartInfo::setDifficultyLevel(ui8 level)
+{
+	difficulty = static_cast<ui8>(difficultyChoices::computerPlay(level));
+	startingResources = difficultyChoices::startingResources(level);
 }
 
 void LobbyInfo::verifyStateBeforeStart(bool ignoreNoHuman) const

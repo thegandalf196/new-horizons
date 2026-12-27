@@ -386,7 +386,7 @@ protected:
 		start.mapname = "tiny";
 		start.startTime = SCENARIO_START_TIME;
 		RecordProperty("ScenarioStartTime", std::to_string(SCENARIO_START_TIME));
-		start.difficulty = static_cast<ui8>(EMapDifficulty::EASY);
+		start.setDifficultyLevel(static_cast<ui8>(EMapDifficulty::EASY));
 		start.mode = EStartMode::NEW_GAME;
 		const auto header = seededMapService->loadMapHeader(ResourcePath(start.mapname));
 		ASSERT_NE(header, nullptr);

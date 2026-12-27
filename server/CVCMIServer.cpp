@@ -965,7 +965,7 @@ void CVCMIServer::optionSetCastle(PlayerColor player, FactionID id)
 void CVCMIServer::setCampaignMap(CampaignScenarioID mapId)
 {
 	campaignMap = mapId;
-	si->difficulty = si->campState->scenario(mapId).difficulty;
+	si->setDifficultyLevel(si->campState->scenario(mapId).difficulty);
 	campaignBonus = -1;
 	updateStartInfoOnMapChange(si->campState->getMapInfo(mapId));
 }

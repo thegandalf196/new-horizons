@@ -1326,6 +1326,11 @@ void LobbySetDifficulty::visitTyped(ICPackVisitor & visitor)
 	visitor.visitLobbySetDifficulty(*this);
 }
 
+void LobbySetStartingResources::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitLobbySetStartingResources(*this);
+}
+
 void LobbyForceSetPlayer::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitLobbyForceSetPlayer(*this);

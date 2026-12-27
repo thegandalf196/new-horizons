@@ -346,7 +346,7 @@ std::unique_ptr<CGameState> initializeTinyMap(std::vector<uint8_t> bytes, Servic
 	StartInfo info;
 	info.mapname = "tiny";
 	info.mode = EStartMode::NEW_GAME;
-	info.difficulty = 0;
+	info.setDifficultyLevel(0);
 	auto header = mapService.loadMapHeader(ResourcePath(info.mapname));
 	for(int i = 0; i < static_cast<int>(header->players.size()); ++i)
 	{

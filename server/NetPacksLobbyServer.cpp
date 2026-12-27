@@ -388,7 +388,20 @@ void ApplyOnServerNetPackVisitor::visitLobbySetTurnTime(LobbySetTurnTime & pack)
 
 void ApplyOnServerNetPackVisitor::visitLobbySetDifficulty(LobbySetDifficulty & pack)
 {
-	srv.si->difficulty = std::clamp<uint8_t>(pack.difficulty, 0, 4);
+	const auto piece = static_cast<ui8>(difficultyChoices::computerPlay(pack.difficulty));
+	// The campaign screen offers one level, and it stands for both choices.
+	if(srv.si->mode == EStartMode::CAMPAIGN)
+		srv.si->setDifficultyLevel(piece);
+	else
+		srv.si->difficulty = piece;
+	result = true;
+}
+
+void ApplyOnServerNetPackVisitor::visitLobbySetStartingResources(LobbySetStartingResources & pack)
+{
+	if(srv.si->mode == EStartMode::CAMPAIGN)
+		return;
+	srv.si->startingResources = difficultyChoices::startingResources(static_cast<int>(pack.startingResources));
 	result = true;
 }
 

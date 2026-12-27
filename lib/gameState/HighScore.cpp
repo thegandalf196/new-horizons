@@ -26,6 +26,7 @@ HighScoreParameter HighScore::prepareHighScores(const CGameState * gs, PlayerCol
 
 	HighScoreParameter param;
 	param.difficulty = gs->getStartInfo()->difficulty;
+	param.startingResources = gs->getStartInfo()->startingResources;
 	param.day = gs->getCalendar().getCurrentDay();
 	param.townAmount = gs->howManyTowns(player);
 	param.usedCheat = gs->getPlayerState(player)->cheated;
@@ -53,11 +54,10 @@ HighScoreCalculation::Result HighScoreCalculation::calculate()
 {
 	Result firstResult;
 	Result summary;
-	const std::array<double, 5> difficultyMultipliers{0.8, 1.0, 1.3, 1.6, 2.0};
 	for(const auto & param : parameters)
 	{
 		double tmp = 200 - (param.day + 10) / (param.townAmount + 5) + (param.allEnemiesDefeated ? 25 : 0) + (param.hasGrail ? 25 : 0);
-		firstResult = Result{static_cast<int>(tmp), static_cast<int>(tmp * difficultyMultipliers.at(param.difficulty)), param.day, param.usedCheat};
+		firstResult = Result{static_cast<int>(tmp), static_cast<int>(tmp * (param.ratingPercent() / 100.0)), param.day, param.usedCheat};
 		summary.basic += firstResult.basic * 5.0 / parameters.size();
 		summary.total += firstResult.total * 5.0 / parameters.size();
 		summary.sumDays += firstResult.sumDays;

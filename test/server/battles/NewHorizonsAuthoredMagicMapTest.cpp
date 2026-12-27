@@ -144,7 +144,7 @@ protected:
 		StartInfo info;
 		info.mapname = "authored";
 		info.mode = EStartMode::NEW_GAME;
-		info.difficulty = static_cast<ui8>(EMapDifficulty::EASY);
+		info.setDifficultyLevel(static_cast<ui8>(EMapDifficulty::EASY));
 		const auto header = authoredService->loadMapHeader(ResourcePath(info.mapname));
 		ASSERT_NE(header, nullptr);
 		for(int index = 0; index < static_cast<int>(header->players.size()); ++index)

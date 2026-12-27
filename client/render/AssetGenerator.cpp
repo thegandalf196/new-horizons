@@ -335,6 +335,8 @@ void AssetGenerator::initialize()
 
 	registerDialogAssets();
 
+	registerLobbyAssets();
+
 	for (PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 		imageFiles[ImagePath::builtin("DialogBoxBackground_" + color.toString())] = [this, color](){ return createPlayerColoredBackground(color);};
 

@@ -947,6 +947,7 @@
 			// AI will receive specified values as percentage of his weekly income
 			// So, "gems" : 200 will give AI player 200% of his daily income of gems over week, or, in other words,
 			// giving AI player 2 additional gems per week for every owned Gem Pond
+			// extra income of computer players; the rows belong to Starting Resources, as in difficulty.json
 			"weeklyBonusesAI" : {
 				"pawn"  : { "gold" : -175 },
 				"knight": {},

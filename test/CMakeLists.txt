@@ -144,6 +144,8 @@ set(test_SRCS
 		client/WarMachineShopRowLayoutTest.cpp
 		client/HeroChoiceMarkerLayoutTest.cpp
 		client/InfoBarLayoutTest.cpp
+		client/LobbyDifficultyTest.cpp
+		../client/lobby/LobbyDifficulty.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
 		client/NewHorizonsOptionsLayoutTest.cpp
 		../client/lobby/NewHorizonsLobbyDefaults.cpp
@@ -511,10 +513,12 @@ set(test_SRCS
 		serializer/NeutralArmyStartOptionSerializationTest.cpp
 		serializer/LeadershipBypassSerializationTest.cpp
 		server/NeutralArmyLobbyOptionsTest.cpp
+		server/DifficultyChoicesLobbyTest.cpp
 		game/HeroRecruitmentTest.cpp
 		game/HeroSecondarySkillsTest.cpp
 		game/DwellingPopupTest.cpp
 		game/RememberedObjectsTest.cpp
+		game/DifficultyChoicesTest.cpp
 		game/SightWatchTest.cpp
 		creatures/NewHorizonsCreatureCategoryRulesTest.cpp
 		creatures/NewHorizonsCreatureCategorySchemaTest.cpp

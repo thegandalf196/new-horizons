@@ -35,7 +35,7 @@ std::shared_ptr<Context> context()
 void validateWorld(const CGameState & game, const CBattleInfoCallback & battle)
 {
 	const auto * start = game.getInitialStartInfo();
-	require(start && start->mode == EStartMode::NEW_GAME && start->difficulty == 1
+	require(start && start->mode == EStartMode::NEW_GAME && start->startingResources == EStartingResources::AMPLE
 		&& ResourcePath(start->mapname, EResType::MAP) == ResourcePath(
 			"Maps/ordinary48-normal-garrison-ice200-three-human-neutral-owner.vmap", EResType::MAP),
 		"Fixture requires fixed ordinary Normal new game");

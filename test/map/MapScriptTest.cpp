@@ -205,7 +205,7 @@ public:
 
 		StartInfo si;
 		si.mapname = "tiny";
-		si.difficulty = 0;
+		si.setDifficultyLevel(0);
 		si.mode = EStartMode::NEW_GAME;
 
 		auto header = mapService->loadMapHeader(ResourcePath(si.mapname));

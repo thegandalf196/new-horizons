@@ -2,8 +2,18 @@
 
 ## Current save boundary
 
-The current writer uses format **1222**, `NEW_HORIZONS_MERCHANT_RESERVATIONS`;
+The current writer uses format **1223**, `NEW_HORIZONS_DIFFICULTY_CHOICES`;
 the minimum accepted format stays **1209**.
+
+### Two difficulty choices
+
+Format 1223 appends the starting resources (`EStartingResources`,
+[DifficultyChoices.h](../../lib/DifficultyChoices.h)) to `StartInfo` and to
+`HighScoreParameter`. `StartInfo::difficulty` keeps its place and is the chess piece alone.
+An older save has one level for both: it loads with the resources that belong to its
+piece, so its computer income, map objects and rating stay the same. A writer of an
+older format refuses a `StartInfo` whose two choices differ. The lobby sends the resources
+with `LobbySetStartingResources` (type 340).
 
 ### Reserved slots of town merchants
 

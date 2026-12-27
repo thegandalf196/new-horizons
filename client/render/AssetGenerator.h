@@ -16,9 +16,14 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
+namespace scenarioCardLayout
+{
+struct Strip;
+}
 class PlayerColor;
 
 class ISharedImage;
@@ -137,6 +142,7 @@ private:
 	void registerAcademyMapLayers();
 	void registerWindowAssets();
 	void registerDialogAssets();
+	void registerLobbyAssets();
 	void registerCreaturePanelAssets();
 	void registerSupportTentAssets();
 	CanvasPtr createOriginalDefFrameImage(const AnimationPath & animation, int group, int frame) const;
@@ -169,6 +175,8 @@ private:
 	CanvasPtr createQuestWindow() const;
 	AnimationLayoutMap createGSPButtonClear();
 	AnimationLayoutMap createGSPButton2Arrow();
+	CanvasPtr createScenarioCardBoxes(std::span<const scenarioCardLayout::Strip> strips) const;
+	AnimationLayoutMap createStartingResourcesStep();
 	AnimationLayoutMap createNewHorizonsOrdersButton();
 	/// Framed 48x30 transfer button: `arrows` -1 points left, 1 right, 2 both ways.
 	AnimationLayoutMap createExchangeTransferButton(int arrows);
