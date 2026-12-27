@@ -1293,18 +1293,27 @@ void CGameState::apply(CPackForClient & pack)
 		replayLog.recordPack(pack, *this);
 	}
 
-	if(sightWatch.active())
-		rememberedObjects.prepare(*this, pack);
+	beforeChange(pack);
 	GameStatePackVisitor visitor(*this);
 	pack.visit(visitor);
 	visitor.reconcileSpellPointCapacity();
 	visitor.settleItemDay();
+	afterChange(pack, visitor.needsSpellPointReconciliation());
+}
+
+void CGameState::beforeChange(CPackForClient & pack)
+{
 	if(sightWatch.active())
-	{
-		sightWatch.follow(*this, pack, visitor.needsSpellPointReconciliation());
-		rememberedObjects.follow(*this, pack);
-		sightWatch.settle();
-	}
+		rememberedObjects.prepare(*this, pack);
+}
+
+void CGameState::afterChange(CPackForClient & pack, bool bonusesChanged)
+{
+	if(!sightWatch.active())
+		return;
+	sightWatch.follow(*this, pack, bonusesChanged);
+	rememberedObjects.follow(*this, pack);
+	sightWatch.settle();
 }
 
 void CGameState::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const

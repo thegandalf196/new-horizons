@@ -9,6 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Fog of War
+
+- **A loaded game keeps a rival's caravans secret.** After loading, a rival's creature
+  dwelling out of your sight could show how many creatures a caravan had left there.
+  It now shows what you last saw.
+
 ## 0.97.0-beta.1 — Released 2026-12-27
 
 Fog, Flags and 126 New Artifacts

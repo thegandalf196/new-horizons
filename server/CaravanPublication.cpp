@@ -10,6 +10,7 @@
 #include "../lib/gameState/CGameState.h"
 #include "../lib/gameState/PreparedCaravanUpdate.h"
 #include "../lib/network/NetworkContextOperations.h"
+#include "../lib/networkPacks/CaravanPacks.h"
 #include "../lib/serializer/PreparedGameConnectionBatch.h"
 #include <shared_mutex>
 #include <stdexcept>
@@ -51,8 +52,13 @@ void CVCMIServer::publishCaravanUpdate(CaravanUpdate & packet)
 	const auto authority = gh;
 	const auto world = authority->gs;
 	std::unique_lock state(CGameState::mutex);
-	NativeBonusGraphPreparation graph;
-	PreparedCaravanPublication publication(networkHandler->getContext(), activeConnections, *world, packet);
-	if(!publication.commit())
-		throw std::runtime_error("Caravan publication became stale before commit");
+	// Copies of what the teams remember are made and dropped outside of the graph preparation.
+	world->beforeChange(packet);
+	{
+		NativeBonusGraphPreparation graph;
+		PreparedCaravanPublication publication(networkHandler->getContext(), activeConnections, *world, packet);
+		if(!publication.commit())
+			throw std::runtime_error("Caravan publication became stale before commit");
+	}
+	world->afterChange(packet);
 }

@@ -183,6 +183,10 @@ public:
 	HeroTypeID pickNextHeroType(vstd::RNG & randomGenerator, const PlayerColor & owner);
 
 	void apply(CPackForClient & pack);
+	/// Sight and memory of the teams around the change of one pack. apply() calls both; whoever commits a pack
+	/// in another way must call them as well.
+	void beforeChange(CPackForClient & pack);
+	void afterChange(CPackForClient & pack, bool bonusesChanged = false);
 	BattleField battleGetBattlefieldType(int3 tile, vstd::RNG & randomGenerator) const;
 
 	PlayerRelations getPlayerRelations(PlayerColor color1, PlayerColor color2) const override;
