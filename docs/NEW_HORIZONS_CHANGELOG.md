@@ -41,6 +41,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   whole day and said the hero was too tired. Any hero with Movement left can now cast
   it. It still ends the hero's movement for the day. Computer players can use it again too.
 
+### Saved games
+
+- **Quick load works on every random map.** When the number of players was left random
+  and the map got fewer than its template allows, the Quick Load button stayed grey
+  after a quick save and F9 did nothing. Quicksaves made on such maps before this fix
+  can be loaded too.
+
 ### Fog of War
 
 - **You see where a rival hero was last seen.** When a rival hero leaves your sight, a

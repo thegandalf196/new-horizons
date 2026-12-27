@@ -101,6 +101,26 @@ bool PlayerSettings::isControlledByHuman() const
 	return !connectedPlayerIDs.empty();
 }
 
+std::optional<std::string> StartInfo::differenceFromMatch(const StartInfo & running) const
+{
+	if(startTime != running.startTime)
+		return "Different initial start time.";
+	if(mapname != running.mapname)
+		return "Different map name.";
+	if(difficulty != running.difficulty)
+		return "Different difficulty.";
+	if(playerInfos.size() != running.playerInfos.size())
+		return "Different number of players.";
+	// The numbers of the connected players are given anew by each lobby, so only the kind of each seat counts.
+	const bool sameSeats = std::ranges::equal(playerInfos, running.playerInfos, [](const auto & left, const auto & right)
+	{
+		return left.first == right.first && left.second.isControlledByHuman() == right.second.isControlledByHuman();
+	});
+	if(!sameSeats)
+		return "Different players.";
+	return std::nullopt;
+}
+
 PlayerSettings & StartInfo::getIthPlayersSettings(const PlayerColor & no)
 {
 	if(playerInfos.find(no) != playerInfos.end())

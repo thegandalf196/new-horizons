@@ -117,6 +117,7 @@ public: // TODO: make private
 	std::shared_ptr<CCallback> cb; //to communicate with engine
 
 	bool hasQuickSave;
+	std::string quickLoadRefusal; ///< the last reason written to the log
 	std::set<int> pendingQuickSaves;
 
 	//During battle is quick combat mode is used

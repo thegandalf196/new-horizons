@@ -498,6 +498,7 @@ set(test_SRCS
 
 		game/BattleSpellCastTest.cpp
 		game/GameSettingsTest.cpp
+		game/QuickLoadMatchTest.cpp
 		game/NewHorizonsCombatScalarCaptureTest.cpp
 		game/NewHorizonsNeutralCalibrationTest.cpp
 		game/NewHorizonsNeutralArmySizeTest.cpp

@@ -290,6 +290,9 @@ void CPlayerInterface::yourTurn(QueryID queryID)
 	CTutorialWindow::openWindowFirstTime(TutorialMode::TOUCH_ADVENTUREMAP);
 
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	// An earlier check may have failed for a passing reason, or another player of this machine saved since.
+	if(!hasQuickSave)
+		hasQuickSave = checkQuickLoadingGame();
 	bugReport::noteAction("turn start");
 	bugReport::noteDate(*cb);
 
@@ -2114,10 +2117,12 @@ bool CPlayerInterface::checkQuickLoadingGame(bool verbose)
 	auto error = GAME->server().canQuickLoadGame(quickSavePath);
 	if(error)
 	{
+		// The button only turns grey, so the log has to say why. Checks repeat; one line for each reason is enough.
 		if(verbose)
 			logGlobal->error("Cannot quick load game at %s: %s", quickSavePath, *error);
-		else
-			logGlobal->trace("Cannot quick load game at %s: %s", quickSavePath, *error);
+		else if(quickLoadRefusal != *error)
+			logGlobal->warn("Cannot quick load game at %s: %s", quickSavePath, *error);
+		quickLoadRefusal = *error;
 		hasQuickSave = false;
 		if(cb && adventureInt)
 			adventureInt->updateActiveState();

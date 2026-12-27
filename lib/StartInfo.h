@@ -164,6 +164,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	// TODO: Must be client-side
 	std::string getCampaignName(const ITranslator * translator) const;
 
+	/// Why a save that carries these options belongs to another match than the one in progress, or nothing when it is of
+	/// the same match. Both must be the current options (CGameState::getStartInfo), which is what a save carries. The
+	/// initial ones are from before map generation removed the seats that a random map has no player for.
+	std::optional<std::string> differenceFromMatch(const StartInfo & running) const;
+
 	/// Controls check for handling of garrisons by AI in Restoration of Erathia campaigns to match H3 behavior
 	bool restrictedGarrisonsForAI() const;
 
