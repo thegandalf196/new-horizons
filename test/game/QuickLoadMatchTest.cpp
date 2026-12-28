@@ -151,6 +151,8 @@ TEST_F(QuickLoadRandomMapTest, TemplateForTwoPlayers)
 
 TEST(QuickLoadMatchTest, NewNumbersOfConnectedPlayersKeepTheMatch)
 {
+	// A match description reads rules that only a loaded game has.
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto running = matchOf(2);
 	auto saved = matchOf(2);
 	saved.playerInfos[PlayerColor(0)].connectedPlayerIDs = {static_cast<PlayerConnectionID>(3)};
@@ -159,6 +161,8 @@ TEST(QuickLoadMatchTest, NewNumbersOfConnectedPlayersKeepTheMatch)
 
 TEST(QuickLoadMatchTest, SaveOfAnotherMatchIsRefused)
 {
+	// A match description reads rules that only a loaded game has.
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto running = matchOf(2);
 	auto saved = running;
 	saved.startTime += 1;
