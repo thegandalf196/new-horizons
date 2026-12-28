@@ -40,7 +40,15 @@ void BattleInfo::nextTurn(uint32_t unitId, BattleUnitTurnReason reason)
 		const auto vanguard = newHorizonsPrismaticVanguard::activationPlan(*this, *st, reason);
 		if(!vanguard.remove.empty()) st->removeBonuses(CSelector(newHorizonsPrismaticVanguard::isEffect));
 		if(!vanguard.add.empty()) addUnitBonus(unitId, vanguard.add);
+		std::vector<Bonus> speedLosses;
+		for(const auto & bonus : st->getExportedBonusList())
+			if(battle::timedEffects::lastsThroughNextActivation(*bonus))
+			{
+				speedLosses.push_back(*bonus);
+				speedLosses.back().duration = BonusDuration::STACK_ACTIVATION;
+			}
 		st->removeBonusesRecursive(CSelector(Bonus::UntilNextCreatureActivation));
+		if(!speedLosses.empty()) addUnitBonus(unitId, speedLosses);
 
 		// Second Wind is a genuine activation too, but must not broaden the
 		// lifetime of unrelated legacy STACK_GETS_TURN bonuses.

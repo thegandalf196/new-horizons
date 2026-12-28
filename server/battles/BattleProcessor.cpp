@@ -602,7 +602,8 @@ void BattleProcessor::expireStackActivationBonuses(const BattleID & battleID, co
 	std::vector<Bonus> bonuses;
 	if(expiring)
 		for(const auto & bonus : *expiring)
-			if(battle::timedEffects::activationEndExpires(*bonus, newHorizonsOffense::isNoQuarterMoralePenalty(bonus.get())))
+			if(battle::timedEffects::activationEndExpires(*bonus, newHorizonsOffense::isNoQuarterMoralePenalty(bonus.get()),
+				action.actionType == EActionType::WAIT))
 				bonuses.push_back(*bonus);
 	if(!bonuses.empty())
 	{

@@ -114,16 +114,16 @@ FlankEffects flankEffects(const CBattleInfoCallback & battle, const battle::Unit
 
 namespace
 {
-/// Skip a debuff the target already carries at least as strongly.
+/// Skip a debuff the target already carries at least as strongly and as long.
 std::vector<Bonus> strongerTideDebuffs(const battle::Unit & target, std::vector<Bonus> candidates)
 {
-	const auto existing = target.getBonuses(CSelector(newHorizonsElementalTides::isTideDebuff));
+	const auto existing = target.getUnstackedBonuses(CSelector(newHorizonsElementalTides::isTideDebuff));
 	std::erase_if(candidates, [&existing](const Bonus & candidate)
 	{
 		return existing && std::ranges::any_of(*existing, [&candidate](const auto & bonus)
 		{
 			return bonus->stacking == candidate.stacking && bonus->type == candidate.type
-				&& bonus->subtype == candidate.subtype && std::abs(bonus->val) >= std::abs(candidate.val);
+				&& bonus->subtype == candidate.subtype && bonus->duration == candidate.duration && std::abs(bonus->val) >= std::abs(candidate.val);
 		});
 	});
 	return candidates;

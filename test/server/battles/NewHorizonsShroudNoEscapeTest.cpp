@@ -199,7 +199,7 @@ protected:
 			battle()->sideToPlayer(stack->unitSide()), action);
 	}
 
-	void defendOnFirstQueueActivation(CStack * stack)
+	void defendUntilActive(CStack * stack)
 	{
 		for(int attempt = 0; attempt < 24 && battle()->battleActiveUnit() != stack; ++attempt)
 		{
@@ -208,7 +208,12 @@ protected:
 			ASSERT_TRUE(act(active, BattleAction::makeDefend(active)));
 		}
 		ASSERT_EQ(battle()->battleActiveUnit(), stack)
-			<< "The target must receive a real ordinary queue activation before the attacks";
+			<< "The target must receive a real ordinary queue activation";
+	}
+
+	void defendOnFirstQueueActivation(CStack * stack)
+	{
+		ASSERT_NO_FATAL_FAILURE(defendUntilActive(stack));
 		ASSERT_TRUE(act(stack, BattleAction::makeDefend(stack)));
 	}
 
@@ -250,7 +255,7 @@ protected:
 }
 
 
-TEST_F(NewHorizonsShroudNoEscapeTest, RepeatedFlanksRefreshOnceUntilTheVictimsNextActivation)
+TEST_F(NewHorizonsShroudNoEscapeTest, RepeatedFlanksRefreshOnceThroughTheVictimsNextActivation)
 {
 	startNoEscapeBattle();
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 1000);
@@ -286,14 +291,15 @@ TEST_F(NewHorizonsShroudNoEscapeTest, RepeatedFlanksRefreshOnceUntilTheVictimsNe
 		<< "A later qualifying hit refreshes the same penalty rather than stacking to -4";
 	EXPECT_EQ(noEscapePenaltyCount(defender), 1u);
 
-	BattleSetActiveStack activation;
-	activation.battleID = BattleID(0);
-	activation.stack = defender->unitId();
-	activation.reason = BattleUnitTurnReason::TURN_QUEUE;
-	gameHandler->sendAndApply(activation);
+	ASSERT_NO_FATAL_FAILURE(defendUntilActive(defender));
+	EXPECT_EQ(defender->getMovementRange(), baseMovement - 2) << "The move of this activation is the one it shortens";
+	ASSERT_TRUE(act(defender, BattleAction::makeWait(defender)));
+	EXPECT_TRUE(hasNoEscapePenalty(defender)) << "Waiting only postpones the activation";
+	ASSERT_NO_FATAL_FAILURE(defendUntilActive(defender));
+	EXPECT_EQ(defender->getMovementRange(), baseMovement - 2);
+	ASSERT_TRUE(act(defender, BattleAction::makeDefend(defender)));
 	EXPECT_FALSE(hasNoEscapePenalty(defender));
-	EXPECT_EQ(defender->getMovementRange(), baseMovement)
-		<< "The marker expires at this stack's next genuine queue activation";
+	EXPECT_EQ(defender->getMovementRange(), baseMovement);
 }
 
 TEST_F(NewHorizonsShroudNoEscapeTest, DefenderOnlyPerkDoesNotSlowAnAttackerWhoFlanksIt)

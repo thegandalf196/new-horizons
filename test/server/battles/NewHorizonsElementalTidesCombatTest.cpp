@@ -71,6 +71,33 @@ protected:
 					total += static_cast<int>(bonus->val);
 		return total;
 	}
+	void defendUntilActive(const CStack * stack)
+	{
+		for(int attempt = 0; attempt < 24 && battle()->battleActiveUnit() != stack; ++attempt)
+		{
+			const auto * active = battle()->battleActiveUnit();
+			ASSERT_NE(active, nullptr);
+			ASSERT_TRUE(act(active, BattleAction::makeDefend(active)));
+		}
+		ASSERT_EQ(battle()->battleActiveUnit(), stack);
+	}
+	bool act(const battle::Unit * unit, const BattleAction & action)
+	{
+		return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(unit->unitSide()), action);
+	}
+	/// The slowed stack's next activation: Initiative is back, the loss of Speed stays until it has acted.
+	void expectSpeedLossThroughNextActivation(CStack * slowed, int percent)
+	{
+		ASSERT_NO_FATAL_FAILURE(defendUntilActive(slowed));
+		EXPECT_EQ(debuffValue(slowed, BonusType::STACKS_INITIATIVE), 0);
+		EXPECT_EQ(debuffValue(slowed, BonusType::STACKS_SPEED), -percent);
+		ASSERT_TRUE(act(slowed, BattleAction::makeWait(slowed)));
+		EXPECT_EQ(debuffValue(slowed, BonusType::STACKS_SPEED), -percent);
+		ASSERT_NO_FATAL_FAILURE(defendUntilActive(slowed));
+		EXPECT_EQ(debuffValue(slowed, BonusType::STACKS_SPEED), -percent);
+		ASSERT_TRUE(act(slowed, BattleAction::makeDefend(slowed)));
+		EXPECT_EQ(debuffValue(slowed, BonusType::STACKS_SPEED), 0);
+	}
 	/// Plays defends until the battle reaches `round`.
 	void reachRound(int32_t round)
 	{
@@ -142,6 +169,7 @@ TEST_F(ElementalTidesCombatTest, WaterTideAttackSlowsTheTargetUntilItsNextActiva
 	// The debuff never stacks with itself.
 	ASSERT_TRUE(attack(water, target->getPosition()));
 	EXPECT_EQ(debuffValue(target, BonusType::STACKS_INITIATIVE), -20);
+	ASSERT_NO_FATAL_FAILURE(expectSpeedLossThroughNextActivation(target, 20));
 }
 
 TEST_F(ElementalTidesCombatTest, OffTideAttackDoesNotSlow)
@@ -171,11 +199,14 @@ TEST_F(ElementalTidesCombatTest, RiptideSlowsAnEnemyThatMeleeAttacksAWaterRider)
 	ASSERT_NO_FATAL_FAILURE(prepare(3, {"riptide"}));
 	auto * water = addStack(BattleSide::ATTACKER, creatureByName("core:waterElemental"), BattleHex(80), 10);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(81), 20);
+	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::NO_MORALE, BonusSource::OTHER, 1, BonusSourceID()));
 	blockRetaliation(water);
 	ASSERT_NO_FATAL_FAILURE(beginCombat());
 	ASSERT_NO_FATAL_FAILURE(reachRound(3));
 	ASSERT_TRUE(attack(enemy, water->getPosition()));
+	// The end of the attack that earned it does not end it.
 	EXPECT_EQ(debuffValue(enemy, BonusType::STACKS_SPEED), -25);
+	ASSERT_NO_FATAL_FAILURE(expectSpeedLossThroughNextActivation(enemy, 25));
 }
 
 /// The tides' debuffs on the units an attack forecast walks are those the server leaves.

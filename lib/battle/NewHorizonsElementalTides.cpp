@@ -297,7 +297,7 @@ std::vector<Bonus> slowBonuses(int percent)
 	std::vector<Bonus> result;
 	if(percent <= 0)
 		return result;
-	Bonus speed(BonusDuration::STACK_GETS_TURN, BonusType::STACKS_SPEED, BonusSource::OTHER, -percent,
+	Bonus speed(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED, BonusSource::OTHER, -percent,
 		tidesSkillSource(), BonusSubtypeID(), BonusValueType::PERCENT_TO_ALL);
 	speed.stacking = tidesStacking("slow");
 	speed.description.appendRawString("Water Tide slow");
@@ -326,7 +326,8 @@ std::vector<Bonus> emberWakeBonuses(int percent)
 bool isTideDebuff(const Bonus * bonus)
 {
 	return bonus && bonus->source == BonusSource::OTHER && bonus->sid == tidesSkillSource()
-		&& bonus->duration == BonusDuration::STACK_GETS_TURN && bonus->stacking.starts_with(TIDES_STACKING_PREFIX);
+		&& (bonus->duration & (BonusDuration::STACK_GETS_TURN | BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION
+			| BonusDuration::STACK_ACTIVATION)) != 0 && bonus->stacking.starts_with(TIDES_STACKING_PREFIX);
 }
 
 HitEffects attackerHitEffects(const CBattleInfoCallback & battle, const battle::Unit & attacker,

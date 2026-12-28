@@ -7971,10 +7971,10 @@
 								"id": "new-horizons:archery.suppression",
 								"name": "Suppression",
 								"requires": "advanced",
-								"description": "The first ranged hit made by a stack during its activation reduces the target's Speed by 1 until the target's next activation.",
+								"description": "A stack's first ranged hit in each activation reduces the target's Speed by 1 through the target's next activation. Waiting does not end it.",
 								"effect": {
 									"status": "active",
-									"description": "The first ranged hit made by a stack during its activation reduces the target's Speed by 1 until the target's next activation."
+									"description": "A stack's first ranged hit in each activation reduces the target's Speed by 1 through the target's next activation. Waiting does not end it."
 								}
 							},
 							{
@@ -11502,10 +11502,10 @@
 								"id": "new-horizons:shroudOfMalassa.noEscape",
 								"name": "No Escape",
 								"requires": "advanced",
-								"description": "After suffering a flanking melee attack, the target loses 2 Speed until its next activation.",
+								"description": "After suffering a flanking melee attack, the target loses 2 Speed through its next activation. Waiting does not end it.",
 								"effect": {
 									"status": "active",
-									"description": "After suffering a flanking melee attack, the target loses 2 Speed until its next activation."
+									"description": "After suffering a flanking melee attack, the target loses 2 Speed through its next activation. Waiting does not end it."
 								}
 							},
 							{
@@ -12501,7 +12501,7 @@
 									"status": "active",
 									"description": "Tide bonuses: Fire +25% damage; Air +25% Initiative, +3 Attack, +1 Speed; Water +3 Defense and 15% slowing attacks; Earth +10% Melee and Ranged Resistance and +2 Defense, +1 retaliation."
 								},
-								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 15% until the target's next activation."
+								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Initiative by 15% until the target's next activation and its Speed by 15% through that activation. Waiting does not end the loss of Speed."
 							},
 							"advanced": {
 								"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation.",
@@ -12509,7 +12509,7 @@
 									"status": "active",
 									"description": "Tide bonuses: Fire +35% damage; Air +35% Initiative, +5 Attack, +2 Speed; Water +5 Defense and 20% slowing attacks; Earth +15% Melee and Ranged Resistance and +4 Defense, +1 retaliation."
 								},
-								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 20% until the target's next activation."
+								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Initiative by 20% until the target's next activation and its Speed by 20% through that activation. Waiting does not end the loss of Speed."
 							},
 							"expert": {
 								"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation.",
@@ -12517,7 +12517,7 @@
 									"status": "active",
 									"description": "Tide bonuses: Fire +50% damage; Air +50% Initiative, +7 Attack, +3 Speed; Water +7 Defense and 25% slowing attacks; Earth +20% Melee and Ranged Resistance and +6 Defense, +1 retaliation."
 								},
-								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Speed and Initiative by 25% until the target's next activation."
+								"details": "Tides cycle Fire, Air, Water, Earth from the first round and cannot be changed. Fire and Plasma Elementals ride the Fire tide, Air and Storm the Air tide, Water and Ice the Water tide, Earth and Magma the Earth tide. No hero action, spell or Mana is used. A Water-tide attack lowers its target's Initiative by 25% until the target's next activation and its Speed by 25% through that activation. Waiting does not end the loss of Speed."
 							}
 						},
 						"perks": [
@@ -12550,7 +12550,7 @@
 									"status": "active",
 									"description": "During the Water tide, an enemy that melee-attacks a matching Elemental is slowed by the tide's Water percentage."
 								},
-								"details": "The attacker loses the Water tide's Speed and Initiative percentage until its next activation. Retaliations do not trigger Riptide."
+								"details": "The attacker loses the Water tide's percentage of Initiative until its next activation and of Speed through that activation. Waiting does not end the loss of Speed. Retaliations do not trigger Riptide."
 							},
 							{
 								"id": "new-horizons:elementalRebirth.bedrock",

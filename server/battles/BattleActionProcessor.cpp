@@ -3403,7 +3403,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		BattleLogMessage message;
 		message.battleID = battle.getBattle()->getBattleID();
 		MetaString line;
-		line.appendRawString("No Escape reduces %s's Speed by 2 until its next activation.");
+		line.appendRawString("No Escape reduces %s's Speed by 2 through its next activation.");
 		defender->addNameReplacement(line, defender->getCount());
 		message.lines.push_back(std::move(line));
 		gameHandler->sendAndApply(message);
@@ -3432,7 +3432,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			gameHandler->sendAndApply(suppression);
 
 			MetaString line;
-			line.appendRawString("Suppression reduces %s's Speed by 1 until its next activation.");
+			line.appendRawString("Suppression reduces %s's Speed by 1 through its next activation.");
 			target->addNameReplacement(line, target->getCount());
 			suppressionLogLine = std::move(line);
 		}

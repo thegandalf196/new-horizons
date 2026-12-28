@@ -146,7 +146,7 @@ DLL_LINKAGE std::vector<uint32_t> noQuarterTargets(const CBattleInfoCallback & b
 /// What No Quarter puts on a unit, replacing what it put there before.
 DLL_LINKAGE std::vector<Bonus> noQuarterEffects();
 
-/// Suppression's effect on the unit it marks, while that unit lives: Speed -1 until it next acts.
+/// Suppression's effect on the unit it marks, while that unit lives: Speed -1 through its next activation.
 DLL_LINKAGE Bonus suppressionSlow();
 
 /// The Defend stance `unit` takes, by its own Defend or after Last Stand saved it: its effects,

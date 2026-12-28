@@ -71,8 +71,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   does. Their Initiative stays the same unless an effect names Initiative.
   - **These now give or take Speed only**: Horn of the First Charge, Horn-Toe Boots,
     Dragonbone Greaves, Power of the Dragon Father, the native terrain bonus,
-    Unrelenting, Divine Purpose, Teleporter, Frenzied Curse, Suppression, No Escape,
-    and the specialties of Lady Hortenilla, Fiona, Voy and Ciele.
+    Unrelenting, Divine Purpose, Teleporter, Frenzied Curse, and the specialties of
+    Lady Hortenilla, Fiona, Voy and Ciele.
+  - **Suppression and No Escape** also take Speed only, and now they shorten the target's
+    next move by 1 and 2 hexes. The loss lasts through the target's next activation, and
+    Waiting does not end it. Before, it ended before the target moved. The Speed part of
+    the Water Tide's slowing attacks and of Riptide follows the same rule.
   - **These still change both**: Slow, Doom, Ring of the Wayfarer, Necklace of Swiftness,
     Cape of Velocity, Dragon Wing Tabard, Royal Supply Wagon and creature specialists.
   - **These changed Initiative twice for most creatures and now do it once**: the Air
