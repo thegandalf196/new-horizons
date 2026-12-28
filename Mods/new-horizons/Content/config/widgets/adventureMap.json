@@ -1569,6 +1569,9 @@
 						"right": 19,
 						"width": 175,
 						"height": 168
+					},
+					"experienceRow": {
+						"heightMin": 681
 					}
 				}
 			]

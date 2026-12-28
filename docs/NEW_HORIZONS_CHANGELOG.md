@@ -23,6 +23,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   draw than without fog, on every kind of land and most of all on lava. A third to a
   half of that extra time is gone.
 
+### Interface
+
+- **The hero box beside the map shows level and experience.** A new row under the
+  portrait has the hero's level and a bar with the progress to the next one.
+  Right-click it for the exact numbers. On low screens without room for the row, the
+  level stands beside the name and a thinner bar below the attributes.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

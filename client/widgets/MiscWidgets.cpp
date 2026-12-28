@@ -315,20 +315,20 @@ void BuildArmyStacksUI(const InfoAboutArmy& army, const std::vector<Point>& slot
 	}
 }
 
-void CArmyTooltip::init(const InfoAboutArmy &army)
+void CArmyTooltip::init(const InfoAboutArmy & army, const HeroTooltipSpace & space)
 {
 	OBJECT_CONSTRUCTION;
 
-	title = std::make_shared<CLabel>(66, 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, army.name.toString(&GAME->translator()));
+	title = std::make_shared<CLabel>(66, 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, army.name.toString(&GAME->translator()), space.nameWidth);
 
 	std::vector<Point> slotsPos;
-	slotsPos.push_back(Point(36, 73));
-	slotsPos.push_back(Point(72, 73));
-	slotsPos.push_back(Point(108, 73));
-	slotsPos.push_back(Point(18, 122));
-	slotsPos.push_back(Point(54, 122));
-	slotsPos.push_back(Point(90, 122));
-	slotsPos.push_back(Point(126, 122));
+	slotsPos.push_back(Point(36, 73 + space.aboveArmy));
+	slotsPos.push_back(Point(72, 73 + space.aboveArmy));
+	slotsPos.push_back(Point(108, 73 + space.aboveArmy));
+	slotsPos.push_back(Point(18, 122 + space.aboveArmy));
+	slotsPos.push_back(Point(54, 122 + space.aboveArmy));
+	slotsPos.push_back(Point(90, 122 + space.aboveArmy));
+	slotsPos.push_back(Point(126, 122 + space.aboveArmy));
 
 	BuildArmyStacksUI(army, slotsPos, icons, subtitles);
 }
@@ -351,10 +351,10 @@ void CGarrisonTooltip::init(const InfoAboutArmy& army)
 	BuildArmyStacksUI(army, slotsPos, icons, subtitles);
 }
 
-CArmyTooltip::CArmyTooltip(Point pos, const InfoAboutArmy & army):
+CArmyTooltip::CArmyTooltip(Point pos, const InfoAboutArmy & army, const HeroTooltipSpace & space):
 	CIntObject(0, pos)
 {
-	init(army);
+	init(army, space);
 }
 
 CGarrisonTooltip::CGarrisonTooltip(Point pos, const InfoAboutArmy & army)
@@ -366,7 +366,7 @@ CGarrisonTooltip::CGarrisonTooltip(Point pos, const InfoAboutArmy & army)
 CArmyTooltip::CArmyTooltip(Point pos, const CArmedInstance * army):
 	CIntObject(0, pos)
 {
-	init(InfoAboutArmy(army, true));
+	init(InfoAboutArmy(army, true), {});
 }
 
 namespace
@@ -434,7 +434,7 @@ InfoAboutHero accessibleHeroInfo(const CGHeroInstance * hero)
 }
 }
 
-void CHeroTooltip::init(const InfoAboutHero & hero)
+void CHeroTooltip::init(const InfoAboutHero & hero, const HeroTooltipSpace & space)
 {
 	OBJECT_CONSTRUCTION;
 	portrait = std::make_shared<CAnimImage>(AnimationPath::builtin("PortraitsLarge"), hero.getIconIndex(), 0, 3, 2);
@@ -447,39 +447,39 @@ void CHeroTooltip::init(const InfoAboutHero & hero)
 		labels.push_back(std::make_shared<CLabel>(132, 60, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, std::to_string(hero.details->primskills[2]), 25));
 		labels.push_back(std::make_shared<CLabel>(160, 60, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, std::to_string(hero.details->primskills[3]), 25));
 
-		spellPoints = std::make_shared<CompactHeroSpellPoints>(*hero.details, 0);
+		spellPoints = std::make_shared<CompactHeroSpellPoints>(*hero.details, space.aboveArmy);
 
-		morale = std::make_shared<CAnimImage>(AnimationPath::builtin("IMRL22"), std::clamp(hero.details->morale + 3, 0 , 6), 0, 5, 74);
-		luck = std::make_shared<CAnimImage>(AnimationPath::builtin("ILCK22"), std::clamp(hero.details->luck + 3, 0, 6), 0, 5, 91);
+		morale = std::make_shared<CAnimImage>(AnimationPath::builtin("IMRL22"), std::clamp(hero.details->morale + 3, 0 , 6), 0, 5, 74 + space.aboveArmy);
+		luck = std::make_shared<CAnimImage>(AnimationPath::builtin("ILCK22"), std::clamp(hero.details->luck + 3, 0, 6), 0, 5, 91 + space.aboveArmy);
 	}
 }
 
-CHeroTooltip::CHeroTooltip(Point pos, const InfoAboutHero &hero):
-	CArmyTooltip(pos, hero)
+CHeroTooltip::CHeroTooltip(Point pos, const InfoAboutHero & hero, const HeroTooltipSpace & space):
+	CArmyTooltip(pos, hero, space)
 {
-	init(hero);
+	init(hero, space);
 }
 
 // delegates rather than building InfoAboutHero twice - once for the army part and once for the
 // hero part. Each one queries the bonus system for luck, morale and all four primary skills
-CHeroTooltip::CHeroTooltip(Point pos, const CGHeroInstance * hero):
-	CHeroTooltip(pos, accessibleHeroInfo(hero))
+CHeroTooltip::CHeroTooltip(Point pos, const CGHeroInstance * hero, const HeroTooltipSpace & space):
+	CHeroTooltip(pos, accessibleHeroInfo(hero), space)
 {
 }
 
-CInteractableHeroTooltip::CInteractableHeroTooltip(Point pos, const CGHeroInstance * hero)
+CInteractableHeroTooltip::CInteractableHeroTooltip(Point pos, const CGHeroInstance * hero, const HeroTooltipSpace & space)
 {
-	init(accessibleHeroInfo(hero));
+	init(accessibleHeroInfo(hero), space);
 
 	OBJECT_CONSTRUCTION;
-	garrison = std::make_shared<CGarrisonInt>(pos + Point(0, 73), 4, Point(0, 0), hero, nullptr, true, true, CGarrisonInt::ESlotsLayout::REVERSED_TWO_ROWS);
+	garrison = std::make_shared<CGarrisonInt>(pos + Point(0, 73 + space.aboveArmy), 4, Point(0, 0), hero, nullptr, true, true, CGarrisonInt::ESlotsLayout::REVERSED_TWO_ROWS);
 }
 
-void CInteractableHeroTooltip::init(const InfoAboutHero & hero)
+void CInteractableHeroTooltip::init(const InfoAboutHero & hero, const HeroTooltipSpace & space)
 {
 	OBJECT_CONSTRUCTION;
 	portrait = std::make_shared<CAnimImage>(AnimationPath::builtin("PortraitsLarge"), hero.getIconIndex(), 0, 3, 2);
-	title = std::make_shared<CLabel>(66, 2, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, hero.name.toString(&GAME->translator()));
+	title = std::make_shared<CLabel>(66, 2, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, hero.name.toString(&GAME->translator()), space.nameWidth);
 
 	if(hero.details)
 	{
@@ -489,10 +489,10 @@ void CInteractableHeroTooltip::init(const InfoAboutHero & hero)
 		labels.push_back(std::make_shared<CLabel>(132, 59, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, std::to_string(hero.details->primskills[2]), 25));
 		labels.push_back(std::make_shared<CLabel>(160, 59, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, std::to_string(hero.details->primskills[3]), 25));
 
-		spellPoints = std::make_shared<CompactHeroSpellPoints>(*hero.details, -1);
+		spellPoints = std::make_shared<CompactHeroSpellPoints>(*hero.details, space.aboveArmy - 1);
 
-		morale = std::make_shared<CAnimImage>(AnimationPath::builtin("IMRL22"), std::clamp(hero.details->morale + 3, 0 ,6), 0, 5, 74);
-		luck = std::make_shared<CAnimImage>(AnimationPath::builtin("ILCK22"), std::clamp(hero.details->luck + 3, 0, 6), 0, 5, 91);
+		morale = std::make_shared<CAnimImage>(AnimationPath::builtin("IMRL22"), std::clamp(hero.details->morale + 3, 0 ,6), 0, 5, 74 + space.aboveArmy);
+		luck = std::make_shared<CAnimImage>(AnimationPath::builtin("ILCK22"), std::clamp(hero.details->luck + 3, 0, 6), 0, 5, 91 + space.aboveArmy);
 	}
 }
 

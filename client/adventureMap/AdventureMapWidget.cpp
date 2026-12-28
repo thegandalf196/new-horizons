@@ -167,10 +167,25 @@ Rect AdventureMapWidget::readArea(const JsonNode & source, const Rect & bounding
 	return Rect(topLeft + boundingBox.topLeft(), dimensions);
 }
 
+bool AdventureMapWidget::fitsScreen(const JsonNode & bounds) const
+{
+	if (!bounds["heightMin"].isNull() && bounds["heightMin"].Integer() >= pos.h)
+		return false;
+	if (!bounds["heightMax"].isNull() && bounds["heightMax"].Integer() < pos.h)
+		return false;
+	if (!bounds["widthMin"].isNull() && bounds["widthMin"].Integer() >= pos.w)
+		return false;
+	if (!bounds["widthMax"].isNull() && bounds["widthMax"].Integer() < pos.w)
+		return false;
+	return true;
+}
+
 std::shared_ptr<CIntObject> AdventureMapWidget::buildInfobox(const JsonNode & input)
 {
 	Rect area = readTargetArea(input["area"]);
-	infoBar = std::make_shared<CInfoBar>(area);
+	// The layout names the screen heights that leave free space above the box.
+	const auto & experienceRow = input["experienceRow"];
+	infoBar = std::make_shared<CInfoBar>(area, !experienceRow.isNull() && fitsScreen(experienceRow));
 	return infoBar;
 }
 
@@ -191,17 +206,8 @@ std::shared_ptr<CIntObject> AdventureMapWidget::buildMapContainer(const JsonNode
 	auto position = readTargetArea(input["area"]);
 	std::shared_ptr<CAdventureMapContainerWidget> result;
 
-	if (!input["exists"].isNull())
-	{
-		if (!input["exists"]["heightMin"].isNull() && input["exists"]["heightMin"].Integer() >= pos.h)
-			return nullptr;
-		if (!input["exists"]["heightMax"].isNull() && input["exists"]["heightMax"].Integer() < pos.h)
-			return nullptr;
-		if (!input["exists"]["widthMin"].isNull() && input["exists"]["widthMin"].Integer() >= pos.w)
-			return nullptr;
-		if (!input["exists"]["widthMax"].isNull() && input["exists"]["widthMax"].Integer() < pos.w)
-			return nullptr;
-	}
+	if (!fitsScreen(input["exists"]))
+		return nullptr;
 
 	if (input["overlay"].Bool())
 		result = std::make_shared<CAdventureMapOverlayWidget>();

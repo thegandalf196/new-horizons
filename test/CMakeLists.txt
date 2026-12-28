@@ -143,6 +143,7 @@ set(test_SRCS
 		client/SpellSchoolBadgeLayoutTest.cpp
 		client/WarMachineShopRowLayoutTest.cpp
 		client/HeroChoiceMarkerLayoutTest.cpp
+		client/InfoBarLayoutTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
 		client/NewHorizonsOptionsLayoutTest.cpp
 		../client/lobby/NewHorizonsLobbyDefaults.cpp

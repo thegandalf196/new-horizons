@@ -61,15 +61,24 @@ public:
 	void showPopupWindow(const Point & cursorPosition) override;
 };
 
+/// Room that a hero tooltip leaves for additions of its owner
+struct HeroTooltipSpace
+{
+	int aboveArmy = 0; ///< moves everything below the portrait and the primary skills down
+	int nameWidth = 0; ///< shortens a longer name; 0 for no limit
+
+	bool operator==(const HeroTooltipSpace & other) const = default;
+};
+
 /// base class for hero/town tooltips
 class CArmyTooltip : public CIntObject
 {
 	std::shared_ptr<CLabel> title;
 	std::vector<std::shared_ptr<CAnimImage>> icons;
 	std::vector<std::shared_ptr<CLabel>> subtitles;
-	void init(const InfoAboutArmy & army);
+	void init(const InfoAboutArmy & army, const HeroTooltipSpace & space);
 public:
-	CArmyTooltip(Point pos, const InfoAboutArmy & army);
+	CArmyTooltip(Point pos, const InfoAboutArmy & army, const HeroTooltipSpace & space = {});
 	CArmyTooltip(Point pos, const CArmedInstance * army);
 };
 
@@ -95,10 +104,10 @@ class CHeroTooltip : public CArmyTooltip
 	std::shared_ptr<CAnimImage> morale;
 	std::shared_ptr<CAnimImage> luck;
 
-	void init(const InfoAboutHero & hero);
+	void init(const InfoAboutHero & hero, const HeroTooltipSpace & space);
 public:
-	CHeroTooltip(Point pos, const InfoAboutHero & hero);
-	CHeroTooltip(Point pos, const CGHeroInstance * hero);
+	CHeroTooltip(Point pos, const InfoAboutHero & hero, const HeroTooltipSpace & space = {});
+	CHeroTooltip(Point pos, const CGHeroInstance * hero, const HeroTooltipSpace & space = {});
 };
 
 /// Class for HD mod-like interactable infobox tooltip. Does not have any background!
@@ -112,9 +121,9 @@ class CInteractableHeroTooltip : public CIntObject
 	std::shared_ptr<CAnimImage> luck;
 	std::shared_ptr<CGarrisonInt> garrison;
 
-	void init(const InfoAboutHero & hero);
+	void init(const InfoAboutHero & hero, const HeroTooltipSpace & space);
 public:
-	CInteractableHeroTooltip(Point pos, const CGHeroInstance * hero);
+	CInteractableHeroTooltip(Point pos, const CGHeroInstance * hero, const HeroTooltipSpace & space = {});
 };
 
 /// Class for town tooltip. Does not have any background!

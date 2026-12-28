@@ -476,6 +476,7 @@ void CPlayerInterface::heroExperienceChanged(const CGHeroInstance * hero, si64 v
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	for(auto ctw : ENGINE->windows().findWindows<IMarketHolder>())
 		ctw->updateExperience();
+	adventureInt->onHeroChanged(hero); // the info box shows the experience
 }
 
 void CPlayerInterface::heroPrimarySkillChanged(const CGHeroInstance * hero, PrimarySkill which, si64 val)
