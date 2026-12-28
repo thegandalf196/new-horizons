@@ -193,6 +193,7 @@ int main(int argc, char * argv[])
 		("fog-of-war", po::value<std::string>(), "New Horizons Fog of War (on or off) requested for a --testmap game")
 		("tournament", po::value<std::string>(), "New Horizons Tournament (best of 3, 5 or 7) requested for a --testmap game")
 		("tournament-days", po::value<std::string>(), "days of the tournament fights, for example 14,28,42")
+		("tournament-return", po::value<std::string>(), "whether tournament heroes beaten by neutral troops return to a town (on or off)")
 		("computer-play", po::value<std::string>(), "How the computer plays (pawn, knight, rook, queen or king) requested for a --testmap game")
 		("computer-starting-resources", po::value<std::string>(), "Starting resources of the computer players (the same five) requested for a --testmap game")
 		("starting-resources", po::value<std::string>(), "Your starting resources (lavish, ample, fair, meagre or none) requested for a --testmap game")
@@ -408,7 +409,8 @@ int main(int argc, char * argv[])
 			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}, {"fog-of-war", "fogOfWar"},
 			{"tournament", "tournament"}, {"tournament-days", "tournamentDays"},
 			{"computer-play", "computerPlay"}, {"starting-resources", "startingResources"},
-			{"computer-starting-resources", "computerStartingResources"}};
+			{"computer-starting-resources", "computerStartingResources"},
+			{"tournament-return", "tournamentReturn"}};
 		for(const auto & option : nhOptionFlags)
 			if(vm.count(option.first))
 				session[option.second].String() = vm[option.first].as<std::string>();

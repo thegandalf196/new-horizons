@@ -58,6 +58,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   scheduled fights. Both spells work as usual inside a land. The sides get the same number of
   towns and mines and the same kinds of treasure, but not the same map. There are three
   templates, for sizes M to XL. Switch the option off for an ordinary random map.
+- **A hero beaten by neutral troops returns to town.** The hero reappears in your nearest town
+  with levels, skills, spells and artifacts, but without an army, and cannot move until the next
+  day. This holds for both sides. Without a town, or with **Beaten heroes return to town** off in
+  the Tournament window, the match is lost as before. Saved tournaments keep the rule they began with.
 
 ### Creatures
 

@@ -103,7 +103,7 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::FightSchedule ini
 	const auto fightCount = schedule.getRequest().fights();
 
 	pos.w = 420;
-	pos.h = 174 + (choosesRival ? 2 : 1) * (ROW + 6) + fightCount * ROW;
+	pos.h = 174 + (choosesRival ? 3 : 2) * (ROW + 6) + fightCount * ROW;
 	updateShadow();
 	center();
 	backgroundTexture = std::make_shared<FilledTexturePlayerColored>(Rect(0, 0, pos.w, pos.h));
@@ -168,6 +168,16 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::FightSchedule ini
 		days.push_back(std::make_shared<CLabel>(pos.w - MARGIN, y, FONT_SMALL, ETextAlignment::CENTERRIGHT, Colors::WHITE));
 		y += ROW;
 	}
+	const auto returnName = translated("vcmi.tournament.lobby.heroReturns");
+	heroReturns = std::make_shared<CToggleButton>(Point(MARGIN, y - 10), AnimationPath::builtin("lobby/checkbox"),
+		CButton::tooltip(returnName, "{" + returnName + "}\n\n" + translated("vcmi.tournament.lobby.heroReturns.help")));
+	heroReturns->setSelectedSilent(schedule.getRequest().heroReturns);
+	heroReturns->addCallback([this](bool returns)
+	{
+		schedule.setHeroReturns(returns);
+		submit();
+	});
+	addLabel(MARGIN + 28, y, returnName);
 	buttonOk = std::make_shared<CButton>(Point(pos.w / 2 - 32, pos.h - 44), AnimationPath::builtin("MuBchck"), CButton::tooltip(),
 		[this]() { close(); }, EShortcut::GLOBAL_RETURN);
 	refreshDays();

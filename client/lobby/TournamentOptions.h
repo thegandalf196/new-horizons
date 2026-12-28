@@ -42,6 +42,7 @@ class TournamentScheduleWindow final : public CWindowObject
 	std::vector<std::shared_ptr<CButton>> intervalButtons;
 	std::vector<std::shared_ptr<CSlider>> sliders;
 	std::vector<std::shared_ptr<CLabel>> days;
+	std::shared_ptr<CToggleButton> heroReturns;
 	std::shared_ptr<CButton> buttonOk;
 
 	void submit() const;

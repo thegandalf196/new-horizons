@@ -2,10 +2,12 @@
 #pragma once
 
 #include "../constants/EntityIdentifiers.h"
+#include "../serializer/ESerializationVersion.h"
 
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <stdexcept>
 #include <vector>
 
 /// Tournament mode: one hero per side and a best-of series of scheduled fights, set before the match.
@@ -20,6 +22,17 @@ constexpr int32_t LAST_POSSIBLE_DAY = 999;
 /// Default schedule: the last day of every second week.
 constexpr int32_t DEFAULT_INTERVAL = 14;
 
+/// The return of beaten heroes, unknown to the first tournaments: those keep the rule they began with.
+template <typename Handler> void serializeHeroReturns(Handler & h, bool & heroReturns)
+{
+	if(h.hasFeature(ESerializationVersion::NEW_HORIZONS_TOURNAMENT_RETURN))
+		h & heroReturns;
+	else if(h.saving && heroReturns)
+		throw std::runtime_error("Cannot write the return of beaten tournament heroes to an older format");
+	else if(!h.saving)
+		heroReturns = false;
+}
+
 /// What the player asks for before the match.
 struct DLL_LINKAGE Request
 {
@@ -27,6 +40,8 @@ struct DLL_LINKAGE Request
 	std::vector<int32_t> days;
 	/// Seat of the rival. Absent: the first other seat.
 	std::optional<PlayerColor> rival;
+	/// A hero beaten by neutral troops reappears in the nearest town of its side, without its army.
+	bool heroReturns = true;
 
 	static Request withDefaults(int32_t fights = FORMATS.front());
 	int32_t fights() const { return static_cast<int32_t>(days.size()); }
@@ -44,6 +59,7 @@ struct DLL_LINKAGE Request
 	{
 		h & days;
 		h & rival;
+		serializeHeroReturns(h, heroReturns);
 		if(!h.saving)
 			validate();
 	}
@@ -71,17 +87,21 @@ class DLL_LINKAGE Match
 	std::array<PlayerColor, 2> sides{PlayerColor::NEUTRAL, PlayerColor::NEUTRAL};
 	std::vector<int32_t> days;
 	std::vector<Attempt> attempts;
+	bool heroReturns = true;
 
 	void validate() const;
 
 public:
 	Match() = default;
-	Match(PlayerColor first, PlayerColor second, std::vector<int32_t> days);
+	Match(PlayerColor first, PlayerColor second, std::vector<int32_t> days, bool heroReturns = true);
 
 	const std::array<PlayerColor, 2> & getSides() const { return sides; }
 	/// Day of each fight as set before the match.
 	const std::vector<int32_t> & getDays() const { return days; }
 	const std::vector<Attempt> & getAttempts() const { return attempts; }
+
+	/// Whether a hero beaten by neutral troops returns to a town instead of losing the match.
+	bool heroesReturn() const { return heroReturns; }
 
 	bool isSide(PlayerColor player) const { return player == sides[0] || player == sides[1]; }
 	PlayerColor rivalOf(PlayerColor player) const;
@@ -109,6 +129,7 @@ public:
 		h & sides;
 		h & days;
 		h & attempts;
+		serializeHeroReturns(h, heroReturns);
 		if(!h.saving)
 			validate();
 	}

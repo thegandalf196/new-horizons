@@ -45,6 +45,7 @@ public:
 	/// Keeps the interval; the first day moves forward when the added fights would come too late.
 	void setFights(int32_t fights);
 	void setRival(PlayerColor rival) { request.rival = rival; }
+	void setHeroReturns(bool returns) { request.heroReturns = returns; }
 
 	bool operator==(const FightSchedule & other) const = default;
 };

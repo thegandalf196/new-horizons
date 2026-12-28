@@ -112,6 +112,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;
+	case Version::NEW_HORIZONS_TOURNAMENT_RETURN: // A tournament option only.
 	case Version::NEW_HORIZONS_DIFFICULTY_CHOICES: // Starting resources of StartInfo only.
 	case Version::NEW_HORIZONS_MERCHANT_RESERVATIONS: // A slot of the town merchants only.
 	case Version::NEW_HORIZONS_SEALED_LANDS: // A random map option only.

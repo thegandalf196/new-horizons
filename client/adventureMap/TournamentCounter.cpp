@@ -73,6 +73,9 @@ std::string scheduleText(const tournament::Match & match, PlayerColor player)
 		text.replaceNumber(static_cast<int64_t>(fight) + 1);
 		text.replaceNumber(fight == *match.nextFight() ? *match.nextFightDay() : match.getDays()[fight]);
 	}
+	text.appendEOL();
+	text.appendEOL();
+	text.appendTextID(match.heroesReturn() ? "vcmi.tournament.counter.heroReturns" : "vcmi.tournament.counter.heroLost");
 	return text.toString(&GAME->translator());
 }
 }

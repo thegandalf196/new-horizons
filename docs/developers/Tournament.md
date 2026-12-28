@@ -8,6 +8,7 @@ Two sides, one hero each, and a best-of series of fights on days set before the 
 | Seats, heroes and teams of a new world, end of the match | `lib/tournament/TournamentSetup.cpp` |
 | State put back after a fight | `lib/tournament/FightSnapshot.h` |
 | Announcement, fight, result, turn order | `server/processors/TournamentProcessor.h` |
+| Return of a hero beaten by neutral troops | `server/processors/TournamentReturn.h` |
 | Editing the days by first day and interval, for any lobby screen | `lib/tournament/FightSchedule.h` |
 | The two seats that play, for the world and the lobby | `lib/tournament/TournamentSides.h` |
 | Mode chosen in the main menu, and the match its lobby opens with | `client/lobby/NewGameMode.h` |
@@ -66,6 +67,21 @@ The AI does so before it explores toward a town it sees over a border.
 
 The survey `SealedLandsGeneratorTest.DISABLED_Survey` counts refused maps and measures the time.
 
+## A hero beaten by neutral troops
+
+With `Match::heroesReturn()`, the default, such a hero reappears in the nearest own town that
+has no visiting hero. It keeps its level, skills, spells and artifacts. The army is lost, and so
+is the movement of that day. The same holds after a retreat, a draw, and a victory that leaves
+no troops. Without such a town, or with the option off, the hero and the match are lost. A hero
+beaten by the rival's outside a scheduled fight never returns.
+
+`BattleResultProcessor::battleFinalize()` calls `tournamentReturn::bringHome()` for both sides
+after the battle has ended and before it looks for a winner. The hero is the same object with
+the same id, now elsewhere on the map: a query that goes on after a battle has to check where
+its hero stands. A side whose hero has no troops on the morning of a fight loses that fight.
+
 ## Running one without a player
 
 `--headless --testmap=MAP --tournament=3 --tournament-days=7,14,21`
+
+`--tournament-return=off` lets beaten heroes be lost.

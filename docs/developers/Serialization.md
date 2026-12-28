@@ -2,8 +2,15 @@
 
 ## Current save boundary
 
-The current writer uses format **1224**, `NEW_HORIZONS_SEALED_LANDS`;
+The current writer uses format **1225**, `NEW_HORIZONS_TOURNAMENT_RETURN`;
 the minimum accepted format stays **1209**.
+
+### Return of beaten tournament heroes
+
+Format 1225 appends to the tournament request and to the match whether a hero beaten by neutral
+troops returns to a town ([Tournament.md](Tournament.md#a-hero-beaten-by-neutral-troops)). An older
+save reads the option as off, the rule its match began with, and a writer of an older format refuses
+it when it is on.
 
 ### Random maps without contact
 

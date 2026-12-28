@@ -56,7 +56,7 @@ void CGameState::openTournament()
 		throw std::runtime_error("A tournament needs a map with at least two players");
 
 	const auto [first, second] = *tournament::requestedSides(*scenarioOps);
-	tournamentMatch.emplace(first, second, request->days);
+	tournamentMatch.emplace(first, second, request->days, request->heroReturns);
 
 	std::erase_if(seats, [this](const auto & seat) { return !tournamentMatch->isSide(seat.first); });
 	// Heroes of a closed seat leave with all they carry. Its towns, mines and dwellings turn neutral.

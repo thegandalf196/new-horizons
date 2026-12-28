@@ -31,6 +31,7 @@
 
 #include "../CGameHandler.h"
 #include "../processors/TournamentProcessor.h"
+#include "../processors/TournamentReturn.h"
 #include "../TurnTimerHandler.h"
 #include "../processors/HeroPoolProcessor.h"
 #include "../queries/QueriesProcessor.h"
@@ -875,6 +876,9 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	ended.victor = finishingBattle->victor;
 	ended.loser = finishingBattle->loser;
 	gameHandler->sendAndApply(ended);
+
+	tournamentReturn::bringHome(*gameHandler, attackerHero, attackerSide, defenderSide);
+	tournamentReturn::bringHome(*gameHandler, defenderHero, defenderSide, attackerSide);
 
 	//handle victory/loss of engaged players
 	gameHandler->checkVictoryLossConditions({finishingBattle->loser, finishingBattle->victor});

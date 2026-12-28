@@ -66,9 +66,10 @@ void Request::validate() const
 		throw std::runtime_error("Invalid tournament request");
 }
 
-Match::Match(PlayerColor first, PlayerColor second, std::vector<int32_t> schedule)
+Match::Match(PlayerColor first, PlayerColor second, std::vector<int32_t> schedule, bool returns)
 	: sides{first, second}
 	, days(std::move(schedule))
+	, heroReturns(returns)
 {
 	validate();
 }

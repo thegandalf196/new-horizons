@@ -55,6 +55,13 @@ std::optional<tournament::Request> tournamentFromCommandLine()
 		if(request.fights() != std::stoi(format.String()))
 			throw std::runtime_error("--tournament-days must name one day for each fight of --tournament");
 	}
+	const auto & heroReturns = settings["session"]["tournamentReturn"];
+	if(heroReturns.isString() && !heroReturns.String().empty())
+	{
+		if(heroReturns.String() != "on" && heroReturns.String() != "off")
+			throw std::runtime_error("Unknown --tournament-return " + heroReturns.String() + "; use on or off");
+		request.heroReturns = heroReturns.String() == "on";
+	}
 	request.validate();
 	return request;
 }

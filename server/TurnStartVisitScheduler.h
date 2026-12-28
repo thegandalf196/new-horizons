@@ -29,6 +29,8 @@ public:
 	TurnStartVisitScheduler(CGameHandler & gameHandler, QueriesProcessor & queries);
 
 	void enqueue(PlayerColor player, std::deque<PendingTurnStartVisit> visits);
+	/// One more visit, made once the player has nothing left to answer.
+	void append(const PendingTurnStartVisit & visit);
 	void processNext(PlayerColor player);
 	void onQueryStackChanged(PlayerColor player) override;
 	void clear(PlayerColor player);

@@ -27,6 +27,11 @@ void TurnStartVisitScheduler::enqueue(PlayerColor player, std::deque<PendingTurn
 	sessions[player] = std::move(visits);
 }
 
+void TurnStartVisitScheduler::append(const PendingTurnStartVisit & visit)
+{
+	sessions[visit.player].push_back(visit);
+}
+
 void TurnStartVisitScheduler::processNext(PlayerColor player)
 {
 	auto & session = sessions[player];
