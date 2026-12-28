@@ -165,7 +165,7 @@ static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::str
 {
 	static const std::vector<std::string> commandType = {"to", "campaigns", "start", "load", "exit", "highscores", "wiki"};
 
-	static const std::vector<std::string> gameType = {"single", "multi", "campaign", "tutorial", "battle"};
+	static const std::vector<std::string> gameType = {"single", "multi", "campaign", "tutorial", "battle", "tournament"};
 
 	std::list<std::string> commands;
 	boost::split(commands, string, boost::is_any_of("\t "));
@@ -195,15 +195,17 @@ static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::str
 				switch(std::find(gameType.begin(), gameType.end(), commands.front()) - gameType.begin())
 				{
 				case 0:
-					return []() { CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, false); };
+					return []() { CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, NewGameMode::CLASSIC); };
 				case 1:
 					return []() { ENGINE->windows().createAndPushWindow<CMultiMode>(ESelectionScreen::newGame); };
 				case 2:
-					return []() { CMainMenu::openLobby(ESelectionScreen::campaignList, true, {}, ELoadMode::NONE, false); };
+					return []() { CMainMenu::openLobby(ESelectionScreen::campaignList, true, {}, ELoadMode::NONE, NewGameMode::CLASSIC); };
 				case 3:
 					return []() { CMainMenu::startTutorial(); };
 				case 4:
-					return []() { CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, true); };
+					return []() { CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, NewGameMode::BATTLE); };
+				case 5:
+					return []() { CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, NewGameMode::TOURNAMENT); };
 				}
 				break;
 			}
@@ -212,13 +214,13 @@ static std::function<void()> genCommand(CMenuScreen * menu, std::vector<std::str
 				switch(std::find(gameType.begin(), gameType.end(), commands.front()) - gameType.begin())
 				{
 				case 0:
-					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::SINGLE, false); };
+					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::SINGLE, NewGameMode::CLASSIC); };
 				case 1:
 					return []() { ENGINE->windows().createAndPushWindow<CMultiMode>(ESelectionScreen::loadGame); };
 				case 2:
-					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::CAMPAIGN, false); };
+					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::CAMPAIGN, NewGameMode::CLASSIC); };
 				case 3:
-					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::TUTORIAL, false); };
+					return []() { CMainMenu::openLobby(ESelectionScreen::loadGame, true, {}, ELoadMode::TUTORIAL, NewGameMode::CLASSIC); };
 
 				}
 			}
@@ -485,7 +487,7 @@ static void openLocalGameSetup()
 	}
 }
 
-void CMainMenu::openLobby(ESelectionScreen screenType, bool host, const std::vector<std::string> & names, ELoadMode loadMode, bool battleMode, bool hotseatMode, std::string server, ui16 port)
+void CMainMenu::openLobby(ESelectionScreen screenType, bool host, const std::vector<std::string> & names, ELoadMode loadMode, NewGameMode mode, bool hotseatMode, std::string server, ui16 port)
 {
 	// New Horizons exposes only local single-player setup.
 	if(!host || loadMode == ELoadMode::MULTI || hotseatMode || !server.empty() || port != 0)
@@ -494,7 +496,7 @@ void CMainMenu::openLobby(ESelectionScreen screenType, bool host, const std::vec
 	GAME->server().resetStateForLobby(screenType == ESelectionScreen::newGame ? EStartMode::NEW_GAME : EStartMode::LOAD_GAME, screenType, EServerMode::LOCAL, names);
 	GAME->server().loadMode = loadMode;
 	GAME->server().hotseatMode = hotseatMode;
-	GAME->server().battleMode = battleMode;
+	GAME->server().newGameMode = mode;
 
 	openLocalGameSetup();
 }
@@ -537,7 +539,7 @@ void CMainMenu::startTutorial()
 		
 	auto mapInfo = std::make_shared<CMapInfo>();
 	mapInfo->mapInit(tutorialMap.getName());
-	CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, false);
+	CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, NewGameMode::CLASSIC);
 	GAME->server().startMapAfterConnection(mapInfo);
 }
 
@@ -646,7 +648,7 @@ JoinScreen::JoinScreen(ESelectionScreen ScreenType, const std::vector<std::strin
 		auto savedScreenType = screenType;
 		auto savedPlayerNames = playerNames;
 		close();
-		CMainMenu::openLobby(savedScreenType, false, savedPlayerNames, ELoadMode::MULTI, false);
+		CMainMenu::openLobby(savedScreenType, false, savedPlayerNames, ELoadMode::MULTI, NewGameMode::CLASSIC);
 	}, EShortcut::MAIN_MENU_JOIN_GAME);
 
 	serverDiscovery = GAME->server().getNetworkHandler().createServerDiscovery(*this);
@@ -674,7 +676,7 @@ void JoinScreen::onServerDiscovered(const DiscoveredServer & server)
 			auto savedScreenType = screenType;
 			auto savedPlayerNames = playerNames;
 			close();
-			CMainMenu::openLobby(savedScreenType, false, savedPlayerNames, ELoadMode::MULTI, false, false, server.address, server.port);
+			CMainMenu::openLobby(savedScreenType, false, savedPlayerNames, ELoadMode::MULTI, NewGameMode::CLASSIC, false, server.address, server.port);
 		});
 		button->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.mainMenu.join"), FONT_SMALL, Colors::WHITE);
 		buttonsJoin.push_back(button);
@@ -790,7 +792,7 @@ void CMultiPlayers::enterSelectionScreen()
 		ENGINE->windows().createAndPushWindow<JoinScreen>(savedScreenType, savedPlayerNames);
 		return;
 	}
-	CMainMenu::openLobby(screenType, host, playerNames, loadMode, false, hotseat);
+	CMainMenu::openLobby(screenType, host, playerNames, loadMode, NewGameMode::CLASSIC, hotseat);
 }
 
 CSimpleJoinScreen::CSimpleJoinScreen(bool host, const std::string & server, ui16 port)

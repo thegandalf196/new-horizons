@@ -26,6 +26,7 @@ class CButton;
 class CFilledTexture;
 class CLabel;
 class VideoWidget;
+enum class NewGameMode : std::uint8_t;
 
 // TODO: Find new location for these enums
 enum class ESelectionScreen : ui8 {
@@ -184,7 +185,7 @@ public:
 	void activate() override;
 	void onScreenResize() override;
 	void makeActiveInterface();
-	static void openLobby(ESelectionScreen screenType, bool host, const std::vector<std::string> & names, ELoadMode loadMode, bool battleMode, bool hotseatMode = false, std::string server = {}, ui16 port = 0);
+	static void openLobby(ESelectionScreen screenType, bool host, const std::vector<std::string> & names, ELoadMode loadMode, NewGameMode mode, bool hotseatMode = false, std::string server = {}, ui16 port = 0);
 	static void openCampaignLobby(const std::string & campaignFileName, std::string campaignSet = "");
 	static void openCampaignLobby(std::shared_ptr<CampaignState> campaign);
 	static void startTutorial();

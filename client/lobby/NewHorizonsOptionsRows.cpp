@@ -24,11 +24,16 @@ NewHorizonsOptionsRow::NewHorizonsOptionsRow(Point origin)
 {
 }
 
-bool NewHorizonsOptionsRow::canChangeStartOptions()
+bool NewHorizonsOptionsRow::hostsNewGame()
 {
 	return SEL && SEL->getStartInfo() && SEL->screenType == ESelectionScreen::newGame
 		&& SEL->getStartInfo()->mode == EStartMode::NEW_GAME
-		&& GAME->server().isHost() && !GAME->server().battleMode;
+		&& GAME->server().isHost();
+}
+
+bool NewHorizonsOptionsRow::canChangeStartOptions()
+{
+	return hostsNewGame() && GAME->server().newGameMode != NewGameMode::BATTLE;
 }
 
 void NewHorizonsOptionsRow::submit(const std::function<void(ExtraOptionsInfo &)> & change)

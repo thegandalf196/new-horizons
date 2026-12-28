@@ -19,6 +19,7 @@
 #include "RandomMapTab.h"
 #include "SelectionTab.h"
 #include "BattleOnlyModeTab.h"
+#include "TournamentOptions.h"
 
 #include "../CServerHandler.h"
 #include "../GameEngine.h"
@@ -97,14 +98,14 @@ void CLobbyScreen::createScenarioTabs()
 void CLobbyScreen::createScenarioButtons(ESelectionScreen screenType)
 {
 	using lobbyScreenLayout::NEW_HORIZONS_OPTIONS_BUTTON;
+	using lobbyScreenLayout::TOURNAMENT_BUTTON;
 	using lobbyScreenLayout::EXTRA_OPTIONS_BUTTON;
 	using lobbyScreenLayout::EXTRA_OPTIONS_BUTTON_WITH_CHAT;
 
 	tabSel->callOnSelect = [this](std::shared_ptr<CMapInfo> mapInfo)
 	{
 		GAME->server().setMapInfo(mapInfo, nullptr);
-		if(curTab != tabBattleOnlyMode)
-			updateStartButtonState();
+		updateStartButtonState();
 	};
 
 	buttonSelect = std::make_shared<CButton>(Point(411, 80), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[45], 0, EShortcut::LOBBY_SELECT_SCENARIO);
@@ -116,13 +117,11 @@ void CLobbyScreen::createScenarioButtons(ESelectionScreen screenType)
 	});
 
 	buttonOptions = std::make_shared<CButton>(Point(411, 510), AnimationPath::builtin("GSPBUTT.DEF"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabOpt), EShortcut::LOBBY_ADDITIONAL_OPTIONS);
+	if(screenType == ESelectionScreen::newGame && GAME->server().newGameMode == NewGameMode::TOURNAMENT)
+		buttonTournament = std::make_shared<CButton>(TOURNAMENT_BUTTON, AnimationPath::builtin("GSPButton2Arrow"),
+			CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.tournament.lobby.schedule.help")), []() { TournamentScheduleWindow::openForLobby(); }, EShortcut::LOBBY_TOURNAMENT);
 	if(settings["general"]["enableUiEnhancements"].Bool())
 	{
-		if(screenType == ESelectionScreen::newGame && !ENGINE->isDemoData())
-			buttonBattleMode = std::make_shared<CButton>(Point(619, 80), AnimationPath::builtin("GSPButton2Arrow"), CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyMode.help")), [this](){
-				updateAfterStateChange(); // creates tabBattleOnlyMode -> cannot created by init of object because GAME->server().isGuest() isn't valid at that point
-				toggleTab(tabBattleOnlyMode);
-			}, EShortcut::LOBBY_BATTLE_MODE);
 		buttonExtraOptions = std::make_shared<CButton>(buttonChat ? EXTRA_OPTIONS_BUTTON_WITH_CHAT : EXTRA_OPTIONS_BUTTON, AnimationPath::builtin("GSPButton2Arrow"), LIBRARY->generaltexth->zelp[46], std::bind(&CLobbyScreen::toggleTab, this, tabExtraOptions), EShortcut::LOBBY_EXTRA_OPTIONS);
 	}
 	buttonNewHorizonsOptions = std::make_shared<CButton>(NEW_HORIZONS_OPTIONS_BUTTON, AnimationPath::builtin("GSPButton2Arrow"),
@@ -174,6 +173,11 @@ CLobbyScreen::~CLobbyScreen()
 	// TODO: For now we always destroy whole lobby when leaving bonus selection screen
 	if(GAME->server().getState() == EClientState::LOBBY_CAMPAIGN)
 		GAME->server().sendClientDisconnecting();
+}
+
+bool CLobbyScreen::isBattleSetup() const
+{
+	return screenType == ESelectionScreen::newGame && GAME->server().newGameMode == NewGameMode::BATTLE;
 }
 
 bool CLobbyScreen::isMultiplayerNetworkLobby() const
@@ -237,7 +241,10 @@ void CLobbyScreen::updateHostLobbyChatState()
 
 void CLobbyScreen::updateStartButtonState()
 {
-	buttonStart->block(!canStartLobbyGame());
+	if(!isBattleSetup())
+		buttonStart->block(!canStartLobbyGame());
+	else if(tabBattleOnlyMode)
+		tabBattleOnlyMode->setStartButtonEnabled();
 }
 
 void CLobbyScreen::onRemoteClientLobbyStateChanged()
@@ -267,6 +274,14 @@ void CLobbyScreen::onRemoteClientLobbyStateChanged()
 
 void CLobbyScreen::toggleTab(std::shared_ptr<CIntObject> tab)
 {
+	// The battle has no other screen to choose: closing another tab returns to its set-up.
+	if(isBattleSetup() && tab == curTab)
+	{
+		if(tab == tabBattleOnlyMode)
+			return;
+		tab = tabBattleOnlyMode;
+	}
+
 	if(tab == curTab)
 		GAME->server().sendGuiAction(LobbyGuiAction::NO_TAB);
 	else if(tab == tabOpt)
@@ -284,23 +299,18 @@ void CLobbyScreen::toggleTab(std::shared_ptr<CIntObject> tab)
 	else if(tab == tabNewHorizonsOptions)
 		GAME->server().sendGuiAction(LobbyGuiAction::OPEN_NEW_HORIZONS_OPTIONS);
 
-	if(tab == tabBattleOnlyMode)
-	{
-		tabBattleOnlyMode->setStartButtonEnabled();
+	updateStartButtonState();
+	if(isBattleSetup())
 		card->clearSelection();
-	}
 	else
-	{
-		updateStartButtonState();
 		card->changeSelection();
-	}
 
 	CSelectionBase::toggleTab(tab);
 }
 
 void CLobbyScreen::start(bool campaign)
 {
-	if(curTab == tabBattleOnlyMode)
+	if(isBattleSetup())
 		tabBattleOnlyMode->startBattle();
 	else if(campaign)
 		startCampaign();
@@ -357,12 +367,13 @@ void CLobbyScreen::toggleMode(bool host)
 		return;
 	}
 
+	const bool hostsScenario = host && !isBattleSetup(); // a battle has no map to choose or set up
 	auto buttonColor = host ? Colors::WHITE : Colors::ORANGE;
 	buttonSelect->setTextOverlay("  " + LIBRARY->generaltexth->allTexts[500], FONT_SMALL, buttonColor);
 	buttonOptions->setTextOverlay(LIBRARY->generaltexth->allTexts[501], FONT_SMALL, buttonColor);
 
-	if (buttonBattleMode)
-		buttonBattleMode->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.lobby.battleOnlyMode"), FONT_SMALL, buttonColor);
+	if (buttonTournament)
+		buttonTournament->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.tournament.title"), FONT_SMALL, buttonColor);
 
 	if (buttonExtraOptions)
 		buttonExtraOptions->setTextOverlay(LIBRARY->generaltexth->translate("vcmi.optionsTab.extraOptions.hover"), FONT_SMALL, buttonColor);
@@ -373,19 +384,19 @@ void CLobbyScreen::toggleMode(bool host)
 	if(buttonRMG)
 	{
 		buttonRMG->setTextOverlay("  " + LIBRARY->generaltexth->allTexts[740], FONT_SMALL, buttonColor);
-		buttonRMG->block(!host);
+		buttonRMG->block(!hostsScenario);
 	}
-	buttonSelect->block(!host);
-	buttonOptions->block(!host);
+	buttonSelect->block(!hostsScenario);
+	buttonOptions->block(!hostsScenario);
 
-	if (buttonBattleMode)
-		buttonBattleMode->block(!host);
+	if (buttonTournament)
+		buttonTournament->block(!host);
 
 	if (buttonExtraOptions)
 		buttonExtraOptions->block(!host);
 
 	if (buttonNewHorizonsOptions)
-		buttonNewHorizonsOptions->block(!host);
+		buttonNewHorizonsOptions->block(!hostsScenario);
 
 	if(GAME->server().mi)
 	{
@@ -426,7 +437,7 @@ void CLobbyScreen::updateAfterStateChange()
 		lastRequiredHumanPlayers = requiredHumanPlayers;
 	}
 
-	if(!tabBattleOnlyMode)
+	if(isBattleSetup() && !tabBattleOnlyMode)
 	{
 		tabBattleOnlyMode = std::make_shared<BattleOnlyModeTab>();
 		tabBattleOnlyMode->setEnabled(false);
@@ -438,8 +449,7 @@ void CLobbyScreen::updateAfterStateChange()
 				tabBattleOnlyMode->moveBy(Point(19, 0));
 		}
 
-		if(GAME->server().battleMode)
-			toggleTab(tabBattleOnlyMode);
+		toggleTab(tabBattleOnlyMode);
 	}
 
 	if(GAME->server().isHost() && screenType == ESelectionScreen::newGame)
@@ -465,11 +475,9 @@ void CLobbyScreen::updateAfterStateChange()
 			tabNewHorizonsOptions->recreate();
 	}
 
-	if(curTab != tabBattleOnlyMode)
-	{
-		updateStartButtonState();
+	updateStartButtonState();
+	if(!isBattleSetup())
 		card->changeSelection();
-	}
 
 	if (card->iconDifficulty)
 	{

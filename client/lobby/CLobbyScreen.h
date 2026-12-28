@@ -47,6 +47,7 @@ private:
 	void createScenarioTabs();
 	void createScenarioButtons(ESelectionScreen screenType);
 
+	bool isBattleSetup() const;
 	bool isMultiplayerNetworkLobby() const;
 	bool isMultiplayerHost() const;
 	bool canStartLobbyGame() const;

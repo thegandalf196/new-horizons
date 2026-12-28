@@ -29839,6 +29839,51 @@
         "selectionRecordSha256": "9cb6827a2b4434053ffccb4383ee0f1951661685f60db236c832949a6275e02e"
       },
       "approval": "Owner-selected breathing variant B 2026-12-27; rendered check recorded separately."
+    },
+    {
+      "baselineArchiveSha256": "ca57c329240a2b2f7b8d5571955789d46927510f426e17027ea4136056284c2c",
+      "baselineManifestSha256": "45348bf371931a758d8a7954ba11b3fbcf3e85ae67eb0ace12a24b87bee158f2",
+      "baselineEntriesSha256": "ee9ff3caf2eaa0bfe9a72a6c50805d68bf4f9485c52698c5e9d8714041490404",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 8240,
+      "entryCount": 8252,
+      "newArchiveSha256": "1b30940b8d55780f87109331a4882babb6c40fda4791dd0d8dd3cd42ce4bb528",
+      "resources": [
+        "SPRITES/NH_menu_mode_battle.json",
+        "SPRITES/NH_menu_mode_battle_highlighted.png",
+        "SPRITES/NH_menu_mode_battle_normal.png",
+        "SPRITES/NH_menu_mode_battle_pressed.png",
+        "SPRITES/NH_menu_mode_classic.json",
+        "SPRITES/NH_menu_mode_classic_highlighted.png",
+        "SPRITES/NH_menu_mode_classic_normal.png",
+        "SPRITES/NH_menu_mode_classic_pressed.png",
+        "SPRITES/NH_menu_mode_tournament.json",
+        "SPRITES/NH_menu_mode_tournament_highlighted.png",
+        "SPRITES/NH_menu_mode_tournament_normal.png",
+        "SPRITES/NH_menu_mode_tournament_pressed.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "gameModeMenuArtwork": {
+        "family": "game-mode-menu-pictures",
+        "resources": [
+          "SPRITES/NH_menu_mode_battle.json",
+          "SPRITES/NH_menu_mode_battle_highlighted.png",
+          "SPRITES/NH_menu_mode_battle_normal.png",
+          "SPRITES/NH_menu_mode_battle_pressed.png",
+          "SPRITES/NH_menu_mode_classic.json",
+          "SPRITES/NH_menu_mode_classic_highlighted.png",
+          "SPRITES/NH_menu_mode_classic_normal.png",
+          "SPRITES/NH_menu_mode_classic_pressed.png",
+          "SPRITES/NH_menu_mode_tournament.json",
+          "SPRITES/NH_menu_mode_tournament_highlighted.png",
+          "SPRITES/NH_menu_mode_tournament_normal.png",
+          "SPRITES/NH_menu_mode_tournament_pressed.png"
+        ],
+        "selectionRecordSha256": "9d40a04d0e3193ed547120d4a347a772a472733fcfd470b26d158e3b5fc0c65b"
+      },
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately."
     }
   ]
 }

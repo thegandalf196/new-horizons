@@ -11,6 +11,8 @@
 
 #include "Translator.h"
 
+#include "lobby/NewGameMode.h"
+
 #include "../lib/CStopWatch.h"
 
 #include "../lib/network/NetworkInterface.h"
@@ -156,7 +158,7 @@ public:
 	EServerMode serverMode;
 	ELoadMode loadMode; // For saves filtering in SelectionTab
 	bool hotseatMode;
-	bool battleMode;
+	NewGameMode newGameMode;
 	////////////////////
 
 	std::unique_ptr<CStopWatch> th;

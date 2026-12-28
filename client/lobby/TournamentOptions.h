@@ -12,13 +12,12 @@ class CSlider;
 class CToggleGroup;
 class FilledTexturePlayerColored;
 
-/// The Tournament line of the NH Options tab: a checkbox, the chosen schedule and the button that changes it.
+/// The Tournament line of the NH Options tab in saved and running games: a checkbox and the schedule, both read-only.
 class TournamentOptionsRow final : public NewHorizonsOptionsRow
 {
 	std::shared_ptr<CToggleButton> toggle;
 	std::shared_ptr<CLabel> title;
 	std::shared_ptr<CMultiLineLabel> summary;
-	std::shared_ptr<CButton> schedule;
 
 public:
 	explicit TournamentOptionsRow(Point origin);
@@ -55,4 +54,7 @@ class TournamentScheduleWindow final : public CWindowObject
 
 public:
 	explicit TournamentScheduleWindow(tournament::FightSchedule schedule);
+
+	/// Opens the window for the tournament of the current lobby, if it has one.
+	static void openForLobby();
 };

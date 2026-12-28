@@ -52,10 +52,10 @@ void apply(const Values & values, ExtraOptionsInfo & info);
 
 /// Drop every NH Options request, so each option reads as its built-in default
 /// (Values{}); a map's own authored rule applies again where the map has one.
-/// Options of the other lobby tabs stay as they are.
+/// Options of the other lobby tabs and the tournament stay as they are.
 void restoreBuiltIn(ExtraOptionsInfo & info);
 
-/// True when every NH option already reads as its built-in default.
+/// True when every NH option already reads as its built-in default. The tournament belongs to the lobby's mode.
 bool isBuiltIn(const ExtraOptionsInfo & info);
 
 /// The stored default, or nothing when the player keeps none. Each unknown,
@@ -69,11 +69,13 @@ JsonNode write(const Values & values);
 JsonNode cleared();
 
 /// Decides, for one new-game lobby of the host, what each lobby update requires.
-/// The first update requests the stored default; later updates keep the stored
+/// The first update requests the stored default and the match of the lobby's mode; later updates keep the stored
 /// default equal to the admitted options.
 class LobbySession
 {
 	bool applied = false;
+	/// The match of a lobby opened for a tournament.
+	std::optional<tournament::Request> match;
 	/// Options before our request; unchanged options mean the host has not answered yet.
 	std::optional<Values> beforeRequest;
 
@@ -85,6 +87,9 @@ public:
 		/// Save this as the new stored default.
 		std::optional<Values> store;
 	};
+
+	LobbySession() = default;
+	explicit LobbySession(std::optional<tournament::Request> match) : match(std::move(match)) {}
 
 	/// `current` is the lobby's admitted options, `stored` the result of read().
 	Step update(const ExtraOptionsInfo & current, const std::optional<Values> & stored);

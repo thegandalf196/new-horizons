@@ -13,6 +13,7 @@
     "elemental-tide-orb-motion",
     "elementalist-hero-portraits",
     "force-lance-provisional-effects",
+    "game-mode-menu-pictures",
     "gelare-portrait-runtime",
     "ghost-creature-animation",
     "ghost-creature-portraits",
@@ -52,6 +53,7 @@
     "elemental-tide-orb-motion": 4,
     "elementalist-hero-portraits": 8,
     "force-lance-provisional-effects": 7,
+    "game-mode-menu-pictures": 12,
     "gelare-portrait-runtime": 2,
     "ghost-creature-animation": 1,
     "ghost-creature-portraits": 2,
@@ -20378,6 +20380,126 @@
       "sha256": "d90084bc5d5890cba741e48923c88f2751789c87a76ad9b0c138f85819e2a168",
       "size": 43200,
       "source": "Mods/new-horizons/Images/NH_menu_complete_scenario1.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "New Horizons descriptor",
+      "resource": "SPRITES/NH_menu_mode_battle.json",
+      "selection": "New Game menu, Battle entry, animation descriptor",
+      "sha256": "8aace3dac94d77fdc9a83efd40f596b24ddabc991860591f884d3151674ed512",
+      "size": 415,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_battle.json"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "The selected New Horizons Offense Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_battle_highlighted.png",
+      "selection": "New Game menu, Battle entry, highlighted",
+      "sha256": "1c12760805c47c84c94e470a62999a3509d1507fb90f6a9d0d99b401563abd0b",
+      "size": 28287,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_battle_highlighted.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "The selected New Horizons Offense Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_battle_normal.png",
+      "selection": "New Game menu, Battle entry, normal",
+      "sha256": "2274a2cee2eb6bd7661a63715df4702e5ed4e5c643275c70807d7a8c5ddb45d4",
+      "size": 24093,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_battle_normal.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "The selected New Horizons Offense Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_battle_pressed.png",
+      "selection": "New Game menu, Battle entry, pressed",
+      "sha256": "6680ea84365565dbbce63a2e52b73d06578eaeecdfd60119efb744bf179757a2",
+      "size": 24094,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_battle_pressed.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "New Horizons descriptor",
+      "resource": "SPRITES/NH_menu_mode_classic.json",
+      "selection": "New Game menu, Classic entry, animation descriptor",
+      "sha256": "727a8a5d02686165084b1206659ee957e36244ce4db17f0b10feb735b0cd1542",
+      "size": 419,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_classic.json"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "Deliberate modification of the original Single Scenario menu picture with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_classic_highlighted.png",
+      "selection": "New Game menu, Classic entry, highlighted",
+      "sha256": "37c7289ec123140823a3121d4013472e8f6c780fe9f2b95c3f5298a93626cc2d",
+      "size": 32021,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_classic_highlighted.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "Deliberate modification of the original Single Scenario menu picture with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_classic_normal.png",
+      "selection": "New Game menu, Classic entry, normal",
+      "sha256": "dd7e0a16b52ca8471feff5981f72486f6cfcc3aa0503a191cc8de5ac0a353c74",
+      "size": 22094,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_classic_normal.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "Deliberate modification of the original Single Scenario menu picture with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_classic_pressed.png",
+      "selection": "New Game menu, Classic entry, pressed",
+      "sha256": "e2d6375b725bc0252084c90dd57d05c656146786a49cd53b9b74a15d25d1ab53",
+      "size": 22106,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_classic_pressed.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "New Horizons descriptor",
+      "resource": "SPRITES/NH_menu_mode_tournament.json",
+      "selection": "New Game menu, Tournament entry, animation descriptor",
+      "sha256": "04eaf6d9eb92eba0e8c591e43ef57d387ce9435b2ce3b6926f8036dd13aedd3f",
+      "size": 431,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_tournament.json"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "The selected New Horizons Archery Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_tournament_highlighted.png",
+      "selection": "New Game menu, Tournament entry, highlighted",
+      "sha256": "55ffb6d9cb088b3cc7895b71cf433dc7d9f1589ec3d4abaffd30d1b396c94a88",
+      "size": 43167,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_tournament_highlighted.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "The selected New Horizons Archery Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_tournament_normal.png",
+      "selection": "New Game menu, Tournament entry, normal",
+      "sha256": "e568dfe38b5e1e23ce49e7177bfacbf3f8e75f1547f2886a4b89a6cfd0e8dfa3",
+      "size": 30634,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_tournament_normal.png"
+    },
+    {
+      "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+      "family": "game-mode-menu-pictures",
+      "origin": "The selected New Horizons Archery Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "resource": "SPRITES/NH_menu_mode_tournament_pressed.png",
+      "selection": "New Game menu, Tournament entry, pressed",
+      "sha256": "7e6057ad78a981df7a562861b3524f93fe67449226fe4a179b0d42704685d8c9",
+      "size": 30649,
+      "source": "Mods/new-horizons/GameModeMenu/NH_menu_mode_tournament_pressed.png"
     },
     {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",

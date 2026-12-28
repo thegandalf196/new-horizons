@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../client/lobby/NewGameMode.h"
 #include "../../client/lobby/NewHorizonsLobbyDefaults.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/json/JsonNode.h"
@@ -45,6 +46,43 @@ TEST(NewHorizonsLobbyDefaults, StoredDefaultsAreRequestedOnceWhenTheLobbyOpens)
 	EXPECT_TRUE(opened.request->unlimitedReplay);
 
 	// The host admitted the request: nothing more to send or to store.
+	const auto admitted = session.update(*opened.request, stored);
+	EXPECT_FALSE(admitted.request);
+	EXPECT_FALSE(admitted.store);
+}
+
+TEST(NewHorizonsLobbyDefaults, OnlyATournamentLobbyOpensWithAMatch)
+{
+	newHorizonsLobbyDefaults::LobbySession tournamentLobby(openingTournament(NewGameMode::TOURNAMENT));
+	const auto opened = tournamentLobby.update(ExtraOptionsInfo(), std::nullopt);
+	ASSERT_TRUE(opened.request && opened.request->tournament);
+	EXPECT_EQ(opened.request->tournament->days, (std::vector<int32_t>{14, 28, 42}));
+	EXPECT_FALSE(opened.request->tournament->rival);
+	EXPECT_EQ(newHorizonsLobbyDefaults::capture(*opened.request), newHorizonsLobbyDefaults::Values());
+
+	// The player's own schedule is never replaced by the opening one.
+	auto lobby = *opened.request;
+	lobby.tournament->setFights(5);
+	EXPECT_FALSE(tournamentLobby.update(lobby, std::nullopt).request);
+
+	for(const auto mode : {NewGameMode::CLASSIC, NewGameMode::BATTLE})
+	{
+		newHorizonsLobbyDefaults::LobbySession session(openingTournament(mode));
+		EXPECT_FALSE(session.update(ExtraOptionsInfo(), std::nullopt).request);
+		const auto withDefaults = newHorizonsLobbyDefaults::LobbySession(openingTournament(mode)).update(ExtraOptionsInfo(), lobbyDefaultsTestValues());
+		ASSERT_TRUE(withDefaults.request);
+		EXPECT_FALSE(withDefaults.request->tournament);
+	}
+}
+
+TEST(NewHorizonsLobbyDefaults, ATournamentLobbyRequestsTheStoredDefaultTogetherWithTheMatch)
+{
+	const std::optional stored(lobbyDefaultsTestValues());
+	newHorizonsLobbyDefaults::LobbySession session(openingTournament(NewGameMode::TOURNAMENT));
+	const auto opened = session.update(ExtraOptionsInfo(), stored);
+	ASSERT_TRUE(opened.request);
+	EXPECT_TRUE(opened.request->tournament);
+	EXPECT_EQ(newHorizonsLobbyDefaults::capture(*opened.request), *stored);
 	const auto admitted = session.update(*opened.request, stored);
 	EXPECT_FALSE(admitted.request);
 	EXPECT_FALSE(admitted.store);
@@ -276,6 +314,12 @@ TEST(NewHorizonsLobbyDefaults, RestoringDefaultsDropsEveryRequestAndKeepsOtherTa
 		|| lobby.governors || lobby.daysMarch || lobby.caravans || lobby.fogOfWar);
 	EXPECT_FALSE(lobby.cheatsAllowed);
 	EXPECT_TRUE(lobby.unlimitedReplay);
+
+	// The tournament belongs to the mode chosen in the main menu.
+	lobby.tournament = tournament::Request::withDefaults();
+	EXPECT_TRUE(newHorizonsLobbyDefaults::isBuiltIn(lobby));
+	newHorizonsLobbyDefaults::restoreBuiltIn(lobby);
+	EXPECT_TRUE(lobby.tournament);
 
 	// Explicit requests that equal the defaults read as built-in too: nothing to restore.
 	ExtraOptionsInfo explicitDefaults;

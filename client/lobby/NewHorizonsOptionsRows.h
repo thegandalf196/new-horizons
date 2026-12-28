@@ -36,7 +36,9 @@ public:
 	/// guests and the in-game scenario information.
 	virtual void refresh(const StartInfo & start, bool editable) = 0;
 
-	/// True only for the host of a fresh new game (not loads or battle-only mode).
+	/// True only for the host of a fresh new game, whatever its mode (not loads).
+	static bool hostsNewGame();
+	/// The same without Battle, which shows no match rules to change.
 	static bool canChangeStartOptions();
 	/// Copy the lobby's ExtraOptionsInfo, apply `change`, send it to the host.
 	static void submit(const std::function<void(ExtraOptionsInfo &)> & change);

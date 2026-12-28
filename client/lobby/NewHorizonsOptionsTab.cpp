@@ -165,6 +165,7 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
 	: OptionsTabBase(JsonPath::builtin("config/widgets/newHorizonsOptionsTab.json"))
 	, nextRowY(newHorizonsOptionsLayout::FIRST_ROW_Y)
+	, lobbyDefaults(openingTournament(GAME->server().newGameMode))
 {
 	if(auto textureCampaignOverdraw = widget<CFilledTexture>("textureCampaignOverdraw"))
 		textureCampaignOverdraw->disable();
@@ -181,7 +182,9 @@ void NewHorizonsOptionsTab::buildRows()
 	addMarchRow();
 	addCaravansRow();
 	addFogOfWarRow();
-	addTournamentRow();
+	// A new game chooses its tournament in the main menu; saved and running games only show it.
+	if(!SEL || SEL->screenType != ESelectionScreen::newGame)
+		addTournamentRow();
 	// Not match rules: the footer keeps the player's own default for the rows above.
 	addFooterLine();
 	addDefaultsRow();
@@ -473,7 +476,8 @@ void NewHorizonsOptionsTab::recreate(bool campaign)
 		return;
 	const bool editable = NewHorizonsOptionsRow::canChangeStartOptions();
 	// Only the host of a fresh new game: loads, campaigns and guests keep their options.
-	if(editable)
+	// A battle also starts with the player's own default, though it offers no change.
+	if(NewHorizonsOptionsRow::hostsNewGame())
 		synchronizeLobbyDefaults(*start);
 	for(const auto & row : rows)
 		row->refresh(*start, editable);

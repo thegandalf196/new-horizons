@@ -27,6 +27,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ### Interface
 
+- **Choose what to play in the New Game menu.** The entries are now Classic, Tournament,
+  Battle and Campaign. Classic is the former Single Scenario, and Battle opens the Battle
+  Mode that had a button beside the scenario list. The Tutorial entry is gone from this menu.
 - **The hero box beside the map shows level and experience.** A new row under the
   portrait has the hero's level and a bar with the progress to the next one.
   Right-click it for the exact numbers. On low screens without room for the row, the
@@ -36,6 +39,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ### Tournament mode
 
+- **Tournament has its own entry in the New Game menu.** Choose the scenario or random map
+  as usual: the match is already a best of 3 with fights on days 14, 28 and 42. The
+  Tournament button on the right changes the format, the rival and the days. The switch in
+  NH Options is gone. The OK button of the schedule window is now the gold one of the
+  other blue windows.
 - **Set the fights by their interval.** Choose the day of the first fight and the time
   between fights: 1, 2 or 3 weeks, or 1 month. The other days follow. Choose Custom to
   set each day yourself, as before. The last fight can now be as late as day 196, so a

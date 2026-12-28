@@ -580,6 +580,7 @@ set(vcmiclientcommon_HEADERS
 	lobby/CSelectionBase.h
 	lobby/TurnOptionsTab.h
 	lobby/ExtraOptionsTab.h
+	lobby/NewGameMode.h
 	lobby/NewHorizonsLobbyDefaults.h
 	lobby/NewHorizonsOptionsLayout.h
 	lobby/NewHorizonsOptionsRows.h

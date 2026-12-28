@@ -19,6 +19,7 @@ namespace lobbyScreenLayout
 /// NH Options takes the slot beside Show Advanced Options. Extra Options moves
 /// beside Random Map; network lobbies keep that slot for the chat toggle.
 const Point NEW_HORIZONS_OPTIONS_BUTTON(619, 510);
+const Point TOURNAMENT_BUTTON(619, 80);
 const Point EXTRA_OPTIONS_BUTTON(619, 105);
 const Point EXTRA_OPTIONS_BUTTON_WITH_CHAT(619, 485);
 

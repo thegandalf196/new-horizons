@@ -67,25 +67,10 @@ TournamentOptionsRow::TournamentOptionsRow(Point origin)
 	const auto name = translated("vcmi.optionsTab.tournament.title");
 	toggle = std::make_shared<CToggleButton>(Point(0, 0), AnimationPath::builtin("lobby/checkbox"),
 		CButton::tooltip(name, "{" + name + "}\n\n" + translated("vcmi.optionsTab.tournament.help")));
-	toggle->addCallback([](bool on)
-	{
-		submit([on](ExtraOptionsInfo & info)
-		{
-			info.tournament = on ? std::optional(tournament::Request::withDefaults()) : std::nullopt;
-		});
-	});
+	toggle->block(true);
 	title = std::make_shared<CLabel>(TOGGLE_TEXT_X, 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, name);
 	summary = std::make_shared<CMultiLineLabel>(Rect(TOGGLE_TEXT_X, TOGGLE_HELP_Y, WIDTH - TOGGLE_TEXT_X, ONE_LINE_HELP),
 		FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE);
-	constexpr int BUTTON_WIDTH = 102; // config/widgets/buttons/nhOptionsRestore.json
-	schedule = std::make_shared<CButton>(Point(WIDTH - BUTTON_WIDTH, TOURNAMENT_BUTTON_Y), AnimationPath::builtin("nhOptionsRestore"),
-		CButton::tooltipLocalized("vcmi.tournament.lobby.schedule"), []()
-	{
-		const auto * start = SEL ? SEL->getStartInfo() : nullptr;
-		if(start && start->extraOptionsInfo.tournament)
-			ENGINE->windows().createAndPushWindow<TournamentScheduleWindow>(tournament::FightSchedule(*start->extraOptionsInfo.tournament));
-	});
-	schedule->setTextOverlay(translated("vcmi.tournament.lobby.schedule.hover"), FONT_SMALL, Colors::YELLOW);
 }
 
 int TournamentOptionsRow::height() const
@@ -93,12 +78,10 @@ int TournamentOptionsRow::height() const
 	return newHorizonsOptionsLayout::toggleRowHeight(newHorizonsOptionsLayout::ONE_LINE_HELP);
 }
 
-void TournamentOptionsRow::refresh(const StartInfo & start, bool editable)
+void TournamentOptionsRow::refresh(const StartInfo & start, bool)
 {
 	const auto & request = start.extraOptionsInfo.tournament;
 	toggle->setSelectedSilent(request.has_value());
-	toggle->block(!editable);
-	schedule->block(!editable || !request);
 	const auto text = request ? scheduleSummary(*request) : translated("vcmi.tournament.lobby.off");
 	if(summary->getText() != text)
 		summary->setText(text);
@@ -185,10 +168,17 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::FightSchedule ini
 		days.push_back(std::make_shared<CLabel>(pos.w - MARGIN, y, FONT_SMALL, ETextAlignment::CENTERRIGHT, Colors::WHITE));
 		y += ROW;
 	}
-	buttonOk = std::make_shared<CButton>(Point(pos.w / 2 - 32, pos.h - 44), AnimationPath::builtin("IOKAY.DEF"), CButton::tooltip(),
+	buttonOk = std::make_shared<CButton>(Point(pos.w / 2 - 32, pos.h - 44), AnimationPath::builtin("MuBchck"), CButton::tooltip(),
 		[this]() { close(); }, EShortcut::GLOBAL_RETURN);
 	refreshDays();
 	refreshRival();
+}
+
+void TournamentScheduleWindow::openForLobby()
+{
+	const auto * start = SEL ? SEL->getStartInfo() : nullptr;
+	if(start && start->extraOptionsInfo.tournament)
+		ENGINE->windows().createAndPushWindow<TournamentScheduleWindow>(tournament::FightSchedule(*start->extraOptionsInfo.tournament));
 }
 
 void TournamentScheduleWindow::submit() const

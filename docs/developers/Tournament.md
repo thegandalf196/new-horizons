@@ -9,7 +9,8 @@ Two sides, one hero each, and a best-of series of fights on days set before the 
 | State put back after a fight | `lib/tournament/FightSnapshot.h` |
 | Announcement, fight, result, turn order | `server/processors/TournamentProcessor.h` |
 | Editing the days by first day and interval, for any lobby screen | `lib/tournament/FightSchedule.h` |
-| Lobby line and schedule window | `client/lobby/TournamentOptions.h` |
+| Mode chosen in the main menu, and the match its lobby opens with | `client/lobby/NewGameMode.h` |
+| Schedule window, and the read-only line of saved and running games | `client/lobby/TournamentOptions.h` |
 | Counter on the adventure map | `client/adventureMap/TournamentCounter.h` |
 
 ## Reading it

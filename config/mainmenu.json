@@ -74,10 +74,10 @@
 				"name" : "new",
 				"buttons":
 				[
-					{"x": 649, "y":  65, "center" : true, "name":"GTSINGL", "shortcut" : "mainMenuSingleplayer", "help": 10, "command": "start single"},
-					{"x": 649, "y": 180, "center" : true, "name":"GTMULTI", "shortcut" : "mainMenuMultiplayer", "help": 12, "command": "start multi"},
-					{"x": 646, "y": 298, "center" : true, "name":"GTCAMPN", "shortcut" : "mainMenuCampaign", "help": 11, "command": "to campaign"},
-					{"x": 647, "y": 412, "center" : true, "name":"GTTUTOR", "shortcut" : "mainMenuTutorial", "help": 13, "command": "start tutorial"},
+					{"x": 649, "y":  65, "center" : true, "name":"NH_menu_mode_classic", "shortcut" : "mainMenuSingleplayer", "help": "vcmi.mainMenu.classic.help", "command": "start single"},
+					{"x": 646, "y": 180, "center" : true, "name":"NH_menu_mode_tournament", "shortcut" : "mainMenuTournament", "help": "vcmi.mainMenu.tournament.help", "command": "start tournament"},
+					{"x": 646, "y": 298, "center" : true, "name":"NH_menu_mode_battle", "shortcut" : "mainMenuBattle", "help": "vcmi.mainMenu.battle.help", "command": "start battle"},
+					{"x": 646, "y": 412, "center" : true, "name":"GTCAMPN", "shortcut" : "mainMenuCampaign", "help": 11, "command": "to campaign"},
 					{"x": 645, "y": 517, "center" : true, "name":"GTBACK",  "shortcut" : "mainMenuBack", "help": 14, "command": "to main"}
 				],
 				"images": [ {"x": 114, "y": 312, "name":"NEWGAME"} ]

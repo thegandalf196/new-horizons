@@ -102,13 +102,11 @@ void restoreBuiltIn(ExtraOptionsInfo & info)
 	info.daysMarch.reset();
 	info.caravans.reset();
 	info.fogOfWar.reset();
-	info.tournament.reset();
 }
 
 bool isBuiltIn(const ExtraOptionsInfo & info)
 {
-	// A tournament is chosen for one match and never stored as a default.
-	return !info.tournament && capture(info) == Values();
+	return capture(info) == Values();
 }
 
 std::optional<Values> read(const JsonNode & stored)
@@ -155,13 +153,15 @@ LobbySession::Step LobbySession::update(const ExtraOptionsInfo & current, const 
 	if(!applied)
 	{
 		applied = true;
+		ExtraOptionsInfo request = current;
+		request.tournament = match;
 		if(stored && *stored != now)
 		{
-			ExtraOptionsInfo request = current;
 			apply(*stored, request);
-			step.request = request;
 			beforeRequest = now;
 		}
+		if(request != current)
+			step.request = request;
 		return step;
 	}
 	if(beforeRequest)

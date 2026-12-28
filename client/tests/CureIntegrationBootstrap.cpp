@@ -178,7 +178,7 @@ void CureIntegrationBootstrap::update()
 			&& session["testsave"].String().empty(), "Conflicting Cure bootstrap session");
 		auto info = fixedMap();
 		fixture->authenticate(cureBootstrap::DIGEST); // fixedMap authenticated actual bytes/header first.
-		CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, false, false);
+		CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, NewGameMode::CLASSIC, false);
 		GAME->server().startMapAfterConnection(info);
 		std::cout << "Cure bootstrap ordinary44b24 requested once; initial menus omitted\n";
 	}

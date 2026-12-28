@@ -139,7 +139,7 @@ CServerHandler::CServerHandler()
 	, serverMode(EServerMode::NONE)
 	, loadMode(ELoadMode::NONE)
 	, hotseatMode(false)
-	, battleMode(false)
+	, newGameMode(NewGameMode::CLASSIC)
 	, client(nullptr)
 {
 	uuid = boost::uuids::to_string(boost::uuids::random_generator()());
@@ -174,7 +174,7 @@ void CServerHandler::resetStateForLobby(EStartMode mode, ESelectionScreen screen
 	// si is replaced below - texts of the previous lobby must not shadow those of the next one
 	lobbyTextOverlays.clear();
 	hotseatMode = false;
-	battleMode = false;
+	newGameMode = NewGameMode::CLASSIC;
 	th = std::make_unique<CStopWatch>();
 	logicConnection.reset();
 	si = std::make_shared<StartInfo>();

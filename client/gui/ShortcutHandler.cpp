@@ -177,6 +177,8 @@ EShortcut ShortcutHandler::findShortcut(const std::string & identifier ) const
 		{"mainMenuMultiplayer",      EShortcut::MAIN_MENU_MULTIPLAYER     },
 		{"mainMenuCampaign",         EShortcut::MAIN_MENU_CAMPAIGN        },
 		{"mainMenuTutorial",         EShortcut::MAIN_MENU_TUTORIAL        },
+		{"mainMenuTournament",       EShortcut::MAIN_MENU_TOURNAMENT      },
+		{"mainMenuBattle",           EShortcut::MAIN_MENU_BATTLE          },
 		{"mainMenuCampaignSod",      EShortcut::MAIN_MENU_CAMPAIGN_SOD    },
 		{"mainMenuCampaignRoe",      EShortcut::MAIN_MENU_CAMPAIGN_ROE    },
 		{"mainMenuCampaignAb",       EShortcut::MAIN_MENU_CAMPAIGN_AB     },
@@ -194,7 +196,7 @@ EShortcut ShortcutHandler::findShortcut(const std::string & identifier ) const
 		{"lobbyToggleChat",          EShortcut::LOBBY_TOGGLE_CHAT         },
 		{"lobbyAdditionalOptions",   EShortcut::LOBBY_ADDITIONAL_OPTIONS  },
 		{"lobbySelectScenario",      EShortcut::LOBBY_SELECT_SCENARIO     },
-		{"lobbyBattleMode",          EShortcut::LOBBY_BATTLE_MODE         },
+		{"lobbyTournament",          EShortcut::LOBBY_TOURNAMENT          },
 		{"gameEndTurn",              EShortcut::ADVENTURE_END_TURN        }, // compatibility ID - extra's use this string
 		{"adventureEndTurn",         EShortcut::ADVENTURE_END_TURN        },
 		{"adventureLoadGame",        EShortcut::ADVENTURE_LOAD_GAME       },
