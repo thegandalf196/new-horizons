@@ -9,6 +9,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.97.0-beta.3 — Released 2026-12-28
+
+A New Game Menu and Creature Spells
+
+**Saves from 0.94.x, 0.95.0, the 0.96.0 and 0.97.0 betas and Beta 23 to Beta 26
+load**, and a tournament in progress goes on. 0.97.0-beta.3 writes save format 1222
+and accepts format 1209 and later. A game saved in it does not open in
+0.97.0-beta.2 or earlier versions.
+
 ### Artifacts
 
 - **The Artifact Merchants of your towns stock what you are collecting.** At the start
