@@ -91,15 +91,14 @@ TEST_F(LobbyDifficultyHelpTest, AnOlderMatchNamesNoStepForTheComputer)
 	EXPECT_EQ(lobbyDifficulty::asSaved(*LIBRARY->generaltexth), "As saved");
 }
 
-TEST_F(LobbyDifficultyHelpTest, PiecesPromiseNothingThatDoesNotExistYet)
+TEST_F(LobbyDifficultyHelpTest, EachPieceSaysHowTheComputerPlays)
 {
 	const auto & texts = *LIBRARY->generaltexth;
 	for(const auto piece : {EComputerPlay::PAWN, EComputerPlay::KNIGHT, EComputerPlay::ROOK, EComputerPlay::QUEEN, EComputerPlay::KING})
 	{
-		EXPECT_EQ(lobbyDifficulty::help(piece, texts), "{" + lobbyDifficulty::name(piece, texts)
-			+ "}\n\nHow well the computer plays. Play differences arrive in a later beta.");
-		const std::string waiting = "vcmi.lobby.computerPlay." + difficultyChoices::key(piece) + ".help";
-		EXPECT_NE(texts.translate(waiting), waiting);
+		const std::string id = "vcmi.lobby.computerPlay." + difficultyChoices::key(piece) + ".help";
+		EXPECT_NE(texts.translate(id), id);
+		EXPECT_EQ(lobbyDifficulty::help(piece, texts), "{" + lobbyDifficulty::name(piece, texts) + "}\n\n" + texts.translate(id));
 	}
 }
 

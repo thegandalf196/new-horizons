@@ -56,10 +56,15 @@ void TinyMapGameTest::mapLoaded(CMap * loadedMap)
 
 void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder)
 {
-	startWithMap(std::move(builder), EMapDifficulty::EASY);
+	startWithMap(std::move(builder), EMapDifficulty::EASY, true);
 }
 
 void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty)
+{
+	startWithMap(std::move(builder), difficulty, false);
+}
+
+void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty, bool fullPlay)
 {
 	const auto * info = ::testing::UnitTest::GetInstance()->current_test_info();
 	std::string fixtureName = std::string(info->test_suite_name()) + "_" + info->name();
@@ -70,6 +75,7 @@ void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficul
 	StartInfo startInfo;
 	startInfo.mapname = "tiny";
 	startInfo.setDifficultyLevel(static_cast<ui8>(difficulty));
+	startInfo.savedBeforeChoices = fullPlay;
 	startInfo.mode = EStartMode::NEW_GAME;
 	// The game's default is Hard since 2026-12-21. Fixtures were written for the
 	// Soft rules, so they keep them unless a test requests another mode.

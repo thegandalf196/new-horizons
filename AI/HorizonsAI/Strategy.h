@@ -79,8 +79,10 @@ public:
 	const Threats & threats() const { return danger; }
 	/// What Tournament mode changes, or nullptr while it is off.
 	const MatchPlan * match() const { return tournament ? &*tournament : nullptr; }
-	/// The share of the hero's power that the defenders of a place may have. `army` is the hero's fieldStrength().
-	double acceptRatio(double army, bool rivalHero = false) const;
+	/// The share of the hero's power that a guard may have. `army` is the hero's fieldStrength().
+	double acceptRatio(CCallback & cb, double army) const;
+	/// And the defenders of this place, which may be another player's hero or town.
+	double acceptRatio(CCallback & cb, double army, const CGObjectInstance & place) const;
 	/// What a visit to an object of this type is worth in this match, as a multiple of its row.
 	double weigh(MapObjectID type) const { return tournament ? tournament->weigh(type) : 1; }
 	/// Troops waiting for a hero are worth no more than this to it.

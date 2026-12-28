@@ -1,4 +1,5 @@
 {
+	// What depends on the chess piece of "Computer's Play" stands in play.json; everything here counts on every piece.
 	// What a computer player's hero expects from visiting an object, in creature AI value.
 	// A blocker with a goal is worth what lies behind it instead, and a town what it yields (see "goals").
 	// Leave out what hides its guards and what can be visited again without gain:
@@ -214,18 +215,12 @@
 		"patienceDays" : 14,
 		// Share of the gold saved for the next hall that stays untouched by recruits and heroes while a goal is short of power.
 		"shortHallShare" : 0,
-		// Gold is saved for the next hall only when it and all it still requires cost at most so many days of income.
-		"hallDays" : 5,
 		// A town seen without a known way counts for the nearest land an army gets to, so many tiles across the
 		// fog at most, at this share of its worth.
 		"leadSteps" : 16,
 		"leadShare" : 0.5
 	},
 	"fights" : {
-		// A fight is refused when the guard's expected strength exceeds this share of the hero's power.
-		"acceptRatio" : 1.0,
-		// Scales the projected loss. Measured on headless games: fights lose less than the square of the ratio says.
-		"lossShare" : 0.41,
 		// The projected loss grows with this power of the guard's share of the hero's power.
 		"lossExponent" : 1.3,
 		// A close fight may destroy the whole army, which the projected loss does not say. The chance is nothing up to the first
@@ -248,13 +243,6 @@
 		"heroFactorLimit" : 3
 	},
 	"heroes" : {
-		// How many heroes a player with one town wants from a day on, and how many more for each further town.
-		"targets" : [
-			{ "day" : 1, "heroes" : 3 },
-			{ "day" : 7, "heroes" : 4 },
-			{ "day" : 14, "heroes" : 5 }
-		],
-		"perTown" : 1,
 		// A hire is worth its troops, its days of walking over the horizon (shared by the heroes there are),
 		// and a governor where a town has none; it must be worth its price at "goldWorth" for a gold coin.
 		"dayWorth" : 150,
@@ -268,9 +256,6 @@
 		"escortArmy" : 0.03,
 		"escortTroops" : 1000,
 		"stationShare" : 0.3,
-		// Once the towns hold troops worth this share of the strongest army, which has no room for them, the hero with the
-		// next largest command leads a second army and is no longer held to the limits above.
-		"secondArmy" : 0.6,
 		// An artifact handed to the hero it helps more counts at this share of its price.
 		"artifactShare" : 0.2
 	},
@@ -301,8 +286,6 @@
 		"homeDays" : 3
 	},
 	"attacks" : {
-		// Enemy towns and heroes further away than so many days are left alone.
-		"reachDays" : 7,
 		// A town is worth up to this share more the weaker its owner's strongest known army is next to our own.
 		"weakOwnerBonus" : 0.5,
 		// Beating a hero that could take an own town is worth this share of that town.
@@ -318,9 +301,8 @@
 		"escortShare" : 0.35
 	},
 	"caravans" : {
-		// Troops worth less, or on the road for longer than so many days, stay where they are.
+		// Troops worth less stay where they are.
 		"minimumStrength" : 600,
-		"maximumDays" : 5,
 		// Nor does a caravan go where the leading hero gets within so many days after the town it goes to.
 		"detour" : 1.5
 	},
@@ -358,9 +340,9 @@
 	},
 	// Tournament mode: one hero for each side, scheduled fights that cost nothing, and the match is lost with the hero.
 	"tournament" : {
-		// A guard may have at most "guardRatio" of the hero's power and the rival's hero "rivalRatio". "reachMargin" takes the
-		// place of the one under "safety". The second set counts while this side has won more fights.
-		"even" : { "guardRatio" : 0.6, "rivalRatio" : 0.7, "reachMargin" : 1.5 },
+		// "reachMargin" takes the place of the one under "safety". While this side has won more fights the second set counts, and
+		// a guard may have at most "guardRatio" of the hero's power and the rival's hero "rivalRatio", if play.json does not say less.
+		"even" : { "reachMargin" : 1.5 },
 		"ahead" : { "guardRatio" : 0.5, "rivalRatio" : 0.6, "reachMargin" : 2 },
 		// Where a hero beaten by neutral troops returns without its army, a guard may have "guardRatio" at most, and in the
 		// last days before a fight "ratioBeforeFight": an army lost then is nearly a fight lost.
@@ -387,8 +369,6 @@
 		"troopLimit" : 30000,
 		"troopShare" : 0.03,
 		"spareDays" : 0.7,
-		// Troops worth this share of its army are fetched at once, whenever the next fight is.
-		"urgentShare" : 0.5,
 		// It spends the last night at a Mage Guild when it would lack this share of its spell points.
 		"spellPointShare" : 0.2,
 		// So many days before a fight the towns buy troops before they build, and so many before the last one no hall pays any more.

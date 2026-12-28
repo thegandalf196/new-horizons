@@ -7,6 +7,7 @@
 #include "Regions.h"
 #include "Reinforcements.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
@@ -103,9 +104,16 @@ double Strategy::experienceWorth(const CGHeroInstance & hero) const
 	return settings.experiencePoint * (hero.id == leading ? 1 : settings.escortExperience) * (tournament ? settings.tournament.growthWeight : 1);
 }
 
-double Strategy::acceptRatio(double army, bool rivalHero) const
+double Strategy::acceptRatio(CCallback & cb, double army) const
 {
-	return tournament ? tournament->acceptRatio(army, rivalHero) : adventureSettings().fights.acceptRatio;
+	return tournament ? tournament->acceptRatio(army, false) : playLevel(cb).acceptRatio;
+}
+
+double Strategy::acceptRatio(CCallback & cb, double army, const CGObjectInstance & place) const
+{
+	const double usual = tournament ? tournament->acceptRatio(army, tournament->holdsRivalHero(cb, place)) : playLevel(cb).acceptRatio;
+	const bool players = place.getOwner().isValidPlayer() && (place.ID == Obj::HERO || place.ID == Obj::TOWN);
+	return players ? std::min(usual, playLevel(cb).playerRatio) : usual;
 }
 
 double Strategy::troopLimit() const
@@ -133,7 +141,8 @@ void Strategy::appointSecond(CCallback & cb, const std::vector<const CGHeroInsta
 		if(!hero->isGarrisoned() && hero != strongest && (!best || poolsInto(*best, *hero)))
 			best = hero;
 	// Its own army counts, so that it does not lose the command by taking the troops over.
-	if(best && reserve + fieldStrength(*best) >= adventureSettings().heroes.secondArmy * fieldStrength(*strongest))
+	const double share = playLevel(cb).secondArmy;
+	if(best && share > 0 && reserve + fieldStrength(*best) >= share * fieldStrength(*strongest))
 		second = best->id;
 }
 
@@ -290,7 +299,7 @@ std::optional<Attacker> attackerWith(const CGHeroInstance * carrier)
 	return carrier ? std::optional<Attacker>(std::in_place, *carrier) : std::nullopt;
 }
 
-void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const std::optional<Attacker> & carrier, double power, bool patient, const MatchPlan * match)
+void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const std::optional<Attacker> & carrier, double power, bool patient, const Strategy & strategy)
 {
 	if(!carrier)
 	{
@@ -303,9 +312,9 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	const double cautious = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
 	goal.required = patient ? settings.expectedMargin * guard.expected : cautious;
 	goal.overdue = patient && power < cautious;
-	// Where the hero is the match, the planner refuses a close fight, and so does the goal.
-	if(match)
-		goal.required = std::max(goal.required, std::max(guard.expected, guard.risk) / std::max(0.01, match->acceptRatio(fieldStrength(carrier->hero), match->holdsRivalHero(cb, object))));
+	// What the planner refuses as too close a fight, the goal does not accept either.
+	goal.required = std::max(goal.required, (strategy.match() ? std::max(guard.expected, guard.risk) : guard.expected)
+		/ std::max(0.01, strategy.acceptRatio(cb, fieldStrength(carrier->hero), object)));
 	goal.carrier = carrier->hero.id;
 	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;
@@ -481,7 +490,7 @@ void Strategy::reconsider(CCallback & cb)
 					goal.key = tent->visitablePos();
 		}
 		else
-			demand(cb, goal, *blocker, attacker, power, overdue(cb, goal.target), match());
+			demand(cb, goal, *blocker, attacker, power, overdue(cb, goal.target), *this);
 		for(const auto & [area, depth] : regions.beyond(exit))
 			if(const auto known = wayWorth.find(area); known == wayWorth.end() || known->second < goal.value)
 			{
@@ -500,7 +509,7 @@ void Strategy::reconsider(CCallback & cb)
 		goal.tile = object->visitablePos();
 		goal.value = conquestWorth(cb, *object);
 		const int area = regions.areaAt(goal.tile);
-		demand(cb, goal, *object, attacker, power, overdue(cb, goal.target), match());
+		demand(cb, goal, *object, attacker, power, overdue(cb, goal.target), *this);
 		if(area >= 0 && !regions.areas()[area].reached)
 		{
 			const auto way = wayTo.find(area);
@@ -568,7 +577,7 @@ void Strategy::planDefence(CCallback & cb)
 			goal.target = id;
 			goal.tile = enemy->visitablePos();
 			goal.value = threatWorth(cb, id);
-			demand(cb, goal, *enemy, attackerWith(strongest), strongest ? fieldPower(*strongest) : 0, false, match());
+			demand(cb, goal, *enemy, attackerWith(strongest), strongest ? fieldPower(*strongest) : 0, false, *this);
 			wanted.push_back(goal);
 		}
 	std::ranges::sort(wanted, [](const Goal & left, const Goal & right)

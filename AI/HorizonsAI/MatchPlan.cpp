@@ -3,6 +3,7 @@
 #include "MatchPlan.h"
 #include "GuardForecast.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -26,6 +27,7 @@ std::optional<MatchPlan> MatchPlan::read(const CCallback & cb)
 	plan.lastDay = std::max(match->getDays().back(), plan.fightDay);
 	plan.rival = match->rivalOf(*player);
 	plan.heroReturns = match->heroesReturn();
+	plan.level = &playLevel(cb);
 	plan.ahead = match->wins(*player) > match->wins(plan.rival);
 	return plan;
 }
@@ -33,18 +35,20 @@ std::optional<MatchPlan> MatchPlan::read(const CCallback & cb)
 double MatchPlan::acceptRatio(double army, bool rivalHero) const
 {
 	const auto & settings = adventureSettings().tournament;
-	const auto & limits = ahead ? settings.ahead : settings.even;
+	double limit = rivalHero ? level->tournamentRivalRatio : level->tournamentGuardRatio;
+	if(ahead)
+		limit = std::min(limit, rivalHero ? settings.ahead.rivalRatio : settings.ahead.guardRatio);
 	if(rivalHero)
-		return limits.rivalRatio;
+		return limit;
 	if(heroReturns)
-		return std::min(limits.guardRatio, daysToFight() <= settings.returnDays ? settings.returnRatioBeforeFight : settings.returnRatio);
-	return army < settings.smallArmy ? std::min(limits.guardRatio, settings.smallArmyRatio) : limits.guardRatio;
+		return std::min(limit, daysToFight() <= settings.returnDays ? settings.returnRatioBeforeFight : settings.returnRatio);
+	return army < settings.smallArmy ? std::min(limit, settings.smallArmyRatio) : limit;
 }
 
 double MatchPlan::caution() const
 {
 	const auto & settings = adventureSettings().tournament;
-	return (ahead ? settings.ahead : settings.even).reachMargin;
+	return ahead ? settings.ahead.reachMargin : settings.reachMargin;
 }
 
 double MatchPlan::payoff(double days) const
@@ -142,7 +146,7 @@ std::optional<MatchPlan::Stop> MatchPlan::muster(CCallback & cb, const CGHeroIns
 		const bool here = town == station;
 		// What waits where the hero stands is taken by the town's own decisions.
 		const double gain = here ? 0 : strategy.refitGain(cb, *town, hero) / std::max(1.0, fieldStrength(hero));
-		const bool urgent = gain > 0 && gain >= settings.urgentShare;
+		const bool urgent = gain > 0 && gain >= level->urgentShare;
 		const double limit = urgent ? daysToLastFight() : daysToFight();
 		const double days = here ? 0 : strategy.daysTo(cb, hero, town->visitablePos(), limit);
 		if(days >= limit)

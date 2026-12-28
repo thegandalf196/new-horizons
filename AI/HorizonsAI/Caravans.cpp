@@ -4,6 +4,7 @@
 #include "AdventurePlanner.h"
 #include "ArmyRefit.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
@@ -191,7 +192,8 @@ ObjectInstanceID musterTown(CCallback & cb, const Strategy & strategy)
 bool sendCaravan(CCallback & cb, const Strategy & strategy, std::set<std::pair<ObjectInstanceID,int>> & attempts, int reserve)
 {
 	const auto & settings = adventureSettings().caravans;
-	if(!cb.caravansEnabled() || settings.maximumDays <= 0)
+	const int longest = playLevel(cb).caravanDays;
+	if(!cb.caravansEnabled() || longest <= 0)
 		return false;
 	if(relieve(cb, strategy, attempts))
 		return true;
@@ -228,7 +230,7 @@ bool sendCaravan(CCallback & cb, const Strategy & strategy, std::set<std::pair<O
 			continue;
 		attempts.emplace(origin->id, dispatched);
 		const auto travel = cb.estimateCaravanTravel(origin->visitablePos(), town);
-		if(travel && travel->days <= settings.maximumDays)
+		if(travel && travel->days <= longest)
 			return dispatch(cb, *origin, *town, shipment, travel->days, "for the leading hero");
 	}
 	return false;

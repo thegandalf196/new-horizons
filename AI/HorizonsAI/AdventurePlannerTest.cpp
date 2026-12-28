@@ -5,6 +5,7 @@
 #include "GuardForecast.h"
 #include "Marketplace.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "../../test/OriginalDataRequirement.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
@@ -289,13 +290,13 @@ TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
 
 TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
 {
-	const auto days = static_cast<int>(horizons::adventureSettings().goals.hallDays);
+	const auto days = static_cast<int>(horizons::playLevel(EComputerPlay::KING).hallDays);
 	ASSERT_GE(days,1);
-	EXPECT_EQ(horizons::treasuryReserve(5000,5000,4000,1000),5000) << "One day short: keep the price";
-	EXPECT_EQ(horizons::treasuryReserve(5000,5000,9000,1000),5000) << "Affordable but not yet built today";
-	EXPECT_EQ(horizons::treasuryReserve(5000,2000 + 1000 * (days + 1),2000,1000),0)
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,4000,1000,days),5000) << "One day short: keep the price";
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,9000,1000,days),5000) << "Affordable but not yet built today";
+	EXPECT_EQ(horizons::treasuryReserve(5000,2000 + 1000 * (days + 1),2000,1000,days),0)
 		<< "The hall and what it still requires are further away than that: dwellings and the army come first";
-	EXPECT_EQ(horizons::treasuryReserve(0,0,2000,1000),0);
+	EXPECT_EQ(horizons::treasuryReserve(0,0,2000,1000,days),0);
 }
 
 TEST(HorizonsTownEconomy, aHireIsWorthItsTroopsItsWalkingAndAnEmptyOffice)
@@ -309,13 +310,13 @@ TEST(HorizonsTownEconomy, aHireIsWorthItsTroopsItsWalkingAndAnEmptyOffice)
 
 TEST(HorizonsTownEconomy, theWantedNumberOfHeroesGrowsWithTheDaysAndTheTowns)
 {
-	horizons::HeroSettings settings;
-	settings.targets = {{1,2},{7,4}};
-	settings.perTown = 1;
-	EXPECT_EQ(settings.target(1,1),2);
-	EXPECT_EQ(settings.target(6,1),2);
-	EXPECT_EQ(settings.target(7,1),4);
-	EXPECT_EQ(settings.target(30,3),6);
+	horizons::PlayLevel level = horizons::playLevel(EComputerPlay::KING);
+	level.heroTargets = {{1,2},{7,4}};
+	level.heroesPerTown = 1;
+	EXPECT_EQ(level.heroTarget(1,1),2);
+	EXPECT_EQ(level.heroTarget(6,1),2);
+	EXPECT_EQ(level.heroTarget(7,1),4);
+	EXPECT_EQ(level.heroTarget(30,3),6);
 }
 
 TEST_F(HorizonsCappedPlanner, theHeroWhoMayCommandMoreReceivesTheArmy)

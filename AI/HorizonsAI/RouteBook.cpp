@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "RouteBook.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/pathfinder/CGPathNode.h"
@@ -39,7 +40,6 @@ RouteBook::Page & RouteBook::open(CCallback & cb, const CGHeroInstance & hero)
 	if(page.search || page.settled == complete)
 		return page;
 	// Nothing yet, or a search that a command cut short: that one starts again.
-	constexpr int daysAhead = 5;
 	if(!page.paths && !blank.empty())
 	{
 		page.paths = std::move(blank.back());
@@ -50,7 +50,7 @@ RouteBook::Page & RouteBook::open(CCallback & cb, const CGHeroInstance & hero)
 	else
 		page.paths = std::make_shared<CPathsInfo>(cb.getMapSize(), &hero);
 	auto config = std::make_shared<SingleHeroPathfinderConfig>(*page.paths, cb, &hero);
-	config->options.turnLimit = daysAhead;
+	config->options.turnLimit = playLevel(cb).routeDays;
 	page.search = cb.beginPaths(config);
 	page.settled = page.search->frontier();
 	page.movement = hero.movementPointsRemaining();

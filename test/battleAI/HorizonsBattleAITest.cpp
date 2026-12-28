@@ -44,13 +44,15 @@ protected:
 			captureLegacyPerkOfferPolicy(*map);
 	}
 
-	void connect()
+	void connect(EComputerPlay piece = EComputerPlay::KING)
 	{
 		callback = std::make_shared<Capture>();
 		callback->onBattleStarted(battle());
 		controller = AIFactory::createBattleAI("HorizonsBattleAI");
 		ASSERT_TRUE(controller);
-		controller->initBattleInterface(nullptr, callback);
+		AutocombatPreferences preferences;
+		preferences.play = piece;
+		controller->initBattleInterface(nullptr, callback, preferences);
 	}
 
 	void select(const CStack * unit)
@@ -550,6 +552,19 @@ TEST_F(HorizonsBattleAITest, ReservesUncontestedInfantryMoveUntilTheOpponentComm
 	ASSERT_TRUE(callback->sent);
 	ASSERT_EQ(callback->sent->actionType, EActionType::WALK);
 	ASSERT_TRUE(submitCaptured());
+}
+
+TEST_F(HorizonsBattleAITest, aKnightAdvancesWhereAKingLetsTheOpponentCome)
+{
+	useCommands = false;
+	startGame();
+	startBattle();
+	beginCombat();
+	connect(EComputerPlay::KNIGHT);
+	select(battle()->battleGetStackByID(battle()->battleAliveUnits(BattleSide::ATTACKER).front()->unitId()));
+	ASSERT_TRUE(callback->sent);
+	EXPECT_EQ(callback->sent->actionType, EActionType::WALK);
+	EXPECT_TRUE(submitCaptured());
 }
 
 TEST_F(HorizonsBattleAITest, WalksIntoContactToDenyAVolleyWhenRetaliationWouldKillTheBlocker)

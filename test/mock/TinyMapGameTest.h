@@ -54,6 +54,8 @@ public:
 
 	void startWithMap(TinyH3M::TinyH3MBuilder builder);
 	void startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty);
+	/// With `fullPlay` the computer plays as in a match from before the chess pieces, whatever the difficulty.
+	void startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty, bool fullPlay);
 
 	CGObjectInstance * findObjectAt(const int3 & pos) const;
 	CGHeroInstance * findHeroAt(const int3 & pos) const;

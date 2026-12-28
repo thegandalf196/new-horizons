@@ -7,6 +7,7 @@
 #include "GuardForecast.h"
 #include "Reinforcements.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "TownVisits.h"
 #include "../../lib/callback/CCallback.h"
@@ -247,23 +248,24 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 		reward = std::max(reward, goal->value);
 	// Experience makes a safe fight more attractive, never a close one acceptable.
 	const auto & fights = adventureSettings().fights;
+	const auto & level = playLevel(cb);
 	if(heroPower >= fights.experienceMargin * danger)
 		reward += strategy.experienceWorth(hero) * experience;
 	const double travel = path.lastNode().getCost();
 	const bool decisive = strategy.match() && strategy.match()->holdsRivalHero(cb, obj);
 	if(decisive && travel <= adventureSettings().tournament.huntDays)
 		reward += adventureSettings().tournament.rivalHero;
-	const double loss = std::min(strength, strength * std::pow(ratio, fights.lossExponent) * factor * fights.lossShare);
+	const double loss = std::min(strength, strength * std::pow(ratio, fights.lossExponent) * factor * level.lossShare);
 	// Written only when tracing: there are hundreds a turn, and each line costs a flush.
 	if(danger > 0)
 		logAi->trace("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
 			hero.id.getNum(),obj.id.getNum(),obj.ID.getNum(),pos.toString(),reward,path.lastNode().getCost(),danger,loss,ratio);
-	const double limit = strategy.acceptRatio(strength, decisive);
+	const double limit = strategy.acceptRatio(cb, strength, obj);
 	// Where the hero is the match, a hidden number counts at the upper end of its band.
 	if(ratio >= limit || (strategy.match() && risk >= limit * heroPower)) return {};
 	// Whoever gets there first helps the enemy, and a long march ends somewhere else than it was planned for.
 	if(!friendly && obj.getOwner().isValidPlayer() && (obj.ID == Obj::HERO || obj.ID == Obj::TOWN)
-		&& (travel > adventureSettings().attacks.reachDays
+		&& (travel > level.attackDays
 			|| danger + strategy.threats().relief(pos, travel, obj.ID == Obj::HERO ? obj.id : ObjectInstanceID::NONE) >= limit * heroPower))
 		return {};
 	const double ashore = free ? 0 : strategy.landingCost(hero, firstLanding(path));
@@ -292,10 +294,10 @@ double connectingDays(const CGPath & first, const CGPath & second)
 	return std::max(0.1, first.lastNode().cost + second.lastNode().cost - common);
 }
 
-void scoreContinuations(std::vector<Candidate> & options, double strength, double multiplier, double acceptRatio)
+void scoreContinuations(std::vector<Candidate> & options, double strength, double multiplier, double acceptRatio, int followUps)
 {
 	std::stable_sort(options.begin(), options.end(), [](const Candidate & a, const Candidate & b){ return a.score > b.score; });
-	const auto count = std::min<size_t>(8, options.size());
+	const auto count = std::min<size_t>(followUps, options.size());
 	for(size_t i = 0; i < count; ++i)
 	{
 		auto & first = options[i];
@@ -661,7 +663,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 					second = std::move(option);
 			}
 		}
-		scoreContinuations(options,strength,multiplier,strategy.acceptRatio(strength));
+		scoreContinuations(options,strength,multiplier,strategy.acceptRatio(cb,strength),playLevel(cb).followUps);
 		if(!defending)
 		{
 			if(auto scout = exploreFrontiers(cb, hero, paths, campaign,

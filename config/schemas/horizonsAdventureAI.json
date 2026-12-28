@@ -64,7 +64,7 @@
 		},
 		"goals" : {
 			"type" : "object",
-			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin", "expectedMargin", "patienceDays", "shortHallShare", "hallDays", "leadSteps", "leadShare" ],
+			"required" : [ "horizonDays", "townDailyGold", "townWeeklyTroops", "beyondShare", "unexploredTile", "unexploredLimit", "powerMargin", "expectedMargin", "patienceDays", "shortHallShare", "leadSteps", "leadShare" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"horizonDays" : { "type" : "number", "minimum" : 1 },
@@ -77,18 +77,15 @@
 				"expectedMargin" : { "type" : "number", "minimum" : 1 },
 				"patienceDays" : { "type" : "integer", "minimum" : 0 },
 				"shortHallShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
-				"hallDays" : { "type" : "number", "minimum" : 0 },
 				"leadSteps" : { "type" : "integer", "minimum" : 0 },
 				"leadShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
 			}
 		},
 		"fights" : {
 			"type" : "object",
-			"required" : [ "acceptRatio", "lossShare", "lossExponent", "ruinFrom", "ruinAtParity", "walls", "wallLoss", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
+			"required" : [ "lossExponent", "ruinFrom", "ruinAtParity", "walls", "wallLoss", "experienceMargin", "heroFactor", "heroLevelFactor", "heroFactorLimit" ],
 			"additionalProperties" : false,
 			"properties" : {
-				"acceptRatio" : { "type" : "number", "minimum" : 0 },
-				"lossShare" : { "type" : "number", "minimum" : 0 },
 				"lossExponent" : { "type" : "number", "minimum" : 1 },
 				"walls" : { "type" : "array", "minItems" : 4, "maxItems" : 4, "items" : { "type" : "number", "minimum" : 0 } },
 				"wallLoss" : { "type" : "array", "minItems" : 4, "maxItems" : 4, "items" : { "type" : "number", "minimum" : 0 } },
@@ -102,29 +99,15 @@
 		},
 		"heroes" : {
 			"type" : "object",
-			"required" : [ "targets", "perTown", "dayWorth", "seatWorth", "commandWorth", "goldWorth", "escortArmy", "escortTroops", "secondArmy", "stationShare", "artifactShare" ],
+			"required" : [ "dayWorth", "seatWorth", "commandWorth", "goldWorth", "escortArmy", "escortTroops", "stationShare", "artifactShare" ],
 			"additionalProperties" : false,
 			"properties" : {
-				"targets" : {
-					"type" : "array",
-					"items" : {
-						"type" : "object",
-						"required" : [ "day", "heroes" ],
-						"additionalProperties" : false,
-						"properties" : {
-							"day" : { "type" : "integer", "minimum" : 1 },
-							"heroes" : { "type" : "integer", "minimum" : 0 }
-						}
-					}
-				},
-				"perTown" : { "type" : "integer", "minimum" : 0 },
 				"dayWorth" : { "type" : "number", "minimum" : 0 },
 				"seatWorth" : { "type" : "number", "minimum" : 0 },
 				"commandWorth" : { "type" : "number", "minimum" : 0 },
 				"goldWorth" : { "type" : "number", "minimum" : 0 },
 				"escortArmy" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"escortTroops" : { "type" : "number", "minimum" : 0 },
-				"secondArmy" : { "type" : "number", "minimum" : 0 },
 				"stationShare" : { "type" : "number", "minimum" : 0 },
 				"artifactShare" : { "type" : "number", "minimum" : 0 }
 			}
@@ -149,10 +132,9 @@
 		},
 		"attacks" : {
 			"type" : "object",
-			"required" : [ "reachDays", "weakOwnerBonus", "threatShare" ],
+			"required" : [ "weakOwnerBonus", "threatShare" ],
 			"additionalProperties" : false,
 			"properties" : {
-				"reachDays" : { "type" : "number", "minimum" : 0 },
 				"weakOwnerBonus" : { "type" : "number", "minimum" : 0 },
 				"threatShare" : { "type" : "number", "minimum" : 0 }
 			}
@@ -170,11 +152,10 @@
 		},
 		"caravans" : {
 			"type" : "object",
-			"required" : [ "minimumStrength", "maximumDays", "detour" ],
+			"required" : [ "minimumStrength", "detour" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"minimumStrength" : { "type" : "number", "minimum" : 0 },
-				"maximumDays" : { "type" : "integer", "minimum" : 0 },
 				"detour" : { "type" : "number", "minimum" : 0 }
 			}
 		},
@@ -217,16 +198,14 @@
 		},
 		"tournament" : {
 			"type" : "object",
-			"required" : [ "even", "ahead", "heroReturns", "heroLost", "rivalStrength", "rivalHero", "huntDays", "rivalTown", "lastTown", "growthWeight", "growth", "income", "troopLimit", "troopShare", "spareDays", "urgentShare", "spellPointShare", "troopDays", "hallDays", "authorityWorth" ],
+			"required" : [ "even", "ahead", "heroReturns", "heroLost", "rivalStrength", "rivalHero", "huntDays", "rivalTown", "lastTown", "growthWeight", "growth", "income", "troopLimit", "troopShare", "spareDays", "spellPointShare", "troopDays", "hallDays", "authorityWorth" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"even" : {
 					"type" : "object",
-					"required" : [ "guardRatio", "rivalRatio", "reachMargin" ],
+					"required" : [ "reachMargin" ],
 					"additionalProperties" : false,
 					"properties" : {
-						"guardRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
-						"rivalRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 						"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 }
 					}
 				},
@@ -270,7 +249,6 @@
 				"troopLimit" : { "type" : "number", "minimum" : 0 },
 				"troopShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"spareDays" : { "type" : "number", "minimum" : 0 },
-				"urgentShare" : { "type" : "number", "minimum" : 0 },
 				"spellPointShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 				"troopDays" : { "type" : "integer", "minimum" : 0 },
 				"hallDays" : { "type" : "integer", "minimum" : 0 },

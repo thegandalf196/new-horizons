@@ -100,6 +100,7 @@ public:
 	void playerBlocked(int reason, bool start) override;
 	void battleEnded() override;
 	void activeStack(const BattleID &, const CStack *) override;
+	AutocombatPreferences battlePreferences() const override;
 	void battleStart(const BattleID &, const CCreatureSet *, const CCreatureSet *, int3, const CGHeroInstance *,
 		const CGHeroInstance *, BattleSide, bool) override;
 	void battleEnd(const BattleID &, const BattleResult *, QueryID) override;

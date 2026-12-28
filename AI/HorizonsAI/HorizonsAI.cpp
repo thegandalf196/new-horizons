@@ -8,6 +8,7 @@
 #include "Reinforcements.h"
 #include "Retreat.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Governance.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/ScopeGuard.h"
@@ -35,6 +36,8 @@ void HorizonsAI::initGameInterface(std::shared_ptr<Environment> environment, std
 	cb = std::move(callback);
 	cbc = cb;
 	playerID = *cb->getPlayerID();
+	// Also in a loaded match, whose save may say nothing about the piece.
+	logAi->info("Computer player %s plays as the %s", playerID.toString(), difficultyChoices::key(horizons::computerPlay(*cb)));
 }
 
 std::string HorizonsAI::getBattleAIName() const
@@ -161,6 +164,13 @@ void HorizonsAI::playerBlocked(int reason, bool start)
 		inCombat = true;
 	if(!start)
 		advance();
+}
+
+AutocombatPreferences HorizonsAI::battlePreferences() const
+{
+	AutocombatPreferences result;
+	result.play = horizons::computerPlay(*cb);
+	return result;
 }
 
 void HorizonsAI::battleStart(const BattleID & battle, const CCreatureSet * attacker, const CCreatureSet * defender, int3 tile,

@@ -25,12 +25,9 @@ std::set<MapObjectID> readTypes(const JsonNode & names)
 TournamentSettings readTournament(const JsonNode & source)
 {
 	TournamentSettings result;
-	const auto limits = [](const JsonNode & each)
-	{
-		return TournamentSettings::Limits{each["guardRatio"].Float(), each["rivalRatio"].Float(), each["reachMargin"].Float()};
-	};
-	result.even = limits(source["even"]);
-	result.ahead = limits(source["ahead"]);
+	const auto & ahead = source["ahead"];
+	result.ahead = {ahead["guardRatio"].Float(), ahead["rivalRatio"].Float(), ahead["reachMargin"].Float()};
+	result.reachMargin = source["even"]["reachMargin"].Float();
 	const auto & returning = source["heroReturns"];
 	result.returnRatio = returning["guardRatio"].Float();
 	result.returnRatioBeforeFight = returning["ratioBeforeFight"].Float();
@@ -52,7 +49,6 @@ TournamentSettings readTournament(const JsonNode & source)
 	result.spareDays = source["spareDays"].Float();
 	result.troopDays = static_cast<int>(source["troopDays"].Integer());
 	result.hallDays = static_cast<int>(source["hallDays"].Integer());
-	result.urgentShare = source["urgentShare"].Float();
 	result.authorityWorth = source["authorityWorth"].Float();
 	return result;
 }
@@ -85,14 +81,11 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	goals.expectedMargin = source["expectedMargin"].Float();
 	goals.patienceDays = static_cast<int>(source["patienceDays"].Integer());
 	goals.shortHallShare = source["shortHallShare"].Float();
-	goals.hallDays = source["hallDays"].Float();
 	goals.leadSteps = static_cast<int>(source["leadSteps"].Integer());
 	goals.leadShare = source["leadShare"].Float();
 	escortExperience = node["escortExperience"].Float();
 	const auto & fight = node["fights"];
-	fights.acceptRatio = fight["acceptRatio"].Float();
 	fights.lossExponent = fight["lossExponent"].Float();
-	fights.lossShare = fight["lossShare"].Float();
 	for(size_t level = 0; level < fights.walls.size(); ++level)
 	{
 		fights.walls[level] = fight["walls"][level].Float();
@@ -105,16 +98,12 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	fights.heroLevelFactor = fight["heroLevelFactor"].Float();
 	fights.heroFactorLimit = fight["heroFactorLimit"].Float();
 	const auto & tavern = node["heroes"];
-	for(const auto & step : tavern["targets"].Vector())
-		heroes.targets[static_cast<int>(step["day"].Integer())] = static_cast<int>(step["heroes"].Integer());
-	heroes.perTown = static_cast<int>(tavern["perTown"].Integer());
 	heroes.dayWorth = tavern["dayWorth"].Float();
 	heroes.seatWorth = tavern["seatWorth"].Float();
 	heroes.goldWorth = tavern["goldWorth"].Float();
 	heroes.commandWorth = tavern["commandWorth"].Float();
 	heroes.escortArmy = tavern["escortArmy"].Float();
 	heroes.escortTroops = tavern["escortTroops"].Float();
-	heroes.secondArmy = tavern["secondArmy"].Float();
 	heroes.stationShare = tavern["stationShare"].Float();
 	heroes.artifactShare = tavern["artifactShare"].Float();
 	const auto & caution = node["safety"];
@@ -131,7 +120,6 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	safety.townReach = caution["townReach"].Float();
 	safety.boldScore = caution["boldScore"].Float();
 	const auto & war = node["attacks"];
-	attacks.reachDays = war["reachDays"].Float();
 	attacks.weakOwnerBonus = war["weakOwnerBonus"].Float();
 	attacks.threatShare = war["threatShare"].Float();
 	const auto & sea = node["boats"];
@@ -141,7 +129,6 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	boats.escortShare = sea["escortShare"].Float();
 	const auto & road = node["caravans"];
 	caravans.minimumStrength = road["minimumStrength"].Float();
-	caravans.maximumDays = static_cast<int>(road["maximumDays"].Integer());
 	caravans.detour = road["detour"].Float();
 	for(const auto & [name, worth] : node["projects"].Struct())
 		projects.emplace(name, worth.Float());
@@ -157,12 +144,6 @@ AdventureSettings::AdventureSettings(const JsonNode & node)
 	exploration.townlessFactor = scouting["townlessFactor"].Float();
 	exploration.tile = scouting["tile"].Float();
 	exploration.armyRisk = scouting["armyRisk"].Float();
-}
-
-int HeroSettings::target(int day, int towns) const
-{
-	const auto step = targets.upper_bound(day);
-	return (step == targets.begin() ? 0 : std::prev(step)->second) + perTown * std::max(0, towns - 1);
 }
 
 double AdventureSettings::value(MapObjectID type) const

@@ -100,7 +100,7 @@ std::string lobbyDifficulty::name(EStartingResources choice, const ITranslator &
 
 std::string lobbyDifficulty::help(EComputerPlay choice, const ITranslator & translator)
 {
-	return "{" + name(choice, translator) + "}\n\n" + text("vcmi.lobby.computerPlay.pending", translator);
+	return "{" + name(choice, translator) + "}\n\n" + text(textId(choice, "help"), translator);
 }
 
 std::string lobbyDifficulty::playHelp(const ITranslator & translator)

@@ -479,7 +479,7 @@ bool horizonsCombat::orderRequired(const CPlayerBattleCallback & battle)
 }
 
 std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallback & battle, const CStack & actor,
-	const BattleAction & stackAction, bool useSpells, DecisionCensus * census)
+	const BattleAction & stackAction, bool useSpells, double leastShare, DecisionCensus * census)
 {
 	const auto * hero = battle.battleGetMyHero();
 	if(!hero)
@@ -490,6 +490,9 @@ std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallba
 		census->openHeroPrompt();
 	if(orderRequired(battle))
 		choices.score = -std::numeric_limits<double>::infinity();
+	else if(leastShare > 0)
+		for(const auto * unit : battle.battleAliveUnits(battle.battleGetMySide()))
+			choices.score += leastShare * armyValue(*unit);
 	LazyOutlook outlook(battle, actor);
 	orders(choices, battle, actor, stackAction, outlook);
 	if(useSpells && !orderRequired(battle))

@@ -7,6 +7,7 @@
 #include "Marketplace.h"
 #include "MatchPlan.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "TownPlan.h"
 #include "TownVisits.h"
@@ -92,7 +93,7 @@ bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int 
 	const auto & settings = adventureSettings().heroes;
 	const auto cost = cb.getHeroRecruitmentGoldCost(town.getOwner(), &town);
 	// The second hero doubles what one turn can collect and scout, so it does not wait for a hall.
-	if(heroes >= static_cast<size_t>(settings.target(cb.getCalendar().getCurrentDay(), static_cast<int>(towns.size())))
+	if(heroes >= static_cast<size_t>(playLevel(cb).heroTarget(cb.getCalendar().getCurrentDay(), static_cast<int>(towns.size())))
 		|| cb.getResourceAmount(GameResID::GOLD) - (heroes < 2 ? 0 : reserve) < cost
 		|| cb.howManyHeroes(false) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP)
 		|| cb.howManyHeroes(true) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP))
@@ -328,7 +329,7 @@ int hallReserve(CCallback & cb, TownLedger & ledger)
 	for(const auto * town : cb.getTownsInfo())
 		income += ledger.of(cb,*town).income;
 	for(const auto * town : cb.getTownsInfo())
-		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, ledger.of(cb,*town).hallTotal, gold, income));
+		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, ledger.of(cb,*town).hallTotal, gold, income, playLevel(cb).hallDays));
 	return reserve;
 }
 
@@ -380,11 +381,11 @@ double hireWorth(double troops, size_t heroes, bool freeSeat)
 		+ (freeSeat ? settings.heroes.seatWorth : 0);
 }
 
-int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome)
+int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome, double hallDays)
 {
 	// Hold the price of the next step back only while the hall, with all it still requires, is near:
 	// a Capitol weeks away would leave the dwellings unbuilt until then.
-	return stepCost > 0 && hallTotal - gold <= adventureSettings().goals.hallDays * std::max(0,dailyIncome) ? stepCost : 0;
+	return stepCost > 0 && hallTotal - gold <= hallDays * std::max(0,dailyIncome) ? stepCost : 0;
 }
 
 bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)

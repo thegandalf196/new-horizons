@@ -4,6 +4,7 @@
 #include "GuardForecast.h"
 #include "MatchPlan.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "SystemsFixture.h"
 #include "../../lib/StartInfo.h"
@@ -45,7 +46,7 @@ TEST_F(HorizonsMatchPlan, withoutTheModeEverythingIsWeighedAsUsual)
 	horizons::Strategy strategy;
 	strategy.reconsider(*cb);
 	EXPECT_EQ(strategy.match(), nullptr);
-	EXPECT_EQ(strategy.acceptRatio(1000), horizons::adventureSettings().fights.acceptRatio);
+	EXPECT_EQ(strategy.acceptRatio(*cb, 1000), horizons::playLevel(EComputerPlay::KING).acceptRatio);
 	EXPECT_EQ(strategy.weigh(Obj::MINE), 1);
 	EXPECT_EQ(strategy.weigh(Obj::ARTIFACT), 1);
 	EXPECT_EQ(strategy.troopLimit(), 6000);

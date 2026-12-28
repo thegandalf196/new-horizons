@@ -37,7 +37,6 @@ struct GoalSettings
 	double expectedMargin = 1;
 	int patienceDays = 0;       ///< days of refusal after which the expected guard alone decides
 	double shortHallShare = 1;
-	double hallDays = 0;
 	int leadSteps = 0;
 	double leadShare = 0;
 };
@@ -45,9 +44,7 @@ struct GoalSettings
 /// How a hero weighs a fight against a guard.
 struct FightSettings
 {
-	double acceptRatio = 0;     ///< the guard's expected strength over the hero's power, at most
 	double lossExponent = 2;    ///< how the projected loss grows with the guard's share of the hero's power
-	double lossShare = 1;       ///< scales the projected loss to the loss measured in headless games
 	double heroFactor = 1;      ///< strength of an enemy hero's army over its troops, at level one
 	double heroLevelFactor = 0; ///< more of it for each further level
 	double heroFactorLimit = 1;
@@ -62,18 +59,14 @@ struct FightSettings
 
 struct HeroSettings
 {
-	std::map<int,int> targets; ///< from this day on, so many heroes for a player with one town
-	int perTown = 0;           ///< and so many more for each further town
 	double dayWorth = 0;       ///< of one more hero's day of walking, shared by the heroes there are
 	double seatWorth = 0;      ///< of a governor for a town without one
 	double commandWorth = 0;   ///< of each point of Leadership above the best hero's
 	double goldWorth = 0;      ///< what a gold coin buys in the tavern's competition, the dwellings
 	double escortArmy = 1;     ///< share of the strongest army another hero may carry about
 	double escortTroops = 0;   ///< it may always carry this much
-	double secondArmy = 1;     ///< of the strongest army, in the towns, for another hero to lead an army too
 	double stationShare = 0;   ///< worth of leaving troops above that in a town, as a share of their strength
 	double artifactShare = 0;  ///< of its price, for an artifact handed to the hero it helps more
-	int target(int day, int towns) const;
 };
 
 /// Goals out of sight that a hero looks at again before it goes in.
@@ -101,7 +94,6 @@ struct SafetySettings
 
 struct AttackSettings
 {
-	double reachDays = 0;      ///< an enemy town or hero further away is left alone
 	double weakOwnerBonus = 0; ///< added to a town's worth, as a share of it, when its owner has no army to speak of
 	double threatShare = 0;    ///< of a town's worth for beating a hero that could take it
 };
@@ -117,7 +109,6 @@ struct BoatSettings
 struct CaravanSettings
 {
 	double minimumStrength = 0; ///< a caravan with less is not worth sending
-	int maximumDays = 0;        ///< on the road; 0 sends none
 	double detour = 0;          ///< days the leading hero needs more to the origin than to the destination, at least
 };
 
@@ -148,7 +139,8 @@ struct TournamentSettings
 		double rivalRatio = 1;  ///< and the rival's hero this one
 		double reachMargin = 1; ///< takes the place of the safety setting of that name
 	};
-	Limits even, ahead;        ///< `ahead` while this side has won more fights
+	Limits ahead;              ///< while this side has won more fights
+	double reachMargin = 1;    ///< otherwise; the ratios are those of the play level then
 	double returnRatio = 1;    ///< limits a guard where a beaten hero returns without its army
 	double returnRatioBeforeFight = 1;
 	int returnDays = 0;        ///< before a fight the second one counts
@@ -167,7 +159,6 @@ struct TournamentSettings
 	double spareDays = 0;      ///< left over when it sets out to gather the troops
 	int troopDays = 0;         ///< before a fight the towns spend on troops first
 	int hallDays = 0;          ///< before the last fight no hall is built any more
-	double urgentShare = 0;    ///< troops worth this share of the hero's army are fetched at once
 	double authorityWorth = 0; ///< added to a rank of Authority at a level-up under Hard Leadership
 };
 

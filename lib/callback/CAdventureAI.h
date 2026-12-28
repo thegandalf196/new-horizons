@@ -26,6 +26,9 @@ public:
 	/// Battle controller used when no selection was prepared for the battle.
 	virtual std::string getBattleAIName() const = 0;
 
+	/// What the battle controller is told about how to fight.
+	virtual AutocombatPreferences battlePreferences() const { return {}; }
+
 	/// Client dispatch supplies the controller resolved by battleAISelection for
 	/// this battle. Consumed once before factory creation; never saved or reused
 	/// by another battle.

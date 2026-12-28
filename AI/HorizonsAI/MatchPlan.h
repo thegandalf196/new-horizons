@@ -12,6 +12,7 @@ class CGTownInstance;
 namespace horizons
 {
 class Strategy;
+struct PlayLevel;
 
 /// What the rules of Tournament mode change in a player's decisions. There is none while the mode is off, and then
 /// everything is weighed as in any other match. The numbers are the "tournament" settings of adventure.json.
@@ -25,6 +26,7 @@ class DLL_LINKAGE MatchPlan
 	bool ahead = false;
 	bool heroReturns = false;
 	PlayerColor rival = PlayerColor::NEUTRAL;
+	const PlayLevel * level = nullptr; ///< of this side; set whenever there is a plan
 public:
 	static std::optional<MatchPlan> read(const CCallback & cb);
 

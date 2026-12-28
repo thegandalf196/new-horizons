@@ -87,5 +87,5 @@ DLL_LINKAGE int buildingPriority(BuildingID id, bool towardsHall);
 /// What one more hero is worth: its troops, its days of walking and a governor for a town without one.
 DLL_LINKAGE double hireWorth(double troops, size_t heroes, bool freeSeat);
 /// Gold recruitment leaves untouched for a hall upgrade that only lacks gold; 0 when it is too far away.
-DLL_LINKAGE int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome);
+DLL_LINKAGE int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome, double hallDays);
 }

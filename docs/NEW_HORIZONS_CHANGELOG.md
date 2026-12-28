@@ -26,9 +26,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   well the computer plays. **Your Starting Resources** and **Computer's Starting Resources**
   are Lavish, Ample, Fair, Meagre or None, each on its own. They stand beside the players.
   Choose them with the arrows; right-click explains each one and lists what every step gives.
-- **The pieces do not play differently yet.** That comes in a later beta. For now the
-  piece only decides which objects and events appear on maps that make them depend on
-  the difficulty.
+- **The piece decides how well the computer plays.** The King plays as the computer did
+  so far, and the Queen almost so. Rook, Knight and Pawn step by step look less far ahead,
+  take only safer fights, go after only nearer players and fight their battles with less
+  care. Knight and Pawn also hire fewer heroes. None gets fewer resources or makes
+  mistakes on purpose. How far apart the pieces are will be measured and adjusted in the
+  next betas. Wandering creatures and your own automatic combat fight as well as before.
+  The piece also decides which objects and events appear on maps that make them depend
+  on the difficulty.
 - **The steps give the same to you and to the computer:** 30,000, 20,000, 15,000, 10,000 or no
   Gold, with other resources to match.
 - **The difficulty no longer changes the computer's income.** Pawn took a quarter of its Gold;
@@ -40,10 +45,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   The game remembers your last choices.
 - **The rating counts all three.** It is the average of the piece and your resources, plus 10
   points for each step the computer starts above Meagre, or minus 10 for None.
-- **Campaigns have one difficulty,** which sets the piece and your resources as before. The
-  computer starts with Meagre. That is more Gold than before on the two lowest levels: 10,000
-  instead of 5,000 or 7,500. From Rook up its Gold is the same, but it has 10 Wood and Ore
-  instead of 15, and 4 of each other resource instead of 7.
+- **Campaigns have one difficulty,** which sets the piece and your resources. So the computer
+  now plays less well in the easier scenarios. It starts with Meagre. That is more Gold than
+  before on the two lowest levels: 10,000 instead of 5,000 or 7,500. From Rook up its Gold is
+  the same, but it has 10 Wood and Ore instead of 15, and 4 of each other resource instead
+  of 7.
 - **In older saves the computer plays as fully as before,** whatever the piece. The card shows
   "As saved" for the computer's starting resources, because those saves do not record them.
 
