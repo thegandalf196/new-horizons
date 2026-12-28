@@ -341,7 +341,8 @@ void InfoCard::showConditions(const CMapInfo & map)
 	iconsVictoryCondition->setFrame(STANDARD_VICTORY_ICON);
 	iconsLossCondition->setFrame(STANDARD_LOSS_ICON);
 	auto victory = MetaString::createFromTextID(mapStep ? "vcmi.tournament.lobby.victory" : "vcmi.tournament.lobby.victory.scheduled");
-	auto loss = MetaString::createFromTextID(mapStep ? "vcmi.tournament.lobby.loss" : "vcmi.tournament.lobby.loss.scheduled");
+	auto loss = MetaString::createFromTextID(std::string(mapStep ? "vcmi.tournament.lobby.loss" : "vcmi.tournament.lobby.loss.scheduled")
+		+ (match->heroReturns ? ".heroReturns" : ""));
 	if(!mapStep)
 	{
 		const int needed = match->fights() / 2 + 1;
