@@ -230,6 +230,7 @@ def base_metadata(settings, schools, skills, module_version):
             'config/spells/devour.json',
         ],
         'spellSchools': schools,
+        'templates': ['config/templates/twinVales.json', 'config/templates/sunderedMarches.json', 'config/templates/longWatch.json'],
         'skills': skills,
         # Selected runtime art retains its full virtual paths in one container.
         # Bootstrap UI also mounts this pack in builtin scope (filesystem.json).

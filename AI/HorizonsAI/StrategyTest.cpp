@@ -8,6 +8,7 @@
 #include "Voyages.h"
 #include "../../test/mock/GameHandlerTestServer.h"
 #include "../../test/mock/TinyMapGameTest.h"
+#include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
@@ -83,6 +84,52 @@ TEST_F(HorizonsStrategy, aGuardIsWorthWhatLiesBehindIt)
 	const auto advance = horizons::planAdventure(*cb, *findHeroByOwner(player), {}, strategy);
 	ASSERT_TRUE(advance);
 	EXPECT_EQ(advance->objective.object, exit->target);
+}
+
+/// A rival's town is seen over a strip of unexplored land. Where the map seals that strip, exploring leads nowhere.
+TEST_F(HorizonsStrategy, aTownBehindASealedBorderDoesNotDrawTheHero)
+{
+	startWithMap(field(50).town({28, 10, 0}, FactionID::CASTLE, PlayerColor(1)).townGarrison({}));
+	std::vector<int3> barriers;
+	for(int y = 0; y < 36; ++y)
+		for(const int x : {18, 19})
+		{
+			map()->getTile(int3(x, y, 0)).terrainType = TerrainId::ROCK;
+			barriers.emplace_back(x, y, 0);
+		}
+	revealMap(player);
+	auto * team = gameState()->getPlayerTeam(player);
+	for(int y = 0; y < 36; ++y)
+		for(int x = 16; x < 22; ++x)
+			team->fogOfWarMap[int3(x, y, 0)] = 0;
+	const auto cb = makeCallback(player);
+	struct View
+	{
+		double lead = 0;
+		bool goal = false;
+	};
+	const auto look = [&]
+	{
+		Strategy strategy;
+		strategy.reconsider(*cb);
+		View view;
+		for(int y = 0; y < 36; ++y)
+			view.lead = std::max(view.lead, strategy.leadWorth({15, y, 0}, 5));
+		view.goal = strategy.knowsTown();
+		return view;
+	};
+	const auto open = look();
+	EXPECT_GT(open.lead, 0) << "without barriers the way may still be found";
+	EXPECT_TRUE(open.goal);
+	map()->setProtectedAdventureMobilityTiles(barriers);
+	const auto sealed = look();
+	EXPECT_EQ(sealed.lead, 0);
+	EXPECT_FALSE(sealed.goal) << "a town nobody can take is no reason to explore less";
+	map()->getTile(int3(18, 5, 0)).terrainType = TerrainId::GRASS;
+	map()->getTile(int3(19, 5, 0)).terrainType = TerrainId::GRASS;
+	const auto gap = look();
+	EXPECT_GT(gap.lead, 0) << "a barrier stops flight, not a walk through a gap";
+	EXPECT_TRUE(gap.goal);
 }
 
 TEST_F(HorizonsStrategy, aRefusedGoalIsAcceptedOnceTheArmyHasThePower)

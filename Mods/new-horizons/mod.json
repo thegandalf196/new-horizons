@@ -13669,6 +13669,11 @@
 			"schoolBookmark": "NH_chaos_bookmark.json"
 		}
 	},
+	"templates": [
+		"config/templates/twinVales.json",
+		"config/templates/sunderedMarches.json",
+		"config/templates/longWatch.json"
+	],
 	"skills": {
 		"offense": {
 			"name": "Offense",

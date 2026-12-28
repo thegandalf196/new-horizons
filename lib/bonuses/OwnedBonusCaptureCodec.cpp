@@ -114,6 +114,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 		break;
 	case Version::NEW_HORIZONS_DIFFICULTY_CHOICES: // Starting resources of StartInfo only.
 	case Version::NEW_HORIZONS_MERCHANT_RESERVATIONS: // A slot of the town merchants only.
+	case Version::NEW_HORIZONS_SEALED_LANDS: // A random map option only.
 	case Version::NEW_HORIZONS_TOURNAMENT: // Tournament schedule and score only.
 	case Version::NEW_HORIZONS_HERO_SIGHTINGS: // Where rival heroes were last seen only.
 	case Version::NEW_HORIZONS_WEEKLY_STRUCTURES: // Flags and payments of map objects only; the bonus profile of the 0.97 artifacts.

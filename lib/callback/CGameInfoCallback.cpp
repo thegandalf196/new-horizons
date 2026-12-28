@@ -32,6 +32,8 @@
 #include "../CPlayerState.h"
 #include "../pathfinder/CPathfinder.h"
 #include "../pathfinder/NewHorizonsElusive.h"
+#include "../pathfinder/NewHorizonsProtectedMobility.h"
+#include "../rmg/SealedLands.h"
 
 #define ASSERT_IF_CALLED_WITH_PLAYER if(!getPlayerID()) {logGlobal->error(BOOST_CURRENT_FUNCTION); assert(0);}
 
@@ -1060,4 +1062,14 @@ bool CGameInfoCallback::checkForVisitableDir(const int3 & src, const int3 & dst)
 	const CMap & map = gameState().getMap();
 	const TerrainTile * pom = &map.getTile(dst);
 	return map.checkForVisitableDir(src, pom, dst);
+}
+
+bool CGameInfoCallback::areSealedApart(const int3 & from, const int3 & to) const
+{
+	return rmg::sealedApart(gameState().getMap(), from, to);
+}
+
+bool CGameInfoCallback::crossesProtectedBarrier(const int3 & from, const int3 & to) const
+{
+	return !newHorizonsProtectedMobility::segmentClear(newHorizonsProtectedMobility::enabled(getMagicRules()), gameState().getMap(), from, to);
 }

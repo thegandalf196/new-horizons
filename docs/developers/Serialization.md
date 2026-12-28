@@ -2,8 +2,15 @@
 
 ## Current save boundary
 
-The current writer uses format **1223**, `NEW_HORIZONS_DIFFICULTY_CHOICES`;
+The current writer uses format **1224**, `NEW_HORIZONS_SEALED_LANDS`;
 the minimum accepted format stays **1209**.
+
+### Random maps without contact
+
+Format 1224 appends to `CMapGenOptions` whether the sides are kept apart
+([Tournament.md](Tournament.md#random-maps-without-contact)). An older save reads the option as
+off, and a writer of an older format refuses it when it is on. The border itself is the list of
+protected barriers of the map, which saves and `.vmap` files already hold.
 
 ### Three difficulty choices
 

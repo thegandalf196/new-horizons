@@ -17,6 +17,7 @@
 #include "CList.h"
 #include "CInfoBar.h"
 #include "HeroGhosts.h"
+#include "BorderHint.h"
 #include "MapAudioPlayer.h"
 #include "TurnTimerWidget.h"
 #include "TournamentCounter.h"
@@ -654,6 +655,7 @@ void AdventureMapInterface::onTileHovered(const int3 &targetPosition)
 		writeSpellTargetingHint();
 
 		const auto * hero = GAME->interface()->localState->getCurrentHero();
+		borderHint::writeForSpell(hero, *spellBeingCasted, targetPosition);
 		const auto * spellEffect = spellBeingCasted->getAdventureMechanics().getEffectAs<IAdventureSpellEffect>(hero);
 		spells::detail::ProblemImpl problem;
 
@@ -711,7 +713,8 @@ void AdventureMapInterface::onTileHovered(const int3 &targetPosition)
 		std::string tileTooltipText = GAME->map().getTerrainDescr(targetPosition, false);
 		if (ENGINE->isKeyboardCmdDown())
 			tileTooltipText.append(" (" + std::to_string(targetPosition.x) + ", " + std::to_string(targetPosition.y) + ", " + std::to_string(targetPosition.z) + ")");
-		ENGINE->statusbar()->write(tileTooltipText);
+		if(!borderHint::writeForFlight(GAME->interface()->localState->getCurrentHero(), targetPosition))
+			ENGINE->statusbar()->write(tileTooltipText);
 	}
 
 	if(GAME->interface()->localState->getCurrentArmy()->ID == Obj::TOWN || ENGINE->isKeyboardShiftDown())

@@ -438,6 +438,13 @@ void CMapGenOptions::setMapTemplate(const CRmgTemplate * value)
 	}
 
 	mapTemplate = value;
+	if(mapTemplate)
+		sealedLands = mapTemplate->hasSealedLands();
+	if(mapTemplate && sealedLands && getLevels() != 1)
+	{
+		setLevels(1);
+		resetLevelMapLayers();
+	}
 	//validate & adapt options according to template
 	if(mapTemplate)
 	{
@@ -471,6 +478,23 @@ void CMapGenOptions::setMapTemplate(const std::string & name)
 {
 	if(!name.empty())
 		setMapTemplate(LIBRARY->tplh->getTemplate(name));
+}
+
+bool CMapGenOptions::hasSealedLands() const
+{
+	return sealedLands;
+}
+
+void CMapGenOptions::setSealedLands(bool value)
+{
+	sealedLands = value;
+	if(mapTemplate && mapTemplate->hasSealedLands() != value)
+		setMapTemplate(nullptr);
+	if(!value)
+		return;
+	setLevels(1);
+	resetLevelMapLayers();
+	setWaterContent(EWaterContent::NONE);
 }
 
 void CMapGenOptions::setRoadEnabled(const RoadId & roadType, bool enable)
@@ -746,6 +770,10 @@ std::vector<const CRmgTemplate *> CMapGenOptions::getPossibleTemplates() const
 		if(!tmpl->matchesSize(tplSize))
 			return true;
 
+		// The size counts tiles of all levels, so a map of two levels would match as well.
+		if(tmpl->hasSealedLands() != sealedLands || (sealedLands && levels != 1))
+			return true;
+
 		if(!tmpl->isWaterContentAllowed(getWaterContent()))
 			return true;
 
@@ -876,6 +904,7 @@ void CMapGenOptions::serializeJson(JsonSerializeFormat & handler)
 	handler.serializeInt("compOnlyTeamCount", compOnlyTeamCount);
 	handler.serializeInt("waterContent", waterContent);
 	handler.serializeInt("monsterStrength", monsterStrength);
+	handler.serializeBool("sealedLands", sealedLands, false);
 
 	std::string templateName;
 	if(mapTemplate && handler.saving)

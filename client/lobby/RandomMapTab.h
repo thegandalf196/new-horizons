@@ -48,11 +48,22 @@ public:
 private:
 	void initializeTemplateSelector();
 	void updateTemplateSelection();
+	/// The templates this lobby lets the player choose, by name.
+	std::vector<const CRmgTemplate *> offeredTemplates() const;
+	void setSealedLands(bool on);
+	void showSealedLands();
+	/// Two sides, whatever the options were before.
+	void applyTournamentPlayers();
+	void applyTournamentDefaults();
+	std::string storageKey() const;
 	void deactivateButtonsFrom(CToggleGroup & group, const std::set<int> & allowed);
 	std::vector<int> getStandardMapSizes() const;
 	std::optional<int> getMapSizeForButtonId(int btnId) const;
 	bool isCustomSizeButtonId(int btnId) const;
 	void onToggleMapSize(int btnId);
+
+	/// Opened from Tournament in the main menu: a smaller page, and maps without contact between the sides.
+	const bool tournament;
 
 	std::shared_ptr<CMapInfo> mapInfo;
 	std::shared_ptr<CMapGenOptions> mapGenOptions;

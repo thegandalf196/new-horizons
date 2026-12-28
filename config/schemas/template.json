@@ -241,6 +241,10 @@
 			"description" : "Optional, number of AI-only players",
 			"type": "string"
 		},
+		"sealedLands" : {
+			"description" : "The template has two groups of zones without a passage between them, each with one player. The generator closes the border for Fly and Dimension Door and checks the finished map. Such templates are offered only when the player asks for a map without contact",
+			"type": "boolean"
+		},
 		"minSize" : {
 			"description" : "Minimal size of the map, e.g. 'm+u' or '120x120x1",
 			"type": "string"

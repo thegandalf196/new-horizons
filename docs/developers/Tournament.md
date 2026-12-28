@@ -40,6 +40,32 @@ covered by that snapshot.
 No game can be saved in battle, so the snapshot is never saved. A fight that is due when a
 game is loaded starts then.
 
+## Random maps without contact
+
+A template with `"sealedLands" : true` has two groups of zones without a passage between them,
+one player in each. `CMapGenOptions::setSealedLands()` is the player's choice: when it is on, only
+such templates are offered, and ordinary random maps never get one.
+
+`rmg::SealedLands` (`lib/rmg/SealedLands.h`) does the work when all zones are filled:
+
+- Every tile that touches the other land becomes a protected adventure barrier. The rules for
+  those (`NewHorizonsProtectedMobility.h`) stop flight and Dimension Door in the server, the
+  pathfinder and the AI, and they are saved with the map.
+- The finished map is checked: no water, no teleporter between the lands, no gap in the barrier,
+  no way on foot, and the towns and mines of the template present and within reach on both sides.
+- A map that fails is made again from the next seed, up to `CMapGenerator::SEALED_LANDS_ATTEMPTS`
+  times. The log names each fault. After the last attempt the player gets an error.
+
+The templates are in `Mods/new-horizons/Content/config/templates/`. Twin zones follow the same
+rules (`minesLikeZone`, `treasureLikeZone`, `customObjectsLikeZone`), but their contents are rolled
+separately. They ban Prisons, Cartographers and Obelisks. A Grail lies somewhere on the map as on
+any other, but without Obelisks nothing leads to it.
+
+`CGameInfoCallback::areSealedApart()` tells whether two places can never reach each other.
+The AI does so before it explores toward a town it sees over a border.
+
+The survey `SealedLandsGeneratorTest.DISABLED_Survey` counts refused maps and measures the time.
+
 ## Running one without a player
 
 `--headless --testmap=MAP --tournament=3 --tournament-days=7,14,21`

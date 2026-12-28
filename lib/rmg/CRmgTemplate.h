@@ -357,6 +357,8 @@ public:
 	const Zones & getZones() const;
 	const JsonNode & getMapSettings() const;
 	const std::vector<rmg::ZoneConnection> & getConnectedZoneIds() const;
+	/// The sides of this template cannot reach each other (SealedLands.h).
+	bool hasSealedLands() const { return sealedLands; }
 
 	const std::set<SpellID> & getBannedSpells() const { return bannedSpells; }
 	const std::set<ArtifactID> & getBannedArtifacts() const { return bannedArtifacts; }
@@ -383,6 +385,7 @@ private:
 	Zones zones;
 	std::vector<rmg::ZoneConnection> connections;
 	std::set<EWaterContent::EWaterContent> allowedWaterContent;
+	bool sealedLands = false;
 	std::unique_ptr<JsonNode> mapSettings;
 
 	std::set<SpellID> bannedSpells;

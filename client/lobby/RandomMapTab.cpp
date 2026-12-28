@@ -48,6 +48,7 @@
 
 RandomMapTab::RandomMapTab():
 	InterfaceObjectConfigurable(),
+	tournament(GAME->server().newGameMode == NewGameMode::TOURNAMENT),
 	templateIndex(0)
 {
 	if(ENGINE->isRoeData())
@@ -121,6 +122,8 @@ RandomMapTab::RandomMapTab():
 		ENGINE->windows().createAndPushWindow<TeamAlignments>(*this);
 	});
 
+	addCallback("setSealedLands", [this](bool on) { setSealedLands(on); });
+
 	for(const auto & road : LIBRARY->roadTypeHandler->objects)
 	{
 		std::string cbRoadType = "selectRoad_" + road->getJsonKey();
@@ -131,7 +134,7 @@ RandomMapTab::RandomMapTab():
 		});
 	}
 	
-	const JsonNode config(JsonPath::builtin("config/widgets/randomMapTab.json"));
+	const JsonNode config(JsonPath::builtin(tournament ? "config/widgets/randomMapTabTournament.json" : "config/widgets/randomMapTab.json"));
 	build(config);
 
 	if(auto w = widget<CButton>("buttonShowRandomMaps"))
@@ -433,6 +436,7 @@ void RandomMapTab::setMapGenOptions(std::shared_ptr<CMapGenOptions> opts)
 	}
 	if(auto w = widget<CToggleGroup>("groupMonsterStrength"))
 		w->setSelected(opts->getMonsterStrength());
+	showSealedLands();
 	updateTemplateSelection();
 	for(const auto & r : LIBRARY->roadTypeHandler->objects)
 	{
@@ -656,12 +660,12 @@ void RandomMapTab::saveOptions(const CMapGenOptions & options)
 
 	// FIXME: Do not nest fields
 	Settings rmgSettings = persistentStorage.write["rmg"];
-	rmgSettings["rmg"] = data;
+	rmgSettings[storageKey()] = data;
 }
 
 void RandomMapTab::loadOptions()
 {
-	JsonNode rmgSettings = persistentStorage["rmg"]["rmg"];
+	JsonNode rmgSettings = persistentStorage["rmg"][storageKey()];
 
 	if (!rmgSettings.Struct().empty())
 	{
@@ -669,6 +673,8 @@ void RandomMapTab::loadOptions()
 		mapGenOptions.reset(new CMapGenOptions());
 		JsonDeserializer handler(nullptr, rmgSettings);
 		handler.serializeStruct("lastSettings", *mapGenOptions);
+		if(tournament)
+			applyTournamentPlayers();
 
 		// Will check template and set other options as well
 		setTemplate(mapGenOptions->getMapTemplate());
@@ -682,6 +688,8 @@ void RandomMapTab::loadOptions()
 		mapGenOptions->setRoadEnabled(RoadId(Road::DIRT_ROAD), true);
 		mapGenOptions->setRoadEnabled(RoadId(Road::GRAVEL_ROAD), true);
 		mapGenOptions->setRoadEnabled(RoadId(Road::COBBLESTONE_ROAD), true);
+		if(tournament)
+			applyTournamentDefaults();
 	}
 	updateMapInfoByHost();
 

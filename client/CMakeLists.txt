@@ -13,6 +13,7 @@ set(vcmiclientcommon_SRCS
 	adventureMap/AdventureMapShortcuts.cpp
 	adventureMap/StewardReminder.cpp
 	adventureMap/HeroGhosts.cpp
+	adventureMap/BorderHint.cpp
 	adventureMap/AdventureMapWidget.cpp
 	adventureMap/AdventureMapButtons.cpp
 	adventureMap/AdventureOptions.cpp
@@ -470,6 +471,7 @@ set(vcmiclientcommon_HEADERS
 	adventureMap/AdventureMapShortcuts.h
 	adventureMap/StewardReminder.h
 	adventureMap/HeroGhosts.h
+	adventureMap/BorderHint.h
 	adventureMap/AdventureMapWidget.h
 	adventureMap/AdventureState.h
 	adventureMap/AdventureOptions.h

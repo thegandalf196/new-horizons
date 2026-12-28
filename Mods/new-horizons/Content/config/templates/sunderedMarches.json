@@ -1,0 +1,401 @@
+{
+	"Sundered Marches": {
+		"minSize": "l",
+		"maxSize": "xl",
+		"players": "2",
+		"allowedWaterContent": [
+			"none"
+		],
+		"sealedLands": true,
+		"zones": {
+			"1": {
+				"type": "playerStart",
+				"size": 16,
+				"monsters": "normal",
+				"owner": 1,
+				"playerTowns": {
+					"castles": 1
+				},
+				"mines": {
+					"wood": 1,
+					"ore": 1
+				},
+				"treasure": [
+					{
+						"min": 10000,
+						"max": 15000,
+						"density": 1
+					},
+					{
+						"min": 3000,
+						"max": 6000,
+						"density": 6
+					},
+					{
+						"min": 500,
+						"max": 3000,
+						"density": 9
+					}
+				],
+				"customObjects": {
+					"bannedObjects": {
+						"prison": true,
+						"cartographer": true,
+						"obelisk": true
+					}
+				}
+			},
+			"2": {
+				"type": "treasure",
+				"size": 14,
+				"monsters": "normal",
+				"matchTerrainToTown": false,
+				"mines": {
+					"mercury": 1,
+					"sulfur": 1
+				},
+				"treasure": [
+					{
+						"min": 10000,
+						"max": 15000,
+						"density": 3
+					},
+					{
+						"min": 3000,
+						"max": 6000,
+						"density": 7
+					},
+					{
+						"min": 500,
+						"max": 3000,
+						"density": 6
+					}
+				],
+				"customObjectsLikeZone": 1
+			},
+			"3": {
+				"type": "treasure",
+				"size": 14,
+				"monsters": "normal",
+				"matchTerrainToTown": false,
+				"mines": {
+					"crystal": 1,
+					"gems": 1
+				},
+				"treasure": [
+					{
+						"min": 10000,
+						"max": 15000,
+						"density": 3
+					},
+					{
+						"min": 3000,
+						"max": 6000,
+						"density": 7
+					},
+					{
+						"min": 500,
+						"max": 3000,
+						"density": 6
+					}
+				],
+				"customObjectsLikeZone": 1
+			},
+			"4": {
+				"type": "treasure",
+				"size": 14,
+				"monsters": "normal",
+				"matchTerrainToTown": false,
+				"neutralTowns": {
+					"towns": 1
+				},
+				"mines": {
+					"wood": 1,
+					"ore": 1
+				},
+				"treasure": [
+					{
+						"min": 10000,
+						"max": 15000,
+						"density": 3
+					},
+					{
+						"min": 3000,
+						"max": 6000,
+						"density": 7
+					},
+					{
+						"min": 500,
+						"max": 3000,
+						"density": 6
+					}
+				],
+				"customObjectsLikeZone": 1
+			},
+			"5": {
+				"type": "treasure",
+				"size": 16,
+				"monsters": "strong",
+				"matchTerrainToTown": false,
+				"mines": {
+					"gold": 1
+				},
+				"treasure": [
+					{
+						"min": 20000,
+						"max": 30000,
+						"density": 1
+					},
+					{
+						"min": 10000,
+						"max": 15000,
+						"density": 6
+					},
+					{
+						"min": 3000,
+						"max": 6000,
+						"density": 8
+					}
+				],
+				"customObjectsLikeZone": 1
+			},
+			"6": {
+				"type": "playerStart",
+				"size": 16,
+				"monsters": "normal",
+				"owner": 2,
+				"playerTowns": {
+					"castles": 1
+				},
+				"minesLikeZone": 1,
+				"treasureLikeZone": 1,
+				"customObjectsLikeZone": 1
+			},
+			"7": {
+				"type": "treasure",
+				"size": 14,
+				"monsters": "normal",
+				"matchTerrainToTown": false,
+				"terrainTypeLikeZone": 2,
+				"minesLikeZone": 2,
+				"treasureLikeZone": 2,
+				"customObjectsLikeZone": 1
+			},
+			"8": {
+				"type": "treasure",
+				"size": 14,
+				"monsters": "normal",
+				"matchTerrainToTown": false,
+				"terrainTypeLikeZone": 3,
+				"minesLikeZone": 3,
+				"treasureLikeZone": 3,
+				"customObjectsLikeZone": 1
+			},
+			"9": {
+				"type": "treasure",
+				"size": 14,
+				"monsters": "normal",
+				"matchTerrainToTown": false,
+				"neutralTowns": {
+					"towns": 1
+				},
+				"terrainTypeLikeZone": 4,
+				"townHints": [
+					{
+						"likeZone": 4
+					}
+				],
+				"minesLikeZone": 4,
+				"treasureLikeZone": 4,
+				"customObjectsLikeZone": 1
+			},
+			"10": {
+				"type": "treasure",
+				"size": 16,
+				"monsters": "strong",
+				"matchTerrainToTown": false,
+				"terrainTypeLikeZone": 5,
+				"minesLikeZone": 5,
+				"treasureLikeZone": 5,
+				"customObjectsLikeZone": 1
+			}
+		},
+		"connections": [
+			{
+				"a": "1",
+				"b": "2",
+				"guard": 3000
+			},
+			{
+				"a": "1",
+				"b": "3",
+				"guard": 3000
+			},
+			{
+				"a": "1",
+				"b": "4",
+				"guard": 4500
+			},
+			{
+				"a": "2",
+				"b": "5",
+				"guard": 9000
+			},
+			{
+				"a": "3",
+				"b": "5",
+				"guard": 9000
+			},
+			{
+				"a": "6",
+				"b": "7",
+				"guard": 3000
+			},
+			{
+				"a": "6",
+				"b": "8",
+				"guard": 3000
+			},
+			{
+				"a": "6",
+				"b": "9",
+				"guard": 4500
+			},
+			{
+				"a": "7",
+				"b": "10",
+				"guard": 9000
+			},
+			{
+				"a": "8",
+				"b": "10",
+				"guard": 9000
+			},
+			{
+				"a": "1",
+				"b": "6",
+				"type": "repulsive"
+			},
+			{
+				"a": "1",
+				"b": "7",
+				"type": "repulsive"
+			},
+			{
+				"a": "1",
+				"b": "8",
+				"type": "repulsive"
+			},
+			{
+				"a": "1",
+				"b": "9",
+				"type": "repulsive"
+			},
+			{
+				"a": "1",
+				"b": "10",
+				"type": "repulsive"
+			},
+			{
+				"a": "2",
+				"b": "6",
+				"type": "repulsive"
+			},
+			{
+				"a": "2",
+				"b": "7",
+				"type": "repulsive"
+			},
+			{
+				"a": "2",
+				"b": "8",
+				"type": "repulsive"
+			},
+			{
+				"a": "2",
+				"b": "9",
+				"type": "repulsive"
+			},
+			{
+				"a": "2",
+				"b": "10",
+				"type": "repulsive"
+			},
+			{
+				"a": "3",
+				"b": "6",
+				"type": "repulsive"
+			},
+			{
+				"a": "3",
+				"b": "7",
+				"type": "repulsive"
+			},
+			{
+				"a": "3",
+				"b": "8",
+				"type": "repulsive"
+			},
+			{
+				"a": "3",
+				"b": "9",
+				"type": "repulsive"
+			},
+			{
+				"a": "3",
+				"b": "10",
+				"type": "repulsive"
+			},
+			{
+				"a": "4",
+				"b": "6",
+				"type": "repulsive"
+			},
+			{
+				"a": "4",
+				"b": "7",
+				"type": "repulsive"
+			},
+			{
+				"a": "4",
+				"b": "8",
+				"type": "repulsive"
+			},
+			{
+				"a": "4",
+				"b": "9",
+				"type": "repulsive"
+			},
+			{
+				"a": "4",
+				"b": "10",
+				"type": "repulsive"
+			},
+			{
+				"a": "5",
+				"b": "6",
+				"type": "repulsive"
+			},
+			{
+				"a": "5",
+				"b": "7",
+				"type": "repulsive"
+			},
+			{
+				"a": "5",
+				"b": "8",
+				"type": "repulsive"
+			},
+			{
+				"a": "5",
+				"b": "9",
+				"type": "repulsive"
+			},
+			{
+				"a": "5",
+				"b": "10",
+				"type": "repulsive"
+			}
+		]
+	}
+}

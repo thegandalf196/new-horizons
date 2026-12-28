@@ -25,6 +25,11 @@
 
 	///Optional parameter allowing to prohibit some water modes. All modes are allowed if parameter is not specified
 	"allowedWaterContent" : ["none", "normal", "islands"]
+
+	/// Optional, for Tournament mode. The two sides can never reach each other: the zones form exactly two groups without
+	/// a passage between them, each with one player, on one level and with "allowedWaterContent" : ["none"].
+	/// Such a template is offered only while "No contact between the sides" is on.
+	"sealedLands" : true,
 	
 	/// List of game settings that were overriden by this template. See config/gameConfig.json in vcmi install directory for possible values
 	/// Settings defined here will always override any settings from vcmi or from mods

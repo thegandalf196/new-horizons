@@ -52,6 +52,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The score stands above the hero box.** The score and the days until the next fight have
   a panel of their own in the right column, instead of a corner of the map. Click or
   right-click it for the whole schedule, as before. Screens without room there keep the corner.
+- **Random maps made for a tournament.** The Random Map page of a tournament now has the
+  option **No contact between the sides**, on at first. The map has two lands with a border
+  that nobody crosses, not even with Fly or Dimension Door, so the heroes meet only in the
+  scheduled fights. Both spells work as usual inside a land. The sides get the same number of
+  towns and mines and the same kinds of treasure, but not the same map. There are three
+  templates, for sizes M to XL. Switch the option off for an ordinary random map.
 
 ### Interface
 

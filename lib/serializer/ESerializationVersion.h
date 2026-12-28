@@ -331,8 +331,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_TOURNAMENT = 1221, // the Tournament mode request, its schedule and score, and the tournament fight mark of a battle
 	NEW_HORIZONS_MERCHANT_RESERVATIONS = 1222, // the slot that a town Artifact Merchant keeps this week for a combination artifact
 	NEW_HORIZONS_DIFFICULTY_CHOICES = 1223, // starting resources apart from the chess piece
+	NEW_HORIZONS_SEALED_LANDS = 1224, // the random map option without contact between the sides
 	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_DIFFICULTY_CHOICES,
+	CURRENT = NEW_HORIZONS_SEALED_LANDS,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

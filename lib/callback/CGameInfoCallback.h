@@ -73,6 +73,11 @@ public:
 	bool isVisibleFor(int3 pos, PlayerColor player) const override;
 	bool isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const override;
 	bool isVisible(const CGObjectInstance * obj) const;
+	/// Whether the barriers of the map keep these places apart for good, seen or not. The players are told at the
+	/// start of a match without contact between the sides.
+	bool areSealedApart(const int3 & from, const int3 & to) const;
+	/// Whether a flight or Dimension Door between the tiles would cross a protected barrier of the map.
+	bool crossesProtectedBarrier(const int3 & from, const int3 & to) const;
 	bool isVisible(int3 pos) const;
 	/// The picture tells explored land from the land seen at this moment. Otherwise isSeenNow() repeats isVisible().
 	bool distinguishesRememberedLand() const;

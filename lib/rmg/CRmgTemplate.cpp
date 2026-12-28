@@ -11,6 +11,7 @@
 #include "StdInc.h"
 #include <vstd/ContainerUtils.h>
 #include "CRmgTemplate.h"
+#include "SealedLands.h"
 #include "Functions.h"
 
 #include "../TerrainHandler.h"
@@ -772,6 +773,8 @@ const std::vector<ZoneConnection> & CRmgTemplate::getConnectedZoneIds() const
 void CRmgTemplate::validate() const
 {
 	//TODO add some validation checks, throw on failure
+	if(sealedLands)
+		SealedLands::validateTemplate(*this);
 }
 
 std::pair<int3, int3> CRmgTemplate::getMapSizes() const
@@ -892,6 +895,7 @@ void CRmgTemplate::serializeJson(JsonSerializeFormat & handler)
 	serializeSize(handler, maxSize, "maxSize");
 	serializePlayers(handler, players, "players");
 	serializePlayers(handler, humanPlayers, "humans"); // TODO: Rename this parameter
+	handler.serializeBool("sealedLands", sealedLands, false);
 
 	handler.serializeIdArray("bannedSpells", bannedSpells);
 	handler.serializeIdArray("bannedArtifacts", bannedArtifacts);

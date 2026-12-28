@@ -20,21 +20,74 @@
 #include "../windows/InfoWindows.h"
 
 #include "../../lib/GameLibrary.h"
+#include "../../lib/mapping/CMapHeader.h"
 #include "../../lib/rmg/CMapGenOptions.h"
 #include "../../lib/rmg/CRmgTemplateStorage.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+
+namespace
+{
+constexpr int TOURNAMENT_SIDES = 2;
+}
+
+std::vector<const CRmgTemplate *> RandomMapTab::offeredTemplates() const
+{
+	auto templates = LIBRARY->tplh->getTemplates();
+	std::erase_if(templates, [this](const CRmgTemplate * candidate)
+	{
+		return candidate->hasSealedLands() != mapGenOptions->hasSealedLands()
+			|| (tournament && !candidate->getPlayers().isInRange(TOURNAMENT_SIDES));
+	});
+	std::ranges::sort(templates, {}, &CRmgTemplate::getName);
+	return templates;
+}
+
+std::string RandomMapTab::storageKey() const
+{
+	return tournament ? "tournament" : "rmg";
+}
+
+void RandomMapTab::applyTournamentPlayers()
+{
+	mapGenOptions->setHumanOrCpuPlayerCount(TOURNAMENT_SIDES);
+	mapGenOptions->setCompOnlyPlayerCount(0);
+}
+
+void RandomMapTab::applyTournamentDefaults()
+{
+	mapGenOptions->setWidth(CMapHeader::MAP_SIZE_LARGE);
+	mapGenOptions->setHeight(CMapHeader::MAP_SIZE_LARGE);
+	mapGenOptions->setSealedLands(true);
+	applyTournamentPlayers();
+	setMapGenOptions(mapGenOptions);
+}
+
+void RandomMapTab::setSealedLands(bool on)
+{
+	mapGenOptions->setSealedLands(on);
+	applyTournamentPlayers();
+	setMapGenOptions(mapGenOptions);
+	updateMapInfoByHost();
+}
+
+void RandomMapTab::showSealedLands()
+{
+	const bool sealed = mapGenOptions->hasSealedLands();
+	if(auto toggle = widget<CToggleButton>("buttonSealedLands"))
+		toggle->setSelectedSilent(sealed);
+	if(auto about = widget<CMultiLineLabel>("aboutSealedLands"))
+		about->setText(LIBRARY->generaltexth->translate(sealed ? "vcmi.tournament.sealedLands.about" : "vcmi.tournament.sealedLands.off"));
+	if(auto water = widget<CToggleGroup>("groupWaterContent"); water && sealed)
+		for(const auto & [id, toggle] : water->buttons)
+			if(auto button = std::dynamic_pointer_cast<CToggleButton>(toggle))
+				button->block(id != EWaterContent::NONE);
+}
 
 void RandomMapTab::initializeTemplateSelector()
 {
 	if(auto w = widget<ComboBox>("templateList"))
 	{
-		auto getTemplates = [](){
-			auto templates = LIBRARY->tplh->getTemplates();
-			std::ranges::sort(templates, [](const CRmgTemplate * a, const CRmgTemplate * b){
-				return a->getName() < b->getName();
-			});
-			return templates;
-		};
+		auto getTemplates = [this](){ return offeredTemplates(); };
 
 		w->onConstructItems = [getTemplates](std::vector<const void *> & curItems){
 			curItems.push_back(nullptr); //default template

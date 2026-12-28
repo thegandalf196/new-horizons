@@ -312,6 +312,20 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 }
 }
 
+/// The map can keep two lands apart for good, as the random maps without contact between the sides do. The
+/// barriers and the ground never change, so each town is looked at once.
+bool Strategy::outOfReach(CCallback & cb, const CGObjectInstance & town)
+{
+	if(const auto known = sealedTowns.find(town.id); known != sealedTowns.end())
+		return known->second;
+	const auto towns = cb.getTownsInfo();
+	const auto heroes = cb.getHeroesInfo();
+	if(towns.empty() && heroes.empty())
+		return false;
+	const int3 own = towns.empty() ? heroes.front()->visitablePos() : towns.front()->visitablePos();
+	return sealedTowns[town.id] = cb.areSealedApart(own, town.visitablePos());
+}
+
 /// A town seen without a known way to it stands somewhere behind the fog. It makes the nearest edge
 /// worth exploring, or the land behind the nearest blocker worth opening.
 void Strategy::followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth)
@@ -330,7 +344,7 @@ void Strategy::followLeads(CCallback & cb, const Regions & regions, const std::v
 				leads[shore->tile] = std::max(leads[shore->tile], share);
 			continue;
 		}
-		if(lead->steps == 0)
+		if(lead->steps == 0 || outOfReach(cb, *object))
 			continue;
 		if(regions.areas()[lead->area].reached)
 			leads[lead->tile] = std::max(leads[lead->tile], share);
@@ -478,7 +492,7 @@ void Strategy::reconsider(CCallback & cb)
 	}
 	for(const auto * object : visible)
 	{
-		if(object->ID != Obj::TOWN || friendly(cb, *object))
+		if(object->ID != Obj::TOWN || friendly(cb, *object) || outOfReach(cb, *object))
 			continue;
 		Goal goal;
 		goal.kind = Goal::Kind::TAKE_TOWN;

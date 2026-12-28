@@ -14,6 +14,7 @@
 
 #include "IMapRendererContext.h"
 #include "MapRenderer.h"
+#include "MapRendererContextState.h"
 #include "MapViewModel.h"
 
 #include "render/CAnimation.h"

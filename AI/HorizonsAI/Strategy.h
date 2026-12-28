@@ -153,6 +153,7 @@ private:
 	int savings = 0;
 	std::map<int,double> keys;
 	std::map<int3,double> leads; ///< edge of the land the player reaches -> worth of what lies across the fog
+	std::map<ObjectInstanceID,bool> sealedTowns; ///< whether the map leaves no way to a town, by the towns asked about
 	std::vector<Voyage> crossings;
 	std::vector<bool> beachhead; ///< by tile: land the strongest army or a town of the player gets to
 	double passageWorth(const CGHeroInstance & hero, const Voyage & voyage) const;
@@ -167,6 +168,7 @@ private:
 
 	/// Whether the goal was refused for so long that the expected guard decides, not the largest possible one.
 	bool overdue(CCallback & cb, ObjectInstanceID target) const;
+	bool outOfReach(CCallback & cb, const CGObjectInstance & town);
 	void followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
 	void priceKeys(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
 	void appointSecond(CCallback & cb, const std::vector<const CGHeroInstance *> & heroes);
