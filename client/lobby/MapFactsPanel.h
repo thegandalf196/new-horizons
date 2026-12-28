@@ -40,5 +40,5 @@ class MapFactsPanel : public CIntObject
 public:
 	explicit MapFactsPanel(const Point & position);
 
-	void show(const CMapInfo & map);
+	void showMap(const CMapInfo & map);
 };

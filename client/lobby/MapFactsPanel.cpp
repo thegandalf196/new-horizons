@@ -56,7 +56,7 @@ MapFactsPanel::MapFactsPanel(const Point & position)
 	background = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsMapFacts.png"), 0, 0);
 }
 
-void MapFactsPanel::show(const CMapInfo & map)
+void MapFactsPanel::showMap(const CMapInfo & map)
 {
 	showFacts(map);
 	const std::string chosen = map.isRandomMap ? "" : map.fileURI;

@@ -290,7 +290,7 @@ void InfoCard::changeSelection()
 	flagbox->recreate(mapStep);
 	difficulty->show(*SEL->getStartInfo(), header->difficulty);
 	if(mapStep)
-		mapFacts->show(*mapInfo);
+		mapFacts->showMap(*mapInfo);
 
 	OBJECT_CONSTRUCTION;
 	// FIXME: We recreate them each time because CLabelGroup don't use smart pointers
