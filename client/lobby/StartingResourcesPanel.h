@@ -46,6 +46,8 @@ public:
 	StartingResourcesPanel(const Point & position, EResourceOwner owner, bool selectable);
 
 	void setChoice(EStartingResources choice);
+	/// A match from before the choice: what these players started with is not recorded.
+	void setAsSaved();
 	/// No scenario is shown.
 	void clear();
 };

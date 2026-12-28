@@ -25,6 +25,8 @@ std::string help(EComputerPlay choice, const ITranslator & translator);
 std::string playHelp(const ITranslator & translator);
 std::string help(EResourceOwner owner, const ITranslator & translator);
 std::string title(EResourceOwner owner, const ITranslator & translator);
+/// Stands for the step of the computer in a match from before the choice.
+std::string asSaved(const ITranslator & translator);
 std::string name(EComputerPlay choice, const ITranslator & translator);
 std::string name(EStartingResources choice, const ITranslator & translator);
 

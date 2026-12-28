@@ -71,6 +71,11 @@ TEST_F(LobbyDifficultyHelpTest, ResourcesSayWhoseTheyAreAndThatIncomeStays)
 		"Sets the resources each computer player has on the first day; its income and how well it plays stay the same.");
 }
 
+TEST_F(LobbyDifficultyHelpTest, AnOlderMatchNamesNoStepForTheComputer)
+{
+	EXPECT_EQ(lobbyDifficulty::asSaved(*LIBRARY->generaltexth), "As saved");
+}
+
 TEST_F(LobbyDifficultyHelpTest, PiecesPromiseNothingThatDoesNotExistYet)
 {
 	const auto & texts = *LIBRARY->generaltexth;

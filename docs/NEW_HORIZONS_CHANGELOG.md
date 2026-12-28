@@ -29,9 +29,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The rating counts all three.** It is the average of the piece and your resources, plus 10
   points for each step the computer starts above Meagre, or minus 10 for None.
 - **Campaigns have one difficulty,** which sets the piece and your resources as before. The
-  computer starts with Meagre: more Gold than before on the two lowest levels, and less of the
-  other resources from the third level up.
-- **In older saves the computer plays as fully as before,** whatever the piece.
+  computer starts with Meagre. That is more Gold than before on the two lowest levels: 10,000
+  instead of 5,000 or 7,500. From Rook up its Gold is the same, but it has 10 Wood and Ore
+  instead of 15, and 4 of each other resource instead of 7.
+- **In older saves the computer plays as fully as before,** whatever the piece. The card shows
+  "As saved" for the computer's starting resources, because those saves do not record them.
 
 ### Tournament mode
 

@@ -94,7 +94,10 @@ void DifficultyCard::show(const StartInfo & start, EMapDifficulty ofMap)
 	else
 		pieces->setSelected(piece);
 	humanResources->setChoice(start.startingResources);
-	computerResources->setChoice(start.computerStartingResources);
+	if(start.savedBeforeChoices)
+		computerResources->setAsSaved();
+	else
+		computerResources->setChoice(start.computerStartingResources);
 	redraw();
 }
 

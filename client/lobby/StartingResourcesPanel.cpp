@@ -124,6 +124,15 @@ void StartingResourcesPanel::setChoice(EStartingResources choice)
 	redraw();
 }
 
+void StartingResourcesPanel::setAsSaved()
+{
+	clear();
+	stepName->setText(lobbyDifficulty::asSaved(GAME->translator()));
+	for(auto & amount : amounts)
+		amount->setText("-");
+	redraw();
+}
+
 void StartingResourcesPanel::clear()
 {
 	stepName->setText("");

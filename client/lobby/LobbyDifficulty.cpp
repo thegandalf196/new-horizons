@@ -87,6 +87,11 @@ std::string lobbyDifficulty::title(EResourceOwner owner, const ITranslator & tra
 	return text(textId(owner) + ".title", translator);
 }
 
+std::string lobbyDifficulty::asSaved(const ITranslator & translator)
+{
+	return text("vcmi.lobby.computerStartingResources.asSaved", translator);
+}
+
 std::string lobbyDifficulty::help(EResourceOwner owner, const ITranslator & translator)
 {
 	return heading(title(owner, translator)) + text(textId(owner) + ".help", translator);
