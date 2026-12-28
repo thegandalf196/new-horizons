@@ -7,8 +7,7 @@
  */
 #pragma once
 
-/// Vertical positions of the NH Options tab. The rows of match rules flow down from the top of the
-/// panel; the footer keeps its place at the bottom however many rows there are.
+/// Heights of the rows of match rules, and their vertical positions in the scenario information.
 namespace newHorizonsOptionsLayout
 {
 constexpr int SLIDER_Y = 18;
@@ -36,8 +35,6 @@ constexpr int ONE_LINE_HELP = 14; ///< Fog of War and Tournament
 
 constexpr int FIRST_ROW_Y = 92;
 constexpr int PANEL_BOTTOM = 573; ///< the panel's lower frame line
-constexpr int FOOTER_LINE_Y = 527;
-constexpr int FOOTER_ROW_Y = 537;
-constexpr int FOOTER_BOX_Y = 3; ///< checkbox and button share the middle of the footer
+constexpr int FOOTER_BOX_Y = 3; ///< "Use as default" and its button share one middle line
 constexpr int FOOTER_HELP = 14;
 }

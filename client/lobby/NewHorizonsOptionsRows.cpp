@@ -89,7 +89,7 @@ NewHorizonsToggleRow::NewHorizonsToggleRow(Point origin, Definition rowDefinitio
 	: NewHorizonsOptionsRow(origin), definition(std::move(rowDefinition))
 {
 	OBJECT_CONSTRUCTION;
-	pos.w = WIDTH;
+	pos.w = definition.width;
 	pos.h = height();
 	const auto name = LIBRARY->generaltexth->translate(definition.titleTextId);
 	const auto description = LIBRARY->generaltexth->translate(definition.helpTextId);
@@ -103,7 +103,7 @@ NewHorizonsToggleRow::NewHorizonsToggleRow(Point origin, Definition rowDefinitio
 	});
 	title = std::make_shared<CLabel>(newHorizonsOptionsLayout::TOGGLE_TEXT_X, 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, name);
 	help = std::make_shared<CMultiLineLabel>(Rect(newHorizonsOptionsLayout::TOGGLE_TEXT_X, newHorizonsOptionsLayout::TOGGLE_HELP_Y,
-		WIDTH - newHorizonsOptionsLayout::TOGGLE_TEXT_X, definition.helpHeight), FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, description);
+		definition.width - newHorizonsOptionsLayout::TOGGLE_TEXT_X, definition.helpHeight), FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, description);
 }
 
 int NewHorizonsToggleRow::height() const

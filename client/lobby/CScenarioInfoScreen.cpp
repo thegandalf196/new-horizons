@@ -10,6 +10,7 @@
 #include "StdInc.h"
 
 #include "CScenarioInfoScreen.h"
+#include "LobbyScreenLayout.h"
 #include "OptionsTab.h"
 #include "NewHorizonsOptionsTab.h"
 
@@ -49,7 +50,7 @@ CScenarioInfoScreen::CScenarioInfoScreen()
 	newHorizonsOptions = std::make_shared<NewHorizonsOptionsTab>();
 	newHorizonsOptions->recreate();
 	newHorizonsOptions->disable();
-	buttonNewHorizonsOptions = std::make_shared<CButton>(Point(619, 510), AnimationPath::builtin("GSPButton2Arrow"),
+	buttonNewHorizonsOptions = std::make_shared<CButton>(lobbyScreenLayout::LOWER_LEFT, AnimationPath::builtin("NH_lobbyFullWidth"),
 		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsOptions"), [this]()
 	{
 		const bool showRules = !newHorizonsOptions->isActive();

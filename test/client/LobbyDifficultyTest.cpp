@@ -106,11 +106,20 @@ TEST_F(LobbyDifficultyHelpTest, PiecesPromiseNothingThatDoesNotExistYet)
 TEST(ScenarioCardLayout, BoxesFollowTheApprovedPicture)
 {
 	using namespace scenarioCardLayout;
-	EXPECT_EQ(VICTORY_TOP, 245);
-	EXPECT_EQ(LOSS_TOP, 283);
-	EXPECT_EQ(FLAGS_TOP, 327);
-	EXPECT_EQ(DIFFICULTY_TOP, 360);
-	EXPECT_LE(DESCRIPTION_TEXT_TOP + DESCRIPTION_TEXT_HEIGHT, VICTORY_TOP - 7);
+	EXPECT_EQ(LOWER_TOP + VICTORY_DROP, 270);
+	EXPECT_EQ(LOWER_TOP + LOSS_DROP, 308);
+	EXPECT_EQ(LOWER_TOP + FLAGS_DROP, 352);
+	EXPECT_EQ(LOWER_TOP + LAST_BOX_DROP, 385);
+}
+
+TEST(ScenarioCardLayout, TextsKeepTheirRoom)
+{
+	using namespace scenarioCardLayout;
+	constexpr int SMALL_LINE = 16;
+	EXPECT_GE(LOWER_TOP - DESCRIPTION_BOTTOM_GAP - MATCH_TOP - DESCRIPTION_TEXT_DROP, 6 * SMALL_LINE);
+	// The summary stays inside its box, which ends above the buttons under it.
+	EXPECT_LT(SUMMARY_TEXT_TOP, SUMMARY_TOP + stripsHeight(std::span(SUMMARY_STRIPS).first(2)));
+	EXPECT_EQ(SUMMARY_TOP + stripsHeight(SUMMARY_STRIPS), MAP_STEP_TOP);
 }
 
 TEST(DifficultyCardLayout, EachBoxOfResourcesHoldsItsRowsAndNoneOverlap)

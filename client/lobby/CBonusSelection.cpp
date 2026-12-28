@@ -601,7 +601,7 @@ void CBonusSelection::updateAfterStateChange()
 			difficultyIconAreas[i]->disable();
 		}
 	}
-	flagbox->recreate();
+	flagbox->recreate(false);
 	createBonusesIcons();
 }
 

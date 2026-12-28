@@ -921,7 +921,7 @@
 					"default" : false
 				},
 				"lobbyDefaults" : {
-					"description" : "The player's default for the NH Options tab of a new game, kept while 'Use as default' is checked. The client validates each value and falls back to the built-in default for that option alone.",
+					"description" : "The player's default for the Options window of a new game, kept while 'Use as default' is checked. The client validates each value and falls back to the built-in default for that option alone.",
 					"type" : "object",
 					"additionalProperties" : false,
 					"default" : {},
@@ -963,6 +963,44 @@
 						"fogOfWar" : {
 							"description" : "Absent in defaults stored before the option existed: the client then uses the built-in default.",
 							"type" : "boolean"
+						},
+						"extraOptions" : {
+							"description" : "Extra Options, kept apart for games alone and with other people. What is absent uses the built-in default.",
+							"type" : "object",
+							"additionalProperties" : false,
+							"properties" : {
+								"singlePlayer" : {
+									"type" : "object",
+									"additionalProperties" : false,
+									"properties" : {
+										"cheatsAllowed" : { "type" : "boolean" },
+										"unlimitedReplay" : { "type" : "boolean" },
+										"recordGame" : { "type" : "boolean" }
+									}
+								},
+								"multiPlayer" : {
+									"type" : "object",
+									"additionalProperties" : false,
+									"properties" : {
+										"cheatsAllowed" : { "type" : "boolean" },
+										"unlimitedReplay" : { "type" : "boolean" },
+										"recordGame" : { "type" : "boolean" }
+									}
+								}
+							}
+						},
+						"turnTimers" : {
+							"description" : "Turn timers in milliseconds. What is absent is off.",
+							"type" : "object",
+							"additionalProperties" : false,
+							"properties" : {
+								"base" : { "type" : "number" },
+								"turn" : { "type" : "number" },
+								"battle" : { "type" : "number" },
+								"unit" : { "type" : "number" },
+								"accumulatingTurn" : { "type" : "boolean" },
+								"accumulatingUnit" : { "type" : "boolean" }
+							}
 						}
 					}
 				}

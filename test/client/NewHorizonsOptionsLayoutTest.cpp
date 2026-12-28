@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../../client/lobby/LobbyOptionsLayout.h"
 #include "../../client/lobby/NewHorizonsOptionsLayout.h"
 
 using namespace newHorizonsOptionsLayout;
@@ -16,17 +17,36 @@ int rowsBottom(int oneLineToggles)
 }
 }
 
-TEST(NewHorizonsOptionsLayout, FogOfWarAndTournamentFitAboveTheFooter)
+TEST(NewHorizonsOptionsLayout, FogOfWarAndTournamentFitThePanel)
 {
-	EXPECT_LT(rowsBottom(2), FOOTER_LINE_Y);
-	EXPECT_GT(rowsBottom(3), FOOTER_LINE_Y) << "another row needs a new layout";
+	EXPECT_LT(rowsBottom(2), PANEL_BOTTOM);
 }
 
-TEST(NewHorizonsOptionsLayout, TheFooterStaysInsideThePanel)
+TEST(LobbyOptionsLayout, EveryRowFitsItsPlace)
 {
-	EXPECT_LT(FOOTER_LINE_Y + 3, FOOTER_ROW_Y);
-	EXPECT_LT(FOOTER_ROW_Y + TOGGLE_HELP_Y + FOOTER_HELP, PANEL_BOTTOM);
-	EXPECT_LT(FOOTER_ROW_Y + FOOTER_BOX_Y + CHECKBOX_HEIGHT, PANEL_BOTTOM);
+	namespace window = lobbyOptionsLayout;
+	const int tallestSlider = sliderRowHeight(std::max({LEADERSHIP_HELP, NEUTRAL_ARMY_HELP, RECRUITMENT_GROWTH_HELP}));
+	EXPECT_LE(tallestSlider, window::SLIDER_PITCH);
+	EXPECT_LE(toggleRowHeight(TOGGLE_HELP), window::TOGGLE_PITCH);
+	EXPECT_LE(toggleRowHeight(TOGGLE_HELP), window::EXTRA_PITCH);
+	EXPECT_LE(window::ROWS_TOP + 2 * window::SLIDER_PITCH + sliderRowHeight(RECRUITMENT_GROWTH_HELP), window::PANEL_BOTTOM);
+	// A saved tournament adds a fifth line.
+	EXPECT_LE(window::ROWS_TOP + 4 * window::TOGGLE_PITCH + toggleRowHeight(ONE_LINE_HELP), window::PANEL_BOTTOM);
+	EXPECT_LE(window::ROWS_TOP + 2 * window::EXTRA_PITCH + toggleRowHeight(TOGGLE_HELP), window::PANEL_BOTTOM);
+}
+
+TEST(LobbyOptionsLayout, ColumnsTabsAndFooterStayInsideTheWindow)
+{
+	namespace window = lobbyOptionsLayout;
+	constexpr int ROW_WIDTH = 308;
+	EXPECT_LT(window::LEFT_COLUMN + ROW_WIDTH, window::RIGHT_COLUMN);
+	EXPECT_LE(window::RIGHT_COLUMN + ROW_WIDTH, window::PANEL_LEFT + window::PANEL_WIDTH);
+	EXPECT_LE(window::TAB_WIDTH, window::TAB_PITCH);
+	EXPECT_LE(window::TAB_LEFT + 2 * window::TAB_PITCH + window::TAB_WIDTH, window::PANEL_LEFT + window::PANEL_WIDTH);
+	EXPECT_LE(window::TAB_TOP + window::TAB_HEIGHT, window::PANEL_TOP);
+	EXPECT_LT(window::PANEL_BOTTOM, window::FOOTER_TOP);
+	EXPECT_LT(window::FOOTER_TOP + TOGGLE_HELP_Y + FOOTER_HELP, window::HEIGHT);
+	EXPECT_GT(window::RESTORE_LEFT, (window::WIDTH + window::OK_WIDTH) / 2);
 }
 
 TEST(NewHorizonsOptionsLayout, HelpTextsKeepTheirLines)

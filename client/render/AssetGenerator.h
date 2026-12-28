@@ -176,6 +176,8 @@ private:
 	AnimationLayoutMap createGSPButtonClear();
 	AnimationLayoutMap createGSPButton2Arrow();
 	CanvasPtr createScenarioCardBoxes(std::span<const scenarioCardLayout::Strip> strips) const;
+	CanvasPtr createPlayersBackground() const;
+	AnimationLayoutMap createWidenedLobbyButton(const std::string & source, const std::string & name, int width);
 	AnimationLayoutMap createNewHorizonsOrdersButton();
 	/// Framed 48x30 transfer button: `arrows` -1 points left, 1 right, 2 both ways.
 	AnimationLayoutMap createExchangeTransferButton(int arrows);

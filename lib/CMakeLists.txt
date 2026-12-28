@@ -1380,6 +1380,7 @@ set(lib_MAIN_SRCS
 	entities/artifact/ArtifactPopupText.cpp
 	tournament/Tournament.cpp
 	tournament/TournamentSetup.cpp
+	tournament/TournamentSides.cpp
 	tournament/FightSnapshot.cpp
 	entities/artifact/ArtifactCollections.cpp
 	mapObjects/MerchantReservation.cpp
@@ -2109,6 +2110,7 @@ set(lib_MAIN_HEADERS
 	gameState/ReplayPayload.h
 	gameState/HeroSightings.h
 	tournament/Tournament.h
+	tournament/TournamentSides.h
 	tournament/FightSnapshot.h
 	gameState/RememberedMap.h
 	gameState/RememberedObjects.h

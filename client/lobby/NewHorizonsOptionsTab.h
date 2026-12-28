@@ -8,58 +8,23 @@
 #pragma once
 
 #include "OptionsTabBase.h"
-#include "NewHorizonsLobbyDefaults.h"
-#include "../../lib/LeadershipMode.h"
 
-class CButton;
-class CPicture;
 class NewHorizonsOptionsRow;
-struct StartInfo;
 
-/// "NH Options" lobby tab: New Horizons match rules chosen before a new game
-/// starts. Read-only for saved games and in the in-game scenario information.
-///
-/// The tab is a vertical list of rows (see NewHorizonsOptionsRows.h) above a fixed footer. To add a
-/// match rule, add its ExtraOptionsInfo request field, then append one
-/// `addRow(...)` call in buildRows() with a NewHorizonsToggleRow or
-/// NewHorizonsSliderRow definition and its text IDs, and add the rule to
-/// NewHorizonsLobbyDefaults so "Use as default" remembers it.
+/// The New Horizons match rules in the scenario information of a running game, where they are fixed.
+/// A new game chooses them in the Options window of the lobby (LobbyOptionsWindow).
 class NewHorizonsOptionsTab : public OptionsTabBase
 {
 	int nextRowY;
 	std::vector<std::shared_ptr<NewHorizonsOptionsRow>> rows;
-	/// Footer at the bottom of the panel, below its own line: "Use as default" and "Restore defaults".
-	std::shared_ptr<CPicture> footerLine;
-	/// "Use as default" checkbox; shown only where the options can be changed.
-	std::shared_ptr<NewHorizonsOptionsRow> defaultsRow;
-	/// "Restore defaults": drops every request, so each row shows its built-in default.
-	std::shared_ptr<CButton> restoreButton;
-	newHorizonsLobbyDefaults::LobbySession lobbyDefaults;
 
-	void buildRows();
-	template<typename Row, typename Definition>
-	void addRow(Definition definition);
-	void addLeadershipRow();
-	void addNeutralArmyRow();
-	void addRecruitmentGrowthRow();
-	void addGovernorsRow();
-	void addMarchRow();
-	void addCaravansRow();
-	void addFogOfWarRow();
-	void addTournamentRow();
-	void addFooterLine();
-	void addDefaultsRow();
-	void addRestoreButton();
-	/// Request the stored default once per lobby, then keep it equal to the admitted options.
-	void synchronizeLobbyDefaults(const StartInfo & start);
+	template<typename Row, typename... Definition>
+	void addRow(Definition... definition);
 
 public:
 	NewHorizonsOptionsTab();
 	void recreate(bool campaign = false) override;
 
-	/// Modes offered on the New Game slider, left to right: Off, Soft, Hard
-	/// (NO, SOFT, HARD).
-	static std::vector<LeadershipMode> selectableModes();
 	/// Headless/test starts: `--leadership-mode=no|soft|hard` (session.leadershipMode),
 	/// `--governors=on|off` (session.governors), `--days-march=on|off`
 	/// (session.daysMarch), `--caravans=on|off` (session.caravans) and

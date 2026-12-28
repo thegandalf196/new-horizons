@@ -562,8 +562,9 @@ void SelectionTab::clickDouble(const Point & cursorPosition)
 
 	if(getLine() != -1) //double clicked scenarios list
 	{
-		(static_cast<CLobbyScreen *>(parent))->buttonStart->clickPressed(cursorPosition);
-		(static_cast<CLobbyScreen *>(parent))->buttonStart->clickReleased(cursorPosition);
+		auto & button = static_cast<CSelectionBase *>(parent)->mainButton();
+		button.clickPressed(cursorPosition);
+		button.clickReleased(cursorPosition);
 	}
 }
 

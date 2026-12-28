@@ -38,6 +38,8 @@ class OptionsTab : public OptionsTabBase
 	
 	ui8 humanPlayers;
 	std::map<PlayerColor, std::shared_ptr<PlayerOptionsEntry>> entries;
+	/// The two seats that play a tournament; the others are closed.
+	std::optional<std::array<PlayerColor, 2>> tournamentSides;
 	
 public:
 	
@@ -222,6 +224,12 @@ private:
 
 	private:
 		const OptionsTab & parentTab;
+		std::shared_ptr<CPicture> closedFlag;
+		std::shared_ptr<CLabel> closedExplanation;
+		std::shared_ptr<LRClickableArea> chooseAsRival;
+
+		/// A seat that does not play the tournament. Clicking it makes it the rival.
+		void createClosedSeat(const ImagePath & panel, const AnimationPath & flagName);
 
 		void updateName();
 	};

@@ -24,9 +24,9 @@ inline constexpr std::array<scenarioCardLayout::Strip, 9> STRIPS = {{
 	{277, 27}, {330, 2}, // resources of the computer
 	{389, 2}
 }};
-/// Whole height of the card. A screen that places it leaves this much room; the buttons of the one-step lobby begin 144 pixels below its top.
+/// Whole height of the card. A screen that places it leaves this much room.
 inline constexpr int HEIGHT = scenarioCardLayout::stripsHeight(STRIPS);
-static_assert(HEIGHT == 137);
+static_assert(scenarioCardLayout::LOWER_TOP + scenarioCardLayout::LAST_BOX_DROP + HEIGHT == scenarioCardLayout::CARD_BOTTOM);
 
 inline constexpr int HEADING_TOP = 1;
 inline constexpr int MAP_DIFFICULTY_LEFT = 19;

@@ -11,10 +11,21 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ### New game
 
+- **Setting up a game has two steps.** First choose the scenario or set up a random map,
+  and see small pictures of its surface and underground. **NEXT** leads to the players: their towns, heroes,
+  bonuses and handicaps, with the difficulty beside them. BACK returns to the map and
+  keeps every choice. A double click on a scenario also goes to the players.
+- **One Options window holds every option.** Its three pages are NH Options, Extra Options,
+  and Turns and Timers. Show Advanced Options and Turn Options are gone.
+- **"Use as default" and "Restore defaults" work for all three pages.** Extra Options and
+  turn timers are now kept with your default. Extra Options you had already changed are
+  carried over once, and then "Use as default" is on. Simultaneous turns are not kept.
+- **In a tournament the seats show who plays.** The computer you meet is called Rival, and
+  the seats that take no part are grey. Click a grey seat to make it the rival.
 - **The difficulty is now three choices.** Under **Computer's Play** a chess piece sets how
   well the computer plays. **Your Starting Resources** and **Computer's Starting Resources**
-  are Lavish, Ample, Fair, Meagre or None, each on its own. Choose them with the
-  arrows; right-click explains each one and lists what every step gives.
+  are Lavish, Ample, Fair, Meagre or None, each on its own. They stand beside the players.
+  Choose them with the arrows; right-click explains each one and lists what every step gives.
 - **The pieces do not play differently yet.** That comes in a later beta. For now the
   piece only decides which objects and events appear on maps that make them depend on
   the difficulty.

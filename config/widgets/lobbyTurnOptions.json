@@ -1,0 +1,262 @@
+{
+	"library" : [
+		"config/widgets/turnOptionsDropdownLibrary.json",
+		"config/widgets/commonPrimitives.json",
+	],
+
+	"customTypes" : {
+		"labelTitle" : {
+			"type": "label",
+			"font": "small",
+			"alignment": "left",
+			"color": "yellow"
+		},
+		"labelDescription" : {
+			"type": "multiLineLabel",
+			"font": "tiny",
+			"alignment": "left",
+			"color": "white",
+			"rect": {"x": 0, "y": 0, "w": 308, "h": 26}
+		},
+		"timeInput" : {
+			"type": "textInput",
+			"alignment": "center",
+			"text": "00:00",
+			"rect": {"x": 0, "y": 0, "w": 86, "h": 23},
+			"offset": {"x": 0, "y": 0}
+		},
+		"timeInputBackground" : {
+			"type": "boxWithBackground",
+			"rect": {"x": 0, "y": 0, "w": 86, "h": 23}
+		}
+	},
+
+	"items":
+	[
+		{
+			"type": "labelTitle",
+			"text": "vcmi.lobby.options.timerPreset",
+			"position": {"x": 35, "y": 83}
+		},
+		{
+			"type": "dropDownTimers",
+			"name": "timerPresetSelector",
+			"position": {"x": 143, "y": 79},
+			"dropDownPosition": {"x": 0, "y": 20}
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.chessFieldBase.hover",
+			"position": {"x": 35, "y": 115}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 35, "y": 133, "w": 308, "h": 26},
+			"text": "vcmi.optionsTab.chessFieldBase.help"
+		},
+		{
+			"type": "timeInputBackground",
+			"rect": {"x": 257, "y": 109, "w": 86, "h": 23}
+		},
+		{
+			"type": "timeInput",
+			"name": "chessFieldBase",
+			"rect": {"x": 257, "y": 109, "w": 86, "h": 23},
+			"callback": "parseAndSetTimer_base",
+			"help": "vcmi.optionsTab.chessFieldBase.help"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.chessFieldTurn.hover",
+			"position": {"x": 35, "y": 181}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 35, "y": 199, "w": 308, "h": 26},
+			"name": "chessFieldTurnLabel"
+		},
+		{
+			"type": "toggleButton",
+			"name": "buttonTurnTimerAccumulate",
+			"position": {"x": 120, "y": 174},
+			"image": "lobby/checkbox",
+			"callback": "setTurnTimerAccumulate"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.accumulate",
+			"position": {"x": 155, "y": 181}
+		},
+		{
+			"type": "timeInputBackground",
+			"rect": {"x": 257, "y": 175, "w": 86, "h": 23}
+		},
+		{
+			"type": "timeInput",
+			"name": "chessFieldTurn",
+			"rect": {"x": 257, "y": 175, "w": 86, "h": 23},
+			"callback": "parseAndSetTimer_turn",
+			"help": "vcmi.optionsTab.chessFieldTurnAccumulate.help"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.chessFieldBattle.hover",
+			"position": {"x": 35, "y": 247}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 35, "y": 265, "w": 308, "h": 26},
+			"text": "vcmi.optionsTab.chessFieldBattle.help"
+		},
+		{
+			"type": "timeInputBackground",
+			"rect": {"x": 257, "y": 241, "w": 86, "h": 23}
+		},
+		{
+			"type": "timeInput",
+			"name": "chessFieldBattle",
+			"rect": {"x": 257, "y": 241, "w": 86, "h": 23},
+			"callback": "parseAndSetTimer_battle",
+			"help": "vcmi.optionsTab.chessFieldBattle.help"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.chessFieldUnit.hover",
+			"position": {"x": 35, "y": 313}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 35, "y": 331, "w": 308, "h": 26},
+			"name": "chessFieldUnitLabel"
+		},
+		{
+			"type": "toggleButton",
+			"name": "buttonUnitTimerAccumulate",
+			"position": {"x": 120, "y": 306},
+			"image": "lobby/checkbox",
+			"callback": "setUnitTimerAccumulate"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.accumulate",
+			"position": {"x": 155, "y": 313}
+		},
+		{
+			"type": "timeInputBackground",
+			"rect": {"x": 257, "y": 307, "w": 86, "h": 23}
+		},
+		{
+			"type": "timeInput",
+			"name": "chessFieldUnit",
+			"rect": {"x": 257, "y": 307, "w": 86, "h": 23},
+			"callback": "parseAndSetTimer_unit",
+			"help": "vcmi.optionsTab.chessFieldUnitAccumulate.help"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.simturnsTitle",
+			"position": {"x": 370, "y": 83}
+		},
+		{
+			"type": "dropDownSimturns",
+			"name": "simturnsPresetSelector",
+			"position": {"x": 477, "y": 102},
+			"dropDownPosition": {"x": 0, "y": 20}
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.simturnsMin.hover",
+			"position": {"x": 370, "y": 139}
+		},
+		{
+			"type": "slider",
+			"name": "simturnsDurationMin",
+			"orientation": "horizontal",
+			"position": {"x": 477, "y": 137},
+			"size": 200,
+			"callback": "setSimturnDurationMin",
+			"items": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168],
+			"selected": 0,
+			"style": "blue",
+			"scrollBounds": {"x": 0, "y": 0, "w": 194, "h": 16},
+			"panningStep": 20
+		},
+		{
+			"type": "label",
+			"name": "labelSimturnsDurationValueMin",
+			"font": "small",
+			"alignment": "center",
+			"color": "white",
+			"text": "",
+			"position": {"x": 577, "y": 145}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 370, "y": 157, "w": 308, "h": 26},
+			"text": "vcmi.optionsTab.simturnsMin.help"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.simturnsMax.hover",
+			"position": {"x": 370, "y": 201}
+		},
+		{
+			"type": "slider",
+			"name": "simturnsDurationMax",
+			"orientation": "horizontal",
+			"position": {"x": 477, "y": 199},
+			"size": 200,
+			"callback": "setSimturnDurationMax",
+			"items": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168, 1000000],
+			"selected": 0,
+			"style": "blue",
+			"scrollBounds": {"x": 0, "y": 0, "w": 194, "h": 16},
+			"panningStep": 20
+		},
+		{
+			"type": "label",
+			"name": "labelSimturnsDurationValueMax",
+			"font": "small",
+			"alignment": "center",
+			"color": "white",
+			"text": "",
+			"position": {"x": 577, "y": 207}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 370, "y": 219, "w": 308, "h": 26},
+			"text": "vcmi.optionsTab.simturnsMax.help"
+		}
+	],
+
+	"variables":
+	{
+		"timerPresets" :
+		[
+			[    0,    0,   0, 0, false, false],
+			[    0,   60,   0, 0, false, false],
+			[    0,  120,   0, 0, false, false],
+			[    0,  300,   0, 0, false, false],
+			[    0,  600,   0, 0, false, false],
+			[    0, 1200,   0, 0, false, false],
+			[    0, 1800,   0, 0, false, false],
+			[ 1200,  600, 120, 0, true, false],
+			[  960,  480,  90, 0, true, false],
+			[  480,  240,  60, 0, true, false],
+			[  240,  120,  30, 0, true, false],
+			[  120,   60,  15, 0, true, false],
+			[   60,   60,   0, 0, true, false]
+		],
+		"simturnsPresets" :
+		[
+			[   0,  0, false],
+			[ 999,  0, false],
+			[   7,  0, false],
+			[  14,  0, false],
+			[  28,  0, false],
+			[   7,  7, false],
+			[  14, 14, false],
+			[  28, 28, false]
+		]
+	}
+}

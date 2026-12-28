@@ -80,6 +80,7 @@ public:
 		std::string titleTextId;
 		std::string helpTextId;
 		int helpHeight = 28;
+		int width = WIDTH;
 		int boxY = 0; ///< moves the checkbox down beside its texts
 		std::function<bool(const StartInfo &)> enabled;
 		/// Optional: another rule decides this one, so it cannot be changed.

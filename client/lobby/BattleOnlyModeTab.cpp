@@ -974,7 +974,7 @@ void BattleOnlyModeTab::startBattle()
 	auto mapInfo = std::make_shared<CMapInfo>();
 	mapInfo->mapInit("Maps/BattleOnlyMode");
 	GAME->server().setMapInfo(mapInfo);
-	ExtraOptionsInfo extraOptions;
+	ExtraOptionsInfo extraOptions = GAME->server().si->extraOptionsInfo;
 	extraOptions.unlimitedReplay = true;
 	GAME->server().setExtraOptionsInfo(extraOptions);
 	GAME->server().sendStartGame(false, false);

@@ -10,8 +10,6 @@
 #include "StdInc.h"
 #include "OptionsTabBase.h"
 #include "CSelectionBase.h"
-#include "TurnOptionsTab.h"
-#include "CLobbyScreen.h"
 
 #include "../widgets/ComboBox.h"
 #include "../widgets/CTextInput.h"
@@ -83,12 +81,6 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 		GAME->server().setSimturnsInfo(getSimturnsPresets().at(index));
 	};
 
-	addCallback("tabTurnOptions", [&](int)
-	{
-		auto lobby = (static_cast<CLobbyScreen *>(parent));
-		lobby->toggleTab(lobby->tabTurnOptions);
-	});
-
 	addCallback("setTimerPreset", setTimerPresetCallback);
 	addCallback("setSimturnPreset", setSimturnsPresetCallback);
 
@@ -106,34 +98,19 @@ OptionsTabBase::OptionsTabBase(const JsonPath & configPath)
 		GAME->server().setSimturnsInfo(info);
 	});
 
-	addCallback("setSimturnAI", [&](int index){
-		SimturnsInfo info = SEL->getStartInfo()->simturnsInfo;
-		info.allowHumanWithAI = index;
-		GAME->server().setSimturnsInfo(info);
-	});
-
 	addCallback("setCheatAllowed", [&](int index){
-		bool isMultiplayer = GAME->server().loadMode == ELoadMode::MULTI;
-		Settings entry = persistentStorage.write["startExtraOptions"][isMultiplayer ? "multiPlayer" : "singlePlayer"][isMultiplayer ? "cheatsAllowed" : "cheatsNotAllowed"];
-		entry->Bool() = isMultiplayer ? index : !index;
 		ExtraOptionsInfo info = SEL->getStartInfo()->extraOptionsInfo;
 		info.cheatsAllowed = index;
 		GAME->server().setExtraOptionsInfo(info);
 	});
 
 	addCallback("setUnlimitedReplay", [&](int index){
-		bool isMultiplayer = GAME->server().loadMode == ELoadMode::MULTI;
-		Settings entry = persistentStorage.write["startExtraOptions"][isMultiplayer ? "multiPlayer" : "singlePlayer"]["unlimitedReplay"];
-		entry->Bool() = index;
 		ExtraOptionsInfo info = SEL->getStartInfo()->extraOptionsInfo;
 		info.unlimitedReplay = index;
 		GAME->server().setExtraOptionsInfo(info);
 	});
 
 	addCallback("setRecordGame", [&](int index){
-		bool isMultiplayer = GAME->server().loadMode == ELoadMode::MULTI;
-		Settings entry = persistentStorage.write["startExtraOptions"][isMultiplayer ? "multiPlayer" : "singlePlayer"]["recordGame"];
-		entry->Bool() = index;
 		ExtraOptionsInfo info = SEL->getStartInfo()->extraOptionsInfo;
 		info.recordGame = index;
 		GAME->server().setExtraOptionsInfo(info);
@@ -482,24 +459,6 @@ void OptionsTabBase::recreate(bool campaign)
 			buttonFogOfWar->disable();
 			widget<CLabel>("labelCampaignFogOfWar")->disable();
 		}
-	}
-
-	if(auto buttonTurnOptions = widget<CButton>("buttonTurnOptions"))
-	{
-		buttonTurnOptions->block(GAME->server().isGuest() || campaign);
-		buttonTurnOptions->setEnabled(!ENGINE->isDemoData());
-	}
-
-	if(SEL->screenType == ESelectionScreen::scenarioInfo)
-	{
-		if(auto timerPresetSelector = widget<CIntObject>("timerPresetSelector"))
-			timerPresetSelector->setEnabled(false);
-
-		if(auto simturnsPresetSelector = widget<CIntObject>("simturnsPresetSelector"))
-			simturnsPresetSelector->setEnabled(false);
-
-		if(auto buttonTurnOptions = widget<CIntObject>("buttonTurnOptions"))
-			buttonTurnOptions->setEnabled(false);
 	}
 
 	if(auto textureCampaignOverdraw = widget<CFilledTexture>("textureCampaignOverdraw"))

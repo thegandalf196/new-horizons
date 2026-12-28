@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "Tournament.h"
+#include "TournamentSides.h"
 
 #include "../CPlayerState.h"
 #include "../StartInfo.h"
@@ -18,20 +19,6 @@
 
 namespace
 {
-/// The player's seat, or the first one when only the computer plays.
-PlayerColor firstSide(const StartInfo & start)
-{
-	const auto human = std::ranges::find_if(start.playerInfos, [](const auto & seat) { return seat.second.isControlledByHuman(); });
-	return human != start.playerInfos.end() ? human->first : start.playerInfos.begin()->first;
-}
-
-PlayerColor secondSide(const StartInfo & start, PlayerColor first, const std::optional<PlayerColor> & chosen)
-{
-	if(chosen && *chosen != first && start.playerInfos.contains(*chosen))
-		return *chosen;
-	return std::ranges::find_if(start.playerInfos, [first](const auto & seat) { return seat.first != first; })->first;
-}
-
 /// The hero that stays when a side has several: the one shown in the lobby, else the most experienced.
 ObjectInstanceID leadingHero(const std::vector<CGHeroInstance *> & heroes, HeroTypeID shown)
 {
@@ -68,8 +55,7 @@ void CGameState::openTournament()
 	if(seats.size() < 2 || map->battleOnly)
 		throw std::runtime_error("A tournament needs a map with at least two players");
 
-	const auto first = firstSide(*scenarioOps);
-	const auto second = secondSide(*scenarioOps, first, request->rival);
+	const auto [first, second] = *tournament::requestedSides(*scenarioOps);
 	tournamentMatch.emplace(first, second, request->days);
 
 	std::erase_if(seats, [this](const auto & seat) { return !tournamentMatch->isSide(seat.first); });

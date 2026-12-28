@@ -2,7 +2,7 @@
 
 ## Status
 
-A match option in the NH Options tab. The accepted gameplay rules are in the private
+A match option in the Options window of a new game (NH Options). The accepted gameplay rules are in the private
 design library; this page describes the engine side and the contracts that later steps
 build on.
 

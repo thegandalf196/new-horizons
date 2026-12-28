@@ -127,13 +127,16 @@ set(vcmiclientcommon_SRCS
 	lobby/CSavingScreen.cpp
 	lobby/CScenarioInfoScreen.cpp
 	lobby/CSelectionBase.cpp
-	lobby/TurnOptionsTab.cpp
 	lobby/ExtraOptionsTab.cpp
 	lobby/DifficultyCard.cpp
 	lobby/LobbyDifficulty.cpp
+	lobby/LobbyDefaultsKeeper.cpp
 	lobby/LobbyDifficultyRequest.cpp
+	lobby/LobbyOptionsWindow.cpp
+	lobby/MapFactsPanel.cpp
 	lobby/NewHorizonsLobbyDefaults.cpp
 	lobby/NewHorizonsOptionsRows.cpp
+	lobby/NewHorizonsOptionsRules.cpp
 	lobby/NewHorizonsOptionsTab.cpp
 	lobby/TournamentOptions.cpp
 	lobby/OptionsTab.cpp
@@ -297,6 +300,7 @@ set(vcmiclientcommon_SRCS
 	windows/CKingdomInterface.cpp
 	windows/KingdomHeroInfo.cpp
 	windows/CMapOverview.cpp
+	windows/MapPreview.cpp
 	windows/CMarketWindow.cpp
 	windows/CMessage.cpp
 	windows/CPuzzleWindow.cpp
@@ -583,15 +587,19 @@ set(vcmiclientcommon_HEADERS
 	lobby/CSavingScreen.h
 	lobby/CScenarioInfoScreen.h
 	lobby/CSelectionBase.h
-	lobby/TurnOptionsTab.h
 	lobby/ExtraOptionsTab.h
 	lobby/DifficultyCard.h
 	lobby/DifficultyCardLayout.h
+	lobby/LobbyDefaultsKeeper.h
 	lobby/LobbyDifficulty.h
+	lobby/LobbyOptionsLayout.h
+	lobby/LobbyOptionsWindow.h
+	lobby/MapFactsPanel.h
 	lobby/NewGameMode.h
 	lobby/NewHorizonsLobbyDefaults.h
 	lobby/NewHorizonsOptionsLayout.h
 	lobby/NewHorizonsOptionsRows.h
+	lobby/NewHorizonsOptionsRules.h
 	lobby/NewHorizonsOptionsTab.h
 	lobby/TournamentOptions.h
 	lobby/OptionsTab.h
@@ -791,6 +799,7 @@ set(vcmiclientcommon_HEADERS
 	windows/CKingdomInterface.h
 	windows/CMessage.h
 	windows/CMapOverview.h
+	windows/MapPreview.h
 	windows/CMarketWindow.h
 	windows/CPuzzleWindow.h
 	windows/CJournalWindow.h
