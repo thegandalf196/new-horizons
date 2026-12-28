@@ -695,10 +695,10 @@
 					"status": "outside",
 					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of the forecast for the stack Mirror Scales turn a spell onto, not the bonus."
 				},
-				"lib/battle/CBattleInfoCallback.cpp": {
-					"count": 2,
+				"lib/battle/CreatureWishes.cpp": {
+					"count": 1,
 					"status": "outside",
-					"reason": "The spell identifier SpellID::MAGIC_MIRROR in the list of beneficial spells a creature may cast, not the bonus."
+					"reason": "The spell identifier SpellID::MAGIC_MIRROR, not the bonus: a creature's random blessing leaves the spell out when the enemy has no hero. It reads no protection and rolls nothing."
 				},
 				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": {
 					"count": 1,
