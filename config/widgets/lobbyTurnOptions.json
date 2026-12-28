@@ -15,19 +15,16 @@
 			"type": "multiLineLabel",
 			"font": "tiny",
 			"alignment": "left",
-			"color": "white",
-			"rect": {"x": 0, "y": 0, "w": 308, "h": 26}
+			"color": "white"
 		},
 		"timeInput" : {
 			"type": "textInput",
 			"alignment": "center",
 			"text": "00:00",
-			"rect": {"x": 0, "y": 0, "w": 86, "h": 23},
 			"offset": {"x": 0, "y": 0}
 		},
 		"timeInputBackground" : {
-			"type": "boxWithBackground",
-			"rect": {"x": 0, "y": 0, "w": 86, "h": 23}
+			"type": "boxWithBackground"
 		}
 	},
 

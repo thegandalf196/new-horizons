@@ -133,6 +133,8 @@ void CLobbyScreen::createMatchButtons()
 	if(hasTwoSteps())
 		buttonNext = std::make_shared<CButton>(MAIN_BUTTON, AnimationPath::builtin("SCNRNEX.DEF"),
 			CButton::tooltip("", LIBRARY->generaltexth->translate("vcmi.lobby.next.help")), [this]() { toggleTab(tabOpt); }, EShortcut::LOBBY_ADDITIONAL_OPTIONS);
+	if(buttonNext)
+		buttonNext->setImageOrder(0, 1, 0, 0); // it has no picture of its own for a blocked button
 }
 
 void CLobbyScreen::createModeControls(ESelectionScreen screenType)
