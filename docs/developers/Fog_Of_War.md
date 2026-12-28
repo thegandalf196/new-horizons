@@ -60,6 +60,9 @@ At stage 2 the map, the world view and the minimap show the objects as the playe
 - `MapRendererContextState` holds the objects that are drawn. It starts from
   `CGameInfoCallback::getKnownObjects`, and `shownObject` finds the picture for an id: the
   stand-in, or the live object.
+- The puzzle map needs no memory: it draws the terrain and the scenery, never an object that
+  can be visited. The View spells list objects as they are now, but only on unexplored land
+  (`ViewWorldEffect`); on explored land they show what the player remembers.
 - `MapViewController::followMemory` runs before the map is drawn. When `getMemoryRevision`
   has changed it exchanges the objects that the player now knows otherwise. An object in an
   animation is left alone until the animation ends.
