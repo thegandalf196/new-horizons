@@ -168,13 +168,15 @@ function Select-CompleteFolder {
     $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
     $dialog.Description = 'Select your installed, legitimate Heroes III Complete folder (containing Data, Maps and Mp3), or its Data folder. Files will be copied, not modified.'
     $dialog.ShowNewFolderButton = $false
+    $owner = New-NHDialogOwner 'New Horizons setup'
     try {
-        if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
             return $dialog.SelectedPath
         }
         return $null
     } finally {
         $dialog.Dispose()
+        if ($null -ne $owner) { $owner.Dispose() }
     }
 }
 
@@ -445,7 +447,9 @@ try {
     [Console]::Error.WriteLine('Setup failures prevent launch. Check free space/permissions and README-New-Horizons.txt. Do not use administrator mode.')
     if ($env:NH_WINDOWS_BOOTSTRAP_UI -eq '1') {
         Initialize-NHWindowsLook
-        $null = [Windows.Forms.MessageBox]::Show($_.Exception.Message, 'New Horizons setup')
+        $owner = New-NHDialogOwner 'New Horizons setup'
+        try { $null = [Windows.Forms.MessageBox]::Show([Windows.Forms.IWin32Window]$owner, $_.Exception.Message, 'New Horizons setup') }
+        finally { if ($null -ne $owner) { $owner.Dispose() } }
     }
     $launchExitCode = 1
 } finally {

@@ -761,6 +761,8 @@ function Test-NHLauncherAutoCheck([string]$Track = 'stable') {
 function Show-NHPlayerLauncher([string]$Original, [string]$CodeRoot = '') {
     # CodeRoot is this launcher's own package; it differs from Original after a hand-over.
     if (-not $CodeRoot) { $CodeRoot = $Original }
+    # Pinning any window of this launcher or of the setup and game it starts pins this EXE.
+    $env:NH_LAUNCHER_ENTRY = Join-Path (Split-Path -Parent $Original) 'new-horizons.exe'
     Start-NHLauncherSession $CodeRoot
     # The launcher opens on the track the player last started the game on when this
     # installation has it, else on the track the installation was published on.

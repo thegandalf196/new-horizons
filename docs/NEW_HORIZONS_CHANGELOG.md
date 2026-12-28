@@ -9,6 +9,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Interface
+
+- **The Windows launcher shows the game's icon on the taskbar.** It showed the PowerShell
+  icon. Setup shows its own icon, and pinning either one pins the right program.
+
 ## 0.97.0-beta.3 — Released 2026-12-28
 
 A New Game Menu and Creature Spells
