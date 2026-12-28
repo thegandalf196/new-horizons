@@ -177,7 +177,7 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::FightSchedule ini
 		schedule.setHeroReturns(returns);
 		submit();
 	});
-	addLabel(MARGIN + 28, y, returnName);
+	addLabel(MARGIN + 35, y, returnName);
 	buttonOk = std::make_shared<CButton>(Point(pos.w / 2 - 32, pos.h - 44), AnimationPath::builtin("MuBchck"), CButton::tooltip(),
 		[this]() { close(); }, EShortcut::GLOBAL_RETURN);
 	refreshDays();
