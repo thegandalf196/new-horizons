@@ -102,6 +102,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ### Interface
 
+- **Saves from a newer version are kept.** After going back a version, Load Game offered to
+  delete them. It now lists them in grey as "made by a newer version", and never offers to
+  delete them. For saves too old to load, the question names their number and folder, and
+  Enter or Escape keeps them. Damaged saves are left out of the list and are not deleted either.
 - **The Windows launcher shows the game's icon on the taskbar.** It showed the PowerShell
   icon. Setup shows its own icon, and pinning either one pins the right program.
 - **Updates on Windows also renew the programs you open.** An updated installation kept its

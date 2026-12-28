@@ -1155,6 +1155,7 @@ set(lib_MAIN_SRCS
 
 	serializer/CLoadFile.cpp
 	serializer/GameSaveReader.cpp
+	serializer/SaveFormatError.cpp
 	serializer/CMemorySerializer.cpp
 	serializer/GameConnection.cpp
 	serializer/PreparedGameConnectionBatch.cpp
@@ -2366,6 +2367,7 @@ set(lib_MAIN_HEADERS
 	serializer/BinarySerializer.h
 	serializer/CLoadFile.h
 	serializer/GameSaveReader.h
+	serializer/SaveFormatError.h
 	serializer/CMemorySerializer.h
 	serializer/PointerTables.h
 	serializer/GameConnection.h

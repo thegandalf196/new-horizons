@@ -148,6 +148,7 @@ set(test_SRCS
 		../client/lobby/LobbyDifficulty.cpp
 		client/SaveOpeningOrderTest.cpp
 		client/MapPictureCacheTest.cpp
+		client/SaveReadingTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
 		client/NewHorizonsOptionsLayoutTest.cpp
 		../client/lobby/MapPictureCache.cpp

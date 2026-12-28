@@ -178,6 +178,19 @@ void CInfoWindow::showYesNoDialog(const std::string & text, const TCompsInfo & c
 	ENGINE->windows().pushWindow(temp);
 }
 
+void CInfoWindow::showYesNoDialogSafely(const std::string & text, const CFunctionList<void()> & onYes)
+{
+	const std::vector<std::pair<AnimationPath, CFunctionList<void()>>> choices = {
+		{AnimationPath::builtin("IOKAY.DEF"), nullptr},
+		{AnimationPath::builtin("ICANCEL.DEF"), nullptr}
+	};
+	auto window = std::make_shared<CInfoWindow>(text, PlayerColor(1), TCompsInfo(), choices);
+	window->buttons[0]->addCallback(onYes);
+	window->buttons[0]->assignedKey = EShortcut::NONE;
+	window->buttons[1]->assignedKey = EShortcut::GLOBAL_RETURN;
+	ENGINE->windows().pushWindow(window);
+}
+
 std::shared_ptr<CInfoWindow> CInfoWindow::create(const std::string & text, PlayerColor playerID, const TCompsInfo & components, const std::string & details)
 {
 	std::vector<std::pair<AnimationPath, CFunctionList<void()>>> pom;

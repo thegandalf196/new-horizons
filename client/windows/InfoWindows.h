@@ -60,6 +60,8 @@ public:
 	//use only before the game starts! (showYesNoDialog in GAME->interface() must be used then)
 	static void showInfoDialog(const std::string & text, const TCompsInfo & components, PlayerColor player = PlayerColor(1));
 	static void showYesNoDialog(const std::string & text, const TCompsInfo & components, const CFunctionList<void()> & onYes, const CFunctionList<void()> & onNo, PlayerColor player = PlayerColor(1));
+	/// For what can not be undone: Enter and Escape both decline, and only a click on the check mark accepts
+	static void showYesNoDialogSafely(const std::string & text, const CFunctionList<void()> & onYes);
 	static std::shared_ptr<CInfoWindow> create(const std::string & text, PlayerColor playerID = PlayerColor(1), const TCompsInfo & components = TCompsInfo(), const std::string & details = {});
 
 	/// create text from title and description: {title}\n\n description
