@@ -62,13 +62,28 @@ public:
 	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
 };
 
-TEST_F(LobbyDifficultyHelpTest, ResourcesSayWhoseTheyAreAndThatIncomeStays)
+const std::string EVERY_STEP = "\n"
+	"\nLavish: 30000 Gold, 30 Wood and Ore, 15 of each other"
+	"\nAmple: 20000 Gold, 20 Wood and Ore, 10 of each other"
+	"\nFair: 15000 Gold, 15 Wood and Ore, 7 of each other"
+	"\nMeagre: 10000 Gold, 10 Wood and Ore, 4 of each other"
+	"\nNone: nothing";
+
+TEST_F(LobbyDifficultyHelpTest, ResourcesSayWhoseTheyAreAndWhatEveryStepGives)
 {
 	const auto & translator = *LIBRARY->generaltexth;
-	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::HUMAN, translator), "{Your Starting Resources}\n\n"
-		"Sets the resources you have on the first day; your income stays the same.");
-	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::COMPUTER, translator), "{Computer's Starting Resources}\n\n"
-		"Sets the resources each computer player has on the first day; its income and how well it plays stay the same.");
+	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::HUMAN, EStartingResources::AMPLE, translator), "{Your Starting Resources}\n\n"
+		"Sets the resources you have on the first day; your income stays the same.\n\n"
+		"{Ample}: you start with 20000 Gold, 20 Wood and Ore, 10 of each other." + EVERY_STEP);
+	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::COMPUTER, EStartingResources::NONE, translator), "{Computer's Starting Resources}\n\n"
+		"Sets the resources each computer player has on the first day; its income and how well it plays stay the same.\n\n"
+		"{None}: each computer player starts with nothing." + EVERY_STEP);
+}
+
+TEST_F(LobbyDifficultyHelpTest, WithoutAKnownStepOnlyTheTableIsShown)
+{
+	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::COMPUTER, std::nullopt, *LIBRARY->generaltexth), "{Computer's Starting Resources}\n\n"
+		"Sets the resources each computer player has on the first day; its income and how well it plays stay the same." + EVERY_STEP);
 }
 
 TEST_F(LobbyDifficultyHelpTest, AnOlderMatchNamesNoStepForTheComputer)
@@ -108,6 +123,6 @@ TEST(DifficultyCardLayout, EachBoxOfResourcesHoldsItsRowsAndNoneOverlap)
 	EXPECT_EQ(STRIPS[2].source, STRIPS[6].source) << "both boxes have one frame";
 	EXPECT_LT(PREVIOUS_LEFT + ARROW_SIZE, NEXT_LEFT);
 	EXPECT_LT(NEXT_LEFT + ARROW_SIZE, WIDTH);
-	EXPECT_LE(ARROW_TOP + ARROW_SIZE, AMOUNTS_TOP);
-	EXPECT_LE(AMOUNTS_TOP + 18, RESOURCES_HEIGHT);
+	EXPECT_GT(ARROW_TOP, 0);
+	EXPECT_LT(ARROW_TOP + ARROW_SIZE, RESOURCES_HEIGHT);
 }

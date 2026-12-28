@@ -33,6 +33,32 @@ std::string text(const std::string & id, const ITranslator & translator)
 	return MetaString::createFromTextID(id).toString(&translator);
 }
 
+std::string amounts(EStartingResources choice, const ITranslator & translator)
+{
+	const ResourceSet given = difficultyChoices::startingAmounts(choice);
+	if(!given.nonZero())
+		return text("vcmi.lobby.startingResources.nothing", translator);
+
+	const auto wood = given[EGameResID::WOOD];
+	const auto mercury = given[EGameResID::MERCURY];
+	// A mod may set every amount apart.
+	const bool even = wood == given[EGameResID::ORE] && mercury == given[EGameResID::SULFUR]
+		&& mercury == given[EGameResID::CRYSTAL] && mercury == given[EGameResID::GEMS];
+	MetaString result = MetaString::createFromTextID(even
+		? "vcmi.lobby.startingResources.amounts" : "vcmi.lobby.startingResources.amountsListed");
+	result.replaceNumber(given[EGameResID::GOLD]);
+	if(even)
+	{
+		result.replaceNumber(wood);
+		result.replaceNumber(mercury);
+		return result.toString(&translator);
+	}
+	for(const auto resource : {EGameResID::WOOD, EGameResID::ORE, EGameResID::MERCURY, EGameResID::SULFUR,
+		EGameResID::CRYSTAL, EGameResID::GEMS})
+		result.replaceNumber(given[resource]);
+	return result.toString(&translator);
+}
+
 /// The title of a line as the heading of its help, without the colon.
 std::string heading(std::string title)
 {
@@ -92,7 +118,21 @@ std::string lobbyDifficulty::asSaved(const ITranslator & translator)
 	return text("vcmi.lobby.computerStartingResources.asSaved", translator);
 }
 
-std::string lobbyDifficulty::help(EResourceOwner owner, const ITranslator & translator)
+std::string lobbyDifficulty::help(EResourceOwner owner, std::optional<EStartingResources> chosen, const ITranslator & translator)
 {
-	return heading(title(owner, translator)) + text(textId(owner) + ".help", translator);
+	std::string result = heading(title(owner, translator)) + text(textId(owner) + ".help", translator);
+	if(chosen)
+	{
+		MetaString line = MetaString::createFromTextID(textId(owner) + ".chosen");
+		line.replaceRawString(name(*chosen, translator));
+		line.replaceRawString(amounts(*chosen, translator));
+		result += "\n\n" + line.toString(&translator);
+	}
+	result += "\n";
+	for(int step = 0; step < static_cast<int>(EStartingResources::COUNT); ++step)
+	{
+		const auto choice = static_cast<EStartingResources>(step);
+		result += "\n" + name(choice, translator) + ": " + amounts(choice, translator);
+	}
+	return result;
 }

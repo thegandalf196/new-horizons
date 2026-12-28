@@ -10,36 +10,30 @@
 #include "../gui/CIntObject.h"
 #include "../../lib/DifficultyChoices.h"
 
-class CAnimImage;
 class CButton;
 class CLabel;
 class LRClickableArea;
 
-/// One box of the difficulty card: an arrow line for the starting resources of one kind of player,
-/// with the amounts of the chosen step under it. Where it stands is for the card to decide.
+/// One line of the difficulty card: the starting resources of one kind of player, chosen with arrows.
+/// Its help lists what each step gives. Where it stands is for the card to decide.
 class StartingResourcesPanel : public CIntObject
 {
-	/// Wood, Mercury, Ore, Sulfur, Crystal, Gems and Gold, as the amounts are shown.
-	static constexpr size_t AMOUNTS = 7;
-
 	EResourceOwner owner;
-	/// What each step gives.
-	std::array<ResourceSet, static_cast<size_t>(EStartingResources::COUNT)> given;
+	/// Empty while no step is known.
+	std::optional<EStartingResources> shown;
 	std::shared_ptr<CLabel> title;
 	std::shared_ptr<CLabel> stepName;
 	/// Absent when nothing can be chosen.
 	std::shared_ptr<CButton> previous;
 	std::shared_ptr<CButton> next;
-	std::array<std::shared_ptr<CAnimImage>, AMOUNTS> icons;
-	std::array<std::shared_ptr<CLabel>, AMOUNTS> amounts;
 	/// Right-click on anything but the arrows, which have the same help.
 	std::vector<std::shared_ptr<LRClickableArea>> helpAreas;
 
 	void createLine(bool selectable);
-	void createAmounts();
 	void createHelp();
-	/// Asks the host for the step before or after the one it has.
+	/// Asks the host for a richer (1) or poorer (-1) step than the one it has.
 	void change(int direction);
+	void show(std::optional<EStartingResources> choice, const std::string & name);
 
 public:
 	/// `position` is the top left corner of the box, inside the parent.

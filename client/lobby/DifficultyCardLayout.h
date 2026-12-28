@@ -19,14 +19,14 @@ inline constexpr int WIDTH = scenarioCardLayout::WIDTH;
 inline constexpr std::array<scenarioCardLayout::Strip, 9> STRIPS = {{
 	{429, 68}, // map difficulty, chess pieces and rating
 	{421, 7},
-	{277, 43}, {330, 2}, // resources of the player
+	{277, 27}, {330, 2}, // resources of the player
 	{332, 1}, {276, 1},
-	{277, 43}, {330, 2}, // resources of the computer
-	{332, 1}
+	{277, 27}, {330, 2}, // resources of the computer
+	{389, 2}
 }};
-/// Whole height of the card. A screen that places it leaves this much room.
+/// Whole height of the card. A screen that places it leaves this much room; the buttons of the one-step lobby begin 144 pixels below its top.
 inline constexpr int HEIGHT = scenarioCardLayout::stripsHeight(STRIPS);
-static_assert(HEIGHT == 168);
+static_assert(HEIGHT == 137);
 
 inline constexpr int HEADING_TOP = 1;
 inline constexpr int MAP_DIFFICULTY_LEFT = 19;
@@ -43,17 +43,12 @@ inline constexpr int HUMAN_RESOURCES_TOP = scenarioCardLayout::stripsHeight(std:
 inline constexpr int COMPUTER_RESOURCES_TOP = scenarioCardLayout::stripsHeight(std::span(STRIPS).first(6));
 inline constexpr int RESOURCES_HEIGHT = STRIPS[2].height + STRIPS[3].height;
 
-/// Inside each box of resources: title, arrow, step and arrow on one line, the amounts under it.
-inline constexpr int LINE_CENTER = 13;
+/// Inside each box of resources: title, arrow, step and arrow on one line.
+inline constexpr int LINE_CENTER = 14;
 inline constexpr int TITLE_LEFT = 11;
 inline constexpr int ARROW_SIZE = 16;
 inline constexpr int ARROW_TOP = LINE_CENTER - ARROW_SIZE / 2;
 inline constexpr int PREVIOUS_LEFT = 217;
 inline constexpr int NEXT_LEFT = 319;
 inline constexpr int STEP_CENTER = (PREVIOUS_LEFT + ARROW_SIZE + NEXT_LEFT) / 2;
-
-inline constexpr int AMOUNTS_LEFT = 7;
-inline constexpr int AMOUNTS_RIGHT = 334;
-inline constexpr int AMOUNTS_TOP = 24;
-inline constexpr int AMOUNT_TEXT_GAP = 23;
 }

@@ -13,12 +13,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **The difficulty is now three choices.** Under **Computer's Play** a chess piece sets how
   well the computer plays. **Your Starting Resources** and **Computer's Starting Resources**
-  are Lavish, Ample, Fair, Meagre or None, each on its own. Right-click explains each one.
+  are Lavish, Ample, Fair, Meagre or None, each on its own. Choose them with the
+  arrows; right-click explains each one and lists what every step gives.
 - **The pieces do not play differently yet.** That comes in a later beta. For now the
   piece only decides which objects and events appear on maps that make them depend on
   the difficulty.
 - **The steps give the same to you and to the computer:** 30,000, 20,000, 15,000, 10,000 or no
-  Gold, with other resources to match. The card shows the amounts of both.
+  Gold, with other resources to match.
 - **The difficulty no longer changes the computer's income.** Pawn took a quarter of its Gold;
   Queen and King added a quarter and a half, and other resources. Wandering creatures also no
   longer flee more easily on the lowest level. For a richer or poorer computer, set its
