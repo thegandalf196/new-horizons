@@ -27,12 +27,13 @@ retains the package, tools, manifests and records. Calling an export reference,
 development-only or superseded is not permission to publish it as a loose image.
 This includes deliberate original-based modifications and finished composites.
 
-The supplied application icon has a specific platform-bootstrap exception:
-`clientapp/icons/new-horizons.ico` is embedded in the Windows executable, and
-the nine `new-horizons.<size>x<size>.png` derivatives serve Linux desktop lookup
-before the engine mounts NHART. Their hashes, conversion and authorization are
-recorded in `assets/new-horizons/platform-icon-provenance.json`, retained with
-the package notices. The source master and review previews remain local; this
+The application icons have a specific platform-bootstrap exception:
+`clientapp/icons/new-horizons.ico` is embedded in the Windows game executables,
+`clientapp/icons/new-horizons-setup.ico` in the Windows `Setup.exe`, and the nine
+`new-horizons.<size>x<size>.png` derivatives serve Linux desktop lookup before
+the engine mounts NHART. Their hashes, conversion and origin are recorded in
+`assets/new-horizons/platform-icon-provenance.json`, retained with the package
+notices. The source masters and review previews remain local; this
 exception does not permit loose runtime-art collections.
 
 Before removing tracked artwork, preserve and SHA256-verify recoverable copies

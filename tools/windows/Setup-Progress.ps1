@@ -4,7 +4,7 @@
 # Every launcher and setup window shares one Windows 10/11 look whose palette,
 # title and spacing follow the Linux launcher (tools/linux/PortableLauncherWindow.py).
 if (-not (Get-Variable -Name NHLook -Scope Script -ErrorAction Ignore)) {
-    $script:NHLook = @{Ready=$false; Native=$null; Icon=$null; Root=$PSScriptRoot; Serif=$null}
+    $script:NHLook = @{Ready=$false; Native=$null; Icon=$null; IconFile=$null; Root=$PSScriptRoot; Serif=$null}
 }
 $script:NHLookColors = @{Window='#120e0a'; Text='#efe3c4'; Title='#e2c47c'; Version='#cbb98e'; Beta='#9fc6d6';
     Button='#2e2419'; ButtonText='#f0e3c3'; Border='#a8884f'; Frame='#8c7446'; Hover='#463826'; Pressed='#5a4630';
@@ -95,11 +95,13 @@ function New-NHLookSerif([single]$Size, [bool]$Bold = $false) {
 }
 
 function Get-NHLookIcon {
-    # The game icon embedded in new-horizons.exe beside these scripts.
+    # The game icon embedded in new-horizons.exe beside these scripts. A setup run
+    # names Setup.exe in IconFile; packages without it keep the game icon.
     if ($null -eq $script:NHLook.Icon) {
         $script:NHLook.Icon = $false
         try {
-            $exe = Join-Path $script:NHLook.Root 'new-horizons.exe'
+            $exe = $script:NHLook['IconFile']
+            if (-not $exe -or -not [IO.File]::Exists($exe)) { $exe = Join-Path $script:NHLook.Root 'new-horizons.exe' }
             if ([IO.File]::Exists($exe)) { $script:NHLook.Icon = [Drawing.Icon]::ExtractAssociatedIcon($exe) }
         } catch { }
     }

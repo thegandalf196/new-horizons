@@ -6,7 +6,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 get_filename_component(NH_ENTRY_SOURCE_ROOT "../.." ABSOLUTE)
 
-function(nh_windows_entry target output description)
+function(nh_windows_entry target output description icon)
 	add_executable(${target} WIN32 NewHorizonsBootstrap.cpp BootstrapArguments.h)
 	set_target_properties(${target} PROPERTIES
 		OUTPUT_NAME "${output}"
@@ -19,7 +19,7 @@ function(nh_windows_entry target output description)
 	set(VCMI_FILE_DESCRIPTION "${description}")
 	set(VCMI_ORIGINAL_FILENAME "${output}.exe")
 	set(VCMI_PROJECT_NAME "New Horizons")
-	set(VCMI_ICON_RESOURCE "IDI_ICON1 ICON \"${NH_ENTRY_SOURCE_ROOT}/clientapp/icons/new-horizons.ico\"")
+	set(VCMI_ICON_RESOURCE "IDI_ICON1 ICON \"${NH_ENTRY_SOURCE_ROOT}/clientapp/icons/${icon}\"")
 	configure_file("${NH_ENTRY_SOURCE_ROOT}/win/WindowsFileInfo.rc.in"
 		"${CMAKE_CURRENT_BINARY_DIR}/${target}VersionInfo.rc" @ONLY)
 	target_sources(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/${target}VersionInfo.rc")
@@ -29,6 +29,6 @@ function(nh_windows_entry target output description)
 	install(TARGETS ${target} RUNTIME DESTINATION bootstrap)
 endfunction()
 
-nh_windows_entry(nhWindowsBootstrap new-horizons "New Horizons portable entry point")
-nh_windows_entry(nhWindowsSetup Setup "New Horizons original asset selection")
+nh_windows_entry(nhWindowsBootstrap new-horizons "New Horizons portable entry point" new-horizons.ico)
+nh_windows_entry(nhWindowsSetup Setup "New Horizons original asset selection" new-horizons-setup.ico)
 target_compile_definitions(nhWindowsSetup PRIVATE NH_SETUP_ONLY)

@@ -18,6 +18,7 @@ $launchExitCode = 0
 . (Join-Path $PSScriptRoot 'Setup-Progress.ps1')
 . (Join-Path $PSScriptRoot 'Complete-Assets.ps1')
 . (Join-Path $PSScriptRoot 'Track-Data.ps1')
+if ($SetupOnly) { $script:NHLook['IconFile'] = Join-Path (Split-Path -Parent $PSScriptRoot) 'Setup.exe' }
 $importProgress = $null
 
 function Test-ReportableGameExit {

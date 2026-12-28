@@ -15,7 +15,7 @@ credits. No license or source notice is removed.
 
 ## Application icon boundary
 
-The supplied New Horizons product icon is embedded in `clientapp/icons/new-horizons.ico` and nine Linux desktop derivatives. Exact authorization/conversion/hash provenance is in `assets/new-horizons/platform-icon-provenance.json`; authoring masters and reviews remain private. This is a narrow pre-NHART platform-bootstrap exception, not permission for loose runtime artwork or redistribution of purchaser originals.
+The game icon is a shield with the initials NH. `clientapp/icons/new-horizons.ico` is embedded in both Windows `new-horizons.exe` programs, and nine PNG sizes serve the Linux desktop entry. The Windows `Setup.exe` has its own icon, `clientapp/icons/new-horizons-setup.ico`; the setup windows take it from that program and fall back to the game icon when it is absent. All are transparent outside the drawn object. Exact origin/conversion/hash provenance is in `assets/new-horizons/platform-icon-provenance.json`; authoring masters and reviews remain private. This is a narrow pre-NHART platform-bootstrap exception, not permission for loose runtime artwork or redistribution of purchaser originals.
 
 ## Integration and acceptance
 

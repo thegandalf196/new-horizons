@@ -31,6 +31,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   portrait has the hero's level and a bar with the progress to the next one.
   Right-click it for the exact numbers. On low screens without room for the row, the
   level stands beside the name and a thinner bar below the attributes.
+- **New Horizons has a new icon, and the installer its own.** The game's is a shield with
+  the initials NH.
 
 ### Tournament mode
 
