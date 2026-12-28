@@ -343,9 +343,11 @@ TinyH3MBuilder & TinyH3MBuilder::resource(const int3 & pos, GameResID resource, 
 	return *this;
 }
 
-TinyH3MBuilder & TinyH3MBuilder::pandora(const int3 & pos)
+TinyH3MBuilder & TinyH3MBuilder::pandora(const int3 & pos, int32_t movementMode, int32_t movementAmount)
 {
 	ObjectSpec spec;
+	spec.movementMode   = movementMode;
+	spec.movementAmount = movementAmount;
 	spec.id            = Obj::PANDORAS_BOX;
 	spec.subid         = MapObjectSubID(0);
 	spec.position      = pos;
@@ -666,8 +668,9 @@ uint32_t TinyH3MBuilder::registerTemplate(MapObjectID id, MapObjectSubID subid)
 
 std::vector<uint8_t> TinyH3MBuilder::build()
 {
-	if(format == EMapFormat::HOTA && hotaFormatVersion > 3)
-		throw std::runtime_error("TinyH3MBuilder: only HotA sub-format versions 0..3 are implemented");
+	const bool onlyBoxes = std::ranges::all_of(objects, [](const ObjectSpec & object) { return object.id == Obj::PANDORAS_BOX; });
+	if(format == EMapFormat::HOTA && hotaFormatVersion > 3 && (hotaFormatVersion != 5 || !onlyBoxes))
+		throw std::runtime_error("TinyH3MBuilder: only HotA sub-format versions 0..3, and 5 with nothing but boxes, are implemented");
 
 	TinyH3MWriter w;
 	auto features = featuresFor(format, hotaFormatVersion);
@@ -729,8 +732,12 @@ void TinyH3MBuilder::writeHeader(TinyH3MWriter & w) const
 		}
 		if(features.levelHOTA2)
 			w.writeUInt32(static_cast<uint32_t>(features.terrainsCount));
-		// levelHOTA5+ header blocks (town-types/difficulty mask, hire-defeated, ...)
-		// are not emitted: only HotA versions 0..3 are supported by the builder.
+		if(features.levelHOTA5)
+		{
+			w.writeUInt32(static_cast<uint32_t>(features.factionsCount));
+			w.writeInt8(31); // every difficulty allowed
+		}
+		// levelHOTA7+ header blocks (hire-defeated, ...) are not emitted.
 	}
 
 	// areAnyPlayers must be false when no human/computer can play any color, otherwise
@@ -868,7 +875,8 @@ void TinyH3MBuilder::writeMapOptions(TinyH3MWriter & w) const
 		w.writeInt32(0);    // combinedArtifactsCount = none banned (no bitmask bytes follow)
 	if(features.levelHOTA3)
 		w.writeInt32(-1);   // roundLimit = no limit
-	// levelHOTA5+ per-player hero-recruitment block not emitted (versions 0..3 only).
+	if(features.levelHOTA5)
+		w.skipZero(PlayerColor::PLAYER_LIMIT_I); // hero recruitment blocked, per player
 }
 
 void TinyH3MBuilder::writeAllowedArtifacts(TinyH3MWriter & w) const
@@ -914,7 +922,7 @@ void TinyH3MBuilder::writePredefinedHeroes(TinyH3MWriter & w) const
 	//   non-SOD: nothing to emit.
 	//   SOD: one `customised` bool per hero (all false = no overrides).
 	//   HOTA0+: prefix with uint32 heroesCount.
-	//   HOTA5+: trailing per-hero block (not emitted; versions 0..3 only).
+	//   HOTA5+: trailing per-hero block, empty as the count is 0.
 	if(!features.levelSOD)
 		return;
 
@@ -1062,8 +1070,8 @@ void TinyH3MBuilder::writeObjects(TinyH3MWriter & w) const
 				if(features.levelHOTA5)
 				{
 					w.skipZero(1);                                     // readPandora: unknown, always 0
-					w.writeInt32(0);                                   // movement mode: 0 = give
-					w.writeInt32(0);                                   // movement amount
+					w.writeInt32(obj.movementMode);                    // 0 = give
+					w.writeInt32(obj.movementAmount);
 				}
 				if(features.levelHOTA6)
 					w.writeInt32(31);                                  // allowed difficulties; reader rejects 0

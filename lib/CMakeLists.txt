@@ -1264,6 +1264,7 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsMagicalMemory.cpp
 	spells/NewHorizonsSorcerySpells.cpp
 	spells/SorcerySpellPresentation.cpp
+	spells/CoreSpellPresentation.cpp
 	spells/NewHorizonsMetamagicArea.cpp
 	spells/SpellEffectScalingProfile.cpp
 	spells/SpellCastDuration.cpp

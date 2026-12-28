@@ -62,6 +62,8 @@ jobs:
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_pointer_order.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_order_effects.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_faction_skill_first.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_movement_scale.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_spell_texts.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_test_inventory.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_profile_isolation.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_text_line_endings.py
@@ -129,6 +131,8 @@ jobs:
           "$PYTHON" -B CI/check_pointer_order.py
           "$PYTHON" -B CI/check_order_effects.py
           "$PYTHON" -B CI/check_faction_skill_first.py
+          "$PYTHON" -B CI/check_movement_scale.py
+          "$PYTHON" -B CI/check_spell_texts.py
           "$PYTHON" -B tools/ci/source_export_policy.py
       - name: Validate changed Markdown
         if: steps.markdown.outputs.count != '0'

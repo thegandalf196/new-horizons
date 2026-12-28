@@ -23,6 +23,17 @@ namespace newHorizonsMovement
 constexpr int BASE_DAILY_MOVEMENT = 200;
 constexpr int ORTHOGONAL_STEP_COST = 10;
 constexpr int DIAGONAL_STEP_COST = 14;
+/// Flat amounts written for the original scale, where a straight step costs 100, are divided by this.
+constexpr int ORIGINAL_SCALE_DIVISOR = 10;
+
+/// An original-scale Movement amount on the New Horizons scale. The sign is kept and
+/// a fraction counts as a full point, so an amount other than zero never disappears.
+constexpr int fromOriginalScale(int amount)
+{
+	const std::int64_t magnitude = amount < 0 ? -static_cast<std::int64_t>(amount) : amount;
+	const auto scaled = static_cast<int>((magnitude + ORIGINAL_SCALE_DIVISOR - 1) / ORIGINAL_SCALE_DIVISOR);
+	return amount < 0 ? -scaled : scaled;
+}
 
 /// Read-only details for the current New Horizons daily Movement limit.
 /// Bounds preserve BonusList semantics: lowerBound comes from INDEPENDENT_MAX,

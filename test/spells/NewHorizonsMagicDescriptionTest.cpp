@@ -62,6 +62,8 @@ const CSpell * descriptionSpell(const char * key)
 	return id.toSpell();
 }
 
+constexpr auto blessText = "Target one friendly stack. It always rolls the maximum value of its normal creature damage range. "
+	"School rank neither raises that maximum nor makes the ordinary cast affect more stacks.";
 constexpr auto spellcraftSuffix = "\n\nSpellcraft: 110% of normal strength from Spell Power, applied after School rank.";
 }
 
@@ -296,10 +298,51 @@ TEST_F(NewHorizonsMagicPerkDescriptionTest, BlessDurationBonusesBenedictionAndSp
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_DURATION,
 		BonusSource::OTHER, 2, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::BLESS))));
 	const auto * spell = descriptionSpell("core:bless");
-	EXPECT_EQ(newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, 0), spell->getDescriptionTranslated(0)
+	EXPECT_EQ(newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, 0), std::string(blessText)
 		+ "\n\nCurrent ordinary duration: 2 rounds (combined Spell Power coefficient: 126.5%). "
 		"Current total before battle-only adjustments: 6 rounds. SPELL_DURATION modifier: 3. Benediction adds 1 round."
 		+ spellcraftSuffix);
+}
+
+TEST_F(NewHorizonsMagicDescriptionTest, DamageTextsStateTheSavedFormulaAtEveryRank)
+{
+	constexpr std::array<std::pair<const char *, const char *>, 10> expected{{
+		{"core:magicArrow", "20 + 1 x scaled Spell Power"}, {"core:iceBolt", "45 + 1 x scaled Spell Power"},
+		{"core:lightningBolt", "20 + 1.5 x scaled Spell Power"}, {"core:fireball", "25 + 0.8 x scaled Spell Power"},
+		{"core:frostRing", "55 + 1.1 x scaled Spell Power"}, {"core:landMine", "60 + 1.1 x scaled Spell Power"},
+		{"core:inferno", "70 + 1.2 x scaled Spell Power"}, {"core:fireWall", "40 + 1 x scaled Spell Power"},
+		{"core:meteorShower", "110 + 1.5 x scaled Spell Power"}, {"core:armageddon", "150 + 1.8 x scaled Spell Power"}}};
+	for(const auto & [key, formula] : expected)
+	{
+		const auto * spell = descriptionSpell(key);
+		for(int level = 0; level <= 3; ++level)
+		{
+			SCOPED_TRACE(std::string(key) + " rank " + std::to_string(level));
+			rank(spell, level);
+			const auto text = describe(spell, level);
+			EXPECT_NE(text.find(formula), std::string::npos) << text;
+			EXPECT_EQ(text.find("points more than"), std::string::npos) << text;
+			EXPECT_EQ(text.find("%DAMAGE"), std::string::npos) << text;
+			EXPECT_EQ(text.find("%STRUCTURE"), std::string::npos) << text;
+		}
+	}
+	EXPECT_NE(describe(descriptionSpell("core:meteorShower")).find("suffer 50% of that damage"), std::string::npos);
+	EXPECT_NE(describe(descriptionSpell("core:armageddon")).find("suffers 100% of that damage"), std::string::npos);
+	callback.rules["spells"]["core:iceBolt"]["directDamage"]["base"].Integer() = 7;
+	EXPECT_NE(describe(descriptionSpell("core:iceBolt")).find("Deals 7 + 1 x"), std::string::npos) << "The text follows the saved rules";
+}
+
+TEST_F(NewHorizonsMagicDescriptionTest, BlessAndTeleportDoNotPromiseTheOriginalRankEffects)
+{
+	for(int level = 0; level <= 3; ++level)
+	{
+		const auto * bless = descriptionSpell("core:bless");
+		rank(bless, level);
+		EXPECT_TRUE(describe(bless, level).starts_with(blessText)) << describe(bless, level);
+		const auto * teleport = descriptionSpell("core:teleport");
+		rank(teleport, level);
+		EXPECT_NE(describe(teleport, level).find("At every rank it passes walls, moats"), std::string::npos);
+	}
 }
 
 TEST_F(NewHorizonsMagicDescriptionTest, LivingArmorUsesCapturedPoolAndLifetimeAndKeepsMissingProfileFallback)

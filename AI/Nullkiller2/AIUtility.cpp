@@ -30,6 +30,7 @@
 #include "../../lib/mapObjects/MapObjects.h"
 #include "../../lib/mapObjects/Quest.h"
 #include "../../lib/mapping/TerrainTile.h"
+#include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/gameState/QuestInfo.h"
 #include "../../lib/IGameSettings.h"
 #include "../../lib/bonuses/Limiters.h"
@@ -462,11 +463,16 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 	switch (bonus->type)
 	{
 		case BonusType::MOVEMENT:
+		{
+			// A straight step costs 10 Movement; one percent of the daily pool is worth two points.
+			const int points = bonus->valType == BonusValueType::ADDITIVE_VALUE || bonus->valType == BonusValueType::BASE_NUMBER
+				? bonus->val : bonus->val * newHorizonsMovement::BASE_DAILY_MOVEMENT / 100;
 			if (bonus->subtype == BonusCustomSubtype::heroMovementLand)
-				return bonus->val * 20;
+				return points * 200;
 			if (bonus->subtype == BonusCustomSubtype::heroMovementSea)
-				return bonus->val * 10;
+				return points * 100;
 			return 0;
+		}
 		case BonusType::STACKS_SPEED:
 			return bonus->val * 5000; // reach only; Initiative has its own worth
 		case BonusType::MORALE:
@@ -635,6 +641,12 @@ int64_t getArtifactScoreForHero(const CGHeroInstance * hero, const CArtifactInst
 	}
 
 	return totalScore;
+}
+
+int straightStepCost(const CGHeroInstance & hero)
+{
+	constexpr int CLASSIC_STEP_COST = 100;
+	return hero.usesNewHorizonsMovement() ? newHorizonsMovement::ORTHOGONAL_STEP_COST : CLASSIC_STEP_COST;
 }
 
 bool isWeeklyRevisitable(const PlayerColor & playerID, const CGObjectInstance * obj)

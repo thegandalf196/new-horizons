@@ -18,6 +18,8 @@ namespace spells { class Spell; }
 // Internal presentation stages; consumers retain NewHorizonsMagic.h's API.
 namespace newHorizonsMagic::presentation
 {
+/// Original spells whose own text states numbers or limits the current rules replaced.
+bool describeCoreSpell(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);
 bool describeSorcerySpell(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);
 void applyBaseDescription(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);
 void applyContextualOverrides(std::string & result, const CGHeroInstance * hero, const spells::Spell * spell);

@@ -303,6 +303,8 @@ void applyBaseDescription(std::string & result, const CGHeroInstance * hero, con
 		return;
 	if(describeSorcerySpell(result, hero, spell))
 		return;
+	if(describeCoreSpell(result, hero, spell))
+		return;
 	if(describeMisfortune(result, hero, spell))
 		return;
 	if(describePolymorph(result, hero, spell))
@@ -367,7 +369,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"core:bless", "Make one friendly stack always roll its maximum creature damage."},
 	{"new-horizons:massBless", "Make all eligible friendly stacks always roll their maximum creature damage."},
 	{"core:chainLightning", "Strike one stack with lightning that jumps to nearby creatures, including allies, weakening with each jump."},
-	{"new-horizons:masterChainLightning", "Strike up to four stacks with lightning that jumps between nearby creatures, including allies, weakening with each jump."},
+	{"new-horizons:masterChainLightning", "Strike up to four stacks, or five from Advanced Havoc Magic, with lightning that jumps between nearby creatures, including allies, weakening with each jump."},
 	{"new-horizons:frailty", "Reduce one enemy stack's Creature Defense for the rest of battle; repeated casts strengthen the reduction."},
 	{"new-horizons:summonLivingArmor", "Summon temporary Living Armor with high Melee and Ranged Resistance that takes extra magical damage."},
 	{"new-horizons:focusMagic", "Enchant one friendly stack with +6/8/10 Ranged Attack, 3/4/5 ordinary ammo (Ammo Cart refills), Range 6 if it has none, and Magic Shot. On a unit that already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration)."},

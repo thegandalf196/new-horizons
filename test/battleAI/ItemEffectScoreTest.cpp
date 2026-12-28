@@ -58,3 +58,11 @@ TEST_F(ItemEffectScoreTest, EffectsForOtherCreaturesAreWorthNothing)
 		EXPECT_EQ(score(artifact), 0) << artifact;
 	EXPECT_GT(score("core:ogresClubOfHavoc"), 0);
 }
+
+TEST_F(ItemEffectScoreTest, MovementItemsAreWorthTheirShareOfTheDay)
+{
+	ASSERT_NO_FATAL_FAILURE(armyOf("core:swordsman"));
+	// 30 of about 200 points a day: as much as 300 of 2000 was worth on the original scale.
+	EXPECT_GE(score("core:bootsOfSpeed"), 30 * 200);
+	EXPECT_EQ(NK2AI::straightStepCost(*attackerSideHero), 10);
+}

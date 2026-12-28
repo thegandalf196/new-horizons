@@ -113,7 +113,7 @@ public:
 	const std::string & script() const { return mapScript; }
 
 	/// HotA sub-format version. Ignored unless the format is EMapFormat::HOTA.
-	/// Only versions 0..3 are emittable; higher values throw at build() time.
+	/// Versions 0..3 are emittable, and 5 for a map holding only Pandora's Boxes; others throw at build() time.
 	TinyH3MBuilder & hotaVersion(uint32_t version);
 
 	/// Mark a player as both human- and computer-playable. Required for any
@@ -178,7 +178,8 @@ public:
 	TinyH3MBuilder & resource(const int3 & pos, GameResID resource, uint32_t amount = 0);
 
 	/// Empty Pandora's Box - no message, guards or rewards.
-	TinyH3MBuilder & pandora(const int3 & pos);
+	/// Movement mode and amount are written from hotaVersion 5 on: give, take, nullify, set, replenish.
+	TinyH3MBuilder & pandora(const int3 & pos, int32_t movementMode = 0, int32_t movementAmount = 0);
 
 	/// Specific artifact pickup.
 	TinyH3MBuilder & artifact(const int3 & pos, ArtifactID artifact);
@@ -285,6 +286,8 @@ private:
 		uint16_t       monsterCount      = 0;
 		int8_t         monsterCharacter  = 0;
 		uint32_t       resourceAmount    = 0;
+		int32_t        movementMode      = 0; // PANDORAS_BOX
+		int32_t        movementAmount    = 0; // PANDORAS_BOX
 		HeroTypeID     heroType;            // HERO / RANDOM_HERO
 		SpellID        scrollSpell;         // SPELL_SCROLL
 		Quest          quest;               // QUEST_GUARD / QUEST_GATE

@@ -216,7 +216,8 @@ def base_metadata(settings, schools, skills, module_version):
                       'config/artifacts/newArtifacts.json',
                       'config/artifacts/reworkedArtifacts.json'],
         'factions': faction_patch_files,
-        'objects': ['config/objects/magicSpring.json', 'config/objects/primaryRewards.json'],
+        'objects': ['config/objects/magicSpring.json', 'config/objects/primaryRewards.json',
+                    'config/objects/scaledMovement.json'],
         'scripts': ['config/scripts/cabirRepair.json', 'config/scripts/genieLuck.json', 'config/scripts/frostMantle.json', 'config/scripts/devour.json'],
         'spells': [
             'config/spells/newHorizons.json',

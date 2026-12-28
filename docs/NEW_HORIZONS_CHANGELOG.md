@@ -99,6 +99,26 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The computer risks its tournament hero less.** It leaves neutral armies alone that are too
   strong for its hero, and keeps a wider margin in the last week before a fight, or with a
   small army when a beaten hero would be lost.
+- **Computer players value Movement items again.** They judged boots and gloves by the
+  original numbers, at a tenth of their worth.
+
+### Adventure map
+
+- **Places that give Movement no longer hand out days of it.** Their amounts were still
+  the original ones, although a step now costs a tenth as much. An Oasis gives 80
+  Movement instead of 800. A Fountain of Youth, Rally Flag, Watering Hole or Stables
+  gives 40 instead of 400. The Stables' weekly bonus is 40 a day and a Lighthouse adds 50
+  at sea. A starting hero has about 200 a day. Boxes, events and scripts of
+  imported maps that name an amount of Movement are converted the same way.
+
+### Spells
+
+- **Force Lance's description gives its real damage**: 100 + 2 x Spell Power, not 20 x.
+  The spell itself is unchanged.
+- **Damage spells state their formula.** Magic Arrow, Ice Bolt, Lightning Bolt, Fireball,
+  Frost Ring, Inferno, Meteor Shower, Armageddon, Land Mine and Fire Wall showed the
+  original game's text, with bonus damage at higher rank that they do not give. Bless
+  and Teleport no longer describe the original game's rank effects either.
 
 ### Interface
 

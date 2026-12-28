@@ -13612,7 +13612,8 @@
 	],
 	"objects": [
 		"config/objects/magicSpring.json",
-		"config/objects/primaryRewards.json"
+		"config/objects/primaryRewards.json",
+		"config/objects/scaledMovement.json"
 	],
 	"scripts": [
 		"config/scripts/cabirRepair.json",

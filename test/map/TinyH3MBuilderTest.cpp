@@ -27,6 +27,7 @@
 #include "../../lib/filesystem/CMemoryBuffer.h"
 #include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/CGPandoraBox.h"
 #include "../../lib/mapObjects/CGResource.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/ObjectTemplate.h"
@@ -1070,4 +1071,29 @@ TEST(TinyH3MBuilderTest, ExportCabirAndWispCompleteHandoffPreviewVMap)
 
 INSTANTIATE_TEST_SUITE_P(OriginalFormats, TinyH3MTownGarrisonTest,
 	::testing::Values(EMapFormat::ROE, EMapFormat::AB, EMapFormat::SOD));
+}
+
+TEST(TinyH3MBuilderTest, HotaBoxMovementIsReadOnTheNewHorizonsScale)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const std::array<int3, 5> places{int3(4, 4, 0), int3(8, 4, 0), int3(12, 4, 0), int3(16, 4, 0), int3(20, 4, 0)};
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::HOTA);
+	builder.hotaVersion(5).size(36, false).name("BoxMovement");
+	for(int mode = 0; mode < 5; ++mode)
+		builder.pandora(places[mode], mode, 500);
+	const auto loaded = loadMap(builder.buildAndDump("HotaBoxMovement"));
+	ASSERT_NE(loaded.map, nullptr);
+	constexpr std::array<int, 5> points{50, -50, 0, 50, 50};
+	constexpr std::array<int, 5> percentages{-1, -1, 0, 0, -1};
+	int found = 0;
+	for(const auto * box : loaded.map->getObjects<CGPandoraBox>())
+	{
+		const auto mode = std::ranges::find(places, box->anchorPos()) - places.begin();
+		ASSERT_LT(mode, 5);
+		const auto & reward = box->configuration.info.back().reward;
+		EXPECT_EQ(reward.movePoints, points[mode]) << "mode " << mode;
+		EXPECT_EQ(reward.movePercentage, percentages[mode]) << "mode " << mode;
+		++found;
+	}
+	EXPECT_EQ(found, 5);
 }
