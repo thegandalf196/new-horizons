@@ -256,7 +256,7 @@ class ConfluxFaerieAndNexusDataTest(unittest.TestCase):
         self.assertEqual(faerie['damage'], {'min': 2, 'max': 3})
         self.assertEqual(faerie['cost'], {'gold': 60})
         self.assertEqual((faerie['level'], faerie['growth'], faerie['upgrades']), (1, 14, []))
-        self.assertNotIn('initiative', faerie, 'Initiative follows Speed like the Pixie and Sprite')
+        self.assertNotIn('initiative', faerie, 'Initiative is copied from Speed, like the Pixie and Sprite')
         abilities = faerie['abilities']
         self.assertEqual(abilities['canFly'], {'type': 'FLYING'})
         self.assertEqual(abilities['noRetaliation'], {'type': 'BLOCKS_RETALIATION'})

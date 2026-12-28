@@ -976,6 +976,7 @@ set(test_SRCS
 		battle/LuckSerendipityStateTest.cpp
 		server/battles/NewHorizonsElementalOrbsTest.cpp
 		server/battles/CreatureWindowValuesTest.cpp
+		server/battles/OwnInitiativeTest.cpp
 		server/battles/NewHorizonsCabirRepairTest.cpp
 		spells/NewHorizonsIncomingElementDamageTest.cpp
 		server/battles/NewHorizonsMagicResistanceTest.cpp

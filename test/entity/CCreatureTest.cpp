@@ -50,11 +50,11 @@ TEST_F(CCreatureTest, RegistersIcons)
 	subject->registerIcons(cb);
 }
 
-TEST_F(CCreatureTest, BaseInitiativeFallsBackToBaseSpeed)
+TEST_F(CCreatureTest, BaseInitiativeIsNotReadFromSpeed)
 {
 	subject->addBonus(9, BonusType::STACKS_SPEED);
 	EXPECT_EQ(subject->getBaseSpeed(), 9);
-	EXPECT_EQ(subject->getBaseInitiative(), 9);
+	EXPECT_EQ(subject->getBaseInitiative(), 0) << "the loader, not the getter, copies Speed";
 }
 
 TEST_F(CCreatureTest, BaseInitiativeCanDifferFromBaseSpeed)

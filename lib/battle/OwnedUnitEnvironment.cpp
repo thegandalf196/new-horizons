@@ -246,7 +246,6 @@ std::shared_ptr<CUnitState> OwnedUnitEnvironment::acquireStateWithWarfareStatBon
 	loan->scratch.unit().bindStateEnvironment(loan->environment.get());
 	return std::shared_ptr<CUnitState>(loan, &loan->scratch.unit());
 }
-bool OwnedUnitEnvironment::unitSlowAffectsSpeed(const Unit * unit) const { return data->queries.unitSlowAffectsSpeed(unit); }
 int OwnedUnitEnvironment::unitAdditionalRetaliations(const Unit * unit) const { return data->queries.unitAdditionalRetaliations(unit); }
 int OwnedUnitEnvironment::unitBloodragePainIncrement(const Unit * unit) const { return data->queries.unitBloodragePainIncrement(unit); }
 bool OwnedUnitEnvironment::unitHasVeteranCohesion(const Unit * unit) const { return data->queries.unitHasVeteranCohesion(unit); }

@@ -49,7 +49,7 @@ TemporalFieldWindow::TemporalFieldWindow(TemporalFieldContext context_)
 	costLabel = std::make_shared<CLabel>(18, 119, FONT_SMALL, ETextAlignment::TOPLEFT,
 		Colors::WHITE, "");
 	magnitudeLabel = std::make_shared<CLabel>(18, 139, FONT_SMALL, ETextAlignment::TOPLEFT,
-		Colors::WHITE, "Mass magnitude: 60% of ordinary Slow (reduced Initiative)");
+		Colors::WHITE, "Mass magnitude: 60% of ordinary Slow");
 	stateLabel = std::make_shared<CLabel>(18, 160, FONT_SMALL, ETextAlignment::TOPLEFT,
 		Colors::YELLOW, "");
 

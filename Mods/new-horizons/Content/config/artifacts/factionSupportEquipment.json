@@ -12,7 +12,7 @@
 		"manufacturedBy": "core:castle",
 		"text": {
 			"name": "Royal Supply Wagon",
-			"description": "Friendly creatures gain 1 + floor(Supply / 60) Speed and the same amount of Initiative; Initiative that derives from Speed gains it once. Movement and the turn order update when the Wagon is destroyed. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Friendly creatures gain 1 + floor(Supply / 60) Speed and the same amount of Initiative. Movement and the turn order update when the Wagon is destroyed. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {

@@ -39,7 +39,6 @@ CStackInstance::CStackInstance(IGameInfoCallback * cb, BonusNodeType nodeType, b
 	, GameCallbackHolder(cb)
 	, nativeTerrain(this, Selector::type()(BonusType::TERRAIN_NATIVE))
 	, initiative(this, Selector::type()(BonusType::STACKS_INITIATIVE_BASE))
-	, initiativePresence(this, Selector::type()(BonusType::STACKS_INITIATIVE_BASE))
 	, initiativeFlat(this, Selector::type()(BonusType::STACKS_INITIATIVE_FLAT))
 	, totalExperience(0)
 {
@@ -316,7 +315,7 @@ PlayerColor CStackInstance::getOwner() const
 int32_t CStackInstance::getInitiative(int turn) const
 {
 	if(turn == 0)
-		return (initiativePresence.hasBonus() ? initiative.getValue() : ACreature::getInitiative()) + initiativeFlat.getValue();
+		return initiative.getValue() + initiativeFlat.getValue();
 
 	return ACreature::getInitiative(turn);
 }

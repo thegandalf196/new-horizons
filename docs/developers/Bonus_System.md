@@ -331,6 +331,13 @@ If multiple limiters are specified for a bonus, a child inherits the bonus only 
 
 So e.g. a list of multiple creature type limiters (with different creatures) would ensure that no creature inherits the bonus. In such a case, the solution is to use one bonus per creature.
 
+## Speed and Initiative
+
+`STACKS_SPEED` is movement and `STACKS_INITIATIVE*` is turn order. The creature
+loader gives every creature one `STACKS_INITIATIVE_BASE`: its `initiative` field,
+or a copy of its `speed` field. No code derives one statistic from the other.
+An effect that should change both needs a bonus for each.
+
 ## Propagators
 
 ## Updaters

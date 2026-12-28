@@ -203,21 +203,12 @@ int32_t ACreature::getInitiative(int turn) const
 {
 	if (turn == 0)
 	{
-		static const auto initiativeSelector = Selector::type()(BonusType::STACKS_INITIATIVE_BASE);
-		if(getBonusBearer()->hasBonus(initiativeSelector))
-			return getBonusBearer()->valOfBonuses(initiativeSelector);
-
-		return getBonusBearer()->valOfBonuses(BonusType::STACKS_SPEED);
+		return getBonusBearer()->valOfBonuses(BonusType::STACKS_INITIATIVE_BASE);
 	}
 	else
 	{
 		const std::string cachingStrSI = "type_STACKS_INITIATIVE_BASE_turns_" + std::to_string(turn);
-		const auto initiativeSelector = Selector::type()(BonusType::STACKS_INITIATIVE_BASE).And(Selector::turns(turn));
-		if(getBonusBearer()->hasBonus(initiativeSelector, cachingStrSI + "_presence"))
-			return getBonusBearer()->valOfBonuses(initiativeSelector, cachingStrSI);
-
-		const std::string cachingStrSS = "type_STACKS_SPEED_turns_" + std::to_string(turn);
-		return getBonusBearer()->valOfBonuses(Selector::type()(BonusType::STACKS_SPEED).And(Selector::turns(turn)), cachingStrSS);
+		return getBonusBearer()->valOfBonuses(Selector::type()(BonusType::STACKS_INITIATIVE_BASE).And(Selector::turns(turn)), cachingStrSI);
 	}
 }
 

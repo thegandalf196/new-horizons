@@ -50,7 +50,6 @@ public:
 	virtual newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit *) const { return {}; }
 	/// Dynamic active-Order contribution; never cache in a unit's bonus-tree cache.
 	virtual int unitWarfareStatBonus(const Unit *) const { return 0; }
-	virtual bool unitSlowAffectsSpeed(const Unit *) const { return false; }
 	virtual newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const Unit *) const { return {}; }
 	virtual int unitAdditionalRetaliations(const Unit *) const { return 0; }
 	virtual newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const Unit *) const { return {}; }

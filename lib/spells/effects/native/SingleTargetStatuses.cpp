@@ -87,7 +87,7 @@ void SingleStatus::applyDoom(const nativeEvents::Context & context, const Mechan
 	};
 	add("GENERAL_ATTACK_REDUCTION", penalty, "ADDITIVE_VALUE");
 	add("STACKS_SPEED", -penalty, "PERCENT_TO_ALL");
-	if(!unit.getBonusesOfType(BonusType::STACKS_INITIATIVE_BASE)->empty()) add("STACKS_INITIATIVE", -penalty, "ADDITIVE_VALUE");
+	add("STACKS_INITIATIVE", -penalty, "ADDITIVE_VALUE");
 	add("MORALE", -3, "ADDITIVE_VALUE");
 	if(context.server.describeChanges())
 	{

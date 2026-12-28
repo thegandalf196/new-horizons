@@ -218,7 +218,7 @@ class JsonNode;
 	BONUS_NAME(RESERVED_METAMAGIC_USES_PER_COMBAT) /*reserved retired bonus ordinal; never reused*/ \
 	BONUS_NAME(RESERVED_TIME_STOP) /*reserved retired bonus ordinal; never reused*/ \
 	BONUS_NAME(LEADERSHIP) /*permanent New Horizons hero Leadership training*/ \
-	BONUS_NAME(STACKS_INITIATIVE_BASE) /*base battle initiative; falls back to STACKS_SPEED when absent*/ \
+	BONUS_NAME(STACKS_INITIATIVE_BASE) /*base battle initiative; every creature has one, copied from its speed field when the data names none*/ \
 	BONUS_NAME(STACKS_MOVEMENT_RANGE) /*additive movement range; never contributes to battle initiative*/ \
 	BONUS_NAME(STACKS_INITIATIVE_FLAT) /*flat points added after percentage initiative modifiers*/ \
 	BONUS_NAME(MINIMUM_MORALE) /*minimum final morale while present; value is the floor*/ \

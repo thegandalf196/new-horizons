@@ -40,6 +40,7 @@ protected:
 		ON_CALL(info, unitSlot()).WillByDefault(Return(SlotID(0)));
 		add(BonusType::STACK_HEALTH, 101, BonusValueType::BASE_NUMBER);
 		add(BonusType::STACKS_SPEED, 5);
+		add(BonusType::STACKS_INITIATIVE_BASE, 5);
 		bonuses.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL,
 			BonusSource::CREATURE_ABILITY, 10, BonusSourceID(), BonusSubtypeID(PrimarySkill::ATTACK)));
 		bonuses.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL,

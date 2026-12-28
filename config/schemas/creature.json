@@ -120,7 +120,7 @@
 		"initiative" : {
 			"type" : "number",
 			"minimum" : 0,
-			"description" : "Base battle initiative. If omitted, initiative defaults to speed for legacy-compatible creatures."
+			"description" : "Base battle Initiative, which decides the turn order. If omitted, it starts as a copy of speed; later changes of Speed do not affect it."
 		},
 		"hitPoints" : { "type" : "number" },
 		"attack" :    {

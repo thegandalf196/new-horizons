@@ -75,12 +75,9 @@ std::vector<std::shared_ptr<const Bonus>> addedByDefending(const IBonusBearer & 
 
 namespace
 {
-/// Lists the Initiative that one artifact gives as one number. It comes in up to three parts:
-/// flat points, points on the creature's own Initiative, and Speed where Initiative derives from it.
-void joinInitiative(const IBonusBearer & creature, std::vector<std::shared_ptr<const Bonus>> & bonuses)
+/// Lists the Initiative that one artifact gives as one number: flat points and points on the base.
+void joinInitiative(std::vector<std::shared_ptr<const Bonus>> & bonuses)
 {
-	const bool ownInitiative = creature.hasBonus(Selector::type()(BonusType::STACKS_INITIATIVE_BASE)
-		.And(Selector::sourceTypeSel(BonusSource::CREATURE_ABILITY)));
 	const auto isInitiative = [](const auto & bonus)
 	{
 		return bonus->type == BonusType::STACKS_INITIATIVE_BASE || bonus->type == BonusType::STACKS_INITIATIVE_FLAT;
@@ -89,8 +86,7 @@ void joinInitiative(const IBonusBearer & creature, std::vector<std::shared_ptr<c
 	std::shared_ptr<const Bonus> source;
 	for(const auto & bonus : bonuses)
 	{
-		const bool fromSpeed = !ownInitiative && bonus->type == BonusType::STACKS_SPEED;
-		if(!fromSpeed && !isInitiative(bonus))
+		if(!isInitiative(bonus))
 			continue;
 		if(bonus->valType != BonusValueType::BASE_NUMBER && bonus->valType != BonusValueType::ADDITIVE_VALUE)
 			return; // a percentage or a limit is stated as it is
@@ -133,7 +129,7 @@ std::vector<Entry> onCreature(const IBonusBearer & creature)
 			return std::make_pair(left->type, left->subtype.getNum()) < std::make_pair(right->type, right->subtype.getNum());
 		});
 		Entry entry{artifact, {}};
-		joinInitiative(creature, bonuses);
+		joinInitiative(bonuses);
 		std::set<std::string> immunities;
 		for(const auto & bonus : bonuses)
 		{

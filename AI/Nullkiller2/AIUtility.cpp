@@ -468,7 +468,7 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 				return bonus->val * 10;
 			return 0;
 		case BonusType::STACKS_SPEED:
-			return bonus->val * 8000;
+			return bonus->val * 5000; // reach only; Initiative has its own worth
 		case BonusType::MORALE:
 			return bonus->val * 1500;
 		case BonusType::LUCK:

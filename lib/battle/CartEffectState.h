@@ -19,7 +19,7 @@ struct Profile
 /// Standing Cart contributions to one friendly creature stack (live queries, never bonuses).
 struct UnitPassives
 {
-	/// Royal Supply Wagon: Speed, also Initiative once (through Speed, or flat for an explicit Initiative base).
+	/// Royal Supply Wagon: Speed, and the same amount of flat Initiative.
 	int speed = 0;
 	/// Muster Drum: Creature Attack in the current round.
 	int attack = 0;

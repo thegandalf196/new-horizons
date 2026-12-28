@@ -39,7 +39,6 @@ class DLL_LINKAGE CStackInstance : public CBonusSystemNode, public CStackBasicDe
 	TConstBonusListPtr getMoraleBonuses() const override;
 	BonusValueCache nativeTerrain;
 	BonusValueCache initiative;
-	BonusValueCache initiativePresence;
 	BonusValueCache initiativeFlat;
 
 	CArmedInstance * armyInstance = nullptr;

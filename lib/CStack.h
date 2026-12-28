@@ -139,7 +139,6 @@ public:
 	int unitSpeedBonus(const battle::Unit * unit) const override;
 	newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit * unit) const override;
 	int unitWarfareStatBonus(const battle::Unit * unit) const override;
-	bool unitSlowAffectsSpeed(const battle::Unit * unit) const override;
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const battle::Unit * unit) const override;
 	newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const battle::Unit * unit) const override;
 	int unitAdditionalRetaliations(const battle::Unit * unit) const override;

@@ -62,7 +62,6 @@ struct Probe final : battle::IUnitEnvironment, battle::OwnedUnitStateLoanSource
 	int unitSpeedBonus(const Unit * u) const override { return env().unitSpeedBonus(u); }
 	newHorizonsCartEffects::UnitPassives unitCartPassives(const Unit * u) const override { return env().unitCartPassives(u); }
 	int unitWarfareStatBonus(const Unit * u) const override { return env().unitWarfareStatBonus(u); }
-	bool unitSlowAffectsSpeed(const Unit * u) const override { return env().unitSlowAffectsSpeed(u); }
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const Unit * u) const override { return env().unitNecromancyPassives(u); }
 	int unitAdditionalRetaliations(const Unit * u) const override { return env().unitAdditionalRetaliations(u); }
 	newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const Unit * u) const override { return env().unitElementalAttunement(u); }

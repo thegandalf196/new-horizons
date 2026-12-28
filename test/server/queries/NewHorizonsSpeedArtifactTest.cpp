@@ -80,7 +80,7 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantExplicitInitiativeWithoutDoubleCountingFallback)
+TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantInitiativeOnceToEveryCreature)
 {
 	const std::array<std::pair<ArtifactID, int32_t>, 3> artifacts{{
 		{coreArtifact("core:ringOfTheWayfarer"), 1},
@@ -120,7 +120,7 @@ TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantExplicitInit
 		.And(Selector::sourceTypeSel(BonusSource::CREATURE_ABILITY));
 	EXPECT_TRUE(mageWithoutArtifacts->hasBonus(creatureInitiative));
 	EXPECT_TRUE(archMageWithoutArtifacts->hasBonus(creatureInitiative));
-	EXPECT_FALSE(genieWithoutArtifacts->hasBonus(creatureInitiative));
+	EXPECT_TRUE(genieWithoutArtifacts->hasBonus(creatureInitiative));
 
 	const std::array<std::pair<CStack *, CStack *>, 3> comparedStacks{{
 		{mageWithArtifacts, mageWithoutArtifacts},

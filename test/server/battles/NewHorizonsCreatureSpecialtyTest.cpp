@@ -504,10 +504,9 @@ TEST_P(NewHorizonsFixedCreaturePackageTest, ActualPackageCanonicalAndLegacyThres
 			ASSERT_NE(stack, nullptr);
 			ASSERT_NE(controlStack, nullptr);
 			const bool affected = slot != 2;
-			const int legacyInitiative = stack->hasBonusOfType(BonusType::STACKS_INITIATIVE_BASE) ? 0 : package.speed;
 			expectStackDelta(stack, controlStack,
 				affected ? (canonical ? 1 : package.speed) : 0,
-				affected ? (canonical ? 1 : legacyInitiative) : 0,
+				affected ? (canonical ? 1 : 0) : 0,
 				affected ? (canonical ? attribute : package.attack) : 0,
 				affected ? (canonical ? attribute : package.defense) : 0);
 			EXPECT_EQ(stack->valOfBonuses(BonusType::CREATURE_DAMAGE) - controlStack->valOfBonuses(BonusType::CREATURE_DAMAGE),
@@ -921,7 +920,7 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, SharedCapturedAbsenceDoesNotReinterpret
 	EXPECT_EQ(heroSpecialtyPresentation(*hero).animation().getOriginalName(), "UN44");
 }
 
-TEST_F(NewHorizonsCreatureSpecialtyTest, ArcherLineSpeedFallbackAddsInitiativeOnlyOnce)
+TEST_F(NewHorizonsCreatureSpecialtyTest, ArcherLineGainsSpeedAndInitiativeOnce)
 {
 	startCastleSpecialtyMap();
 	auto * valeska = findHeroAt({5, 5, 0});
@@ -930,8 +929,6 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, ArcherLineSpeedFallbackAddsInitiativeOn
 	ASSERT_NE(orrin, nullptr);
 	ASSERT_TRUE(valeska->getHeroType()->creatureLineSpecialtyAlias);
 	ASSERT_EQ(valeska->getHeroType()->creatureLineSpecialtyAlias->creature, creature("core:archer"));
-	ASSERT_FALSE(valeska->getStackPtr(SlotID(0))->hasBonusOfType(BonusType::STACKS_INITIATIVE_BASE));
-	ASSERT_FALSE(valeska->getStackPtr(SlotID(1))->hasBonusOfType(BonusType::STACKS_INITIATIVE_BASE));
 	ASSERT_EQ(valeska->level, 1);
 	applyLevelUp(*gameState(), *valeska);
 	applyLevelUp(*gameState(), *orrin);

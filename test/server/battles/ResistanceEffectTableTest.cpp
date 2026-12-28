@@ -31,7 +31,6 @@ const std::map<std::string, std::string> effectTableUncastRows = {
 
 /// Bonus types of a checked row that neither the cast here nor the spell data shows, each with the reason.
 const std::map<std::pair<std::string, std::string>, std::string> effectTableUnseenTypes = {
-	{{"new-horizons:doom", "STACKS_INITIATIVE"}, "SingleTargetStatuses.cpp gives it only to a unit that has an Initiative of its own"},
 	{{"new-horizons:massSlow", "STACKS_INITIATIVE"}, "TimedConversion.cpp turns the Speed penalty of the data into Initiative at the cast, as for Slow; a mass spell is not aimed at one unit here"},
 	{{"new-horizons:turnOfFate", "LUCK"}, "the Genie's cast builds it in NewHorizonsGenieAbilities.cpp; the spell data holds no bonus"},
 };

@@ -59,6 +59,24 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   towns and mines and the same kinds of treasure, but not the same map. There are three
   templates, for sizes M to XL. Switch the option off for an ordinary random map.
 
+### Creatures
+
+- **Speed no longer decides who acts first.** Speed is how far a creature moves, and
+  Initiative is when it acts. Most creatures start with an Initiative equal to their
+  Speed, but until now every Speed bonus also moved them up the turn order. It no longer
+  does. Their Initiative stays the same unless an effect names Initiative.
+  - **These now give or take Speed only**: Horn of the First Charge, Horn-Toe Boots,
+    Dragonbone Greaves, Power of the Dragon Father, the native terrain bonus,
+    Unrelenting, Divine Purpose, Teleporter, Frenzied Curse, Suppression, No Escape,
+    and the specialties of Lady Hortenilla, Fiona, Voy and Ciele.
+  - **These still change both**: Slow, Doom, Ring of the Wayfarer, Necklace of Swiftness,
+    Cape of Velocity, Dragon Wing Tabard, Royal Supply Wagon and creature specialists.
+  - **These changed Initiative twice for most creatures and now do it once**: the Air
+    Tide, the slowing attacks of the Water Tide, Riptide, and Gunnar's Running Start.
+  - **Feathered Sky-Cowl** now gives +1 Initiative to all your flying creatures. Most
+    of them got nothing before.
+  - Saved games follow the new rule as soon as they are loaded.
+
 ### Interface
 
 - **The Windows launcher shows the game's icon on the taskbar.** It showed the PowerShell

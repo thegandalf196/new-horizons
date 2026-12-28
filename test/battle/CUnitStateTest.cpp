@@ -163,17 +163,7 @@ TEST_F(UnitStateTest, sameSpeedDifferentInitiativeChangesBattleQueueOnly)
 	EXPECT_FALSE(CMP_stack{}(&slow, &fast));
 }
 
-TEST_F(UnitStateTest, missingInitiativeFallsBackToSpeed)
-{
-	setDefaultExpectations();
-	initUnit();
-
-	EXPECT_EQ(subject.getMovementRange(), DEFAULT_SPEED);
-	EXPECT_EQ(subject.getInitiative(), DEFAULT_SPEED);
-	EXPECT_EQ(subject.getInitiative(123456), DEFAULT_SPEED);
-}
-
-TEST_F(UnitStateTest, explicitInitiativeIgnoresTemporarySpeedModifier)
+TEST_F(UnitStateTest, initiativeIgnoresTemporarySpeedModifier)
 {
 	setDefaultExpectations();
 	bonusMock.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_INITIATIVE_BASE, BonusSource::CREATURE_ABILITY, DEFAULT_SPEED, BonusSourceID()));
@@ -187,22 +177,10 @@ TEST_F(UnitStateTest, explicitInitiativeIgnoresTemporarySpeedModifier)
 	EXPECT_EQ(subject.getInitiative(1), DEFAULT_SPEED);
 }
 
-TEST_F(UnitStateTest, legacyInitiativeTracksTemporarySpeedModifier)
+TEST_F(UnitStateTest, movementRangeBonusDoesNotAffectInitiative)
 {
 	setDefaultExpectations();
-	auto frost = std::make_shared<Bonus>(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SPELL_EFFECT, -2, BonusSourceID());
-	frost->turnsRemain = 2;
-	bonusMock.addNewBonus(frost);
-	initUnit();
-
-	EXPECT_EQ(subject.getMovementRange(), DEFAULT_SPEED - 2);
-	EXPECT_EQ(subject.getInitiative(), DEFAULT_SPEED - 2);
-	EXPECT_EQ(subject.getInitiative(1), DEFAULT_SPEED - 2);
-}
-
-TEST_F(UnitStateTest, movementRangeBonusDoesNotAffectLegacyInitiative)
-{
-	setDefaultExpectations();
+	bonusMock.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_INITIATIVE_BASE, BonusSource::CREATURE_ABILITY, DEFAULT_SPEED, BonusSourceID()));
 	bonusMock.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_MOVEMENT_RANGE, BonusSource::SPELL_EFFECT, 3, BonusSourceID()));
 	initUnit();
 
@@ -214,6 +192,7 @@ TEST_F(UnitStateTest, movementRangeBonusDoesNotAffectLegacyInitiative)
 TEST_F(UnitStateTest, movementRangeBonusCannotUnderflow)
 {
 	setDefaultExpectations();
+	bonusMock.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_INITIATIVE_BASE, BonusSource::CREATURE_ABILITY, DEFAULT_SPEED, BonusSourceID()));
 	bonusMock.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_MOVEMENT_RANGE, BonusSource::SPELL_EFFECT, -DEFAULT_SPEED - 1, BonusSourceID()));
 	initUnit();
 

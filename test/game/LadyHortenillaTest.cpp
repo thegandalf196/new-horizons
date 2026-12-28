@@ -9,8 +9,10 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/CSkillHandler.h"
+#include "../../lib/GameSettings.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/entities/hero/CHero.h"
@@ -18,6 +20,7 @@
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
+#include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
 namespace
@@ -101,6 +104,8 @@ TEST_F(LadyHortenillaTest, EveryCreatureGainsSpeedAtEveryEighthLevel)
 		setLevel(level);
 		EXPECT_EQ(speedGain(*lady, SlotID(0)), speed);
 		EXPECT_EQ(speedGain(*lady, SlotID(1)), speed);
+		for(const auto slot : {SlotID(0), SlotID(1)})
+			EXPECT_EQ(lady->getStack(slot).getInitiative(), lady->getStack(slot).getCreature()->getBaseInitiative());
 		EXPECT_EQ(lady->getSpecialtyDescriptionTranslated(),
 			"All creatures in Lady Hortenilla's army have +1 Speed, and +1 more at every 8th hero level. Currently +"
 				+ std::to_string(speed) + ".");
@@ -131,4 +136,31 @@ TEST_F(LadyHortenillaTest, OlderSaveReplacesTheFixedSpeed)
 	again.preInit(LIBRARY);
 	again.loadFromMemory(restored.saveToMemory());
 	EXPECT_EQ(speedGain(*again.getHero(lady->id), SlotID(0)), 3);
+}
+
+TEST_F(LadyHortenillaTest, SavesGiveEveryCreatureItsOwnInitiative)
+{
+	ASSERT_NO_FATAL_FAILURE(begin());
+	setLevel(16);
+	// Saves hold no Initiative of creatures, so one from before the rule loads by it as well.
+	for(const auto version : {ESerializationVersion::NEW_HORIZONS_TOURNAMENT, ESerializationVersion::CURRENT})
+	{
+		SCOPED_TRACE(static_cast<int>(version));
+		CMemorySerializer memory;
+		memory.oser.version = version;
+		memory.oser & *gameState();
+		CGameState restored;
+		restored.preInit(LIBRARY);
+		restored.loadReplaySnapshot(ReplayPayload{memory.extractBuffer(), version});
+		const auto * loaded = restored.getHero(lady->id);
+		ASSERT_NE(loaded, nullptr);
+		for(const auto slot : {SlotID(0), SlotID(1)})
+		{
+			const auto & stack = loaded->getStack(slot);
+			EXPECT_EQ(stack.getInitiative(), stack.getCreature()->getBaseInitiative());
+			EXPECT_EQ(stack.getMovementRange(), stack.getCreature()->getBaseSpeed() + 3);
+		}
+		EXPECT_EQ(loaded->getStack(SlotID(0)).getInitiative(), 4) << "the copy of a Pikeman's Speed";
+		EXPECT_EQ(loaded->getStack(SlotID(1)).getInitiative(), 14) << "authored for the Air Elemental";
+	}
 }

@@ -65,7 +65,7 @@ TEST_F(ItemEffectsTest, InitiativeOfOneItemIsStatedOnce)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:capeOfVelocity", ArtifactPosition::SHOULDERS));
 	EXPECT_EQ(effectOf(own("core:mage"), "core:capeOfVelocity"), "+1 Speed\n+2 Initiative") << "Initiative of its own";
-	EXPECT_EQ(effectOf(own("core:genie", 1), "core:capeOfVelocity"), "+1 Speed\n+2 Initiative") << "Initiative from Speed";
+	EXPECT_EQ(effectOf(own("core:genie", 1), "core:capeOfVelocity"), "+1 Speed\n+2 Initiative") << "Initiative copied from Speed";
 }
 
 TEST_F(ItemEffectsTest, ImmunitiesOfOneItemShareALine)
