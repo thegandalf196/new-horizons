@@ -351,6 +351,9 @@ void CLobbyScreen::toggleTab(std::shared_ptr<CIntObject> tab)
 		lastMapTab = tab;
 	CSelectionBase::toggleTab(tab);
 	showStep();
+	// Not in showStep(): a lobby being opened still knows the map of the one before, without its texts.
+	if(screenType != ESelectionScreen::campaignList && !isBattleSetup())
+		card->changeSelection();
 	updateStartButtonState();
 }
 

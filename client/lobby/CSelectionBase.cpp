@@ -406,7 +406,6 @@ void InfoCard::showMapStep(bool on)
 {
 	mapStep = on;
 	showScenarioParts();
-	changeSelection();
 }
 
 void InfoCard::showScenarioParts()
