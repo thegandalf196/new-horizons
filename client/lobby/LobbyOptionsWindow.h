@@ -50,6 +50,7 @@ class LobbyOptionsWindow final : public CWindowObject
 	std::shared_ptr<LobbyOptionsRowsPage> newHorizonsPage;
 	std::shared_ptr<LobbyOptionsRowsPage> extraPage;
 	std::shared_ptr<OptionsTabBase> turnsPage;
+	std::shared_ptr<OptionsTabBase> simultaneousTurns; ///< on the same page, when offered
 	std::shared_ptr<NewHorizonsOptionsRow> defaultsRow;
 	std::shared_ptr<CButton> buttonRestore;
 	std::shared_ptr<CButton> buttonOk;
@@ -59,6 +60,7 @@ class LobbyOptionsWindow final : public CWindowObject
 	void createNewHorizonsPage();
 	void createExtraPage();
 	void createFooter();
+	void redrawAll();
 	void showPage(Page page);
 
 public:

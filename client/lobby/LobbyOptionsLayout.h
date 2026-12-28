@@ -34,6 +34,10 @@ inline constexpr int TOGGLE_PITCH = 62;
 inline constexpr int EXTRA_PITCH = 50;
 inline constexpr int EXTRA_WIDTH = PANEL_LEFT + PANEL_WIDTH - LEFT_COLUMN - 13;
 
+/// Simultaneous turns are not offered yet. When they are, they take the right half of the page of
+/// turn timers, whose explanations in config/widgets/lobbyTurnOptions.json must then be narrower.
+inline constexpr bool OFFER_SIMULTANEOUS_TURNS = false;
+
 inline constexpr int FOOTER_TOP = 397;
 inline constexpr int DEFAULTS_LEFT = 27;
 inline constexpr int OK_WIDTH = 64;

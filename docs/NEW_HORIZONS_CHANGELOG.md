@@ -19,7 +19,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and Turns and Timers. Show Advanced Options and Turn Options are gone.
 - **"Use as default" and "Restore defaults" work for all three pages.** Extra Options and
   turn timers are now kept with your default. Extra Options you had already changed are
-  carried over once, and then "Use as default" is on. Simultaneous turns are not kept.
+  carried over once, and then "Use as default" is on. Simultaneous turns are not offered.
 - **In a tournament the seats show who plays.** The computer you meet is called Rival, and
   the seats that take no part are grey. Click a grey seat to make it the rival.
 - **The difficulty is now three choices.** Under **Computer's Play** a chess piece sets how

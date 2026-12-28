@@ -95,6 +95,8 @@ LobbyOptionsWindow::LobbyOptionsWindow()
 	{
 		createNewHorizonsPage();
 		turnsPage = std::make_shared<OptionsTabBase>(JsonPath::builtin("config/widgets/lobbyTurnOptions.json"));
+		if(optionsWindow::OFFER_SIMULTANEOUS_TURNS)
+			simultaneousTurns = std::make_shared<OptionsTabBase>(JsonPath::builtin("config/widgets/lobbySimultaneousTurns.json"));
 		createTabs();
 		createFooter();
 	}
@@ -190,6 +192,13 @@ void LobbyOptionsWindow::createFooter()
 	buttonRestore->setTextOverlay(optionsWindowText("vcmi.optionsTab.newHorizonsRestore.hover"), FONT_SMALL, Colors::YELLOW);
 }
 
+void LobbyOptionsWindow::redrawAll()
+{
+	// Drawn alone, the window would lay its half-transparent shadow over the same place each time.
+	if(isActive())
+		ENGINE->windows().totalRedraw();
+}
+
 void LobbyOptionsWindow::showPage(Page page)
 {
 	extraPage->setEnabled(page == Page::EXTRA);
@@ -197,9 +206,11 @@ void LobbyOptionsWindow::showPage(Page page)
 		newHorizonsPage->setEnabled(page == Page::NEW_HORIZONS);
 	if(turnsPage)
 		turnsPage->setEnabled(page == Page::TURNS);
+	if(simultaneousTurns)
+		simultaneousTurns->setEnabled(page == Page::TURNS);
 	for(const auto & [tab, button] : tabButtons)
 		button->setTextOverlay(pageName(tab), FONT_SMALL, tab == page ? Colors::YELLOW : Colors::WHITE);
-	redraw();
+	redrawAll();
 }
 
 void LobbyOptionsWindow::refresh()
@@ -211,11 +222,13 @@ void LobbyOptionsWindow::refresh()
 		newHorizonsPage->refresh(start, editable);
 	if(turnsPage)
 		turnsPage->recreate();
+	if(simultaneousTurns)
+		simultaneousTurns->recreate();
 	if(defaultsRow)
 		defaultsRow->refresh(start, editable);
 	if(buttonRestore)
 		buttonRestore->block(LobbyDefaultsKeeper::isBuiltIn(start));
-	redraw();
+	redrawAll();
 }
 
 void LobbyOptionsWindow::refreshOpened()
