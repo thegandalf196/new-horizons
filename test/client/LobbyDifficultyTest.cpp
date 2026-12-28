@@ -10,88 +10,65 @@
 
 namespace
 {
-JsonNode general(std::optional<int> piece, std::optional<int> resources, std::optional<int> old)
+using difficultyChoices::Choices;
+
+JsonNode general(const std::map<std::string, int> & values)
 {
 	JsonNode node;
-	if(piece)
-		node["lastComputerPlay"].Integer() = *piece;
-	if(resources)
-		node["lastStartingResources"].Integer() = *resources;
-	if(old)
-		node["lastDifficulty"].Integer() = *old;
+	for(const auto & [name, value] : values)
+		node[name].Integer() = value;
 	return node;
 }
 }
 
-TEST(LobbyDifficulty, NewProfileStartsWithKingAndAmple)
+TEST(LobbyDifficulty, NewProfileStartsWithKingAmpleAndMeagre)
 {
 	const JsonNode schema(JsonPath::builtin("config/schemas/settings.json"));
 	const JsonNode & declared = schema["properties"]["general"]["properties"];
 	JsonNode defaults;
-	for(const std::string name : {"lastComputerPlay", "lastStartingResources", "lastDifficulty"})
+	for(const std::string name : {"lastComputerPlay", "lastStartingResources", "lastComputerStartingResources", "lastDifficulty"})
+	{
+		ASSERT_TRUE(declared[name]["default"].isNumber()) << name;
 		defaults[name] = declared[name]["default"];
-	const lobbyDifficulty::Choices expected{EComputerPlay::KING, EStartingResources::AMPLE};
+	}
+	const Choices expected{EComputerPlay::KING, EStartingResources::AMPLE, EStartingResources::MEAGRE};
 	EXPECT_EQ(lobbyDifficulty::remembered(defaults), expected);
 	EXPECT_EQ(lobbyDifficulty::remembered(JsonNode()), expected);
 }
 
-TEST(LobbyDifficulty, RemembersBothChoices)
+TEST(LobbyDifficulty, RemembersEveryChoice)
 {
-	for(int piece = 0; piece < 5; ++piece)
-		for(int step = 0; step < 5; ++step)
-		{
-			const auto choices = lobbyDifficulty::remembered(general(piece, step, 2));
-			EXPECT_EQ(static_cast<int>(choices.play), piece);
-			EXPECT_EQ(static_cast<int>(choices.resources), step);
-		}
+	const auto choices = lobbyDifficulty::remembered(general({{"lastComputerPlay", 1}, {"lastStartingResources", 0},
+		{"lastComputerStartingResources", 2}, {"lastDifficulty", 2}}));
+	EXPECT_EQ(choices, (Choices{EComputerPlay::KNIGHT, EStartingResources::LAVISH, EStartingResources::FAIR}));
 }
 
 TEST(LobbyDifficulty, TheDifficultyOfEarlierVersionsKeepsItsResources)
 {
 	for(int old = 0; old < 5; ++old)
 	{
-		const auto choices = lobbyDifficulty::remembered(general(4, -1, old));
-		EXPECT_EQ(choices.play, EComputerPlay::KING);
-		EXPECT_EQ(static_cast<int>(choices.resources), old);
+		auto expected = difficultyChoices::ofLevel(old);
+		expected.play = EComputerPlay::KING;
+		EXPECT_EQ(lobbyDifficulty::remembered(general({{"lastComputerPlay", 4}, {"lastStartingResources", -1},
+			{"lastDifficulty", old}})), expected);
 	}
-	const auto wild = lobbyDifficulty::remembered(general(99, 99, std::nullopt));
-	EXPECT_EQ(wild.play, EComputerPlay::KING);
-	EXPECT_EQ(wild.resources, EStartingResources::NONE);
+	EXPECT_EQ(lobbyDifficulty::remembered(general({{"lastComputerPlay", 99}, {"lastStartingResources", 99}})),
+		(Choices{EComputerPlay::KING, EStartingResources::NONE, EStartingResources::MEAGRE}));
 }
 
 class LobbyDifficultyHelpTest : public ::testing::Test
 {
 public:
 	static void SetUpTestSuite() { VCMI_TEST_REQUIRE_ORIGINAL_DATA(); }
-
-protected:
-	std::string help(EStartingResources step) const
-	{
-		return lobbyDifficulty::help(step, difficultyChoices::allowance(step), *LIBRARY->generaltexth);
-	}
 };
 
-TEST_F(LobbyDifficultyHelpTest, StepsNameWhatBothSidesGet)
+TEST_F(LobbyDifficultyHelpTest, ResourcesSayWhoseTheyAreAndThatIncomeStays)
 {
-	EXPECT_EQ(help(EStartingResources::AMPLE), "{Ample Starting Resources}\n\n"
-		"You start with 20000 Gold, 20 each of Wood and Ore, and 10 each of Mercury, Sulfur, Crystal and Gems.\n\n"
-		"Each computer player starts with 7500 Gold, 10 each of Wood and Ore, and 4 each of Mercury, Sulfur, Crystal and Gems.");
-	EXPECT_EQ(help(EStartingResources::LAVISH), "{Lavish Starting Resources}\n\n"
-		"You start with 30000 Gold, 30 each of Wood and Ore, and 15 each of Mercury, Sulfur, Crystal and Gems."
-		" Wandering creatures are more likely to flee from you.\n\n"
-		"Each computer player starts with 5000 Gold, 5 each of Wood and Ore, and 2 each of Mercury, Sulfur, Crystal and Gems."
-		" Its Gold income is 25% lower all game.");
-	EXPECT_EQ(help(EStartingResources::NONE), "{No Starting Resources}\n\nYou start with nothing.\n\n"
-		"Each computer player starts with 10000 Gold, 15 each of Wood and Ore, and 7 each of Mercury, Sulfur, Crystal and Gems."
-		" Its income is higher all game: 50% more Gold, and more of every other resource.");
-}
-
-TEST_F(LobbyDifficultyHelpTest, UnevenAmountsOfAModAreListedOneByOne)
-{
-	auto allowance = difficultyChoices::allowance(EStartingResources::FAIR);
-	allowance.human[EGameResID::ORE] = 3;
-	EXPECT_NE(lobbyDifficulty::help(EStartingResources::FAIR, allowance, *LIBRARY->generaltexth).find(
-		"15000 Gold, 15 Wood, 3 Ore, 7 Mercury, 7 Sulfur, 7 Crystal and 7 Gems"), std::string::npos);
+	const auto & translator = *LIBRARY->generaltexth;
+	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::HUMAN, translator), "{Your Starting Resources}\n\n"
+		"Sets the resources you have on the first day; your income stays the same.");
+	EXPECT_EQ(lobbyDifficulty::help(EResourceOwner::COMPUTER, translator), "{Computer's Starting Resources}\n\n"
+		"Sets the resources each computer player has on the first day; its income and how well it plays stay the same.");
 }
 
 TEST_F(LobbyDifficultyHelpTest, PiecesPromiseNothingThatDoesNotExistYet)
@@ -116,13 +93,16 @@ TEST(ScenarioCardLayout, BoxesFollowTheApprovedPicture)
 	EXPECT_LE(DESCRIPTION_TEXT_TOP + DESCRIPTION_TEXT_HEIGHT, VICTORY_TOP - 7);
 }
 
-TEST(DifficultyCardLayout, ResourcesSitUnderThePiecesInsideTheCard)
+TEST(DifficultyCardLayout, EachBoxOfResourcesHoldsItsRowsAndNoneOverlap)
 {
 	using namespace difficultyCardLayout;
-	EXPECT_EQ(HEIGHT, 137);
-	EXPECT_EQ(scenarioCardLayout::DIFFICULTY_TOP + HEIGHT, 497);
 	EXPECT_LE(PIECE_LEFT + 5 * PIECE_PITCH, RATING_LEFT);
-	EXPECT_LE(STEP_LEFT + 4 * STEP_PITCH + STEP_WIDTH, WIDTH);
-	EXPECT_LE(STEP_TOP + STEP_HEIGHT, AMOUNTS_TOP);
+	EXPECT_LE(STRIPS[0].height, HUMAN_RESOURCES_TOP);
+	EXPECT_LT(HUMAN_RESOURCES_TOP + RESOURCES_HEIGHT, COMPUTER_RESOURCES_TOP);
+	EXPECT_LE(COMPUTER_RESOURCES_TOP + RESOURCES_HEIGHT, HEIGHT);
+	EXPECT_EQ(STRIPS[2].source, STRIPS[6].source) << "both boxes have one frame";
+	EXPECT_LT(PREVIOUS_LEFT + ARROW_SIZE, NEXT_LEFT);
+	EXPECT_LT(NEXT_LEFT + ARROW_SIZE, WIDTH);
+	EXPECT_LE(ARROW_TOP + ARROW_SIZE, AMOUNTS_TOP);
 	EXPECT_LE(AMOUNTS_TOP + 18, RESOURCES_HEIGHT);
 }

@@ -10,21 +10,25 @@
 #include "DifficultyCardLayout.h"
 #include "LobbyDifficulty.h"
 
+#include "../CServerHandler.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/Images.h"
+#include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
+#include "../windows/InfoWindows.h"
 #include "render/Colors.h"
 #include "render/EFont.h"
 #include "render/IFont.h"
 #include "render/IRenderHandler.h"
 
-#include "../../lib/texts/MetaString.h"
+#include "../../lib/StartInfo.h"
 
 using namespace difficultyCardLayout;
 
-StartingResourcesPanel::StartingResourcesPanel(const Point & position, bool selectable)
+StartingResourcesPanel::StartingResourcesPanel(const Point & position, EResourceOwner owner, bool selectable)
+	: owner(owner)
 {
 	OBJECT_CONSTRUCTION;
 	setRedrawParent(true);
@@ -32,31 +36,46 @@ StartingResourcesPanel::StartingResourcesPanel(const Point & position, bool sele
 	pos.w = WIDTH;
 	pos.h = RESOURCES_HEIGHT;
 
-	for(size_t step = 0; step < allowances.size(); ++step)
-		allowances[step] = difficultyChoices::allowance(static_cast<EStartingResources>(step));
+	for(size_t step = 0; step < given.size(); ++step)
+		given[step] = difficultyChoices::startingAmounts(static_cast<EStartingResources>(step));
 
-	title = std::make_shared<CLabel>(WIDTH / 2, HEADING_TOP, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::YELLOW,
-		MetaString::createFromTextID("vcmi.lobby.startingResources.title").toString(&GAME->translator()));
-	createSteps(selectable);
+	createLine(selectable);
 	createAmounts();
+	createHelp();
 }
 
-void StartingResourcesPanel::createSteps(bool selectable)
+void StartingResourcesPanel::createLine(bool selectable)
 {
 	OBJECT_CONSTRUCTION;
-	steps = std::make_shared<CToggleGroup>(0);
-	for(size_t step = 0; step < allowances.size(); ++step)
-	{
-		const auto choice = static_cast<EStartingResources>(step);
-		const std::string name = lobbyDifficulty::name(choice, GAME->translator());
-		auto button = std::make_shared<CToggleButton>(Point(STEP_LEFT + STEP_PITCH * static_cast<int>(step), STEP_TOP),
-			AnimationPath::builtin("NH_startingResourcesStep"),
-			CButton::tooltip(name, lobbyDifficulty::help(choice, allowances[step], GAME->translator())));
-		button->setTextOverlay(name, FONT_SMALL, Colors::WHITE);
-		steps->addToggle(static_cast<int>(step), button);
-		if(!selectable)
-			button->block(true);
-	}
+	title = std::make_shared<CLabel>(TITLE_LEFT, LINE_CENTER, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW,
+		lobbyDifficulty::title(owner, GAME->translator()));
+	stepName = std::make_shared<CLabel>(STEP_CENTER, LINE_CENTER, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
+	stepName->setAutoRedraw(false);
+	if(!selectable)
+		return;
+
+	const auto help = CButton::tooltip("", lobbyDifficulty::help(owner, GAME->translator()));
+	previous = std::make_shared<CButton>(Point(PREVIOUS_LEFT, ARROW_TOP), AnimationPath::builtin("SCNRBLF.DEF"), help, [this]() { change(-1); });
+	next = std::make_shared<CButton>(Point(NEXT_LEFT, ARROW_TOP), AnimationPath::builtin("SCNRBRT.DEF"), help, [this]() { change(1); });
+}
+
+void StartingResourcesPanel::createHelp()
+{
+	OBJECT_CONSTRUCTION;
+	const std::string help = lobbyDifficulty::help(owner, GAME->translator());
+	constexpr int lineHeight = ARROW_TOP + ARROW_SIZE;
+	constexpr int betweenLeft = PREVIOUS_LEFT + ARROW_SIZE;
+	for(const auto & area : {Rect(0, 0, PREVIOUS_LEFT, lineHeight), Rect(betweenLeft, 0, NEXT_LEFT - betweenLeft, lineHeight),
+		Rect(0, lineHeight, WIDTH, RESOURCES_HEIGHT - lineHeight)})
+		helpAreas.push_back(std::make_shared<LRClickableArea>(area, nullptr, [help]() { CRClickPopup::createAndPush(help); }));
+}
+
+void StartingResourcesPanel::change(int direction)
+{
+	const auto & start = *GAME->server().si;
+	const int step = direction + static_cast<int>(owner == EResourceOwner::HUMAN ? start.startingResources : start.computerStartingResources);
+	if(step >= 0 && step < static_cast<int>(EStartingResources::COUNT))
+		GAME->server().setStartingResources(owner, static_cast<EStartingResources>(step));
 }
 
 void StartingResourcesPanel::createAmounts()
@@ -69,9 +88,9 @@ void StartingResourcesPanel::createAmounts()
 	int total = 0;
 	for(size_t index = 0; index < AMOUNTS; ++index)
 	{
-		for(const auto & allowance : allowances)
+		for(const auto & amount : given)
 			widths[index] = std::max(widths[index], static_cast<int>(font->getStringWidth(
-				std::to_string(allowance.human[GameResID(static_cast<int>(index))]))));
+				std::to_string(amount[GameResID(static_cast<int>(index))]))));
 		widths[index] += AMOUNT_TEXT_GAP;
 		total += widths[index];
 	}
@@ -89,27 +108,30 @@ void StartingResourcesPanel::createAmounts()
 	}
 }
 
-void StartingResourcesPanel::addCallback(const std::function<void(EStartingResources)> & onChosen)
+void StartingResourcesPanel::setChoice(EStartingResources choice)
 {
-	steps->addCallback([onChosen](int step) { onChosen(static_cast<EStartingResources>(step)); });
-}
-
-void StartingResourcesPanel::setChoice(EStartingResources choice, bool only)
-{
-	const auto & allowance = allowances.at(static_cast<size_t>(choice));
+	const auto step = static_cast<size_t>(choice);
+	const auto & amount = given.at(step);
 	for(size_t index = 0; index < AMOUNTS; ++index)
-		amounts[index]->setText(std::to_string(allowance.human[GameResID(static_cast<int>(index))]));
+		amounts[index]->setText(std::to_string(amount[GameResID(static_cast<int>(index))]));
 
-	if(only)
-		steps->setSelectedOnly(static_cast<int>(choice));
-	else
-		steps->setSelected(static_cast<int>(choice));
+	stepName->setText(lobbyDifficulty::name(choice, GAME->translator()));
+	if(previous)
+	{
+		previous->block(step == 0);
+		next->block(step + 1 == given.size());
+	}
 	redraw();
 }
 
 void StartingResourcesPanel::clear()
 {
-	steps->deactivate();
+	stepName->setText("");
 	for(auto & amount : amounts)
 		amount->setText("");
+	if(previous)
+	{
+		previous->block(true);
+		next->block(true);
+	}
 }

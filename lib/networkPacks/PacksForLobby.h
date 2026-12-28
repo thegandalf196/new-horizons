@@ -370,12 +370,14 @@ struct DLL_LINKAGE LobbySetDifficulty : public CLobbyPackToServer
 
 struct DLL_LINKAGE LobbySetStartingResources : public CLobbyPackToServer
 {
+	EResourceOwner owner = EResourceOwner::HUMAN;
 	EStartingResources startingResources = EStartingResources::AMPLE;
 
 	void visitTyped(ICPackVisitor & visitor) override;
 
 	template <typename Handler> void serialize(Handler &h)
 	{
+		h & owner;
 		h & startingResources;
 	}
 };

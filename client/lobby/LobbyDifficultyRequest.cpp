@@ -29,6 +29,22 @@ void waitUntilAdmitted(const std::string & name, const std::function<bool(const 
 	if(!admitted(*GAME->server().si))
 		throw std::runtime_error(name + " request was not admitted by the host");
 }
+
+void applyResources(const std::string & flag, const std::string & option, EResourceOwner owner)
+{
+	const std::string wanted = sessionOption(option);
+	if(wanted.empty())
+		return;
+	const auto choice = difficultyChoices::startingResourcesFromKey(wanted);
+	if(!choice)
+		throw std::runtime_error("Unknown " + flag + " " + wanted + "; use lavish, ample, fair, meagre or none");
+	GAME->server().setStartingResources(owner, *choice);
+	waitUntilAdmitted(flag, [choice, owner](const StartInfo & start)
+	{
+		return (owner == EResourceOwner::HUMAN ? start.startingResources : start.computerStartingResources) == *choice;
+	});
+	logGlobal->info("Requested %s from the command line: %s", flag, wanted);
+}
 }
 
 void lobbyDifficulty::applyCommandLineRequest()
@@ -44,14 +60,6 @@ void lobbyDifficulty::applyCommandLineRequest()
 		logGlobal->info("Requested computer's play from the command line: %s", play);
 	}
 
-	const std::string resources = sessionOption("startingResources");
-	if(!resources.empty())
-	{
-		const auto choice = difficultyChoices::startingResourcesFromKey(resources);
-		if(!choice)
-			throw std::runtime_error("Unknown --starting-resources " + resources + "; use lavish, ample, fair, meagre or none");
-		GAME->server().setStartingResources(*choice);
-		waitUntilAdmitted("Starting resources", [choice](const StartInfo & start) { return start.startingResources == *choice; });
-		logGlobal->info("Requested starting resources from the command line: %s", resources);
-	}
+	applyResources("--starting-resources", "startingResources", EResourceOwner::HUMAN);
+	applyResources("--computer-starting-resources", "computerStartingResources", EResourceOwner::COMPUTER);
 }

@@ -25,7 +25,7 @@ enum class EComputerPlay : uint8_t
 	COUNT
 };
 
-/// What everyone starts with, and what the computer earns on top of its income.
+/// What players start with. It is chosen twice: for the human players, and for the computer players.
 enum class EStartingResources : uint8_t
 {
 	LAVISH,
@@ -36,12 +36,20 @@ enum class EStartingResources : uint8_t
 	COUNT
 };
 
-/// The two independent parts of the difficulty of a match. A campaign scenario, and a game saved
-/// before the choice was split, has one level from 0 to 4 that stands for both.
+/// Whom a choice of starting resources concerns.
+enum class EResourceOwner : uint8_t
+{
+	HUMAN,
+	COMPUTER
+};
+
+/// The three independent parts of the difficulty of a match. A campaign scenario, and a game saved
+/// before the choice was split, has one level from 0 to 4 that stands for all of them.
 namespace difficultyChoices
 {
 constexpr EComputerPlay DEFAULT_PLAY = EComputerPlay::KING;
 constexpr EStartingResources DEFAULT_RESOURCES = EStartingResources::AMPLE;
+constexpr EStartingResources DEFAULT_COMPUTER_RESOURCES = EStartingResources::MEAGRE;
 
 /// Out-of-range numbers become the nearest choice.
 DLL_LINKAGE EComputerPlay computerPlay(int number);
@@ -53,22 +61,28 @@ DLL_LINKAGE const std::string & key(EStartingResources choice);
 DLL_LINKAGE std::optional<EComputerPlay> computerPlayFromKey(const std::string & key);
 DLL_LINKAGE std::optional<EStartingResources> startingResourcesFromKey(const std::string & key);
 
-/// Name of the step's rows in config/difficulty.json and in resources.weeklyBonusesAI.
-/// They keep the names of the chess pieces, which mods use.
+/// Name of the step's rows in config/difficulty.json. They keep the names of the chess pieces, which mods use.
 DLL_LINKAGE const std::string & configRow(EStartingResources choice);
+/// The row of resources.weeklyBonusesAI for every computer player, whatever is chosen.
+DLL_LINKAGE const std::string & computerIncomeRow();
 
-/// The average of what each choice is worth. Two choices of the same level give that level's old rating.
-DLL_LINKAGE int ratingPercent(EComputerPlay play, EStartingResources resources);
-
-/// What one step gives, as the new-game screen explains it.
-struct DLL_LINKAGE Allowance
+struct DLL_LINKAGE Choices
 {
-	ResourceSet human;
-	ResourceSet computer;
-	/// Percent of its Gold income that the computer gains or loses all game.
-	int computerGoldIncome = 0;
-	/// Wandering creatures act as if the player's heroes were better diplomats.
-	bool creaturesRespectHuman = false;
+	EComputerPlay play = DEFAULT_PLAY;
+	EStartingResources human = DEFAULT_RESOURCES;
+	EStartingResources computer = DEFAULT_COMPUTER_RESOURCES;
+
+	bool operator==(const Choices & other) const = default;
 };
-DLL_LINKAGE Allowance allowance(EStartingResources choice);
+
+/// The piece and the human step of that number. Computer players start with Meagre on every level:
+/// they had 5000 to 10000 Gold.
+DLL_LINKAGE Choices ofLevel(int level);
+
+/// The average of the piece and the human step, plus 10 points for each step that the computer
+/// starts above Meagre, or minus 10 for None.
+DLL_LINKAGE int ratingPercent(const Choices & choices);
+
+/// What a player starts with on this step, human or computer.
+DLL_LINKAGE ResourceSet startingAmounts(EStartingResources choice);
 }

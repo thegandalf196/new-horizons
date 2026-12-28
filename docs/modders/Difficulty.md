@@ -1,18 +1,23 @@
 # Difficulty
 
-The new-game screen has two independent choices.
+The new-game screen has three independent choices.
 
 - **Computer's Play**, the chess piece, says how well the computer plays. The AI reads it with
   `cb->getStartInfo()->getComputerPlay()`; no AI plays differently yet. Map objects, timed
   events, quests, rewards and map scripts that are limited to certain difficulties follow the piece too.
-- **Starting Resources** selects the rows of this configuration, for human and computer players
-  alike, and the row of the `resources.weeklyBonusesAI` game setting. The rows keep the names of
-  the chess pieces: `pawn` is Lavish, `knight` Ample, `rook` Fair, `queen` Meagre and `king` None.
+- **Your Starting Resources** is the step for human players.
+- **Computer's Starting Resources** is the step for every computer player.
 
-A campaign scenario has one level, which stands for both.
+The steps are Lavish, Ample, Fair, Meagre and None. Each has one row under `startingResources`, and gives the
+same amounts to a human and to a computer player. The rows under `human` and `ai` hold bonuses for the players
+on that step. They keep the names of the chess pieces: `pawn` is Lavish, `knight` Ample, `rook` Fair, `queen`
+Meagre and `king` None. `resources` in those rows is no longer read.
 
-Since VCMI 1.4.0 there are more capabilities to configure difficulty parameters.
-It means, that modders can give different bonuses to AI or human players depending on the selected starting resources
+No choice changes the income of computer players. They always use the row `knight` of the
+`resources.weeklyBonusesAI` game setting, which is empty; a seat's handicap can change its income.
+
+A campaign scenario has one level, which stands for the piece and the human step. Its computer players
+start with Meagre.
 
 Difficulty configuration is located in [config/difficulty.json](../../config/difficulty.json) file and can be overridden by mods.
 
@@ -20,12 +25,18 @@ Difficulty configuration is located in [config/difficulty.json](../../config/dif
 
 ```json
 {
+	"startingResources": //what a player starts with, human or computer
+	{
+		"lavish": { "wood" : 30, "mercury": 15, "ore": 30, "sulfur": 15, "crystal": 15, "gems": 15, "gold": 30000 },
+		"ample": {},
+		"fair": {},
+		"meagre": {},
+		"none": {}
+	},
 	"human": //parameters impacting human players only
 	{
 		"pawn": //parameters for one step of the starting resources
 		{
-			//starting resources
-			"resources": { "wood" : 30, "mercury": 15, "ore": 30, "sulfur": 15, "crystal": 15, "gems": 15, "gold": 30000 },
 			//bonuses will be given to player globally
 			"globalBonuses": [],
 			//bonuses will be given to player every battle
@@ -34,16 +45,9 @@ Difficulty configuration is located in [config/difficulty.json](../../config/dif
 		"knight": {},
 		"rook": {},
 		"queen": {},
-		"king": {},
+		"king": {}
 	},
-	"ai": //parameters impacting AI players only
-	{
-		"pawn": {}, //parameters for one step of the starting resources
-		"knight": {},
-		"rook": {},
-		"queen": {},
-		"king": {},
-	}
+	"ai": {} //the same rows, impacting AI players only
 }
 ```
 

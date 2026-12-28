@@ -345,13 +345,15 @@ void CLobbyScreen::startScenario(bool allowOnlyAI)
 		tabRand->saveOptions(*GAME->server().si->mapGenOptions);
 	}
 
-	// Save both difficulty choices; a loaded game is not a choice
+	// Save the difficulty choices; a loaded game is not a choice
 	if(screenType == ESelectionScreen::newGame)
 	{
 		Settings lastComputerPlay = settings.write["general"]["lastComputerPlay"];
 		lastComputerPlay->Integer() = getCurrentDifficulty();
 		Settings lastStartingResources = settings.write["general"]["lastStartingResources"];
 		lastStartingResources->Integer() = static_cast<int>(getStartInfo()->startingResources);
+		Settings lastComputerStartingResources = settings.write["general"]["lastComputerStartingResources"];
+		lastComputerStartingResources->Integer() = static_cast<int>(getStartInfo()->computerStartingResources);
 	}
 
 	if (GAME->server().validateGameStart(allowOnlyAI))

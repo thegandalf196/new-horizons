@@ -202,10 +202,10 @@ void CHighScoreScreen::showAll(Canvas & to)
 	CWindowObject::showAll(to);
 }
 
-/// The name of the level when both choices match, as before the split; otherwise what they are worth.
+/// The name of the level when the choices are those of one level, as before the split; otherwise what they are worth.
 static std::string difficultyText(const HighScoreParameter & parameter)
 {
-	if(difficultyChoices::startingResources(parameter.difficulty) == parameter.startingResources)
+	if(parameter.getDifficultyChoices() == difficultyChoices::ofLevel(parameter.difficulty))
 		return LIBRARY->generaltexth->translate("core.arraytxt." + std::to_string(142 + parameter.difficulty));
 	return std::to_string(parameter.ratingPercent()) + "%";
 }

@@ -27,6 +27,7 @@ HighScoreParameter HighScore::prepareHighScores(const CGameState * gs, PlayerCol
 	HighScoreParameter param;
 	param.difficulty = gs->getStartInfo()->difficulty;
 	param.startingResources = gs->getStartInfo()->startingResources;
+	param.computerStartingResources = gs->getStartInfo()->computerStartingResources;
 	param.day = gs->getCalendar().getCurrentDay();
 	param.townAmount = gs->howManyTowns(player);
 	param.usedCheat = gs->getPlayerState(player)->cheated;

@@ -23,58 +23,42 @@ std::string textId(EStartingResources choice, const std::string & part)
 	return "vcmi.lobby.startingResources." + difficultyChoices::key(choice) + "." + part;
 }
 
+std::string textId(EResourceOwner owner)
+{
+	return owner == EResourceOwner::HUMAN ? "vcmi.lobby.startingResources" : "vcmi.lobby.computerStartingResources";
+}
+
 std::string text(const std::string & id, const ITranslator & translator)
 {
 	return MetaString::createFromTextID(id).toString(&translator);
 }
 
-std::string amounts(const ResourceSet & amount, const ITranslator & translator)
+/// The title of a line as the heading of its help, without the colon.
+std::string heading(std::string title)
 {
-	const int64_t wood = amount[EGameResID::WOOD];
-	const int64_t mercury = amount[EGameResID::MERCURY];
-	const bool paired = wood == amount[EGameResID::ORE];
-	const bool level = mercury == amount[EGameResID::SULFUR] && mercury == amount[EGameResID::CRYSTAL]
-		&& mercury == amount[EGameResID::GEMS];
-
-	MetaString result = MetaString::createFromTextID(paired && level
-		? "vcmi.lobby.startingResources.amounts" : "vcmi.lobby.startingResources.amountsListed");
-	result.replaceNumber(amount[EGameResID::GOLD]);
-	if(paired && level)
-	{
-		result.replaceNumber(wood);
-		result.replaceNumber(mercury);
-	}
-	else
-	{
-		for(const auto resource : {EGameResID::WOOD, EGameResID::ORE, EGameResID::MERCURY, EGameResID::SULFUR,
-			EGameResID::CRYSTAL, EGameResID::GEMS})
-			result.replaceNumber(amount[resource]);
-	}
-	return result.toString(&translator);
-}
-
-std::string startsWith(const std::string & who, const ResourceSet & amount, const ITranslator & translator)
-{
-	const std::string id = "vcmi.lobby.startingResources." + who;
-	if(!amount.nonZero())
-		return text(id + "Nothing", translator);
-	MetaString result = MetaString::createFromTextID(id);
-	result.replaceRawString(amounts(amount, translator));
-	return result.toString(&translator);
+	if(title.ends_with(':'))
+		title.pop_back();
+	return "{" + title + "}\n\n";
 }
 }
 
-lobbyDifficulty::Choices lobbyDifficulty::remembered(const JsonNode & general)
+difficultyChoices::Choices lobbyDifficulty::remembered(const JsonNode & general)
 {
-	Choices result;
+	difficultyChoices::Choices result;
+	if(general["lastDifficulty"].isNumber())
+		result = difficultyChoices::ofLevel(static_cast<int>(general["lastDifficulty"].Integer()));
+
+	result.play = difficultyChoices::DEFAULT_PLAY;
 	if(general["lastComputerPlay"].isNumber())
 		result.play = difficultyChoices::computerPlay(static_cast<int>(general["lastComputerPlay"].Integer()));
 
-	const JsonNode & resources = general["lastStartingResources"];
-	if(resources.isNumber() && resources.Integer() >= 0)
-		result.resources = difficultyChoices::startingResources(static_cast<int>(resources.Integer()));
-	else if(general["lastDifficulty"].isNumber())
-		result.resources = difficultyChoices::startingResources(static_cast<int>(general["lastDifficulty"].Integer()));
+	const auto read = [&general](const std::string & name, EStartingResources & choice)
+	{
+		if(general[name].isNumber() && general[name].Integer() >= 0)
+			choice = difficultyChoices::startingResources(static_cast<int>(general[name].Integer()));
+	};
+	read("lastStartingResources", result.human);
+	read("lastComputerStartingResources", result.computer);
 	return result;
 }
 
@@ -93,21 +77,17 @@ std::string lobbyDifficulty::help(EComputerPlay choice, const ITranslator & tran
 	return "{" + name(choice, translator) + "}\n\n" + text("vcmi.lobby.computerPlay.pending", translator);
 }
 
-std::string lobbyDifficulty::help(EStartingResources choice, const difficultyChoices::Allowance & allowance,
-	const ITranslator & translator)
+std::string lobbyDifficulty::playHelp(const ITranslator & translator)
 {
-	std::string result = "{" + text(textId(choice, "heading"), translator) + "}\n\n";
-	result += startsWith("human", allowance.human, translator);
-	if(allowance.creaturesRespectHuman)
-		result += " " + text("vcmi.lobby.startingResources.respect", translator);
+	return heading(text("vcmi.lobby.computerPlay.title", translator)) + text("vcmi.lobby.computerPlay.help", translator);
+}
 
-	result += "\n\n" + startsWith("computer", allowance.computer, translator);
-	if(allowance.computerGoldIncome != 0)
-	{
-		MetaString income = MetaString::createFromTextID(allowance.computerGoldIncome < 0
-			? "vcmi.lobby.startingResources.incomeLower" : "vcmi.lobby.startingResources.incomeHigher");
-		income.replaceNumber(std::abs(allowance.computerGoldIncome));
-		result += " " + income.toString(&translator);
-	}
-	return result;
+std::string lobbyDifficulty::title(EResourceOwner owner, const ITranslator & translator)
+{
+	return text(textId(owner) + ".title", translator);
+}
+
+std::string lobbyDifficulty::help(EResourceOwner owner, const ITranslator & translator)
+{
+	return heading(title(owner, translator)) + text(textId(owner) + ".help", translator);
 }

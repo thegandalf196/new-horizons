@@ -139,8 +139,13 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	/// The chess piece, 0 (pawn) to 4 (king): how the computer plays, and which map objects,
 	/// events and quests exist. Read it as getComputerPlay() or getDifficulty().
 	ui8 difficulty;
-	/// What everyone starts with; independent of the piece.
+	/// What human players start with.
 	EStartingResources startingResources = EStartingResources::AMPLE;
+	/// What each computer player starts with.
+	EStartingResources computerStartingResources = EStartingResources::MEAGRE;
+	/// The match began before the piece said how well the computer plays, so it keeps the full play
+	/// it began with. A new choice of the piece ends this.
+	bool savedBeforeChoices = false;
 
 	using TPlayerInfos = std::map<PlayerColor, PlayerSettings>;
 	TPlayerInfos playerInfos; //color indexed
@@ -178,9 +183,11 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	bool restrictedGarrisonsForAI() const;
 
 	EMapDifficulty getDifficulty() const;
-	/// The chess piece as the AI reads it: how well the computer is asked to play.
+	/// How well the computer is asked to play, as the AI reads it: the chess piece, or King in a match saved before the split.
 	EComputerPlay getComputerPlay() const;
-	/// Sets both choices from one level: campaign scenarios, and games saved before the split.
+	/// What was chosen, with the piece itself.
+	difficultyChoices::Choices getDifficultyChoices() const;
+	/// One level for all three choices, as a campaign scenario has.
 	void setDifficultyLevel(ui8 level);
 
 	/// The request for this start. A campaign plays without Fog of War unless its screen asks for it.
@@ -221,15 +228,26 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 			saveDirectory.clear();
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIFFICULTY_CHOICES))
 		{
-			ui8 resourcesWire = static_cast<ui8>(startingResources);
-			h & resourcesWire;
+			ui8 humanWire = static_cast<ui8>(startingResources);
+			ui8 computerWire = static_cast<ui8>(computerStartingResources);
+			h & humanWire;
+			h & computerWire;
+			h & savedBeforeChoices;
 			if(!h.saving)
-				startingResources = difficultyChoices::startingResources(resourcesWire);
+			{
+				startingResources = difficultyChoices::startingResources(humanWire);
+				computerStartingResources = difficultyChoices::startingResources(computerWire);
+			}
 		}
-		else if(h.saving && startingResources != difficultyChoices::startingResources(difficulty))
-			throw std::runtime_error("Cannot write separate New Horizons starting resources to an older format");
 		else if(!h.saving)
-			startingResources = difficultyChoices::startingResources(difficulty);
+		{
+			setDifficultyLevel(difficulty);
+			savedBeforeChoices = true;
+		}
+		else if(getComputerPlay() != EComputerPlay::KING)
+			throw std::runtime_error("Cannot write the New Horizons computer's play to an older format");
+		else if(getDifficultyChoices() != difficultyChoices::ofLevel(difficulty))
+			throw std::runtime_error("Cannot write separate New Horizons starting resources to an older format");
 	}
 
 	StartInfo()

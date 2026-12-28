@@ -54,16 +54,17 @@ protected:
 		return submit(pack);
 	}
 
-	bool chooseResources(EStartingResources step)
+	bool chooseResources(EStartingResources step, EResourceOwner owner = EResourceOwner::HUMAN)
 	{
 		LobbySetStartingResources pack;
+		pack.owner = owner;
 		pack.startingResources = step;
 		return submit(pack);
 	}
 };
 }
 
-TEST_F(DifficultyChoicesLobbyTest, EachChoiceLeavesTheOtherAlone)
+TEST_F(DifficultyChoicesLobbyTest, EachChoiceLeavesTheOthersAlone)
 {
 	server.si->setDifficultyLevel(1);
 	ASSERT_TRUE(choosePiece(4));
@@ -72,7 +73,13 @@ TEST_F(DifficultyChoicesLobbyTest, EachChoiceLeavesTheOtherAlone)
 	ASSERT_TRUE(chooseResources(EStartingResources::MEAGRE));
 	EXPECT_EQ(server.si->getComputerPlay(), EComputerPlay::KING);
 	EXPECT_EQ(server.si->startingResources, EStartingResources::MEAGRE);
+	EXPECT_EQ(server.si->computerStartingResources, EStartingResources::MEAGRE);
+	ASSERT_TRUE(chooseResources(EStartingResources::LAVISH, EResourceOwner::COMPUTER));
+	EXPECT_EQ(server.si->computerStartingResources, EStartingResources::LAVISH);
+	EXPECT_EQ(server.si->startingResources, EStartingResources::MEAGRE);
+	server.si->savedBeforeChoices = true;
 	ASSERT_TRUE(choosePiece(200));
+	EXPECT_FALSE(server.si->savedBeforeChoices) << "a new choice of the piece counts";
 	EXPECT_EQ(server.si->difficulty, 4);
 }
 
@@ -84,17 +91,17 @@ TEST_F(DifficultyChoicesLobbyTest, OnlyTheHostChooses)
 	EXPECT_EQ(server.si->startingResources, EStartingResources::AMPLE);
 }
 
-TEST_F(DifficultyChoicesLobbyTest, TheCampaignScreenSetsOneLevelForBoth)
+TEST_F(DifficultyChoicesLobbyTest, TheCampaignScreenSetsOneLevelForAll)
 {
 	server.si->mode = EStartMode::CAMPAIGN;
 	for(int level = 0; level < 5; ++level)
 	{
 		ASSERT_TRUE(choosePiece(level));
-		EXPECT_EQ(static_cast<int>(server.si->getComputerPlay()), level);
-		EXPECT_EQ(static_cast<int>(server.si->startingResources), level);
+		EXPECT_EQ(server.si->getDifficultyChoices(), difficultyChoices::ofLevel(level));
 	}
 	EXPECT_FALSE(chooseResources(EStartingResources::LAVISH));
-	EXPECT_EQ(server.si->startingResources, EStartingResources::NONE);
+	EXPECT_FALSE(chooseResources(EStartingResources::NONE, EResourceOwner::COMPUTER));
+	EXPECT_EQ(server.si->getDifficultyChoices(), difficultyChoices::ofLevel(4));
 }
 
 TEST_F(DifficultyChoicesLobbyTest, ACampaignScenarioBringsItsOwnLevel)
@@ -110,18 +117,19 @@ TEST_F(DifficultyChoicesLobbyTest, ACampaignScenarioBringsItsOwnLevel)
 			continue;
 		server.setCampaignMap(scenario);
 		const int level = server.si->campState->scenario(scenario).difficulty;
-		EXPECT_EQ(static_cast<int>(server.si->getComputerPlay()), level);
-		EXPECT_EQ(static_cast<int>(server.si->startingResources), level);
+		EXPECT_EQ(server.si->getDifficultyChoices(), difficultyChoices::ofLevel(level));
 	}
 }
 
-TEST(DifficultyChoicesPacket, KeepsItsStep)
+TEST(DifficultyChoicesPacket, KeepsItsStepAndOwner)
 {
 	LobbySetStartingResources sent;
+	sent.owner = EResourceOwner::COMPUTER;
 	sent.startingResources = EStartingResources::MEAGRE;
 	CMemorySerializer wire;
 	sent.serialize(wire.oser);
 	LobbySetStartingResources received;
 	received.serialize(wire.iser);
+	EXPECT_EQ(received.owner, EResourceOwner::COMPUTER);
 	EXPECT_EQ(received.startingResources, EStartingResources::MEAGRE);
 }

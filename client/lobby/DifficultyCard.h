@@ -12,21 +12,23 @@
 class CLabel;
 class CPicture;
 class CToggleGroup;
+class LRClickableArea;
 class StartingResourcesPanel;
 enum class EMapDifficulty : uint8_t;
 struct StartInfo;
 
 /// The whole difficulty of a match in one widget: map difficulty, chess pieces (how the computer
-/// plays), rating, and the starting resources under the pieces. It draws its own background and
-/// sends the choices of the player to the host, so a screen only places it and calls show().
+/// plays), rating, and under the pieces the starting resources of the player and of the computer.
+/// It draws its own background and sends the choices of the player to the host, so a screen only
+/// places it and calls show(). Its size is in DifficultyCardLayout.h.
 class DifficultyCard : public CIntObject
 {
 public:
 	enum class Mode
 	{
-		CHOOSE, // new game: every piece and step can be chosen
+		CHOOSE, // new game: everything can be chosen
 		READ_ONLY, // running game
-		ONLY_CHOSEN // saved game: the other pieces and steps are greyed out
+		ONLY_CHOSEN // saved game: the other pieces are greyed out
 	};
 
 private:
@@ -35,10 +37,12 @@ private:
 	std::shared_ptr<CLabel> mapDifficultyTitle;
 	std::shared_ptr<CLabel> mapDifficulty;
 	std::shared_ptr<CLabel> playTitle;
+	std::shared_ptr<LRClickableArea> playHelp;
 	std::shared_ptr<CLabel> ratingTitle;
 	std::shared_ptr<CLabel> rating;
 	std::shared_ptr<CToggleGroup> pieces;
-	std::shared_ptr<StartingResourcesPanel> startingResources;
+	std::shared_ptr<StartingResourcesPanel> humanResources;
+	std::shared_ptr<StartingResourcesPanel> computerResources;
 
 	void createLabels();
 	void createPieces();

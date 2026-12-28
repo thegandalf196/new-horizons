@@ -11,19 +11,27 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ### New game
 
-- **The difficulty is now two choices.** Under **Computer's Play** a chess piece sets how
-  well the computer plays. Under **Starting Resources** you pick Lavish, Ample, Fair,
-  Meagre or None. Both are on the first screen, and right-click explains each one.
+- **The difficulty is now three choices.** Under **Computer's Play** a chess piece sets how
+  well the computer plays. **Your Starting Resources** and **Computer's Starting Resources**
+  are Lavish, Ample, Fair, Meagre or None, each on its own. Right-click explains each one.
 - **The pieces do not play differently yet.** That comes in a later beta. For now the
   piece only decides which objects and events appear on maps that make them depend on
   the difficulty.
-- **Starting Resources work as the old difficulty did.** Each step has the amounts of one
-  of the old levels, from Pawn to King, for you and for the computer. Computer players
-  also keep their old income: 25% less Gold with Lavish, 25% more with Meagre and 50% more
-  with None.
-- **New games begin with King and Ample.** Ample gives what Knight gave. The game remembers
-  your last choices. The rating is the average of the two.
-- **Campaigns and older saves play as before.** Their one difficulty stands for both choices.
+- **The steps give the same to you and to the computer:** 30,000, 20,000, 15,000, 10,000 or no
+  Gold, with other resources to match. The card shows the amounts of both.
+- **The difficulty no longer changes the computer's income.** Pawn took a quarter of its Gold;
+  Queen and King added a quarter and a half, and other resources. Wandering creatures also no
+  longer flee more easily on the lowest level. For a richer or poorer computer, set its
+  handicap. This applies to campaigns too, and the income to older saves.
+- **New games begin with King, Ample for you and Meagre for the computer.** You start as on
+  Knight before. The computer has 2,500 more Gold than it had there, 10,000 instead of 7,500.
+  The game remembers your last choices.
+- **The rating counts all three.** It is the average of the piece and your resources, plus 10
+  points for each step the computer starts above Meagre, or minus 10 for None.
+- **Campaigns have one difficulty,** which sets the piece and your resources as before. The
+  computer starts with Meagre: more Gold than before on the two lowest levels, and less of the
+  other resources from the third level up.
+- **In older saves the computer plays as fully as before,** whatever the piece.
 
 ### Tournament mode
 

@@ -94,7 +94,8 @@ void validateLoaded()
 	loaded.exactMap = ResourcePath(start->mapname, EResType::MAP)
 		== ResourcePath(std::string(cureBootstrap::MAP), EResType::MAP);
 	loaded.newGame = start->mode == EStartMode::NEW_GAME;
-	loaded.normal = start->startingResources == EStartingResources::AMPLE;
+	loaded.normal = start->startingResources == EStartingResources::AMPLE
+		&& start->computerStartingResources == EStartingResources::MEAGRE;
 	for(const auto & [color, player] : start->playerInfos)
 	{
 		cureBootstrap::require(color.isValidPlayer(), "Invalid loaded player color");

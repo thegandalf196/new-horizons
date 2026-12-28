@@ -8,8 +8,6 @@
 #include "StdInc.h"
 #include "DifficultyChoices.h"
 
-#include "GameLibrary.h"
-#include "GameSettings.h"
 #include "constants/StringConstants.h"
 #include "json/JsonNode.h"
 #include "json/JsonUtils.h"
@@ -23,7 +21,7 @@ static_assert(LEVELS == std::size(GameConstants::DIFFICULTY_NAMES));
 
 const std::array<std::string, LEVELS> resourceKeys = {"lavish", "ample", "fair", "meagre", "none"};
 constexpr std::array<int, LEVELS> ratings = {80, 100, 130, 160, 200};
-constexpr int DAYS_IN_WEEK = 7;
+constexpr int RATING_PER_COMPUTER_STEP = 10;
 
 int clampLevel(int number)
 {
@@ -72,25 +70,30 @@ const std::string & difficultyChoices::configRow(EStartingResources choice)
 	return GameConstants::DIFFICULTY_NAMES[clampLevel(static_cast<int>(choice))];
 }
 
-int difficultyChoices::ratingPercent(EComputerPlay play, EStartingResources resources)
+const std::string & difficultyChoices::computerIncomeRow()
 {
-	return (ratings[clampLevel(static_cast<int>(play))] + ratings[clampLevel(static_cast<int>(resources))]) / 2;
+	return configRow(DEFAULT_RESOURCES);
 }
 
-difficultyChoices::Allowance difficultyChoices::allowance(EStartingResources choice)
+difficultyChoices::Choices difficultyChoices::ofLevel(int level)
 {
-	const std::string & row = configRow(choice);
+	level = clampLevel(level);
+	return {computerPlay(level), startingResources(level), DEFAULT_COMPUTER_RESOURCES};
+}
+
+int difficultyChoices::ratingPercent(const Choices & choices)
+{
+	const int computer = clampLevel(static_cast<int>(choices.computer));
+	return (ratings[clampLevel(static_cast<int>(choices.play))] + ratings[clampLevel(static_cast<int>(choices.human))]) / 2
+		+ RATING_PER_COMPUTER_STEP * (static_cast<int>(DEFAULT_COMPUTER_RESOURCES) - computer);
+}
+
+ResourceSet difficultyChoices::startingAmounts(EStartingResources choice)
+{
 	JsonNode config = JsonUtils::assembleFromFiles("config/difficulty.json");
 	config.setModScope(ModScope::scopeGame());
 
-	Allowance result;
-	result.human.resolveFromJson(config["human"][row]["resources"]);
-	result.computer.resolveFromJson(config["ai"][row]["resources"]);
-	for(const auto & bonus : config["human"][row]["globalBonuses"].Vector())
-		result.creaturesRespectHuman |= bonus["type"].String() == "WANDERING_CREATURES_JOIN_BONUS";
-
-	// The setting is a share of one day's income that is spread over a week.
-	const JsonNode & weekly = LIBRARY->engineSettings()->getValue(EGameSettings::RESOURCES_WEEKLY_BONUSES_AI);
-	result.computerGoldIncome = static_cast<int>(weekly[row]["gold"].Integer()) / DAYS_IN_WEEK;
+	ResourceSet result;
+	result.resolveFromJson(config["startingResources"][key(choice)]);
 	return result;
 }

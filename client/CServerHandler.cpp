@@ -231,7 +231,9 @@ void CServerHandler::startLocalServerAndConnect(bool connectToLobby)
 
 	const auto choices = lobbyDifficulty::remembered(settings["general"]);
 	si->difficulty = static_cast<ui8>(choices.play);
-	si->startingResources = choices.resources;
+	si->startingResources = choices.human;
+	si->computerStartingResources = choices.computer;
+	si->savedBeforeChoices = false;
 
 	logNetwork->trace("\tStarting local server");
 	try
@@ -604,9 +606,10 @@ void CServerHandler::setDifficulty(int to) const
 	sendLobbyPack(lsd);
 }
 
-void CServerHandler::setStartingResources(EStartingResources to) const
+void CServerHandler::setStartingResources(EResourceOwner owner, EStartingResources to) const
 {
 	LobbySetStartingResources pack;
+	pack.owner = owner;
 	pack.startingResources = to;
 	sendLobbyPack(pack);
 }

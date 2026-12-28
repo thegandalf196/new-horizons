@@ -224,8 +224,8 @@ ResourceSet PlayerState::dailyResourceIncome(const ResourceSet & extraIncome) co
 	if (!isHuman())
 	{
 		// Initialize bonuses for different resources
-		// Extra income is part of the resources the match gives, not of how the computer plays.
-		const std::string & difficultyName = difficultyChoices::configRow(cb->getStartInfo()->startingResources);
+		// The same in every match; a richer or poorer computer is a matter of its handicap.
+		const std::string & difficultyName = difficultyChoices::computerIncomeRow();
 		const JsonNode & weeklyBonusesConfig = cb->getSettings().getValue(EGameSettings::RESOURCES_WEEKLY_BONUSES_AI);
 		const JsonNode & difficultyConfig = weeklyBonusesConfig[difficultyName];
 

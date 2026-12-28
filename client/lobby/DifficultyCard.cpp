@@ -16,7 +16,9 @@
 #include "../GameInstance.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/Images.h"
+#include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
+#include "../windows/InfoWindows.h"
 #include "render/Colors.h"
 #include "render/EFont.h"
 
@@ -38,14 +40,8 @@ DifficultyCard::DifficultyCard(const Point & position, Mode mode)
 	background = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsDifficultyCard.png"), 0, 0);
 	createLabels();
 	createPieces();
-	startingResources = std::make_shared<StartingResourcesPanel>(Point(0, RESOURCES_TOP), mode == Mode::CHOOSE);
-	if(mode == Mode::CHOOSE)
-		startingResources->addCallback([](EStartingResources choice)
-		{
-			// Showing what the host already has asks for nothing.
-			if(GAME->server().si->startingResources != choice)
-				GAME->server().setStartingResources(choice);
-		});
+	humanResources = std::make_shared<StartingResourcesPanel>(Point(0, HUMAN_RESOURCES_TOP), EResourceOwner::HUMAN, mode == Mode::CHOOSE);
+	computerResources = std::make_shared<StartingResourcesPanel>(Point(0, COMPUTER_RESOURCES_TOP), EResourceOwner::COMPUTER, mode == Mode::CHOOSE);
 }
 
 void DifficultyCard::createLabels()
@@ -54,6 +50,8 @@ void DifficultyCard::createLabels()
 	const auto & texts = *LIBRARY->generaltexth;
 	mapDifficultyTitle = std::make_shared<CLabel>(MAP_DIFFICULTY_LEFT, HEADING_TOP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, texts.allTexts[494]);
 	playTitle = std::make_shared<CLabel>(PLAY_CENTER, HEADING_TOP, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::YELLOW, texts.translate("vcmi.lobby.computerPlay.title"));
+	playHelp = std::make_shared<LRClickableArea>(Rect(PIECE_LEFT, 0, 5 * PIECE_PITCH, PIECE_TOP), nullptr,
+		[]() { CRClickPopup::createAndPush(lobbyDifficulty::playHelp(GAME->translator())); });
 	ratingTitle = std::make_shared<CLabel>(RATING_LEFT, HEADING_TOP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, texts.allTexts[218] + ":");
 	mapDifficulty = std::make_shared<CLabel>(MAP_DIFFICULTY_CENTER, VALUE_CENTER, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
 	rating = std::make_shared<CLabel>(RATING_CENTER, VALUE_CENTER, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
@@ -88,12 +86,15 @@ void DifficultyCard::createPieces()
 void DifficultyCard::show(const StartInfo & start, EMapDifficulty ofMap)
 {
 	mapDifficulty->setText(GAME->translator().translate("core.arraytxt", 142 + vstd::to_underlying(ofMap)));
-	rating->setText(std::to_string(difficultyChoices::ratingPercent(start.getComputerPlay(), start.startingResources)) + "%");
+	rating->setText(std::to_string(difficultyChoices::ratingPercent(start.getDifficultyChoices())) + "%");
+	// The piece that was chosen: the rating belongs to it, also in a match from before the split.
+	const int piece = start.difficulty;
 	if(mode == Mode::ONLY_CHOSEN)
-		pieces->setSelectedOnly(static_cast<int>(start.getComputerPlay()));
+		pieces->setSelectedOnly(piece);
 	else
-		pieces->setSelected(static_cast<int>(start.getComputerPlay()));
-	startingResources->setChoice(start.startingResources, mode == Mode::ONLY_CHOSEN);
+		pieces->setSelected(piece);
+	humanResources->setChoice(start.startingResources);
+	computerResources->setChoice(start.computerStartingResources);
 	redraw();
 }
 
@@ -102,5 +103,6 @@ void DifficultyCard::clear()
 	mapDifficulty->setText("");
 	rating->setText("");
 	pieces->deactivate();
-	startingResources->clear();
+	humanResources->clear();
+	computerResources->clear();
 }

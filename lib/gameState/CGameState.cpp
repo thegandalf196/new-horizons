@@ -501,17 +501,16 @@ void CGameState::initDifficulty()
 	JsonNode config = JsonUtils::assembleFromFiles("config/difficulty.json");
 	config.setModScope(ModScope::scopeGame()); // FIXME: should be set to actual mod
 
-	// Both rows belong to the starting resources; the chess piece changes neither.
-	const std::string & row = difficultyChoices::configRow(scenarioOps->startingResources);
-	const JsonNode & difficultyAI(config["ai"][row]);
-	const JsonNode & difficultyHuman(config["human"][row]);
-	logGlobal->info("Computer's play: %s, starting resources: %s", difficultyChoices::key(scenarioOps->getComputerPlay()),
-		difficultyChoices::key(scenarioOps->startingResources));
+	const JsonNode & difficultyAI(config["ai"][difficultyChoices::configRow(scenarioOps->computerStartingResources)]);
+	const JsonNode & difficultyHuman(config["human"][difficultyChoices::configRow(scenarioOps->startingResources)]);
+	logGlobal->info("Computer's play: %s, starting resources: %s, computer's starting resources: %s",
+		difficultyChoices::key(scenarioOps->getComputerPlay()), difficultyChoices::key(scenarioOps->startingResources),
+		difficultyChoices::key(scenarioOps->computerStartingResources));
 
-	auto setDifficulty = [this](PlayerState & state, const JsonNode & json)
+	auto setDifficulty = [this](PlayerState & state, const JsonNode & json, EStartingResources step)
 	{
 		//set starting resources
-		state.resources.resolveFromJson(json["resources"]);
+		state.resources = difficultyChoices::startingAmounts(step);
 
 		//handicap
 		const PlayerSettings &ps = scenarioOps->getIthPlayersSettings(state.color);
@@ -532,7 +531,10 @@ void CGameState::initDifficulty()
 	for (auto & elem : players)
 	{
 		PlayerState &p = elem.second;
-		setDifficulty(p, p.human ? difficultyHuman : difficultyAI);
+		if(p.human)
+			setDifficulty(p, difficultyHuman, scenarioOps->startingResources);
+		else
+			setDifficulty(p, difficultyAI, scenarioOps->computerStartingResources);
 	}
 
 	if (campaign)

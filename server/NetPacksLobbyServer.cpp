@@ -389,11 +389,14 @@ void ApplyOnServerNetPackVisitor::visitLobbySetTurnTime(LobbySetTurnTime & pack)
 void ApplyOnServerNetPackVisitor::visitLobbySetDifficulty(LobbySetDifficulty & pack)
 {
 	const auto piece = static_cast<ui8>(difficultyChoices::computerPlay(pack.difficulty));
-	// The campaign screen offers one level, and it stands for both choices.
+	// The campaign screen offers one level, and it stands for every choice.
 	if(srv.si->mode == EStartMode::CAMPAIGN)
 		srv.si->setDifficultyLevel(piece);
 	else
+	{
 		srv.si->difficulty = piece;
+		srv.si->savedBeforeChoices = false;
+	}
 	result = true;
 }
 
@@ -401,7 +404,11 @@ void ApplyOnServerNetPackVisitor::visitLobbySetStartingResources(LobbySetStartin
 {
 	if(srv.si->mode == EStartMode::CAMPAIGN)
 		return;
-	srv.si->startingResources = difficultyChoices::startingResources(static_cast<int>(pack.startingResources));
+	const auto step = difficultyChoices::startingResources(static_cast<int>(pack.startingResources));
+	if(pack.owner == EResourceOwner::COMPUTER)
+		srv.si->computerStartingResources = step;
+	else
+		srv.si->startingResources = step;
 	result = true;
 }
 

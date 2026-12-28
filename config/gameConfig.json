@@ -947,13 +947,9 @@
 			// AI will receive specified values as percentage of his weekly income
 			// So, "gems" : 200 will give AI player 200% of his daily income of gems over week, or, in other words,
 			// giving AI player 2 additional gems per week for every owned Gem Pond
-			// extra income of computer players; the rows belong to Starting Resources, as in difficulty.json
+			// extra income of computer players, who all use the row "knight": none in any match
 			"weeklyBonusesAI" : {
-				"pawn"  : { "gold" : -175 },
-				"knight": {},
-				"rook"  : {},
-				"queen" : { "wood" : 275 , "mercury" : 100, "ore" : 275, "sulfur" : 100, "crystal" : 100, "gems" : 100, "gold" : 175},
-				"king"  : { "wood" : 375 , "mercury" : 200, "ore" : 375, "sulfur" : 200, "crystal" : 200, "gems" : 200, "gold" : 350}
+				"knight": {}
 			}
 		},
 

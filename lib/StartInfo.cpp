@@ -111,6 +111,8 @@ std::optional<std::string> StartInfo::differenceFromMatch(const StartInfo & runn
 		return "Different difficulty.";
 	if(startingResources != running.startingResources)
 		return "Different starting resources.";
+	if(computerStartingResources != running.computerStartingResources)
+		return "Different starting resources of the computer.";
 	if(playerInfos.size() != running.playerInfos.size())
 		return "Different number of players.";
 	// The numbers of the connected players are given anew by each lobby, so only the kind of each seat counts.
@@ -166,13 +168,21 @@ EMapDifficulty StartInfo::getDifficulty() const
 
 EComputerPlay StartInfo::getComputerPlay() const
 {
-	return difficultyChoices::computerPlay(difficulty);
+	return savedBeforeChoices ? EComputerPlay::KING : difficultyChoices::computerPlay(difficulty);
+}
+
+difficultyChoices::Choices StartInfo::getDifficultyChoices() const
+{
+	return {difficultyChoices::computerPlay(difficulty), startingResources, computerStartingResources};
 }
 
 void StartInfo::setDifficultyLevel(ui8 level)
 {
-	difficulty = static_cast<ui8>(difficultyChoices::computerPlay(level));
-	startingResources = difficultyChoices::startingResources(level);
+	const auto choices = difficultyChoices::ofLevel(level);
+	difficulty = static_cast<ui8>(choices.play);
+	startingResources = choices.human;
+	computerStartingResources = choices.computer;
+	savedBeforeChoices = false;
 }
 
 void LobbyInfo::verifyStateBeforeStart(bool ignoreNoHuman) const

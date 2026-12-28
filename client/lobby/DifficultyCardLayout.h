@@ -9,19 +9,24 @@
 
 #include "ScenarioCardLayout.h"
 
-/// The two difficulty boxes, in coordinates of the widget, wherever it is placed:
-/// the chess pieces, and the starting resources directly under them.
+/// The difficulty boxes, in coordinates of the widget, wherever it is placed: the chess pieces, and
+/// under them one box for the resources of the player and one for those of the computer.
+/// Only this file knows where they stand; STRIPS must draw a frame under each.
 namespace difficultyCardLayout
 {
 inline constexpr int WIDTH = scenarioCardLayout::WIDTH;
 
-inline constexpr std::array<scenarioCardLayout::Strip, 5> STRIPS = {{
+inline constexpr std::array<scenarioCardLayout::Strip, 9> STRIPS = {{
 	{429, 68}, // map difficulty, chess pieces and rating
 	{421, 7},
-	{429, 19}, // heading of the starting resources
-	{336, 40}, {386, 3} // steps and amounts
+	{277, 43}, {330, 2}, // resources of the player
+	{332, 1}, {276, 1},
+	{277, 43}, {330, 2}, // resources of the computer
+	{332, 1}
 }};
+/// Whole height of the card. A screen that places it leaves this much room.
 inline constexpr int HEIGHT = scenarioCardLayout::stripsHeight(STRIPS);
+static_assert(HEIGHT == 168);
 
 inline constexpr int HEADING_TOP = 1;
 inline constexpr int MAP_DIFFICULTY_LEFT = 19;
@@ -34,20 +39,21 @@ inline constexpr int PIECE_LEFT = 96;
 inline constexpr int PIECE_PITCH = 32;
 inline constexpr int PIECE_TOP = 21;
 
-inline constexpr int RESOURCES_TOP = 75;
-static_assert(RESOURCES_TOP == STRIPS[0].height + STRIPS[1].height);
-inline constexpr int RESOURCES_HEIGHT = HEIGHT - RESOURCES_TOP;
+inline constexpr int HUMAN_RESOURCES_TOP = scenarioCardLayout::stripsHeight(std::span(STRIPS).first(2));
+inline constexpr int COMPUTER_RESOURCES_TOP = scenarioCardLayout::stripsHeight(std::span(STRIPS).first(6));
+inline constexpr int RESOURCES_HEIGHT = STRIPS[2].height + STRIPS[3].height;
 
-/// Inside the box of the starting resources. One button per step, cut from the wide option button of the same screen.
-inline constexpr int STEP_WIDTH = 64;
-inline constexpr int STEP_HEIGHT = 20;
-inline constexpr int STEP_PITCH = 66;
-inline constexpr int STEP_LEFT = 6;
-inline constexpr int STEP_TOP = 21;
-inline constexpr int STEP_EDGE = 6;
+/// Inside each box of resources: title, arrow, step and arrow on one line, the amounts under it.
+inline constexpr int LINE_CENTER = 13;
+inline constexpr int TITLE_LEFT = 11;
+inline constexpr int ARROW_SIZE = 16;
+inline constexpr int ARROW_TOP = LINE_CENTER - ARROW_SIZE / 2;
+inline constexpr int PREVIOUS_LEFT = 217;
+inline constexpr int NEXT_LEFT = 319;
+inline constexpr int STEP_CENTER = (PREVIOUS_LEFT + ARROW_SIZE + NEXT_LEFT) / 2;
 
-inline constexpr int AMOUNTS_LEFT = 6;
-inline constexpr int AMOUNTS_RIGHT = 336;
-inline constexpr int AMOUNTS_TOP = 42;
+inline constexpr int AMOUNTS_LEFT = 7;
+inline constexpr int AMOUNTS_RIGHT = 334;
+inline constexpr int AMOUNTS_TOP = 24;
 inline constexpr int AMOUNT_TEXT_GAP = 23;
 }

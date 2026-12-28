@@ -35,6 +35,7 @@
 				"lastDifficulty",
 				"lastComputerPlay",
 				"lastStartingResources",
+				"lastComputerStartingResources",
 				"saveFrequency",
 				"notifications",
 				"extraDump",
@@ -127,6 +128,11 @@
 					"type" : "number",
 					"default" : -1,
 					"description" : "Starting resources of the last new game, 0 (lavish) to 4 (none). -1: those of lastDifficulty."
+				},
+				"lastComputerStartingResources" : {
+					"type" : "number",
+					"default" : 3,
+					"description" : "Starting resources of the computer players in the last new game, 0 (lavish) to 4 (none)."
 				},
 				"saveFrequency" : {
 					"type" : "number",
