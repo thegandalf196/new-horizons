@@ -25,6 +25,7 @@ using namespace ::testing;
 static const int32_t DEFAULT_HP = 123;
 static const int32_t DEFAULT_AMOUNT = 100;
 static const int32_t DEFAULT_SPEED = 10;
+static const int32_t DEFAULT_INITIATIVE = 14;
 static const BattleHex DEFAULT_POSITION = BattleHex(5, 5);
 static const int DEFAULT_ATTACK = 58;
 static const int DEFAULT_DEFENCE = 63;
@@ -84,6 +85,7 @@ public:
 TEST_F(UnitStateTest, initialRegular)
 {
 	setDefaultExpectations();
+	bonusMock.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_INITIATIVE_BASE, BonusSource::CREATURE_ABILITY, DEFAULT_INITIATIVE, BonusSourceID()));
 	initUnit();
 
 	EXPECT_TRUE(subject.alive());
@@ -111,8 +113,8 @@ TEST_F(UnitStateTest, initialRegular)
 
 	EXPECT_EQ(subject.getPosition(), DEFAULT_POSITION);
 
-	EXPECT_EQ(subject.getInitiative(), DEFAULT_SPEED);
-	EXPECT_EQ(subject.getInitiative(123456), DEFAULT_SPEED);
+	EXPECT_EQ(subject.getInitiative(), DEFAULT_INITIATIVE);
+	EXPECT_EQ(subject.getInitiative(123456), DEFAULT_INITIATIVE);
 
 	EXPECT_TRUE(subject.canMove());
 	EXPECT_TRUE(subject.canMove(123456));

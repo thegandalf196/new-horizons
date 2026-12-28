@@ -322,8 +322,9 @@ TEST_F(NewHorizonsDamageSpecialtyTest, DeemerMeteorShowerIsIndependentOfHeroLeve
 	ASSERT_NE(highTier, nullptr);
 	// Keep the attacker as this focused cast's controller. The target's tier
 	// must vary without its higher native Initiative changing who can act.
-	highTier->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, 1, BonusSourceID()));
+	for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
+		highTier->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+			BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(), bound));
 	beginCombat();
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 

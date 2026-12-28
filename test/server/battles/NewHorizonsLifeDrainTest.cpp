@@ -157,20 +157,9 @@ TEST_F(NewHorizonsLifeDrainTest, DamageReductionAlsoReducesDependentHealing)
 TEST_F(NewHorizonsLifeDrainTest, UndeadFriendlyStacksCanReceiveHealing)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:skeleton"));
-	// Native grass gives both enemy Pikemen Initiative5; the Skeleton has4.
-	// Let their ordinary activations finish before the attacker's Hero Action.
-	const auto roundBefore = battle()->getRound();
-	std::set<uint32_t> defended;
-	for(int step = 0; step < 2; ++step)
-	{
-		const auto * defender = battle()->battleActiveUnit();
-		ASSERT_TRUE(defender == enemy || defender == otherEnemy);
-		ASSERT_TRUE(defended.insert(defender->unitId()).second);
-		ASSERT_EQ(battle()->battleGetActionController(defender), PlayerColor(1));
-		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-			BattleAction::makeDefend(defender)));
-	}
-	ASSERT_EQ(battle()->getRound(), roundBefore);
+	// Native grass gives the enemy Pikemen Speed and no Initiative. All three stacks have
+	// the same Initiative, so the attacker acts first.
+	ASSERT_EQ(friendly->getInitiative(), enemy->getInitiative());
 	ASSERT_EQ(battle()->battleActiveUnit(), friendly);
 	injure(friendly, 1);
 	const auto countBefore = friendly->getCount();

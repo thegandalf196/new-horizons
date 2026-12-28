@@ -315,8 +315,9 @@ TEST_F(NewHorizonsElementalOrbControlTest, ElementalMultiplierIsAppliedAfterRedu
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:behemoth"), BattleHex(rightHex), 1);
 	ASSERT_NE(target, nullptr);
 	// Keep the attacker hero as the current action controller for this focused cast test.
-	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, 1, BonusSourceID()));
+	for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
+		target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+			BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(), bound));
 	target->addNewBonus(spellDamageReduction(20));
 	beginCombat();
 

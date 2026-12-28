@@ -153,6 +153,9 @@ TEST_F(OwnInitiativeTest, SlowNamesInitiativeAndDelaysTheTurn)
 	startBattle();
 	const auto * steady = own("core:pikeman");
 	auto * slowed = enemy("core:halberdier");
+	const auto * first = own("core:archangel", 2);
+	beginCombat(); // a spell needs a round to be cast in
+	ASSERT_EQ(battle()->battleActiveUnit(), first);
 	ASSERT_TRUE(actsBefore(slowed, steady));
 	const auto movement = slowed->getMovementRange();
 	const auto initiative = slowed->getInitiative();

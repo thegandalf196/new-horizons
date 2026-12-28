@@ -266,9 +266,10 @@ protected:
 		opponent = fixedMelee(BattleSide::DEFENDER, 77);
 		for(const auto & [unit, initiative] : std::vector<std::pair<CStack *, int>>{
 			{actor, 200}, {pending, 100}, {opponent, 110}})
-			unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-				BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, initiative,
-				BonusSourceID(), BonusSubtypeID(), BonusValueType::BASE_NUMBER));
+			for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
+				unit->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+					BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, initiative,
+					BonusSourceID(), BonusSubtypeID(), bound));
 		beginCombat();
 		ASSERT_EQ(battle()->battleActiveUnit(), actor);
 		ASSERT_EQ(pending->acquireState()->getInitiative(), 100);
