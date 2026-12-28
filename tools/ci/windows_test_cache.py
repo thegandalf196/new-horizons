@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Compiler-cache handoff between runs of the Windows test workflow.
+"""Compiler-cache handoff between runs of the hosted build workflows.
 
 The cache travels as a workflow artifact, not through actions/cache: Actions
 caches are scoped to a ref, so the short-lived ci/<name>-<sha> check branches
@@ -13,6 +13,8 @@ select  Choose earlier runs whose artifact to restore:
         2. otherwise the newest beta run, plus, on ci/<name>-<sha>, the newest
            run of an earlier ci/<name>-* check of the same change;
         3. failing both, the newest run of any branch.
+        With --branch-first (the Linux build, whose ci/<name> branches keep
+        their name) the newest run of the same branch goes before step 2.
 trim    After the build, delete cache entries this run neither read nor wrote,
         so the artifact holds exactly the current object set.
 """
@@ -37,7 +39,7 @@ def artifacts(repository, name, token):
         return json.load(response)['artifacts']
 
 
-def choose(candidates, sha, branch, current_run):
+def choose(candidates, sha, branch, current_run, branch_first=False):
     usable = [artifact for artifact in candidates
               if not artifact.get('expired') and artifact.get('workflow_run')
               and artifact['workflow_run'].get('id') != current_run]
@@ -50,6 +52,9 @@ def choose(candidates, sha, branch, current_run):
     same_commit = newest(lambda run: run.get('head_sha') == sha)
     if same_commit:
         return [same_commit]
+    same_branch = newest(lambda run: run.get('head_branch') == branch) if branch_first else None
+    if same_branch:
+        return [same_branch]
     chosen = [newest(lambda run: run.get('head_branch') == 'beta')]
     match = re.fullmatch(r'(ci/.+-)[0-9a-f]{7,40}', branch)
     if match:
@@ -64,7 +69,7 @@ def choose(candidates, sha, branch, current_run):
 def select(arguments):
     try:
         runs = choose(artifacts(arguments.repository, arguments.name, os.environ['GH_TOKEN']),
-                      arguments.sha, arguments.branch, arguments.run_id)
+                      arguments.sha, arguments.branch, arguments.run_id, arguments.branch_first)
     except Exception as error:  # A cold build is slower, never wrong.
         print(f'::warning::No compiler cache selected: {error}')
         runs = []
@@ -100,6 +105,7 @@ def main():
     chooser.add_argument('--sha', required=True)
     chooser.add_argument('--branch', required=True)
     chooser.add_argument('--run-id', type=int, required=True)
+    chooser.add_argument('--branch-first', action='store_true')
     chooser.set_defaults(handler=select)
     trimmer = commands.add_parser('trim')
     trimmer.add_argument('directory')
