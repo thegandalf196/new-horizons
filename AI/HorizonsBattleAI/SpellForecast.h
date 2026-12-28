@@ -14,23 +14,26 @@ namespace horizonsCombat
 {
 class RoundOutlook;
 
-/// Everything a forecast may ask about one considered hero cast.
+/// Everything a forecast may ask about one considered cast.
 struct SpellQuestion
 {
 	const CPlayerBattleCallback & battle;
 	const CStack & actor;
-	const CGHeroInstance & hero;
+	/// Null when a creature casts.
+	const CGHeroInstance * hero;
 	const CSpell & spell;
 	const RoundOutlook & outlook;
 	const spells::Mechanics & mechanics;
 	const battle::Target & aim;
-	/// The strength the spell book shows this hero: a percentage, hit points or rounds, as the spell reads.
+	/// The strength of this caster's spell: a percentage, hit points or rounds, as the spell reads.
 	double shown;
 };
 
 /// True when the forecast table describes the spell.
 bool hasForecast(const CSpell & spell);
 double shownStrength(const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CSpell & spell);
+/// The same figure for a cast whose caster has no spell book; 0 when the rules give none.
+double shownStrength(const spells::Mechanics & mechanics, const battle::Unit & recipient);
 /// Army value the cast is expected to win for the caster's side; negative when it harms it.
 double spellForecast(const SpellQuestion & question);
 /// The share of a hostile magical effect that lands on the unit after its Magic Resistance.

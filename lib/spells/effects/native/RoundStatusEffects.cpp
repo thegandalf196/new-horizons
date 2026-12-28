@@ -1,11 +1,13 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "FrailtyForecast.h"
 #include "UnitEffect.h"
 #include "StatusHelpers.h"
 #include "../../ISpellMechanics.h"
 #include "../../RecipientSpellEffectPreview.h"
 #include "../../NewHorizonsTimedMagnitudes.h"
 #include "../../NewHorizonsMetamagicEffects.h"
+#include "../../../combatScripts/NativeJsonParameters.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../scripting/ScriptTypeDescription.h"
 #include <vcmi/spells/Spell.h>
@@ -19,21 +21,33 @@ enum class Kind { HEX, PLAGUE, SHADOW, FRAILTY, ATTACH };
 class RoundStatus final : public UnitEffect
 {
 	Kind kind;
-	void frailty(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit & unit, const std::string & key) const
+	static JsonNode frailtyRecord(const Mechanics * mechanics, const battle::Unit & unit)
 	{
-		const auto old = status::previous(unit, BonusType::PRIMARY_SKILL, key, "defence");
 		const auto plan = mechanics->getRecipientFrailtyPlan(&unit);
-		if(!old.empty()) nativeEvents::removeBonuses(context, unit, old);
+		const auto key = mechanics->getSpell()->getJsonKey();
 		auto record = status::bonus("PRIMARY_SKILL", -plan.defenseLoss, key, 0, "defence", true);
 		if(const auto rounds = mechanics->getExactEffectDuration())
 			record["turns"].Integer() = *rounds;
 		else
 			record["duration"].String() = "ONE_BATTLE";
 		record["addInfo"].Integer() = plan.totalBasisPoints;
+		return record;
+	}
+	void frailty(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit & unit, const std::string & key) const
+	{
+		const auto old = status::previous(unit, BonusType::PRIMARY_SKILL, key, "defence");
+		auto record = frailtyRecord(mechanics, unit);
+		if(!old.empty()) nativeEvents::removeBonuses(context, unit, old);
 		status::add(context, unit, std::move(record));
 	}
 public:
 	explicit RoundStatus(Kind kind) : kind(kind) {}
+	std::optional<Bonus> frailtyOn(const Mechanics * mechanics, const battle::Unit & unit) const
+	{
+		if(kind != Kind::FRAILTY)
+			return std::nullopt;
+		return nativeRules::bonusFromDescriptor(frailtyRecord(mechanics, unit));
+	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override;
 };
 
@@ -125,6 +139,12 @@ void RoundStatus::apply(ServerCallback * server, const Mechanics * mechanics, co
 		status::add(context, *unit, std::move(record));
 	}
 }
+}
+
+std::optional<Bonus> frailtyForecast(const Effect & effect, const Mechanics * mechanics, const battle::Unit * unit)
+{
+	const auto * status = dynamic_cast<const RoundStatus *>(&effect);
+	return status && unit ? status->frailtyOn(mechanics, *unit) : std::nullopt;
 }
 }
 

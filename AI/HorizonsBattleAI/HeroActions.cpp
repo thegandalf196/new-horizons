@@ -274,7 +274,7 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 		const int cost = mechanics->getTargetAwareManaCost(aim);
 		if(cost > hero.getManaAvailable())
 			continue;
-		const double benefit = horizonsCombat::spellForecast({battle, actor, hero, spell, outlook, *mechanics, aim, shown});
+		const double benefit = horizonsCombat::spellForecast({battle, actor, &hero, spell, outlook, *mechanics, aim, shown});
 		if(spell.getId() == SpellID(SpellID::FIRE_WALL) && aim.size() > 1)
 		{
 			// The action names one end of the line and its direction.
@@ -413,6 +413,15 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 }
 }
 
+/// A creature that casts instead of walking to its prey makes one attack less.
+static double postponedAttack(const CStack & actor, const horizonsCombat::RoundOutlook & outlook)
+{
+	const auto * own = outlook.of(&actor);
+	if(!own || own->approach == 0 || actor.hasMovedThisActivation())
+		return 0;
+	return own->output * std::pow(outlook.persistence(), own->approach);
+}
+
 std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCallback & battle, const CStack & actor, double alternative)
 {
 	if(!actor.canCast() || actor.hasBonusOfType(BonusType::RANDOM_SPELLCASTER))
@@ -421,6 +430,7 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 	choices.score = alternative;
 	const auto abilities = actor.getBonuses(Selector::type()(BonusType::SPELLCASTER));
 	newHorizonsPuppetMaster::ActionControllerCaster caster(&actor, battle.battleGetActionController(&actor));
+	LazyOutlook outlook(battle, actor);
 	for(const auto & ability : *abilities)
 	{
 		if(ability->parameters)
@@ -431,7 +441,8 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 			continue;
 		const auto weight = durationWeight(*spell);
 		const bool revive = raisesCreatures(*spell);
-		if(!spell->isDamage() && !revive && weight == 0 && id != SpellID(SpellID::CURE))
+		const bool weighed = spell->isDamage() || revive || weight > 0 || id == SpellID(SpellID::CURE);
+		if(!weighed && !hasForecast(*spell))
 			continue;
 		spells::BattleCast cast(&battle, &caster, spells::Mode::CREATURE_ACTIVE, spell);
 		int level = ability->val;
@@ -448,7 +459,9 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 			const battle::Target aim{battle::Destination(target)};
 			if(!mechanics->canBeCastAt(aim))
 				continue;
-			const double value = revive ? reinforcementValue(cast, aim, *spell)
+			const double value = !weighed ? spellForecast({battle, actor, nullptr, *spell, outlook.get(), *mechanics, aim,
+					shownStrength(*mechanics, *target)}) - postponedAttack(actor, outlook.get())
+				: revive ? reinforcementValue(cast, aim, *spell)
 				: affectedValue(battle, actor, *spell, *mechanics, aim, weight);
 			choices.consider(BattleAction::makeCreatureSpellcast(&actor, aim, id), value);
 		}

@@ -16,6 +16,7 @@
 #include "../../lib/spells/MagicHitForCast.h"
 #include "../../lib/spells/SpellBonusProvenance.h"
 #include "../../lib/spells/MirrorScales.h"
+#include "../../lib/spells/RecipientSpellEffectPreview.h"
 #include "../../lib/spells/SpellEffectPreview.h"
 #include "../../lib/spells/effects/Effect.h"
 
@@ -34,7 +35,7 @@ struct Bearer
 	const SpellQuestion & question;
 	const Row & row;
 	const StackOutlook & stack;
-	/// The spell's own shown strength for this hero: a fraction for percentages, else the plain number.
+	/// The spell's own strength for this caster: a fraction for percentages, else the plain number.
 	double strength;
 
 	const RoundOutlook & outlook() const { return question.outlook; }
@@ -558,10 +559,10 @@ double stormForecast(const SpellQuestion & question)
 
 double purifyForecast(const SpellQuestion & question)
 {
-	if(question.aim.empty())
+	if(question.aim.empty() || !question.hero)
 		return 0;
 	double total = 0;
-	for(const auto & [unit, source] : purifyChoices(question.battle, question.hero, question.aim.front().hexValue))
+	for(const auto & [unit, source] : purifyChoices(question.battle, *question.hero, question.aim.front().hexValue))
 		if(const auto * stack = question.outlook.of(question.battle.battleGetUnitByID(static_cast<uint32_t>(unit))))
 			total += ONE_EFFECT * (stack->output + stack->incoming) * question.outlook.persistence();
 	return total;
@@ -643,10 +644,20 @@ bool hasForecast(const CSpell & spell)
 	return aimRowFor(spell) || rowFor(spell);
 }
 
+static double primaryNumber(const newHorizonsMagic::SpellEffectPreview & preview)
+{
+	return preview.primary ? std::abs(static_cast<double>(preview.primary->value)) / std::max(1, preview.primary->scale) : 0.0;
+}
+
 double shownStrength(const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CSpell & spell)
 {
-	const auto preview = newHorizonsMagic::spellEffectPreview(hero, spell, &battle);
-	return preview.primary ? std::abs(static_cast<double>(preview.primary->value)) / std::max(1, preview.primary->scale) : 0.0;
+	return primaryNumber(newHorizonsMagic::spellEffectPreview(hero, spell, &battle));
+}
+
+double shownStrength(const spells::Mechanics & mechanics, const battle::Unit & recipient)
+{
+	const auto preview = newHorizonsMagic::recipientSpellEffectPreview(mechanics, &recipient);
+	return preview ? primaryNumber(preview->effect) : 0.0;
 }
 
 double spellForecast(const SpellQuestion & question)

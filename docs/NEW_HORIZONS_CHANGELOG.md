@@ -44,6 +44,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   A blessing is now Bless, Holy Armor, Guardian Spirit, Divine Retribution, Vampirism,
   Sanctuary or, on a shooter, Focus Magic. A Master Genie's curse is Curse, Slow,
   Misfortune, Sorrow or Forgetfulness.
+- **Dragon Flies weaken Defense again.** Their hits still tried to cast Weakness, which no
+  longer exists, so nothing happened. Each hit now casts Frailty: the target loses 10% of
+  its base Defense, up to 60%, until the battle ends or the curse is dispelled.
+- **Enchanters cast Holy Armor and Frailty.** These replace Haste, Stone Skin, Air Shield
+  and Weakness; Slow and Bless stay. Each spell now reaches the whole side.
+- **Storm, Ice, Plasma and Magma Elementals cast Holy Armor** on an ally in place of the
+  old Protection spells. Computer players use it too.
 
 ### Adventure map
 

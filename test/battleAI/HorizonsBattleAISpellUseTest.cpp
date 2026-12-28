@@ -251,6 +251,34 @@ TEST_F(HorizonsBattleAISpellUse, HolyArmorIsWorthItsManaAgainstAHostileHero)
 	expectCast(spell);
 }
 
+TEST_F(HorizonsBattleAISpellUse, AFewElementalsArmorAGreatAllyInsteadOfWalking)
+{
+	prepareCaster();
+	startBattle();
+	const auto * magma = addStack(BattleSide::ATTACKER, creatureByName("core:magmaElemental"), BattleHex(2, 5), 1);
+	const auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(2, 8), 100);
+	addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 5), 500);
+	beginCombat();
+	decide(magma);
+	ASSERT_TRUE(callback->sent);
+	ASSERT_EQ(callback->sent->actionType, EActionType::MONSTER_SPELL);
+	EXPECT_EQ(callback->sent->spell, SpellID(SpellID::decode("new-horizons:holyArmor")));
+	ASSERT_EQ(callback->sent->target.size(), 1u);
+	EXPECT_TRUE(ally->coversPos(callback->sent->target.front().hexValue));
+}
+
+TEST_F(HorizonsBattleAISpellUse, StrongElementalsDoNotGiveUpTheirAdvanceForHolyArmor)
+{
+	prepareCaster();
+	startBattle();
+	const auto * magma = addStack(BattleSide::ATTACKER, creatureByName("core:magmaElemental"), BattleHex(2, 5), 100);
+	addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 5), 500);
+	beginCombat();
+	decide(magma);
+	ASSERT_TRUE(callback->sent);
+	EXPECT_NE(callback->sent->actionType, EActionType::MONSTER_SPELL);
+}
+
 TEST_F(HorizonsBattleAISpellUse, SanctuaryCoversASlowStackUntilItsTurn)
 {
 	lineUp();

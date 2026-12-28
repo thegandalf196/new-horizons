@@ -49,27 +49,16 @@ protected:
 };
 }
 
-// A new creature ability must name a spell of the current rules. The rows below are the known
-// exceptions; remove a row when its creature changes.
+// A creature ability must name a spell of the current rules. The rows below are the settled exceptions.
 TEST_F(NewHorizonsCreatureSpellsTest, NoOtherCreatureCastsARetiredSpell)
 {
 	const Casts known = {
-		// Settled: the design names this spell for the creature.
+		// The design names this spell for the creature.
 		{"core:ogreMage", "core:bloodlust"},
-		{"core:fireDragonFly", "core:weakness"},
 		// Blinding is the creature's own ability; heroes only lost the spell.
 		{"core:unicorn", "core:blind"},
 		{"core:warUnicorn", "core:blind"},
 		{"new-horizons:faerie", "core:blind"},
-		// The design names no successor yet.
-		{"core:stormElemental", "core:protectAir"},
-		{"core:iceElemental", "core:protectWater"},
-		{"core:energyElemental", "core:protectFire"},
-		{"core:magmaElemental", "core:protectEarth"},
-		{"core:enchanter", "core:haste"},
-		{"core:enchanter", "core:stoneSkin"},
-		{"core:enchanter", "core:weakness"},
-		{"core:enchanter", "core:airShield"},
 	};
 	Casts found;
 	for(const auto & creature : LIBRARY->creh->objects)

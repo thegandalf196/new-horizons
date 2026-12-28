@@ -13570,7 +13570,8 @@
 		"config/creatures/conflux.json",
 		"config/creatures/experimentalValues.json",
 		"config/creatures/attackSkills.json",
-		"config/creatures/necropolis.json"
+		"config/creatures/necropolis.json",
+		"config/creatures/currentSpells.json"
 	],
 	"heroClasses": [
 		"config/heroClasses/names.json"

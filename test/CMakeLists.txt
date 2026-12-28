@@ -1015,6 +1015,7 @@ set(test_SRCS
 		server/battles/NewHorizonsHeroGrowthTest.cpp
 		server/battles/NewHorizonsGenieSageTest.cpp
 		server/battles/NewHorizonsCreatureWishesTest.cpp
+		server/battles/NewHorizonsCurrentCreatureSpellsTest.cpp
 		server/battles/NewHorizonsOrdinaryStrikeSpecialtyTest.cpp
 		server/battles/OrdinarySpecialtyVisibilityTest.cpp
 	server/battles/NewHorizonsOrdinaryScreenAndCounterTest.cpp

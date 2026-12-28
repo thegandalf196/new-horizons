@@ -269,6 +269,24 @@ TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
 	EXPECT_GT(afterHitLandings, 0) << "Dispel landed";
 }
 
+TEST_F(EngagementReactionsTest, FrailtyAfterAHitSoftensTheNextBlow)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	const auto twice = [this](CStack * attacker, CStack *) { grant(attacker, BonusType::ADDITIONAL_ATTACK); };
+	auto * flies = addStack(BattleSide::ATTACKER, creatureByName("core:fireDragonFly"), BattleHex(5, 5), 20);
+	auto * angels = addStack(BattleSide::DEFENDER, creatureByName("core:archangel"), BattleHex(6, 5), 20);
+	ASSERT_TRUE(flies && angels);
+	calm(flies, angels);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *flies, *angels, {flies->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	const SpellID frailty(SpellID::decode("new-horizons:frailty"));
+	EXPECT_TRUE(std::ranges::any_of(description.afterHit[0], [frailty](const auto & spell) { return spell.spell == frailty; }));
+	remove(flies, angels);
+	verifyPair("core:fireDragonFly", "core:archangel", {{200, 20}, {400, 30}}, twice, 10);
+}
+
 TEST_F(EngagementReactionsTest, AWardWhoseProtectorDiedMeetsItsOwnPreemptiveStrike)
 {
 	historicalOrders = true;

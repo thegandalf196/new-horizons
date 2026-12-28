@@ -165,6 +165,7 @@ def content_patch_files():
         'config/creatures/experimentalValues.json',
         'config/creatures/attackSkills.json',
         'config/creatures/necropolis.json',
+        'config/creatures/currentSpells.json',
     ]
     hero_class_patch_files = [
         'config/heroClasses/names.json',

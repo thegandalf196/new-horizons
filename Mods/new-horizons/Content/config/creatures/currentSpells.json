@@ -1,0 +1,24 @@
+{
+	// Creatures whose original spells left the current spell list cast these instead.
+	"core:fireDragonFly": {
+		"abilities": {
+			"castWeakness": null,
+			"castFrailty": {"type": "SPELL_AFTER_ATTACK", "subtype": "new-horizons:frailty", "val": 100}
+		}
+	},
+	// The Enchanter keeps Slow and Bless.
+	"core:enchanter": {
+		"abilities": {
+			"castsHaste": null,
+			"castsStoneSkin": null,
+			"castsAirShield": null,
+			"castsWeakness": null,
+			"castsHolyArmor": {"type": "ENCHANTER", "subtype": "new-horizons:holyArmor", "val": 3, "addInfo": 3},
+			"castsFrailty": {"type": "ENCHANTER", "subtype": "new-horizons:frailty", "val": 3, "addInfo": 3}
+		}
+	},
+	"core:stormElemental": {"abilities": {"spellcaster": {"subtype": "new-horizons:holyArmor"}}},
+	"core:iceElemental": {"abilities": {"spellcaster": {"subtype": "new-horizons:holyArmor"}}},
+	"core:energyElemental": {"abilities": {"spellcaster": {"subtype": "new-horizons:holyArmor"}}},
+	"core:magmaElemental": {"abilities": {"spellcaster": {"subtype": "new-horizons:holyArmor"}}}
+}

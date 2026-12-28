@@ -26,6 +26,7 @@
 #include "../../spells/effects/NewHorizonsShadowEffects.h"
 #include "../../spells/effects/native/Damage.h"
 #include "../../spells/effects/native/Dispel.h"
+#include "../../spells/effects/native/FrailtyForecast.h"
 #include "../../spells/effects/native/Timed.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -56,12 +57,14 @@ struct AfterHitEffect
 {
 	const spells::effects::native::Timed * timed = nullptr;
 	const spells::effects::native::Damage * damage = nullptr;
-	std::optional<Bonus> curse; ///< Curse's own bonus, under the current Curse rules
+	std::optional<Bonus> status; ///< the bonus Curse (under its current rules) or Frailty puts in place of its earlier one
 };
 
-/// The part of `effect` that acts, Curse's hand-over to its legacy effect followed.
-AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spells::Mechanics & mechanics)
+/// The part of `effect` that acts on `victim`, Curse's hand-over to its legacy effect followed.
+AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spells::Mechanics & mechanics, const Unit & victim)
 {
+	if(auto frailty = spells::effects::native::frailtyForecast(effect, &mechanics, &victim))
+		return {nullptr, nullptr, std::move(frailty)};
 	const auto * acting = &effect;
 	if(const auto curse = spells::effects::curseForecast(effect, &mechanics))
 	{
@@ -73,7 +76,7 @@ AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spel
 		dynamic_cast<const spells::effects::native::Damage *>(acting), std::nullopt};
 }
 
-/// Every effect of the spell is one the walk can play: a timed bonus, plain damage or a dispel.
+/// Every effect of the spell is one the walk can play: a timed bonus, Curse, Frailty, plain damage or a dispel.
 bool afterHitFollowable(const spells::Mechanics & mechanics, const Unit & victim)
 {
 	bool followable = true;
@@ -81,13 +84,13 @@ bool afterHitFollowable(const spells::Mechanics & mechanics, const Unit & victim
 	{
 		if(effect.indirect)
 			return false;
-		const auto acting = afterHitEffect(effect, mechanics);
+		const auto acting = afterHitEffect(effect, mechanics, victim);
 		if(acting.timed)
 			followable = acting.timed->landedBonuses(&mechanics, &victim).has_value();
 		else if(acting.damage)
 			followable = acting.damage->supportsFiniteForecast();
 		else
-			followable = acting.curse.has_value() || spells::effects::native::dispelled(effect, &mechanics, &victim).has_value();
+			followable = acting.status.has_value() || spells::effects::native::dispelled(effect, &mechanics, &victim).has_value();
 		return !followable;
 	});
 	return followable;
@@ -104,13 +107,13 @@ void stampDescriptor(const spells::Mechanics & mechanics, std::vector<Bonus> & b
 			bonus.abilityDescriptor = descriptor;
 }
 
-/// Curse's own bonus as the server's packet recorder finishes it: who cast it, the descriptor,
+/// A status as the server's packet recorder finishes it: who cast it, the descriptor,
 /// and what the recipient's Magic Resistance leaves of it.
-std::vector<Bonus> finishedCurse(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics,
-	const Bonus & curse, const Unit & victim)
+std::vector<Bonus> finishedStatus(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics,
+	const Bonus & status, const Unit & victim)
 {
 	SetStackEffect packet;
-	packet.toAdd.emplace_back(victim.unitId(), std::vector<Bonus>{curse});
+	packet.toAdd.emplace_back(victim.unitId(), std::vector<Bonus>{status});
 	const auto side = mechanics.getEffectCasterSide();
 	spells::stampSpellEffectOrigins(mechanics, battle, battle.sideToPlayer(side), mechanics.getSpellId(),
 		newHorizonsMagic::effectSpellForCast(mechanics)->getId(), packet);
@@ -271,7 +274,7 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 	{
 		if(effect.indirect || !victim.state().alive())
 			return false;
-		const auto acting = afterHitEffect(effect, *cast.mechanics);
+		const auto acting = afterHitEffect(effect, *cast.mechanics, victim.state());
 		if(acting.timed)
 			timedLanded = landTimed(*acting.timed, *cast.mechanics, roll.spell, victim) || timedLanded;
 		else if(acting.damage)
@@ -279,12 +282,12 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 				victim, spell->isMagical());
 		else if(auto removed = spells::effects::native::dispelled(effect, cast.mechanics.get(), &victim.state()))
 			landDispel(*removed, victim);
-		else if(acting.curse)
+		else if(acting.status)
 		{
-			// The server removes the earlier Curse, then adds the new one.
-			victim.remove(Selector::source(BonusSource::SPELL_EFFECT, acting.curse->sid)
-				.And(Selector::type()(BonusType::ALWAYS_MINIMUM_DAMAGE)));
-			for(const auto & bonus : finishedCurse(battle, *cast.mechanics, *acting.curse, victim.state()))
+			// The server removes the earlier one, then adds the new one.
+			victim.remove(Selector::source(BonusSource::SPELL_EFFECT, acting.status->sid)
+				.And(Selector::type()(acting.status->type)));
+			for(const auto & bonus : finishedStatus(battle, *cast.mechanics, *acting.status, victim.state()))
 				victim.add(bonus);
 		}
 		return false;

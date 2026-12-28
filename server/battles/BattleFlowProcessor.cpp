@@ -2268,6 +2268,9 @@ void BattleFlowProcessor::stackTurnTrigger(const CBattleInfoCallback & battle, c
 
 				spells::BattleCast parameters(&battle, st, spells::Mode::ENCHANTER, spell);
 				parameters.setSpellLevel(bonus->val);
+				// New Horizons spells reach one stack at every rank; an Expert enchantment is for the whole side.
+				if(bonus->val >= MasteryLevel::EXPERT && newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules()))
+					parameters.forceMassive = true;
 
 				//todo: recheck effect level
 				if(parameters.castIfPossible(gameHandler->spellcastEnvironment(), spells::Target(1, parameters.forceMassive ? spells::Destination() : spells::Destination(st))))
