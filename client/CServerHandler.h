@@ -160,6 +160,8 @@ public:
 	ELoadMode loadMode; // For saves filtering in SelectionTab
 	bool hotseatMode;
 	NewGameMode newGameMode;
+	/// Directory of the saves of the game that the player left to load another; empty once a game runs
+	std::string leftGameSaveDirectory;
 	////////////////////
 
 	std::unique_ptr<CStopWatch> th;

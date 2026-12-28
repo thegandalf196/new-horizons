@@ -157,9 +157,9 @@ private:
 	bool isMapCompatibleWithLobbyPlayerCount(const ElementInfo & info) const;
 	bool isSaveCompatible(const CMapInfo & info, ELoadMode loadMode) const;
 	std::optional<bool> isFolderCompatible(const std::string & folderName, const std::vector<ResourcePath> & files);
-	std::string getLastSaveSettingName() const;
-	bool openSaveDirectory(std::string folder);
-	void restoreLastSave();
+	/// Opens the newest save of the game just left to load another, or else the newest one of all.
+	void openNewestSave();
+	bool isSaveOffered(const ResourcePath & file) const;
 
 	bool isMapSupported(const CMapInfo & info);
 	void parseMaps(const std::unordered_set<ResourcePath> & files);

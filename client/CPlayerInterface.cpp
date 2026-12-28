@@ -2079,9 +2079,15 @@ void CPlayerInterface::proposeLoadingGame()
 {
 	showYesNoDialog(
 		LIBRARY->generaltexth->allTexts[68],
-		[]()
+		[directory = SavegamePath::getGameDirectoryName(*cb->getStartInfo(), *cb->getMapHeader())]()
 		{
-			if(!GAME->server().endGameplay()) return;
+			// Leaving the game closes its windows and may destroy this function, so its copy is not read after that.
+			GAME->server().leftGameSaveDirectory = directory;
+			if(!GAME->server().endGameplay())
+			{
+				GAME->server().leftGameSaveDirectory.clear();
+				return;
+			}
 			GAME->mainmenu()->menu->switchToTab("load");
 		},
 		nullptr

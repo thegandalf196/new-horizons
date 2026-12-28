@@ -768,6 +768,7 @@ void CServerHandler::enableLagCompensation(bool on)
 
 void CServerHandler::startGameplay(std::shared_ptr<CGameState> gameState)
 {
+	leftGameSaveDirectory.clear();
 	if(GAME->mainmenu())
 		GAME->mainmenu()->disable();
 

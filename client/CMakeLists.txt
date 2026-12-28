@@ -607,6 +607,7 @@ set(vcmiclientcommon_HEADERS
 	lobby/OptionsTab.h
 	lobby/OptionsTabBase.h
 	lobby/RandomMapTab.h
+	lobby/SaveOpeningOrder.h
 	lobby/ScenarioCardLayout.h
 	lobby/SelectionTab.h
 	lobby/StartingResourcesPanel.h

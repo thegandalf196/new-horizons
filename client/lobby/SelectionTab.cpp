@@ -12,6 +12,7 @@
 #include <tbb/parallel_for.h>
 
 #include "SelectionTab.h"
+#include "SaveOpeningOrder.h"
 #include "CSelectionBase.h"
 #include "CLobbyScreen.h"
 #include "BattleOnlyModeTab.h"
@@ -970,104 +971,43 @@ void SelectionTab::selectNewestFile(bool skipAutosaves)
 	selectFileName(newestFile);
 }
 
-std::string SelectionTab::getLastSaveSettingName() const
-{
-	switch(GAME->server().getLoadMode())
-	{
-	case ELoadMode::SINGLE:
-		return "lastScenarioSave";
-	case ELoadMode::CAMPAIGN:
-		return "lastCampaignSave";
-	default:
-		return "";
-	}
-}
-
 void SelectionTab::rememberSave(const std::string & savePath) const
 {
 	Settings lastSave = settings.write["general"]["lastSave"];
 	lastSave->String() = savePath;
-
-	const auto settingName = getLastSaveSettingName();
-	if(!settingName.empty())
-	{
-		Settings modeSave = settings.write["general"][settingName];
-		modeSave->String() = savePath;
-	}
 }
 
-bool SelectionTab::openSaveDirectory(std::string folder)
+void SelectionTab::openNewestSave()
 {
-	if(folder.empty())
-		return false;
+	std::vector<saveOpening::Save> saves;
+	for(const auto & file : resourceFiles)
+		saves.push_back({file, CResourceHandler::get()->getLastWriteTime(file)});
 
-	while(boost::starts_with(folder, "/"))
-		folder.erase(folder.begin());
-	if(!boost::ends_with(folder, "/"))
-		folder += "/";
-
-	const auto previousFolder = curFolder;
-	curFolder = std::move(folder);
-	parseCurrentFolder();
-	filter(-1);
-
-	const bool hasCompatibleSave = std::ranges::any_of(curItems, [](const auto & item)
-	{
-		return !item->isFolder;
-	});
-	if(!hasCompatibleSave)
-	{
-		curFolder = previousFolder;
-		parseCurrentFolder();
-		filter(-1);
-		return false;
-	}
-
-	selectNewestFile();
-	return true;
-}
-
-void SelectionTab::restoreLastSave()
-{
-	const auto settingName = getLastSaveSettingName();
-	if(!settingName.empty())
-	{
-		const auto savePath = settings["general"][settingName].String();
-		if(selectFileName(savePath))
+	for(const auto & save : saveOpening::inOrder(std::move(saves), GAME->server().leftGameSaveDirectory))
+		if(isSaveOffered(save.path) && selectFileName(save.path.getOriginalName()))
 			return;
-	}
 
 	curFolder.clear();
 	parseCurrentFolder();
 	filter(-1);
-
-	auto candidates = curItems;
-	std::ranges::sort(candidates, [](const auto & lhs, const auto & rhs)
-	{
-		if(lhs->lastWrite != rhs->lastWrite)
-			return lhs->lastWrite > rhs->lastWrite;
-		const auto & lhsName = lhs->isFolder ? lhs->folderName : lhs->fileURI;
-		const auto & rhsName = rhs->isFolder ? rhs->folderName : rhs->fileURI;
-		return lhsName > rhsName;
-	});
-
-	for(const auto & candidate : candidates)
-	{
-		if(candidate->isFolder)
-		{
-			if(!boost::starts_with(candidate->folderName, "..") && openSaveDirectory(candidate->folderName))
-				return;
-		}
-		else
-		{
-			selectFileName(candidate->fileURI);
-			return;
-		}
-	}
-
 	selectionPos = curItems.size();
 	if(callOnSelect)
 		callOnSelect(nullptr);
+}
+
+bool SelectionTab::isSaveOffered(const ResourcePath & file) const
+{
+	try
+	{
+		CMapInfo info;
+		info.saveInit(file);
+		return isSaveCompatible(info, GAME->server().getLoadMode());
+	}
+	catch(const std::exception & e) // NOSONAR: malformed saves can throw several exception types
+	{
+		logGlobal->debug("Failed to inspect save %s: %s", file.getOriginalName(), e.what());
+		return false;
+	}
 }
 
 std::shared_ptr<ElementInfo> SelectionTab::getSelectedMapInfo() const
@@ -1109,7 +1049,7 @@ void SelectionTab::restoreLastSelection()
 		selectFileName(settings["general"]["lastCampaign"].String());
 		break;
 	case ESelectionScreen::loadGame:
-		restoreLastSave();
+		openNewestSave();
 		break;
 	case ESelectionScreen::saveGame:
 		selectNewestFile(true);

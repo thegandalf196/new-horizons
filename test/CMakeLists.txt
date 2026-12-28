@@ -146,6 +146,7 @@ set(test_SRCS
 		client/InfoBarLayoutTest.cpp
 		client/LobbyDifficultyTest.cpp
 		../client/lobby/LobbyDifficulty.cpp
+		client/SaveOpeningOrderTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
 		client/NewHorizonsOptionsLayoutTest.cpp
 		../client/lobby/NewHorizonsLobbyDefaults.cpp

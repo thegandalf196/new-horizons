@@ -95,6 +95,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The window before a fight shows the threat.** When your hero is about to fight a neutral
   army, the window with both armies also says how dangerous the fight is, from Effortless to
   Impossible. It is the rating you see when you right-click the army on the map.
+- **Load Game opens at your newest save.** Open it while you play, and the list shows the
+  folder of that game with its newest save selected, quick saves and autosaves included.
+  From the main menu it selects the newest save of all.
 
 ## 0.97.0-beta.3 — Released 2026-12-28
 
