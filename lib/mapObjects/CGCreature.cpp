@@ -277,28 +277,20 @@ MetaString CGCreature::getPopupText(const CGHeroInstance * hero) const
 	if (settings["general"]["enableUiEnhancements"].Bool())
 	{
 		hoverName.append(getMonsterLevelText());
-		hoverName.appendTextID("vcmi.adventureMap.monsterThreat.title");
-
-		int choice;
-		uint64_t armyStrength = getArmyStrength();
-		uint64_t heroStrength = hero->getTotalStrength();
-		double ratio = static_cast<double>(armyStrength) / heroStrength;
-		if (ratio < 0.1)  choice = 0;
-		else if (ratio < 0.25) choice = 1;
-		else if (ratio < 0.6)  choice = 2;
-		else if (ratio < 0.9)  choice = 3;
-		else if (ratio < 1.1)  choice = 4;
-		else if (ratio < 1.3)  choice = 5;
-		else if (ratio < 1.8)  choice = 6;
-		else if (ratio < 2.5)  choice = 7;
-		else if (ratio < 4)    choice = 8;
-		else if (ratio < 8)    choice = 9;
-		else if (ratio < 20)   choice = 10;
-		else                   choice = 11;
-
-		hoverName.appendTextID("vcmi.adventureMap.monsterThreat.levels", choice);
+		hoverName.append(getThreatText(*hero));
 	}
 	return hoverName;
+}
+
+MetaString CGCreature::getThreatText(const CGHeroInstance & hero) const
+{
+	// Lowest strength of this army, relative to the hero's, for every level but the first.
+	constexpr std::array levels{0.1, 0.25, 0.6, 0.9, 1.1, 1.3, 1.8, 2.5, 4.0, 8.0, 20.0};
+	const double ratio = static_cast<double>(getArmyStrength()) / hero.getTotalStrength();
+
+	MetaString text = MetaString::createFromTextID("vcmi.adventureMap.monsterThreat.title");
+	text.appendTextID("vcmi.adventureMap.monsterThreat.levels", static_cast<int>(std::ranges::upper_bound(levels, ratio) - levels.begin()));
+	return text;
 }
 
 MetaString CGCreature::getPopupText(PlayerColor player) const

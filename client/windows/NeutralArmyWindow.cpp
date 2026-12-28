@@ -27,6 +27,9 @@ namespace
 {
 constexpr int WINDOW_WIDTH = 548;
 constexpr int WINDOW_HEIGHT = 322;
+constexpr int BUTTON_ABOVE_BOTTOM = 59;
+constexpr int THREAT_TOP = 270;
+constexpr int THREAT_HEIGHT = 24;
 constexpr int STACK_PITCH = 72;
 constexpr Point PORTRAIT(58, 64);
 constexpr int BUTTON_WIDTH = 100;
@@ -34,6 +37,14 @@ constexpr int BUTTON_WIDTH = 100;
 std::string text(const std::string & key)
 {
 	return LIBRARY->generaltexth->translate("vcmi.neutralArmyWindow." + key);
+}
+
+/// The threat as the map tooltip gives it, and only where that tooltip does. There it begins with an empty line.
+std::string threatText(const CGHeroInstance & hero, const CGCreature & army)
+{
+	if(!settings["general"]["enableUiEnhancements"].Bool())
+		return {};
+	return boost::trim_copy(army.getThreatText(hero).toString(&GAME->translator()));
 }
 }
 
@@ -43,7 +54,8 @@ NeutralArmyWindow::NeutralArmyWindow(const CGHeroInstance & hero, const CGCreatu
 	, onFight(std::move(onFight))
 {
 	pos.w = WINDOW_WIDTH;
-	pos.h = WINDOW_HEIGHT;
+	const auto threat = threatText(hero, army);
+	pos.h = WINDOW_HEIGHT + (threat.empty() ? 0 : THREAT_HEIGHT);
 	updateShadow();
 	center();
 
@@ -68,6 +80,9 @@ NeutralArmyWindow::NeutralArmyWindow(const CGHeroInstance & hero, const CGCreatu
 	for(const auto & [slot, count] : newHorizonsHeroes::fightingTroops(hero))
 		own.push_back({hero.getCreature(slot), count});
 	addRow(172, own);
+
+	if(!threat.empty())
+		controls.push_back(std::make_shared<CLabel>(pos.w / 2, THREAT_TOP, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, threat, pos.w - 40));
 
 	const bool forced = settings["adventure"]["forceQuickCombat"].Bool();
 	const bool quickByDefault = forced || settings["adventure"]["quickCombat"].Bool();
@@ -106,7 +121,7 @@ void NeutralArmyWindow::addRow(int top, const std::vector<Entry> & entries)
 
 std::shared_ptr<CButton> NeutralArmyWindow::addButton(int left, const std::string & label, const std::string & help, const std::function<void()> & action)
 {
-	auto button = std::make_shared<CButton>(Point(left, 263), AnimationPath::builtin("settingsWindow/button100"), CButton::tooltip(label, help), action);
+	auto button = std::make_shared<CButton>(Point(left, pos.h - BUTTON_ABOVE_BOTTOM), AnimationPath::builtin("settingsWindow/button100"), CButton::tooltip(label, help), action);
 	button->setTextOverlay(label, FONT_SMALL, Colors::YELLOW);
 	button->setHoverable(true);
 	controls.push_back(button);

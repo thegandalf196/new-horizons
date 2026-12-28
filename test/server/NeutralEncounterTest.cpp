@@ -309,6 +309,29 @@ TEST_F(NeutralEncounterTest, TheExactTextTellsTheUpgradedStackApart)
 	EXPECT_NE(text().find(", " + std::to_string(upgraded)), std::string::npos);
 }
 
+TEST_F(NeutralEncounterTest, TheThreatIsTheOneOfTheMapTooltip)
+{
+	ASSERT_NO_FATAL_FAILURE(start());
+	const auto shown = [](const MetaString & text) { return text.toString(LIBRARY->staticTexts()); };
+	const auto levelFor = [&](double ratio)
+	{
+		const double unit = static_cast<double>(army->getArmyStrength()) / army->getStackCount(SlotID(0));
+		handler->setObjPropertyValue(army->id, ObjProperty::MONSTER_COUNT, std::max(1, static_cast<int>(hero->getTotalStrength() * ratio / unit)));
+		const auto threat = shown(army->getThreatText(*hero));
+		EXPECT_TRUE(shown(army->getPopupText(hero)).ends_with(threat));
+		for(int level = 11; level >= 0; --level)
+			if(threat.ends_with(": " + shown(MetaString::createFromTextID("vcmi.adventureMap.monsterThreat.levels", level))))
+				return level;
+		return -1;
+	};
+	EXPECT_EQ(levelFor(0.05), 0);
+	EXPECT_EQ(levelFor(0.4), 2);
+	EXPECT_EQ(levelFor(1.0), 4);
+	EXPECT_EQ(levelFor(2.0), 7);
+	EXPECT_EQ(levelFor(14.0), 10);
+	EXPECT_EQ(levelFor(40.0), 11);
+}
+
 TEST_F(NeutralEncounterTest, TheServerRefusesToRecordWhatThePlayerCannotSee)
 {
 	ASSERT_NO_FATAL_FAILURE(start());

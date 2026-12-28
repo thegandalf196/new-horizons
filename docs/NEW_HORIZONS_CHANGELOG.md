@@ -92,6 +92,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Saves on Windows are in your Documents folder.** Look in My Games\nh\Saves, or
   Saves-Beta for the beta. The first start copies your saves there and leaves the earlier
   ones where they were. If Documents cannot be used, the game keeps the earlier folder.
+- **The window before a fight shows the threat.** When your hero is about to fight a neutral
+  army, the window with both armies also says how dangerous the fight is, from Effortless to
+  Impossible. It is the rating you see when you right-click the army on the map.
 
 ## 0.97.0-beta.3 — Released 2026-12-28
 
