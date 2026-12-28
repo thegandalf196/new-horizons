@@ -57,13 +57,22 @@ New Horizons stores imported assets, settings, cache and logs under:
 %LOCALAPPDATA%\HeroesIII-NewHorizons\
 ```
 
-New saves are stored separately:
+Paste this path into File Explorer's address bar to open it. The Beta track keeps
+the same folders under `%LOCALAPPDATA%\NewHorizons-Beta\`.
+
+Saves are in your Documents folder, wherever Windows keeps it. Each track has its own:
 
 ```text
-%LOCALAPPDATA%\new-horizons\Saves
+Documents\My Games\nh\Saves
+Documents\My Games\nh\Saves-Beta
 ```
 
-Paste these paths into File Explorer's address bar to open them. Existing
+Versions before 0.97.0-beta.4 saved in `%LOCALAPPDATA%\new-horizons\Saves`, or in
+`%LOCALAPPDATA%\NewHorizons-Beta\new-horizons\Saves` for Beta. The first start copies
+those saves to the new folder once and leaves the earlier files in place. If Documents
+cannot be used, the game keeps the earlier folder and tries again at the next start.
+
+Existing
 `%LOCALAPPDATA%\HeroesIII-NewHorizons\Saves` files are not moved or deleted.
 Separate extractions share this New Horizons profile. Moving or deleting the
 portable program folder does not move or remove these files or the original

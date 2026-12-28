@@ -358,6 +358,8 @@ Require (@(Get-ChildItem -LiteralPath $local -Filter 'NewHorizons-Beta.copying-*
         seed = source.index('Copy-NHStableSavesToBeta $localData')
         self.assertLess(source.index("$localData = [Environment]::GetEnvironmentVariable('LOCALAPPDATA', 'Process')"), seed)
         self.assertLess(seed, source.index('$null = [IO.Directory]::CreateDirectory($profileRoot)'))
+        # The save folder is chosen while this start holds the profile lock.
+        self.assertLess(source.index('$lock = [IO.File]::Open($lockPath'), source.index('$savePath = Resolve-NHSaveFolder $localData $savePath'))
         # A beta package's own command-line and setup starts use the beta root, after the
         # update store (keyed by the real LOCALAPPDATA) chose the runtime.
         select = source.index('$selectedRelease = Select-NHPortableRelease $packageRoot $false')

@@ -17,6 +17,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   first new-horizons.exe and Setup.exe, with their old icons. They are now replaced the
   first time the updated launcher opens. A pin or shortcut may show the old icon until
   you make it again.
+- **Saves on Windows are in your Documents folder.** Look in My Games\nh\Saves, or
+  Saves-Beta for the beta. The first start copies your saves there and leaves the earlier
+  ones where they were. If Documents cannot be used, the game keeps the earlier folder.
 
 ## 0.97.0-beta.3 — Released 2026-12-28
 

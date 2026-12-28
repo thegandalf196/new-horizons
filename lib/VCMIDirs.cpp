@@ -92,7 +92,10 @@ class VCMIDirsWIN32 final : public IVCMIDirs
 
 	protected:
 		std::unique_ptr<JsonNode> dirsConfig;
+		/// The save folder the launcher chose in the player's Documents; empty without one.
+		bfs::path recordedSavePath;
 
+		bfs::path readRecordedSavePath() const;
 		bfs::path getPathFromConfigOrDefault(const std::string& key, const std::function<bfs::path()>& fallbackFunc) const;
 		bfs::path getDefaultUserDataPath() const;
 
@@ -101,8 +104,25 @@ class VCMIDirsWIN32 final : public IVCMIDirs
 };
 
 
+/// Cloud-synced folders such as a redirected Documents mark their files as reparse points,
+/// which Boost.Filesystem reports as neither files nor directories. Ask Windows to show
+/// them to this process as the ordinary files they are (Windows 10 1803 and later).
+static void showCloudFilesAsOrdinaryFiles()
+{
+	using SetMode = CHAR (NTAPI *)(CHAR);
+	constexpr CHAR disguisePlaceholder = 1; // PHCM_DISGUISE_PLACEHOLDER
+	const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+	if(!ntdll)
+		return;
+	const auto setMode = reinterpret_cast<SetMode>(reinterpret_cast<void *>(GetProcAddress(ntdll, "RtlSetProcessPlaceholderCompatibilityMode")));
+	if(setMode)
+		setMode(disguisePlaceholder);
+}
+
 VCMIDirsWIN32::VCMIDirsWIN32()
 {
+	showCloudFilesAsOrdinaryFiles();
+
 	wchar_t currentPath[MAX_PATH];
 	GetModuleFileNameW(nullptr, currentPath, MAX_PATH);
 	auto configPath = bfs::path(currentPath).parent_path() / "config" / "dirs.json";
@@ -116,6 +136,27 @@ VCMIDirsWIN32::VCMIDirsWIN32()
 
 	std::string buffer((std::istreambuf_iterator<char>(in)), {});
 	dirsConfig = std::make_unique<JsonNode>(reinterpret_cast<const std::byte*>(buffer.data()), buffer.size(), pathToUtf8(configPath));
+	recordedSavePath = readRecordedSavePath();
+}
+
+bfs::path VCMIDirsWIN32::readRecordedSavePath() const
+{
+	// Written by Resolve-NHSaveFolder in tools/windows/Track-Data.ps1, which reads it the same way.
+	const auto recordPath = getPathFromConfigOrDefault("userSavePath", [this] { return userDataPath() / "Saves"; }).parent_path() / "save-folder.json";
+	std::ifstream in(recordPath.c_str(), std::ios::binary);
+	if(!in)
+		return {};
+
+	const std::string buffer((std::istreambuf_iterator<char>(in)), {});
+	const JsonNode record(reinterpret_cast<const std::byte *>(buffer.data()), buffer.size(), pathToUtf8(recordPath));
+	if(!record.isStruct() || !record["path"].isString())
+		return {};
+
+	const bfs::path folder(utf8ToWstring(record["path"].String()));
+	boost::system::error_code error;
+	if(!folder.is_absolute() || !bfs::is_directory(folder, error))
+		return {}; // For example a drive that is not connected.
+	return folder;
 }
 
 std::string VCMIDirsWIN32::pathToUtf8(const bfs::path& path) const
@@ -152,11 +193,17 @@ bfs::path VCMIDirsWIN32::getPathFromConfigOrDefault(const std::string& key, cons
 		return fallbackFunc();
 
 	std::wstring raw = utf8ToWstring(node.String());
-	wchar_t expanded[MAX_PATH];
-	if (ExpandEnvironmentStringsW(raw.c_str(), expanded, MAX_PATH))
-		return bfs::path(expanded);
-	else
+	std::wstring expanded(MAX_PATH, L'\0');
+	DWORD length = ExpandEnvironmentStringsW(raw.c_str(), expanded.data(), static_cast<DWORD>(expanded.size()));
+	if(length > expanded.size())
+	{
+		expanded.resize(length);
+		length = ExpandEnvironmentStringsW(raw.c_str(), expanded.data(), static_cast<DWORD>(expanded.size()));
+	}
+	if(length == 0 || length > expanded.size())
 		return bfs::path(raw);
+	expanded.resize(length - 1); // Without the terminating null.
+	return bfs::path(expanded);
 }
 
 bfs::path VCMIDirsWIN32::getDefaultUserDataPath() const
@@ -189,6 +236,8 @@ bfs::path VCMIDirsWIN32::userLogsPath() const
 
 bfs::path VCMIDirsWIN32::userSavePath() const
 {
+	if(placedRoot.empty() && !recordedSavePath.empty())
+		return recordedSavePath;
 	return getPathFromConfigOrDefault("userSavePath", [this] { return userDataPath() / "Saves"; });
 }
 

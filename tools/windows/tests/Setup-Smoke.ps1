@@ -62,7 +62,7 @@ function Quote-NativeArgument([string]$Value) {
 }
 
 function Invoke-Setup([string]$Source = '', [switch]$Reselect, [switch]$CancelFolder,
-    [ValidateSet('None', 'Copy', 'Activation')][string]$Fault = 'None') {
+    [ValidateSet('None', 'Copy', 'Activation')][string]$Fault = 'None', [string]$LocalData = $script:privateData, [string]$Documents = '') {
     $arguments = @('-NoLogo', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $script:helper, '-SetupOnly')
     if ($Source) { $arguments += @('-AssetsPath', $Source) }
     if ($Reselect) { $arguments += '-SelectAssets' }
@@ -75,7 +75,8 @@ function Invoke-Setup([string]$Source = '', [switch]$Reselect, [switch]$CancelFo
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
     # Child-process only: do not change the invoking shell/user/machine profile.
-    $info.EnvironmentVariables['LOCALAPPDATA'] = $script:privateData
+    $info.EnvironmentVariables['LOCALAPPDATA'] = $LocalData
+    $info.EnvironmentVariables['NH_SETUP_SMOKE_DOCUMENTS'] = $Documents
     $info.EnvironmentVariables['NH_SETUP_SMOKE_FAIL_COPY'] = if ($Fault -eq 'Copy') { '1' } else { '0' }
     $info.EnvironmentVariables['NH_SETUP_SMOKE_FAIL_ACTIVATION'] = if ($Fault -eq 'Activation') { '1' } else { '0' }
     $info.EnvironmentVariables['NH_SETUP_SMOKE_CANCEL'] = if ($CancelFolder) { '1' } else { '0' }
@@ -94,6 +95,67 @@ function Invoke-Setup([string]$Source = '', [switch]$Reselect, [switch]$CancelFo
     } finally {
         $process.Dispose()
     }
+}
+
+function Test-SaveFolders {
+    # The real Documents folder comes from Windows, for the player's own profile only. Every
+    # start below uses a folder of this fixture in its place.
+    . (Join-Path $script:sourceDir 'Track-Data.ps1')
+    $documents = [Environment]::GetFolderPath('MyDocuments')
+    $local = [Environment]::GetFolderPath('LocalApplicationData')
+    Assert-Check ($documents -and (Get-NHDocumentsFolder $local) -ceq $documents) 'the stable save folder is in the Documents folder Windows names'
+    Assert-Check ((Get-NHDocumentsFolder (Join-Path $local 'NewHorizons-Beta')) -ceq $documents) 'the beta uses the same Documents folder'
+    Assert-Check ((Get-NHDocumentsFolder $script:privateData) -ceq '') 'a private profile does not use Documents'
+
+    $documents = Join-Path $script:fixture ('docs ' + [char]0x00E9 + [char]0x6F22)
+    $null = [IO.Directory]::CreateDirectory($documents)
+    $stable = Join-Path $documents 'My Games\nh\Saves'
+    $beta = Join-Path $documents 'My Games\nh\Saves-Beta'
+    $old = Join-Path $script:privateData 'new-horizons\Saves'
+    $record = Join-Path $script:privateData 'new-horizons\save-folder.json'
+    $nested = Join-Path $old ('Autosave\' + $script:oddName.Substring(17) + '\turn.vsgm1')
+    Write-FixtureFile $nested 'NESTED SAVE'
+    $time = [DateTime]::SpecifyKind([DateTime]'2026-01-02T03:04:05', 'Utc')
+    [IO.File]::SetLastWriteTimeUtc($nested, $time)
+    $before = Get-TreeFingerprint $old
+
+    $blocked = Join-Path $script:fixture 'blocked-docs'
+    Write-FixtureFile $blocked 'A FILE, NOT A FOLDER'
+    $result = Invoke-Setup -Documents $blocked
+    Assert-Check ($result.code -eq 0 -and $result.output.Contains('Your saves stay in')) "an unusable Documents folder does not stop the start: $($result.output)"
+    Assert-Check (-not (Test-Path -LiteralPath $record) -and (Get-TreeFingerprint $old) -ceq $before) 'an unusable Documents folder keeps the earlier save folder'
+
+    $result = Invoke-Setup -Documents $documents
+    Assert-Check ($result.code -eq 0) "the first start with a Documents folder succeeds: $($result.output)"
+    Assert-Check ((Get-TreeFingerprint $stable) -ceq $before) 'the existing saves appear in the new folder'
+    Assert-Check ([IO.File]::GetLastWriteTimeUtc((Join-Path $stable ('Autosave\' + $script:oddName.Substring(17) + '\turn.vsgm1'))) -eq $time) 'the copies keep their times'
+    Assert-Check ((Get-TreeFingerprint $old) -ceq $before) 'the earlier save folder is untouched'
+    Assert-Check (([IO.File]::ReadAllText($record) | ConvertFrom-Json).path -ceq $stable) 'the new folder is recorded for the game'
+    Assert-Check (-not (Test-Path -LiteralPath $beta)) 'a stable start makes no beta folder'
+
+    Remove-Item -LiteralPath (Join-Path $stable 'retain.vcgm1') -Force
+    Write-FixtureFile (Join-Path $stable 'later.vsgm1') 'STABLE SAVE AFTER THE MOVE'
+    $result = Invoke-Setup -Documents $documents
+    Assert-Check ($result.code -eq 0 -and -not (Test-Path -LiteralPath (Join-Path $stable 'retain.vcgm1'))) 'the saves are copied once: a deleted save stays deleted'
+
+    # The first beta start begins with the stable saves, from where they are now.
+    $stableNow = Get-TreeFingerprint $stable
+    $betaLocal = Join-Path $script:privateData 'NewHorizons-Beta'
+    $result = Invoke-Setup -Source $script:sourceA -LocalData $betaLocal -Documents $documents
+    Assert-Check ($result.code -eq 0) "the first beta start succeeds: $($result.output)"
+    Assert-Check ((Get-TreeFingerprint $beta) -ceq $stableNow) 'the beta folder starts with the current stable saves'
+    Write-FixtureFile (Join-Path $beta 'beta-only.vsgm1') 'BETA SAVE'
+    $result = Invoke-Setup -Documents $documents
+    Assert-Check ($result.code -eq 0 -and (Get-TreeFingerprint $stable) -ceq $stableNow) 'beta saves never reach the stable folder'
+
+    $newLocal = Join-Path $script:fixture 'new-profile'
+    $newDocuments = Join-Path $script:fixture 'new-docs'
+    foreach ($folder in @($newLocal, $newDocuments)) { $null = [IO.Directory]::CreateDirectory($folder) }
+    $result = Invoke-Setup -Source $script:sourceA -LocalData $newLocal -Documents $newDocuments
+    $newSaves = Join-Path $newDocuments 'My Games\nh\Saves'
+    Assert-Check ($result.code -eq 0 -and @(Get-ChildItem -LiteralPath $newSaves -Force).Count -eq 0) 'a new installation has an empty save folder in Documents'
+    $written = [IO.File]::ReadAllText((Join-Path $newLocal 'new-horizons\save-folder.json')) | ConvertFrom-Json
+    Assert-Check ($written.path -ceq $newSaves) 'a new installation saves in Documents'
 }
 
 try {
@@ -152,6 +214,7 @@ function Select-CompleteFolder {
 function Start-Process { throw 'SMOKE: client launch is forbidden.' }
 function Invoke-NativeClient { throw 'SMOKE: native client launch is forbidden.' }
 function Show-AssetImportProgress { return $null }
+function Get-NHDocumentsFolder { return [string][Environment]::GetEnvironmentVariable('NH_SETUP_SMOKE_DOCUMENTS') }
 '@
     $guarded = $text.Substring(0, $extent.StartOffset) + $guard + $text.Substring($extent.EndOffset)
     $copyLine = '[IO.File]::Copy($from, $to, $false)'
@@ -290,6 +353,8 @@ function Show-AssetImportProgress { return $null }
     $result = Invoke-Setup
     Assert-Check ($result.code -eq 0) 'restored content passes repeat readiness'
     Assert-Check ((Get-TreeFingerprint $content) -ceq $activeB) 'readiness rejection did not otherwise mutate active content'
+
+    Test-SaveFolders
 
     Assert-Check ((Get-FileHash -LiteralPath $save).Hash -ceq $saveHash) 'reselection and repeat preserve Saves'
     Assert-Check ([IO.File]::ReadAllText($legacySave) -ceq 'LEGACY SAVE SENTINEL') 'legacy Saves remain untouched'

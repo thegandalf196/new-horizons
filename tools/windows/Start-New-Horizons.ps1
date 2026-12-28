@@ -311,6 +311,7 @@ try {
         $null = [IO.Directory]::CreateDirectory((Join-Path $profileRoot $folder))
     }
     $null = [IO.Directory]::CreateDirectory($savePath)
+    $savePath = Resolve-NHSaveFolder $localData $savePath (Join-Path $profileRoot 'logs\save-folder.log')
 
     $ready = $false
     try {
