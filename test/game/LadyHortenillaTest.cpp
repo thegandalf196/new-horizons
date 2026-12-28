@@ -9,6 +9,7 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
+#include "../serializer/UndeadArmyMarks.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/CSkillHandler.h"
@@ -142,6 +143,7 @@ TEST_F(LadyHortenillaTest, SavesGiveEveryCreatureItsOwnInitiative)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());
 	setLevel(16);
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	// Saves hold no Initiative of creatures, so one from before the rule loads by it as well.
 	for(const auto version : {ESerializationVersion::NEW_HORIZONS_TOURNAMENT, ESerializationVersion::CURRENT})
 	{
