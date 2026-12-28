@@ -1382,6 +1382,7 @@ set(lib_MAIN_SRCS
 	tournament/FightSnapshot.cpp
 	entities/artifact/ArtifactCollections.cpp
 	mapObjects/MerchantReservation.cpp
+	tournament/FightSchedule.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)

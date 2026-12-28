@@ -3,7 +3,7 @@
 
 #include "NewHorizonsOptionsRows.h"
 #include "../windows/CWindowObject.h"
-#include "../../lib/tournament/Tournament.h"
+#include "../../lib/tournament/FightSchedule.h"
 
 class CButton;
 class CLabel;
@@ -26,13 +26,11 @@ public:
 	void refresh(const StartInfo & start, bool editable) override;
 };
 
-/// Format, day of each fight and, on a map with more seats, the rival. Every change goes to the lobby at once.
+/// Format, days of the fights and, on a map with more seats, the rival. Every change goes to the lobby at once.
+/// The rules of the days are in tournament::FightSchedule; a slider stands only where a day can be moved.
 class TournamentScheduleWindow final : public CWindowObject
 {
-	/// Latest day the sliders offer: the end of the sixth month.
-	static constexpr int LAST_OFFERED_DAY = 168;
-
-	tournament::Request request;
+	tournament::FightSchedule schedule;
 	std::vector<PlayerColor> rivals;
 
 	std::shared_ptr<FilledTexturePlayerColored> backgroundTexture;
@@ -41,6 +39,8 @@ class TournamentScheduleWindow final : public CWindowObject
 	std::shared_ptr<CToggleGroup> formats;
 	std::shared_ptr<CLabel> rivalName;
 	std::vector<std::shared_ptr<CButton>> rivalButtons;
+	std::shared_ptr<CLabel> intervalName;
+	std::vector<std::shared_ptr<CButton>> intervalButtons;
 	std::vector<std::shared_ptr<CSlider>> sliders;
 	std::vector<std::shared_ptr<CLabel>> days;
 	std::shared_ptr<CButton> buttonOk;
@@ -49,8 +49,10 @@ class TournamentScheduleWindow final : public CWindowObject
 	void refreshDays();
 	void refreshRival();
 	void changeFormat(int fights);
+	void changeInterval(int step);
+	void reopen(tournament::FightSchedule changed);
 	void changeRival(int step);
 
 public:
-	explicit TournamentScheduleWindow(tournament::Request request);
+	explicit TournamentScheduleWindow(tournament::FightSchedule schedule);
 };

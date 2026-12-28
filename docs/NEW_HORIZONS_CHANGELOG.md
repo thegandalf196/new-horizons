@@ -30,6 +30,13 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Right-click it for the exact numbers. On low screens without room for the row, the
   level stands beside the name and a thinner bar below the attributes.
 
+### Tournament mode
+
+- **Set the fights by their interval.** Choose the day of the first fight and the time
+  between fights: 1, 2 or 3 weeks, or 1 month. The other days follow. Choose Custom to
+  set each day yourself, as before. The last fight can now be as late as day 196, so a
+  best of 7 with a month between fights has room.
+
 ## 0.97.0-beta.2 — Released 2026-12-27
 
 Tournament Mode

@@ -8,6 +8,7 @@ Two sides, one hero each, and a best-of series of fights on days set before the 
 | Seats, heroes and teams of a new world, end of the match | `lib/tournament/TournamentSetup.cpp` |
 | State put back after a fight | `lib/tournament/FightSnapshot.h` |
 | Announcement, fight, result, turn order | `server/processors/TournamentProcessor.h` |
+| Editing the days by first day and interval, for any lobby screen | `lib/tournament/FightSchedule.h` |
 | Lobby line and schedule window | `client/lobby/TournamentOptions.h` |
 | Counter on the adventure map | `client/adventureMap/TournamentCounter.h` |
 

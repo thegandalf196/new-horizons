@@ -32,6 +32,19 @@ std::string withNumber(const std::string & textId, int number)
 	return text.toString(&GAME->translator());
 }
 
+std::string intervalText(const std::optional<int32_t> & interval)
+{
+	constexpr int DAYS_IN_WEEK = 7;
+	constexpr int DAYS_IN_MONTH = 28;
+	if(!interval)
+		return translated("vcmi.tournament.lobby.interval.custom");
+	if(*interval == DAYS_IN_MONTH)
+		return translated("vcmi.tournament.lobby.interval.month");
+	if(*interval == DAYS_IN_WEEK)
+		return translated("vcmi.tournament.lobby.interval.week");
+	return withNumber("vcmi.tournament.lobby.interval.weeks", *interval / DAYS_IN_WEEK);
+}
+
 std::string scheduleSummary(const tournament::Request & request)
 {
 	std::string days;
@@ -70,7 +83,7 @@ TournamentOptionsRow::TournamentOptionsRow(Point origin)
 	{
 		const auto * start = SEL ? SEL->getStartInfo() : nullptr;
 		if(start && start->extraOptionsInfo.tournament)
-			ENGINE->windows().createAndPushWindow<TournamentScheduleWindow>(*start->extraOptionsInfo.tournament);
+			ENGINE->windows().createAndPushWindow<TournamentScheduleWindow>(tournament::FightSchedule(*start->extraOptionsInfo.tournament));
 	});
 	schedule->setTextOverlay(translated("vcmi.tournament.lobby.schedule.hover"), FONT_SMALL, Colors::YELLOW);
 }
@@ -91,9 +104,9 @@ void TournamentOptionsRow::refresh(const StartInfo & start, bool editable)
 		summary->setText(text);
 }
 
-TournamentScheduleWindow::TournamentScheduleWindow(tournament::Request initial)
+TournamentScheduleWindow::TournamentScheduleWindow(tournament::FightSchedule initial)
 	: CWindowObject(BORDERED)
-	, request(std::move(initial))
+	, schedule(std::move(initial))
 {
 	OBJECT_CONSTRUCTION;
 	constexpr int MARGIN = 22;
@@ -104,9 +117,10 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::Request initial)
 		if(!seat.isControlledByHuman())
 			rivals.push_back(color);
 	const bool choosesRival = rivals.size() > 1;
+	const auto fightCount = schedule.getRequest().fights();
 
 	pos.w = 420;
-	pos.h = 174 + (choosesRival ? ROW + 6 : 0) + request.fights() * ROW;
+	pos.h = 174 + (choosesRival ? 2 : 1) * (ROW + 6) + fightCount * ROW;
 	updateShadow();
 	center();
 	backgroundTexture = std::make_shared<FilledTexturePlayerColored>(Rect(0, 0, pos.w, pos.h));
@@ -131,7 +145,7 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::Request initial)
 		button->setTextOverlay(withNumber("vcmi.tournament.lobby.bestOf", fights), FONT_SMALL, Colors::WHITE);
 		formats->addToggle(fights, button);
 	}
-	formats->setSelected(request.fights());
+	formats->setSelected(fightCount);
 	formats->addCallback([this](int fights) { changeFormat(fights); });
 	y += ROW + 6;
 
@@ -145,16 +159,29 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::Request initial)
 		y += ROW + 6;
 	}
 
-	for(int fight = 0; fight < request.fights(); ++fight)
+	addLabel(MARGIN, y, translated("vcmi.tournament.lobby.interval"));
+	const auto intervalHelp = CButton::tooltip(translated("vcmi.tournament.lobby.interval"), translated("vcmi.tournament.lobby.interval.help"));
+	intervalButtons.push_back(std::make_shared<CButton>(Point(CONTROL_X, y - 8), AnimationPath::builtin("SCNRBLF.DEF"), intervalHelp, [this]() { changeInterval(-1); }));
+	intervalButtons.push_back(std::make_shared<CButton>(Point(pos.w - MARGIN - 16, y - 8), AnimationPath::builtin("SCNRBRT.DEF"), intervalHelp, [this]() { changeInterval(1); }));
+	intervalName = std::make_shared<CLabel>((CONTROL_X + pos.w - MARGIN) / 2, y, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE,
+		intervalText(schedule.getInterval()));
+	y += ROW + 6;
+
+	for(int fight = 0; fight < fightCount; ++fight)
 	{
 		addLabel(MARGIN, y, withNumber("vcmi.tournament.lobby.fight", fight + 1));
-		sliders.push_back(std::make_shared<CSlider>(Point(CONTROL_X, y - 8), 176, [this, fight](int position)
+		// With an interval the later fights follow the first one.
+		if(fight == 0 || !schedule.getInterval())
 		{
-			request.setDay(fight, position + tournament::FIRST_POSSIBLE_DAY);
-			refreshDays();
-			submit();
-		}, 1, LAST_OFFERED_DAY - tournament::FIRST_POSSIBLE_DAY + 1, 0, Orientation::HORIZONTAL, CSlider::BLUE));
-		sliders.back()->setScrollBounds(Rect(-CONTROL_X, -5, pos.w, ROW));
+			const int lastDay = schedule.getInterval() ? schedule.latestDay(0) : tournament::LAST_OFFERED_DAY;
+			sliders.push_back(std::make_shared<CSlider>(Point(CONTROL_X, y - 8), 176, [this, fight](int position)
+			{
+				schedule.setDay(fight, position + tournament::FIRST_POSSIBLE_DAY);
+				refreshDays();
+				submit();
+			}, 1, lastDay - tournament::FIRST_POSSIBLE_DAY + 1, 0, Orientation::HORIZONTAL, CSlider::BLUE));
+			sliders.back()->setScrollBounds(Rect(-CONTROL_X, -5, pos.w, ROW));
+		}
 		days.push_back(std::make_shared<CLabel>(pos.w - MARGIN, y, FONT_SMALL, ETextAlignment::CENTERRIGHT, Colors::WHITE));
 		y += ROW;
 	}
@@ -166,7 +193,7 @@ TournamentScheduleWindow::TournamentScheduleWindow(tournament::Request initial)
 
 void TournamentScheduleWindow::submit() const
 {
-	NewHorizonsOptionsRow::submit([this](ExtraOptionsInfo & info) { info.tournament = request; });
+	NewHorizonsOptionsRow::submit([this](ExtraOptionsInfo & info) { info.tournament = schedule.getRequest(); });
 }
 
 void TournamentScheduleWindow::refreshDays()
@@ -174,9 +201,9 @@ void TournamentScheduleWindow::refreshDays()
 	constexpr int DAYS_IN_WEEK = 7;
 	for(size_t fight = 0; fight < days.size(); ++fight)
 	{
-		const int day = request.days.at(fight);
-		const int position = std::min(day, LAST_OFFERED_DAY) - tournament::FIRST_POSSIBLE_DAY;
-		if(sliders[fight]->getValue() != position)
+		const int day = schedule.getRequest().days.at(fight);
+		const int position = std::min(day, tournament::LAST_OFFERED_DAY) - tournament::FIRST_POSSIBLE_DAY;
+		if(fight < sliders.size() && sliders[fight]->getValue() != position)
 			sliders[fight]->scrollTo(position, false);
 		auto text = MetaString::createFromTextID("vcmi.tournament.lobby.day");
 		text.replaceNumber(day);
@@ -189,28 +216,45 @@ void TournamentScheduleWindow::refreshRival()
 {
 	if(!rivalName)
 		return;
-	const auto chosen = request.rival && vstd::contains(rivals, *request.rival) ? *request.rival : rivals.front();
+	const auto & rival = schedule.getRequest().rival;
+	const auto chosen = rival && vstd::contains(rivals, *rival) ? *rival : rivals.front();
 	rivalName->setText(translated("vcmi.capitalColors." + std::to_string(chosen.getNum())));
 }
 
 void TournamentScheduleWindow::changeFormat(int fights)
 {
-	if(fights == request.fights())
+	if(fights == schedule.getRequest().fights())
 		return;
-	auto changed = request;
+	auto changed = schedule;
 	changed.setFights(fights);
-	request = changed;
+	reopen(std::move(changed));
+}
+
+void TournamentScheduleWindow::changeInterval(int step)
+{
+	const auto choices = tournament::FightSchedule::choices();
+	const auto count = static_cast<int>(choices.size());
+	const auto current = static_cast<int>(std::ranges::find(choices, schedule.getInterval()) - choices.begin());
+	auto changed = schedule;
+	changed.setInterval(choices.at((current + step + count) % count));
+	reopen(std::move(changed));
+}
+
+void TournamentScheduleWindow::reopen(tournament::FightSchedule changed)
+{
+	schedule = changed;
 	submit();
 	close();
-	ENGINE->windows().createAndPushWindow<TournamentScheduleWindow>(changed);
+	ENGINE->windows().createAndPushWindow<TournamentScheduleWindow>(std::move(changed));
 }
 
 void TournamentScheduleWindow::changeRival(int step)
 {
-	const auto found = request.rival ? std::ranges::find(rivals, *request.rival) : rivals.begin();
+	const auto & rival = schedule.getRequest().rival;
+	const auto found = rival ? std::ranges::find(rivals, *rival) : rivals.begin();
 	const auto count = static_cast<int>(rivals.size());
 	const auto current = found == rivals.end() ? 0 : static_cast<int>(found - rivals.begin());
-	request.rival = rivals.at((current + step + count) % count);
+	schedule.setRival(rivals.at((current + step + count) % count));
 	refreshRival();
 	submit();
 }
