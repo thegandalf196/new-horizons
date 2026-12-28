@@ -4,6 +4,7 @@
 # update's Start-New-Horizons.ps1. That update child upgrades the original
 # installation's launcher scripts once, so the next start shows this launcher.
 # Best effort: every failure leaves the original launcher working and the game starts.
+# Update-NHEntryPrograms below is separate: every handed-over launcher calls it.
 
 # Launcher scripts copied from the update, in replacement order. Dependencies go
 # first; Portable-Release-Launcher.ps1 carries the hand-over token and the
@@ -145,6 +146,85 @@ function Update-NHOriginalLauncherFiles($Child, [string]$Backup) {
         }
     }
     Write-Host 'New Horizons: The launcher was upgraded. It opens the next time you start New Horizons.'
+}
+
+# The programs the player opens, beside the original's runtime folder.
+$script:NHEntryPrograms = @('Setup.exe', 'new-horizons.exe')
+# What they require in that runtime before they start anything (NewHorizonsBootstrap.cpp).
+$script:NHEntryRequirements = @('Start-New-Horizons.ps1', 'Launch-Process.ps1', 'Setup-Progress.ps1', 'new-horizons.exe')
+
+function Get-NHEntryProgramDigest([string]$Runtime, [string]$Name) {
+    # The release's own manifest, already verified when the update was installed.
+    $manifest = Join-Path $Runtime 'SHA256SUMS.txt'
+    Assert-PlainPath $manifest
+    if ((New-Object IO.FileInfo($manifest)).Length -gt 4194304) { throw 'Oversized update manifest.' }
+    $found = [regex]::Matches([IO.File]::ReadAllText($manifest), '(?m)^([a-f0-9]{64})  ' + [regex]::Escape($Name) + '\r?$')
+    if ($found.Count -ne 1) { throw "The update's manifest does not list $Name." }
+    return $found[0].Groups[1].Value
+}
+
+function Update-NHEntryProgram([string]$Source, [string]$Target, [string]$Runtime) {
+    # $true when the program was replaced. Windows lets a running program be renamed but
+    # not overwritten, and new-horizons.exe waits for this very launcher: the old file
+    # moves aside, the verified new one takes its name, and a later start deletes the old.
+    Assert-PlainPath $Source
+    Assert-PlainPath $Target
+    if (-not [IO.File]::Exists($Source) -or -not [IO.File]::Exists($Target)) { return $false }
+    $name = [IO.Path]::GetFileName($Target)
+    foreach ($old in [IO.Directory]::GetFiles([IO.Path]::GetDirectoryName($Target), $name + '.nh-*')) {
+        if ([IO.Path]::GetFileName($old) -cmatch '\.nh-(old|new)-[0-9a-f]{32}$') { try { [IO.File]::Delete($old) } catch { } } # Still running.
+    }
+    $digest = (Get-FileHash -LiteralPath $Source -Algorithm SHA256).Hash
+    if ((Get-FileHash -LiteralPath $Target -Algorithm SHA256).Hash -ceq $digest) { return $false }
+    if ($digest -ine (Get-NHEntryProgramDigest $Runtime ([IO.Path]::GetFileName($Source)))) { throw "$name differs from the update's manifest." }
+    $stage = $Target + '.nh-new-' + [Guid]::NewGuid().ToString('N')
+    $aside = $Target + '.nh-old-' + [Guid]::NewGuid().ToString('N')
+    try {
+        [IO.File]::Copy($Source, $stage, $false)
+        if ((Get-FileHash -LiteralPath $stage -Algorithm SHA256).Hash -cne $digest) { throw "The staged $name differs from the update." }
+        [IO.File]::Move($Target, $aside)
+        try { [IO.File]::Move($stage, $Target) } catch { [IO.File]::Move($aside, $Target); throw }
+    } finally {
+        if ([IO.File]::Exists($stage)) { try { [IO.File]::Delete($stage) } catch { } }
+    }
+    try { [IO.File]::Delete($aside) } catch { } # Still running: removed at a later start.
+    return $true
+}
+
+function Send-NHIconChange([string[]]$Paths) {
+    # Explorer keeps icons by path. Name the changed files, then ask it to drop its icon
+    # cache (SHCNE_ASSOCCHANGED). Pins and shortcuts with an icon of their own keep it.
+    try {
+        $native = Get-NHNativeLook
+        foreach ($path in $Paths) { $native::SHChangeNotify(0x2000, [uint32]5, $path, [NullString]::Value) } # UPDATEITEM, PATHW
+        $native::SHChangeNotify(0x08000000, [uint32]0, [NullString]::Value, [NullString]::Value)
+    } catch { Write-UpdateLog 'Explorer was not told about the new icons' $_ }
+}
+
+function Update-NHEntryPrograms([string]$Original, [string]$Runtime) {
+    # An update lives in the store; without this the installation would keep its first
+    # new-horizons.exe and Setup.exe, and their icons, forever. Every failure keeps the old one.
+    try {
+        if ($Original -ieq $Runtime) { return }
+        foreach ($name in $script:NHEntryRequirements) {
+            if (-not [IO.File]::Exists((Join-Path $Original $name))) { return }
+        }
+        $lockPath = Join-Path (Get-NHUpdateStore $Original) 'lock'
+        Assert-PlainPath $lockPath
+        $lock = [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        try {
+            $replaced = @(foreach ($name in $script:NHEntryPrograms) {
+                $target = Join-Path ([IO.Path]::GetDirectoryName($Original)) $name
+                try {
+                    if (Update-NHEntryProgram (Join-Path ([IO.Path]::GetDirectoryName($Runtime)) $name) $target $Runtime) {
+                        Write-UpdateLog ('Replaced ' + $target + ' with the one from the update')
+                        $target
+                    }
+                } catch { Write-UpdateLog ('Kept the installed ' + $name) $_ }
+            })
+        } finally { $lock.Dispose() }
+        if ($replaced.Count -ne 0) { Send-NHIconChange $replaced }
+    } catch { Write-UpdateLog 'The installed programs were not checked' $_ }
 }
 
 function Update-NHOriginalLauncher([string]$Runtime) {

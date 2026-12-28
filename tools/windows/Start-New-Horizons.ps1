@@ -219,6 +219,13 @@ try {
                     & $newerLauncher
                     exit $LASTEXITCODE
                 }
+                if ($launcherOriginal -ine $packageRoot) {
+                    # The newest launcher also brings the installation's own programs up to date.
+                    try {
+                        . (Join-Path $packageRoot 'Update-NHOriginalLauncher.ps1')
+                        Update-NHEntryPrograms $launcherOriginal $packageRoot
+                    } catch { Write-UpdateLog 'The installed programs were not checked' $_ }
+                }
                 $playerLauncher = Join-Path $packageRoot 'Player-Launcher.ps1'
                 Assert-PlainPath $playerLauncher
                 . $playerLauncher

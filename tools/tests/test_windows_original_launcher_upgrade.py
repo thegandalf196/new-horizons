@@ -4,6 +4,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -41,6 +42,49 @@ function Test-NHLauncherSelfTest([string]$Runtime) {
 . (Join-Path $env:TEST_SOURCE 'Update-NHOriginalLauncher.ps1')
 Update-NHOriginalLauncher $env:TEST_CHILD
 '''
+
+
+class EntryProgramSourceTest(unittest.TestCase):
+    """Runs without PowerShell; Launcher-Hand-Over-Smoke.ps1 replaces a running program on Windows."""
+
+    def setUp(self):
+        source = (WINDOWS / 'Update-NHOriginalLauncher.ps1').read_text(encoding='ascii')
+        self.source = source
+        self.one = source[source.index('function Update-NHEntryProgram('):source.index('function Send-NHIconChange')]
+        self.all = source[source.index('function Update-NHEntryPrograms('):source.index('function Update-NHOriginalLauncher(')]
+
+    def test_the_newest_launcher_updates_the_installation_before_its_window_opens(self):
+        start = (WINDOWS / 'Start-New-Horizons.ps1').read_text()
+        call = start.index('Update-NHEntryPrograms $launcherOriginal $packageRoot')
+        self.assertLess(start.index('& $newerLauncher'), call)
+        self.assertLess(call, start.index('exit (Show-NHPlayerLauncher $launcherOriginal $packageRoot)'))
+        self.assertIn('if ($launcherOriginal -ine $packageRoot) {', start[start.index('& $newerLauncher'):call])
+
+    def test_a_program_is_verified_and_staged_before_the_old_one_moves(self):
+        steps = ['.Hash -ceq $digest) { return $false }', 'Get-NHEntryProgramDigest $Runtime', '[IO.File]::Copy($Source, $stage, $false)',
+                 'LiteralPath $stage -Algorithm SHA256).Hash -cne $digest', '[IO.File]::Move($Target, $aside)',
+                 'try { [IO.File]::Move($stage, $Target) } catch { [IO.File]::Move($aside, $Target); throw }',
+                 'try { [IO.File]::Delete($aside) } catch { }']
+        positions = [self.one.index(step) for step in steps]
+        self.assertEqual(positions, sorted(positions))
+        # Never deleted or overwritten in place: it may be running.
+        self.assertNotIn('Delete($Target)', self.one)
+        self.assertNotIn('$true)', self.one.replace('return $true', ''))
+        # Old copies are removed only while the installation has a program.
+        self.assertLess(self.one.index('[IO.File]::Exists($Target)'), self.one.index('GetFiles('))
+
+    def test_failures_keep_the_programs_and_the_shell_is_told_only_after_a_change(self):
+        self.assertIn("} catch { Write-UpdateLog ('Kept the installed ' + $name) $_ }", self.all)
+        self.assertIn("} catch { Write-UpdateLog 'The installed programs were not checked' $_ }", self.all)
+        self.assertIn('if ($replaced.Count -ne 0) { Send-NHIconChange $replaced }', self.all)
+        self.assertIn('[IO.FileShare]::None', self.all)
+
+    def test_the_entry_program_requires_only_what_the_update_checks(self):
+        native = (ROOT / 'win/bootstrap/NewHorizonsBootstrap.cpp').read_text()
+        listed = self.source[self.source.index('$script:NHEntryRequirements = @('):]
+        checked = re.findall(r"'([^']+)'", listed[:listed.index(')\n')])
+        required = re.findall(r'runtime \+ L"\\\\([\w.-]+)"', native)
+        self.assertEqual(sorted(required), sorted(checked))
 
 
 @unittest.skipUnless(POWERSHELL, 'Set NH_TEST_POWERSHELL to run offline PowerShell fixtures')

@@ -31,6 +31,7 @@ function Get-NHNativeLook {
     Add-NHNativeMethod $type 'dwmapi.dll' 'DwmSetWindowAttribute' ([int]) @([IntPtr], [int], [int].MakeByRefType(), [int])
     Add-NHNativeMethod $type 'uxtheme.dll' 'SetWindowTheme' ([int]) @([IntPtr], [string], [string])
     Add-NHNativeMethod $type 'shell32.dll' 'SHGetPropertyStoreForWindow' ([int]) @([IntPtr], [Guid].MakeByRefType(), [IntPtr].MakeByRefType())
+    Add-NHNativeMethod $type 'shell32.dll' 'SHChangeNotify' ([void]) @([int], [uint32], [string], [string])
     $script:NHLook.Native = $type.CreateType()
     return $script:NHLook.Native
 }

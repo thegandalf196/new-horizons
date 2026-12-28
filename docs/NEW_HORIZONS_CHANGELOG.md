@@ -13,6 +13,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **The Windows launcher shows the game's icon on the taskbar.** It showed the PowerShell
   icon. Setup shows its own icon, and pinning either one pins the right program.
+- **Updates on Windows also renew the programs you open.** An updated installation kept its
+  first new-horizons.exe and Setup.exe, with their old icons. They are now replaced the
+  first time the updated launcher opens. A pin or shortcut may show the old icon until
+  you make it again.
 
 ## 0.97.0-beta.3 — Released 2026-12-28
 

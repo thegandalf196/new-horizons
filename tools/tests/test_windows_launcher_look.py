@@ -241,7 +241,7 @@ $methods=@($first.GetMethods() | Where-Object { $_.DeclaringType -eq $first } | 
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertEqual(json.loads(result.stdout), {
             'methods': ['DwmSetWindowAttribute:True:True', 'SetProcessDPIAware:True:True', 'SetWindowTheme:True:True',
-                        'SHGetPropertyStoreForWindow:True:True'],
+                        'SHChangeNotify:True:True', 'SHGetPropertyStoreForWindow:True:True'],
             'same': True, 'ready': True, 'dynamic': True})
 
 

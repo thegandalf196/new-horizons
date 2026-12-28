@@ -91,6 +91,58 @@ function Invoke-HandOver([string]$Runtime, [string]$Delegated = '') {
     } finally { $process.Dispose() }
 }
 
+function Test-EntryPrograms {
+    # An installation whose entry programs are older than its update's, with the entry
+    # running as it is in a real start. A copy of cmd.exe waiting for input stands in for it.
+    $installation = New-HandOverInstallation 'e' '0.96.0' 'stable'
+    $folder = [IO.Path]::GetDirectoryName($installation.original)
+    $entry = Join-Path $folder 'new-horizons.exe'
+    $setup = Join-Path $folder 'Setup.exe'
+    [IO.File]::Copy((Join-Path ([Environment]::SystemDirectory) 'cmd.exe'), $entry)
+    [IO.File]::WriteAllText($setup, 'old setup')
+    $before = (Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash
+    $runtime = Add-HandOverUpdate $installation '0.97.0' 'stable' 'f'
+    $package = [IO.Path]::GetDirectoryName($runtime)
+    [IO.File]::WriteAllText((Join-Path $package 'new-horizons.exe'), 'new entry')
+    [IO.File]::WriteAllText((Join-Path $package 'Setup.exe'), 'new setup')
+    $manifest = Join-Path $runtime 'SHA256SUMS.txt'
+    $lines = @(foreach ($name in @('new-horizons.exe', 'Setup.exe')) {
+        (Get-FileHash -LiteralPath (Join-Path $package $name) -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $name })
+
+    [IO.File]::WriteAllText($manifest, (('0' * 64) + "  new-horizons.exe`n" + ('0' * 64) + "  Setup.exe`n"))
+    Assert-Opened (Invoke-HandOver $installation.original) $installation '0.97.0' '0.97.0' '' 'programs that differ from the manifest do not stop the launcher'
+    Assert-HandOver ((Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash -ceq $before -and
+        [IO.File]::ReadAllText($setup) -ceq 'old setup') 'programs that differ from the manifest are not installed'
+    [IO.File]::WriteAllText($manifest, (($lines -join "`n") + "`n"))
+
+    $info = New-Object Diagnostics.ProcessStartInfo
+    $info.FileName = $entry
+    $info.Arguments = '/d /q'
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.RedirectStandardInput = $true
+    $running = [Diagnostics.Process]::Start($info)
+    $held = [IO.File]::Open($setup, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+    try {
+        Assert-Opened (Invoke-HandOver $installation.original) $installation '0.97.0' '0.97.0' '' 'the updated launcher opens while the entry program runs'
+        Assert-HandOver (-not $running.HasExited) 'the old entry program keeps running'
+        Assert-HandOver ([IO.File]::ReadAllText($entry) -ceq 'new entry') 'the running entry program is replaced'
+        Assert-HandOver (@([IO.Directory]::GetFiles($folder, 'new-horizons.exe.nh-old-*')).Count -eq 1) 'the running one waits beside it for removal'
+        Assert-HandOver ([IO.File]::ReadAllText($setup) -ceq 'old setup') 'a locked Setup.exe is kept'
+    } finally {
+        $held.Dispose()
+        if (-not $running.HasExited) { $running.Kill() }
+        $null = $running.WaitForExit(5000)
+        $running.Dispose()
+    }
+    Assert-Opened (Invoke-HandOver $installation.original) $installation '0.97.0' '0.97.0' '' 'the next start opens the same launcher'
+    Assert-HandOver ([IO.File]::ReadAllText($setup) -ceq 'new setup') 'the next start replaces Setup.exe'
+    Assert-HandOver ([IO.File]::ReadAllText($entry) -ceq 'new entry') 'an identical entry program stays'
+    Assert-HandOver (@([IO.Directory]::GetFiles($folder)).Count -eq 2) 'no old or staged program is left'
+    $written = [IO.File]::ReadAllText((Get-NHLauncherLogPath))
+    Assert-HandOver (-not $written.Contains('Explorer was not told') -and -not $written.Contains('programs were not checked')) 'the log has no icon or check failure'
+}
+
 function Test-HandOverRefused([string]$Runtime, [string]$Delegated) {
     # In this process: a refused start opens a message box, which nobody can close here.
     try { $null = Resolve-NHLauncherOriginal $Runtime $Delegated; return $false } catch { return $true }
@@ -152,6 +204,8 @@ try {
     Assert-Opened (Invoke-HandOver $stablePackage.original) $stablePackage '0.94.3' '0.94.3' '0.94.0-beta.26' 'an older beta launcher never takes over a stable package'
     $null = Add-HandOverUpdate $stablePackage '0.95.0-beta.1' 'beta' 'e'
     Assert-Opened (Invoke-HandOver $stablePackage.original) $stablePackage '0.95.0-beta.1' '0.94.3' '0.95.0-beta.1' 'a stable package opens the newer beta launcher'
+
+    Test-EntryPrograms
 } catch {
     Write-Output ('FAIL: the hand-over smoke threw: ' + $_.Exception.Message + ' ' + $_.InvocationInfo.PositionMessage)
     $failures++
