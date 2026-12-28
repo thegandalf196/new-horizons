@@ -147,8 +147,10 @@ set(test_SRCS
 		client/LobbyDifficultyTest.cpp
 		../client/lobby/LobbyDifficulty.cpp
 		client/SaveOpeningOrderTest.cpp
+		client/MapPictureCacheTest.cpp
 		client/NewHorizonsLobbyDefaultsTest.cpp
 		client/NewHorizonsOptionsLayoutTest.cpp
+		../client/lobby/MapPictureCache.cpp
 		../client/lobby/NewHorizonsLobbyDefaults.cpp
 		client/CreatureAbilityGroupingTest.cpp
 		client/ShortcutSharedBindingTest.cpp

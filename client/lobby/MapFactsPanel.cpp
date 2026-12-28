@@ -7,6 +7,7 @@
  */
 #include "StdInc.h"
 #include "MapFactsPanel.h"
+#include "MapPictureCache.h"
 #include "ScenarioCardLayout.h"
 
 #include "../GameEngine.h"
@@ -20,7 +21,6 @@
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/filesystem/ResourcePath.h"
-#include "../../lib/mapping/CMap.h"
 #include "../../lib/mapping/CMapHeader.h"
 #include "../../lib/mapping/CMapInfo.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -45,6 +45,18 @@ std::string mapFactsText(const std::string & textId)
 {
 	return LIBRARY->generaltexth->translate(textId);
 }
+
+/// Plain colours, no images: they may outlive the lobby and the renderer.
+MapPictureCache & sessionPictures()
+{
+	static MapPictureCache pictures;
+	return pictures;
+}
+
+int64_t millisecondsSince(std::chrono::steady_clock::time_point begin)
+{
+	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - begin).count();
+}
 }
 
 MapFactsPanel::MapFactsPanel(const Point & position)
@@ -67,10 +79,13 @@ void MapFactsPanel::showMap(const CMapInfo & map)
 		shownMap = chosen;
 		waitingMap.clear();
 		restedFor = 0;
-		if(drawn.contains(chosen))
-			showPictures();
-		else if(settings["lobby"]["mapPreview"].Bool())
-			waitingMap = chosen;
+		if(!chosen.empty() && settings["lobby"]["mapPreview"].Bool())
+		{
+			if(const auto * levels = sessionPictures().find(MapPictureCache::fileOf(ResourcePath(chosen, EResType::MAP))))
+				showPictures(*levels);
+			else
+				waitingMap = chosen;
+		}
 	}
 	redraw();
 }
@@ -101,16 +116,17 @@ void MapFactsPanel::showFacts(const CMapInfo & map)
 	add(mapFactsText("vcmi.lobby.map.levels"), std::to_string(header.levels()));
 }
 
-void MapFactsPanel::showPictures()
+void MapFactsPanel::showPictures(const std::vector<mapPreview::LevelColors> & levels)
 {
 	OBJECT_CONSTRUCTION;
-	const auto & levels = drawn.at(shownMap);
 	const std::array<std::string, PICTURES> names = {"vcmi.lobby.map.surface", "vcmi.lobby.map.underground"};
 	for(size_t level = 0; level < std::min(levels.size(), PICTURES); ++level)
 	{
 		const int left = PICTURE_LEFT + static_cast<int>(level) * PICTURE_PITCH;
 		levelNames.push_back(std::make_shared<CLabel>(left + PICTURE_SIZE / 2, NAME_CENTER, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, mapFactsText(names[level])));
-		pictures.push_back(std::make_shared<CPicture>(levels[level], Point(left, PICTURE_TOP)));
+		const auto image = mapPreview::draw(levels[level]);
+		image->scaleTo(levels[level].size, EScalingAlgorithm::NEAREST); // for an enlarged interface
+		pictures.push_back(std::make_shared<CPicture>(image, Point(left, PICTURE_TOP)));
 	}
 	redraw();
 }
@@ -123,16 +139,10 @@ void MapFactsPanel::tick(uint32_t msPassed)
 	if(restedFor < REST_BEFORE_READING)
 		return;
 	const auto begin = std::chrono::steady_clock::now();
-	const auto map = mapPreview::load(ResourcePath(waitingMap, EResType::MAP));
-	auto levels = mapPreview::draw(map.get(), mapPreview::Owners::HIDDEN);
-	for(const auto & level : levels)
-	{
-		const Point size = level->dimensions();
-		const int longer = std::max(size.x, size.y);
-		level->scaleTo(Point(size.x * PICTURE_SIZE / longer, size.y * PICTURE_SIZE / longer), EScalingAlgorithm::NEAREST);
-	}
-	logGlobal->debug("Small pictures of %s took %d ms", waitingMap, std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - begin).count());
-	drawn[waitingMap] = std::move(levels);
+	const ResourcePath map(waitingMap, EResType::MAP);
+	const auto & levels = sessionPictures().store(MapPictureCache::fileOf(map), mapPreview::readFitted(map, PICTURE_SIZE));
+	const auto readIn = millisecondsSince(begin);
+	showPictures(levels);
+	logGlobal->debug("Small pictures of %s: read in %d ms, all in %d ms", waitingMap, readIn, millisecondsSince(begin));
 	waitingMap.clear();
-	showPictures();
 }

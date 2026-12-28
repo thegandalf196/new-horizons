@@ -9,16 +9,21 @@
 
 #include "../gui/CIntObject.h"
 
-class CanvasImage;
 class CLabel;
 class CMapInfo;
 class CMultiLineLabel;
 class CPicture;
 
+namespace mapPreview
+{
+struct LevelColors;
+}
+
 /// What the first step of a new game shows of the chosen map: small pictures of the surface and the
 /// underground, map difficulty, players and levels. A random map has no picture before the match.
 ///
-/// A picture needs the whole map file, so it is read only when the player has rested on a map.
+/// A picture needs the whole map file, so it is read only when the player has rested on a map, and
+/// only once until the game is closed.
 class MapFactsPanel : public CIntObject
 {
 	std::shared_ptr<CPicture> background;
@@ -30,11 +35,9 @@ class MapFactsPanel : public CIntObject
 	std::string shownMap;
 	std::string waitingMap;
 	uint32_t restedFor = 0;
-	/// Pictures already drawn in this lobby.
-	std::map<std::string, std::vector<std::shared_ptr<CanvasImage>>> drawn;
 
 	void showFacts(const CMapInfo & map);
-	void showPictures();
+	void showPictures(const std::vector<mapPreview::LevelColors> & levels);
 	void tick(uint32_t msPassed) override;
 
 public:

@@ -135,6 +135,7 @@ set(vcmiclientcommon_SRCS
 	lobby/LobbyDifficultyRequest.cpp
 	lobby/LobbyOptionsWindow.cpp
 	lobby/MapFactsPanel.cpp
+	lobby/MapPictureCache.cpp
 	lobby/NewHorizonsLobbyDefaults.cpp
 	lobby/NewHorizonsOptionsRows.cpp
 	lobby/NewHorizonsOptionsRules.cpp
@@ -597,6 +598,7 @@ set(vcmiclientcommon_HEADERS
 	lobby/LobbyOptionsLayout.h
 	lobby/LobbyOptionsWindow.h
 	lobby/MapFactsPanel.h
+	lobby/MapPictureCache.h
 	lobby/NewGameMode.h
 	lobby/NewHorizonsLobbyDefaults.h
 	lobby/NewHorizonsOptionsLayout.h

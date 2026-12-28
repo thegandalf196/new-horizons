@@ -40,14 +40,25 @@ ColorRGBA tileColor(const CMap & map, const TerrainTile & tile, Owners owners)
 	return tile.blocked() && !tile.visitable() ? terrain->minimapBlocked : terrain->minimapUnblocked;
 }
 
-std::shared_ptr<CanvasImage> drawLevel(const CMap & map, int level, Owners owners)
+LevelColors levelColors(const CMap & map, int level, Owners owners)
 {
-	auto image = ENGINE->renderHandler().createImage(Point(map.width, map.height), CanvasScalingPolicy::IGNORE);
-	auto canvas = image->getCanvas();
+	LevelColors result{Point(map.width, map.height), {}};
+	result.colors.reserve(static_cast<size_t>(map.width) * map.height);
 	for(int y = 0; y < map.height; ++y)
 		for(int x = 0; x < map.width; ++x)
-			canvas.drawPoint(Point(x, y), tileColor(map, map.getTile(int3(x, y, level)), owners));
-	return image;
+			result.colors.push_back(tileColor(map, map.getTile(int3(x, y, level)), owners));
+	return result;
+}
+
+LevelColors fitted(const LevelColors & level, int longerSide)
+{
+	const int longer = std::max(level.size.x, level.size.y);
+	LevelColors result{Point(level.size.x * longerSide / longer, level.size.y * longerSide / longer), {}};
+	result.colors.reserve(static_cast<size_t>(result.size.x) * result.size.y);
+	for(int y = 0; y < result.size.y; ++y)
+		for(int x = 0; x < result.size.x; ++x)
+			result.colors.push_back(level.colors.at((y * level.size.y / result.size.y) * level.size.x + x * level.size.x / result.size.x));
+	return result;
 }
 }
 
@@ -70,7 +81,26 @@ std::vector<std::shared_ptr<CanvasImage>> draw(const CMap * map, Owners owners)
 {
 	std::vector<std::shared_ptr<CanvasImage>> result;
 	for(int level = 0; map && level < map->levels(); ++level)
-		result.push_back(drawLevel(*map, level, owners));
+		result.push_back(draw(levelColors(*map, level, owners)));
 	return result;
+}
+
+std::vector<LevelColors> readFitted(const ResourcePath & resource, int longerSide)
+{
+	const auto map = load(resource);
+	std::vector<LevelColors> result;
+	for(int level = 0; map && level < map->levels(); ++level)
+		result.push_back(fitted(levelColors(*map, level, Owners::HIDDEN), longerSide));
+	return result;
+}
+
+std::shared_ptr<CanvasImage> draw(const LevelColors & level)
+{
+	auto image = ENGINE->renderHandler().createImage(level.size, CanvasScalingPolicy::IGNORE);
+	auto canvas = image->getCanvas();
+	for(int y = 0; y < level.size.y; ++y)
+		for(int x = 0; x < level.size.x; ++x)
+			canvas.drawPoint(Point(x, y), level.colors[static_cast<size_t>(y) * level.size.x + x]);
+	return image;
 }
 }
