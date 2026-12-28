@@ -84,7 +84,7 @@ class ConvenienceDataTest(unittest.TestCase):
                 top = height - area['height'] - constant('ROW_HEIGHT')
                 for item in layout:
                     exists = item.get('exists', {})
-                    if item is container or item.get('hideWhen') != 'worldViewMode' or 'height' not in item['area']:
+                    if item is container or item.get('tournamentOnly') or item.get('hideWhen') != 'worldViewMode' or 'height' not in item['area']:
                         continue
                     if exists.get('heightMin', 0) >= height or exists.get('heightMax', height) < height:
                         continue
@@ -102,6 +102,36 @@ class ConvenienceDataTest(unittest.TestCase):
             area['width'] - box['area']['right'] - box['area']['width'] + offset[0],
             area['height'] - box['area']['bottom'] - box['area']['height'] + offset[1],
         ])
+
+    def test_tournament_score_stands_between_the_lists_and_the_grown_info_box(self):
+        layout = load('Mods/new-horizons/Content/config/widgets/adventureMap.json')['items']
+        additions = load('Mods/new-horizons/Content/config/widgets/nhConvenience.json')['items']
+        header = (ROOT / 'client/adventureMap/InfoBarLayout.h').read_text(encoding='utf-8')
+        row = int(re.search(r'ROW_HEIGHT = (\d+);', header).group(1))
+        box = next(item for item in layout if item.get('name') == 'adventureInfobarContainer')
+        self.assertEqual({item['hideWhen'] for item in layout if item.get('tournamentOnly')}, {'worldViewMode'})
+
+        def present(item, height):
+            exists = item.get('exists', {})
+            return exists.get('heightMin', 0) < height <= exists.get('heightMax', height)
+
+        for height in [600, 719, 720, 721, 722, 723, 768, 899, 900, 942, 943, 1080, 1440]:
+            with self.subTest(height=height):
+                tournament = [item for item in layout if item.get('tournamentOnly') and present(item, height)]
+                panels = [item for item in tournament if item['items'][0]['type'] == 'adventureTournamentCounter']
+                self.assertEqual(len(panels), int(720 <= height < 900 or height > 942))
+                if not panels:
+                    self.assertEqual(tournament, [])
+                    continue
+                self.assertGreater(layout.index(panels[0]), layout.index(box))
+                self.assertEqual(panels[0]['area']['bottom'], box['area']['height'])
+                self.assertEqual(panels[0]['area']['height'] - row, 38)
+                top = min(height - item['area']['bottom'] - item['area']['height'] for item in tournament)
+                for item in layout + additions:
+                    if item.get('tournamentOnly') or item.get('hideWhen') != 'worldViewMode' \
+                            or not present(item, height) or not {'top', 'height'} <= set(item['area']):
+                        continue
+                    self.assertLessEqual(item['area']['top'] + item['area']['height'], top, item['name'])
 
     def test_adaptive_layout_owns_two_namespaced_existing_actions_per_visible_branch(self):
         fragment = load('Mods/new-horizons/Content/config/widgets/nhConvenience.json')

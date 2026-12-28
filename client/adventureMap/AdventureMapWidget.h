@@ -16,6 +16,7 @@ class CTownList;
 class CMinimap;
 class MapView;
 class CInfoBar;
+class TournamentCounter;
 class IImage;
 class AdventureMapShortcuts;
 enum class EAdventureState;
@@ -36,6 +37,7 @@ class AdventureMapWidget : public InterfaceObjectConfigurable
 	std::shared_ptr<CMinimap> minimap;
 	std::shared_ptr<MapView> mapView;
 	std::shared_ptr<CInfoBar> infoBar;
+	std::shared_ptr<TournamentCounter> tournamentCounter;
 
 	std::shared_ptr<AdventureMapShortcuts> shortcuts;
 
@@ -63,6 +65,7 @@ class AdventureMapWidget : public InterfaceObjectConfigurable
 	std::shared_ptr<CIntObject> buildStatusBar(const JsonNode & input);
 	std::shared_ptr<CIntObject> buildTexturePlayerColored(const JsonNode &);
 	std::shared_ptr<CIntObject> buildResourceAdditional(const JsonNode &);
+	std::shared_ptr<CIntObject> buildTournamentCounter(const JsonNode & input);
 
 	void setPlayerChildren(CIntObject * widget, const PlayerColor & player);
 	void updateActiveStateChildren(CIntObject * widget);
@@ -77,6 +80,8 @@ public:
 	std::shared_ptr<CMinimap> getMinimap();
 	std::shared_ptr<MapView> getMapView();
 	std::shared_ptr<CInfoBar> getInfoBar();
+	/// Only in a tournament, and on screens whose layout has room for it
+	std::shared_ptr<TournamentCounter> getTournamentCounter();
 
 	void setPlayerColor(const PlayerColor & player);
 

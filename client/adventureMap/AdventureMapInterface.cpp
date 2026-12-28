@@ -80,7 +80,7 @@ AdventureMapInterface::AdventureMapInterface():
 
 	if(GAME->interface()->cb->getStartInfo()->turnTimerInfo.turnTimer != 0)
 		watches = std::make_shared<TurnTimerWidget>(Point(24, 24));
-	if(GAME->interface()->cb->getTournament())
+	if(GAME->interface()->cb->getTournament() && !widget->getTournamentCounter())
 		tournamentCounter = std::make_shared<TournamentCounter>(Point(24, watches ? watches->pos.h + 34 : 24));
 	
 	addUsedEvents(KEYBOARD | TIME);

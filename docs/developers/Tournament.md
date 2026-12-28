@@ -11,7 +11,7 @@ Two sides, one hero each, and a best-of series of fights on days set before the 
 | Editing the days by first day and interval, for any lobby screen | `lib/tournament/FightSchedule.h` |
 | Mode chosen in the main menu, and the match its lobby opens with | `client/lobby/NewGameMode.h` |
 | Schedule window, and the read-only line of saved and running games | `client/lobby/TournamentOptions.h` |
-| Counter on the adventure map | `client/adventureMap/TournamentCounter.h` |
+| Score upon the info box of the adventure map; in a corner where the layout has no `adventureTournamentCounter` | `client/adventureMap/TournamentCounter.h` |
 
 ## Reading it
 

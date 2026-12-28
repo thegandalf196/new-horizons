@@ -397,6 +397,11 @@ void CInfoBar::setGrown(bool on)
 	pos.h += change;
 }
 
+int CInfoBar::frameTop() const
+{
+	return pos.y + CVisibleInfo::offset_y - infoBarLayout::PICTURE_ON_FRAME.y;
+}
+
 void CInfoBar::redrawBox()
 {
 	// The leather panel above belongs to the adventure map; a covered map is drawn again when it is uncovered.

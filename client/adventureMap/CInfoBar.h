@@ -202,6 +202,9 @@ public:
 	CInfoBar(const Rect & pos, bool roomAbove = false);
 	CInfoBar(const Point & pos);
 
+	/// Upper edge of the frame around the box, on the screen
+	int frameTop() const;
+
 	/// show new day/week animation
 	void showDate();
 

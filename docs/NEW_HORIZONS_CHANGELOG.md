@@ -9,6 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+### Tournament mode
+
+- **The score stands above the hero box.** The score and the days until the next fight have
+  a panel of their own in the right column, instead of a corner of the map. Click or
+  right-click it for the whole schedule, as before. Screens without room there keep the corner.
+
 ### Interface
 
 - **The Windows launcher shows the game's icon on the taskbar.** It showed the PowerShell

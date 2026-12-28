@@ -17,6 +17,7 @@
 #include "CMinimap.h"
 #include "CResDataBar.h"
 #include "AdventureState.h"
+#include "TournamentCounter.h"
 
 #include "../GameEngine.h"
 #include "../GameInstance.h"
@@ -76,6 +77,7 @@ AdventureMapWidget::AdventureMapWidget( std::shared_ptr<AdventureMapShortcuts> s
 	REGISTER_BUILDER("adventureStatusBar",          &AdventureMapWidget::buildStatusBar           );
 	REGISTER_BUILDER("adventurePlayerTexture",      &AdventureMapWidget::buildTexturePlayerColored);
 	REGISTER_BUILDER("adventureResourceAdditional", &AdventureMapWidget::buildResourceAdditional  );
+	REGISTER_BUILDER("adventureTournamentCounter",  &AdventureMapWidget::buildTournamentCounter   );
 
 	addCallback("reportBug", [](int) { BugReportWindow::openSession(""); });
 
@@ -207,6 +209,8 @@ std::shared_ptr<CIntObject> AdventureMapWidget::buildMapContainer(const JsonNode
 	std::shared_ptr<CAdventureMapContainerWidget> result;
 
 	if (!fitsScreen(input["exists"]))
+		return nullptr;
+	if (input["tournamentOnly"].Bool() && !GAME->interface()->cb->getTournament())
 		return nullptr;
 
 	if (input["overlay"].Bool())
@@ -409,6 +413,12 @@ std::shared_ptr<CIntObject> AdventureMapWidget::buildResourceAdditional(const Js
 	return obj;
 }
 
+std::shared_ptr<CIntObject> AdventureMapWidget::buildTournamentCounter(const JsonNode & input)
+{
+	tournamentCounter = std::make_shared<TournamentCounter>(readTargetArea(input["area"]), infoBar);
+	return tournamentCounter;
+}
+
 std::shared_ptr<CHeroList> AdventureMapWidget::getHeroList()
 {
 	return heroList;
@@ -432,6 +442,11 @@ std::shared_ptr<MapView> AdventureMapWidget::getMapView()
 std::shared_ptr<CInfoBar> AdventureMapWidget::getInfoBar()
 {
 	return infoBar;
+}
+
+std::shared_ptr<TournamentCounter> AdventureMapWidget::getTournamentCounter()
+{
+	return tournamentCounter;
 }
 
 void AdventureMapWidget::setPlayerColor(const PlayerColor & player)
