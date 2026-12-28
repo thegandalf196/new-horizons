@@ -236,7 +236,7 @@ protected:
 
 	void configurePlayer(PlayerSettings & settings) const override
 	{
-		settings.bonus = PlayerStartingBonus::RESOURCE; // Nothing in a map without towns.
+		settings.bonus = PlayerStartingBonus::ARTIFACT; // The only one that adds no resources.
 		if(settings.color == COMPUTER)
 			settings.connectedPlayerIDs.clear();
 	}

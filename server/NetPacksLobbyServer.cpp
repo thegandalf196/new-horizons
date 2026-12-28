@@ -403,7 +403,10 @@ void ApplyOnServerNetPackVisitor::visitLobbySetDifficulty(LobbySetDifficulty & p
 void ApplyOnServerNetPackVisitor::visitLobbySetStartingResources(LobbySetStartingResources & pack)
 {
 	if(srv.si->mode == EStartMode::CAMPAIGN)
+	{
+		result = false;
 		return;
+	}
 	const auto step = difficultyChoices::startingResources(static_cast<int>(pack.startingResources));
 	if(pack.owner == EResourceOwner::COMPUTER)
 		srv.si->computerStartingResources = step;

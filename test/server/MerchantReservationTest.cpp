@@ -2,6 +2,7 @@
 // The slot that a town Artifact Merchant keeps each week for a combination artifact of its owner.
 #include "StdInc.h"
 #include "RevisedEstatesFixture.h"
+#include "../serializer/UndeadArmyMarks.h"
 
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/ArtifactCollections.h"
@@ -286,6 +287,7 @@ TEST_F(MerchantReservationTest, AnOlderSaveHasOrdinarySlotsUntilTheNextWeek)
 	give(first, "core:ringOfVitality");
 	ASSERT_NO_FATAL_FAILURE(nextWeek());
 	ASSERT_TRUE(town->getMerchantReservation().isActive());
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	const auto older = ESerializationVersion::NEW_HORIZONS_TOURNAMENT;
 	CMemorySerializer memory;
 	memory.oser.version = older;
