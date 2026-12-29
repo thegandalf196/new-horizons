@@ -139,7 +139,7 @@ TEST_F(NewHorizonsReanimateTest, SavedV3IdentityAndRawSpellPowerUseOneSchoolSpel
 	EXPECT_FALSE(newHorizonsMagic::reanimateEnabled(missingRow, spell));
 
 	JsonNode badCost = rules;
-	badCost["spells"][std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)]["costs"].Vector()[0].Integer() = 15;
+	badCost["spells"][std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)]["costs"].Vector()[0].Integer() = -1;
 	EXPECT_FALSE(newHorizonsMagic::reanimateEnabled(badCost, spell));
 
 	const auto shadow = SecondarySkill(SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL)));

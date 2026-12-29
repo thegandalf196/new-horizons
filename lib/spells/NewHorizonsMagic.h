@@ -88,7 +88,6 @@ constexpr int QUICKSAND_SPELL_POWER_PER_PATCH_V3 = 60;
 constexpr int DIRECT_DAMAGE_POWER_DIVISOR = 10;
 constexpr int RESURRECTION_RESTORATION_VERSION = 1;
 constexpr int RESURRECTION_LEVEL = 5;
-constexpr int RESURRECTION_MANA_COST = 11;
 constexpr int RESURRECTION_BASE_POOL_HP = 100;
 constexpr int RESURRECTION_SPELL_POWER_HP_PER_POINT = 4;
 inline constexpr std::string_view HAVOC_STORMCALLER = "new-horizons:havocMagic.stormcaller";

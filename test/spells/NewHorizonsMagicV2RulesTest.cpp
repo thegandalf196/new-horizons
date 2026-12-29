@@ -11,6 +11,7 @@
 #include "../OriginalDataRequirement.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
+#include "../../lib/spells/NewHorizonsPurify.h"
 #include "HistoricalCrusadeRules.h"
 #include "../../lib/entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include "../../lib/spells/CSpell.h"
@@ -607,6 +608,34 @@ TEST(NewHorizonsMagicV2RulesTest, FullValidationRetainsEntityResolutionAndRequir
 	rules = formulaRules();
 	rules["spells"].Struct().erase(arrowKey);
 	EXPECT_THROW(newHorizonsMagic::validateRules(rules), std::runtime_error);
+}
+
+/// The Mana costs belong to the data. A rule that repeated them would switch its spell off,
+/// or refuse the game, as soon as someone changed a number there.
+TEST(NewHorizonsMagicV2RulesTest, AnotherManaCostNeverSwitchesASpellOff)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	auto rules = originalRules();
+	for(const int raise : {0, 1})
+	{
+		for(const auto * key : {"core:sorrow", "core:curse", "new-horizons:shadowGift", "new-horizons:vampirism",
+			"new-horizons:reanimate", "new-horizons:soulReaper", "new-horizons:doom", "new-horizons:purify", "core:resurrection"})
+		{
+			ASSERT_TRUE(rules["spells"].Struct().contains(key)) << key;
+			for(auto & cost : rules["spells"][key]["costs"].Vector())
+				cost.Integer() += raise;
+		}
+		const auto id = [](const char * key) { return SpellID(SpellID::decode(key)); };
+		EXPECT_TRUE(newHorizonsMagic::sorrowRulesEnabled(rules, SpellID::SORROW)) << raise;
+		EXPECT_TRUE(newHorizonsMagic::curseRulesEnabled(rules, SpellID::CURSE)) << raise;
+		EXPECT_TRUE(newHorizonsMagic::shadowGiftEnabled(rules, id("new-horizons:shadowGift"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::vampirismEnabled(rules, id("new-horizons:vampirism"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::reanimateEnabled(rules, id("new-horizons:reanimate"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::soulReaperEnabled(rules, id("new-horizons:soulReaper"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::doomRulesEnabled(rules, id("new-horizons:doom"))) << raise;
+		EXPECT_TRUE(newHorizonsPurify::enabled(rules, id("new-horizons:purify"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::resurrectionRestorationEnabled(rules, SpellID::RESURRECTION)) << raise;
+	}
 }
 
 TEST(NewHorizonsMagicV2RulesTest, SavedRowAccessUsesWidePrimitiveAndReturnsIndependentValue)

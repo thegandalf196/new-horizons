@@ -206,8 +206,16 @@ bool hasCanonicalSpellcraftEfficiencyPercent(const JsonNode & rules)
 	return true;
 }
 
+/// One whole Mana cost for each mastery. The amounts are the data's business: a rule that
+/// also expected its own numbers here would switch the spell off when they change.
+bool hasMasteryCosts(const JsonNode & row)
+{
+	return row["costs"].isVector() && row["costs"].Vector().size() == 4
+		&& std::ranges::all_of(row["costs"].Vector(), [](const JsonNode & cost) { return integer(cost, 0, 1000000); });
+}
+
 bool canonicalShadowStatusSpellRulesEnabled(const JsonNode & rules, SpellID spell,
-	SpellID expectedSpell, const char * identity, const std::array<int, 4> & expectedCosts)
+	SpellID expectedSpell, const char * identity)
 {
 	if(spell != expectedSpell || !rulesActive(rules)
 		|| rules["rulesetVersion"].Integer() != SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
@@ -223,18 +231,11 @@ bool canonicalShadowStatusSpellRulesEnabled(const JsonNode & rules, SpellID spel
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != expectedCosts.size()
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool()))
 		return false;
 
-	if(!spellAllowedBySavedRoster(rules, spell))
-		return false;
-
-	for(size_t index = 0; index < expectedCosts.size(); ++index)
-		if(!integer(row["costs"].Vector()[index], expectedCosts[index], expectedCosts[index]))
-			return false;
-
-	return true;
+	return spellAllowedBySavedRoster(rules, spell);
 }
 }
 
@@ -376,9 +377,8 @@ bool dispelUsesNewHorizonsRules(const JsonNode & rules)
 
 bool sorrowRulesEnabled(const JsonNode & rules, const SpellID spell)
 {
-	constexpr std::array<int, 4> expectedCosts{2, 2, 2, 2};
 	return canonicalShadowStatusSpellRulesEnabled(
-		rules, spellVariantBase(rules, spell), SpellID(SpellID::SORROW), "core:sorrow", expectedCosts);
+		rules, spellVariantBase(rules, spell), SpellID(SpellID::SORROW), "core:sorrow");
 }
 
 bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
@@ -389,7 +389,6 @@ bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
 		|| !rules["spells"].isStruct())
 		return false;
 
-	constexpr std::array<int, 4> expectedCosts{6, 6, 6, 6};
 	const auto found = rules["spells"].Struct().find(std::string(SHADOW_GIFT_SPELL));
 	if(found == rules["spells"].Struct().end() || !found->second.isStruct())
 		return false;
@@ -398,13 +397,10 @@ bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != expectedCosts.size()
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-	for(size_t index = 0; index < expectedCosts.size(); ++index)
-		if(!integer(row["costs"].Vector()[index], expectedCosts[index], expectedCosts[index]))
-			return false;
 	return true;
 }
 
@@ -425,14 +421,10 @@ bool vampirismEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 8, 8))
-			return false;
 
 	return true;
 }
@@ -470,14 +462,10 @@ bool reanimateEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 8, 8))
-			return false;
 
 	return true;
 }
@@ -500,17 +488,13 @@ bool soulReaperEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !damage.isStruct() || damage.Struct().size() != 2
-		|| !integer(damage["base"], 60, 60)
-		|| !integer(damage["powerCoefficient"], 30, 30)
+		|| !integer(damage["base"], 0, 1000000)
+		|| !integer(damage["powerCoefficient"], 0, 1000000)
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 11, 11))
-			return false;
 
 	return true;
 }
@@ -532,15 +516,11 @@ bool doomRulesEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| row.Struct().contains("directDamage")
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 13, 13))
-			return false;
 
 	return true;
 }
@@ -646,9 +626,8 @@ std::optional<int64_t> reanimateHealingPool(const JsonNode & rules, const CGHero
 
 bool curseRulesEnabled(const JsonNode & rules, const SpellID spell)
 {
-	constexpr std::array<int, 4> expectedCosts{2, 2, 2, 2};
 	return canonicalShadowStatusSpellRulesEnabled(
-		rules, spellVariantBase(rules, spell), SpellID(SpellID::CURSE), "core:curse", expectedCosts);
+		rules, spellVariantBase(rules, spell), SpellID(SpellID::CURSE), "core:curse");
 }
 
 std::optional<int> curseDurationRounds(const JsonNode & rules, const CGHeroInstance * hero, const SpellID spell)
@@ -1156,12 +1135,7 @@ void validateRules(const JsonNode & rules)
 					RESURRECTION_RESTORATION_VERSION), "Resurrection restoration version");
 			require(data["level"].getType() == JsonNode::JsonType::DATA_INTEGER
 				&& integer(data["level"], RESURRECTION_LEVEL, RESURRECTION_LEVEL), "New Horizons Resurrection level");
-			require(data["costs"].isVector() && data["costs"].Vector().size() == 4,
-				"four New Horizons Resurrection mastery costs required");
-			for(const auto & cost : data["costs"].Vector())
-				require(cost.getType() == JsonNode::JsonType::DATA_INTEGER
-					&& integer(cost, RESURRECTION_MANA_COST, RESURRECTION_MANA_COST),
-					"New Horizons Resurrection costs must be 22 at all mastery ranks");
+			require(hasMasteryCosts(data), "four New Horizons Resurrection mastery costs required");
 		}
 		// Strict field/type/bounds checks, including rejection of present-null.
 		(void)directDamageFormula(data, version);

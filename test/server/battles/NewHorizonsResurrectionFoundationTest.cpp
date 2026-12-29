@@ -373,7 +373,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	malformed["spells"][std::string(RESURRECTION_KEY)]["level"].Integer() = 4;
 	EXPECT_THROW(newHorizonsMagic::validateRules(malformed), std::runtime_error);
 	malformed = rules;
-	malformed["spells"][std::string(RESURRECTION_KEY)]["costs"].Vector()[0].Integer() = 21;
+	malformed["spells"][std::string(RESURRECTION_KEY)]["costs"].Vector()[0].Integer() = -1;
 	EXPECT_THROW(newHorizonsMagic::validateRules(malformed), std::runtime_error);
 	malformed = rules;
 	malformed["spells"]["core:cure"]["restoration"] =
