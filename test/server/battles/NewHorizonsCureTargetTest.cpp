@@ -153,7 +153,7 @@ TEST_F(NewHorizonsCureTargetTest, FrozenRejectsNonLivingWaterWithoutSpendingOrRe
 	action.target.clear();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), casts + 1);
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*target));
 	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*water));

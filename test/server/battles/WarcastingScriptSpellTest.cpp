@@ -258,7 +258,7 @@ TEST_F(WarcastingScriptSpellTest, CurrentRosterRejectsInscribedRetiredSacrificeW
 
 TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 {
-	constexpr int32_t spellPower = 43;
+	constexpr int32_t spellPower = 40;
 	prepare(spellPower, 1000);
 	const auto spell = phantomArmySpell();
 	ASSERT_EQ(attackerSideHero->getEffectPower(spell.toSpell()), spellPower);
@@ -267,7 +267,7 @@ TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 	// Under the Resistance rules a Phantom has double Integrity.
 	const auto expectedIntegrity = sourceHealth * basisPoints / 10000 * resistance::summonHealthFactor(battle()->getMagicRules());
 	ASSERT_EQ(sourceHealth, 10000);
-	ASSERT_EQ(basisPoints, 2645);
+	ASSERT_EQ(basisPoints, 2600);
 	issueOrderThenAdvanceRound();
 	ASSERT_TRUE(castAtUnit(spell, attacker));
 
@@ -282,13 +282,13 @@ TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 
 TEST_F(WarcastingScriptSpellTest, TransfigureMatterScalesItsPowerPoolButNotItsFixedTerms)
 {
-	constexpr int32_t spellPower = 41;
+	constexpr int32_t spellPower = 40;
 	prepare(spellPower);
 	const auto obstacle = addPhysicalObstacle(20, BattleHex(8, 5));
 	const auto footprint = static_cast<int64_t>(obstacle->getAffectedTiles().size());
 	ASSERT_GT(footprint, 1);
 	const auto expectedHealth = 80 + 2LL * spellPower + 50 * footprint;
-	ASSERT_EQ(expectedHealth, 162 + 50 * footprint);
+	ASSERT_EQ(expectedHealth, 160 + 50 * footprint);
 	issueOrderThenAdvanceRound();
 	ASSERT_TRUE(castAtHex(transfigureMatterSpell(), obstacle->pos));
 

@@ -236,7 +236,7 @@ TEST_F(NewHorizonsCrusadeTest, AuthoritativeCastEmpowersAlliesAndUsesOneHeroActi
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = crusadeSpell();
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 24);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 12);
 
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	const auto initiativeBefore = friendly->getInitiative();

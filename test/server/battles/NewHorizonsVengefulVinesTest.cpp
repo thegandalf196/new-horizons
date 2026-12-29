@@ -263,18 +263,18 @@ TEST(NewHorizonsVengefulVinesGeometryTest, RequiresThreeDistinctConnectedPlayabl
 	EXPECT_EQ(distinctSets.size(), triples.size());
 }
 
-TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusElevenTenthsOfSpellPowerAndAffectsEachEnemyOnce)
+TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusTwentyTimesSpellPowerAndAffectsEachEnemyOnce)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = vengefulVinesSpell();
 	ASSERT_TRUE(newHorizonsVengefulVines::enabled(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 5);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 3);
 
 	spells::BattleCast castContext(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&castContext);
 	EXPECT_EQ(mechanics->getTargetTypes(), (std::vector<spells::AimType>{
 		spells::AimType::LOCATION, spells::AimType::LOCATION, spells::AimType::LOCATION}));
-	EXPECT_EQ(mechanics->getEffectValue(), 130);
+	EXPECT_EQ(mechanics->getEffectValue(), 120);
 	const auto target = vinesTarget(selectedHexes.toVector());
 	EXPECT_TRUE(mechanics->canBeCastAt(target));
 	EXPECT_EQ(mechanics->getAffectedStacks(target).size(), 2u)
@@ -289,17 +289,17 @@ TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusElevenTenthsOfSpe
 	const auto initiativeBefore = enemy->getInitiative();
 
 	ASSERT_TRUE(castVines());
-	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 130);
+	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 120);
 	EXPECT_EQ(secondEnemy->getAvailableHealth(), secondEnemyBefore)
 		<< "A hostile stack outside the selected locations is not affected.";
-	// The Phoenix holds Magic Resistance 15 (Flame Body): 130 x 0.85, rounded down.
-	EXPECT_EQ(doubleWideBefore - doubleWideEnemy->getAvailableHealth(), 110);
+	// The Phoenix holds Magic Resistance 15 (Flame Body): 120 x 0.85.
+	EXPECT_EQ(doubleWideBefore - doubleWideEnemy->getAvailableHealth(), 102);
 	EXPECT_EQ(friendly->getAvailableHealth(), friendlyBefore);
 	EXPECT_EQ(enemy->getMovementRange(), movementBefore - 2);
 	EXPECT_EQ(enemy->getInitiative(), initiativeBefore);
 	ASSERT_EQ(vinesMovementBonuses(enemy)->size(), 1u);
 	EXPECT_EQ(vinesMovementBonuses(enemy)->front()->turnsRemain, 2);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 5);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 3);
 	EXPECT_TRUE(vinesMovementBonuses(friendly)->empty());
 }
 
@@ -319,7 +319,7 @@ TEST_F(NewHorizonsVengefulVinesTest, SelectedFriendlyHexDoesNotReplaceEnemyOnlyT
 	const auto enemyBefore = enemy->getAvailableHealth();
 	const auto friendlyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(castVines());
-	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 130);
+	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 120);
 	EXPECT_EQ(friendly->getAvailableHealth(), friendlyBefore);
 	EXPECT_TRUE(vinesMovementBonuses(friendly)->empty());
 }
@@ -331,7 +331,7 @@ TEST_F(NewHorizonsVengefulVinesTest, NatureRankScalesOnlyDamageAndTheFixedSpeedP
 	ASSERT_TRUE(nature.hasValue());
 
 	const auto spell = vengefulVinesSpell();
-	const std::array<int64_t, 4> expectedDamage{130, 146, 163, 179};
+	const std::array<int64_t, 4> expectedDamage{120, 135, 150, 165};
 	const std::array<int, 4> expectedCoefficient{100, 115, 130, 145};
 	for(size_t rank = 0; rank < expectedDamage.size(); ++rank)
 	{

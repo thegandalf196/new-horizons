@@ -207,7 +207,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHo
 	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	const auto health = victim->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *victim));
-	EXPECT_EQ(health - victim->getAvailableHealth(), 107);
+	EXPECT_EQ(health - victim->getAvailableHealth(), 100);
 	EXPECT_EQ(battle()->obstacles.size(), 1u);
 
 	auto * protectedVictim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
@@ -215,7 +215,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHo
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	const auto protectedHealth = protectedVictim->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *protectedVictim));
-	EXPECT_EQ(protectedHealth - protectedVictim->getAvailableHealth(), 53);
+	EXPECT_EQ(protectedHealth - protectedVictim->getAvailableHealth(), 50);
 	EXPECT_TRUE(battle()->obstacles.empty());
 }
 
@@ -255,7 +255,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, InsightIsCapturedOnceForHiddenMinesAndSur
 	{
 		const auto * mine = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
 		ASSERT_NE(mine, nullptr);
-		EXPECT_EQ(mine->minimalDamage, 107);
+		EXPECT_EQ(mine->minimalDamage, 100);
 		EXPECT_EQ(mine->capturedMdrPenetration["effectivenessBonusPercent"].Integer(), 25);
 		EXPECT_TRUE(mine->hidden);
 		EXPECT_FALSE(mine->nativeVisible);
@@ -264,7 +264,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, InsightIsCapturedOnceForHiddenMinesAndSur
 	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	const auto health = victim->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *victim));
-	EXPECT_EQ(health - victim->getAvailableHealth(), 133);
+	EXPECT_EQ(health - victim->getAvailableHealth(), 125);
 	EXPECT_EQ(battle()->obstacles.size(), 1u);
 	EXPECT_EQ(battle()->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::LAND_MINE), 1);
 }

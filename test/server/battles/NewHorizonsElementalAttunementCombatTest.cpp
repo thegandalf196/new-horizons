@@ -188,7 +188,7 @@ TEST_F(ElementalAttunementCombatTest, ConvergenceIncreasesActualPowerOnceAndSton
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit", "adaptiveElement", "perfectConvergence"));
 	for(int i = 0; i < 5; ++i)
-		EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 60);
+		EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 3);
 	auto * ordinary = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
 	EXPECT_EQ(ordinary->elementalAttunementPassives().physicalReductionBasisPoints, 1500);
 	EXPECT_FALSE(ordinary->elementalAttunementPassives().attuned);
@@ -266,7 +266,7 @@ TEST_F(ElementalAttunementCombatTest, OpponentObserverCannotReadHiddenProfileThr
 	const auto nativeFacts = battle::UnitEnvironmentQueries(authority).unitElementalAttunement(unit);
 	EXPECT_EQ(battle::UnitEnvironmentQueries(enemyView).unitElementalAttunement(unit), nativeFacts);
 	EXPECT_EQ(nativeFacts.meleeDamagePercent, 60);
-	EXPECT_EQ(nativeFacts.physicalReductionBasisPoints, 1500);
+	EXPECT_EQ(nativeFacts.physicalReductionBasisPoints, 1000);
 	// An ID is not authority to observe another occurrence's hidden policy.
 	const auto foreign = unit->acquireState();
 	ASSERT_EQ(foreign->unitId(), unit->unitId());

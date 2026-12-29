@@ -243,9 +243,9 @@ TEST_F(GovernorTerrainEconomyTest, QuotesAdvanceIndependentRanksAndStopAtV)
 		map()->getTile(eligible[index]).terrainType = ETerrainId::ROUGH;
 	const auto cistern = terrainProjectQuote(*town, ProjectType::CISTERNS);
 	ASSERT_TRUE(cistern);
-	EXPECT_EQ(cistern->manaRecoveryIncrease, 2);
-	EXPECT_EQ(cistern->nextCapacity, 2);
-	EXPECT_NE(cistern->effectDescription.find("Cistern recovery 0 -> 2 normal mana per completed dawn"), std::string::npos);
+	EXPECT_EQ(cistern->manaRecoveryIncrease, 1);
+	EXPECT_EQ(cistern->nextCapacity, 1);
+	EXPECT_NE(cistern->effectDescription.find("Cistern recovery 0 -> 1 normal mana per completed dawn"), std::string::npos);
 	map()->storeGovernorProjectRank(ProjectType::STONE_QUARRY, town->id, 2);
 	const auto quarry = terrainProjectQuote(*town, ProjectType::STONE_QUARRY);
 	ASSERT_TRUE(quarry);

@@ -382,7 +382,7 @@ TEST_F(NewHorizonsSteadfastTest, HostileSorrowCastIsStampedAndReducesTheActualEf
 	selectSteadfast(defenderSideHero);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 8, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	startBattle();

@@ -983,7 +983,7 @@ TEST_F(NewHorizonsQuickStudyTest, CurrentLearningRewardsUseEnemyTotalExperienceA
 				choice.perkId = "new-horizons:learning.seasonedAdventurer";
 	});
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::LIBRARY_OF_ENLIGHTENMENT, 4), 5);
-	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::GARDEN_OF_REVELATION, 1), 1);
+	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::GARDEN_OF_REVELATION, 1), 2);
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::SCHOOL_OF_WAR, -4), -4);
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::SWAN_POND, 4), 4);
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, std::nullopt, 4), 4);

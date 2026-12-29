@@ -306,7 +306,7 @@ TEST_F(NewHorizonsWaterWalkDayEndTest, PaidFlyCannotSpendItsLandingReserveAndBlo
 	const auto mana = hero->getManaAvailable();
 	ASSERT_TRUE(spell.toSpell()->adventureCast(
 		dynamic_cast<SpellCastEnvironment *>(handler->spellcastEnvironment()), cast));
-	EXPECT_EQ(hero->getManaAvailable(), mana - 60);
+	EXPECT_EQ(hero->getManaAvailable(), mana - 30);
 	const auto land = hero->visitablePos();
 	const auto sea = land + int3(1, 0, 0);
 	map()->getTile(sea).terrainType = ETerrainId::WATER;

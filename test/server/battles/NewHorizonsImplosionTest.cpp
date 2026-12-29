@@ -17,7 +17,7 @@
 
 namespace
 {
-const newHorizonsImplosion::Rules DEFAULT{1200, 10, 3000, 3, 1};
+const newHorizonsImplosion::Rules DEFAULT{1200, 200, 3000, 3, 1};
 
 class NewHorizonsImplosionTest : public HeroCommandFixture
 {

@@ -202,7 +202,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, GirdPaidVinesChangesOnlyExisting
 	const auto health = enemy->getAvailableHealth();
 	const auto speed = enemy->getMovementRange();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cast));
-	EXPECT_EQ(health - enemy->getAvailableHealth(), 20 + 11LL * 200 * 160 / (10 * 100));
+	EXPECT_EQ(health - enemy->getAvailableHealth(), 20 + 20LL * 10 * 160 / 100);
 	const auto slow = enemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))
 		.And(Selector::type()(BonusType::STACKS_MOVEMENT_RANGE)));
 	ASSERT_EQ(slow->size(), 1u);
@@ -250,7 +250,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, StygPlagueStoresEnhancedTickAndW
 	const auto markers = enemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))
 		.And(Selector::type()(BonusType::COMBAT_EVENT_TRIGGER)));
 	ASSERT_EQ(markers->size(), 1u);
-	EXPECT_EQ(markers->front()->val, 25 + 8LL * 200 * 115 * 160 / (10 * 100 * 100));
+	EXPECT_EQ(markers->front()->val, 25 + 15LL * 10 * 115 * 160 / (100 * 100));
 	const auto heroID = attackerSideHero->id;
 	const auto capturedRules = attackerSideHero->getPrimaryGrowthRules();
 	CGameState restored;
@@ -327,11 +327,11 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SandroPaidReanimateUsesCapturedH
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(spell, ally)));
 	EXPECT_EQ(ally->getAvailableHealth(), 4000 + heroPool);
 	EXPECT_EQ(passiveTarget->getAvailableHealth(), 4000);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 16);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 8);
 	passive.cast(gameHandler->spellcastEnvironment(), {spells::Destination(passiveTarget)});
 	EXPECT_EQ(passiveTarget->getAvailableHealth(), 4000 + passivePool);
 	EXPECT_EQ(ally->getAvailableHealth(), 4000 + heroPool);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 16);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 8);
 }
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SchoolIconsRequireTheirCapturedPolicy)

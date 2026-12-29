@@ -540,7 +540,7 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, HexTriggerRetainsInitialSnapshotA
 	const auto effects = enemy->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));
 	ASSERT_EQ(effects->size(), 1u);
 	const int64_t captured = effects->front()->val;
-	ASSERT_EQ(captured, 95);
+	ASSERT_EQ(captured, 101);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	server.attacks.clear();
 	server.injuries.clear();
@@ -574,12 +574,12 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, PlagueTickAndChildReuseBoostedSna
 	const auto childEffects = child->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));
 	ASSERT_EQ(parentEffects->size(), 1u);
 	ASSERT_EQ(childEffects->size(), 1u);
-	EXPECT_EQ(parentEffects->front()->val, 130);
-	EXPECT_EQ(childEffects->front()->val, 130);
+	EXPECT_EQ(parentEffects->front()->val, 124);
+	EXPECT_EQ(childEffects->front()->val, 124);
 	EXPECT_EQ(parentEffects->front()->turnsRemain, 2);
 	EXPECT_LE(childEffects->front()->turnsRemain, 3);
 	EXPECT_GE(childEffects->front()->turnsRemain, 2);
-	EXPECT_EQ(hp - enemy->getAvailableHealth(), 130);
+	EXPECT_EQ(hp - enemy->getAvailableHealth(), 124);
 }
 
 TEST(NewHorizonsRemainingSpecialtyFormulaTest, PhantomFractionBeforeCapAndFinalFloor)

@@ -101,7 +101,7 @@ protected:
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}
 
-	void prepare(const int spellPower = 21,
+	void prepare(const int spellPower = 20,
 		const int rulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION,
 		const std::string_view healthArtifactKey = {})
 	{
@@ -208,11 +208,11 @@ TEST_F(NewHorizonsSummonTrollsTest, CastMatchesPreviewAndKeepsTheChosenTemporary
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	const auto forecast = preview(firstSummonHex);
 	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->hpDelta, 152);
+	EXPECT_EQ(forecast->hpDelta, 150);
 	EXPECT_EQ(forecast->unitsDelta, 4);
 
 	ASSERT_TRUE(castAt(firstSummonHex));
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 9);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 5);
 	const auto summoned = temporaryTrolls();
 	ASSERT_EQ(summoned.size(), 1u);
 	EXPECT_EQ(summoned.front()->getPosition(), firstSummonHex);
@@ -273,7 +273,7 @@ TEST_F(NewHorizonsSummonTrollsTest, CastMatchesPreviewAndKeepsTheChosenTemporary
 	ASSERT_EQ(casts.size(), 1u);
 	EXPECT_TRUE(std::ranges::any_of(casts.front().logLines, [](const std::string & line)
 	{
-		return line.find("152") != std::string::npos
+		return line.find("150") != std::string::npos
 			&& line.find("aggregate HP") != std::string::npos
 			&& line.find("temporary Nature summon") != std::string::npos;
 	}));
@@ -281,7 +281,7 @@ TEST_F(NewHorizonsSummonTrollsTest, CastMatchesPreviewAndKeepsTheChosenTemporary
 
 TEST_F(NewHorizonsSummonTrollsTest, NatureRankScalesOnlyTheSpellPowerComponent)
 {
-	constexpr int spellPower = 41;
+	constexpr int spellPower = 40;
 	ASSERT_NO_FATAL_FAILURE(prepare(spellPower));
 	const auto spell = summonTrollsSpell();
 	const auto nature = SecondarySkill(SecondarySkill::decode(natureMagicSkill));
@@ -314,7 +314,7 @@ TEST_F(NewHorizonsSummonTrollsTest, NatureRankScalesOnlyTheSpellPowerComponent)
 
 TEST_F(NewHorizonsSummonTrollsTest, BeastcallerScalesTheUnroundedWholePoolBeforeFinalFloor)
 {
-	constexpr int spellPower = 1;
+	constexpr int spellPower = 20;
 	ASSERT_NO_FATAL_FAILURE(prepare(spellPower));
 	selectBeastcaller();
 	const auto spell = summonTrollsSpell();
@@ -322,27 +322,27 @@ TEST_F(NewHorizonsSummonTrollsTest, BeastcallerScalesTheUnroundedWholePoolBefore
 		battle()->getMagicRules(), attackerSideHero, spell);
 	const auto forecast = preview(firstSummonHex);
 	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->hpDelta, 128)
-		<< "floor((100 + 2.5 x 1 x 115%) x 125%) is 128, not 127";
+	EXPECT_EQ(forecast->hpDelta, 196)
+		<< "floor((100 + 50 x 1 x 115%) x 125%) is 196";
 	EXPECT_EQ(forecast->hpDelta, expectedPool(spellPower, coefficient, 125));
 
 	ASSERT_TRUE(castAt(firstSummonHex));
 	const auto summoned = temporaryTrolls();
 	ASSERT_EQ(summoned.size(), 1u);
 	EXPECT_EQ(summoned.front()->getAvailableHealth(), forecast->hpDelta);
-	EXPECT_EQ(summoned.front()->getCount(), 4);
+	EXPECT_EQ(summoned.front()->getCount(), 5);
 }
 
 TEST_F(NewHorizonsSummonTrollsTest, AdditiveHeroHealthBonusMatchesPreviewCountAndExactPool)
 {
-	constexpr int spellPower = 57;
+	constexpr int spellPower = 60;
 	ASSERT_NO_FATAL_FAILURE(prepare(spellPower, newHorizonsMagic::CURRENT_RULESET_VERSION,
 		"core:ringOfVitality"));
 	ASSERT_EQ(ordinaryTroll->getMaxHealth(), 41);
 	const auto forecast = preview(firstSummonHex);
 	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->hpDelta, 242);
-	EXPECT_EQ(forecast->unitsDelta, 6);
+	EXPECT_EQ(forecast->hpDelta, 250);
+	EXPECT_EQ(forecast->unitsDelta, 7);
 
 	ASSERT_TRUE(castAt(firstSummonHex));
 	const auto summoned = temporaryTrolls();
@@ -353,13 +353,13 @@ TEST_F(NewHorizonsSummonTrollsTest, AdditiveHeroHealthBonusMatchesPreviewCountAn
 
 TEST_F(NewHorizonsSummonTrollsTest, PercentToBaseHeroHealthBonusMatchesPreviewCount)
 {
-	constexpr int spellPower = 57;
+	constexpr int spellPower = 60;
 	ASSERT_NO_FATAL_FAILURE(prepare(spellPower, newHorizonsMagic::CURRENT_RULESET_VERSION,
 		"core:elixirOfLife"));
 	ASSERT_EQ(ordinaryTroll->getMaxHealth(), 54);
 	const auto forecast = preview(firstSummonHex);
 	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->hpDelta, 242);
+	EXPECT_EQ(forecast->hpDelta, 250);
 	EXPECT_EQ(forecast->unitsDelta, 5);
 
 	ASSERT_TRUE(castAt(firstSummonHex));
@@ -400,7 +400,7 @@ TEST_F(NewHorizonsSummonTrollsTest, LaterRoundCreatesAnIndependentStackWithoutCo
 
 TEST_F(NewHorizonsSummonTrollsTest, SavedV2RejectsBeforeManaAndHeroAction)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(21, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION));
+	ASSERT_NO_FATAL_FAILURE(prepare(20, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION));
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(castAt(firstSummonHex));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);

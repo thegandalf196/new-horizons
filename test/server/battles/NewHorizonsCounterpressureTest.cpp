@@ -131,7 +131,7 @@ protected:
 			hero->addSpellToSpellbook(SpellID(SpellID::MAGIC_ARROW));
 			hero->addSpellToSpellbook(SpellID(SpellID::SLOW));
 			hero->addSpellToSpellbook(SpellID(SpellID::DISPEL));
-			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
+			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 			setTestSpellPointTotal(hero, 1000);
 		}

@@ -66,7 +66,7 @@ protected:
 			}
 		throw std::logic_error("Missing original prayer fixture stack");
 	}
-	void grant(const battle::Unit & unit, Prayer prayer, Policy policy = Policy{1}, int faith = 200)
+	void grant(const battle::Unit & unit, Prayer prayer, Policy policy = Policy{1}, int faith = 10)
 	{
 		auto effects = orderEffects(*battle(), battle()->playerToSide(battle()->battleGetOwner(&unit)),
 			{unit.unitId()}, {prayer}, policy, faith);
@@ -236,8 +236,8 @@ TEST_F(ConsecratedArmsOrderTest, CurrentCatalogueOffersAllBasicChoicesAndOnlyOne
 	EXPECT_TRUE(policy.has(Perk::UNSHAKABLE_FAITH));
 	EXPECT_TRUE(policy.has(Perk::FERVENT_INVOCATION));
 	EXPECT_TRUE(policy.has(Perk::ANTIPHONAL_PRAYER));
-	EXPECT_EQ(potencyFaith(200, policy), 400);
-	EXPECT_EQ(duration(200, policy), 3);
+	EXPECT_EQ(potencyFaith(10, policy), 20);
+	EXPECT_EQ(duration(10, policy), 3);
 }
 
 TEST_F(ConsecratedArmsOrderTest, AllSixCoexistAndSamePrayerRefreshDoesNotStack)
@@ -309,7 +309,7 @@ TEST_F(ConsecratedArmsOrderTest, DauntlessReducesOnlyProvokedMeleeRetaliation)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto * unit = battle()->battleActiveUnit();
-	grant(*unit, Prayer::DAUNTLESS_ASSAULT, Policy{1}, 200);
+	grant(*unit, Prayer::DAUNTLESS_ASSAULT, Policy{1}, 10);
 	BattleAttackInfo hit(unit, unit, 0, false);
 	DamageEstimation normal;
 	normal.damage = {1000, 1000};
@@ -392,7 +392,7 @@ TEST_F(ConsecratedArmsOrderTest, UnstackedDecoderRejectsDuplicateAndInactivePray
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * duplicate = original(BattleSide::ATTACKER, SlotID(1), BattleHex(leftHex));
-	const auto bonuses = prayerBonuses(Prayer::UNBROKEN_VOW, 200, Policy{1}, 3, 1);
+	const auto bonuses = prayerBonuses(Prayer::UNBROKEN_VOW, 10, Policy{1}, 3, 1);
 	duplicate->addNewBonus(std::make_shared<Bonus>(bonuses.front()));
 	duplicate->addNewBonus(std::make_shared<Bonus>(bonuses.front()));
 	EXPECT_THROW(activePrayers(*duplicate), std::runtime_error);
@@ -410,7 +410,7 @@ TEST_F(ConsecratedArmsOrderTest, EliminatedPrimaryStillPaysSurvivingCommunionAll
 	auto * ally = original(BattleSide::ATTACKER, SlotID(2), BattleHex(rightHex));
 	grant(*primary, Prayer::VICARIOUS_REDEMPTION);
 	grant(*ally, Prayer::VICARIOUS_REDEMPTION,
-		Policy{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 50, 100}, 150);
+		Policy{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 3, 5}, 7);
 	battle::RedemptionEvent event;
 	BattleStackAttacked hit;
 	hit.stackAttacked = primary->unitId();
@@ -476,8 +476,8 @@ TEST_F(ConsecratedArmsOrderTest, EqualPayloadPrayerRemovalKeepsDistinctIdentitie
 	for(int selected = 0; selected < 6; ++selected)
 		for(int candidate = 0; candidate < 6; ++candidate)
 		{
-			const auto left = prayerBonuses(static_cast<Prayer>(selected), 200, Policy{1}, 3, 6);
-			const auto right = prayerBonuses(static_cast<Prayer>(candidate), 200, Policy{1}, 3, 6);
+			const auto left = prayerBonuses(static_cast<Prayer>(selected), 10, Policy{1}, 3, 6);
+			const auto right = prayerBonuses(static_cast<Prayer>(candidate), 10, Policy{1}, 3, 6);
 			EXPECT_EQ(battle::matchesStackEffectRemoval(left.front(), right.front()), selected == candidate);
 		}
 }

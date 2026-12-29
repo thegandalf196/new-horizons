@@ -144,7 +144,7 @@ TEST_F(NewHorizonsTheChosenTest, CastGrantsFourNativeAbilitiesAndSpendsOneAction
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast(first));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 25);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 13);
 	EXPECT_EQ(first->getTotalAttacks(false), 2);
 	EXPECT_EQ(first->getTotalAttacks(true), 2);
 	EXPECT_TRUE(first->hasBonusOfType(BonusType::FLYING));
@@ -242,13 +242,13 @@ TEST(NewHorizonsTheChosenRulesTest, RawPowerAndSchoolOnlyDurationUsesCapturedKno
 	ASSERT_TRUE(rules);
 	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 0, 145), 2);
 	EXPECT_EQ(newHorizonsTheChosen::exaltedChampionDurationBonus(*rules, nullptr), 0);
-	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 103, 145), 2);
-	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 104, 145), 3);
-	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 206, 145), 3);
-	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 207, 145), 4);
+	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 110, 145), 2);
+	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 111, 145), 3);
+	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 220, 145), 3);
+	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 221, 145), 4);
 	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*rules, 1000000000, 145), 4);
 	JsonNode changed(saved);
-	changed["spells"][std::string(newHorizonsTheChosen::SPELL_KEY)]["theChosen"]["spellPowerPerRound"].Integer() = 300;
+	changed["spells"][std::string(newHorizonsTheChosen::SPELL_KEY)]["theChosen"]["spellPowerPerRound"].Integer() = 15;
 	const auto altered = newHorizonsTheChosen::rulesFor(changed);
 	ASSERT_TRUE(altered);
 	EXPECT_EQ(newHorizonsTheChosen::nominalDuration(*altered, 150, 145), 2);

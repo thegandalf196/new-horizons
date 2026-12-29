@@ -291,7 +291,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidCureRestoresOriginalCasualtyAfterHeali
 	action.spell = SpellID::CURE;
 	action.aimToUnit(patient);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(patient->getAvailableHealth() - before, 80);
+	EXPECT_EQ(patient->getAvailableHealth() - before, 110);
 	EXPECT_EQ(patient->getCount(), 10);
 	EXPECT_EQ(patient->getKilled(), 0);
 }
@@ -308,6 +308,6 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidCureAcceptsHealthyTopCreatureWithOutst
 	action.spell = SpellID::CURE;
 	action.aimToUnit(patient);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(patient->getAvailableHealth() - before, 80);
+	EXPECT_EQ(patient->getAvailableHealth() - before, 110);
 	EXPECT_EQ(patient->getCount(), 10);
 }

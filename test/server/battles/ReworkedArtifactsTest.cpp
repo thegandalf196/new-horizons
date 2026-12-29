@@ -90,7 +90,7 @@ TEST_F(ReworkedArtifactsTest, SwordOfHellfireBurnsHotter)
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:swordOfHellfire", ArtifactPosition::RIGHT_HAND));
 	const auto * ours = own("core:marksman");
 	const auto * theirs = enemy("core:marksman");
-	EXPECT_EQ(gainedAttack(), 10);
+	EXPECT_EQ(gainedAttack(), 2);
 	EXPECT_EQ(spellDamage("core:fireball", attackerSideHero, theirs), 1150);
 	EXPECT_EQ(spellDamage("core:iceBolt", attackerSideHero, theirs), 1000);
 	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, theirs), 1000);

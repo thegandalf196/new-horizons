@@ -11,6 +11,7 @@
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../../lib/battle/BattleAction.h"
 #include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -61,7 +62,7 @@ protected:
 		const auto description = newHorizonsMagic::spellDescriptionForHero(
 			attackerSideHero, spell.toSpell(), MasteryLevel::EXPERT);
 		EXPECT_NE(description.find("Places " + std::to_string(expected) + " concealed"), std::string::npos);
-		EXPECT_NE(description.find("displayed Spell Power / " + std::to_string(powerStep)), std::string::npos);
+		EXPECT_NE(description.find("Spell Power / " + std::to_string(powerStep / heroAttributes::RATING_PER_POINT)), std::string::npos);
 		const auto mana = attackerSideHero->getManaAvailable();
 		const auto malformed = expected == 3 ? quicksandAction({70, 71}) : quicksandAction({70, 71, 72});
 		EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), malformed));

@@ -194,8 +194,8 @@ TEST_F(NewHorizonsHexOfPainTest, V3SnapshotsSchoolAndSpellcraftScalingOnThePower
 	battle()->nextRound();
 
 	ASSERT_TRUE(castOn(attackerSideHero, spell, cursed));
-	// floor(0.7 * 20 * 115% * 110%) = 17; the fixed 15-point base is unscaled.
-	expectHex(cursed, 32, BattleSide::ATTACKER);
+	// floor(15 * 1 * 115% * 110%) = 18; the fixed 15-point base is unscaled.
+	expectHex(cursed, 33, BattleSide::ATTACKER);
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
 		newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION);
 
@@ -216,7 +216,7 @@ TEST_F(NewHorizonsHexOfPainTest, UnselectedPainweaverLeavesTheV3PowerTermUnchang
 	battle()->nextRound();
 
 	ASSERT_TRUE(castOn(attackerSideHero, spell, cursed));
-	expectHex(cursed, 31, BattleSide::ATTACKER);
+	expectHex(cursed, 32, BattleSide::ATTACKER);
 }
 
 TEST_F(NewHorizonsHexOfPainTest, AcceptedBasicOfferScalesTheV3PowerTermOnceAndKeepsTheTenPercentShare)
@@ -234,10 +234,10 @@ TEST_F(NewHorizonsHexOfPainTest, AcceptedBasicOfferScalesTheV3PowerTermOnceAndKe
 
 	ASSERT_TRUE(castOn(defenderSideHero, spell, cursed));
 	// Basic Shadow Magic contributes 115%; Painweaver adds 20% to that component:
-	// floor(0.7 * 20 * 115% * 120%) = 19, added to the fixed 15-point base.
-	expectHex(cursed, 34, BattleSide::DEFENDER);
+	// floor(15 * 1 * 115% * 120%) = 20, added to the fixed 15-point base.
+	expectHex(cursed, 35, BattleSide::DEFENDER);
 	const int64_t storedSnapshot = hexBonuses(cursed).front()->val;
-	ASSERT_EQ(storedSnapshot, 34);
+	ASSERT_EQ(storedSnapshot, 35);
 
 	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto targetBefore = target->getAvailableHealth();
@@ -300,7 +300,7 @@ TEST_F(NewHorizonsHexOfPainTest, SavedV2UsesTheUnrankedSpellPowerCoefficient)
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
 		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	EXPECT_FALSE(battle()->getMagicRules().Struct().contains("schoolRankPowerCoefficientPercent"));
-	expectHex(cursed, 29, BattleSide::ATTACKER);
+	expectHex(cursed, 30, BattleSide::ATTACKER);
 }
 
 TEST_F(NewHorizonsHexOfPainTest, SelectedPainweaverIsIgnoredBySavedV2Rules)
@@ -317,7 +317,7 @@ TEST_F(NewHorizonsHexOfPainTest, SelectedPainweaverIsIgnoredBySavedV2Rules)
 	ASSERT_TRUE(castOn(attackerSideHero, spell, cursed));
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
 		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
-	expectHex(cursed, 29, BattleSide::ATTACKER);
+	expectHex(cursed, 30, BattleSide::ATTACKER);
 }
 
 TEST_F(NewHorizonsHexOfPainTest, AttackUsesActualDamageClippedToTheTargetHealth)

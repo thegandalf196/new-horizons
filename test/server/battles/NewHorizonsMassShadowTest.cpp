@@ -352,8 +352,8 @@ TEST_F(NewHorizonsMassShadowTest, OptedInMassCurseAddsMaledictionAfterExpertDura
 	ASSERT_NO_FATAL_FAILURE(prepareHero(true, MasteryLevel::EXPERT, 100, MasteryLevel::EXPERT));
 	ASSERT_NO_FATAL_FAILURE(prepareBattle());
 	expectDetachedAndAcceptedMassEffect(massCurseSpell(), SpellID::CURSE,
-		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 6, 9,
-		newHorizonsMagic::wisdomAdjustedCost(9, 1, MasteryLevel::EXPERT));
+		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 6, 6,
+		newHorizonsMagic::wisdomAdjustedCost(6, 1, MasteryLevel::EXPERT));
 }
 
 TEST_F(NewHorizonsMassShadowTest, AbsentDurationTableRetainsFixedBaseAtEveryRank)
@@ -538,8 +538,8 @@ TEST_F(NewHorizonsMassShadowTest, AcceptedMassCurseMatchesDetachedForecastAndKee
 	prepareHero(true, MasteryLevel::EXPERT, 100, MasteryLevel::EXPERT);
 	prepareBattle();
 	expectDetachedAndAcceptedMassEffect(massCurseSpell(), SpellID::CURSE,
-		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 4, 9,
-		newHorizonsMagic::wisdomAdjustedCost(9, 1, MasteryLevel::EXPERT));
+		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 4, 6,
+		newHorizonsMagic::wisdomAdjustedCost(6, 1, MasteryLevel::EXPERT));
 }
 
 TEST_F(NewHorizonsMassShadowTest, AcceptedMassSorrowMatchesDetachedForecastWithRankedPenaltyAndMalediction)
@@ -557,8 +557,8 @@ TEST_F(NewHorizonsMassShadowTest, AcceptedMassSorrowMatchesDetachedForecastWithR
 	ASSERT_TRUE(duration.has_value());
 	EXPECT_EQ(*duration, 4);
 	expectDetachedAndAcceptedMassEffect(massSorrowSpell(), SpellID::SORROW,
-		BonusType::MORALE, -*penalty, *duration, 12,
-		newHorizonsMagic::wisdomAdjustedCost(12, 1, MasteryLevel::EXPERT));
+		BonusType::MORALE, -*penalty, *duration, 6,
+		newHorizonsMagic::wisdomAdjustedCost(6, 1, MasteryLevel::EXPERT));
 }
 
 TEST_F(NewHorizonsMassShadowTest, OlderMagicSnapshotWithoutVariantRowsDoesNotFallBackToInstalledVariants)

@@ -91,8 +91,8 @@ TEST_F(QuartermasterPerksTest, SupplyAndTentControlFollowQuartermasterRank)
 	attackerSideHero->setSecSkillLevel(quartermasterPerksSkill(QM_PERKS_WAR_MACHINES), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(attackerSideHero->getSiegeCapabilities()->siegeRating, 60);
 	EXPECT_EQ(newHorizonsEquipment::tentScaling(attackerSideHero), 40);
-	// Mana Bolts reads Siege: 2 + floor(S / 20).
-	EXPECT_EQ(newHorizonsBallistaPerks::manaBoltsRecovery(attackerSideHero), 5);
+	// Mana Bolts reads Siege: 1 + floor(S / 40).
+	EXPECT_EQ(newHorizonsBallistaPerks::manaBoltsRecovery(attackerSideHero), 2);
 }
 
 // Section 2: Swift Orderlies (Initiative 5 -> 8) and Reinforced Pavilion (two more hit markers).

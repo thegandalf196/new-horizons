@@ -405,9 +405,9 @@ TEST_F(GovernorProjectTest, ResearchRatesUseAdditiveRankAttributesAndScholarWhil
 	governor->applyPerkSelection({"new-horizons:learning", "new-horizons:learning.scholar"});
 	governor->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	governor->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
-	// Starting bonuses may raise the effective attributes above the research cap.
-	ASSERT_GE(governor->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 100);
-	ASSERT_GE(governor->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 100);
+	// Starting bonuses may raise the effective attributes above the research cap of five points.
+	ASSERT_GE(governor->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 5);
+	ASSERT_GE(governor->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 5);
 	const auto advanced = workRate(*governor, ProjectType::SPELL_RESEARCH, spell);
 	EXPECT_EQ(advanced.base, 100 * WORK_SCALE);
 	EXPECT_EQ(advanced.skill, 30 * WORK_SCALE);

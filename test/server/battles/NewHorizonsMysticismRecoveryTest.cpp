@@ -323,8 +323,8 @@ TEST_F(NewHorizonsMysticismRecoveryTest, CapturedPresentationStatesActualGlobalD
 	EXPECT_EQ(text.name, "Ritual Reserve");
 	EXPECT_NE(text.description.find("5% per hero level"), std::string::npos);
 	EXPECT_NE(text.description.find("completed global-day boundary"), std::string::npos);
-	EXPECT_NE(text.description.find("50% of the original"), std::string::npos);
-	EXPECT_NE(text.description.find("25 Normal Spell Points"), std::string::npos);
+	EXPECT_NE(text.description.find("50% of what Mysticism adds"), std::string::npos);
+	EXPECT_NE(text.description.find("Mysticism adds 25 Mana a day"), std::string::npos);
 	EXPECT_EQ(text.description.find("EndTurn snapshot"), std::string::npos);
 	auto old = attackerSideHero->getPrimaryGrowthRules();
 	old.Struct().erase("recoverySpecialties");

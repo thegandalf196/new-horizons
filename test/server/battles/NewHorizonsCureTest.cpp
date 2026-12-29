@@ -578,9 +578,9 @@ TEST_F(NewHorizonsCureTest, PaidPuppetFrozenCurePacketsReconstructDamagedBattleA
 	const auto initialDefenderMana = battle()->getSide(BattleSide::DEFENDER).initialNormalSpellPoints;
 	const auto initialAttackerBuffer = battle()->getSide(BattleSide::ATTACKER).initialBufferSpellPoints;
 	const auto initialDefenderBuffer = battle()->getSide(BattleSide::DEFENDER).initialBufferSpellPoints;
-	ASSERT_EQ(defenderSideHero->manaLimit(), 40);
-	ASSERT_EQ(initialDefenderMana, 40);
-	ASSERT_EQ(initialDefenderBuffer, 960);
+	ASSERT_EQ(defenderSideHero->manaLimit(), 400);
+	ASSERT_EQ(initialDefenderMana, 400);
+	ASSERT_EQ(initialDefenderBuffer, 600);
 	const auto restoredId = gameState()->nextBattleID;
 
 	// Composed packet reconstruction, NOT an emitted resume protocol or a world
@@ -908,7 +908,7 @@ TEST_F(NewHorizonsCureTest, HandOfFateZeroImmediateSpillThawsWithoutShatterOrRer
 			EXPECT_FALSE(hit.shattered());
 }
 
-TEST_F(NewHorizonsCureTest, CanonicalPoisonIsAvailableAsLevelTwoNatureAtSevenMana)
+TEST_F(NewHorizonsCureTest, CanonicalPoisonIsAvailableAsLevelTwoNatureAtFourMana)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
@@ -928,7 +928,7 @@ TEST_F(NewHorizonsCureTest, CanonicalPoisonIsAvailableAsLevelTwoNatureAtSevenMan
 	EXPECT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, poison));
 	EXPECT_TRUE(vstd::contains(newHorizonsMagic::preferredSchools(rules, FactionID::RAMPART), schools.front()));
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, poison, rank), 7);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, poison, rank), 4);
 
 	constexpr std::array<int, 4> coefficients{100, 115, 130, 145};
 	constexpr std::array<int64_t, 4> baseDamage{70, 77, 85, 92};
@@ -1134,14 +1134,14 @@ TEST_F(NewHorizonsCureTest, V2RosterCustomPoisonUsesTheFallbackTimedEffect)
 	EXPECT_EQ(poisonEnemy->physicalPoisonActivationsRemaining, 0);
 }
 
-TEST_F(NewHorizonsCureTest, CanonicalProfileOptsIntoOnlyPoisonAndDiseaseAtFourManaEveryRank)
+TEST_F(NewHorizonsCureTest, CanonicalProfileOptsIntoOnlyPoisonAndDiseaseAtTwoManaEveryRank)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 	const auto & cure = rules["spells"][cureKey];
 	ASSERT_EQ(cure["costs"].Vector().size(), 4u);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::CURE, rank), 4);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::CURE, rank), 2);
 	ASSERT_EQ(cure["cureAfflictions"].Vector().size(), 2u);
 	EXPECT_EQ(cure["cureAfflictions"].Vector()[0].String(), "core:poison");
 	EXPECT_EQ(cure["cureAfflictions"].Vector()[1].String(), "core:disease");

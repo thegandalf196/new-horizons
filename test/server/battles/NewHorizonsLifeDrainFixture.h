@@ -378,7 +378,7 @@ protected:
 		}
 		expected.affected = {damageTarget->unitId(), healTarget->unitId()};
 		auto damaged = damageTarget->acquireState();
-		int64_t damage = scenario.bloodDrinker ? 232 : 205;
+		int64_t damage = scenario.bloodDrinker ? 226 : 200;
 		if(scenario.triggeredHeroLuck)
 			damage *= 2;
 		if(damageTarget == enemy ? scenario.enemyResistance : scenario.friendlyResistance)
@@ -423,7 +423,7 @@ protected:
 		ASSERT_EQ(expectedLedger.grants.size(), 1u);
 		ASSERT_TRUE(expectedLedger.consumeAllowance(allowance->grantId,
 			HeroActionAllowanceState::ActionKind::SPELL, round));
-		ASSERT_EQ(attackerSideHero->getSpellCost(lifeDrainSpell().toSpell()), 5);
+		ASSERT_EQ(attackerSideHero->getSpellCost(lifeDrainSpell().toSpell()), 3);
 		spells::BattleCast liveProbe(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
 		auto liveMechanics = lifeDrainSpell().toSpell()->battleMechanics(&liveProbe);
 		spells::detail::ProblemImpl problem;
@@ -568,7 +568,7 @@ protected:
 				const auto preview = drain->getRecoveryChange(mechanics.get(), aim);
 				EXPECT_EQ(preview.hpDelta, expectedHealing);
 				EXPECT_EQ(preview.unitsDelta, 0);
-				EXPECT_EQ(drain->getHealthChange(mechanics.get(), aim).hpDelta, -(bloodDrinker ? 232 : 205));
+				EXPECT_EQ(drain->getHealthChange(mechanics.get(), aim).hpDelta, -(bloodDrinker ? 226 : 200));
 			}
 			return false;
 		});
@@ -578,7 +578,7 @@ protected:
 		EXPECT_EQ(enemy->getAvailableHealth(), enemyBefore);
 		EXPECT_EQ(friendly->getAvailableHealth(), allyBefore);
 		ASSERT_TRUE(cast(enemy, friendly));
-		EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), (bloodDrinker ? 232 : 205));
+		EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), (bloodDrinker ? 226 : 200));
 		EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, expectedHealing);
 	}
 

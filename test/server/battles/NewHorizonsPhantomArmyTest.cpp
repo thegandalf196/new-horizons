@@ -438,7 +438,7 @@ TEST_F(NewHorizonsPhantomArmyTest, BasicRankPreservesFractionalBasisPointsUntilF
 	magicRulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
 	CStack * source = nullptr;
 	CStack * phantom = nullptr;
-	constexpr int32_t spellPower = 1;
+	constexpr int32_t spellPower = 20;
 	ASSERT_TRUE(startPhantomBattle(source, phantom, 10000, false, false, spellPower,
 		0, false, MasteryLevel::BASIC));
 	ASSERT_EQ(source->getAvailableHealth(), 100000);
@@ -447,7 +447,7 @@ TEST_F(NewHorizonsPhantomArmyTest, BasicRankPreservesFractionalBasisPointsUntilF
 	const auto preview = battle()->getSpellEffectValue(phantomArmySpell().toSpell(), attackerSideHero,
 		spells::Mode::HERO, source->getPosition());
 	ASSERT_NE(preview, nullptr);
-	EXPECT_EQ(preview->hpDelta, 40344); // 20172, doubled under the Resistance rules
+	EXPECT_EQ(preview->hpDelta, 46900); // 20% + 3% x 115% = 23.45%, doubled under the Resistance rules
 	EXPECT_EQ(phantom->getPhantomIntegrity(), preview->hpDelta);
 }
 

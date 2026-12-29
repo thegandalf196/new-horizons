@@ -111,13 +111,11 @@ protected:
 		attackerSideHero->addSpellToSpellbook(spell->getId());
 		const auto powerDivisor = attackerSideHero->getEffectPowerDivisor(spell);
 		ASSERT_EQ(powerDivisor, 10);
-		// The saved formula's coefficient25 / divisor10 already implements the
-		// canonical 2.5 damage per raw Spell Power. Do not rescale the attribute.
 		setSpellPowerRating(attackerSideHero, spellPower);
 		ASSERT_EQ(attackerSideHero->getEffectPower(spell), spellPower);
 		const auto formula = newHorizonsMagic::spellDirectDamage(attackerSideHero->getMagicRules(), handOfFateKey);
 		ASSERT_TRUE(formula.has_value());
-		ASSERT_EQ(formula->powerCoefficient, 25);
+		ASSERT_EQ(formula->powerCoefficient, 50);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
@@ -226,7 +224,7 @@ TEST_F(NewHorizonsHandOfFateTest, SavedFormulaScalesOnlySpellPowerByChaosAndSpel
 
 	spells::BattleCast baseCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	EXPECT_EQ(spell->battleMechanics(&baseCast)->getEffectValue(), 320)
-		<< "70 + 2.5 x 100 Spell Power";
+		<< "70 + 50 x 5 Spell Power";
 
 	const SecondarySkill chaos(SecondarySkill::decode("new-horizons:chaosMagic"));
 	const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
@@ -238,7 +236,7 @@ TEST_F(NewHorizonsHandOfFateTest, SavedFormulaScalesOnlySpellPowerByChaosAndSpel
 	const auto rankedMechanics = spell->battleMechanics(&rankedCast);
 	EXPECT_EQ(rankedMechanics->getSpellPowerCoefficientBasisPoints(), 18'850);
 	EXPECT_EQ(rankedMechanics->getEffectValue(), 541)
-		<< "The fixed 70 damage remains unchanged; 2.5 x 100 is scaled by 145% School x 130% Spellcraft";
+		<< "The fixed 70 damage remains unchanged; 50 x 5 is scaled by 145% School x 130% Spellcraft";
 }
 
 TEST_F(NewHorizonsHandOfFateTest, OverkillUsesActualPrimaryHealthLossForFriendlyCollateralAndForecast)

@@ -1172,9 +1172,8 @@ struct SpellLevScaleCase
 static int64_t ordinaryHypnotizeHealthCap(const CGHeroInstance * hero)
 {
 	const CSpell * spell = SpellID(SpellID::HYPNOTIZE).toSpell();
-	const int64_t steps = 2LL * hero->getEffectPowerDivisor(spell); // two steps to a point of Spell Power
 	const int64_t spellPowerComponent = static_cast<int64_t>(spell->getBasePower())
-		* hero->getEffectPower(spell) * 145 / (100 * steps);
+		* hero->getEffectPower(spell) * 145 / (100LL * hero->getEffectPowerDivisor(spell));
 	return spell->getLevelPower(MasteryLevel::EXPERT) + spellPowerComponent;
 }
 

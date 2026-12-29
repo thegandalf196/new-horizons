@@ -194,7 +194,7 @@ TEST_F(GovernorTerrainProvisioningTest, CisternsRespectTheLowerHoardedPowerCap)
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);
 
 	handler.changeObjPos(recipient->id, tiles.front(), supplyOwner);
-	handler.changePrimSkill(recipient, PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+	handler.changePrimSkill(recipient, PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 	recipient->setNormalSpellPoints(0);
 	const auto cap = newHorizonsHeroes::hoardedPowerCap(*recipient);
 	ASSERT_TRUE(cap);
@@ -222,11 +222,11 @@ TEST_F(GovernorTerrainProvisioningTest, CisternsWithoutProvisioningRulesContinue
 	governor->setNormalSpellPoints(0);
 	const auto ordinary = newHorizonsHeroes::dailySpellPointRecovery(*governor, true).normal;
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);
-	EXPECT_EQ(cisternManaRecovery(*governor), 10);
+	EXPECT_EQ(cisternManaRecovery(*governor), 5);
 
 	EXPECT_FALSE(terrainProvisioningEnabled(*governor->cb));
 	handler.onNewTurn();
-	EXPECT_EQ(governor->getNormalSpellPoints(), std::min(governor->manaLimit(), ordinary + 10));
+	EXPECT_EQ(governor->getNormalSpellPoints(), std::min(governor->manaLimit(), ordinary + 5));
 	EXPECT_EQ(governor->getBufferSpellPoints(), 0);
 }
 

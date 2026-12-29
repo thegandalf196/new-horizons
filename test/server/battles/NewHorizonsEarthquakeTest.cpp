@@ -310,13 +310,13 @@ TEST_F(NewHorizonsEarthquakeTest, ActualFieldCastHitsGroundUnitsCreatesTerrainAn
 	const auto active = battle()->battleActiveUnit();
 
 	ASSERT_TRUE(castField(fieldCenter));
-	EXPECT_EQ(friendlyGround->getAvailableHealth(), friendlyHealth - 39); // 30 + floor(0.8 * 10 SP * 1.15 Basic Nature)
-	EXPECT_EQ(hostileGround->getAvailableHealth(), hostileHealth - 39);
+	EXPECT_EQ(friendlyGround->getAvailableHealth(), friendlyHealth - 47); // 30 + floor(15 * 1 SP * 1.15 Basic Nature)
+	EXPECT_EQ(hostileGround->getAvailableHealth(), hostileHealth - 47);
 	EXPECT_EQ(hostileFlyer->getAvailableHealth(), flyingHealth);
 	EXPECT_EQ(friendlyImmune->getAvailableHealth(), immuneHealth);
 	EXPECT_EQ(distant->getAvailableHealth(), distantHealth);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
-	EXPECT_EQ(cost, 12);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
+	EXPECT_EQ(cost, 6);
 	EXPECT_EQ(battle()->battleActiveUnit(), active);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
@@ -386,10 +386,10 @@ TEST_F(NewHorizonsEarthquakeTest, SiegeCastSelectsNearestDistinctSectionsAndUses
 	const auto * spell = SpellID(SpellID::EARTHQUAKE).toSpell();
 	ASSERT_NE(spell, nullptr);
 	const auto cost = battle()->battleGetSpellCost(spell, attackerSideHero);
-	ASSERT_EQ(cost, 12);
+	ASSERT_EQ(cost, 6);
 	advanceToAttackerAction();
 	ASSERT_TRUE(castField(selectedHex));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 
 	int32_t damagedSections = 0;
 	for(const auto & [part, hpBefore] : before)

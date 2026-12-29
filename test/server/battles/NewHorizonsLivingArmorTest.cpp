@@ -50,7 +50,7 @@ protected:
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(summonSpell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 21, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
@@ -85,14 +85,14 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 {
 	prepare();
 	const auto * definition = summonSpell().toSpell();
-	ASSERT_EQ(attackerSideHero->getEffectPower(definition), 21);
+	ASSERT_EQ(attackerSideHero->getEffectPower(definition), 20);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(definition), 10);
 	ASSERT_EQ(battle()->getMagicRules()["spells"]["new-horizons:summonLivingArmor"]
 		["livingArmor"]["baseHitPoints"].Integer(), 40);
 	spells::BattleCast context(battle(), attackerSideHero, spells::Mode::HERO, definition);
 	const auto mechanics = definition->battleMechanics(&context);
 	ASSERT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 10000);
-	// 40 + floor(21 displayed rating / 10 caster units) = 42 HP: five 10-HP units.
+	// 40 + 2 for the one point of Spell Power = 42 HP: five 10-HP units.
 	const auto preview = battle()->getSpellEffectValue(summonSpell().toSpell(), attackerSideHero,
 		spells::Mode::HERO, destination);
 	ASSERT_NE(preview, nullptr);
@@ -100,7 +100,7 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 	EXPECT_EQ(preview->unitsDelta, 5);
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast(destination));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 5);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 3);
 	auto * unit = summoned();
 	ASSERT_NE(unit, nullptr);
 	EXPECT_EQ(unit->getPosition(), destination);

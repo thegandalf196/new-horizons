@@ -349,8 +349,8 @@ TEST_F(NewHorizonsBloodObeliskTest, SiegeAttackIsDefenderOnlyAndScopedCleanupPre
 
 	startSiege(true);
 	ASSERT_NE(battle()->getSideHero(BattleSide::DEFENDER), nullptr);
-	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), defenderAttack + 20);
-	EXPECT_EQ(heroCommands::coefficient(attackCoefficientFormula, *defenderSideHero), defenderCommandCoefficient + 20);
+	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), defenderAttack + 3);
+	EXPECT_EQ(heroCommands::coefficient(attackCoefficientFormula, *defenderSideHero), defenderCommandCoefficient + 3);
 	const auto defendingStacks = battle()->battleGetStacksIf([](const CStack * stack)
 	{
 		return stack->unitSide() == BattleSide::DEFENDER;
@@ -360,7 +360,7 @@ TEST_F(NewHorizonsBloodObeliskTest, SiegeAttackIsDefenderOnlyAndScopedCleanupPre
 		<< "The siege-only Hero Attack bonus must not be added to creature Attack";
 	const auto attackBonuses = siegeAttackBonuses(*defenderSideHero, defendingSource);
 	ASSERT_EQ(attackBonuses.size(), 1u);
-	EXPECT_EQ(attackBonuses.front()->val, 20);
+	EXPECT_EQ(attackBonuses.front()->val, 3);
 	EXPECT_TRUE(Bonus::OneBattle(attackBonuses.front()));
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), visitorAttack);
 	EXPECT_EQ(outsideHero->getPrimSkillLevel(PrimarySkill::ATTACK), outsideAttack);
@@ -381,7 +381,7 @@ TEST_F(NewHorizonsBloodObeliskTest, SiegeAttackIsDefenderOnlyAndScopedCleanupPre
 	// successful result acceptance, which normally consumes ONE_BATTLE buffs,
 	// is intentionally not modeled as restoration cleanup here.
 	startSiege(true);
-	ASSERT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), defenderAttack + 20);
+	ASSERT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), defenderAttack + 3);
 	BattleResultsApplied applied;
 	applied.battleID = battle()->battleID;
 	gameHandler->sendAndApply(applied);

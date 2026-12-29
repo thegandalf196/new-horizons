@@ -411,12 +411,12 @@ TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCost
 		listedCost, 1, MasteryLevel::EXPERT);
 	EXPECT_EQ(battle()->battleGetSpellCost(massBlessDefinition, attackerSideHero), expectedManaCost);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 62, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 4, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast thresholdBaseCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
 	spells::BattleCast thresholdVariantCast(battle(), attackerSideHero, spells::Mode::HERO, massBlessDefinition);
 	const int thresholdDuration = newHorizonsMagic::BLESS_BASE_DURATION + 2;
 	EXPECT_EQ(bless->battleMechanics(&thresholdBaseCast)->getEffectDuration(), thresholdDuration)
-		<< "Advanced Light at 62 Spell Power gives three ordinary rounds plus Benediction";
+		<< "Advanced Light at 4 Spell Power gives three ordinary rounds plus Benediction";
 	EXPECT_EQ(massBlessDefinition->battleMechanics(&thresholdVariantCast)->getEffectDuration(), thresholdDuration)
 		<< "Mass Bless uses the same uncapped Bless duration term";
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 25, ChangeValueMode::ABSOLUTE);
