@@ -210,8 +210,8 @@
 				},
 				"grail":          {
 					"bonuses": [
-						{ "type": "PRIMARY_SKILL", "subtype": "attack", "val": 10 },
-						{ "type": "PRIMARY_SKILL", "subtype": "defence", "val": 10 }
+						{ "type": "PRIMARY_SKILL", "subtype": "attack", "val": 3 },
+						{ "type": "PRIMARY_SKILL", "subtype": "defence", "val": 3 }
 					]
 				},
 

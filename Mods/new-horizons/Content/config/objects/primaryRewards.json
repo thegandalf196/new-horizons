@@ -2,34 +2,34 @@
 	"core:arena": {
 		"types": {
 			"arena": {
-				"description": "Choose a permanent increase of 10 to Attack or Defense. Each hero may train here once.",
+				"description": "Choose a permanent increase of 2 to Attack or Defense. Each hero may train here once.",
 				"rewards": [
 					{
 						"primary": {
-							"attack": 10
+							"attack": 2
 						},
-						"message": "The Arena permanently increases this hero's Attack by 10."
+						"message": "The Arena permanently increases this hero's Attack by 2."
 					},
 					{
 						"primary": {
-							"defence": 10
+							"defence": 2
 						},
-						"message": "The Arena permanently increases this hero's Defense by 10."
+						"message": "The Arena permanently increases this hero's Defense by 2."
 					}
 				],
-				"onSelectMessage": "Choose a permanent increase of 10 to Attack or Defense. Each hero may train here once."
+				"onSelectMessage": "Choose a permanent increase of 2 to Attack or Defense. Each hero may train here once."
 			}
 		}
 	},
 	"core:marlettoTower": {
 		"types": {
 			"marlettoTower": {
-				"description": "Permanently increases Defense by 5, once per hero.",
+				"description": "Permanently increases Defense by 1, once per hero.",
 				"rewards": [
 					{
-						"message": "The Marletto Tower permanently increases this hero's Defense by 5.",
+						"message": "The Marletto Tower permanently increases this hero's Defense by 1.",
 						"primary": {
-							"defence": 5
+							"defence": 1
 						}
 					}
 				]
@@ -39,12 +39,12 @@
 	"core:gardenOfRevelation": {
 		"types": {
 			"gardenOfRevelation": {
-				"description": "Permanently increases Knowledge by 5, once per hero.",
+				"description": "Permanently increases Knowledge by 1, once per hero.",
 				"rewards": [
 					{
-						"message": "The Garden of Revelation permanently increases this hero's Knowledge by 5.",
+						"message": "The Garden of Revelation permanently increases this hero's Knowledge by 1.",
 						"primary": {
-							"knowledge": 5
+							"knowledge": 1
 						}
 					}
 				]
@@ -54,7 +54,7 @@
 	"core:libraryOfEnlightenment": {
 		"types": {
 			"libraryOfEnlightenment": {
-				"description": "Eligible heroes permanently gain 10 Attack, Defense, Spell Power, and Knowledge. Each hero may study here once.",
+				"description": "Eligible heroes permanently gain 2 Attack, Defense, Spell Power, and Knowledge. Each hero may study here once.",
 				"rewards": [
 					{
 						"limiter": {
@@ -82,12 +82,12 @@
 								}
 							]
 						},
-						"message": "The Library of Enlightenment permanently increases this hero's Attack, Defense, Spell Power, and Knowledge by 10 each.",
+						"message": "The Library of Enlightenment permanently increases this hero's Attack, Defense, Spell Power, and Knowledge by 2 each.",
 						"primary": {
-							"attack": 10,
-							"defence": 10,
-							"spellpower": 10,
-							"knowledge": 10
+							"attack": 2,
+							"defence": 2,
+							"spellpower": 2,
+							"knowledge": 2
 						}
 					}
 				]
@@ -97,12 +97,12 @@
 	"core:mercenaryCamp": {
 		"types": {
 			"mercenaryCamp": {
-				"description": "Permanently increases Attack by 5, once per hero.",
+				"description": "Permanently increases Attack by 1, once per hero.",
 				"rewards": [
 					{
-						"message": "The Mercenary Camp permanently increases this hero's Attack by 5.",
+						"message": "The Mercenary Camp permanently increases this hero's Attack by 1.",
 						"primary": {
-							"attack": 5
+							"attack": 1
 						}
 					}
 				]
@@ -112,12 +112,12 @@
 	"core:starAxis": {
 		"types": {
 			"starAxis": {
-				"description": "Permanently increases Spell Power by 5, once per hero.",
+				"description": "Permanently increases Spell Power by 1, once per hero.",
 				"rewards": [
 					{
-						"message": "The Star Axis permanently increases this hero's Spell Power by 5.",
+						"message": "The Star Axis permanently increases this hero's Spell Power by 1.",
 						"primary": {
-							"spellpower": 5
+							"spellpower": 1
 						}
 					}
 				]
@@ -127,7 +127,7 @@
 	"core:schoolOfMagic": {
 		"types": {
 			"schoolOfMagic": {
-				"description": "For 1,000 Gold, permanently increases Spell Power or Knowledge by 5. Each hero may train here once.",
+				"description": "For 1,000 Gold, permanently increases Spell Power or Knowledge by 1. Each hero may train here once.",
 				"rewards": [
 					{
 						"limiter": {
@@ -139,9 +139,9 @@
 							"gold": -1000
 						},
 						"primary": {
-							"spellpower": 5
+							"spellpower": 1
 						},
-						"message": "The School of Magic permanently increases this hero's Spell Power by 5."
+						"message": "The School of Magic permanently increases this hero's Spell Power by 1."
 					},
 					{
 						"limiter": {
@@ -153,19 +153,19 @@
 							"gold": -1000
 						},
 						"primary": {
-							"knowledge": 5
+							"knowledge": 1
 						},
-						"message": "The School of Magic permanently increases this hero's Knowledge by 5."
+						"message": "The School of Magic permanently increases this hero's Knowledge by 1."
 					}
 				],
-				"onSelectMessage": "For 1,000 Gold, permanently increases Spell Power or Knowledge by 5. Each hero may train here once."
+				"onSelectMessage": "For 1,000 Gold, permanently increases Spell Power or Knowledge by 1. Each hero may train here once."
 			}
 		}
 	},
 	"core:schoolOfWar": {
 		"types": {
 			"schoolOfWar": {
-				"description": "For 1,000 Gold, permanently increases Attack or Defense by 5. Each hero may train here once.",
+				"description": "For 1,000 Gold, permanently increases Attack or Defense by 1. Each hero may train here once.",
 				"rewards": [
 					{
 						"limiter": {
@@ -177,9 +177,9 @@
 							"gold": -1000
 						},
 						"primary": {
-							"attack": 5
+							"attack": 1
 						},
-						"message": "The School of War permanently increases this hero's Attack by 5."
+						"message": "The School of War permanently increases this hero's Attack by 1."
 					},
 					{
 						"limiter": {
@@ -191,19 +191,19 @@
 							"gold": -1000
 						},
 						"primary": {
-							"defence": 5
+							"defence": 1
 						},
-						"message": "The School of War permanently increases this hero's Defense by 5."
+						"message": "The School of War permanently increases this hero's Defense by 1."
 					}
 				],
-				"onSelectMessage": "For 1,000 Gold, permanently increases Attack or Defense by 5. Each hero may train here once."
+				"onSelectMessage": "For 1,000 Gold, permanently increases Attack or Defense by 1. Each hero may train here once."
 			}
 		}
 	},
 	"core:scholar": {
 		"types": {
 			"scholar": {
-				"description": "Offers an eligible spell, a Skill rank, or a permanent increase of 5 to one Primary Attribute. The Scholar leaves after helping one hero.",
+				"description": "Offers an eligible spell, a Skill rank, or a permanent increase of 1 to one Primary Attribute. The Scholar leaves after helping one hero.",
 				"rewards": [
 					{
 						"appearChance": {
@@ -254,9 +254,9 @@
 						"removeObject": true
 					},
 					{
-						"message": "The Scholar permanently increases one of this hero's Primary Attributes by 5.",
+						"message": "The Scholar permanently increases one of this hero's Primary Attributes by 1.",
 						"primary": {
-							"@gainedStat": 5
+							"@gainedStat": 1
 						},
 						"removeObject": true
 					}

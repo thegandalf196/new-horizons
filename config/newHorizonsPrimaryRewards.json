@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"legacyPointValue": 5,
+	"legacyPointValue": 1,
 	"objects": {
 		"core:arena": {
 			"types": {

@@ -2,14 +2,14 @@
 	"core:quietEyeOfTheDragon": {
 		"instanceBonuses": {
 			"attack": {
-				"val": 5
+				"val": 1
 			},
 			"defence": {
-				"val": 5
+				"val": 1
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Attack and Defense by 5 each. Two of these rings add up."
+			"description": "While equipped, increases the hero's Attack and Defense by 1 each. Two of these rings add up."
 		}
 	},
 	"core:pendantOfLife": {

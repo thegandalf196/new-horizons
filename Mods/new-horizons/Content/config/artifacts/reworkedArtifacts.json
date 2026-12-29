@@ -81,7 +81,7 @@
 	"core:swordOfHellfire": {
 		"bonuses": {
 			"attack": {
-				"val": 10
+				"val": 2
 			},
 			"fire": {
 				"type": "ELEMENTAL_SPELL_DAMAGE",
@@ -91,7 +91,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Attack by 10 and the damage of Fire spells, cast by the hero or by creatures, by 15%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
+			"description": "While equipped, increases the hero's Attack by 2 and the damage of Fire spells, cast by the hero or by creatures, by 15%. This follows the spell's element, not its Magic School. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:shieldOfTheDwarvenLords": {
@@ -189,9 +189,8 @@
 		"bonuses": {
 			"defence": null,
 			"attack": {
-				"val": -10,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": -1,
+				"valueType": "BASE_NUMBER"
 			},
 			"meleeResistance": {
 				"type": "RESISTANCE",
@@ -219,7 +218,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, your creatures have +10% Melee and Ranged Resistance. The hero loses 10% of their own Attack; Attack from other items is not reduced."
+			"description": "While equipped, your creatures have +10% Melee and Ranged Resistance. The hero has -1 Attack."
 		}
 	},
 	"core:crownOfTheSupremeMagi": {
@@ -248,13 +247,12 @@
 			"ownKnowledge": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "knowledge",
-				"val": 10,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			}
 		},
 		"text": {
-			"description": "While equipped, Air spells, cast by the hero or by creatures, have +15% damage and the hero gains 10% of their own Knowledge. Knowledge from other items is not counted. Artifacts add at most 60% to the damage of one element."
+			"description": "While equipped, Air spells, cast by the hero or by creatures, have +15% damage and the hero has +1 Knowledge. Artifacts add at most 60% to the damage of one element."
 		}
 	},
 	"core:breastplateOfPetrifiedWood": {
@@ -366,9 +364,8 @@
 			"ownDefense": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "defence",
-				"val": 15,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			},
 			"titanHealth": {
 				"type": "STACK_HEALTH",
@@ -384,13 +381,12 @@
 			"ownKnowledge": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "knowledge",
-				"val": -10,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": -1,
+				"valueType": "BASE_NUMBER"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero gains 15% of their own Defense and your creatures of level 7 have +10% Health. The hero loses 10% of their own Knowledge. Attributes from other items are not counted."
+			"description": "While equipped, the hero has +1 Defense and -1 Knowledge, and your creatures of level 7 have +10% Health."
 		}
 	},
 	"core:sandalsOfTheSaint": {
@@ -599,20 +595,18 @@
 			"ownPower": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "spellpower",
-				"val": 15,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			},
 			"ownKnowledge": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "knowledge",
-				"val": 15,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero gains 15% of their own Spell Power and 15% of their own Knowledge. Attributes from other items are not counted."
+			"description": "While equipped, the hero has +1 Spell Power and +1 Knowledge."
 		}
 	},
 	"core:spyglass": {
@@ -995,7 +989,7 @@
 			"knowledge": null
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Spell Power by 15. A hero whose Havoc Magic rank allows Armageddon can cast it at Expert rank. Your creatures are immune to it."
+			"description": "While equipped, increases the hero's Spell Power by 3. A hero whose Havoc Magic rank allows Armageddon can cast it at Expert rank. Your creatures are immune to it."
 		}
 	},
 	"core:angelicAlliance": {
@@ -1071,16 +1065,14 @@
 			"ownAttack": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "attack",
-				"val": 15,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			},
 			"ownDefence": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "defence",
-				"val": -10,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": -1,
+				"valueType": "BASE_NUMBER"
 			},
 			"charge": {
 				"type": "ORDER_DAMAGE",
@@ -1090,7 +1082,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero gains 15% of their own Attack and loses 10% of their own Defense; attributes from other items are not counted. The Charge! Order gives 10 points more damage."
+			"description": "While equipped, the hero has +1 Attack and -1 Defense. The Charge! Order gives 10 points more damage."
 		}
 	},
 	"core:targOfTheRampagingOgre": {
@@ -1118,28 +1110,28 @@
 			"light": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:light",
-				"val": 5,
+				"val": 1,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Knowledge by 5, and the hero casts Light spells with +5 Spell Power."
+			"description": "While equipped, increases the hero's Knowledge by 1, and the hero casts Light spells with +1 Spell Power."
 		}
 	},
 	"core:skullHelmet": {
 		"bonuses": {
 			"knowledge": {
-				"val": 5
+				"val": 1
 			},
 			"shadow": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:shadow",
-				"val": 5,
+				"val": 1,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, increases the hero's Knowledge by 5, and the hero casts Shadow spells with +5 Spell Power."
+			"description": "While equipped, increases the hero's Knowledge by 1, and the hero casts Shadow spells with +1 Spell Power."
 		}
 	},
 	"core:helmOfChaos": {
@@ -1148,12 +1140,12 @@
 			"chaos": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:chaos",
-				"val": 10,
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero casts Chaos spells with +10 Spell Power."
+			"description": "While equipped, the hero casts Chaos spells with +2 Spell Power."
 		}
 	},
 	"core:hellstormHelmet": {
@@ -1162,12 +1154,12 @@
 			"havoc": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:havoc",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero casts Havoc spells with +15 Spell Power."
+			"description": "While equipped, the hero casts Havoc spells with +3 Spell Power."
 		}
 	},
 	"core:celestialNecklaceOfBliss": {
@@ -1220,12 +1212,12 @@
 			"light": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:light",
-				"val": 10,
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, your creatures deal +20% damage against Undead and Inferno creatures, and the hero casts Light spells with +10 Spell Power."
+			"description": "While equipped, your creatures deal +20% damage against Undead and Inferno creatures, and the hero casts Light spells with +2 Spell Power."
 		}
 	},
 	"core:helmOfHeavenlyEnlightenment": {
@@ -1237,7 +1229,7 @@
 			"light": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:light",
-				"val": 20,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"bless": {
@@ -1254,7 +1246,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero casts Light spells with +20 Spell Power and can cast Bless and Cure at Basic rank when their rank in Light Magic allows it."
+			"description": "While equipped, the hero casts Light spells with +3 Spell Power and can cast Bless and Cure at Basic rank when their rank in Light Magic allows it."
 		}
 	},
 	"core:speculum": {

@@ -325,7 +325,7 @@
 			"knowledge": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "knowledge",
-				"val": 5,
+				"val": 1,
 				"valueType": "BASE_NUMBER"
 			},
 			"experience": {
@@ -341,7 +341,7 @@
 		},
 		"text": {
 			"name": "Doctor's Velvet Cap",
-			"description": "While equipped, the hero has +5 Knowledge and gains 5% more experience.",
+			"description": "While equipped, the hero has +1 Knowledge and gains 5% more experience.",
 			"event": "A velvet cap with a white feather marks the page of an open book. You take the cap, and finish the page."
 		}
 	},
@@ -358,7 +358,7 @@
 			"shadow": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:shadow",
-				"val": 10,
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -369,7 +369,7 @@
 		},
 		"text": {
 			"name": "Moonsilver Circlet",
-			"description": "While equipped, the hero casts Shadow spells with +10 Spell Power.",
+			"description": "While equipped, the hero casts Shadow spells with +2 Spell Power.",
 			"event": "A silver crescent shines at the bottom of a dark pool. By daylight the pool is empty."
 		}
 	},
@@ -640,7 +640,7 @@
 		"bonuses": {
 			"stars": {
 				"type": "WEEKDAY_SPELL_POWER",
-				"val": 10,
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -651,7 +651,7 @@
 		},
 		"text": {
 			"name": "Astrologer's Turban",
-			"description": "While equipped, the hero casts the spells of one School with +10 Spell Power each day: Light on the first day of the week, then Nature, Havoc, Sorcery, Chaos and Shadow. On the seventh day all Schools have +5.",
+			"description": "While equipped, the hero casts the spells of one School with +2 Spell Power each day: Light on the first day of the week, then Nature, Havoc, Sorcery, Chaos and Shadow. On the seventh day all Schools have +1.",
 			"event": "An old man sells you his turban for a cup of water. He knew you would come, he says, but not what you would do."
 		}
 	},
@@ -932,31 +932,31 @@
 			"cure": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "core:cure",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"resurrection": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "core:resurrection",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"reanimate": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "new-horizons:reanimate",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"regeneration": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "new-horizons:regeneration",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"massRegeneration": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "new-horizons:massRegeneration",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -967,7 +967,7 @@
 		},
 		"text": {
 			"name": "Mitre of Quiet Hours",
-			"description": "While equipped, the hero casts Cure, Regeneration, Re-animate and Resurrection with +15 Spell Power.",
+			"description": "While equipped, the hero casts Cure, Regeneration, Re-animate and Resurrection with +3 Spell Power.",
 			"event": "In the sickroom of an abandoned abbey a white mitre lies on the last bed. The sheets are clean."
 		}
 	},
@@ -984,43 +984,43 @@
 			"summonTrolls": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "new-horizons:summonTrolls",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"elementalConvergence": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "new-horizons:elementalConvergence",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"summonLivingArmor": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "new-horizons:summonLivingArmor",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"fireElemental": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "core:fireElemental",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"waterElemental": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "core:waterElemental",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"airElemental": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "core:airElemental",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"earthElemental": {
 				"type": "SINGLE_SPELL_POWER",
 				"subtype": "core:earthElemental",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -1031,7 +1031,7 @@
 		},
 		"text": {
 			"name": "Circlet of the Glade",
-			"description": "While equipped, the hero casts spells that summon creatures with +15 Spell Power.",
+			"description": "While equipped, the hero casts spells that summon creatures with +3 Spell Power.",
 			"event": "A ring of ferns grows in the grass, and in its middle lies another one, made of gold. Something in the trees is watching."
 		}
 	},
@@ -1239,7 +1239,7 @@
 			"light": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:light",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"dread": {
@@ -1261,7 +1261,7 @@
 		},
 		"text": {
 			"name": "Ivory Sun Sceptre",
-			"description": "While equipped, the hero casts Light spells with +15 Spell Power, and enemy Undead have -2 Initiative.",
+			"description": "While equipped, the hero casts Light spells with +3 Spell Power, and enemy Undead have -2 Initiative.",
 			"event": "The crypt has been empty for years, but its walls are bright. In the middle of the floor stands a sceptre with a small sun on top."
 		}
 	},
@@ -1454,7 +1454,7 @@
 			"nature": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:nature",
-				"val": 10,
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -1465,7 +1465,7 @@
 		},
 		"text": {
 			"name": "Geode Focus",
-			"description": "While equipped, the hero casts Nature spells with +10 Spell Power.",
+			"description": "While equipped, the hero casts Nature spells with +2 Spell Power.",
 			"event": "You crack a dull grey stone and look into a cave full of violet light. Somewhere inside, water is dripping."
 		}
 	},
@@ -1487,7 +1487,7 @@
 			"shadow": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:shadow",
-				"val": 5,
+				"val": 1,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -1498,7 +1498,7 @@
 		},
 		"text": {
 			"name": "Gravekeeper's Lantern",
-			"description": "While equipped, the hero sees 2 tiles farther and casts Shadow spells with +5 Spell Power.",
+			"description": "While equipped, the hero sees 2 tiles farther and casts Shadow spells with +1 Spell Power.",
 			"event": "A lantern burns on a fresh grave. There is no oil in it, and no wick."
 		}
 	},
@@ -3120,7 +3120,7 @@
 			"havoc": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:havoc",
-				"val": 10,
+				"val": 2,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -3131,7 +3131,7 @@
 		},
 		"text": {
 			"name": "Staff of the Banked Fire",
-			"description": "While equipped, the hero's Fire spells deal 25% more damage. The hero has +10 Spell Power for Havoc spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"description": "While equipped, the hero's Fire spells deal 25% more damage. The hero has +2 Spell Power for Havoc spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "The ashes of the camp are cold. The staff that someone pushed into them is not."
 		}
 	},
@@ -3157,7 +3157,7 @@
 			"nature": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:nature",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -3168,7 +3168,7 @@
 		},
 		"text": {
 			"name": "Rootstone Staff",
-			"description": "While equipped, the hero's Earth spells deal 20% more damage. The hero has +15 Spell Power for Nature spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"description": "While equipped, the hero's Earth spells deal 20% more damage. The hero has +3 Spell Power for Nature spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
 			"event": "A root holds a boulder in its fist. When you pull, the root comes along and the boulder does not let go."
 		}
 	},
@@ -3188,16 +3188,14 @@
 			"spellPower": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "spellpower",
-				"val": 15,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			},
 			"knowledge": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "knowledge",
-				"val": 5,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": 1,
+				"valueType": "BASE_NUMBER"
 			}
 		},
 		"graphics": {
@@ -3207,7 +3205,7 @@
 		},
 		"text": {
 			"name": "Staff of the Open Question",
-			"description": "While equipped, the hero has 15% more of their own Spell Power and 5% more of their own Knowledge. It takes both hands.",
+			"description": "While equipped, the hero has +1 Spell Power and +1 Knowledge. It takes both hands.",
 			"event": "Two scholars have argued over this staff for thirty years. They give it to you so that they can argue about you."
 		}
 	},
@@ -3351,7 +3349,7 @@
 			"nature": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:nature",
-				"val": 20,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"growth": {
@@ -3377,7 +3375,7 @@
 		},
 		"text": {
 			"name": "Greening Staff",
-			"description": "While equipped, the hero has +20 Spell Power for Nature spells. Your living creatures heal 10 Health every round. The fallen do not return. It takes both hands.",
+			"description": "While equipped, the hero has +3 Spell Power for Nature spells. Your living creatures heal 10 Health every round. The fallen do not return. It takes both hands.",
 			"event": "You lean the staff against a wall for the night. In the morning it has leaves, and so has the wall."
 		}
 	},
@@ -3499,7 +3497,7 @@
 			"light": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:light",
-				"val": 15,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"blessings": {
@@ -3516,7 +3514,7 @@
 		},
 		"text": {
 			"name": "Staff of the Long Noon",
-			"description": "While equipped, the hero has +15 Spell Power for Light spells, and the hero's helpful spells last 1 round longer. It takes both hands.",
+			"description": "While equipped, the hero has +3 Spell Power for Light spells, and the hero's helpful spells last 1 round longer. It takes both hands.",
 			"event": "The sundial has no shadow. A staff leans on it, and near the staff it has been noon since yesterday."
 		}
 	},
@@ -3638,9 +3636,8 @@
 			"weight": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "spellpower",
-				"val": -20,
-				"valueType": "PERCENT_TO_TARGET_TYPE",
-				"targetSourceType": "HERO_BASE_SKILL"
+				"val": -1,
+				"valueType": "BASE_NUMBER"
 			}
 		},
 		"graphics": {
@@ -3650,7 +3647,7 @@
 		},
 		"text": {
 			"name": "The Chained Codex",
-			"description": "While equipped, the hero knows every spell of levels 1 to 3. The hero has 20% less of their own Spell Power. It takes both hands.",
+			"description": "While equipped, the hero knows every spell of levels 1 to 3. The hero has -1 Spell Power. It takes both hands.",
 			"event": "The library lent out everything except this book. You take the chain as well."
 		}
 	},
@@ -3768,7 +3765,7 @@
 		},
 		"text": {
 			"name": "Crook of Mercy",
-			"description": "While equipped, at the start of each round your most wounded living stack heals 30 Health plus the hero's Spell Power. The fallen do not return. It takes both hands.",
+			"description": "While equipped, at the start of each round your most wounded living stack heals 30 Health plus 20 for each point of the hero's Spell Power. The fallen do not return. It takes both hands.",
 			"event": "The shepherd counts the flock every evening. The crook, you learn, also counts it at night."
 		}
 	},
@@ -3788,7 +3785,7 @@
 			"shadow": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:shadow",
-				"val": 20,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"vigil": {
@@ -3804,7 +3801,7 @@
 		},
 		"text": {
 			"name": "Staff of the Last Vigil",
-			"description": "While equipped, the hero has +20 Spell Power for Shadow spells. When a living enemy stack is destroyed, 25% of it rises as Skeletons on your side until the battle ends. It takes both hands.",
+			"description": "While equipped, the hero has +3 Spell Power for Shadow spells. When a living enemy stack is destroyed, 25% of it rises as Skeletons on your side until the battle ends. It takes both hands.",
 			"event": "Somebody has kept watch at this grave for a very long time. You are told that the shift is over, and that it is yours now."
 		}
 	},
@@ -4074,7 +4071,7 @@
 		"bonuses": {
 			"first": {
 				"type": "FIRST_SPELL_POWER",
-				"val": 20,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE",
 				"addInfo": 25
 			}
@@ -4086,7 +4083,7 @@
 		},
 		"text": {
 			"name": "Staff of the Thin Moon",
-			"description": "While equipped, the hero's first spell in each battle has +20 Spell Power and ignores 25 points of Magic Resistance. It takes both hands.",
+			"description": "While equipped, the hero's first spell in each battle has +3 Spell Power and ignores 25 points of Magic Resistance. It takes both hands.",
 			"event": "The new moon is caught in the fork of the staff. It is very thin and it is very sharp."
 		}
 	},
@@ -4150,7 +4147,7 @@
 			"nature": {
 				"type": "SCHOOL_SPELL_POWER",
 				"subtype": "new-horizons:nature",
-				"val": 5,
+				"val": 1,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -4161,7 +4158,7 @@
 		},
 		"text": {
 			"name": "Elder Briar",
-			"description": "While equipped, enemies that hit your creatures in melee take 15% of that damage as Fire damage. The hero has +5 Spell Power for Nature spells. It takes both hands.",
+			"description": "While equipped, enemies that hit your creatures in melee take 15% of that damage as Fire damage. The hero has +1 Spell Power for Nature spells. It takes both hands.",
 			"event": "The club has grown thorns on the handle as well. It likes you, or you would have noticed them sooner."
 		}
 	},

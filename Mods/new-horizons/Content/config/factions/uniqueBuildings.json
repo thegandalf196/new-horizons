@@ -67,9 +67,9 @@
 			"buildings": {
 				"special2": {
 					"name": "Blood Obelisk",
-					"description": "The defending hero gains 20 Attack during a siege. Each Blood Obelisk blesses each visiting hero once per week: friendly creatures deal 10% more physical damage in the next combat.",
+					"description": "The defending hero gains 3 Attack during a siege. Each Blood Obelisk blesses each visiting hero once per week: friendly creatures deal 10% more physical damage in the next combat.",
 					"bonuses": [],
-					"defendingHeroBonuses": [ { "type": "PRIMARY_SKILL", "subtype": "attack", "val": 20 } ],
+					"defendingHeroBonuses": [ { "type": "PRIMARY_SKILL", "subtype": "attack", "val": 3 } ],
 					"configuration": {
 						"visitMode": "hero",
 						"resetParameters": { "weeks": 1, "visitors": true },
@@ -89,9 +89,9 @@
 				},
 				"special3": {
 					"name": "Glyphs of Fear",
-					"description": "Enemy heroes within 8 adventure tiles suffer -1 Morale while in the area. The defending hero gains 20 Defense during a siege.",
+					"description": "Enemy heroes within 8 adventure tiles suffer -1 Morale while in the area. The defending hero gains 3 Defense during a siege.",
 					"bonuses": [],
-					"defendingHeroBonuses": [ { "type": "PRIMARY_SKILL", "subtype": "defence", "val": 20 } ]
+					"defendingHeroBonuses": [ { "type": "PRIMARY_SKILL", "subtype": "defence", "val": 3 } ]
 				}
 			}
 		}
@@ -101,9 +101,9 @@
 			"buildings": {
 				"special2": {
 					"name": "Brimstone Stormclouds",
-					"description": "The Brimstone Stormclouds grant the defending hero +66 Spell Power during a siege.",
+					"description": "The Brimstone Stormclouds grant the defending hero +3 Spell Power during a siege.",
 					"defendingHeroBonuses": [
-						{ "type": "PRIMARY_SKILL", "subtype": "spellpower", "val": 66 }
+						{ "type": "PRIMARY_SKILL", "subtype": "spellpower", "val": 3 }
 					],
 					"bonuses": []
 				},
@@ -147,8 +147,8 @@
 						"onVisitedMessage": "This hero has already received training from the Order of Fire.",
 						"rewards": [
 							{
-								"message": "The Order of Fire permanently increases this hero's Spell Power by 5.",
-								"primary": { "spellpower": 5 }
+								"message": "The Order of Fire permanently increases this hero's Spell Power by 1.",
+								"primary": { "spellpower": 1 }
 							}
 						]
 					}
@@ -253,8 +253,8 @@
 						"onVisitedMessage": "This hero has already received training from the Hall of Valhalla.",
 						"rewards": [
 							{
-								"message": "The Hall of Valhalla permanently increases this hero's Attack by 5.",
-								"primary": { "attack": 5 }
+								"message": "The Hall of Valhalla permanently increases this hero's Attack by 1.",
+								"primary": { "attack": 1 }
 							}
 						]
 					}
