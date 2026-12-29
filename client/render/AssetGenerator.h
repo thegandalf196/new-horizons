@@ -138,6 +138,9 @@ private:
 	CanvasPtr createPaletteShiftedImage(const AnimationPath & source, const std::vector<PaletteAnimation> & animation, int frameIndex, int paletteShiftCounter) const;
 	CanvasPtr createAdventureMapButtonClear(const PlayerColor & player, bool small) const;
 	void registerAcademyTownIcons();
+	/// The flight of arrows of the stance Volley, from the arrow of the installed game.
+	void registerVolleyEffect();
+	CanvasPtr createVolleyFrame(int frame) const;
 	void registerAcademyCreaturePortraits();
 	void registerAcademyMapLayers();
 	void registerWindowAssets();

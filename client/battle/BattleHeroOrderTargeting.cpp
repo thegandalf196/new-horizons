@@ -1,17 +1,19 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleActionsController.h"
-#include "BattleHeroActionWindow.h"
 #include "BattleInterface.h"
 #include "ConsecratedArmsPrayerFlow.h"
 #include "ConsecratedArmsPrayerTargeting.h"
+#include "NewHorizonsOrderPresentation.h"
 
 #include "../CPlayerInterface.h"
 #include "../GameEngine.h"
+#include "../GameInstance.h"
 #include "../gui/CursorHandler.h"
 #include "../gui/WindowHandler.h"
 #include "../gui/CIntObject.h"
 
+#include "../../lib/CCreatureHandler.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
@@ -19,9 +21,20 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
 
 // Battlefield selection for targeted Orders and for the optional prayer
 // recipient of a committed Chosen Prayers Order (BattleActionsController routes here).
+namespace
+{
+std::string orderMessage(const std::string & name, HeroCommand command, const std::string & stack = {})
+{
+	auto result = MetaString::createFromTextID("new-horizons.combat.orders.targeting." + name);
+	result.replaceRawString(newHorizonsOrderPresentation::name(command));
+	result.replaceRawString(stack);
+	return result.toString(&GAME->translator());
+}
+}
 
 bool BattleActionsController::heroOrderTargetingContextIsCurrent() const
 {
@@ -146,20 +159,16 @@ void BattleActionsController::updateHeroOrderTargetingStatus(const BattleHex & h
 		return;
 	}
 
-	std::string message = HeroCommandUI::name(*selectedHeroOrderCommand) + ": select a legal stack on the battlefield.";
+	const auto command = *selectedHeroOrderCommand;
+	std::string message = orderMessage(heroCommands::aimsAtOwnStack(command) ? "own" : "enemy", command);
 	if(hoveredHex.isValid())
 	{
 		const auto * stack = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
 		if(stack && heroOrderTargetIdIsLegal(stack->unitId()))
-			message += " Click to confirm.";
-		else
-		{
-			auto reason = heroCommands::TargetRejection::NO_STACK;
-			if(stack)
-				reason = owner.getBattle()->battleGetHeroOrderTargetRejection(heroOrderTargetingSide,
-					*selectedHeroOrderCommand, {stack->unitId()});
-			message += " " + heroOrderTargetRejectionText(reason);
-		}
+			message = orderMessage("confirm", command, stack->unitType()->getNamePluralTranslated());
+		else if(stack)
+			message += " " + heroOrderTargetRejectionText(owner.getBattle()->battleGetHeroOrderTargetRejection(
+				heroOrderTargetingSide, command, {stack->unitId()}));
 	}
 
 	if(!currentConsoleMsg.empty())

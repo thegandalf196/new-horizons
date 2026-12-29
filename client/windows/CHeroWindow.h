@@ -95,6 +95,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 
 	std::shared_ptr<CToggleButton> tacticsButton;
 	std::shared_ptr<CToggleGroup> formations;
+	std::shared_ptr<class OpeningStanceControl> openingStance;
 
 	std::shared_ptr<CGarrisonInt> garr;
 	std::shared_ptr<CArtifactsOfHeroMain> arts;

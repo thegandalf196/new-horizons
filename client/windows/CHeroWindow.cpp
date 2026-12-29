@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CHeroWindow.h"
+#include "OpeningStanceControl.h"
 #include "HeroSpecialtyPresentation.h"
 #include "HeroWindowLabelText.h"
 #include "HeroClassOddsWindow.h"
@@ -368,6 +369,8 @@ void CHeroWindow::refreshActionButtons()
 		tacticsButton->block(false);
 		tacticsButton->addCallback([this](bool on){ GAME->interface()->cb->setTactics(curHero, on); });
 	}
+
+	openingStance->setHero(commanderButton ? nullptr : curHero);
 
 	formations->resetCallback();
 	//setting formations

@@ -76,7 +76,7 @@ set(vcmiclientcommon_SRCS
 	battle/SelectiveDispelWindow.cpp
 	battle/TemporalFieldWindow.cpp
 	battle/BattleOrderPresentation.cpp
-	battle/BattleOrderHelp.cpp
+	battle/NewHorizonsOrderPresentation.cpp
 	battle/BattleInterface.cpp
 	battle/BattleActivationPresentation.cpp
 	battle/CreatureContinuationUI.cpp
@@ -196,6 +196,7 @@ set(vcmiclientcommon_SRCS
 	render/AssetGeneratorLobby.cpp
 	render/AssetGeneratorAdventureMap.cpp
 	render/AssetGeneratorCreaturePanel.cpp
+	render/AssetGeneratorOrderEffects.cpp
 	render/AssetGeneratorSupportTents.cpp
 	render/SupportTentArt.cpp
 	render/SupportTentFrameLayers.cpp
@@ -293,6 +294,7 @@ set(vcmiclientcommon_SRCS
 	windows/ExchangeHeroPanel.cpp
 	windows/SpellSchoolBadge.cpp
 	windows/CHeroDemonicReserve.cpp
+	windows/OpeningStanceControl.cpp
 	windows/HeroTemporaryEffectsWindow.cpp
 	windows/NewHorizonsPerkBrowser.cpp
 	windows/HeroMasteryWindow.cpp
@@ -523,6 +525,7 @@ set(vcmiclientcommon_HEADERS
 	battle/NewHorizonsOrderPresentation.h
 	battle/StackSpellStatusPresentation.h
 	windows/NewHorizonsOrderIndicators.h
+	windows/OpeningStanceControl.h
 	battle/FrozenStatusPresentation.h
 	battle/FrozenApplicationFeedback.h
 	battle/StackInfoStatusPresentation.h

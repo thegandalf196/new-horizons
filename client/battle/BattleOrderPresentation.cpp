@@ -25,12 +25,14 @@ struct OrderEffect
 	float transparency;
 };
 
-// CI/check_order_effects.py reads these rows. Spread Out uses the original shield of a resisted spell.
+// Each stance and Order has its own animation and sound; CI/check_order_effects.py reads these rows.
+// Two use pictures of the original game on purpose: Spread Out the shield of a resisted spell, and
+// Volley a flight of the elves' arrows, which AssetGeneratorOrderEffects.cpp draws from the installed game.
 constexpr std::array orderEffects = {
 	OrderEffect{HeroCommand::HOLD_THE_LINE, "NH_order_holdTheLine", nullptr, "nh_order_holdTheLine.wav", 1.f},
 	OrderEffect{HeroCommand::PRESS_THE_ATTACK, "NH_order_charge", "NH_order_charge_mirrored", "nh_order_charge.wav", 1.f},
 	OrderEffect{HeroCommand::SPREAD_OUT, "SP09_", nullptr, "MAGICRES", 1.f},
-	OrderEffect{HeroCommand::VOLLEY, "NH_order_focusFire", nullptr, "WELFSHOT", 1.f},
+	OrderEffect{HeroCommand::VOLLEY, "NH_order_volley", "NH_order_volley_mirrored", "WELFSHOT", 1.f},
 	OrderEffect{HeroCommand::SECOND_WIND, "NH_order_secondWind", nullptr, "nh_order_secondWind.wav", 1.f},
 	OrderEffect{HeroCommand::FOCUS_FIRE, "NH_order_focusFire", nullptr, "nh_order_focusFire.wav", 1.f},
 	OrderEffect{HeroCommand::FEINT, "NH_order_feint", "NH_order_feint_mirrored", "nh_order_feint.wav", 1.f},

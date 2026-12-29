@@ -1053,7 +1053,7 @@ void BattleWindow::bOrdersf()
 		|| !owner.makingTurn() || owner.isDeploymentPhase() || !owner.currentHero())
 		return;
 	owner.actionsController->cancelHeroOrderTargeting();
-	ENGINE->windows().createAndPushWindow<BattleHeroActionWindow>(CPlayerInterface::battleInt, true);
+	ENGINE->windows().createAndPushWindow<BattleHeroActionWindow>(CPlayerInterface::battleInt);
 }
 
 void BattleWindow::openSpellbook()

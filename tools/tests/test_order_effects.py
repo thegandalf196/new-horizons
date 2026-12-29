@@ -16,8 +16,6 @@ SPELL = {"config/spells/timed.json": '{"haste": {"animation": {"hit": ["C15SPA0"
 class OrderEffectsTest(unittest.TestCase):
     def setUp(self):
         self.rows = {command: [f"NH_{command}", None, f"nh_{command}.wav"] for command in check.ORDERS}
-        self.rows["PROTECT"] = ["C15SPA0", None, "TAILWIND"]
-        self.rows["FLANK"] = ["C15SPA0", None, "TAILWIND"]
         self.rows["FEINT"][1] = "NH_FEINT_mirrored"
         self.pack = {}
         for name in [f"NH_{command}" for command in check.ORDERS] + ["NH_FEINT_mirrored"]:
@@ -33,37 +31,47 @@ class OrderEffectsTest(unittest.TestCase):
             for command, (animation, mirrored, sound) in self.rows.items())
         return check.find_problems(text, SPELL, self.pack, self.sounds)
 
-    def test_own_resources_pass_and_retired_orders_are_exempt(self):
+    def test_own_resources_pass(self):
         self.assertEqual(self.problems(), [])
 
     def test_spell_animation_is_rejected_whatever_its_spelling(self):
-        self.pack["SPRITES/C15SPA0.json"] = self.pack["SPRITES/NH_CHARGE.json"]
+        self.pack["SPRITES/C15SPA0.json"] = self.pack["SPRITES/NH_HOLD_THE_LINE.json"]
         for name in ("C15SPA0", "c15spa0.def", "SPRITES/C15SPA0"):
-            self.rows["CHARGE"][0] = name
+            self.rows["HOLD_THE_LINE"][0] = name
             with self.subTest(name=name):
-                self.assertEqual(self.problems(), [f"CHARGE: animation {name} is also used by config/spells/timed.json"])
+                self.assertEqual(self.problems(), [f"HOLD_THE_LINE: animation {name} is also used by config/spells/timed.json"])
 
     def test_spell_sound_is_rejected(self):
-        self.rows["CHARGE"][2] = "tailwind.wav"
+        self.rows["HOLD_THE_LINE"][2] = "tailwind.wav"
         self.sounds.add("tailwind.wav")
-        self.assertEqual(self.problems(), ["CHARGE: sound tailwind.wav is also used by config/spells/timed.json"])
+        self.assertEqual(self.problems(), ["HOLD_THE_LINE: sound tailwind.wav is also used by config/spells/timed.json"])
+
+    def test_agreed_original_effect_belongs_to_one_command(self):
+        self.rows["SPREAD_OUT"] = ["SP09_", None, "MAGICRES"]
+        self.rows["VOLLEY"] = ["NH_order_volley", "NH_order_volley_mirrored", "WELFSHOT"]
+        spells = '{"a": ["SP09_", "MAGICRES", "WELFSHOT"]}'
+        SPELL["config/other.json"] = spells
+        self.addCleanup(SPELL.pop, "config/other.json")
+        self.assertEqual(self.problems(), [])
+        self.rows["FEINT"][0] = "SP09_"
+        self.assertTrue(any(problem.startswith("FEINT: animation SP09_") for problem in self.problems()))
 
     def test_two_orders_cannot_share(self):
-        self.rows["BRACE"][2] = self.rows["RIPOSTE"][2]
-        self.rows["BRACE"][0] = self.rows["FEINT"][1]
+        self.rows["STAND_READY"][2] = self.rows["SECOND_WIND"][2]
+        self.rows["STAND_READY"][0] = self.rows["FEINT"][1]
         self.assertEqual(len(self.problems()), 2)
 
     def test_missing_resources_are_reported(self):
-        self.sounds.remove("nh_CHARGE.wav")
+        self.sounds.remove("nh_HOLD_THE_LINE.wav")
         del self.pack["SPRITES/NH_FEINT_mirrored.json"]
         self.assertEqual(len(self.problems()), 2)
         del self.pack["SPRITES/frames/00.png"]
         self.assertEqual(sum("missing frames: 00.png" in problem for problem in self.problems()), len(check.ORDERS))
 
     def test_every_order_needs_a_readable_row(self):
-        del self.rows["VANGUARD"]
+        del self.rows["VOLLEY"]
         self.assertEqual(len(self.problems()), 1)
-        self.assertTrue(check.find_problems("OrderEffect{HeroCommand::CHARGE, animation, nullptr, sound, 1.f}", {}, {}, set()))
+        self.assertTrue(check.find_problems("OrderEffect{HeroCommand::HOLD_THE_LINE, animation, nullptr, sound, 1.f}", {}, {}, set()))
 
 
 if __name__ == "__main__":

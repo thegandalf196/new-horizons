@@ -14,6 +14,7 @@
 #include "HeroWindowLabelText.h"
 #include "HeroStatRowLayout.h"
 #include "NewHorizonsPerkBrowser.h"
+#include "OpeningStanceControl.h"
 #include "NewHorizonsPerkHelp.h"
 #include "HeroTemporaryEffectsWindow.h"
 #include "wiki/WikiWindow.h"
@@ -249,6 +250,7 @@ void CHeroWindow::restoreLegacyLayout()
 	// not widget positioning. Recover the concrete button before moving it.
 	move(std::static_pointer_cast<CToggleButton>(formations->buttons.at(0)), Point(481, 483));
 	move(std::static_pointer_cast<CToggleButton>(formations->buttons.at(1)), Point(481, 519));
+	move(openingStance, Point(317, 18));
 	for(size_t i = 0; i < heroList.size(); ++i)
 		move(heroList[i], Point(612, 87 + static_cast<int>(i) * 54));
 	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(7, 559, 660, 19), 7, 559));
@@ -416,6 +418,8 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 	formations = std::make_shared<CToggleGroup>(0);
 	formations->addToggle(0, std::make_shared<CToggleButton>(newHorizonsLayout ? Point(484, 544) : Point(481, 483), AnimationPath::builtin("hsbtns6.def"), std::make_pair(LIBRARY->generaltexth->translate("core.heroscrn.23"), LIBRARY->generaltexth->translate("core.heroscrn.29")), 0, EShortcut::HERO_TIGHT_FORMATION));
 	formations->addToggle(1, std::make_shared<CToggleButton>(newHorizonsLayout ? Point(484, 576) : Point(481, 519), AnimationPath::builtin("hsbtns7.def"), std::make_pair(LIBRARY->generaltexth->translate("core.heroscrn.24"), LIBRARY->generaltexth->translate("core.heroscrn.30")), 0, EShortcut::HERO_LOOSE_FORMATION));
+	// Without the New Horizons layout it stands in the place of the commander, whom these rules do not have.
+	openingStance = std::make_shared<OpeningStanceControl>(newHorizonsLayout ? Point(664, 545) : Point(317, 18));
 	if(newHorizonsLayout)
 	{
 		demonicReserveButton = std::make_shared<CButton>(Point(604, 544), AnimationPath::builtin("battleUnitAction"),

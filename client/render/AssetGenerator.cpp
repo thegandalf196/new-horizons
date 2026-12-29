@@ -218,10 +218,7 @@ void AssetGenerator::registerDialogAssets()
 	imageFiles[ImagePath::builtin("newHorizonsExchangeBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsExchangeBackground(false); };
 	imageFiles[ImagePath::builtin("newHorizonsLevelUpBackground.png")] = [this](){ return createNewHorizonsLevelUpBackground(); };
 	addDialogBackground("newHorizonsOrdersBackground.png", Point(640, 500));
-	// Battle Orders window: 660 wide for four 148px cards; 140px per extra row of cards.
-	for(int rows : {2, 3})
-		imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground" + std::to_string(rows) + ".png")] =
-			[this, rows](){ return createDialogBackground(Point(660, 530 + 140 * (rows - 2)), true); };
+	imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground.png")] = [this](){ return createDialogBackground(Point(660, 530), true); };
 	addDialogBackground("newHorizonsAdventureGuildBackground.png", Point(640, 440));
 	for(PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 	{
@@ -346,6 +343,7 @@ void AssetGenerator::initialize()
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButtonClear")] = createGSPButtonClear();
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButton2Arrow")] = createGSPButton2Arrow();
 	animationFiles[AnimationPath::builtin("SPRITES/NH_orders_gauntlet_framed")] = createNewHorizonsOrdersButton();
+	registerVolleyEffect();
 	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeLeft")] = createExchangeTransferButton(-1);
 	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeRight")] = createExchangeTransferButton(1);
 	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeSwap")] = createExchangeTransferButton(2);
