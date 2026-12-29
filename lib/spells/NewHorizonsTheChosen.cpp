@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "NewHorizonsTheChosen.h"
 #include "NewHorizonsMagic.h"
+#include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"

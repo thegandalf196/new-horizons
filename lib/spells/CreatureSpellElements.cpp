@@ -3,6 +3,7 @@
 #include "CreatureSpellElements.h"
 
 #include "CSpellHandler.h"
+#include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 #include "../bonuses/IBonusBearer.h"
 

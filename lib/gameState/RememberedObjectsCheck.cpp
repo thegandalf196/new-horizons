@@ -10,6 +10,7 @@
 
 #include "CGameState.h"
 #include "RememberedMap.h"
+#include "../CPlayerState.h"
 #include "../mapObjects/CGObjectInstance.h"
 #include "../mapObjects/ObjectTemplate.h"
 #include "../mapping/CMap.h"
