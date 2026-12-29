@@ -952,14 +952,14 @@
 						],
 						"level": 5,
 						"costs": [
-							21,
-							21,
-							21,
-							21
+							11,
+							11,
+							11,
+							11
 						],
 						"directDamage": {
 							"base": 60,
-							"powerCoefficient": 14
+							"powerCoefficient": 30
 						}
 					},
 					"new-horizons:doom": {
@@ -1524,10 +1524,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"earthquake": {
 							"radius": 2,
@@ -1536,10 +1536,10 @@
 							"structuralDamage": 100,
 							"baseSections": 2,
 							"maxSections": 4,
-							"powerPerSection": 80,
+							"powerPerSection": 4,
 							"baseDamage": 30,
-							"powerNumerator": 4,
-							"powerDivisor": 5
+							"powerNumerator": 15,
+							"powerDivisor": 1
 						},
 						"elementalTag": "earth"
 					},
@@ -1770,14 +1770,14 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						],
 						"directDamage": {
 							"base": 20,
-							"powerCoefficient": 10
+							"powerCoefficient": 20
 						},
 						"magicArrow": {
 							"version": 1

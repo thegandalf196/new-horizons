@@ -110,8 +110,8 @@
 
 namespace
 {
-constexpr int32_t bootsOfLevitationWaterWalkCost = 20;
-constexpr int32_t angelWingsFlyCost = 40;
+constexpr int32_t bootsOfLevitationWaterWalkCost = 10;
+constexpr int32_t angelWingsFlyCost = 20;
 
 bool matchesConfiguredHeroBonus(const Bonus & installed, const Bonus & configured)
 {
@@ -1499,7 +1499,8 @@ int32_t CGHeroInstance::getEffectPower(const spells::Spell * spell) const
 
 int32_t CGHeroInstance::getEffectPowerDivisor(const spells::Spell * spell) const
 {
-	return usesPrimaryGrowth() ? compiledDevelopment()->powerDivisor() : 1;
+	return usesPrimaryGrowth()
+		? heroAttributes::RATING_PER_POINT * compiledDevelopment()->powerDivisor() / heroAttributes::POWER_STEPS_PER_POINT : 1;
 }
 
 int32_t CGHeroInstance::getEnchantPower(const spells::Spell * spell) const

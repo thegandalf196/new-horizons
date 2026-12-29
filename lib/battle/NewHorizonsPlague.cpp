@@ -219,10 +219,9 @@ int64_t rawTickDamage(const int32_t rawSpellPower, const int32_t coefficientBasi
 {
 	if(rawSpellPower < 0 || coefficientBasisPoints < 0 || coefficientBasisPoints > 100'000)
 		throw std::invalid_argument("Invalid Plague damage formula inputs");
-	// 25 + (0.8 x raw Spell Power x saved School/Spellcraft coefficient).
-	// The power divisor is deliberately not used for this canonical formula.
-	return 25 + static_cast<int64_t>(rawSpellPower) * 8 * coefficientBasisPoints
-		/ (10 * SPELL_POWER_COEFFICIENT_BASIS_POINTS);
+	// 25 + 0.75 x Spell Power rating x saved School/Spellcraft coefficient.
+	return 25 + static_cast<int64_t>(rawSpellPower) * 3 * coefficientBasisPoints
+		/ (4 * SPELL_POWER_COEFFICIENT_BASIS_POINTS);
 }
 
 void completeActivation(const CBattleInfoCallback & battle, ServerCallback & server, uint32_t unitId)

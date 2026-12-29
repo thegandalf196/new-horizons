@@ -18,15 +18,16 @@ struct Field
 };
 
 // Bounds are admission sanity limits, not balance values; authored numbers live in data.
-constexpr std::array<Field, 12> scalarFields{{
+constexpr std::array<Field, 13> scalarFields{{
 	{"halonAdditionalUses", &DoubleCastPolicy::halonAdditionalUses, 0, 3},
-	{"arcaneWardSpellPowerMultiplier", &DoubleCastPolicy::arcaneWardSpellPowerMultiplier, 0, 20},
+	{"arcaneWardSpellPowerMultiplier", &DoubleCastPolicy::arcaneWardSpellPowerMultiplier, 0, 1000},
 	{"manaSiphonMana", &DoubleCastPolicy::manaSiphonMana, 0, 20},
 	{"deepReservesAdditionalUses", &DoubleCastPolicy::deepReservesAdditionalUses, 0, 3},
 	{"formulaReserveMana", &DoubleCastPolicy::formulaReserveMana, 0, 20},
 	{"arcaneCycleRoundInterval", &DoubleCastPolicy::arcaneCycleRoundInterval, 1, 10},
 	{"afterglowAdditionalRounds", &DoubleCastPolicy::afterglowAdditionalRounds, 0, 3},
 	{"crescendoSpellPowerPerSpentUse", &DoubleCastPolicy::crescendoSpellPowerPerSpentUse, 0, 20},
+	{"crescendoMaximumSpellPower", &DoubleCastPolicy::crescendoMaximumSpellPower, 0, 100},
 	{"cleansingWeaveEffects", &DoubleCastPolicy::cleansingWeaveEffects, 0, 5},
 	{"grandWeavingAdditionalUses", &DoubleCastPolicy::grandWeavingAdditionalUses, 0, 5},
 	{"spellstormManaReductionPercent", &DoubleCastPolicy::spellstormManaReductionPercent, 0, 90},

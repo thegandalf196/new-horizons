@@ -28,6 +28,7 @@ struct DLL_LINKAGE DoubleCastPolicy
 	int32_t arcaneCycleRoundInterval = 0;
 	int32_t afterglowAdditionalRounds = 0;
 	int32_t crescendoSpellPowerPerSpentUse = 0;
+	int32_t crescendoMaximumSpellPower = 0;
 	int32_t cleansingWeaveEffects = 0;
 	int32_t grandWeavingAdditionalUses = 0;
 	int32_t spellstormManaReductionPercent = 0;

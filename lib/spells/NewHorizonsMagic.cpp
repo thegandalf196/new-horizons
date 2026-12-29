@@ -13,6 +13,7 @@
 #include "../battle/NewHorizonsElementalAttunement.h"
 #include "NewHorizonsShadowMagnitudes.h"
 #include "NewHorizonsMagicInternal.h"
+#include "SpellCostDiscount.h"
 #include "NewHorizonsMagicPresentation.h"
 #include "NewHorizonsImplosion.h"
 #include "NewHorizonsTheChosen.h"
@@ -376,7 +377,7 @@ bool dispelUsesNewHorizonsRules(const JsonNode & rules)
 
 bool sorrowRulesEnabled(const JsonNode & rules, const SpellID spell)
 {
-	constexpr std::array<int, 4> expectedCosts{4, 4, 4, 4};
+	constexpr std::array<int, 4> expectedCosts{2, 2, 2, 2};
 	return canonicalShadowStatusSpellRulesEnabled(
 		rules, spellVariantBase(rules, spell), SpellID(SpellID::SORROW), "core:sorrow", expectedCosts);
 }
@@ -389,7 +390,7 @@ bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
 		|| !rules["spells"].isStruct())
 		return false;
 
-	constexpr std::array<int, 4> expectedCosts{12, 12, 12, 12};
+	constexpr std::array<int, 4> expectedCosts{6, 6, 6, 6};
 	const auto found = rules["spells"].Struct().find(std::string(SHADOW_GIFT_SPELL));
 	if(found == rules["spells"].Struct().end() || !found->second.isStruct())
 		return false;
@@ -431,7 +432,7 @@ bool vampirismEnabled(const JsonNode & rules, const SpellID spell)
 		return false;
 
 	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 15, 15))
+		if(!integer(cost, 8, 8))
 			return false;
 
 	return true;
@@ -476,7 +477,7 @@ bool reanimateEnabled(const JsonNode & rules, const SpellID spell)
 		return false;
 
 	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 16, 16))
+		if(!integer(cost, 8, 8))
 			return false;
 
 	return true;
@@ -504,12 +505,12 @@ bool soulReaperEnabled(const JsonNode & rules, const SpellID spell)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !damage.isStruct() || damage.Struct().size() != 2
 		|| !integer(damage["base"], 60, 60)
-		|| !integer(damage["powerCoefficient"], 14, 14)
+		|| !integer(damage["powerCoefficient"], 30, 30)
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
 
 	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 21, 21))
+		if(!integer(cost, 11, 11))
 			return false;
 
 	return true;
@@ -539,7 +540,7 @@ bool doomRulesEnabled(const JsonNode & rules, const SpellID spell)
 		return false;
 
 	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 25, 25))
+		if(!integer(cost, 13, 13))
 			return false;
 
 	return true;
@@ -590,13 +591,13 @@ int64_t hexOfPainFlatDamage(int32_t spellPower, int32_t coefficientBasisPoints, 
 {
 	const int coefficient = painweaver ? coefficientBasisPoints * 120 / 100 : coefficientBasisPoints;
 	return 15 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		7LL * std::max(0, spellPower), 10, coefficient, empowerPercent, specialtyPercent);
+		3LL * std::max(0, spellPower), 4, coefficient, empowerPercent, specialtyPercent);
 }
 
 int64_t plagueTickDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t specialtyPercent)
 {
 	return 25 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		8LL * std::max(0, spellPower), 10, coefficientBasisPoints, 0, specialtyPercent);
+		3LL * std::max(0, spellPower), 4, coefficientBasisPoints, 0, specialtyPercent);
 }
 
 bool hasReanimatorPerk(const CGHeroInstance * hero)
@@ -646,7 +647,7 @@ std::optional<int64_t> reanimateHealingPool(const JsonNode & rules, const CGHero
 
 bool curseRulesEnabled(const JsonNode & rules, const SpellID spell)
 {
-	constexpr std::array<int, 4> expectedCosts{4, 4, 3, 3};
+	constexpr std::array<int, 4> expectedCosts{2, 2, 2, 2};
 	return canonicalShadowStatusSpellRulesEnabled(
 		rules, spellVariantBase(rules, spell), SpellID(SpellID::CURSE), "core:curse", expectedCosts);
 }
@@ -1087,9 +1088,9 @@ void validateRules(const JsonNode & rules)
 				&& integer(terrain["movementCost"], 1, 1), "Earthquake terrain geometry/lifetime/cost");
 			require(integer(terrain["structuralDamage"], 1, 10000), "Earthquake prototype structural damage");
 			require(integer(terrain["baseSections"], 2, 2) && integer(terrain["maxSections"], 4, 4)
-				&& integer(terrain["powerPerSection"], 80, 80), "Earthquake section-count formula");
-			require(integer(terrain["baseDamage"], 30, 30) && integer(terrain["powerNumerator"], 4, 4)
-				&& integer(terrain["powerDivisor"], 5, 5), "Earthquake field damage formula");
+				&& integer(terrain["powerPerSection"], 4, 4), "Earthquake section-count formula");
+			require(integer(terrain["baseDamage"], 30, 30) && integer(terrain["powerNumerator"], 15, 15)
+				&& integer(terrain["powerDivisor"], 1, 1), "Earthquake field damage formula");
 		}
 		if(data.Struct().contains("variant"))
 		{
@@ -1770,8 +1771,7 @@ int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int rank)
 	require(listedCostMultiplier >= 1, "spell cost multiplier must be positive");
 	require(rank >= MasteryLevel::NONE && rank <= MasteryLevel::EXPERT, "invalid Wisdom rank");
 	const int64_t multiplied = static_cast<int64_t>(listedCost) * listedCostMultiplier;
-	const int discountPercent = 10 * rank;
-	return static_cast<int>(std::max<int64_t>(1, (multiplied * (100 - discountPercent) + 99) / 100));
+	return std::max(1, spellCostDiscount::apply(multiplied, 100 - 10 * rank));
 }
 
 int wisdomRank(const CGHeroInstance * hero)

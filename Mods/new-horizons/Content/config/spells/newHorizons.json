@@ -2914,8 +2914,8 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Deal 60 + 1.4 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
-				"cost" : 21,
+				"description" : "Deal 60 + 30 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
+				"cost" : 11,
 				"power" : 0,
 				"battleEffects" : {
 					"directDamage" : {"type" : "damage"}
@@ -2924,8 +2924,8 @@
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Deal 60 + 1.4 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
-				"cost" : 21,
+				"description" : "Deal 60 + 30 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
+				"cost" : 11,
 				"power" : 0,
 				"battleEffects" : {
 					"directDamage" : {"type" : "damage"}
@@ -2934,8 +2934,8 @@
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Deal 60 + 1.4 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
-				"cost" : 21,
+				"description" : "Deal 60 + 30 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
+				"cost" : 11,
 				"power" : 0,
 				"battleEffects" : {
 					"directDamage" : {"type" : "damage"}
@@ -2944,8 +2944,8 @@
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Deal 60 + 1.4 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
-				"cost" : 21,
+				"description" : "Deal 60 + 30 x Spell Power + 40% of one enemy stack's missing aggregate Health as Shadow damage. Shadow School and Spellcraft ranks strengthen only the Spell Power term. If the stack remains at or below 10% of its maximum aggregate Health after damage, destroy its surviving creatures.",
+				"cost" : 11,
 				"power" : 0,
 				"battleEffects" : {
 					"directDamage" : {"type" : "damage"}

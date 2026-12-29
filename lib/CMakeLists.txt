@@ -2501,6 +2501,7 @@ set(lib_MAIN_HEADERS
 	spells/ProxyCaster.h
 	spells/SpellAnimationItem.h
 	spells/SpellCostBreakdown.h
+	spells/SpellCostDiscount.h
 	spells/SpellSchoolHandler.h
 	spells/TargetCondition.h
 	spells/ViewSpellInt.h

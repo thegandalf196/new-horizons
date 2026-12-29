@@ -434,15 +434,15 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_soul_reaper_has_shadow_finisher_data_and_original_art(self):
         row = self.rules['spells']['new-horizons:soulReaper']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (5, [21, 21, 21, 21]))
-        self.assertEqual(row['directDamage'], {'base': 60, 'powerCoefficient': 14})
+        self.assertEqual((row['level'], row['costs']), (5, [11, 11, 11, 11]))
+        self.assertEqual(row['directDamage'], {'base': 60, 'powerCoefficient': 30})
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['soulReaper']
         self.assertEqual((spell['name'], spell['targetType']), ('Soul Reaper', 'CREATURE'))
         self.assertEqual(spell['targetCondition'], {})
         self.assertTrue(all(spell['flags'][flag]
                             for flag in ('offensive', 'damage', 'negative')))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 21)
+            self.assertEqual(level['cost'], 11)
             self.assertEqual(level['battleEffects']['directDamage']['type'], 'damage')
             self.assertFalse(level['targetModifier']['smart'])
         for role, size in (('iconBook', 44), ('iconScroll', 32),
@@ -988,7 +988,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         arrow = self.rules['spells']['core:magicArrow']
         self.assertEqual(arrow['schools'], ['new-horizons:sorcery'])
         self.assertEqual(arrow['level'], 1)
-        self.assertEqual(arrow['directDamage'], {'base': 20, 'powerCoefficient': 10})
+        self.assertEqual(arrow['directDamage'], {'base': 20, 'powerCoefficient': 20})
         self.assertEqual({name for name, spell in self.rules['spells'].items()
                           if 'directDamage' in spell}, {
                               'core:armageddon',

@@ -50,8 +50,9 @@ std::optional<int64_t> directSpellRawPotential(const CGHeroInstance & hero, cons
 	{
 		if(!spell.getJsonKey().starts_with("core:"))
 			return std::nullopt; // No generic base-to-effect assumption for custom families.
-		const DirectDamageFormula fallback{spell.getLevelPower(std::clamp(hero.getEffectLevel(&spell), 0, 3)), spell.getBasePower()};
-		raw = fallback.evaluateBasisPoints(power, divisor, damageCoefficient, empower, specialty);
+		raw = spell.getLevelPower(std::clamp(hero.getEffectLevel(&spell), 0, 3))
+			+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(static_cast<int64_t>(spell.getBasePower()) * power,
+				divisor, damageCoefficient, empower, specialty);
 	}
 	return std::max<int64_t>(0, raw);
 }

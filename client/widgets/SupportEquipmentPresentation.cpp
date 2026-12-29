@@ -40,10 +40,11 @@ std::string cart(FactionID faction, int siege)
 		return "While the Hellforge stands, Gog and Magog shots ignite the primary target's hex. If that stack ends its next turn on the burning hex, it takes "
 			+ formatBasisPoints(hellforgeBasisPoints(siege)) + " of the HP removed by the shot as Fire damage.";
 	if(faction == FactionID::NECROPOLIS)
-		return "While the Reliquary stands, each enemy creature killed adds a soul. The hero gains Spell Power equal to "
-			+ formatBasisPoints(10000 + int64_t{std::max(0, siege)} * 10000 / 60) + " of the souls, up to "
+		return "While the Reliquary stands, each enemy creature killed adds a soul. The hero gains 1 Spell Power for every "
+			+ std::to_string(SOULS_PER_SPELL_POWER) + " souls, each soul counting for "
+			+ formatBasisPoints(10000 + int64_t{std::max(0, siege)} * 10000 / 60) + ", up to "
 			+ formatBasisPoints(5000 + int64_t{std::max(0, siege)} * 10000 / 120)
-			+ " of battle-start Spell Power. The bonus is lost when the Reliquary is destroyed.";
+			+ " of battle-start Spell Power, rounded up. The bonus is lost when the Reliquary is destroyed.";
 	if(faction == FactionID::DUNGEON)
 		return "While the Obelisk stands, Medusae and Medusa Queens replace their shot with a ranged gaze that uses no ammunition, ignores distance penalty, still takes obstacle penalty, and has a "
 			+ formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " chance to petrify.";

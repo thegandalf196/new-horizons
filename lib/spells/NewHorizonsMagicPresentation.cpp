@@ -15,6 +15,7 @@
 #include "ISpellMechanics.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsImplosion.h"
 #include "../GameLibrary.h"
@@ -76,9 +77,9 @@ bool describeEarthquake(std::string & result, const CGHeroInstance * hero, const
 		const auto & parameters = hero->getMagicRules()["spells"]["core:earthquake"]["earthquake"];
 		const int structuralDamage = parameters["structuralDamage"].Integer() * (geomancer ? 125 : 100) / 100;
 		result = "Siege: select an intact fortification section. Damages that section and the nearest eligible "
-			"wall, gate or tower sections, up to min(4, 2 + floor(scaled Spell Power / 80)). Each loses "
+			"wall, gate or tower sections, up to min(4, 2 + floor(Spell Power / 4)). Each loses "
 			+ std::to_string(structuralDamage) + " structural HP. Field combat: select a radius-2 area. "
-			"Grounded stacks on either side take 30 + 0.8 x scaled Spell Power damage before defenses. "
+			"Grounded stacks on either side take 30 + 15 x Spell Power damage before defenses. "
 			"Fractured Ground lasts " + std::to_string(geomancer ? 4 : 3)
 			+ " rounds before eligible duration extensions; each entered hex costs one extra movement point. "
 			"Flying travel ignores this cost. No Initiative, Attack, Defense or retaliation penalty. "
@@ -96,9 +97,9 @@ bool describeMisfortune(std::string & result, const CGHeroInstance * hero, const
 		&& spellAllowedBySavedRoster(hero->getMagicRules(), spell->getId()))
 	{
 		result = "Target one enemy stack. Positive Luck cannot trigger; negative Luck is unchanged. "
-			"Favorable random creature abilities use max(25%, 75% - 0.25% x scaled Spell Power) "
+			"Favorable random creature abilities use max(25%, 75% - 5% x Spell Power) "
 			"of their normal probability. Deterministic abilities remain deterministic. "
-			"Ordinary duration is min(4, 3 + floor(scaled Spell Power / 80)) rounds, "
+			"Ordinary duration is min(4, 3 + floor(Spell Power / 4)) rounds, "
 			"before eligible cast-specific duration extensions. School rank and Spellcraft scale "
 			"only the Spell Power terms, not the fixed base or the 25% floor.";
 		if(hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.misfortuneWeaver"))
@@ -157,7 +158,7 @@ bool describeForgetfulness(std::string & result, const CGHeroInstance * hero, co
 		result = "Target one enemy stack. It may only move, make basic melee attacks, Wait and Defend. "
 			"Shooting, activated abilities, special attacks, triggered creature abilities and creature spellcasting "
 			"are suppressed. Ordinary retaliation and structural creature properties remain unchanged. "
-			"Duration = min(3, 1 + floor(scaled Spell Power / 80)) rounds before eligible duration extensions. "
+			"Duration = min(3, 1 + floor(Spell Power / 4)) rounds before eligible duration extensions. "
 			"School rank scales the Spell Power term, not the fixed base or cap; Expert never makes this a mass spell.";
 		if(hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.mindbreaker"))
 			result += " Mindbreaker also suppresses intrinsic passive offensive abilities for this duration.";
@@ -174,7 +175,7 @@ bool describeImplosion(std::string & result, const CGHeroInstance * hero, const 
 		result = "Deals min(" + std::to_string(profile.maximumBasisPoints / 100.0)
 			+ "%, " + std::to_string(profile.baseBasisPoints / 100.0)
 			+ "% + " + std::to_string(profile.powerBasisPointsPerSpellPower / 100.0)
-			+ "% x scaled Spell Power) of the target's current aggregate Health before magical defenses. "
+			+ "% x Spell Power) of the target's current aggregate Health before magical defenses. "
 			"School rank scales only the Spell Power term, not the base or cap. "
 			"After resolved damage, other living stacks within " + std::to_string(profile.pullRadius)
 			+ " hexes are pulled one legal hex closer. Closest stacks move first, then clockwise from northeast. "
@@ -189,7 +190,7 @@ bool describePoison(std::string & result, const CGHeroInstance * hero, const spe
 	if(hero && physicalPoisonEnabled(hero->getMagicRules(), spell->getId()))
 	{
 		result = "Target one enemy living stack. It suffers physical Poison damage on its next three activations: "
-			"20 + 0.5 x Spell Power, then 1.5x and 2x that amount. Nature rank scales only the Spell Power term. "
+			"20 + 10 x Spell Power, then 1.5x and 2x that amount. Nature rank scales only the Spell Power term. "
 			"The affliction does not spread; Cure removes it, while Dispel does not.";
 		return true;
 	}
@@ -275,13 +276,13 @@ bool describeSorrow(std::string & result, const CGHeroInstance * hero, const spe
 		const bool mass = spellVariantBase(rules, spell->getId()) != spell->getId();
 		result = std::string(mass ? "Targets every eligible enemy stack for " : "Targets one enemy stack for ") + std::to_string(duration)
 			+ (duration == 1 ? " round. " : " rounds. ")
-			+ "Morale penalty = min(3, 1 + floor(scaled raw Hero Spell Power / 70)). "
+			+ "Morale penalty = min(3, 1 + floor(Spell Power / 4)). "
 			"Saved v3 Shadow rank scales the Spell Power term by 100% / 115% / 130% / 145% at no rank / Basic / "
 			"Advanced / Expert; Spellcraft efficiency multiplies the School factor. "
 			+ std::string(mass ? "The Mass cast affects every eligible enemy stack. " : "The ordinary cast is single-target at every rank. ")
 			+ "Current Shadow School factor: "
 			+ std::to_string(schoolCoefficient) + "%; combined School and Spellcraft factor: "
-			+ percentFromBasisPoints(combinedCoefficient) + ". At Spell Power " + std::to_string(spellPower)
+			+ percentFromBasisPoints(combinedCoefficient) + ". At Spell Power " + std::to_string(spellPower / heroAttributes::RATING_PER_POINT)
 			+ ", the ordinary penalty is -" + std::to_string(penalty) + " Morale. "
 			"Morale remains subject to the global legal range.";
 		if(duration > SORROW_BASE_DURATION_ROUNDS)

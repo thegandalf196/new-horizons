@@ -86,8 +86,8 @@ class NativeRedesignDataTest(unittest.TestCase):
     def test_arrow_coefficient_and_ordinary_price_are_explicit(self):
         arrow = self.magic["spells"]["core:magicArrow"]
         self.assertEqual(arrow["magicArrow"], {"version": 1})
-        self.assertEqual(arrow["directDamage"], {"base": 20, "powerCoefficient": 10})
-        self.assertEqual(arrow["costs"], [4, 4, 4, 4])
+        self.assertEqual(arrow["directDamage"], {"base": 20, "powerCoefficient": 20})
+        self.assertEqual(arrow["costs"], [2, 2, 2, 2])
         self.assertNotIn("elementalTag", arrow)
         overcharger = next(row for row in self.perks["skills"]["new-horizons:sorceryMagic"]["perks"]
                            if row["id"].endswith(".overcharger"))

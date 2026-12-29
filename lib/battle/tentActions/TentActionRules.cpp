@@ -92,7 +92,7 @@ int64_t grovePool(int supply)
 
 int32_t arcaneWardMana(int supply)
 {
-	return 1 + nonNegative(supply) / 20;
+	return 1 + nonNegative(supply) / 40;
 }
 
 int64_t painAltarBudget(int supply)
@@ -140,7 +140,7 @@ int64_t witchHutTreatment(int supply)
 
 int32_t witchHutSpellPower(int supply)
 {
-	return nonNegative(supply);
+	return nonNegative(supply) / 20;
 }
 
 int32_t yurtTonicBasisPoints(int supply)

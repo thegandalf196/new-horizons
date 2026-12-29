@@ -597,7 +597,7 @@
 				"projectTrackVersion": 2,
 				"terrainProvisioningVersion": 1,
 				"terrainProvisioningTilesPerStep": 6,
-				"cisternBufferPerStep": 2,
+				"cisternBufferPerStep": 1,
 				"hallIncomePercent": 50,
 				"hallCostPercent": 50,
 				"interregnumDays": 7,

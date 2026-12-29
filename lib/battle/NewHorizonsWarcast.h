@@ -38,8 +38,8 @@ inline constexpr int KINDLED_DAMAGE_PERCENT = 5;
 inline constexpr int WARDED_REDUCTION_BASIS_POINTS = 1500;
 inline constexpr int STEEL_DEFENSE_IGNORE_PERCENT = 15;
 inline constexpr int OPENING_SPELL_DAMAGE_PERCENT = 20;
-inline constexpr int MEDITATION_MANA = 3;
-inline constexpr int FIELD_ENCHANTER_MANA = 2;
+inline constexpr int MEDITATION_MANA = 2;
+inline constexpr int FIELD_ENCHANTER_MANA = 1;
 
 /// Base share of the Order effect by Warcasting rank (0 when untrained).
 DLL_LINKAGE int rankPercent(int rank);

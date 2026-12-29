@@ -41,6 +41,12 @@ const FactionProgram * programFor(ProjectType type)
 	return found == factionPrograms.end() ? nullptr : &*found;
 }
 
+/// Permanent Spell Power that the program adds to the building's own.
+int fireAdeptsSpellPower(int rank)
+{
+	return rank >= 3 ? 1 : 0;
+}
+
 std::string change(const std::string & what, int before, int after, const std::string & unit = "")
 {
 	return what + " " + std::to_string(before) + unit + " -> " + std::to_string(after) + unit + ".";
@@ -59,7 +65,8 @@ std::string programEffect(ProjectType type, int rank)
 			return rank < 3 ? change("The Fountain's blessing lasts combats:", rank, rank + 1)
 				: "The Fountain's blessing gives +3 Luck for its three combats.";
 		case ProjectType::FIRE_ADEPTS:
-			return change("Order of Fire training: extra permanent Spell Power +", rank - 1, rank);
+			return change("Order of Fire training: extra permanent Spell Power +",
+				fireAdeptsSpellPower(rank - 1), fireAdeptsSpellPower(rank)) + " Rank 3 gives +1.";
 		case ProjectType::INFERNAL_PACT:
 			return change("Devilish Presence: extra enemy Luck -", rank - 1, rank);
 		case ProjectType::AMPLIFIER_ATTUNEMENT:
@@ -144,7 +151,7 @@ int pilgrimageLuck(const CGTownInstance & town, int ordinary)
 
 int fireAdeptsSpellPower(const CGTownInstance & town)
 {
-	return rankOf(town, ProjectType::FIRE_ADEPTS);
+	return fireAdeptsSpellPower(rankOf(town, ProjectType::FIRE_ADEPTS));
 }
 
 int infernalPactLuck(const CGTownInstance & town)

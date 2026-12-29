@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "ItemSpellRules.h"
+#include "SpellCostDiscount.h"
 
 #include "CSpell.h"
 #include "NewHorizonsMagic.h"
@@ -105,8 +106,7 @@ int32_t reducedCost(const CGHeroInstance & hero, const spells::Spell & spell, in
 		int64_t percent = 100 + forSchoolOrAll(hero, spell, BonusType::SPELL_COST_PERCENTAGE);
 		if(ownPrice)
 			percent += hero.valOfBonuses(BonusType::SINGLE_SPELL_COST, BonusSubtypeID(spell.getId()));
-		percent = std::max<int64_t>(0, percent);
-		result = (result * percent + 99) / 100;
+		result = spellCostDiscount::apply(result, std::max<int64_t>(0, percent));
 	}
 	if(hero.hasBonusOfType(BonusType::ELEMENT_SPELL_COST))
 		if(const auto * definition = spell.getId().toSpell(); definition && definition->getDamageElement() != SpellDamageElement::NONE)

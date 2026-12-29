@@ -288,12 +288,12 @@ class MagicV2DataTest(unittest.TestCase):
         validator = Draft4Validator(self.v3, registry=self.registry)
         row = self.v3_rules['spells']['core:earthquake']
         self.assertEqual(row['level'], 3)
-        self.assertEqual(row['costs'], [12] * 4)
+        self.assertEqual(row['costs'], [6] * 4)
         self.assertEqual(row['earthquake'], {
             'radius': 2, 'duration': 3, 'movementCost': 1,
             'structuralDamage': 100, 'baseSections': 2, 'maxSections': 4,
-            'powerPerSection': 80, 'baseDamage': 30,
-            'powerNumerator': 4, 'powerDivisor': 5,
+            'powerPerSection': 4, 'baseDamage': 30,
+            'powerNumerator': 15, 'powerDivisor': 1,
         })
         for field, invalid in (('radius', 3), ('duration', 0),
                                ('structuralDamage', 0), ('movementCost', 2)):

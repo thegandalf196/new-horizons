@@ -57,6 +57,9 @@ DLL_LINKAGE int prismBasisPoints(int supply);
 /// Arcane Capacitor: 5 + 0.10 x S percentage points of Magical Damage Reduction per landed Mage shot.
 DLL_LINKAGE int capacitorShredBasisPoints(int supply);
 /// Soul Reliquary: floor(souls x (1 + S/60)) Spell Power, at most floor(battle-start Spell Power x (0.50 + S/120)).
+inline constexpr int SOULS_PER_SPELL_POWER = 20;
+/// Most Spell Power that souls can give: half of the hero's own and more with Supply, rounded up.
+DLL_LINKAGE int reliquaryMaximumSpellPower(int battleStartSpellPower, int supply);
 DLL_LINKAGE int reliquarySpellPower(int souls, int battleStartSpellPower, int supply);
 /// The hero's current Reliquary Spell Power in this battle: zero once the Reliquary is destroyed.
 DLL_LINKAGE int reliquarySpellPower(const CBattleInfoCallback & battle, const CGHeroInstance & hero);

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsPlacementPower.h"
 #include "ISpellMechanics.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../json/JsonNode.h"
 namespace newHorizonsMagic
 {
@@ -22,14 +23,15 @@ int64_t transfigureHitPoints(int32_t power, int32_t coefficient, int32_t empower
 int32_t earthquakeSectionCount(const JsonNode & profile, int32_t power, int32_t coefficient, int32_t empower)
 {
 	const auto extra = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(std::max<int64_t>(0, power),
-		profile["powerPerSection"].Integer(), coefficient, empower);
+		profile["powerPerSection"].Integer() * heroAttributes::RATING_PER_POINT, coefficient, empower);
 	return static_cast<int32_t>(profile["baseSections"].Integer() + std::min<int64_t>(extra,
 		profile["maxSections"].Integer() - profile["baseSections"].Integer()));
 }
 int64_t earthquakeRawDamage(const JsonNode & profile, int32_t power, int32_t coefficient, int32_t empower)
 {
 	return profile["baseDamage"].Integer() + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		profile["powerNumerator"].Integer() * power, profile["powerDivisor"].Integer(), coefficient, empower);
+		profile["powerNumerator"].Integer() * power,
+		profile["powerDivisor"].Integer() * heroAttributes::RATING_PER_POINT, coefficient, empower);
 }
 int64_t earthquakeStructuralDamage(int32_t base, bool geomancer)
 {

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "NewHorizonsWisdom.h"
 #include "NewHorizonsMagic.h"
+#include "SpellCostDiscount.h"
 #include "../battle/IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -9,12 +10,17 @@
 #include <algorithm>
 namespace newHorizonsWisdom
 {
+namespace
+{
+constexpr int64_t MANA_CONSERVATION_MAXIMUM = 10;
+}
+
 int32_t familiarityCost(int32_t ordinary, uint32_t prior)
 {
 	if(ordinary <= 0)
 		return ordinary;
 	const int64_t percent = 100 - 5 * std::min<uint32_t>(20, prior);
-	return static_cast<int32_t>(std::max<int64_t>(1, (static_cast<int64_t>(ordinary) * percent + 99) / 100));
+	return spellCostDiscount::apply(ordinary, percent);
 }
 int32_t effectivenessBonusPercent(const CGHeroInstance * hero, const IBattleInfo & battle, BattleSide side, SpellID spell)
 {
@@ -51,7 +57,7 @@ int32_t conservationRecovery(const CGHeroInstance & hero, int64_t spent)
 	if(spent <= 0 || !newHorizonsMagic::spellPointRulesActive(hero.getMagicRules())
 		|| !hero.hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.manaConservation"))
 		return 0;
-	return static_cast<int32_t>(std::min<int64_t>(std::min<int64_t>(20, spent / 5),
+	return static_cast<int32_t>(std::min<int64_t>(std::min<int64_t>(MANA_CONSERVATION_MAXIMUM, spent / 5),
 		std::max<int64_t>(0, static_cast<int64_t>(hero.manaLimit()) - hero.getNormalSpellPoints())));
 }
 int32_t fastingRecovery(const CGHeroInstance & hero, bool victorious, bool completedHeroCast)

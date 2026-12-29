@@ -11,13 +11,13 @@ class IBonusBearer;
 namespace homelandRegalia
 {
 /// Consecrated Arms: Faith for the strength of prayers, and rounds of the first prayer of a battle.
-inline constexpr int PRAYER_FAITH = 48;
+inline constexpr int PRAYER_FAITH = 2;
 inline constexpr int FIRST_PRAYER_ROUNDS = 1;
 /// Sylvan Tactics: damage of ambush strikes, percent, and places to hide in the first round.
 inline constexpr int AMBUSH_DAMAGE_PERCENT = 16;
 inline constexpr int FIRST_ROUND_HIDING_PLACES = 1;
 /// Metamagic: Spell Power of each second spell, and double casts in a battle.
-inline constexpr int SECOND_SPELL_POWER = 12;
+inline constexpr int SECOND_SPELL_POWER = 2;
 inline constexpr int DOUBLE_CASTS = 1;
 /// Shroud of Nighon: damage of flanking attacks, percent, and Resistance of the attacker after one, basis points.
 inline constexpr int FLANKING_DAMAGE_PERCENT = 16;

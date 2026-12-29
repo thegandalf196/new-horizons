@@ -26,7 +26,7 @@ constexpr std::pair<std::string_view, std::string_view> damageSpells[] = {
 		"Destroys ordinary obstacles there; fortifications there suffer %STRUCTURE%% of that damage."},
 	{"core:armageddon", "Deals %DAMAGE% damage to every creature on the battlefield, including allies. "
 		"Destroys all ordinary obstacles; every fortification section suffers %STRUCTURE%% of that damage."},
-	{"core:landMine", "Place concealed mines on the hexes you select: two, three from 100 scaled Spell Power, four from 200. "
+	{"core:landMine", "Place concealed mines on the hexes you select: two, three from 5 Spell Power, four from 10. "
 		"A mine deals %DAMAGE% fire damage to an enemy stack that steps on it, and is then spent."},
 	{"core:fireWall", "Place fire on three hexes you select. It burns for three rounds before duration bonuses "
 		"and deals %DAMAGE% fire damage to creatures that cross it or stand in it."},
@@ -51,7 +51,7 @@ bool describeDamage(std::string & result, const JsonNode & rules, const spells::
 			return false;
 		result = std::string(text);
 		boost::replace_first(result, "%DAMAGE%", std::to_string(formula->base) + " + "
-			+ fixedPointFromScaledValue(formula->powerCoefficient, 1) + " x scaled Spell Power");
+			+ std::to_string(formula->powerCoefficient) + " x Spell Power");
 		boost::replace_first(result, "%STRUCTURE%", std::to_string(havocFortificationDamagePercent(rules, spell->getId())));
 		result += " School rank strengthens only the Spell Power part.";
 		return true;

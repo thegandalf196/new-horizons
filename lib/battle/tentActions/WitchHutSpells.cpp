@@ -12,6 +12,7 @@
 #include "../../spells/ISpellMechanics.h"
 #include "../../GameLibrary.h"
 #include "../../modding/IdentifierStorage.h"
+#include "../../entities/hero/HeroAttributeScale.h"
 #include "../../modding/ModScope.h"
 #include <array>
 
@@ -31,7 +32,7 @@ std::vector<SpellID> witchHutSpellPool()
 void configureWitchHutCast(spells::BattleCast & cast, int spellPower)
 {
 	cast.setSpellLevel(1);
-	cast.setEffectPower(spellPower);
+	cast.setEffectPower(spellPower * heroAttributes::RATING_PER_POINT);
 }
 
 std::vector<SpellID> witchHutBuffs(const CBattleInfoCallback & battle,

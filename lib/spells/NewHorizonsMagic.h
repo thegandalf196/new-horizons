@@ -66,7 +66,7 @@ constexpr int DOOM_BASE_CRIPPLING_PERCENT = 35;
 constexpr int DOOM_MAX_CRIPPLING_PERCENT = 60;
 constexpr int DOOM_SPELL_POWER_TERM_NUMERATOR = 3;
 constexpr int DOOM_SPELL_POWER_TERM_DIVISOR = 20;
-constexpr int SORROW_SPELL_POWER_PER_MORALE = 70;
+constexpr int SORROW_SPELL_POWER_PER_MORALE = 80;
 constexpr int SORROW_BASE_MORALE_PENALTY = 1;
 constexpr int SORROW_MAX_MORALE_PENALTY = 3;
 constexpr int VAMPIRISM_BASE_DURATION_ROUNDS = 3;
@@ -85,7 +85,7 @@ constexpr int QUICKSAND_SPELL_POWER_PER_PATCH_V3 = 60;
 constexpr int DIRECT_DAMAGE_POWER_DIVISOR = 10;
 constexpr int RESURRECTION_RESTORATION_VERSION = 1;
 constexpr int RESURRECTION_LEVEL = 5;
-constexpr int RESURRECTION_MANA_COST = 22;
+constexpr int RESURRECTION_MANA_COST = 11;
 constexpr int RESURRECTION_BASE_POOL_HP = 100;
 constexpr int RESURRECTION_SPELL_POWER_HP_PER_POINT = 4;
 inline constexpr std::string_view HAVOC_STORMCALLER = "new-horizons:havocMagic.stormcaller";
@@ -113,7 +113,7 @@ inline constexpr std::string_view SPELLCRAFT_GRAND_FORMULA = "new-horizons:spell
 inline constexpr std::string_view SPELLCRAFT_COUNTERPRESSURE = "new-horizons:spellcraft.counterpressure";
 constexpr int SPELLCRAFT_COUNTERPRESSURE_BONUS_PERCENT = 20;
 inline constexpr std::string_view SPELLCRAFT_EMPOWER_SPELL = "new-horizons:spellcraft.empowerSpell";
-constexpr int SPELLCRAFT_EMPOWER_MANA_THRESHOLD = 12;
+constexpr int SPELLCRAFT_EMPOWER_MANA_THRESHOLD = 6;
 constexpr int SPELLCRAFT_EMPOWER_BONUS_PERCENT = 25;
 inline constexpr std::string_view NATURE_POISON_SPELL = "new-horizons:poison";
 inline constexpr std::string_view NATURE_REGENERATION_SPELL = "new-horizons:regeneration";
@@ -327,7 +327,7 @@ DLL_LINKAGE int spellPowerCoefficientBasisPoints(const JsonNode & rules, const C
 	SpellID spell, int additionalSpellPowerComponentPercent = 0);
 /// Saved-v3 Sorrow's positive Morale penalty magnitude, or nullopt for legacy,
 /// missing, or non-canonical saved spell rows. The School × Spellcraft factors,
-/// Empower scales raw Hero Spell Power before the final /70
+/// Empower scales raw Hero Spell Power before the final /80
 /// floor. Sorrow deliberately ignores the legacy primary-growth divisor.
 DLL_LINKAGE std::optional<int> sorrowMoralePenalty(const JsonNode & rules, const CGHeroInstance * hero,
 	SpellID spell, int32_t rawSpellPower,

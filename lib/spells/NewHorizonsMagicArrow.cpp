@@ -4,6 +4,7 @@
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <array>
 #include <limits>
@@ -13,7 +14,10 @@ namespace newHorizonsMagic
 {
 namespace
 {
-constexpr std::array<int32_t, 7> SURCHARGES{0, 8, 26, 46, 71, 101, 136};
+constexpr int32_t ORDINARY_COST = 2;
+constexpr int32_t POWER_COEFFICIENT = 20;
+constexpr int32_t SPELL_POWER_PER_OVERCHARGE = 3;
+constexpr std::array<int32_t, 7> SURCHARGES{0, 4, 13, 23, 36, 51, 68};
 
 const JsonNode & arrowRow(const JsonNode & rules)
 {
@@ -58,9 +62,9 @@ void validateMagicArrowSpellRow(const JsonNode & rules, std::string_view identit
 	if(identity != "core:magicArrow" || !integer(rules["rulesetVersion"], SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 		|| !marker.isStruct() || marker.Struct().size() != 1 || !integer(marker["version"], 1)
 		|| !sorcery(row) || !integer(row["level"], 1) || !formula || formula->base != 20
-		|| formula->powerCoefficient != 10 || !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| formula->powerCoefficient != POWER_COEFFICIENT || !row["costs"].isVector() || row["costs"].Vector().size() != 4
 		|| !std::all_of(row["costs"].Vector().begin(), row["costs"].Vector().end(),
-			[](const JsonNode & cost) { return integer(cost, 4); }))
+			[](const JsonNode & cost) { return integer(cost, ORDINARY_COST); }))
 		throw std::runtime_error("Unsupported New Horizons Magic Arrow charge profile");
 }
 
@@ -102,7 +106,7 @@ int magicArrowMaxOvercharge(const JsonNode & rules, SpellID spell, int32_t rawSp
 		return 0;
 	if(rawSpellPower < 0 || !validModifiers(modifiers))
 		throw std::invalid_argument("Invalid Magic Arrow charge capacity");
-	return std::min(5, 2 + rawSpellPower / 50) + modifiers.maximumBonus;
+	return std::min(5, 2 + rawSpellPower / (SPELL_POWER_PER_OVERCHARGE * heroAttributes::RATING_PER_POINT)) + modifiers.maximumBonus;
 }
 
 int magicArrowMaxOvercharge(const JsonNode & rules, SpellID spell, const CGHeroInstance & hero)
@@ -158,9 +162,11 @@ std::optional<int64_t> magicArrowDamageBasisPoints(const JsonNode & rules, Spell
 	const int maximum = magicArrowMaxOvercharge(rules, spell, capPower < 0 ? spellPower : capPower, modifiers);
 	if(overcharge < 0 || overcharge > maximum)
 		return std::nullopt;
-	// P is the raw rating. School/Spellcraft and accepted component bonuses
-	// scale that term once, while the fixed twenty never enters a multiplier.
-	return DirectDamageFormula{20, 1 + overcharge}.evaluateBasisPoints(spellPower, 1,
+	// School/Spellcraft and accepted component bonuses scale the Spell Power term
+	// once, while the fixed twenty never enters a multiplier. The caster's divisor is
+	// not used: a creature's spell power counts as a rating here.
+	return DirectDamageFormula{20, POWER_COEFFICIENT * (1 + overcharge)}.evaluateBasisPoints(spellPower,
+		heroAttributes::RATING_PER_POINT / heroAttributes::POWER_STEPS_PER_POINT,
 		coefficientBasisPoints, empowerPercent, damageSpecialtyPercent);
 }
 

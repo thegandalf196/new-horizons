@@ -24,9 +24,15 @@ const BonusSourceID drillSource()
 	return BonusSourceID(Obj(Obj::TOWN));
 }
 
+/// One point from rank 1, two from rank 3 and three at rank 5.
+int drillPoints(const CGTownInstance & town, int rank)
+{
+	return (std::max(0, rank) + 1) / 2 * detail::balance(*town.cb, "armoryDrillsSkillPerRank", 1);
+}
+
 int drillSkill(const CGTownInstance & town)
 {
-	return activeExpansionRank(town, ProjectType::ARMORY_DRILLS) * detail::balance(*town.cb, "armoryDrillsSkillPerRank", 1);
+	return drillPoints(town, activeExpansionRank(town, ProjectType::ARMORY_DRILLS));
 }
 
 bool ossuaryTown(const CGTownInstance & town)
@@ -37,7 +43,7 @@ bool ossuaryTown(const CGTownInstance & town)
 
 int drillLabel(const CGTownInstance & town, int rank)
 {
-	return rank * detail::balance(*town.cb, "armoryDrillsSkillPerRank", 1);
+	return drillPoints(town, rank);
 }
 }
 

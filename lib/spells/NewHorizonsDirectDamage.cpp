@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "NewHorizonsDirectDamage.h"
 #include "ISpellMechanics.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -46,7 +47,7 @@ int64_t DirectDamageFormula::evaluateBasisPoints(int32_t effectPower, int32_t di
 		|| (damageSpecialtyPercent != 0 && damageSpecialtyPercent != 15))
 		throw std::runtime_error("Invalid New Horizons direct damage evaluation inputs");
 	const int64_t scaledPower = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		static_cast<int64_t>(powerCoefficient) * effectPower, divisor,
+		static_cast<int64_t>(powerCoefficient) * effectPower, divisor * heroAttributes::POWER_STEPS_PER_POINT,
 		coefficientBasisPoints, empowerSpellBonusPercent, damageSpecialtyPercent);
 	if(scaledPower > std::numeric_limits<int64_t>::max() - base)
 		throw std::overflow_error("New Horizons direct damage result overflows");

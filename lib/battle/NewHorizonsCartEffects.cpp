@@ -109,12 +109,15 @@ int drumAttack(int supply, int round)
 }
 int prismBasisPoints(int supply) { return linear(2500, 50, supply, 8000); }
 int capacitorShredBasisPoints(int supply) { return linear(500, 10, supply, 10000); }
+int reliquaryMaximumSpellPower(int battleStartSpellPower, int supply)
+{
+	return saturate((int64_t{std::max(0, battleStartSpellPower)} * (60 + int64_t{std::max(0, supply)}) + 119) / 120);
+}
 int reliquarySpellPower(int souls, int battleStartSpellPower, int supply)
 {
 	const int64_t scale = 60 + int64_t{std::max(0, supply)};
-	const int64_t gained = int64_t{std::max(0, souls)} * scale / 60;
-	const int64_t cap = int64_t{std::max(0, battleStartSpellPower)} * scale / 120;
-	return saturate(std::min(gained, cap));
+	const int64_t gained = int64_t{std::max(0, souls)} * scale / (60 * SOULS_PER_SPELL_POWER);
+	return saturate(std::min<int64_t>(gained, reliquaryMaximumSpellPower(battleStartSpellPower, supply)));
 }
 int reliquarySpellPower(const CBattleInfoCallback & battle, const CGHeroInstance & hero)
 {

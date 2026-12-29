@@ -13,6 +13,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/BattleDisplacementCause.h"
 #include "../battle/BattleHexArray.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../battle/Unit.h"
 
 #include <array>
@@ -122,11 +123,11 @@ int64_t damage(const Rules & rules, int64_t health, int32_t power,
 		|| rules.maximumBasisPoints > 10000 || rules.powerBasisPointsPerSpellPower < 1
 		|| rules.powerBasisPointsPerSpellPower > 10000)
 		throw std::invalid_argument("Invalid Implosion damage inputs");
-	// Canonical SP is the raw captured attribute, not legacy primary-unit conversion.
+	// The share in the data is per point of Spell Power, the power is a rating.
 	// Fixed-width integer arithmetic retains fractional rank/modifiers through
 	// the sole final floor. Even maximal int64 health and int32 inputs fit 256 bits.
 	using Wide = boost::multiprecision::uint256_t;
-	const Wide denominator = 1000000;
+	const Wide denominator = 1000000 * heroAttributes::RATING_PER_POINT;
 	const Wide base = Wide(rules.baseBasisPoints) * denominator;
 	const Wide term = Wide(power) * rules.powerBasisPointsPerSpellPower
 		* coefficient * (100 + empower);

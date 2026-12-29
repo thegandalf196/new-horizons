@@ -26,7 +26,7 @@ void validateConsecratedArms(const JsonNode & policy)
 	else
 		fields(policy, {"version", "potencyFaithBonusByRank", "ferventInvocationAdditionalFaith"});
 	const auto & ranks = policy["potencyFaithBonusByRank"];
-	static constexpr std::array<int, 4> expected = {0, 0, 50, 100};
+	static constexpr std::array<int, 4> expected = {0, 0, 3, 5};
 	require(ranks.isVector() && ranks.Vector().size() == expected.size(),
 		"Consecrated Arms requires four captured rank Faith bonuses");
 	for(size_t index = 0; index < expected.size(); ++index)
@@ -34,7 +34,7 @@ void validateConsecratedArms(const JsonNode & policy)
 			&& ranks.Vector()[index].Integer() == expected[index],
 			"Consecrated Arms has an unsupported rank Faith bonus");
 	require(policy["ferventInvocationAdditionalFaith"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& policy["ferventInvocationAdditionalFaith"].Integer() == 100,
+		&& policy["ferventInvocationAdditionalFaith"].Integer() == 5,
 		"Consecrated Arms requires its captured Fervent Invocation bonus");
 }
 }

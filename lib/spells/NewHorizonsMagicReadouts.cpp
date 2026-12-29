@@ -25,6 +25,7 @@
 #include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "../bonuses/BonusEnum.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 #include <array>
@@ -44,7 +45,7 @@ void describeResurrection(std::string & result, const CGHeroInstance * hero, con
 		result = "Heal one friendly stack and permanently restore its fallen creatures, up to its battle-start capacity. "
 			"The wounded surviving creature is healed first. Summoned, cloned, and Phantom stacks are ineligible.\n\n"
 			"Base restoration pool: " + std::to_string(RESURRECTION_BASE_POOL_HP)
-			+ " + " + std::to_string(RESURRECTION_SPELL_POWER_HP_PER_POINT)
+			+ " + " + std::to_string(RESURRECTION_SPELL_POWER_HP_PER_POINT * heroAttributes::RATING_PER_POINT)
 			+ " HP per Spell Power. School and Spellcraft strengthen only the Spell Power part ("
 			+ percentFromBasisPoints(spellPowerCoefficientBasisPoints(rules, hero, spell->getId()))
 			+ " of normal strength). Empower may further strengthen that part; "
@@ -71,7 +72,7 @@ void describeQuicksand(std::string & result, const CGHeroInstance * hero, const 
 				std::max<int32_t>(1, hero->getEffectPowerDivisor(spell)));
 			result = "Places " + std::to_string(*patchCount)
 				+ " concealed Quicksand patches on legal empty ground hexes. Walking creatures stop when entering a patch; flying creatures ignore it.\n\nBase count: min(5, "
-				+ "2 + floor(displayed Spell Power / " + std::to_string(powerStep)
+				+ "2 + floor(Spell Power / " + std::to_string(powerStep / heroAttributes::RATING_PER_POINT)
 				+ ")). Nature rank, Spellcraft, and Empower strengthen only the Spell Power part. "
 				+ "The displayed count includes those bonuses.";
 			if(hero->hasActivePerk(std::string(NATURE_MAGIC_SKILL), std::string(NATURE_MIRE_SHAPER)))
@@ -87,7 +88,7 @@ void describeCure(std::string & result, const CGHeroInstance * hero, const spell
 		const auto & rules = hero->getMagicRules();
 		const int coefficientBasisPoints = spellPowerCoefficientBasisPoints(rules, hero, spell->getId());
 		const int empowerBonusPercent = empowerSpellBonusPercent(rules, hero, spell->getId());
-		int64_t coefficientTenThousandths = 15'000LL * coefficientBasisPoints
+		int64_t coefficientTenThousandths = 15'000LL * heroAttributes::RATING_PER_POINT * coefficientBasisPoints
 			* (100 + empowerBonusPercent) / (SPELL_POWER_COEFFICIENT_BASIS_POINTS * 100LL);
 		if(hero->hasActivePerk("new-horizons:lightMagic", "new-horizons:lightMagic.healer"))
 			coefficientTenThousandths = coefficientTenThousandths * 120 / 100;

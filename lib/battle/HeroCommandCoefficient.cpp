@@ -11,7 +11,6 @@
 #include "HeroCommandCoefficientMath.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/PrimarySkillPolicy.h"
-#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 namespace heroCommands
@@ -43,9 +42,9 @@ CoefficientInputs CoefficientInputs::projected(const CGHeroInstance & policy, TC
 int CoefficientInputs::primary(PrimarySkill skill) const
 {
 	if(!projectedPrimary)
-		return heroAttributes::rating(hero, skill); // Native adapter only; no owned error fallback.
-	return heroAttributes::rating(hero, primarySkillPolicy::projectedValue(skill, *projectedPrimary,
-		hero.usesPrimaryGrowth() ? std::optional<int>(hero.compiledDevelopment()->maximumPrimary()) : std::nullopt));
+		return hero.getPrimSkillLevel(skill); // Native adapter only; no owned error fallback.
+	return primarySkillPolicy::projectedValue(skill, *projectedPrimary,
+		hero.usesPrimaryGrowth() ? std::optional<int>(hero.compiledDevelopment()->maximumPrimary()) : std::nullopt);
 }
 
 int attributeEfficiencyPercent(const CGHeroInstance & hero, PrimarySkill attribute, int divineMandateEfficiencyBonusPercent, bool includeCommanderPerks)

@@ -86,7 +86,7 @@ void appendSoulReliquaryStatus(const CGHeroInstance & hero, const CBattleInfoCal
 	const int bonus = newHorizonsCartEffects::reliquarySpellPower(battle, hero);
 	const auto & state = battle.getBattle()->getCartEffectState(side);
 	const int supply = newHorizonsCartEffects::cartScaling(&hero);
-	const int cap = static_cast<int>((int64_t{state.reliquaryBaseSpellPower} * (60 + std::max(0, supply))) / 120);
+	const int cap = newHorizonsCartEffects::reliquaryMaximumSpellPower(state.reliquaryBaseSpellPower, supply);
 	const auto * equipped = hero.getArt(ArtifactPosition::MACH2);
 	const auto * variant = equipped ? equipped->getType() : nullptr;
 	const std::string name = variant ? variant->getNameTranslated() : "Soul Reliquary";

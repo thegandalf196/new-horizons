@@ -10,6 +10,7 @@
 #include "NewHorizonsMagic.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/BattleInfo.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include <limits>
 
 
@@ -43,7 +44,7 @@ int64_t stormOfDaggersRoundedDamage(int64_t base, int64_t powerCoefficient, int3
 	// generic direct-damage path truncates at the pool boundary, which differs
 	// from the Storm table at positive half values (for example, SP=1 yields 47).
 	const int64_t powerDenominator = checkedStormMultiply(
-		checkedStormMultiply(powerDivisor, 10000), 100);
+		checkedStormMultiply(int64_t{powerDivisor} * heroAttributes::POWER_STEPS_PER_POINT, 10000), 100);
 	int64_t spellPowerNumerator = checkedStormMultiply(powerCoefficient, effectPower);
 	spellPowerNumerator = checkedStormMultiply(spellPowerNumerator, spellPowerCoefficientBasisPoints);
 	spellPowerNumerator = checkedStormMultiply(spellPowerNumerator,

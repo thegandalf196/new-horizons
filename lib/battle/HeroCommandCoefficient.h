@@ -24,7 +24,7 @@ public:
 	static CoefficientInputs native(const CGHeroInstance & hero);
 	static CoefficientInputs projected(const CGHeroInstance & policy, TConstBonusListPtr primaryBonuses);
 	const CGHeroInstance & policy() const { return hero; }
-	/// The attribute's rating (entities/hero/HeroAttributeScale.h), not its points.
+	/// Points of the attribute: the coefficients of Orders are data and are written per point.
 	int primary(PrimarySkill skill) const;
 };
 

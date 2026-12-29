@@ -152,8 +152,8 @@ void cleansingWeave(Completion & completion)
 /// ward and the new one. The unit state carries it; round start clears it.
 void arcaneWard(Completion & completion)
 {
-	const auto power = int64_t{heroAttributes::rating(completion.hero, PrimarySkill::SPELL_POWER)}
-		+ heroAttributes::rating(completion.hero, crescendoSpellPower(*completion.battle.getBattle(), completion.side, &completion.hero));
+	const auto power = int64_t{completion.hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER)}
+		+ crescendoSpellPower(*completion.battle.getBattle(), completion.side, &completion.hero);
 	const int amount = completion.rules.arcaneWardShield(static_cast<int>(std::clamp<int64_t>(power, 0,
 		std::numeric_limits<int>::max())), completion.perks);
 	if(amount <= 0)
