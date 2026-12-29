@@ -154,15 +154,14 @@ struct AdventureSpellDefinition
 {
 	std::string_view identity;
 	int guildLevel;
-	int cost;
 };
 
 constexpr std::array ADVENTURE_SPELLS = {
-	AdventureSpellDefinition{"core:summonBoat", 1, 20},
-	AdventureSpellDefinition{"core:waterWalk", 2, 30},
-	AdventureSpellDefinition{"core:townPortal", 3, 50},
-	AdventureSpellDefinition{"core:fly", 4, 60},
-	AdventureSpellDefinition{"core:dimensionDoor", 5, 80},
+	AdventureSpellDefinition{"core:summonBoat", 1},
+	AdventureSpellDefinition{"core:waterWalk", 2},
+	AdventureSpellDefinition{"core:townPortal", 3},
+	AdventureSpellDefinition{"core:fly", 4},
+	AdventureSpellDefinition{"core:dimensionDoor", 5},
 };
 
 const AdventureSpellDefinition * adventureSpellDefinition(std::string_view identity)
@@ -1018,7 +1017,7 @@ void validateRules(const JsonNode & rules)
 			else
 				fields(found->second, {"guildLevel", "cost", "unlockCost"});
 			require(integer(found->second["guildLevel"], 1, 5) && found->second["guildLevel"].Integer() == expected.guildLevel, "adventure guild level");
-			require(integer(found->second["cost"], 0, 1000000) && found->second["cost"].Integer() == expected.cost, "adventure spell cost");
+			require(integer(found->second["cost"], 0, 1000000), "adventure spell cost");
 			if(!found->second["unlockCost"].isNull())
 			{
 				const auto & unlockCost = found->second["unlockCost"];

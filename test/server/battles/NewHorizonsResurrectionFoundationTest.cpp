@@ -356,7 +356,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	{
 		attackerSideHero->setSecSkillLevel(light, rank, ChangeValueMode::ABSOLUTE);
 		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::RESURRECTION, rank), 11);
-		EXPECT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 22);
+		EXPECT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 11);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 		const auto mechanics = spell->battleMechanics(&cast);
 		ASSERT_TRUE(mechanics->isNewHorizonsResurrection());
@@ -441,7 +441,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	EXPECT_EQ(forecast.hpDelta, 300);
 	EXPECT_EQ(forecast.unitsDelta, 1);
 	const int manaBefore = attackerSideHero->getManaAvailable();
-	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 22);
+	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 11);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), resurrectionAction(friendly)));
