@@ -7576,13 +7576,14 @@
 					],
 					"followUpMustDiffer": true,
 					"halonAdditionalUses": 1,
-					"arcaneWardSpellPowerMultiplier": 5,
-					"manaSiphonMana": 4,
+					"arcaneWardSpellPowerMultiplier": 100,
+					"manaSiphonMana": 2,
 					"deepReservesAdditionalUses": 1,
-					"formulaReserveMana": 3,
+					"formulaReserveMana": 2,
 					"arcaneCycleRoundInterval": 3,
 					"afterglowAdditionalRounds": 1,
-					"crescendoSpellPowerPerSpentUse": 5,
+					"crescendoSpellPowerPerSpentUse": 1,
+					"crescendoMaximumSpellPower": 3,
 					"cleansingWeaveEffects": 1,
 					"grandWeavingAdditionalUses": 2,
 					"spellstormManaReductionPercent": 25,
@@ -7593,10 +7594,10 @@
 					"potencyFaithBonusByRank": [
 						0,
 						0,
-						50,
-						100
+						3,
+						5
 					],
-					"ferventInvocationAdditionalFaith": 100,
+					"ferventInvocationAdditionalFaith": 5,
 					"chosen": true
 				},
 				"demonicGatingPolicy": {
@@ -7627,7 +7628,7 @@
 					"deadMansLuckBonus": 3,
 					"boneCollectorRaiseBonusPercent": 25,
 					"soulHarvesterManaPerRaisedCreature": 1,
-					"soulHarvesterManaCap": 30
+					"soulHarvesterManaCap": 15
 				},
 				"perkOfferNormalization": {
 					"maximumPreferenceRatio": 2.0,
@@ -8245,12 +8246,12 @@
 								"id": "new-horizons:warMachines.spellConduit",
 								"name": "Spell Conduit",
 								"requires": "basic",
-								"description": "Each round, your Ballista's first hit makes your next spell that round cost 2 less Mana, to a minimum of 1.",
+								"description": "Each round, your Ballista's first hit makes your next spell that round cost 1 less Mana, to a minimum of 1.",
 								"effect": {
 									"status": "active",
-									"description": "Each round, your Ballista's first hit makes your next spell that round cost 2 less Mana, to a minimum of 1."
+									"description": "Each round, your Ballista's first hit makes your next spell that round cost 1 less Mana, to a minimum of 1."
 								},
-								"details": "The first hit of your Ballista in a round lowers the Mana cost of your next spell in that round by 2, to a minimum of 1. This is a cost reduction, not a refund. An unused reduction expires at the end of the round."
+								"details": "The first hit of your Ballista in a round lowers the Mana cost of your next spell in that round by 1, to a minimum of 1. This is a cost reduction, not a refund. An unused reduction expires at the end of the round."
 							},
 							{
 								"id": "new-horizons:warMachines.piercingBolts",
@@ -8277,12 +8278,12 @@
 								"id": "new-horizons:warMachines.manaBolts",
 								"name": "Mana Bolts",
 								"requires": "advanced",
-								"description": "Your Ballista's first hit each round restores 2 Mana, plus 1 per 20 Siege.",
+								"description": "Your Ballista's first hit each round restores 1 Mana, plus 1 per 40 Siege.",
 								"effect": {
 									"status": "active",
-									"description": "Your Ballista's first hit each round restores 2 Mana, plus 1 per 20 Siege."
+									"description": "Your Ballista's first hit each round restores 1 Mana, plus 1 per 40 Siege."
 								},
-								"details": "The first hit of your Ballista in each round restores 2 + Siege / 20 Mana (rounded down) to you, never above your maximum Mana. It is recovery, not a refund."
+								"details": "The first hit of your Ballista in each round restores 1 + Siege / 40 Mana (rounded down) to you, never above your maximum Mana. It is recovery, not a refund."
 							},
 							{
 								"id": "new-horizons:warMachines.runicBolts",
@@ -9939,10 +9940,10 @@
 								"id": "new-horizons:spellcraft.empowerSpell",
 								"name": "Empower Spell",
 								"requires": "advanced",
-								"description": "Spells whose final Wisdom-adjusted Mana cost is 12 or higher receive +25% to their Spell Power-derived numerical component.",
+								"description": "Spells whose final Wisdom-adjusted Mana cost is 6 or higher receive +25% to their Spell Power-derived numerical component.",
 								"effect": {
 									"status": "active",
-									"description": "Spells whose final Wisdom-adjusted Mana cost is 12 or higher receive +25% to their Spell Power-derived numerical component."
+									"description": "Spells whose final Wisdom-adjusted Mana cost is 6 or higher receive +25% to their Spell Power-derived numerical component."
 								}
 							},
 							{
@@ -10018,18 +10019,18 @@
 									"status": "active",
 									"description": "Increase maximum Mana by 30% through effective Knowledge."
 								},
-								"details": "Maximum Normal Spell Points equal floor(1.30 × effective Knowledge). Intelligence is the sole general multiplicative capacity effect."
+								"details": "With Intelligence each point of effective Knowledge gives 13 maximum Normal Spell Points instead of 10. Daily recovery still follows your Knowledge. Intelligence is the sole general multiplicative capacity effect."
 							},
 							{
 								"id": "new-horizons:wisdom.mysticism",
 								"name": "Mysticism",
 								"requires": "basic",
-								"description": "Recover at least 5 Mana each day, up to maximum Mana.",
+								"description": "Recover twice your Knowledge in Mana each day, up to maximum Mana.",
 								"effect": {
 									"status": "active",
-									"description": "Recover at least 5 Mana each day, up to maximum Mana."
+									"description": "Recover twice your Knowledge in Mana each day, up to maximum Mana."
 								},
-								"details": "At the start of each day, recover the greater of 5 or floor(10% of maximum Mana), capped at maximum Normal Spell Points."
+								"details": "At the start of each day, recover 2 Mana for each point of Knowledge instead of 1, capped at maximum Normal Spell Points. Items that restore Mana add to this amount."
 							},
 							{
 								"id": "new-horizons:wisdom.spellFamiliarity",
@@ -10040,7 +10041,7 @@
 									"status": "active",
 									"description": "Repeated casts of the same spell cost less Mana during combat."
 								},
-								"details": "Each prior accepted hero cast of the same combat spell reduces its Wisdom-discounted Mana cost by another 5%; round up, minimum 1 Mana. Cost = max(1, ceil(Wisdom-discounted cost × max(0, 100 − 5 × prior casts) / 100)). Count each spell independently by its spell identifier, including distinct mass variants. Reset at the start of combat. Accepted casts count even when free or their effect is negated; rejected or canceled casts and Echo repetitions do not count."
+								"details": "Each prior accepted hero cast of the same combat spell reduces its Wisdom-discounted Mana cost by another 5%; round to the nearest whole Mana, minimum 1 Mana. Cost = max(1, round(Wisdom-discounted cost × max(0, 100 − 5 × prior casts) / 100)). Count each spell independently by its spell identifier, including distinct mass variants. Reset at the start of combat. Accepted casts count even when free or their effect is negated; rejected or canceled casts and Echo repetitions do not count."
 							},
 							{
 								"id": "new-horizons:wisdom.arcaneMomentum",
@@ -10079,12 +10080,12 @@
 								"id": "new-horizons:wisdom.manaConservation",
 								"name": "Mana Conservation",
 								"requires": "advanced",
-								"description": "After combat, recover 20% of Mana spent, up to 20 Mana and maximum Mana.",
+								"description": "After combat, recover 20% of Mana spent, up to 10 Mana and maximum Mana.",
 								"effect": {
 									"status": "active",
-									"description": "After combat, recover 20% of Mana spent, up to 20 Mana and maximum Mana."
+									"description": "After combat, recover 20% of Mana spent, up to 10 Mana and maximum Mana."
 								},
-								"details": "After combat, recover floor(20% of the Mana actually spent during that combat), capped at 20 Mana and maximum Normal Spell Points."
+								"details": "After combat, recover floor(20% of the Mana actually spent during that combat), capped at 10 Mana and maximum Normal Spell Points."
 							},
 							{
 								"id": "new-horizons:wisdom.arcaneInsight",
@@ -10112,12 +10113,12 @@
 								"id": "new-horizons:wisdom.sage",
 								"name": "Sage",
 								"requires": "expert",
-								"description": "Gain 50 effective Knowledge while this perk is owned.",
+								"description": "Gain 2 effective Knowledge while this perk is owned.",
 								"effect": {
 									"status": "active",
-									"description": "Gain 50 effective Knowledge while this perk is owned."
+									"description": "Gain 2 effective Knowledge while this perk is owned."
 								},
-								"details": "Add 50 to effective Knowledge once while this perk is owned. Base Knowledge does not change; Intelligence applies to the resulting effective Knowledge when calculating maximum Mana."
+								"details": "Add 2 to effective Knowledge once while this perk is owned. Base Knowledge does not change; Intelligence applies to the resulting effective Knowledge when calculating maximum Mana."
 							}
 						]
 					},
@@ -10758,12 +10759,12 @@
 								"id": "new-horizons:learning.seasonedAdventurer",
 								"name": "Seasoned Adventurer",
 								"requires": "advanced",
-								"description": "Gain 25% more permanent primary Attributes from training locations.",
+								"description": "Training locations that raise a primary Attribute permanently raise it by 1 more.",
 								"effect": {
 									"status": "active",
-									"description": "Gain 25% more permanent primary Attributes from training locations."
+									"description": "Training locations that raise a primary Attribute permanently raise it by 1 more."
 								},
-								"details": "Training locations grant 25% more of their permanent primary Attribute rewards. Temporary Attribute bonuses, resources and Experience rewards do not qualify. For each positive reward amount, grant floor(amount × 125 / 100); a reward of 4 becomes 5, while a reward of 1 remains 1."
+								"details": "Each primary Attribute that a training location raises permanently is raised by 1 more: a reward of 1 becomes 2, and a reward of 2 to all four Attributes becomes 3 to all four. Temporary Attribute bonuses, resources and Experience rewards do not qualify."
 							},
 							{
 								"id": "new-horizons:learning.connoisseur",
@@ -11018,28 +11019,28 @@
 						"description": "Each committed Order grants one chosen prayer to one chosen recipient stack. Faith is Spell Power plus Knowledge; rank adds potency Faith only. Different prayers coexist; repeat prayers refresh without stacking or refilling shields.",
 						"ranks": {
 							"basic": {
-								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 								"effect": {
 									"status": "active",
-									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 								},
-								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 1% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							},
 							"advanced": {
-								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 								"effect": {
 									"status": "active",
-									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 								},
-								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 1% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							},
 							"expert": {
-								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 								"effect": {
 									"status": "active",
-									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 								},
-								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 0.05% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
+								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 1% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							}
 						},
 						"perks": [
@@ -11113,10 +11114,10 @@
 								"id": "new-horizons:divineMandate.ferventInvocation",
 								"name": "Fervent Invocation",
 								"requires": "advanced",
-								"description": "Calculate prayer potency with 100 additional Faith.",
+								"description": "Calculate prayer potency with 5 additional Faith.",
 								"effect": {
 									"status": "active",
-									"description": "Calculate prayer potency with 100 additional Faith."
+									"description": "Calculate prayer potency with 5 additional Faith."
 								},
 								"details": "Duration still uses actual Spell Power plus Knowledge. Ordinary potency caps remain."
 							},
@@ -11340,10 +11341,10 @@
 								"id": "new-horizons:metamagic.arcaneWard",
 								"name": "Arcane Ward",
 								"requires": "basic",
-								"description": "After each double cast, every friendly stack gains a shield absorbing Spell Power × 5 damage until this hero's next round.",
+								"description": "After each double cast, every friendly stack gains a shield absorbing Spell Power × 100 damage until this hero's next round.",
 								"effect": {
 									"status": "active",
-									"description": "After each double cast, every friendly stack gains a shield absorbing Spell Power × 5 damage until this hero's next round."
+									"description": "After each double cast, every friendly stack gains a shield absorbing Spell Power × 100 damage until this hero's next round."
 								},
 								"details": "Does not stack: a later double cast refreshes the shield instead of adding to it."
 							},
@@ -11351,10 +11352,10 @@
 								"id": "new-horizons:metamagic.manaSiphon",
 								"name": "Mana Siphon",
 								"requires": "basic",
-								"description": "Each double cast drains 4 Mana from the enemy hero to this hero.",
+								"description": "Each double cast drains 2 Mana from the enemy hero to this hero.",
 								"effect": {
 									"status": "active",
-									"description": "Each double cast drains 4 Mana from the enemy hero to this hero."
+									"description": "Each double cast drains 2 Mana from the enemy hero to this hero."
 								},
 								"details": "Limited to the enemy hero's available Mana. No enemy hero means no drain."
 							},
@@ -11372,10 +11373,10 @@
 								"id": "new-horizons:metamagic.formulaRecovery",
 								"name": "Formula Reserve",
 								"requires": "basic",
-								"description": "Restore 3 Mana after each double cast.",
+								"description": "Restore 2 Mana after each double cast.",
 								"effect": {
 									"status": "active",
-									"description": "Restore 3 Mana after each double cast."
+									"description": "Restore 2 Mana after each double cast."
 								},
 								"details": "Never above the hero's maximum Mana."
 							},
@@ -11405,10 +11406,10 @@
 								"id": "new-horizons:metamagic.crescendo",
 								"name": "Crescendo",
 								"requires": "advanced",
-								"description": "Each spent Metamagic use grants +5 Spell Power for the rest of the combat.",
+								"description": "Each spent Metamagic use grants +1 Spell Power for the rest of the combat, up to +3.",
 								"effect": {
 									"status": "active",
-									"description": "Each spent Metamagic use grants +5 Spell Power for the rest of the combat."
+									"description": "Each spent Metamagic use grants +1 Spell Power for the rest of the combat, up to +3."
 								}
 							},
 							{
@@ -11806,12 +11807,12 @@
 								"id": "new-horizons:necromancy.blackHarvest",
 								"name": "Soul Drinker",
 								"requires": "basic",
-								"description": "After victory, recover 1 Mana per new Skeleton or Skeleton Warrior raised by Necromancy, up to 30 Mana.",
+								"description": "After victory, recover 1 Mana per new Skeleton or Skeleton Warrior raised by Necromancy, up to 15 Mana.",
 								"effect": {
 									"status": "active",
-									"description": "After victory, recover 1 Mana per new Skeleton or Skeleton Warrior raised by Necromancy, up to 30 Mana."
+									"description": "After victory, recover 1 Mana per new Skeleton or Skeleton Warrior raised by Necromancy, up to 15 Mana."
 								},
-								"details": "After victory, recover 1 Mana for each new Skeleton or Skeleton Warrior raised by Necromancy, up to 30 Mana per battle. Zombies and Grave Knowledge recovery do not count."
+								"details": "After victory, recover 1 Mana for each new Skeleton or Skeleton Warrior raised by Necromancy, up to 15 Mana per battle. Zombies and Grave Knowledge recovery do not count."
 							},
 							{
 								"id": "new-horizons:necromancy.corpsePreservation",
@@ -12684,12 +12685,12 @@
 								"id": "new-horizons:warcast.fieldEnchanter",
 								"name": "Field Enchanter",
 								"requires": "basic",
-								"description": "Your beneficial spells cost 2 less Mana (minimum 1) on a stack under one of your Orders.",
+								"description": "Your beneficial spells cost 1 less Mana (minimum 1) on a stack under one of your Orders.",
 								"effect": {
 									"status": "active",
-									"description": "Your beneficial spells cost 2 less Mana (minimum 1) on a stack under one of your Orders."
+									"description": "Your beneficial spells cost 1 less Mana (minimum 1) on a stack under one of your Orders."
 								},
-								"details": "A beneficial hero spell aimed at a friendly stack that is under one of your active Orders costs 2 less Mana, never less than 1. Spells without a target stack keep their cost."
+								"details": "A beneficial hero spell aimed at a friendly stack that is under one of your active Orders costs 1 less Mana, never less than 1. Spells without a target stack keep their cost."
 							},
 							{
 								"id": "new-horizons:warcast.kindledEdge",
@@ -12706,12 +12707,12 @@
 								"id": "new-horizons:warcast.commandersMeditation",
 								"name": "Commander's Meditation",
 								"requires": "basic",
-								"description": "Issuing an Order that warcasts a stack restores 3 Mana, once per round.",
+								"description": "Issuing an Order that warcasts a stack restores 2 Mana, once per round.",
 								"effect": {
 									"status": "active",
-									"description": "Issuing an Order that warcasts a stack restores 3 Mana, once per round."
+									"description": "Issuing an Order that warcasts a stack restores 2 Mana, once per round."
 								},
-								"details": "When you issue an Order that warcasts at least one friendly stack, you regain 3 Mana, at most once per round and never above your maximum."
+								"details": "When you issue an Order that warcasts at least one friendly stack, you regain 2 Mana, at most once per round and never above your maximum."
 							},
 							{
 								"id": "new-horizons:warcast.layeredEnchantment",
@@ -15088,7 +15089,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 				"images": {
 					"small": "NH_divineMandate_rankart_v2_basic_small.png",
 					"medium": "NH_divineMandate_rankart_v2_basic_medium.png",
@@ -15098,7 +15099,7 @@
 				"effects": {}
 			},
 			"advanced": {
-				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 				"images": {
 					"small": "NH_divineMandate_rankart_v2_advanced_small.png",
 					"medium": "NH_divineMandate_rankart_v2_advanced_medium.png",
@@ -15108,7 +15109,7 @@
 				"effects": {}
 			},
 			"expert": {
-				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 				"images": {
 					"small": "NH_divineMandate_rankart_v2_expert_small.png",
 					"medium": "NH_divineMandate_rankart_v2_expert_medium.png",
