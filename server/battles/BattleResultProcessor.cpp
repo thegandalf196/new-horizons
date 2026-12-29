@@ -24,7 +24,6 @@
 #include "BattleInfernoRewards.h"
 #include "StrongholdVictoryRewards.h"
 #include "../../lib/battle/StrongholdArmyCasualties.h"
-#include "ConfluxVictoryRewards.h"
 #include "NewHorizonsRaisedArmy.h"
 #include "../../lib/entities/hero/NewHorizonsReclaimer.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
@@ -791,7 +790,6 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 		{
 			battleInfernoRewards::grantCutpurse(*gameHandler, winnerHero, loserHero);
 			newHorizonsStrongholdCombat::grantVictoryRewards(*gameHandler, winnerHero, strongholdDestroyed);
-			newHorizonsConflux::grantBattleTested(*gameHandler, winnerHero);
 		}
 		battleAcademySpecialties::grantSpoilsOfAlchemy(*gameHandler, battleID, winnerHero,
 			result.casualties[CBattleInfoEssentials::otherSide(finishingBattle->winnerSide)]);

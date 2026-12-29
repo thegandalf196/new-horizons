@@ -46,6 +46,7 @@
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
+#include "../../lib/entities/hero/HeroStartingProjection.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/entities/faction/CTownHandler.h"
 #include "../../lib/entities/artifact/ArtifactPopupText.h"
@@ -510,8 +511,8 @@ void BattleOnlyModeHeroSelector::selectHero()
 
 		parent.startInfo->selectedHero[id] = heroes[index];
 
-		for(size_t i=0; i<GameConstants::PRIMARY_SKILLS; i++)
-			parent.startInfo->primSkillLevel[id][i] = heroes[index].toHeroType()->heroClass->primarySkillInitial[i];
+		parent.startInfo->primSkillLevel[id] = newHorizonsHeroes::projectStartingHero(*heroes[index].toHeroType(),
+			newHorizonsHeroes::startingHeroContext(*LIBRARY->engineSettings())).primary;
 
 		for(size_t i=0; i<8; i++)
 			if(heroes[index].toHeroType()->secSkillsInit.size() > i)

@@ -186,15 +186,11 @@ bool academyAdventurePresentation(const std::string & key, const AcademySpecialt
 	}
 	if(key == "core:thane" && rules.sageOfTheAges)
 	{
-		const auto & sage = *rules.sageOfTheAges;
-		const auto gains = "+" + std::to_string(sage.spellPowerPerLevel) + " Spell Power and +"
-			+ std::to_string(sage.knowledgePerLevel) + " Knowledge";
 		result.name = "Sage of the Ages";
 		result.artwork = detail::identitySpecialtyArtwork(key, "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
-		result.summary = "Gain " + gains + " on each level gained, in addition to ordinary growth.";
-		result.description = "Gain " + gains + " ratings on each level gained, in addition to normal class growth. "
-			"No additional ratings are granted at level 1.";
+		result.summary = "Gains " + rules.sageOfTheAges->gainText() + " every " + std::to_string(rules.sageOfTheAges->levelStep) + " levels.";
+		result.description = rules.sageOfTheAges->description(level);
 		return true;
 	}
 	return false;

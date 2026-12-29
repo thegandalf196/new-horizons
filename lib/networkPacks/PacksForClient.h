@@ -1703,8 +1703,6 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateBattleTestedProperty();
-		if(h.saving)
 			validateEstatesProperty();
         validateMercenaryProperty();
 		if(h.saving)
@@ -1715,7 +1713,6 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 		h & id;
 		h & what;
 		h & identifier;
-		validateBattleTestedProperty();
 		validateEstatesProperty();
         validateMercenaryProperty();
 		validateArmyInspection(h.hasFeature(Handler::Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES));
@@ -1724,12 +1721,6 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 			throw std::runtime_error("Invalid or unsupported New Horizons Prospector property");
 	}
 private:
-	void validateBattleTestedProperty() const
-	{
-		if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER
-			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < 0))
-			throw std::runtime_error("Invalid or unsupported Battle-Tested property");
-	}
 	void validateArmyInspection(bool knownFormat) const
 	{
 		if(what == ObjProperty::NEW_HORIZONS_ARMY_INSPECTED

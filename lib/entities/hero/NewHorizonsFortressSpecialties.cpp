@@ -62,12 +62,7 @@ void validateFortressSpecialtyRows(const JsonNode & row)
 			detail::require(detail::integer(child[field], 1, 100), "Wind Witch");
 	}
 	if(row.Struct().contains("diligentStudent"))
-	{
-		const auto & child = row["diligentStudent"];
-		detail::fields(child, {"knowledgePerLevel", "increasedKnowledgePerLevel", "increasedFromLevel"});
-		for(const auto * field : {"knowledgePerLevel", "increasedKnowledgePerLevel", "increasedFromLevel"})
-			detail::require(detail::integer(child[field], 1, 100), "Diligent Student");
-	}
+		parsePrimaryByLevel(row["diligentStudent"]);
 }
 FortressSpecialtyRules fortressSpecialtyRules(const JsonNode & development)
 {
@@ -88,10 +83,7 @@ FortressSpecialtyRules fortressSpecialtyRules(const JsonNode & development)
 		result.windWitch = WindWitchRules{static_cast<int>(child["speed"].Integer()), static_cast<int>(child["increasedSpeed"].Integer()), static_cast<int>(child["increasedFromLevel"].Integer()), static_cast<int>(child["seaMovementPercent"].Integer())};
 	}
 	if(row.Struct().contains("diligentStudent"))
-	{
-		const auto & child = row["diligentStudent"];
-		result.diligentStudent = DiligentStudentRules{static_cast<int>(child["knowledgePerLevel"].Integer()), static_cast<int>(child["increasedKnowledgePerLevel"].Integer()), static_cast<int>(child["increasedFromLevel"].Integer())};
-	}
+		result.diligentStudent = parsePrimaryByLevel(row["diligentStudent"]);
 	return result;
 }
 const FortressSpecialtyRules * fortressRules(const CGHeroInstance * hero, const char * key)

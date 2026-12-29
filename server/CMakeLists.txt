@@ -77,8 +77,6 @@ set(vcmiservercommon_SRCS
 	battles/BattleInfernoRewards.h
 	battles/StrongholdVictoryRewards.cpp
 	battles/StrongholdVictoryRewards.h
-	battles/ConfluxVictoryRewards.cpp
-	battles/ConfluxVictoryRewards.h
 	battles/BattleRampartSpecialtyCasts.h
 	battles/BattleInfernoSpecialtyCasts.h
 	battles/BattleDungeonRewards.h

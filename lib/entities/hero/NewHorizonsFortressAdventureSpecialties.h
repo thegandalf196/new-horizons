@@ -24,7 +24,4 @@ inline constexpr int SURVIVAL_OF_THE_FITTEST_PERCENT = 20;
 /// rounded down per type, returns to that type's stacks, the largest remaining loss first.
 /// It adds to Mending and never gives a stack more than it lost. Per stack, in order.
 DLL_LINKAGE std::vector<int> survivalOfTheFittestRestored(const CGHeroInstance *, const std::vector<FallenStack> &);
-DLL_LINKAGE int diligentStudentKnowledge(const CGHeroInstance *, int gainedLevel);
-DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> completeDiligentStudentGrowth(
-	const CGHeroInstance &, std::array<int, GameConstants::PRIMARY_SKILLS>);
 }

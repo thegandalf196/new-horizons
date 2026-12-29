@@ -18,7 +18,7 @@ enum class Kind : uint8_t
 	STREAM = 0,
 	/// Skills and perks offered for the level.
 	SKILL_OFFER = 1,
-	/// Attribute points gained with the level. No rule draws them yet.
+	/// The attribute point gained with the level.
 	ATTRIBUTES = 2
 };
 

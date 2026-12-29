@@ -98,7 +98,7 @@
 	},
 	"attackerFields": {
 		"rampartSpecialtyDamageMultiplier": {
-			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Strongman, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities. Hardened, a protection of the defender, is part of the product only in a battle without the Resistance rules.",
+			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities. Hardened, a protection of the defender, is part of the product only in a battle without the Resistance rules.",
 			"protections": [
 				"academy.hardened"
 			],

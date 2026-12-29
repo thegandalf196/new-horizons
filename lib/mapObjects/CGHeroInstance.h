@@ -499,17 +499,6 @@ public:
 	TExpType getNewHorizonsLearningMentorExperiencePerLevel() const;
 	int32_t getNewHorizonsLandSurveyorLastWeek() const { return newHorizonsLandSurveyorLastWeek; }
 	int32_t getNewHorizonsHoarderLastWeek() const { return newHorizonsHoarderLastWeek; }
-	int32_t getBattleTestedSpellPower() const { return battleTestedSpellPower; }
-	void applyBattleTestedSpellPower(int32_t total);
-	void validateBattleTestedProgression(int32_t total) const;
-	template<class Handler> void serializeBattleTestedProgression(Handler & h)
-	{
-		int32_t candidate = battleTestedSpellPower;
-		h & candidate;
-		validateBattleTestedProgression(candidate);
-		if(!h.saving)
-			battleTestedSpellPower = candidate;
-	}
 	bool hasUsedNewHorizonsLandSurveyor(int32_t week) const { return newHorizonsLandSurveyorLastWeek == week; }
 	int32_t getNewHorizonsProspectorLastWeek() const { return newHorizonsProspectorLastWeek; }
 	bool hasUsedNewHorizonsProspector(int32_t week) const { return newHorizonsProspectorLastWeek == week; }
@@ -803,7 +792,6 @@ private:
 	LearningMentorRecipients newHorizonsLearningMentorRecipients{ObjectInstanceID::NONE, ObjectInstanceID::NONE};
 	int32_t newHorizonsLandSurveyorLastWeek = -1;
 	int32_t newHorizonsHoarderLastWeek = -1;
-	int32_t battleTestedSpellPower = 0;
 	int32_t newHorizonsProspectorLastWeek = -1;
 	ObjectInstanceID newHorizonsMagnateLastTown = ObjectInstanceID::NONE;
 	int32_t newHorizonsMagnateVisitWeek = -1;
@@ -839,7 +827,6 @@ public:
 	{
 		if(h.saving)
 		{
-			validateBattleTestedProgression(battleTestedSpellPower);
 			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 			validateCommandSerialization();
 			validateDefaultCreatureLineSerialization();
@@ -1019,7 +1006,6 @@ public:
 		commandState.serialize(h, getArmyCommandRules());
 		h & newHorizonsHoarderLastWeek;
 		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
-		serializeBattleTestedProgression(h);
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PENDING_HERO_CHOICES))
 		{
 			h & choices;

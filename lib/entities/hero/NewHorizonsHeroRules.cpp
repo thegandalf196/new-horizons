@@ -769,7 +769,7 @@ std::vector<SkillGrowthChance> skillGrowthChances(const JsonNode & resolvedRules
 {
 	std::vector<SkillGrowthChance> result;
 	if(!usesRules(resolvedRules)
-		|| parsePrimaryProfile(resolvedRules["profile"]).progressionVersion != PRIMARY_PROFILE_VERSION_TWENTY_POINT)
+		|| parsePrimaryProfile(resolvedRules["profile"]).progressionVersion < PRIMARY_PROFILE_VERSION_TWENTY_POINT)
 		return result;
 	for(const auto & extra : resolvedRules["extraGrowth"].Vector())
 	{

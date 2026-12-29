@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "NewHorizonsCastleAdventureSpecialties.h"
+#include "PrimaryByLevel.h"
 #include <optional>
 #include <string_view>
 class CGHeroInstance;
@@ -83,12 +84,6 @@ struct EarthsingerRules
 	int maximumQuicksandHoldRounds = 0;
 	bool operator==(const EarthsingerRules &) const = default;
 };
-struct BattleTestedRules
-{
-	int spellPowerPerVictory = 0;
-	int maximumSpellPowerPerLevel = 0;
-	bool operator==(const BattleTestedRules &) const = default;
-};
 /// Gelare's Wise Benefactor. RETIRED (2026-12-08) for Elandris's Connoisseur of Ancient
 /// Tomes: never shipped in a new capture; kept so a capture that holds the row still plays.
 struct WiseBenefactorRules
@@ -120,7 +115,7 @@ struct DLL_LINKAGE ConfluxSpecialtyRules
 	std::optional<RisingTideGrowthRules> risingTideGrowth;
 	std::optional<WallOfFlameRules> wallOfFlame;
 	std::optional<EarthsingerRules> earthsinger;
-	std::optional<BattleTestedRules> battleTested;
+	std::optional<PrimaryByLevel> battleTested;
 	std::optional<WiseBenefactorRules> wiseBenefactor; // retired, never shipped in new captures
 	std::optional<AncientTomesRules> ancientTomes;
 	std::optional<LevelScaledValue> goldNose;

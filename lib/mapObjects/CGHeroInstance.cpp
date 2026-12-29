@@ -1203,13 +1203,7 @@ void CGHeroInstance::pickRandomObject(IGameRandomizer & gameRandomizer)
 
 void CGHeroInstance::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 {
-	if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER)
-	{
-		if(identifier != ObjPropertyID(NumericID(identifier.getNum())))
-			throw std::runtime_error("Invalid Battle-Tested property identifier");
-		applyBattleTestedSpellPower(identifier.as<NumericID>().getNum());
-	}
-	else if(what == ObjProperty::PRIMARY_STACK_COUNT)
+	if(what == ObjProperty::PRIMARY_STACK_COUNT)
 		setStackCount(SlotID(0), identifier.getNum());
 	else if(what == ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK)
 		newHorizonsLandSurveyorLastWeek = std::max<int32_t>(-1, identifier.as<NumericID>().getNum());
@@ -1243,8 +1237,6 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 		return std::nullopt;
 	newHorizonsHeroes::PrimaryGrowthView result;
 	result.profile = *compiledDevelopment()->profile();
-	result.fixedSpecialtyGrowth = newHorizonsHeroes::sageGrowth(*this);
-	result.fixedSpecialtyGrowth[PrimarySkill::KNOWLEDGE] += newHorizonsHeroes::diligentStudentKnowledge(this, static_cast<int>(level) + 1);
 	for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
 	{
 		result.base[i] = getBasePrimarySkillValue(PrimarySkill(i));
@@ -1277,7 +1269,6 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 				opportunity.chancePercent = std::min(100,
 					opportunity.chancePercent * (100 + archerySpecialtyPercent) / 100);
 	result.lastGains = lastPrimaryGains;
-	result.powerDivisor = compiledDevelopment()->powerDivisor();
 	result.maximumPrimary = compiledDevelopment()->maximumPrimary();
 	return result;
 }

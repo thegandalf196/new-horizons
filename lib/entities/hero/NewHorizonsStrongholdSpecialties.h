@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include "NewHorizonsCastleAdventureSpecialties.h"
+#include "PrimaryByLevel.h"
 
 class JsonNode;
 class CHero;
@@ -41,13 +42,6 @@ struct BattleHungryRules
 	int maximumCharges = 0;
 	bool operator==(const BattleHungryRules &) const = default;
 };
-struct StrongmanRules
-{
-	int basePercent = 0;
-	int percentOfBasePerLevel = 0;
-	int primaryPointsPerBonus = 0; // Positive in Terek's revised capture. The damage fields belong to historical captures.
-	bool operator==(const StrongmanRules &) const = default;
-};
 struct SpoilsOfRageRules
 {
 	int maximumGems = 0;
@@ -60,7 +54,7 @@ struct DLL_LINKAGE StrongholdSpecialtyRules
 	std::optional<StaffbreakerRules> staffbreaker; // Yog
 	std::optional<BattleHungryRules> battleHungry;
 	std::optional<LevelScaledValue> vendetta;
-	std::optional<StrongmanRules> strongman;
+	std::optional<PrimaryByLevel> strongman; // Terek
 	std::optional<LevelScaledValue> spiritTeacher;
 	std::optional<LevelScaledValue> victorsMomentum;
 	std::optional<LevelScaledValue> fireballPower;

@@ -26,6 +26,7 @@
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
+#include "../../lib/entities/hero/PrimaryByLevel.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "NewHorizonsPerkHelp.h"
 #include "NewHorizonsSylvanHybridPerkIcons.h"
@@ -209,8 +210,7 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 		{
 			addSmallLabel(x + 10, 182, 135, "Base: " + std::to_string(growth->base[i]));
 			addSmallLabel(x + 10, 200, 135, "Class start: " + std::to_string(growth->profile.starting[i]));
-			addSmallLabel(x + 10, 218, 135, "Level: +" + std::to_string(growth->profile.growth[i] + growth->fixedSpecialtyGrowth[i])
-				+ (growth->fixedSpecialtyGrowth[i] ? " (+1 Sage)" : ""));
+			addSmallLabel(x + 10, 218, 135, "New level: " + std::to_string(growth->profile.growth[i]) + "%");
 			addSmallLabel(x + 10, 236, 135, "Last level: " + std::string(growth->lastGains[i] > 0 ? "+" : "") + std::to_string(growth->lastGains[i]));
 		}
 		else
@@ -251,10 +251,11 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 	auto & perkText = sectionTexts[static_cast<size_t>(HeroDevelopmentSection::PERKS)];
 	if(growth)
 	{
-		growthText = "Every level grants the fixed class growth shown above.";
-		// Only games started before 0.95.0-beta.1 saved Skill rolls; current rules have none to explain.
-		if(growth->profile.progressionVersion == newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT
-			&& !hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
+		growthText = "Every level gives one attribute point. The percentages above are the chances of each attribute.";
+		if(const auto * steps = newHorizonsHeroes::primaryByLevel(hero))
+			growthText += "\nSpecialty: " + steps->description(static_cast<int>(hero.level));
+		// The shipped rules have no Skill rolls to explain.
+		if(!hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
 		{
 			growthText += "\nLearned skills can independently grant additional primary points on each level-up.";
 			const std::array<std::string, 4> attributeNames{"Attack", "Defense", "Spell Power", "Knowledge"};
@@ -510,7 +511,7 @@ void HeroGrowthWindow::refresh(const CGHeroInstance & hero)
 	if(!showPerkPool)
 	{
 		const std::string footer = growth
-			? "Base includes level/quest gains; Total includes items/effects.\nClass start may differ from authored stats; growth proposals are before the cap.\nPrimary cap: " + std::to_string(growth->maximumPrimary) + "; Power scaling divisor: " + std::to_string(growth->powerDivisor) + "."
+			? "Base: points from the start, levels and places visited. Total: with items, the specialty and other effects.\nA hero placed by a map may start with other points than the class."
 			: "Totals are current hero attributes; no saved primary growth profile.\nDevelopment details are read-only values from this hero's saved rules.\nSelect a section above for its scope and limitations.";
 		elements.push_back(std::make_shared<CTextBox>(footer, Rect(22, 484, 560, 58), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE));
 	}

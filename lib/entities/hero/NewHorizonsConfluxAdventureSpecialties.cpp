@@ -7,20 +7,6 @@
 #include <limits>
 namespace newHorizonsHeroes
 {
-int battleTestedAward(const CGHeroInstance & hero)
-{
-	const auto * rules = confluxRules(&hero, "core:brissa");
-	if(!rules || !rules->battleTested)
-		return 0;
-	const auto & row = *rules->battleTested;
-	const int64_t cap = int64_t{row.maximumSpellPowerPerLevel} * std::max(1, static_cast<int>(hero.level));
-	const auto available = static_cast<int>(std::min<int64_t>({row.spellPowerPerVictory,
-		std::max<int64_t>(0, cap - hero.getBattleTestedSpellPower()),
-		int64_t{std::numeric_limits<int32_t>::max()} - hero.getBattleTestedSpellPower()}));
-	const auto change = hero.projectPrimarySkillChange(PrimarySkill::SPELL_POWER, available, ChangeValueMode::RELATIVE);
-	return change.after - change.before;
-}
-
 int64_t wiseBenefactorGold(const CGHeroInstance * hero, const CSpell & spell)
 {
 	const auto * rules = confluxRules(hero, "core:gelare");

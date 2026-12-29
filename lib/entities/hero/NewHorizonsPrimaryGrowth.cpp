@@ -9,6 +9,8 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsPrimaryGrowth.h"
+#include <algorithm>
+#include <numeric>
 
 namespace newHorizonsHeroes
 {
@@ -18,9 +20,38 @@ std::array<int, GameConstants::PRIMARY_SKILLS> calculatePrimaryGrowth(
 	std::span<const int> draws)
 {
 	profile.baseAtLevel(1); // Validate the supplied profile before calculating.
-	auto gains = profile.growth;
+	if(profile.progressionVersion == PRIMARY_PROFILE_VERSION_ROLLED_POINT)
+		throw std::invalid_argument("The point of a version 4 level is rolled");
 	if(profile.progressionVersion != PRIMARY_PROFILE_VERSION_TWENTY_POINT)
-		return gains;
+		return profile.growth;
+	return withExtraPrimaryGrowth(profile.growth, opportunities, draws);
+}
+
+std::array<int, GameConstants::PRIMARY_SKILLS> rolledPrimaryPoint(
+	const std::array<int, GameConstants::PRIMARY_SKILLS> & percentages, int32_t seed)
+{
+	const int total = std::accumulate(percentages.begin(), percentages.end(), 0);
+	if(seed < 0 || total <= 0 || std::ranges::any_of(percentages, [](int value) { return value < 0; }))
+		throw std::invalid_argument("Invalid primary point roll");
+	std::array<int, GameConstants::PRIMARY_SKILLS> gains{};
+	int left = seed % total;
+	for(size_t i = 0; i < percentages.size(); ++i)
+	{
+		if(left < percentages[i])
+		{
+			gains[i] = 1;
+			break;
+		}
+		left -= percentages[i];
+	}
+	return gains;
+}
+
+std::array<int, GameConstants::PRIMARY_SKILLS> withExtraPrimaryGrowth(
+	std::array<int, GameConstants::PRIMARY_SKILLS> gains,
+	std::span<const ExtraPrimaryRoll> opportunities,
+	std::span<const int> draws)
+{
 	if(opportunities.size() != draws.size())
 		throw std::invalid_argument("Each primary growth opportunity requires one draw");
 	for(size_t i = 0; i < opportunities.size(); ++i)

@@ -30,6 +30,12 @@ void CompiledDevelopmentRules::compileCombatPolicies(const JsonNode & rules)
 	strongholdSpecialties = newHorizonsHeroes::strongholdSpecialtyRules(rules);
 	fortressSpecialties = newHorizonsHeroes::fortressSpecialtyRules(rules);
 	confluxSpecialties = newHorizonsHeroes::confluxSpecialtyRules(rules);
+	for(const auto & [hero, row] : {std::pair{"core:thane", &academySpecialties.sageOfTheAges},
+		std::pair{"core:terek", &strongholdSpecialties.strongman},
+		std::pair{"core:tiva", &fortressSpecialties.diligentStudent},
+		std::pair{"core:brissa", &confluxSpecialties.battleTested}})
+		if(*row)
+			attributeSteps.emplace(HeroTypeID(HeroTypeID::decode(hero)), **row);
 	manaLeeches = newHorizonsHeroes::manaLeechesAmount(rules);
 	livingInferno = newHorizonsHeroes::livingInfernoRules(rules);
 	herbalSurgeon = newHorizonsHeroes::herbalSurgeonRules(rules);

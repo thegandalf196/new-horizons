@@ -4,8 +4,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/CHeroClass.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
-#include "../entities/hero/NewHorizonsGenieSage.h"
-#include "../entities/hero/NewHorizonsFortressAdventureSpecialties.h"
+#include "../entities/hero/NewHorizonsPrimaryGrowth.h"
 #include <vstd/RNG.h>
 
 std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkillsForLevelup(const CGHeroInstance * hero)
@@ -20,9 +19,17 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 	if(!view)
 		return {};
 
+	auto gains = view->profile.growth;
+	if(view->profile.progressionVersion == newHorizonsHeroes::PRIMARY_PROFILE_VERSION_ROLLED_POINT)
+	{
+		// Yog can only receive Attack or Defence on level-up
+		if(hero->isCampaignYog())
+			gains[PrimarySkill::SPELL_POWER] = gains[PrimarySkill::KNOWLEDGE] = 0;
+		gains = newHorizonsHeroes::rolledPrimaryPoint(gains,
+			heroLevelSeed(heroLevelDraws::Kind::ATTRIBUTES, hero, static_cast<int32_t>(hero->level) + 1));
+	}
 	if(view->extraGrowth.empty())
-		return newHorizonsHeroes::completeDiligentStudentGrowth(*hero,
-			newHorizonsHeroes::completeSageGrowth(*hero, view->profile.growth));
+		return gains;
 	auto & generator = heroStream(hero).seed;
 	std::vector<newHorizonsHeroes::ExtraPrimaryRoll> opportunities;
 	std::vector<int> draws;
@@ -31,8 +38,7 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 		opportunities.push_back({chance.attribute, chance.chancePercent});
 		draws.push_back(generator.nextInt(0, 99));
 	}
-	return newHorizonsHeroes::completeDiligentStudentGrowth(*hero, newHorizonsHeroes::completeSageGrowth(*hero,
-		newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws)));
+	return newHorizonsHeroes::withExtraPrimaryGrowth(gains, opportunities, draws);
 }
 
 PrimarySkill GameRandomizer::rollPrimarySkillForLevelup(const CGHeroInstance * hero)

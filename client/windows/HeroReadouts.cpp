@@ -13,13 +13,16 @@
 #include "../../lib/callback/IGameInfoCallback.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
+#include "../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/entities/hero/NewHorizonsPerkRules.h"
+#include "../../lib/entities/hero/PrimaryByLevel.h"
 #include "../../lib/LeadershipMode.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/nativeRules/CompiledLeadershipRules.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/TurnInfo.h"
+#include "../../lib/spells/NewHorizonsMagic.h"
 
 #include <limits>
 
@@ -49,21 +52,21 @@ Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth)
 		return result;
 	}
 	if(attribute == PrimarySkill::ATTACK || attribute == PrimarySkill::DEFENSE)
-		result.help = "This hero rating affects command strength. It is not added directly to creature Attack or Defense.";
+		result.help = "This attribute makes your Orders stronger. It is not added to the Attack or Defense of your creatures.";
 	else if(attribute == PrimarySkill::SPELL_POWER)
-		result.help = "Spell Power uses a scaling divisor of " + std::to_string(growth->powerDivisor) + ". Consult spell descriptions and costs in the spellbook.";
+		result.help = "Every point makes your spells stronger. The spellbook shows by how much for each spell. With 0 Spell Power only the fixed part of a spell works, and a spell with a duration lasts 1 round.";
 	else
-		result.help = "Knowledge supplies base mana directly. Skills and artifacts modify the final mana limit shown on this hero screen.";
+		result.help = "Every point gives " + std::to_string(heroAttributes::knowledgeMana(hero, 1)) + " maximum Mana, and "
+			+ std::to_string(newHorizonsMagic::spellPointsRecoveryPerKnowledge(hero.getMagicRules()))
+			+ " Mana recovered each day. With 0 Knowledge a hero has no Mana.";
 	if(withGrowth)
 	{
-		result.growth = "+" + std::to_string(growth->profile.growth[skill] + growth->fixedSpecialtyGrowth[skill]);
-		result.help += " Saved class growth per level: +" + std::to_string(growth->profile.growth[skill])
-			+ "; specialty growth: +" + std::to_string(growth->fixedSpecialtyGrowth[skill])
-			+ ". Before caps";
-		// Only games started before 0.95.0-beta.1 saved Skill rolls.
-		if(!hero.getPrimaryGrowthRules()["extraGrowth"].Vector().empty())
-			result.help += " and extra Skill rolls";
-		result.help += ".";
+		const auto chance = std::to_string(growth->profile.growth[skill]) + "%";
+		result.growth = chance;
+		result.help += "\nEach new level gives one attribute point. The chance that it goes here is " + chance + ".";
+		if(const auto * steps = newHorizonsHeroes::primaryByLevel(hero); steps && steps->perStep[skill] > 0)
+			result.help += " The hero's specialty adds +" + std::to_string(steps->perStep[skill]) + " every "
+				+ std::to_string(steps->levelStep) + " levels.";
 	}
 	return result;
 }

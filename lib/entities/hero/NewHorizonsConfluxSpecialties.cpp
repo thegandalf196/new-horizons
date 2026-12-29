@@ -62,7 +62,8 @@ void validateConfluxSpecialtyRows(const JsonNode & row)
 		"potencyPercentPerLevel", "maximumPotencyPercent", "quicksandHoldRounds",
 		"levelsPerAdditionalHoldRound", "maximumQuicksandHoldRounds"
 	});
-	confluxFields(row, "battleTested", {"spellPowerPerVictory", "maximumSpellPowerPerLevel"});
+	if(row.Struct().contains("battleTested"))
+		parsePrimaryByLevel(row["battleTested"]);
 	confluxFields(row, "wiseBenefactor", {"goldPerSpellLevel", "goldBonusPercentPerLevel"});
 	if(row.Struct().contains("ancientTomes"))
 	{
@@ -167,10 +168,7 @@ ConfluxSpecialtyRules confluxSpecialtyRules(const JsonNode & development)
 			static_cast<int>(row["earthsinger"]["maximumQuicksandHoldRounds"].Integer()),
 		};
 	if(row.Struct().contains("battleTested"))
-		result.battleTested = BattleTestedRules{
-			static_cast<int>(row["battleTested"]["spellPowerPerVictory"].Integer()),
-			static_cast<int>(row["battleTested"]["maximumSpellPowerPerLevel"].Integer()),
-		};
+		result.battleTested = parsePrimaryByLevel(row["battleTested"]);
 	if(row.Struct().contains("wiseBenefactor")) // Retired; a capture that holds it keeps playing it.
 		result.wiseBenefactor = WiseBenefactorRules{static_cast<int>(row["wiseBenefactor"]["goldPerSpellLevel"].Integer()),
 			static_cast<int>(row["wiseBenefactor"]["goldBonusPercentPerLevel"].Integer())};

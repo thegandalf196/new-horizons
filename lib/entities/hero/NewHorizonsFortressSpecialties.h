@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
 #include "NewHorizonsCastleAdventureSpecialties.h"
+#include "PrimaryByLevel.h"
 #include <optional>
 #include <memory>
 #include <vector>
@@ -19,13 +20,6 @@ struct WindWitchRules
 	int seaMovementPercent = 0;
 	bool operator==(const WindWitchRules &) const = default;
 };
-struct DiligentStudentRules
-{
-	int knowledgePerLevel = 0;
-	int increasedKnowledgePerLevel = 0;
-	int increasedFromLevel = 0;
-	bool operator==(const DiligentStudentRules &) const = default;
-};
 struct DLL_LINKAGE FortressSpecialtyRules
 {
 	bool levelScaling = false;
@@ -36,7 +30,7 @@ struct DLL_LINKAGE FortressSpecialtyRules
 	std::optional<LevelScaledValue> hydraKeeper;
 	std::optional<WindWitchRules> windWitch;
 	std::optional<LevelScaledValue> mending;
-	std::optional<DiligentStudentRules> diligentStudent;
+	std::optional<PrimaryByLevel> diligentStudent;
 	bool operator==(const FortressSpecialtyRules &) const = default;
 };
 DLL_LINKAGE std::vector<std::shared_ptr<Bonus>> stoneGazeBaseCreatureBonuses(const CGHeroInstance &);

@@ -58,7 +58,7 @@ CompiledDevelopmentRules::CompiledDevelopmentRules(const JsonNode & rules, Devel
 		}
 	for(const auto & key : rules["excludedSkills"].Vector())
 		excluded.emplace(resolve(SecondarySkill::entityType(), key.String()));
-	if(primary->progressionVersion == newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT)
+	if(primary->progressionVersion >= newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT)
 		for(const auto & row : rules["extraGrowth"].Vector())
 		{
 			GrowthRow compiled{SecondarySkill(resolve(SecondarySkill::entityType(), row["skill"].String())),

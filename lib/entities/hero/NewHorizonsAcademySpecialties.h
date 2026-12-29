@@ -5,6 +5,7 @@
 #pragma once
 
 #include "NewHorizonsCastleAdventureSpecialties.h"
+#include "PrimaryByLevel.h"
 #include "../../constants/EntityIdentifiers.h"
 #include "../../GameConstants.h"
 
@@ -87,14 +88,6 @@ struct DLL_LINKAGE InexhaustibleKnowledgeRules
 	bool operator==(const InexhaustibleKnowledgeRules &) const = default;
 };
 
-/// Thane: raw Spell Power and Knowledge added on each gained level.
-struct DLL_LINKAGE SageOfTheAgesRules
-{
-	int spellPowerPerLevel = 0;
-	int knowledgePerLevel = 0;
-	bool operator==(const SageOfTheAgesRules &) const = default;
-};
-
 /// The 2026-11-20 Academy specialty table, captured under `revisedSpecialties`
 /// (format 1166). An absent row keeps that hero's historical specialty, so a world
 /// captured before these rows existed (0.94.0-beta.1 and earlier) is unchanged.
@@ -112,7 +105,7 @@ struct DLL_LINKAGE AcademySpecialtyRules
 	std::optional<SpellweaverRules> spellweaver; // Halon; retired, never shipped in new captures
 	bool halonNullifyingShot = false; // Theodorus's Nullifying Shot belongs to Halon
 	std::optional<LevelScaledValue> focusMagicPermille; // Cyra: extra Focus Magic ranged damage
-	std::optional<SageOfTheAgesRules> sageOfTheAges; // Thane
+	std::optional<PrimaryByLevel> sageOfTheAges; // Thane
 	bool operator==(const AcademySpecialtyRules &) const = default;
 };
 
@@ -166,8 +159,6 @@ DLL_LINKAGE std::optional<int> spellweaverAdditionalUses(const CGHeroInstance * 
 DLL_LINKAGE bool halonHoldsNullifyingShot(const CGHeroInstance * hero);
 /// Cyra's extra Focus Magic ranged damage in permille, or nothing when the row is not captured.
 DLL_LINKAGE std::optional<int> focusMagicSpecialtyPermille(const CGHeroInstance * hero);
-/// Thane's raw primary gains per gained level, or nothing when the row is not captured.
-DLL_LINKAGE std::optional<std::array<int, GameConstants::PRIMARY_SKILLS>> sageOfTheAgesGrowth(const CGHeroInstance & hero);
 
 /// Solmyr learns Chain Lightning once he reaches its level; no-op otherwise.
 DLL_LINKAGE void learnStormLordSpells(CGHeroInstance & hero);

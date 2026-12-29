@@ -182,19 +182,13 @@ bool confluxSpellPresentation(const std::string & key, const ConfluxSpecialtyRul
 }
 
 bool confluxAdventurePresentation(const std::string & key, const ConfluxSpecialtyRules & rules,
-	int level, const CGHeroInstance * captured, SpecialtyPresentation & result)
+	int level, SpecialtyPresentation & result)
 {
 	if(key == "core:brissa" && rules.battleTested)
 	{
-		const auto & row = *rules.battleTested;
-		result.name = "Battle-Tested";
+		result.name = "Rising Power";
 		result.primarySkill = PrimarySkill::SPELL_POWER;
-		result.description = "Each won combat grants Brissa +" + std::to_string(row.spellPowerPerVictory)
-			+ " permanent Spell Power, up to a total of " + std::to_string(row.maximumSpellPowerPerLevel)
-			+ " times her hero level, currently " + std::to_string(row.maximumSpellPowerPerLevel * level)
-			+ ". Defeat, retreat and surrender give nothing.";
-		if(captured)
-			result.description += " Spell Power earned through Battle-Tested so far is " + std::to_string(captured->getBattleTestedSpellPower()) + ".";
+		result.description = rules.battleTested->description(level);
 	}
 	else if(key == "core:gelare" && rules.ancientTomes)
 	{
@@ -241,7 +235,7 @@ bool resolveConfluxSpecialtyPresentation(const CHero & hero, const JsonNode & de
 	if(!confluxNewCreaturePresentation(key, rules, level, result)
 		&& !confluxRetainedPresentation(hero, development, rules, level, result)
 		&& !confluxSpellPresentation(key, rules, level, result)
-		&& !confluxAdventurePresentation(key, rules, level, captured, result))
+		&& !confluxAdventurePresentation(key, rules, level, result))
 		return false;
 	// Connoisseur of Ancient Tomes keeps its authored sentence as the summary and its current value as details.
 	if(key != "core:gelare" || !rules.ancientTomes)

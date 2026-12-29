@@ -18,8 +18,6 @@ DLL_LINKAGE void applyVendettaCasualties(BattleInfo &, std::span<const ArmyCasua
 DLL_LINKAGE int64_t vendettaDamage(const CBattleInfoCallback &, const battle::Unit &, const battle::Unit &, int64_t);
 DLL_LINKAGE double vendettaMultiplier(const CBattleInfoCallback &, const BattleAttackInfo &);
 DLL_LINKAGE int battleHungryCharges(const CGHeroInstance *);
-DLL_LINKAGE bool hasStrongman(const CGHeroInstance *);
-DLL_LINKAGE double strongmanMultiplier(const CBattleInfoCallback &, const BattleAttackInfo &);
 DLL_LINKAGE int spiritTeacherPermille(const CGHeroInstance *);
 DLL_LINKAGE int64_t spiritTeacherAward(int64_t award, int32_t bonusPermille);
 }

@@ -91,7 +91,7 @@ TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreserv
 // The hero seed of the match exists from its first day: a save of the last format before it is refused.
 TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheHeroSeedIsRefused)
 {
-	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_HERO_LEVEL_DRAWS);
+	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_SMALL_ATTRIBUTES);
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_TOURNAMENT_RETURN);
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
 }
