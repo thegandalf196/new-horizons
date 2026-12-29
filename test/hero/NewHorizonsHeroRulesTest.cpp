@@ -254,7 +254,7 @@ TEST(NewHorizonsHeroRulesTest, ResolvedSnapshotDoesNotFollowChangedInstalledProf
 	const auto saved = resolveHeroRules(rules, HeroClassID(0));
 	rules["powerDivisor"].Integer() = 20;
 	rules["classProfiles"].Struct().clear();
-	EXPECT_EQ(saved["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(saved["powerDivisor"].Integer(), 1);
 	EXPECT_EQ(parsePrimaryProfile(saved["profile"]).growth, (std::array<int, 4>{4, 4, 1, 1}));
 	EXPECT_NO_THROW(validateResolvedHeroRules(saved));
 	EXPECT_FALSE(usesRules(resolveHeroRules(JsonNode(), HeroClassID(0))));

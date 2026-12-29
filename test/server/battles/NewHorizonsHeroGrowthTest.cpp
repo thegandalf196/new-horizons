@@ -1974,12 +1974,12 @@ TEST_F(NewHorizonsHeroGrowthTest, RealInitializationCapturesProfileAndKnowledgeM
 	EXPECT_EQ(view->base, (std::array<int, 4>{20, 20, 5, 5}));
 	EXPECT_EQ(view->modified, view->base);
 	EXPECT_EQ(view->profile.growth, (std::array<int, 4>{4, 4, 1, 1}));
-	EXPECT_EQ(hero->manaLimit(), 5);
-	EXPECT_EQ(hero->getManaAvailable(), 5);
+	EXPECT_EQ(hero->manaLimit(), 50);
+	EXPECT_EQ(hero->getManaAvailable(), 50);
 	const auto & savedRules = gameState()->getHeroDevelopmentRules();
 	EXPECT_EQ(savedRules["schemaVersion"].Integer(), 1);
 	EXPECT_EQ(savedRules["rulesetVersion"].Integer(), 1);
-	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 1);
 	const auto & savedProfile = savedRules["classProfiles"][hero->getHeroClass()->getJsonKey()];
 	EXPECT_EQ(savedProfile["starting"].convertTo<std::vector<int>>(), (std::vector<int>{15, 20, 5, 10}));
 	EXPECT_EQ(savedProfile["growth"].convertTo<std::vector<int>>(), (std::vector<int>{4, 4, 1, 1}));
@@ -2006,13 +2006,13 @@ TEST_F(NewHorizonsVersionTwoHeroGrowthTest, VersionTwoInitializationUsesApproved
 	EXPECT_EQ(view->base, (std::array<int, 4>{30, 45, 10, 15}));
 	EXPECT_EQ(view->modified, view->base);
 	EXPECT_EQ(view->profile.growth, (std::array<int, 4>{6, 7, 2, 3}));
-	EXPECT_EQ(hero->manaLimit(), 15);
-	EXPECT_EQ(hero->getManaAvailable(), 15);
+	EXPECT_EQ(hero->manaLimit(), 150);
+	EXPECT_EQ(hero->getManaAvailable(), 150);
 
 	const auto & savedRules = gameState()->getHeroDevelopmentRules();
 	EXPECT_EQ(savedRules["schemaVersion"].Integer(), 1);
 	EXPECT_EQ(savedRules["rulesetVersion"].Integer(), 1);
-	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 1);
 	const auto & savedProfile = savedRules["classProfiles"]["core:knight"];
 	EXPECT_EQ(savedProfile["progressionVersion"].Integer(), newHorizonsHeroes::PRIMARY_PROFILE_VERSION_STARTING_AND_GROWTH);
 	EXPECT_EQ(savedProfile["starting"].convertTo<std::vector<int>>(), (std::vector<int>{30, 45, 10, 15}));

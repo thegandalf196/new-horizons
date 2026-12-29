@@ -64,7 +64,7 @@ inline JsonNode testHeroRules()
 	rules.setOverrideFlag(true);
 	rules["schemaVersion"].Integer() = 1;
 	rules["rulesetVersion"].Integer() = 1;
-	rules["powerDivisor"].Integer() = 10;
+	rules["powerDivisor"].Integer() = 1;
 	rules["maxPrimary"].Integer() = 1000000;
 	JsonNode profile;
 	for(int value : {15, 20, 5, 10})
