@@ -47,6 +47,7 @@ class AIStatus
 	bool ongoingChannelProbing; // true if AI currently explore bidirectional teleport channel exits
 
 	bool havingTurn;
+	int queriesSeen = 0;
 
 	bool busy() const; // Caller holds mx.
 
@@ -61,6 +62,9 @@ public:
 	void addQuery(QueryID ID, std::string description);
 	void removeQuery(QueryID ID);
 	int getQueriesCount();
+	/// How many queries were ever registered. Another thread may answer one before it is
+	/// counted as open, so a request is judged by whether any query came in meanwhile.
+	int getQueriesSeen();
 	DLL_LINKAGE void startedTurn();
 	void madeTurn();
 	/// Waits until no battle, query, visit or movement is pending and every request sent so

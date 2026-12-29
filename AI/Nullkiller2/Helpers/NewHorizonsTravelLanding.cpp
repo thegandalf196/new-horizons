@@ -48,10 +48,13 @@ bool restoreTraveler(AIGateway & gateway, ObjectInstanceID id, PlayerColor owner
 			|| hero->movementPointsRemaining() != expectedMovement
 			|| hero->getProtectedAdventureFlightLayer() != expectedLayer)
 			return false;
+		const int queriesBefore = gateway.status.getQueriesSeen();
 		callback.moveHero(hero, hero->convertFromVisitablePos(step.destination),
 			step.layer != EPathfindingLayer::LAND, step.layer);
 		// A query delivered before this ack makes the authority refuse the move.
-		const bool queryPending = gateway.status.getQueriesCount() > 0;
+		// It may be answered on another thread before this one looks.
+		const bool queryPending = gateway.status.getQueriesCount() > 0
+			|| gateway.status.getQueriesSeen() != queriesBefore;
 		gateway.waitTillFree();
 		hero = callback.getHero(id);
 		if(!hero || hero->getOwner() != owner || !gateway.status.haveTurn()
@@ -119,13 +122,17 @@ EndTurnAttempt attemptEndTurn(AIGateway & gateway, PlayerColor owner)
 		logAi->error("Retaining turn because owned travelers could not safely land");
 		return EndTurnAttempt::RETAINED;
 	}
+	const int queriesBefore = gateway.status.getQueriesSeen();
 	gateway.cc->endTurn();
 	if(!gateway.status.haveTurn())
 		return EndTurnAttempt::ENDED;
 	// The authority sends a query (e.g. a post-battle level-up issued after
 	// BattleEnded) before this rejection, so a refusal caused by a query this
-	// controller has not answered yet is always visible here.
-	return gateway.status.getQueriesCount() > 0 ? EndTurnAttempt::BLOCKED_BY_QUERY : EndTurnAttempt::REJECTED;
+	// controller has not answered yet is always visible here. One answered on another
+	// thread meanwhile is no longer open, but it was seen during this attempt.
+	const bool blocked = gateway.status.getQueriesCount() > 0
+		|| gateway.status.getQueriesSeen() != queriesBefore;
+	return blocked ? EndTurnAttempt::BLOCKED_BY_QUERY : EndTurnAttempt::REJECTED;
 }
 }
 

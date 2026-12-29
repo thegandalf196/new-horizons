@@ -48,6 +48,7 @@ void AIStatus::addQuery(QueryID ID, std::string description)
 	assert(!vstd::contains(remainingQueries, ID));
 
 	remainingQueries[ID] = description;
+	++queriesSeen;
 
 	cv.notify_all();
 	logAi->debug("Adding query %d - %s. Total queries count: %d", ID, description, remainingQueries.size());
@@ -68,6 +69,12 @@ int AIStatus::getQueriesCount()
 {
 	std::unique_lock<std::mutex> lock(mx);
 	return static_cast<int>(remainingQueries.size());
+}
+
+int AIStatus::getQueriesSeen()
+{
+	std::unique_lock<std::mutex> lock(mx);
+	return queriesSeen;
 }
 
 void AIStatus::startedTurn()
