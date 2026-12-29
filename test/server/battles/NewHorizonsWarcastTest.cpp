@@ -13,7 +13,6 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
-#include "../../../lib/battle/HeroCommandRevision.h"
 #include "../../../lib/battle/NewHorizonsWarcast.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusList.h"

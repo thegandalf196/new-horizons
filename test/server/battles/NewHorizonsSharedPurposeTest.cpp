@@ -174,10 +174,11 @@ protected:
 		gameHandler->sendAndApply(next);
 	}
 
-	bool issue(HeroCommand command)
+	bool issue(HeroCommand command, const CStack * target = nullptr)
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
+			target ? BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, command, target->unitId())
+				: BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
 	}
 
 	bool cast(SpellID spell, const CStack * target)

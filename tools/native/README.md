@@ -98,7 +98,7 @@ summary is not evidence that a packet has no battle owner. Initial stack count a
 hex are the serialized `baseAmount`/`initialPosition` descriptors, read before the
 existing application owner initializes live health and position.
 `StartAction.command` is exported explicitly because `BattleAction::toString`
-omits it. Order snapshots expose issuance identity and targets, with the full
+omits it. Order snapshots expose issuance identity and target, with the full
 snapshot retained in the hashed source packet.
 
 A published action start is separate from a spell announcement or damage effect.

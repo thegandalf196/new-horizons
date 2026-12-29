@@ -3,7 +3,6 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/PassiveDivineMandate.h"
 #include "../../../lib/battle/HeroOrderEffects.h"
-#include "../../../lib/battle/HeroCommandRoyalStandard.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/CStack.h"

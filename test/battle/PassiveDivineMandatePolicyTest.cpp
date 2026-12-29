@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../lib/battle/PassiveDivineMandate.h"
-#include "../../lib/battle/PassiveDivineMandateVanguard.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/json/JsonNode.h"
 #include <gtest/gtest.h>

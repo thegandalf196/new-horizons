@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "HistoricalOwnedBonusSnapshot.h"
 #include "../serializer/PreCaravanWorldFixture.h"
-#include "../../lib/battle/PassiveDivineMandateVanguard.h"
 #include "../server/battles/BattleTestFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/battle/NewHorizonsRangefinder.h"

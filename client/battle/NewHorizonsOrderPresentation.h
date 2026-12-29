@@ -48,7 +48,7 @@ inline std::vector<CommandDisplay> visibleCommandDisplays(const JsonNode * rules
 	std::vector<CommandDisplay> result;
 	for(const auto & display : commandDisplays)
 	{
-		if(rules ? heroCommands::supportedByRules(*rules, display.command) : heroCommands::isIssuable(display.command))
+		if(!rules || heroCommands::supportedByRules(*rules, display.command))
 			result.push_back(display);
 	}
 	return result;

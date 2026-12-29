@@ -124,12 +124,10 @@ JsonNode actionData(const StartAction & packet)
 	if(packet.orderState)
 	{
 		auto & order = value["orderState"];
-		order["fieldScope"].String() = "issuance identity and targets; full snapshot remains in source packet";
+		order["fieldScope"].String() = "issuance identity and target; full snapshot remains in source packet";
 		order["command"].Integer() = static_cast<int>(packet.orderState->command);
 		order["issuedRound"].Integer() = packet.orderState->issuedRound;
 		order["primaryTargetUnitID"].Integer() = packet.orderState->primaryTargetUnitId;
-		order["secondaryTargetUnitID"].Integer() = packet.orderState->secondaryTargetUnitId;
-		order["hasRevision"].Bool() = packet.orderState->revision.has_value();
 	}
 	return value;
 }

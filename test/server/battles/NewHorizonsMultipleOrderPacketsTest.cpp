@@ -165,7 +165,7 @@ TEST_F(NewHorizonsMultipleOrderVisitorTest, ClientVisitorRejectsMissingReference
 	ASSERT_FALSE(ownStacks.empty());
 
 	auto hold = makeOrder(HeroCommand::HOLD_THE_LINE, round);
-	hold.anchors = battle()->battleStancePositions(BattleSide::ATTACKER);
+	hold.anchors = battle()->battleStandingStance(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE).anchors;
 	auto secondWind = makeOrder(HeroCommand::SECOND_WIND, round);
 	secondWind.primaryTargetUnitId = ownStacks.front()->unitId();
 	const std::vector<HeroOrderState> activeOrders{hold, secondWind};
