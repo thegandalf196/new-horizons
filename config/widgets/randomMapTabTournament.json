@@ -256,7 +256,7 @@
 					"index": 2,
 					"type": "toggleButton",
 					"image": "RANWEAK",
-					"help": "core.help.248",
+					"help": "vcmi.randomMapTab.monsterStrength.weak",
 					"imageOrder": [
 						0,
 						1,
@@ -272,7 +272,7 @@
 					"index": 3,
 					"type": "toggleButton",
 					"image": "RANNORM",
-					"help": "core.help.249",
+					"help": "vcmi.randomMapTab.monsterStrength.normal",
 					"imageOrder": [
 						0,
 						0,
@@ -288,7 +288,7 @@
 					"index": 4,
 					"type": "toggleButton",
 					"image": "RANSTRG",
-					"help": "core.help.250",
+					"help": "vcmi.randomMapTab.monsterStrength.strong",
 					"imageOrder": [
 						0,
 						1,
@@ -304,7 +304,7 @@
 					"index": -2,
 					"type": "toggleButton",
 					"image": "RANRAND",
-					"help": "core.help.251",
+					"help": "vcmi.randomMapTab.monsterStrength.random",
 					"imageOrder": [
 						0,
 						1,

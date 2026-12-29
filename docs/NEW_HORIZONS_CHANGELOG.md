@@ -31,6 +31,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   stands in the last free slot with the words "Slot free", and its right-click text names the item.
 - **Neutral army size is explained better.** A right-click on it in the NH Options says which armies it reduces
   and how it differs from the Monster strength of a random map.
+- **The Monster strength buttons of a random map say what each choice does.** A right-click tells which treasures
+  are guarded and how strong the guards are compared with Normal.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 
