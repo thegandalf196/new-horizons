@@ -2,7 +2,7 @@
 
 The single product/module authoring value is [config/newHorizonsVersion.json](../config/newHorizonsVersion.json). Menu and generated module read it; development versions may be ahead of the published releases. The version alone does not establish release publication or playable acceptance.
 
-Current source metadata targets **0.97.0-beta.3**. Each release tag
+Current source metadata targets **0.97.0-beta.4**. Each release tag
 identifies its own source revision.
 
 The current writer is **1225**, while the minimum accepted save format stays **1209**:
@@ -10,7 +10,7 @@ Beta 23 to Beta 26, 0.94.x, 0.95.0, 0.96.0 beta and 0.97.0 beta saves continue t
 load; games started before Handling of Hazardous Beasts are converted on load.
 Earlier save formats are rejected without conversion or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
-[changelog](NEW_HORIZONS_CHANGELOG.md#0970-beta3--released-2026-12-28).
+[changelog](NEW_HORIZONS_CHANGELOG.md#0970-beta4--released-2026-12-29).
 
 Product version, VCMI engine revision, save-schema version and Git commit are separate identities. Save epochs change only for actual compatibility boundaries. Source-matched Windows/Linux packages must record the same full source revision; selected playable promotion is a separate validated operation.
 

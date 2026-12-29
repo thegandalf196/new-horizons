@@ -9,6 +9,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.97.0-beta.4 — Released 2026-12-29
+
+A Two-Step Lobby, Three Difficulty Choices and Tournaments on Random Maps
+
+**Saves from 0.94.x, 0.95.0, the 0.96.0 and 0.97.0 betas and Beta 23 to Beta 26
+load**, and a tournament in progress goes on. 0.97.0-beta.4 writes save format 1225
+and accepts format 1209 and later. A game saved in it does not open in
+0.97.0-beta.3 or earlier versions.
+
 ### New game
 
 - **Setting up a game has two steps.** First choose the scenario or set up a random map,
