@@ -43,8 +43,6 @@ def magic_v2_rules(current):
     rules.pop('pointBlankPreservesAdjacentExemption')
     rules.pop('schoolRankPowerCoefficientPercent')
     rules.pop('spellcraftEfficiencyPercent')
-    # v2 knows one Spell Point a point of Knowledge and no recovery fields.
-    rules['spellPoints'] = {'rulesetVersion': 1, 'intelligenceMaximumPercent': 130}
     # v2 is an earlier captured profile, not current v3 with a new version.
     for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
         rules.pop(key, None)
@@ -662,17 +660,17 @@ class MagicV2DataTest(unittest.TestCase):
         changed = copy.deepcopy(self.rules)
         changed.pop('spellPoints')
         self.validator.validate(changed)
+        current = self.rules['spellPoints']
+        self.assertEqual(current, self.v3_rules['spellPoints'])
         for invalid in (None, {}, [], True,
-                        {'rulesetVersion': 2, 'intelligenceMaximumPercent': 130},
-                        {'rulesetVersion': 1, 'intelligenceMaximumPercent': 99},
-                        {'rulesetVersion': 1, 'intelligenceMaximumPercent': 1001},
-                        {'rulesetVersion': 1, 'intelligenceMaximumPercent': None},
-                        {'rulesetVersion': 1, 'intelligenceMaximumPercent': 130, 'unknown': 1}):
+                        {'rulesetVersion': 1, 'intelligenceMaximumPercent': 130},
+                        {**current, 'intelligenceMaximumPercent': 99},
+                        {**current, 'intelligenceMaximumPercent': 1001},
+                        {**current, 'intelligenceMaximumPercent': None},
+                        {**current, 'unknown': 1}):
             changed['spellPoints'] = invalid
             with self.subTest(invalid=invalid):
                 self.assertFalse(self.validator.is_valid(changed))
-        self.assertEqual(self.rules['spellPoints'],
-                         {'rulesetVersion': 1, 'intelligenceMaximumPercent': 130})
 
     def test_current_spell_points_follow_knowledge(self):
         validator = Draft4Validator(self.v3, registry=self.registry)
