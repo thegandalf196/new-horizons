@@ -7,16 +7,14 @@
 
 #include "ISimpleResourceLoader.h"
 #include "ResourcePath.h"
-namespace nhart { struct PreparedCache; }
+namespace nhart { class VerifiedPack; }
 
-/// Prepares verified file backing before any resource is made available.
+/// Mounts the resources of the verified artwork package. Reads come from the package itself;
+/// nothing is extracted to disk. Safe to use from several threads, each with its own stream.
 class DLL_LINKAGE CNhArtLoader : public ISimpleResourceLoader
 {
 public:
-	/// DirectArchiveForTests is an explicit benchmark seam, never a runtime fallback.
-	enum class Backing { PreparedFiles, DirectArchiveForTests };
-	CNhArtLoader(std::string mountPoint, boost::filesystem::path archive,
-		boost::filesystem::path cacheRoot = {}, Backing backing = Backing::PreparedFiles);
+	CNhArtLoader(std::string mountPoint, boost::filesystem::path archive);
 	std::unique_ptr<CInputStream> load(const ResourcePath & resourceName) const override;
 	bool existsResource(const ResourcePath & resourceName) const override;
 	std::string getMountPoint() const override;
@@ -26,16 +24,9 @@ public:
 	std::time_t getLastWriteTime(const ResourcePath & resourceName) const override;
 
 private:
-	struct Entry
-	{
-		std::string name;
-		si64 offset;
-		si64 length;
-		size_t record;
-	};
 	boost::filesystem::path archive;
 	std::string mountPoint;
-	std::unordered_map<ResourcePath, Entry> entries;
-	std::shared_ptr<const nhart::PreparedCache> cache;
-	Backing backing;
+	std::shared_ptr<const nhart::VerifiedPack> pack;
+	std::time_t lastWriteTime;
+	std::unordered_map<ResourcePath, size_t> entries; ///< Index into the records of the pack.
 };

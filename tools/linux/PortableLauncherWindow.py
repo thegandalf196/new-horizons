@@ -614,7 +614,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
         environment['NH_LAUNCHER_MANAGES_UPDATES'] = '1'
         def output(line):
             if line == PREPARING:
-                self.status_changed('Preparing artwork and starting the game…')
+                self.status_changed('Starting the game…')
             elif line == READY:
                 self.game_cancel.mark_ready()
                 GLib.idle_add(self.cancel_button.set_visible, False)

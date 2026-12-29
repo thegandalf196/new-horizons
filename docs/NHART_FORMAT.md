@@ -102,10 +102,8 @@ the latter accepts an expected manifest dictionary or JSON filename.
 Container validation is separate from decoder, mounting/precedence, rendered
 presentation, licensing and clean-install player-package acceptance.
 The native runtime reader checks structural bounds, resource identities and the
-embedded resource inventory. Startup preparation verifies each payload hash and
-uses the whole-package SHA256 as the prepared-cache identity. This does not
-change NHART v1's serialization. The current startup-cache implementation limits
-packages to 1 GiB. Mandatory Python build/package verification additionally
+embedded resource inventory, and verifies each payload hash once at every start.
+It limits packages to 1 GiB. Mandatory Python build/package verification additionally
 validates the complete selection/provenance manifest contract.
 
 To exercise the real native reader without original game data or a renderer,
@@ -113,7 +111,7 @@ configure with `-DENABLE_NH_ART_CACHE_REGRESSION=ON`, build
 `nhArtStartupRuntimeTest`, and run:
 
 ```sh
-nhArtStartupRuntimeTest --pack Mods/new-horizons/NewHorizons.nhart --cache-root EXISTING-DISPOSABLE-DIRECTORY \
+nhArtStartupRuntimeTest --pack Mods/new-horizons/NewHorizons.nhart \
   --expected-pack-sha256 "$NH_EXPECTED_PACK_SHA256" --expected-resources "$NH_EXPECTED_RESOURCES"
 ```
 
@@ -121,8 +119,7 @@ Pass the expected package hash and selected-resource count as explicit arguments
 `tools/ci/prepare_nhart_native_pin.py --repo "$NH_REPO" --pack "$NH_PACK"`
 emits those arguments NUL-separated after checking the committed package and
 manifest against the installed bytes; do not guess or hardcode a stale count.
-The probe verifies both scopes,
-all payload bytes and persisted-cache reuse, then reports three warm read loops
-for identical resources. It does not initialize SDL, control the OS file cache,
-measure rendering, or delete the generated cache child. See
-[NHART_DELIVERY.md](NHART_DELIVERY.md) for preparation and recovery boundaries.
+The probe compares
+all payload bytes in both scopes and reports how long the verified mounts take.
+It does not initialize SDL, control the OS file cache, measure rendering or write
+files. See [NHART_DELIVERY.md](NHART_DELIVERY.md#reading-installed-artwork) for what is verified and when.

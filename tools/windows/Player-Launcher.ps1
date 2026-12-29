@@ -353,7 +353,7 @@ function Invoke-NHPlayerGame($View, [bool]$Setup) {
     $View.State.Launches++
     Set-NHPlayerBusy $View $true
     try {
-        $View.Status.Text = if ($Setup) { 'Selecting original game files...' } else { 'Preparing game artwork and starting New Horizons...' }
+        $View.Status.Text = if ($Setup) { 'Selecting original game files...' } else { 'Starting New Horizons...' }
         $arguments = @()
         if ($Setup) { $arguments = @('-SelectAssets','-SetupOnly') }
         $runtime = $View.State.Runtime

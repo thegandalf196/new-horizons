@@ -473,7 +473,7 @@ function Show-AssetImportProgress([int]$Files, [long]$Bytes, [switch]$StartingGa
     $label = New-Object Windows.Forms.Label
     $label.Location = New-Object Drawing.Point(22, 20)
     $label.Size = New-Object Drawing.Size(476, 52)
-    $label.Text = if ($StartingGame) { 'Preparing game artwork and starting New Horizons...' } else { 'Copying and verifying assets. Please keep this window open.' }
+    $label.Text = if ($StartingGame) { 'Starting New Horizons...' } else { 'Copying and verifying assets. Please keep this window open.' }
     $bar = New-Object Windows.Forms.ProgressBar
     $bar.Location = New-Object Drawing.Point(22, 86)
     $bar.Size = New-Object Drawing.Size(476, 16)
@@ -526,7 +526,7 @@ function Show-GameStartupProgress($Progress, [AllowEmptyCollection()][string[]]$
         if ($null -eq $Progress) { $Progress = Show-AssetImportProgress 0 0 -StartingGame }
         if ($null -eq $Progress) { return $null }
         $Progress.Form.Text = 'New Horizons - starting game'
-        $Progress.Label.Text = 'Preparing game artwork and starting New Horizons...'
+        $Progress.Label.Text = 'Starting New Horizons...'
         $Progress.Bar.Style = 'Marquee'
         $Progress.Bar.MarqueeAnimationSpeed = 30
         Update-GameStartupProgress $Progress

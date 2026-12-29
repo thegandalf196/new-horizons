@@ -103,13 +103,12 @@ Paste that line into File Explorer's address bar to find:
   cache\                                   generated/extracted resources
   logs\                                    diagnostics, including launcher.log
 
-Before the game window opens, the root launcher displays "Preparing game
-artwork and starting New Horizons" while the engine checks NewHorizons.nhart.
-On the first launch it prepares the artwork in a versioned cache directory.
-This needs roughly the size of the shipped pack plus filesystem overhead.
-Later launches verify and reuse the cache. Keep the shipped NHART package.
-If preparation fails, check free space and cache permissions. Keep your
-saves and original game files when repairing the artwork cache.
+Before the game window opens, the root launcher displays "Starting New
+Horizons" while the engine checks NewHorizons.nhart. The artwork is read from
+that file; nothing is extracted. Keep the shipped NHART package. If the game
+reports that it is damaged, extract the complete New Horizons package again.
+The artwork copies that older versions left in cache\new-horizons-art are
+removed automatically over the next starts.
 
 Saves are in your Documents folder, wherever Windows keeps it:
   Documents\My Games\nh\Saves        Stable

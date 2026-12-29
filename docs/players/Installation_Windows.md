@@ -11,7 +11,7 @@ Original Heroes III Complete game assets are required and are not included.
   installers. The separate Heroes III HD Edition is unsupported.
 - Use an ordinary local folder with a short path. First-run setup needs room
   for an additional copy of the original `Data`, `Maps` and `Mp3` folders,
-  plus artwork cache and saves. Allow several GiB of free space.
+  plus saves. Allow several GiB of free space.
 - Use your normal Windows account. Administrator access, build tools and the
   VCMI Qt launcher are not required. The setup helper uses Windows PowerShell 5.1.
 
@@ -29,11 +29,11 @@ Original Heroes III Complete game assets are required and are not included.
    folders must still exist beside `Data`. Do not select an installer or a
    compressed archive.
 5. Wait for the private copy and verification to finish. The launcher then
-   shows **Preparing game artwork and starting New Horizons** while the game
-   checks its artwork cache and opens its window.
+   shows **Starting New Horizons** while the game checks its artwork and
+   opens its window.
 
 Later launches use the same root `new-horizons.exe`, reuse the completed import
-and show artwork preparation while the game checks its existing cache. The
+and show the same status while the game starts. The
 original installation is read without being changed. Its executable,
 mods, settings and saves are not imported. The imported copy remains usable if
 the original installation subsequently moves.

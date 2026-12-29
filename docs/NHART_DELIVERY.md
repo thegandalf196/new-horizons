@@ -186,49 +186,58 @@ the module mounts its pack after readable Content configuration. No alternate
 renderer or image format is introduced. Per-entry independent bounded streams
 preserve the existing decoded-image/animation caching policy.
 
-### Installed artwork preparation
+### Reading installed artwork
 
-NHART remains the public distribution authority; installing prepared resources
-does not authorize committing loose artwork. Before gameplay, the native
-resource loader prepares a verified, package-digest-keyed directory in the
-current profile's cache. Both mounts retain their original resource identities
-and precedence, but read prepared files after preparation completes. There is
-no per-frame extraction, Python dependency for players, or silent archive
-fallback. Preparation preserves payload bytes, including animation descriptors
-and frame offsets; it does not regenerate or resize artwork.
+NHART remains the public distribution authority; installed artwork is read
+directly from the shipped `NewHorizons.nhart`. This is the designed path, not a
+fallback: nothing is extracted, so an update with new artwork starts as fast as
+any other start. It does not authorize committing loose artwork.
 
-The first preparation requires writable cache space. Subsequent launches verify
-the prepared inventory before reuse. A damaged or unsafe cache produces an
-actionable startup error rather than unverified artwork. Other package versions
-and user saves are not removed. Keep the shipped NHART file: the cache is not a
-replacement distribution, and ordinary builds still use the committed package.
+At every start, before any resource is available, `nhart::VerifiedPack`
+(`lib/filesystem/NhArtPack.cpp`) reads the whole package into memory once and checks:
 
-Windows cache roots can exceed 260 UTF-16 units. Use Windows extended-length
-paths for native cache operations, Boost enumeration and status checks, and
-prepared payload reads. Walk and pin the directory ancestors before use and
-reject reparse points. `CNhArtLoaderTest.DeepCachePathPreparesReusesAndRejectsExtraOrCorruptPayloads`
-covers preparation, reuse and integrity rejection. The Windows package workflow
-also runs the native interruption and recovery check with a clean cache root
-longer than 260 UTF-16 units.
+- the header, the index bounds, every resource name, and that payloads do not overlap;
+- the SHA-256 of every payload, the embedded manifest included, against the index;
+- the manifest inventory (name, size and SHA-256 of every entry) against the index.
 
-Storage preparation and rendering performance are separate concerns. In
-particular, replacing archive reads does not by itself fix SDL texture uploads
-or image decoding; improvements must be measured rather than assumed.
+These checks cover every byte the game can use. A damaged, truncated or
+hard-linked package is refused at startup with a message that names the file;
+no artwork from it is shown. The package is limited to 1 GiB.
 
-The native startup cache currently admits packages up to 1 GiB. Preparation
-holds an operating-system lock on `new-horizons-art/v1.prepare.lock`, which the
-kernel releases when the process ends for any reason, so a crashed, killed or
-cancelled first launch can be retried. Under that lock, startup clears stages
-from the current protocol’s `new-horizons-art/v1.staging` directory. It removes
-only recognised generated
-regular payload files and empty stage directories without following links or
-recursively deleting content. Unexpected contents are retained and logged.
-Older clients use a different lock. Their stages and lock directories are
-ignored, so they neither block the current loader nor get removed during a
-concurrent preparation. Verified digest-keyed caches remain reusable.
-`CNhArtLoaderTest.InterruptedPreparationDoesNotBlockTheNextLaunch` protects this.
-Cache integrity is checked at startup, not continuously against later same-user
-modifications.
+After that the bytes never change and the file is not read again. Both mounts
+(the original resource paths and the module's own) share the one copy and keep
+their identities and precedence. Any thread may read: every stream has its own
+position over the same read-only bytes. Replacing, editing or truncating the file
+while the game runs therefore has no effect until the next start. The cost is
+memory the size of the package. Payload bytes are used exactly as packed,
+including animation descriptors and frame offsets.
+
+`CNhArtLoaderTest` protects this contract: every committed payload is compared
+with the package from eight threads, damage to any byte and truncation at any
+length are refused, and later file changes are ignored. The Windows package
+workflow runs the same comparison on the installed package with
+`nhArtStartupRuntimeTest`.
+
+Direct reading does not by itself fix SDL texture uploads or image decoding;
+improvements there must be measured rather than assumed.
+
+#### Caches of older versions
+
+Versions up to 0.97.0 Beta 4 extracted the package to `new-horizons-art` in the
+profile's cache directory, one folder per package version, and never removed it.
+After the filesystem is ready, the client deletes these folders
+(`lib/filesystem/NhArtObsoleteCache.cpp`). A folder counts as ours only when
+
+- its name is a package SHA-256, with the `.stage-` suffix for an interrupted extraction;
+- it contains only `payload-0` to `payload-N` without a gap;
+- `payload-0` is the artwork manifest those versions wrote first, and it lists at
+  least as many entries as there are other payloads.
+
+Everything else stays and is named in the log. Links are never followed, and
+nothing outside `new-horizons-art` is touched. Removal stops after two seconds and
+continues at the next start; the manifest goes last, so a partly removed folder is
+still recognised. An older version started later on the same profile
+extracts its cache again. `NhArtObsoleteCacheTest` protects these rules.
 
 ## Acceptance boundaries
 

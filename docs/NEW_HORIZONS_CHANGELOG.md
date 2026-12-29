@@ -9,6 +9,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **The first start after an update no longer takes minutes.** The game used to copy its artwork into thousands
+  of small files whenever an update changed a picture. On a slow disk that could take up to ten minutes.
+  It now reads the artwork straight from its own file, which it still checks at every start. The old copies
+  are removed over the next starts, and that frees their disk space. The game uses about 55 MB more memory.
 - **A two-hex creature no longer gets stuck on top of another.** With Shroud of Malassa or
   Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
   still on another unit, and that unit could then not be attacked. A creature now draws no attack of

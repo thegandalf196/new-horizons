@@ -39,6 +39,7 @@
 #include "../lib/CThreadHelper.h"
 #include "../lib/ExceptionsCommon.h"
 #include "../lib/filesystem/Filesystem.h"
+#include "../lib/filesystem/NhArtObsoleteCache.h"
 #include "../lib/logging/CBasicLogConfigurator.h"
 #include "../lib/modding/IdentifierStorage.h"
 #include "../lib/modding/CModHandler.h"
@@ -270,10 +271,20 @@ int main(int argc, char * argv[])
 		LIBRARY = new GameLibrary;
 		LIBRARY->initializeFilesystem(false);
 		reports.captureProductIdentity();
+		nhart::removeObsoleteArtCaches(VCMIDirs::get().userCachePath(), std::chrono::seconds(2));
 	}
 	catch (const DataLoadingException & e)
 	{
-		handleFatalError(e.what(), true);
+		// Damaged or missing files are not a crash: explain them and leave.
+		try
+		{
+			handleFatalError(e.what(), false);
+		}
+		catch (const GameShutdownException &)
+		{
+			reports.finishCleanly();
+			return 1;
+		}
 	}
 
 	Settings session = settings.write["session"];

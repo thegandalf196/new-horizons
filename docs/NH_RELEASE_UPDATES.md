@@ -21,9 +21,8 @@ package. Windows uses the root `new-horizons.exe`. Linux uses
 `new-horizons-setup` and the GTK 4 desktop libraries from Ubuntu. Direct CLI
 arguments keep their setup and automation behavior.
 
-After **Play**, the launcher shows startup status while the game checks or
-prepares the NHART cache. The game process owns the artwork work and uses the
-same checked cache during play. See the [artwork cache contract](NHART_DELIVERY.md#installed-artwork-preparation).
+After **Play**, the launcher shows startup status while the game verifies its
+artwork package and starts. See [reading installed artwork](NHART_DELIVERY.md#reading-installed-artwork).
 
 The launcher's update requests use HTTPS and send no player profile, save,
 account token or workstation path. GitHub receives normal connection data such

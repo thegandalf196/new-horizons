@@ -284,7 +284,7 @@ class LinuxPortableReleaseLauncherTest(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0, '', '')
         with patch.object(desktop, 'run_process', side_effect=process):
             desktop.LauncherWindow.play_clicked(state, None)
-        self.assertEqual(statuses, ['Preparing artwork and starting the game…', 'Game running.'])
+        self.assertEqual(statuses, ['Starting the game…', 'Game running.'])
         self.assertEqual(environment['NH_LAUNCHER_STATUS'], '1')
         self.assertEqual(environment['NH_LAUNCHER_MANAGES_UPDATES'], '1')
         self.assertNotIn('NH_PORTABLE_UPDATE_REQUEST', environment)

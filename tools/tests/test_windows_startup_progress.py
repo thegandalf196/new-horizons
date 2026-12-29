@@ -75,7 +75,7 @@ $p=Show-GameStartupProgress $imported @()
     created=$script:ProgressCreated;pumps=$script:PumpCount}|ConvertTo-Json -Compress
 ''')
         self.assertEqual(seen, {'same': True, 'title': 'New Horizons - starting game',
-                               'text': 'Preparing game artwork and starting New Horizons...',
+                               'text': 'Starting New Horizons...',
                                'style': 'Marquee', 'speed': 30, 'created': 0, 'pumps': 1})
 
     def test_warm_ordinary_exe_launch_creates_the_same_progress(self):
@@ -84,7 +84,7 @@ $p=Show-GameStartupProgress $null @()
 [PSCustomObject]@{created=$script:ProgressCreated;text=$p.Label.Text}|ConvertTo-Json -Compress
 ''')
         self.assertEqual(seen['created'], 1)
-        self.assertEqual(seen['text'], 'Preparing game artwork and starting New Horizons...')
+        self.assertEqual(seen['text'], 'Starting New Horizons...')
 
     def test_cli_headless_and_report_arguments_suppress_progress(self):
         for args in (['--headless'], ['--version'], ['--help'], ['--report-bug', 'pending'], ['--nointro']):
