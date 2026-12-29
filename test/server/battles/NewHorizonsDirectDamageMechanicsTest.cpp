@@ -427,8 +427,7 @@ protected:
 		ASSERT_GE(sorceryMagic, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(sorceryMagic), sorceryRank,
 			ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower,
-			ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		if(selectTemporalist)
 			attackerSideHero->applyPerkSelection({"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalist"});
 	}
@@ -1527,7 +1526,7 @@ protected:
 		authoredRules = savedV3Formula();
 		selectedSpellKey = "core:lightningBolt";
 		prepare();
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawSpellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawSpellPower);
 		const auto havoc = SecondarySkill(SecondarySkill::decode(havocMagicKey));
 		const auto spellcraft = SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft"));
 		ASSERT_TRUE(havoc.hasValue());

@@ -45,7 +45,7 @@ protected:
 		if(expert)
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		if(attackerSpellPower > 0)
-			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, attackerSpellPower, ChangeValueMode::ABSOLUTE);
+			setSpellPowerRating(attackerSideHero, attackerSpellPower);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), ArtifactPosition::MACH2);
 		attackerSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), 20));

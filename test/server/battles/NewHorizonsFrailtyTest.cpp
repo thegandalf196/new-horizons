@@ -79,7 +79,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(frailtySpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(shadowMagicSkill)),
 			shadowRank, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);

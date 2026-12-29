@@ -127,7 +127,7 @@ protected:
 			hero->addSpellToSpellbook(SpellID::RESURRECTION);
 			setTestSpellPointTotal(hero, 1000);
 		}
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 
 		startBattle();
 		for(const auto * unit : battle()->battleGetAllUnits(false))

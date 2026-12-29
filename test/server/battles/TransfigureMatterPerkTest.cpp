@@ -98,7 +98,7 @@ protected:
 		const auto sorcery = SecondarySkill::decode(sorcerySkill);
 		ASSERT_GE(sorcery, 0);
 		ASSERT_EQ(gameState()->getMagicRules()["rulesetVersion"].Integer(), magicRulesVersion);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(sorcery), sorceryRank, ChangeValueMode::ABSOLUTE);
 		if(selectMatterShaper)
 			attackerSideHero->applyPerkSelection({sorcerySkill, matterShaperPerk});

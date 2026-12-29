@@ -56,7 +56,7 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(prepare());
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::decode(key)));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate")),

@@ -51,7 +51,7 @@ protected:
 	{
 		startGame();
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawPower);
 		const SecondarySkill skill(SecondarySkill::decode(attunement::SKILL_ID));
 		attackerSideHero->setSecSkillLevel(skill, 1, ChangeValueMode::ABSOLUTE);
 		if(basic) attackerSideHero->applyPerkSelection({attunement::SKILL_ID, std::string(attunement::SKILL_ID) + "." + basic});

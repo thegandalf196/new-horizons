@@ -126,7 +126,7 @@ protected:
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawSpellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawSpellPower);
 		for(const auto skill : {newHorizonsMagic::SHADOW_MAGIC_SKILL, newHorizonsMagic::SPELLCRAFT_SKILL})
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(skill))),
 				MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);

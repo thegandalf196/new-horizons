@@ -87,12 +87,12 @@ protected:
 		attackerSideHero->addSpellToSpellbook(heavenlyGaleSpell());
 		attackerSideHero->addSpellToSpellbook(holyArmorSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		defenderSideHero->addSpellToSpellbook(SpellID::FIREBALL);
-		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(defenderSideHero, spellPower);
 		setTestSpellPointTotal(defenderSideHero, 1000);
 
 		startBattle();

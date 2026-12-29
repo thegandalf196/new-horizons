@@ -60,7 +60,7 @@ protected:
 			attackerSideHero->removeAllSpells();
 		if(scrollPosition)
 			ASSERT_TRUE(gameHandler->giveHeroNewScroll(attackerSideHero, ARROW, *scrollPosition));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, mana);
 		startBattle();

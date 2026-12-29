@@ -104,7 +104,7 @@ protected:
 		}
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(regenerationSpell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		// Stacks added during combat occupy the summoned slot, and Cure's rules
 		// let a temporary stack heal only wounds. Casualty restoration needs an

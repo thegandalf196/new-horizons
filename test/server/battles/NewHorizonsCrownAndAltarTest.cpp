@@ -121,7 +121,7 @@ protected:
 		attackerSideHero->initializeSpellPoints(attackerSideHero->manaLimit(), 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		for(const auto key : {"new-horizons:holyArmor", "new-horizons:heavenlyGale", "core:cure"})
 			attackerSideHero->addSpellToSpellbook(SpellID(SpellID::decode(key)));
 		startBattle();

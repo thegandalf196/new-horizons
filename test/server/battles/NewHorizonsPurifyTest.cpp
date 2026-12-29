@@ -112,7 +112,7 @@ protected:
 		}
 		if(purifyingMandate)
 			ASSERT_NO_FATAL_FAILURE(selectPurifyingMandate());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(purifySpell());
 		setTestSpellPointTotal(attackerSideHero, 100);
@@ -304,7 +304,7 @@ TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRe
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::SLOW)));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, threshold, ChangeValueMode::ABSOLUTE);
+	setSpellPowerRating(attackerSideHero, threshold);
 	const auto preview = newHorizonsPurify::eligibleStacks(*battle(), BattleSide::ATTACKER,
 		BattleHex(3, 5), threshold, false);
 	ASSERT_EQ(preview.size(), 1u);

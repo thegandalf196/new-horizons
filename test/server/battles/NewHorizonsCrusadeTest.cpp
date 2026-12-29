@@ -159,7 +159,7 @@ protected:
 		attackerSideHero->addSpellToSpellbook(crusadeSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		if(lightRank != MasteryLevel::NONE)

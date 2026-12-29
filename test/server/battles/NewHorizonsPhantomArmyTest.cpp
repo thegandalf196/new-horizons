@@ -170,7 +170,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
 		setTestSpellPointTotal(attackerSideHero, 9999);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		startBattle();
 
 		source = addStack(BattleSide::ATTACKER, creatureByName(std::string(sourceCreatureName)),

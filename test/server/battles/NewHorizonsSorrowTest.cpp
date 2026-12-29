@@ -60,7 +60,7 @@ protected:
 		for(const SpellID known : knownSpells)
 			attackerSideHero->removeSpellFromSpellbook(known);
 		attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		const auto castingSchoolSkill = SecondarySkill::decode(magicVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
 			? shadowMagic : "new-horizons:chaosMagic");
 		attackerSideHero->setSecSkillLevel(SecondarySkill(castingSchoolSkill), shadowRank,

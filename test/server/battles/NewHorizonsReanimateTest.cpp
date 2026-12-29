@@ -48,7 +48,7 @@ protected:
 		const auto spell = reanimateSpell();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		const auto shadowMagic = SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL));
 		ASSERT_GE(shadowMagic, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(shadowMagic), MasteryLevel::ADVANCED,

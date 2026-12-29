@@ -297,7 +297,7 @@ protected:
 			if(!hero->getArt(ArtifactPosition::SPELLBOOK))
 				giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			hero->addSpellToSpellbook(spell);
-			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+			setSpellPowerRating(hero, spellPower);
 			setTestSpellPointTotal(hero, 100);
 		}
 	}
@@ -613,7 +613,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AlamarScalesOnlyResurrectionsPowerCompon
 	EXPECT_EQ(resurrection->battleMechanics(&fixedBaseCast)->getEffectValue(), 100)
 		<< "The 20% specialty does not scale Resurrection's fixed 100 HP pool";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, TEST_SPELL_POWER, ChangeValueMode::ABSOLUTE);
+	setSpellPowerRating(attackerSideHero, TEST_SPELL_POWER);
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast acceptedCast(battle(), attackerSideHero, spells::Mode::HERO, resurrection);
 	const auto mechanics = resurrection->battleMechanics(&acceptedCast);

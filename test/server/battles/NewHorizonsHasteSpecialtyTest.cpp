@@ -127,7 +127,7 @@ protected:
 				giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			if(!currentRoster)
 				hero->addSpellToSpellbook(SpellID::HASTE);
-			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawSpellPower, ChangeValueMode::ABSOLUTE);
+			setSpellPowerRating(hero, rawSpellPower);
 			hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(SORCERY)),
 				MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 			hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(SPELLCRAFT)),

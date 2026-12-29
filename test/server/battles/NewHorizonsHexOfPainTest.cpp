@@ -118,7 +118,7 @@ protected:
 			return false;
 		hero->setSecSkillLevel(SecondarySkill(shadowMagic), shadowRank, ChangeValueMode::ABSOLUTE);
 		hero->setSecSkillLevel(SecondarySkill(spellcraft), spellcraftRank, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(hero, spellPower);
 		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		hero->addSpellToSpellbook(spell);

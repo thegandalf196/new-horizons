@@ -156,7 +156,7 @@ protected:
 		const auto disintegrate = spellById(DISINTEGRATE_SPELL);
 		ASSERT_NE(disintegrate, SpellID::NONE);
 		attackerSideHero->addSpellToSpellbook(disintegrate);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, attackerSpellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, attackerSpellPower);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 

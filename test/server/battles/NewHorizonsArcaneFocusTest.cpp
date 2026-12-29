@@ -47,7 +47,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 
 		const auto spellcraft = SecondarySkill::decode(std::string(newHorizonsMagic::SPELLCRAFT_SKILL));
 		ASSERT_GE(spellcraft, 0);

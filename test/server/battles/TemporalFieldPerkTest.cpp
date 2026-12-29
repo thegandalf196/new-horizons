@@ -56,7 +56,7 @@ protected:
 		const auto decoded = SecondarySkill::decode(sorcerySkill);
 		ASSERT_GE(decoded, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(decoded), rank, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		if(selectPerk)
 		{
 			attackerSideHero->applyPerkSelection({sorcerySkill, temporalistPerk});

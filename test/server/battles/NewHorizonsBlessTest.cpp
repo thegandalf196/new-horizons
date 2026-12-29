@@ -79,7 +79,7 @@ protected:
 			attackerSideHero->removeSpellFromSpellbook(known);
 		attackerSideHero->addSpellToSpellbook(bless->getId());
 		attackerSideHero->addSpellToSpellbook(curse->getId());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setSecSkillLevel(
 			SecondarySkill(SecondarySkill::decode(lightMagicSkill)), lightRank, ChangeValueMode::ABSOLUTE);
 		if(selectBenediction)
@@ -197,10 +197,10 @@ TEST_F(NewHorizonsBlessTest, V3LightRanksUseTheSavedCoefficientAtTheirSpellPower
 		const int threshold = static_cast<int>((thresholdNumerator + coefficient - 1) / coefficient);
 		EXPECT_EQ(newHorizonsMagic::spellPowerCoefficientPercent(
 			battle()->getMagicRules(), attackerSideHero, bless->getId()), coefficient);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, threshold - 1, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, threshold - 1);
 		EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_BASE_DURATION)
 			<< "rank " << static_cast<int>(rank) << " remains below its first duration threshold";
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, threshold, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, threshold);
 		EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 1)
 			<< "rank " << static_cast<int>(rank) << " crosses its first duration threshold";
 	}
@@ -210,7 +210,7 @@ TEST_F(NewHorizonsBlessTest, V3LightRanksUseTheSavedCoefficientAtTheirSpellPower
 		battle()->getMagicRules(), attackerSideHero, bless->getId());
 	ASSERT_EQ(expertCoefficient, 145);
 	const int capThreshold = static_cast<int>((2 * thresholdNumerator + expertCoefficient - 1) / expertCoefficient);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, capThreshold, ChangeValueMode::ABSOLUTE);
+	setSpellPowerRating(attackerSideHero, capThreshold);
 	EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_MAX_DURATION)
 		<< "school-scaled duration is still capped at four before bonuses";
 }

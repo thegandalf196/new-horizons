@@ -128,6 +128,10 @@ public:
 	/// rather than cast, because some of the creatures that need it are undead and refuse the spell.
 	static void forceMaximumDamage(CStack * stack);
 
+	/// Spell Power given by its rating, for the scenarios written against the rating (twenty for a
+	/// point): the hero gets the whole points of it. A hero of the original rules gets the number itself.
+	static void setSpellPowerRating(CGHeroInstance * hero, int rating);
+
 	/// Creature declared by a mod, by its full identifier - "vcmi-test:testSoulStealer".
 	static CreatureID creatureByName(const std::string & name);
 

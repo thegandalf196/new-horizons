@@ -140,7 +140,7 @@ protected:
 		ASSERT_NE(spell, SpellID::NONE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		const int shadowMagicId = SecondarySkill::decode(shadowMagicSkillId);
 		ASSERT_GE(shadowMagicId, 0);
 		const SecondarySkill shadowMagic(shadowMagicId);

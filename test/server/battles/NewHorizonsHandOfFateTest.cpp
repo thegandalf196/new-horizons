@@ -113,7 +113,7 @@ protected:
 		ASSERT_EQ(powerDivisor, 10);
 		// The saved formula's coefficient25 / divisor10 already implements the
 		// canonical 2.5 damage per raw Spell Power. Do not rescale the attribute.
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		ASSERT_EQ(attackerSideHero->getEffectPower(spell), spellPower);
 		const auto formula = newHorizonsMagic::spellDirectDamage(attackerSideHero->getMagicRules(), handOfFateKey);
 		ASSERT_TRUE(formula.has_value());

@@ -67,7 +67,7 @@ protected:
 	void prepareFireWall(int32_t spellPower = 43, bool selectPyromancer = false)
 	{
 		prepareCommands(true);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		if(selectPyromancer)
 		{
 			const int havocMagic = SecondarySkill::decode(havocMagicSkillId);

@@ -27,6 +27,7 @@
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/entities/hero/CHero.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -358,6 +359,12 @@ void BattleTestFixture::blockRetaliation(CStack * stack)
 void BattleTestFixture::forceMaximumDamage(CStack * stack)
 {
 	stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::ALWAYS_MAXIMUM_DAMAGE, BonusSource::OTHER, 0, BonusSourceID()));
+}
+
+void BattleTestFixture::setSpellPowerRating(CGHeroInstance * hero, int rating)
+{
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER,
+		hero->usesPrimaryGrowth() ? rating / heroAttributes::RATING_PER_POINT : rating, ChangeValueMode::ABSOLUTE);
 }
 
 CreatureID BattleTestFixture::creatureByName(const std::string & name)
