@@ -471,6 +471,13 @@ void HorizonsAI::dispatch(const CGHeroInstance & hero)
 {
 	origin = hero.visitablePos();
 	movingHero = hero.id;
+	if(const auto army = route->uncounted)
+	{
+		// The number decides whether the fight is still wanted. No step was made, so the objective stays open.
+		route.reset();
+		cb->inspectNeutralArmy(*army);
+		return;
+	}
 	std::vector<int3> path;
 	for(const auto & tile : route->steps)
 		path.push_back(hero.convertFromVisitablePos(tile));

@@ -305,7 +305,7 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	goal.overdue = patient && power < cautious;
 	// Where the match is lost with the hero, the planner refuses a close fight, and so does the goal.
 	if(match)
-		goal.required = std::max(goal.required, guard.expected / std::max(0.01, match->acceptRatio(match->holdsRivalHero(cb, object))));
+		goal.required = std::max(goal.required, std::max(guard.expected, guard.risk) / std::max(0.01, match->acceptRatio(match->holdsRivalHero(cb, object))));
 	goal.carrier = carrier->hero.id;
 	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;

@@ -40,6 +40,7 @@ struct Advance
 	std::optional<int3> teleportExit;
 	bool activateTeleport = false;
 	SpellID spell = SpellID::NONE;
+	std::optional<ObjectInstanceID> uncounted; ///< an army whose number the hero has to learn first: no steps then
 	bool handover = false; ///< to an own hero, to give it this army
 };
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign,

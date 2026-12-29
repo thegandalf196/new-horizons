@@ -85,6 +85,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
     of them got nothing before.
   - Saved games follow the new rule as soon as they are loaded.
 
+### Computer players
+
+- **The computer judges neutral armies better.** Its estimate now rests on about 60,000 fights
+  and covers every creature. Faeries and Sprites count for half as much again as before. Before it
+  attacks a wandering army, it learns the exact number, as you do when you are asked.
+
 ### Interface
 
 - **The Windows launcher shows the game's icon on the taskbar.** It showed the PowerShell

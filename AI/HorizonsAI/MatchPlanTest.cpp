@@ -8,7 +8,9 @@
 #include "SystemsFixture.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/gameState/CGameState.h"
+#include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapping/CMap.h"
 #include "../../lib/tournament/Tournament.h"
 
 class HorizonsMatchPlan : public horizonsSystems::Fixture
@@ -67,6 +69,57 @@ TEST_F(HorizonsMatchPlan, thePlanCountsTheDaysAndGetsMoreCarefulWhenAhead)
 	EXPECT_EQ(ahead->daysToFight(), 4);
 	EXPECT_LT(ahead->acceptRatio(false), even->acceptRatio(false));
 	EXPECT_GT(ahead->caution(), even->caution());
+}
+
+/// The band 20 to 49 is expected to be 35. Standing before the army, the hero learns the number first, as a person would.
+TEST_F(HorizonsMatchPlan, theHeroCountsAnArmyBeforeItAttacks)
+{
+	for(const uint16_t skeletons : {uint16_t(20), uint16_t(49)})
+	{
+		SCOPED_TRACE(skeletons);
+		TearDown();
+		SetUp();
+		schedule({20, 40, 60});
+		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+		scenario.size(36, false).playerActive(owner).playerActive(opponent)
+			.hero({10, 10, 0}, HeroTypeID(0), owner).heroGarrison({{CreatureID::ARCHER, 200}})
+			.monster({16, 10, 0}, CreatureID::SKELETON, skeletons, 4)
+			.hero({34, 34, 0}, HeroTypeID(1), opponent).heroGarrison({{CreatureID::ARCHER, 2000}});
+		const auto cb = play(std::move(scenario));
+		gameState()->day = 1;
+		auto * hero = findHeroByOwner(owner);
+		auto * army = findFirst<CGCreature>();
+		ASSERT_TRUE(hero && army);
+		const auto ratio = [&]() { return horizons::assessOpposition(*army, horizons::Attacker(*hero), *cb).expected / horizons::fieldPower(*hero); };
+		// So that the middle of the band is just acceptable: 0.9 of the limit.
+		for(int archers = 200; ratio() < 0.45 && archers > 3; --archers)
+			hero->setStackCount(hero->Slots().begin()->first, archers);
+		ASSERT_LT(ratio(), 0.5);
+		const auto plan = [&]()
+		{
+			horizons::Strategy strategy;
+			strategy.reconsider(*cb);
+			return horizons::planAdventure(*cb, *hero, {}, strategy);
+		};
+		auto advance = plan();
+		ASSERT_TRUE(advance);
+		ASSERT_EQ(advance->objective.object, army->id);
+		ASSERT_FALSE(advance->uncounted) << "from afar the band has to do";
+		ASSERT_FALSE(advance->steps.empty());
+		for(const auto & step : advance->steps)
+			EXPECT_TRUE(cb->getGuardingCreatures(step, hero).empty()) << "it stops before the fight";
+		map()->moveObject(hero->id, hero->convertFromVisitablePos(advance->steps.back()));
+		advance = plan();
+		ASSERT_TRUE(advance);
+		EXPECT_EQ(advance->uncounted, army->id);
+		EXPECT_TRUE(advance->steps.empty());
+		army->inspectedBy.insert(owner);
+		advance = plan();
+		const bool attacks = advance && advance->objective.object == army->id;
+		EXPECT_EQ(attacks, skeletons == 20);
+		if(attacks)
+			EXPECT_FALSE(advance->steps.empty());
+	}
 }
 
 /// The same garrison, once in an ordinary match and once where the match is lost with the hero.

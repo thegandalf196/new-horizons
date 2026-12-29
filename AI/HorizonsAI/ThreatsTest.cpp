@@ -395,12 +395,32 @@ TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 	EXPECT_GT(strength({12, 10, 0}, CreatureID(110)), 1.5);
 }
 
+/// Under Jabarkas Orcs strike in melee and keep only the ammunition of their kind.
+TEST_F(HorizonsThreats, orcsThatMayNotShootAreNoShooters)
+{
+	for(const auto * name : {"core:jabarkas", "core:cragHack"})
+	{
+		SCOPED_TRACE(name);
+		TearDown();
+		SetUp();
+		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+		scenario.size(36, false).playerActive(red)
+			.hero({10, 10, 0}, HeroTypeID(HeroTypeID::decode(name)), red).heroGarrison({{CreatureID(88), 10}});
+		startWithMap(std::move(scenario));
+		const auto * hero = findHeroByOwner(red);
+		ASSERT_TRUE(hero);
+		const bool shooters = std::string(name) == "core:cragHack";
+		EXPECT_EQ(horizons::shoots(*hero->Slots().begin()->second), shooters);
+		EXPECT_EQ(horizons::Attacker(*hero).profile().volleyDamage > 0, shooters);
+	}
+}
+
 /// The general terms tell a hard guard from an easy one.
 TEST_F(HorizonsThreats, statisticsAndAbilitiesMakeAGuardStrongerThanItsValue)
 {
 	const auto & settings = horizons::adventureSettings();
 	const auto ofType = [&](CreatureID creature) { return settings.strengthOf(creature); };
-	EXPECT_NEAR(ofType(CreatureID(110)), 2.07, 0.03) << "a Hydra strikes everyone beside it unanswered";
+	EXPECT_NEAR(ofType(CreatureID(110)), 2.39, 0.03) << "a Hydra strikes everyone beside it unanswered";
 	EXPECT_LT(ofType(CreatureID::IMP), 1);
 	EXPECT_GT(ofType(CreatureID(96)), 1.5) << "a Behemoth needs no entry of its own";
 }
@@ -410,10 +430,10 @@ TEST_F(HorizonsThreats, statisticsAndAbilitiesMakeAGuardStrongerThanItsValue)
 TEST_F(HorizonsThreats, theFittedFiguresReachTheCreaturesTheyWereFittedFor)
 {
 	const auto & settings = horizons::adventureSettings();
-	EXPECT_NEAR(settings.strengthOf(CreatureID(32)), 1.09, 0.02) << "Stone Golem";
-	EXPECT_NEAR(settings.strengthOf(CreatureID(33)), 0.82, 0.02) << "Iron Golem";
-	EXPECT_NEAR(settings.strengthOf(CreatureID(87)), 0.59, 0.02) << "Wolf Raider";
-	EXPECT_NEAR(settings.strengthOf(CreatureID(94)), 1.74, 0.02) << "Cyclops";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(32)), 1.31, 0.02) << "Stone Golem";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(33)), 0.96, 0.02) << "Iron Golem";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(87)), 0.80, 0.02) << "Wolf Raider";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(94)), 2.14, 0.02) << "Cyclops, which too few fights are known of";
 }
 
 TEST_F(HorizonsThreats, anArmyWithoutAChanceFleesAndACloseOneFightsOn)

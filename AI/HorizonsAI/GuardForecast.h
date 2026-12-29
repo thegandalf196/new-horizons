@@ -6,6 +6,8 @@
 class CCreatureSet;
 class CGHeroInstance;
 class CArmedInstance;
+class CGCreature;
+class CStackInstance;
 class CGObjectInstance;
 class CCallback;
 
@@ -30,6 +32,9 @@ struct RangedProfile
 	double fastestApproach = 1;
 };
 
+/// Whether a stack shoots under its hero, who may have turned it into melee troops.
+DLL_LINKAGE bool shoots(const CStackInstance & stack);
+
 /// The hero whose fights are weighed. Its own army is looked at once, however many guards it is held against;
 /// so this lasts for one decision, not beyond the next command.
 class DLL_LINKAGE Attacker
@@ -41,15 +46,21 @@ public:
 	const RangedProfile & profile() const;
 };
 
-DLL_LINKAGE GuardForecast forecastGuard(const Attacker & attacker, const CArmedInstance & defender);
+/// `counted`: the player knows the number of creatures, not only its band.
+DLL_LINKAGE GuardForecast forecastGuard(const Attacker & attacker, const CArmedInstance & defender, bool counted = false);
+
+/// Whether the player knows how many creatures an army on the map has. As for a person that takes Visions, or
+/// having been asked before a fight with it; an army out of sight is known by its band alone.
+DLL_LINKAGE bool isCounted(const CCallback & cb, const CGHeroInstance & hero, const CGCreature & army);
 
 /// What a hero meets at an object, from what its player may see.
 struct Opposition
 {
 	double expected = 0;
 	double largest = 0;
-	double lossFactor = 1;
+	double risk = 0; ///< what the hero has to be a match for: `largest` where a guard's number stays hidden up to the fight
 	double experience = 0; ///< of wandering and stationed guards; enemy heroes' armies are priced as conquest
+	double lossFactor = 1;
 };
 Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attacker, CCallback & cb);
 /// Creature AI value of the hero's army, each stack at its Leadership efficiency.

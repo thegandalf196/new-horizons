@@ -17,6 +17,7 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/pathfinder/CGPathNode.h"
+#include "../../lib/pathfinder/NeutralEncounter.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/Problem.h"
@@ -204,6 +205,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	const auto opposition = friendly ? Opposition{} : assessOpposition(obj, attacker, cb);
 	double factor = opposition.lossFactor;
 	double danger = opposition.expected;
+	double risk = opposition.risk;
 	double experience = opposition.experience;
 	CGPath path;
 	const auto guarding = cb.getGuardingCreatures(pos, &hero);
@@ -217,6 +219,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 		experience += stationed.experience;
 		if(guardPower > 0) factor = (danger * factor + guardPower * stationed.lossFactor) / (danger + guardPower);
 		danger += guardPower;
+		risk += stationed.risk;
 		if(!accessible && path.nodes.empty())
 			paths.getPath(path, guard->visitablePos());
 	}
@@ -256,7 +259,8 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 		logAi->trace("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
 			hero.id.getNum(),obj.id.getNum(),obj.ID.getNum(),pos.toString(),reward,path.lastNode().getCost(),danger,loss,ratio);
 	const double limit = strategy.acceptRatio(decisive);
-	if(ratio >= limit) return {};
+	// Where the hero is the match, a hidden number counts at the upper end of its band.
+	if(ratio >= limit || (strategy.match() && risk >= limit * heroPower)) return {};
 	// Whoever gets there first helps the enemy, and a long march ends somewhere else than it was planned for.
 	if(!friendly && obj.getOwner().isValidPlayer() && (obj.ID == Obj::HERO || obj.ID == Obj::TOWN)
 		&& (travel > adventureSettings().attacks.reachDays
@@ -346,6 +350,16 @@ double conquestReward(double base, double defeatedStrength)
 	return base + 0.6 * std::max(0.0,defeatedStrength);
 }
 
+namespace
+{
+/// The army met on the next tile of a route when its number could be known and is not. A person is asked about it there.
+std::optional<ObjectInstanceID> uncountedArmy(const CCallback & cb, const CGHeroInstance & hero, const CGPathNode & next)
+{
+	const auto * army = neutralEncounter::armyMetAt(cb, hero, next);
+	return army && cb.isSeenNow(army) && !isCounted(cb, hero, *army) ? std::optional(army->id) : std::nullopt;
+}
+}
+
 /// The first leg of the route to the chosen objective, cut where the hero must replan.
 std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero, const Candidate & best,
 	const HeroCampaign & campaign)
@@ -370,6 +384,12 @@ std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero
 	for(auto it = std::next(best.path.nodes.rbegin()); it != best.path.nodes.rend(); ++it)
 	{
 		if(it->turns || it->layer != result.layer || it->isTeleportAction() || campaign.crossed.contains({previous,it->coord})) break;
+		if(const auto army = uncountedArmy(cb, hero, *it))
+		{
+			if(result.steps.empty())
+				result.uncounted = army;
+			break;
+		}
 		result.steps.push_back(it->coord);
 		previous = it->coord;
 		if(secondLook && it->coord.z == best.goal.tile.z && static_cast<int>(it->coord.dist(best.goal.tile, int3::DIST_2D)) <= sight) break;
@@ -380,7 +400,7 @@ std::optional<Advance> advanceToward(CCallback & cb, const CGHeroInstance & hero
 			break;
 		}
 	}
-	return result.steps.empty() ? std::nullopt : std::optional<Advance>(std::move(result));
+	return result.steps.empty() && !result.uncounted ? std::nullopt : std::optional<Advance>(std::move(result));
 }
 
 namespace

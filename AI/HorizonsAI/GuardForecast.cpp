@@ -7,6 +7,7 @@
 #include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
+#include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
@@ -26,7 +27,7 @@ RangedProfile rangedProfile(const CGHeroInstance & hero)
 		const double count = fighting;
 		result.health += count * stack->getMaxHealth();
 		result.fastestApproach = std::max(result.fastestApproach, static_cast<double>(stack->getMovementRange()));
-		if(stack->hasBonusOfType(BonusType::SHOOTER))
+		if(shoots(*stack))
 		{
 			const double efficiency = newHorizonsHeroes::stackLeadershipEfficiency(
 				&hero, stack->getCreatureID(), fighting, &hero);
@@ -81,6 +82,11 @@ double largestStrength(const ArmyDescriptor & army)
 }
 }
 
+bool shoots(const CStackInstance & stack)
+{
+	return stack.hasBonusOfType(BonusType::SHOOTER) && !stack.hasBonusOfType(BonusType::CANNOT_SHOOT);
+}
+
 const RangedProfile & Attacker::profile() const
 {
 	if(!shooting)
@@ -88,17 +94,22 @@ const RangedProfile & Attacker::profile() const
 	return *shooting;
 }
 
-GuardForecast forecastGuard(const Attacker & attacker, const CArmedInstance & defender)
+bool isCounted(const CCallback & cb, const CGHeroInstance & hero, const CGCreature & army)
+{
+	return cb.isSeenNow(&army) && (army.inspectedBy.contains(hero.getOwner()) || hero.hasVisions(&army, BonusCustomSubtype::visionsMonsters));
+}
+
+GuardForecast forecastGuard(const Attacker & attacker, const CArmedInstance & defender, bool counted)
 {
 	RangedProfile guard;
 	double visibleStrength = 0;
-	const ArmyDescriptor visible(&defender, false);
-	// Neutral hover text identifies the creature and public quantity band.
+	const ArmyDescriptor visible(&defender, counted);
+	// Neutral hover text identifies the creature and public quantity band, unless the number is known.
 	// Use the engine's own midpoint and the creature's public base stats.
 	for(const auto & [slot, stack] : visible)
 	{
 		const auto * creature = stack.getCreature();
-		const int count = CCreature::estimateCreatureCount(stack.getCount());
+		const int count = counted ? stack.getCount() : CCreature::estimateCreatureCount(stack.getCount());
 		visibleStrength += count * creature->getAIValue() * adventureSettings().strengthOf(creature->getId());
 		guard.health += static_cast<double>(count) * creature->getBaseHitPoints();
 		guard.fastestApproach = std::max(guard.fastestApproach, static_cast<double>(creature->getBaseSpeed()));
@@ -119,7 +130,8 @@ Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attac
 			return std::nullopt;
 		leaveOutWaiting(info.army, static_cast<const CGHeroInstance &>(enemy));
 		const double factor = enemyHeroFactor(static_cast<const CGHeroInstance &>(enemy).level);
-		return Opposition{factor * std::max(0, info.army.getStrength()), factor * largestStrength(info.army)};
+		const double expected = factor * std::max(0, info.army.getStrength());
+		return Opposition{expected, factor * largestStrength(info.army), expected};
 	};
 	if(obj.ID == Obj::HERO)
 	{
@@ -148,7 +160,8 @@ Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attac
 			}
 			const auto & fights = adventureSettings().fights;
 			const auto level = static_cast<size_t>(std::clamp<int>(info.fortLevel, 0, static_cast<int>(fights.walls.size()) - 1));
-			return {defenders.expected * fights.walls[level], defenders.largest * fights.walls[level], fights.wallLoss[level]};
+			const double expected = defenders.expected * fights.walls[level];
+			return {expected, defenders.largest * fights.walls[level], expected, 0, fights.wallLoss[level]};
 		}
 	}
 	switch(obj.ID.toEnum())
@@ -158,9 +171,11 @@ Opposition assessOpposition(const CGObjectInstance & obj, const Attacker & attac
 	case Obj::CREATURE_GENERATOR3: case Obj::CREATURE_GENERATOR4:
 		if(const auto * guards = dynamic_cast<const CArmedInstance *>(&obj); guards && guards->stacksCount())
 		{
-			const auto forecast = forecastGuard(attacker, *guards);
-			return {static_cast<double>(forecast.visibleStrength), static_cast<double>(forecast.largestStrength),
-				forecast.lossFactor, forecast.health};
+			// A wandering army is counted before the fight; what guards a building stays a band.
+			const auto * army = dynamic_cast<const CGCreature *>(&obj);
+			const auto forecast = forecastGuard(attacker, *guards, army && isCounted(cb, hero, *army));
+			const auto expected = static_cast<double>(forecast.visibleStrength), largest = static_cast<double>(forecast.largestStrength);
+			return {expected, largest, army ? expected : largest, forecast.health, forecast.lossFactor};
 		}
 		break;
 	default:

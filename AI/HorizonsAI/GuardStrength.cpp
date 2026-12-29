@@ -52,6 +52,7 @@ GuardStrength::GuardStrength(const JsonNode & node)
 	for(const auto & [name, factor] : node["creatures"].Struct())
 		if(const auto creature = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "creature", name))
 			remainder[CreatureID(*creature)] = factor.Float();
+	unfitted = node["unfitted"]["factor"].Float();
 	if(!LIBRARY->creh)
 		return; // Tests read the settings without any creatures.
 	for(const auto & creature : LIBRARY->creh->objects)
@@ -75,8 +76,8 @@ double GuardStrength::workedOut(const CCreature & creature) const
 	for(const auto & ability : abilities)
 		if(bonuses->hasBonusOfType(ability.type))
 			result *= ability.factor;
-	if(const auto own = remainder.find(creature.getId()); own != remainder.end())
-		result *= own->second;
+	const auto own = remainder.find(creature.getId());
+	result *= own != remainder.end() ? own->second : unfitted;
 	// The statistics of no creature the figures come from lead further away than this.
 	return std::clamp(result, 0.25, 5.0);
 }

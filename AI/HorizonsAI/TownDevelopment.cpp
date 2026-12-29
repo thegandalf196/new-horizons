@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "AdventurePlanner.h"
 #include "ArmyRefit.h"
+#include "GuardForecast.h"
 #include "Reinforcements.h"
 #include "Marketplace.h"
 #include "MatchPlan.h"
@@ -63,7 +64,7 @@ bool buySupportMachine(CCallback & cb, const CGTownInstance & town, const CGHero
 		for(const auto & [place, count] : newHorizonsHeroes::fightingTroops(hero))
 		{
 			const auto * stack = hero.getStackPtr(place);
-			if(!cart || armyWide || stack->hasBonusOfType(BonusType::SHOOTER)
+			if(!cart || armyWide || shoots(*stack)
 				|| (faction == FactionID::CONFLUX && newHorizonsElementalAttunement::creatureFamilyMask(stack->getCreatureID())))
 				supported += static_cast<double>(CCreatureSet::strengthOf(*stack, count, 0));
 		}

@@ -872,8 +872,8 @@ void ApplyFirstClientNetPackVisitor::visitBattleResult(BattleResult & pack)
 			}
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				for(const auto & [creature, count] : pack.casualties[side])
-					logNetwork->debug("Battle %d player %s casualties creature %d count %d", pack.battleID.getNum(),
-						battle->getSide(side).color.toString(), creature.getNum(), count);
+					logNetwork->debug("Battle %d player %s casualties creature %d count %d %s", pack.battleID.getNum(),
+						battle->getSide(side).color.toString(), creature.getNum(), count, creature.toCreature()->getJsonKey());
 		}
 		std::vector<PlayerColor> players = {
 			battle->getSide(BattleSide::ATTACKER).color,
