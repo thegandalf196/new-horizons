@@ -1864,6 +1864,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsElementalAttunement.h
 	battle/NewHorizonsElementalTides.h
 	battle/NewHorizonsCommandResources.h
+	battle/ShooterRule.h
 	battle/SiegeInfo.h
 	battle/Unit.h
 	battle/UnitAdjacency.h

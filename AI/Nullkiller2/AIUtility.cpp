@@ -33,6 +33,7 @@
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/gameState/QuestInfo.h"
 #include "../../lib/IGameSettings.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/bonuses/Limiters.h"
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/spells/CSpellHandler.h"
@@ -295,7 +296,8 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		return static_cast<double>(affectedStrength) / totalStrength;
 	};
 
-	const auto & getArmyPercentageWithBonus = [&](BonusType type)
+	const auto isUndead = [](const IBonusBearer & creature) { return creature.hasBonusOfType(BonusType::UNDEAD); };
+	const auto getArmyPercentage = [&](const auto & belongs)
 	{
 		uint64_t totalStrength = 0;
 		uint64_t affectedStrength = 0;
@@ -303,7 +305,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		for (const auto & slot : hero->Slots())
 		{
 			uint64_t unitStrength = slot.second->getPower();
-			if (slot.second->hasBonusOfType(type))
+			if (belongs(*slot.second))
 				affectedStrength += unitStrength;
 			totalStrength += unitStrength;
 		}
@@ -384,7 +386,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		case BonusType::STACK_HEALTH:
 			return getArmyRatioAffectedByLimiter();
 		case BonusType::MORALE:
-			return getArmyRatioAffectedByLimiter() * (1 - getArmyPercentageWithBonus(BonusType::UNDEAD)); // TODO: other unaffected, e.g. Golems
+			return getArmyRatioAffectedByLimiter() * (1 - getArmyPercentage(isUndead)); // TODO: other unaffected, e.g. Golems
 		case BonusType::LUCK:
 			return getArmyRatioAffectedByLimiter(); // Do we have luck?
 		case BonusType::PRIMARY_SKILL:
@@ -420,9 +422,9 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		}
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
 			if (bonus->subtype == BonusCustomSubtype::damageTypeRanged)
-				return veryRelevant * getArmyPercentageWithBonus(BonusType::SHOOTER) * getArmyRatioAffectedByLimiter();
+				return veryRelevant * getArmyPercentage(battle::shoots) * getArmyRatioAffectedByLimiter();
 			if (bonus->subtype == BonusCustomSubtype::damageTypeMelee)
-				return veryRelevant * (1 - getArmyPercentageWithBonus(BonusType::SHOOTER)) * getArmyRatioAffectedByLimiter();
+				return veryRelevant * (1 - getArmyPercentage(battle::shoots)) * getArmyRatioAffectedByLimiter();
 			return 0;
 		case BonusType::MANA_PERCENTAGE_REGENERATION:
 		case BonusType::MANA_REGENERATION:
@@ -433,7 +435,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 			return hero->hasBonusOfType(BonusType::LEARN_BATTLE_SPELL_LEVEL_LIMIT_PRE_BATTLE) ? relevant : notRelevant;
 		case BonusType::NO_DISTANCE_PENALTY:
 		case BonusType::NO_WALL_PENALTY:
-			return getArmyPercentageWithBonus(BonusType::SHOOTER) * veryRelevant;
+			return getArmyPercentage(battle::shoots) * veryRelevant;
 		case BonusType::SPELLS_OF_SCHOOL:
 			if (!hero->hasSpellbook())
 				return notRelevant;

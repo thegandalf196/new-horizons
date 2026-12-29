@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "AdventurePlanner.h"
 #include "ArmyRefit.h"
-#include "GuardForecast.h"
 #include "Reinforcements.h"
 #include "Marketplace.h"
 #include "MatchPlan.h"
@@ -17,6 +16,7 @@
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
@@ -65,7 +65,7 @@ bool buySupportMachine(CCallback & cb, const CGTownInstance & town, const CGHero
 		for(const auto & [place, count] : newHorizonsHeroes::fightingTroops(hero))
 		{
 			const auto * stack = hero.getStackPtr(place);
-			if(!cart || armyWide || shoots(*stack)
+			if(!cart || armyWide || battle::shoots(*stack)
 				|| (faction == FactionID::CONFLUX && newHorizonsElementalAttunement::creatureFamilyMask(stack->getCreatureID())))
 				supported += static_cast<double>(CCreatureSet::strengthOf(*stack, count, 0));
 		}

@@ -4,6 +4,7 @@
 #include "RewardRows.h"
 #include "AdventurePlanner.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
@@ -27,7 +28,7 @@ RangedProfile rangedProfile(const CGHeroInstance & hero)
 		const double count = fighting;
 		result.health += count * stack->getMaxHealth();
 		result.fastestApproach = std::max(result.fastestApproach, static_cast<double>(stack->getMovementRange()));
-		if(shoots(*stack))
+		if(battle::shoots(*stack))
 		{
 			const double efficiency = newHorizonsHeroes::stackLeadershipEfficiency(
 				&hero, stack->getCreatureID(), fighting, &hero);
@@ -80,11 +81,6 @@ double largestStrength(const ArmyDescriptor & army)
 			* (army.isDetailed ? stack.getCount() : largestCreatureCount(stack.getCount()));
 	return result;
 }
-}
-
-bool shoots(const CStackInstance & stack)
-{
-	return stack.hasBonusOfType(BonusType::SHOOTER) && !stack.hasBonusOfType(BonusType::CANNOT_SHOOT);
 }
 
 const RangedProfile & Attacker::profile() const

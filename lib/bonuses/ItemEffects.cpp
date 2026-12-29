@@ -6,6 +6,7 @@
 #include "CBonusSystemNode.h"
 #include "../CBonusTypeHandler.h"
 #include "../GameLibrary.h"
+#include "../battle/ShooterRule.h"
 #include "../entities/artifact/CArtifact.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/CSpellHandler.h"
@@ -29,7 +30,7 @@ bool isRangedEffect(const Bonus & bonus)
 bool canUse(const IBonusBearer & creature, const Bonus & bonus)
 {
 	if(isRangedEffect(bonus))
-		return creature.hasBonusOfType(BonusType::SHOOTER);
+		return battle::shoots(creature);
 	if(bonus.type == BonusType::ELEMENTAL_SPELL_DAMAGE)
 		return spells::castsDamageOfElement(creature, static_cast<SpellDamageElement>(bonus.subtype.getNum()));
 	if(bonus.type == BonusType::RESISTANCE_PENETRATION)

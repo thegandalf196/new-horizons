@@ -82,6 +82,45 @@ TEST_F(HorizonsGovernance, visitingInfantryCommanderBuysTheLocalCartAndTent)
 	EXPECT_LT(callback->getResourceAmount(GameResID::GOLD), gold);
 }
 
+/// A Rampart Cart helps shooters only. Both heroes lead Orcs; under Jabarkas they may not shoot.
+TEST_F(HorizonsGovernance, aCartForShootersIsNotBoughtForOrcsThatMayNotShoot)
+{
+	for(const auto * name : {"core:jabarkas", "core:cragHack"})
+	{
+		SCOPED_TRACE(name);
+		TearDown();
+		SetUp();
+		TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+		map.size(36).playerActive(owner).playerActive(opponent)
+			.town({8,10,0}, FactionID::RAMPART, owner).townGarrison({})
+			.hero({18,18,0}, HeroTypeID(HeroTypeID::decode(name)), owner).heroGarrison({{CreatureID(88), 60}})
+			.town({31,31,0}, FactionID::CASTLE, opponent).townGarrison({});
+		startWithMap(std::move(map));
+		auto * hero = findHeroByOwner(owner);
+		auto * town = expectAt<CGTownInstance>({8,10,0});
+		ASSERT_TRUE(hero && town);
+		town->addBuilding(BuildingID::BLACKSMITH);
+		ChangeObjPos placement;
+		placement.objid = hero->id;
+		placement.nPos = town->visitablePos();
+		placement.initiator = owner;
+		gameState()->apply(placement);
+		town->setVisitingHero(hero);
+		GameHandlerTestServer host(gameState(), owner);
+		CGameHandler handler(host, gameState());
+		handler.turnOrder->addPlayer(owner);
+		handler.turnOrder->addPlayer(opponent);
+		handler.turnOrder->onGameStarted();
+		GovernorAuthority authority(handler);
+		auto callback = makeCallback(owner, &authority);
+		grantResources(owner, GameResID::GOLD, 20000);
+		std::set<std::pair<ObjectInstanceID,int>> attempts;
+		for(int action = 0; action < 20 && horizons::developTowns(*callback, attempts); ++action);
+		EXPECT_TRUE(hero->getArt(ArtifactPosition::MACH3)) << "the Tent helps every army";
+		EXPECT_EQ(hero->getArt(ArtifactPosition::MACH2) != nullptr, std::string(name) == "core:cragHack");
+	}
+}
+
 TEST_F(HorizonsGovernance, spareResidentReceivesOfficeAndAnAffordableProject)
 {
 	overrideSettingBeforeInit(EGameSettings::TOWNS_GOVERNORS, true);

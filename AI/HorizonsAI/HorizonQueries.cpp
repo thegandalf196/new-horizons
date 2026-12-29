@@ -2,12 +2,12 @@
 #include "StdInc.h"
 #include "HorizonsAI.h"
 #include "Artifacts.h"
-#include "GuardForecast.h"
 #include "Reinforcements.h"
 #include "RewardRows.h"
 #include "../CommandEnhancementChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/FightingTroops.h"
@@ -36,7 +36,7 @@ struct HeroRole
 			const auto * stack = hero.getStackPtr(slot);
 			const auto value = static_cast<double>(CCreatureSet::strengthOf(*stack,count,0));
 			total += value;
-			if(horizons::shoots(*stack)) ranged += value;
+			if(battle::shoots(*stack)) ranged += value;
 		}
 		ranged /= std::max(1.0,total);
 	}

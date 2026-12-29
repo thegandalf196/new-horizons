@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsMasteryEffects.h"
+#include "../../battle/ShooterRule.h"
 #include "../../bonuses/Bonus.h"
 #include "../../bonuses/Limiters.h"
 #include "../../mapObjects/CGHeroInstance.h"
@@ -86,7 +87,7 @@ int chooseMasteryForArmy(const MasteryOffer & offer, const CGHeroInstance & hero
 	{
 		const double value = static_cast<double>(stack->getCount()) * stack->getCreature()->getAIValue();
 		escortValue += value;
-		if(stack->hasBonusOfType(BonusType::SHOOTER))
+		if(battle::shoots(*stack))
 			rangedValue += value;
 	}
 	const auto * machine = CreatureID(CreatureID::BALLISTA).toCreature();

@@ -41,6 +41,10 @@ TEST_F(ItemEffectsTest, RangedEffectsAreListedForShootersOnly)
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:angelFeatherArrows", ArtifactPosition::MISC1));
 	EXPECT_EQ(effectOf(own("core:marksman"), "core:angelFeatherArrows"), "Ignores 20% of the target's Defense (ranged attacks)");
 	EXPECT_EQ(effectOf(own("core:swordsman", 1), "core:angelFeatherArrows"), "");
+	auto * barred = own("core:orc", 2);
+	EXPECT_NE(effectOf(barred, "core:angelFeatherArrows"), "");
+	barred->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::CANNOT_SHOOT, BonusSource::OTHER, 1, BonusSourceID()));
+	EXPECT_EQ(effectOf(barred, "core:angelFeatherArrows"), "") << "as the Orcs of Jabarkas";
 }
 
 TEST_F(ItemEffectsTest, AnEffectOfDefendingIsListedBeforehand)

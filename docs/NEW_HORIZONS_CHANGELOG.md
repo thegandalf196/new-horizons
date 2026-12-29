@@ -20,6 +20,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Fire Wall aimed at a hex with an enemy trap you could not see was refused, which gave the trap away and cost the
   computer its action. Now the spell is laid on the same hex, and the Gate opens: the creatures that
   arrive set the trap off as if they had walked onto it. Traps you can see still block the hex.
+- **Orcs under Jabarkas count as melee troops everywhere.** The creature window of the army no longer
+  lists shots and item effects for ranged attacks for them, and the computer no longer buys or
+  chooses things for shooters on their account.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

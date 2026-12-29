@@ -245,6 +245,27 @@ TEST_F(HorizonsAIController, emptyLevelUpOfferIsClosedWithZero)
 	EXPECT_EQ(answersTo(QueryID(11)), std::vector<int>({0}));
 }
 
+/// Both heroes lead Orcs; under Jabarkas they may not shoot.
+TEST_F(HorizonsAIController, archeryIsLearnedForTroopsThatShoot)
+{
+	for(const auto * name : {"core:jabarkas", "core:gretchin"})
+	{
+		SCOPED_TRACE(name);
+		authority.controller.reset();
+		authority.requests.clear();
+		TearDown();
+		SetUp();
+		TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+		map.size(36).playerActive(aiPlayer)
+			.hero({10,10,0}, HeroTypeID(HeroTypeID::decode(name)), aiPlayer).heroGarrison({{CreatureID(88), 20}});
+		start(std::move(map));
+		std::vector<SecondarySkill> skills{SecondarySkill(SecondarySkill::decode("new-horizons:offense")),
+			SecondarySkill(SecondarySkill::decode("new-horizons:archery"))};
+		authority.controller->heroGotLevel(findHeroByOwner(aiPlayer), PrimarySkill::ATTACK, skills, {}, QueryID(9));
+		EXPECT_EQ(answersTo(QueryID(9)), std::vector<int>({std::string(name) == "core:gretchin" ? 1 : 0}));
+	}
+}
+
 TEST_F(HorizonsAIController, masteryOfferThatCannotBeScoredStillGetsALegalAnswer)
 {
 	startField();

@@ -9,10 +9,12 @@
 #include "Strategy.h"
 #include "Threats.h"
 #include "../../test/mock/TinyMapGameTest.h"
+#include "../CommandEnhancementChoice.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/TerrainHandler.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/faction/CFaction.h"
 #include "../../lib/entities/hero/CHeroClass.h"
@@ -410,8 +412,19 @@ TEST_F(HorizonsThreats, orcsThatMayNotShootAreNoShooters)
 		const auto * hero = findHeroByOwner(red);
 		ASSERT_TRUE(hero);
 		const bool shooters = std::string(name) == "core:cragHack";
-		EXPECT_EQ(horizons::shoots(*hero->Slots().begin()->second), shooters);
+		EXPECT_EQ(battle::shoots(*hero->Slots().begin()->second), shooters);
 		EXPECT_EQ(horizons::Attacker(*hero).profile().volleyDamage > 0, shooters);
+
+		// One more Initiative suits shooters, two more Speed suit troops that must close in.
+		newHorizonsHeroes::CommandEnhancementOffer offer;
+		offer.hero = hero->id;
+		offer.player = red;
+		offer.recipient = newHorizonsHeroes::CommandRecipient::CORE_BLOCK;
+		for(size_t i = 0; i < offer.options.size(); ++i)
+			offer.options[i] = {static_cast<newHorizonsHeroes::CommandEnhancement>(i), 0};
+		offer.options[0].contribution = 1;
+		offer.options[1].contribution = 2;
+		EXPECT_EQ(commandAI::chooseEnhancement(offer, *hero), shooters ? 0 : 1);
 	}
 }
 

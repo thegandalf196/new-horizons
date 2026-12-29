@@ -7,7 +7,6 @@ class CCreatureSet;
 class CGHeroInstance;
 class CArmedInstance;
 class CGCreature;
-class CStackInstance;
 class CGObjectInstance;
 class CCallback;
 
@@ -31,9 +30,6 @@ struct RangedProfile
 	double volleyDamage = 0;
 	double fastestApproach = 1;
 };
-
-/// Whether a stack shoots under its hero, who may have turned it into melee troops.
-DLL_LINKAGE bool shoots(const CStackInstance & stack);
 
 /// The hero whose fights are weighed. Its own army is looked at once, however many guards it is held against;
 /// so this lasts for one decision, not beyond the next command.

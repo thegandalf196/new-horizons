@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../lib/battle/ShooterRule.h"
 #include "../lib/entities/hero/NewHorizonsCommandOffer.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/mapObjects/army/CStackInstance.h"
@@ -83,7 +84,7 @@ inline int chooseEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & 
 		if(!newHorizonsHeroes::commandRecipientContains(offer.recipient, slot)) continue;
 		const auto * creature = stack->getCreature();
 		army.push_back({slot, static_cast<double>(stack->getCount()) * creature->getAIValue(),
-			creature->getBaseInitiative(), creature->getBaseSpeed(), stack->hasBonusOfType(BonusType::SHOOTER),
+			creature->getBaseInitiative(), creature->getBaseSpeed(), battle::shoots(*stack),
 			stack->hasBonusOfType(BonusType::UNLIMITED_RETALIATIONS), !stack->hasBonusOfType(BonusType::NO_LUCK),
 			!stack->hasBonusOfType(BonusType::NO_MORALE) && !stack->hasBonusOfType(BonusType::UNDEAD)
 				&& !stack->hasBonusOfType(BonusType::NON_LIVING),
