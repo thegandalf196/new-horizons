@@ -44,7 +44,7 @@ LATER_ADDITIONS = {
     'plasmaPaletteImport': (3,), 'hazardousBeastsArtwork': (96,), 'heroOrderEffectArtwork': (154,),
     'heroChoiceMarkerArtwork': (1,), 'hortenillaPortraitArtwork': (2,),
     'reworkedArtifactArtwork': (544,), 'weeklyStructureArtwork': (37,),
-    'cabirBreathingArtwork': (14,), 'gameModeMenuArtwork': (12,),
+    'cabirBreathingArtwork': (14,), 'gameModeMenuArtwork': (12,), 'stanceOrderIconArtwork': (10,),
 }
 
 

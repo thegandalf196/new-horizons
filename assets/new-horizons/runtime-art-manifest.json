@@ -34,6 +34,7 @@
     "rampart-hero-portraits",
     "royal-mummy-runtime",
     "seth-portrait-runtime",
+    "stance-order-icons",
     "support-equipment-cart-icons",
     "support-equipment-carts",
     "sylvan-alliance-perk-icons",
@@ -78,7 +79,8 @@
     "support-equipment-carts": 207,
     "sylvan-alliance-perk-icons": 42,
     "weekly-structure-flags": 37,
-    "wisps-and-projectiles": 208
+    "wisps-and-projectiles": 208,
+    "stance-order-icons": 10
   },
   "entries": [
     {
@@ -52422,6 +52424,56 @@
       "source": "Mods/new-horizons/Images/NH_spell_verdant_prison_44.png"
     },
     {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "New Horizons descriptor; no raster pixels.",
+      "resource": "SPRITES/NH_spreadOut_button.json",
+      "selection": "Stance Spread Out, button descriptor",
+      "sha256": "b15d35f13c9258c2751a7ccc50eb3b6fe7aafa0ce833c80307babf9b7a01935e",
+      "size": 385,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_spreadOut_button.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_spreadOut_disabled.png",
+      "selection": "Stance Spread Out, icon A, disabled",
+      "sha256": "bba24dbb1c240d06b7848f465403a157b4536a01689d822696b12dd8c55b7697",
+      "size": 7152,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_spreadOut_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_spreadOut_highlighted.png",
+      "selection": "Stance Spread Out, icon A, highlighted",
+      "sha256": "82695507f870ec89dac062888d3ea3663a92b46c8fe9226d89d26bbfcfbf1059",
+      "size": 8150,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_spreadOut_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_spreadOut_normal.png",
+      "selection": "Stance Spread Out, icon A, normal",
+      "sha256": "14d44e2968f35969b505b9f5ce9a9133081b08e1baa4c30434e92a3a78926221",
+      "size": 8083,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_spreadOut_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_spreadOut_pressed.png",
+      "selection": "Stance Spread Out, icon A, pressed",
+      "sha256": "2f58a05151abfa9104196cfda4391fc68391dcc930d0063c4e3afdc7aab3b969",
+      "size": 8079,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_spreadOut_pressed.png"
+    },
+    {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "Original Codex CLI built-in imagegen transparent foreground; premultiplied-alpha native export",
@@ -53080,6 +53132,56 @@
       "sha256": "dd7791a2a4357113179e7aac8a61bef34c6bf512c521079097d41d87726b2e8c",
       "size": 4826,
       "source": "Mods/new-horizons/Images/NH_vanguard_pressed.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "New Horizons descriptor; no raster pixels.",
+      "resource": "SPRITES/NH_volley_button.json",
+      "selection": "Stance Volley, button descriptor",
+      "sha256": "1e6e6ab69e18ddd9f55cd3be8c47ce83c2ef1242e7da458b5074bca68129fb84",
+      "size": 373,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_volley_button.json"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_volley_disabled.png",
+      "selection": "Stance Volley, icon A, disabled",
+      "sha256": "62c0c58f3a7b68d920101b0f6eabadf1a891bfb6c7e49b11abdaeb93bacb5ba1",
+      "size": 6509,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_volley_disabled.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_volley_highlighted.png",
+      "selection": "Stance Volley, icon A, highlighted",
+      "sha256": "1180ab8009c66bda537da7301b30f209183c2799d7d85e53fa93e9ff747d8360",
+      "size": 7004,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_volley_highlighted.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_volley_normal.png",
+      "selection": "Stance Volley, icon A, normal",
+      "sha256": "952570cd4960296bfd572c63af11a51bff1f5903e0564ee9530f145e2ef773fc",
+      "size": 6963,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_volley_normal.png"
+    },
+    {
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+      "family": "stance-order-icons",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "resource": "SPRITES/NH_volley_pressed.png",
+      "selection": "Stance Volley, icon A, pressed",
+      "sha256": "8da46412efe277f75b5e8df114116b1c0d6ec9a28ef45d425a6e89812bc311d7",
+      "size": 6969,
+      "source": "Mods/new-horizons/StanceOrderIcons/NH_volley_pressed.png"
     },
     {
       "approval": "Selected provisional runtime; not Final; rendered acceptance pending",

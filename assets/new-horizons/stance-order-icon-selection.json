@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "selection": "Icons of the stances Spread Out (three shields apart) and Volley (arrows together)",
+  "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build.",
+  "binding": "client/battle/NewHorizonsOrderPresentation.h. Frames: normal, pressed, disabled, highlighted. Press the Attack uses the icon of the former Order Charge, Stand Ready that of Brace.",
+  "entries": [
+    {
+      "resource": "SPRITES/NH_spreadOut_button.json",
+      "selection": "Stance Spread Out, button descriptor",
+      "origin": "New Horizons descriptor; no raster pixels.",
+      "sha256": "b15d35f13c9258c2751a7ccc50eb3b6fe7aafa0ce833c80307babf9b7a01935e"
+    },
+    {
+      "resource": "SPRITES/NH_spreadOut_disabled.png",
+      "selection": "Stance Spread Out, icon A, disabled",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "bba24dbb1c240d06b7848f465403a157b4536a01689d822696b12dd8c55b7697"
+    },
+    {
+      "resource": "SPRITES/NH_spreadOut_highlighted.png",
+      "selection": "Stance Spread Out, icon A, highlighted",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "82695507f870ec89dac062888d3ea3663a92b46c8fe9226d89d26bbfcfbf1059"
+    },
+    {
+      "resource": "SPRITES/NH_spreadOut_normal.png",
+      "selection": "Stance Spread Out, icon A, normal",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "14d44e2968f35969b505b9f5ce9a9133081b08e1baa4c30434e92a3a78926221"
+    },
+    {
+      "resource": "SPRITES/NH_spreadOut_pressed.png",
+      "selection": "Stance Spread Out, icon A, pressed",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "2f58a05151abfa9104196cfda4391fc68391dcc930d0063c4e3afdc7aab3b969"
+    },
+    {
+      "resource": "SPRITES/NH_volley_button.json",
+      "selection": "Stance Volley, button descriptor",
+      "origin": "New Horizons descriptor; no raster pixels.",
+      "sha256": "1e6e6ab69e18ddd9f55cd3be8c47ce83c2ef1242e7da458b5074bca68129fb84"
+    },
+    {
+      "resource": "SPRITES/NH_volley_disabled.png",
+      "selection": "Stance Volley, icon A, disabled",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "62c0c58f3a7b68d920101b0f6eabadf1a891bfb6c7e49b11abdaeb93bacb5ba1"
+    },
+    {
+      "resource": "SPRITES/NH_volley_highlighted.png",
+      "selection": "Stance Volley, icon A, highlighted",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "1180ab8009c66bda537da7301b30f209183c2799d7d85e53fa93e9ff747d8360"
+    },
+    {
+      "resource": "SPRITES/NH_volley_normal.png",
+      "selection": "Stance Volley, icon A, normal",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "952570cd4960296bfd572c63af11a51bff1f5903e0564ee9530f145e2ef773fc"
+    },
+    {
+      "resource": "SPRITES/NH_volley_pressed.png",
+      "selection": "Stance Volley, icon A, pressed",
+      "origin": "Generated and hand-finished New Horizons artwork: emblem painted with image generation, cut out, reduced to 64x64, tone-matched to the kept Order icons, with button states in their recipe. No original-game pixels.",
+      "sha256": "8da46412efe277f75b5e8df114116b1c0d6ec9a28ef45d425a6e89812bc311d7"
+    }
+  ]
+}

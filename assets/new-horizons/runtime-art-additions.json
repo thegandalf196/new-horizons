@@ -29884,6 +29884,47 @@
         "selectionRecordSha256": "9d40a04d0e3193ed547120d4a347a772a472733fcfd470b26d158e3b5fc0c65b"
       },
       "approval": "Owner-approved look 2026-12-27; rendered check recorded separately."
+    },
+    {
+      "baselineArchiveSha256": "1b30940b8d55780f87109331a4882babb6c40fda4791dd0d8dd3cd42ce4bb528",
+      "baselineManifestSha256": "907447fe6d2f7a907c8c8d5026d647280412b6af5c1af170d5ccf3d220b69e7b",
+      "baselineEntriesSha256": "e2719c04eeef9d0c7ef50ff72e4ff3e5c35586e50e2389b98667e7f07ba6d81a",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 8252,
+      "entryCount": 8262,
+      "newArchiveSha256": "8e686320dd273dff679c0d3e432e0dc5b2b662d1c58d923f1980976073710f8f",
+      "resources": [
+        "SPRITES/NH_spreadOut_button.json",
+        "SPRITES/NH_spreadOut_disabled.png",
+        "SPRITES/NH_spreadOut_highlighted.png",
+        "SPRITES/NH_spreadOut_normal.png",
+        "SPRITES/NH_spreadOut_pressed.png",
+        "SPRITES/NH_volley_button.json",
+        "SPRITES/NH_volley_disabled.png",
+        "SPRITES/NH_volley_highlighted.png",
+        "SPRITES/NH_volley_normal.png",
+        "SPRITES/NH_volley_pressed.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "stanceOrderIconArtwork": {
+        "family": "stance-order-icons",
+        "resources": [
+          "SPRITES/NH_spreadOut_button.json",
+          "SPRITES/NH_spreadOut_disabled.png",
+          "SPRITES/NH_spreadOut_highlighted.png",
+          "SPRITES/NH_spreadOut_normal.png",
+          "SPRITES/NH_spreadOut_pressed.png",
+          "SPRITES/NH_volley_button.json",
+          "SPRITES/NH_volley_disabled.png",
+          "SPRITES/NH_volley_highlighted.png",
+          "SPRITES/NH_volley_normal.png",
+          "SPRITES/NH_volley_pressed.png"
+        ],
+        "selectionRecordSha256": "0460c56717d4fdf80799f624385f029e5b3d9a4af6f130ef4c3afab30b27aba7"
+      },
+      "approval": "Owner-selected 2026-12-29 from previews; selected, not final: the owner judges it in the playable build."
     }
   ]
 }
