@@ -2,8 +2,18 @@
 
 ## Current save boundary
 
-The current writer uses format **1225**, `NEW_HORIZONS_TOURNAMENT_RETURN`;
-the minimum accepted format stays **1209**.
+The current writer uses format **1226**, `NEW_HORIZONS_HERO_LEVEL_DRAWS`, which is also
+the minimum accepted format. The loader refuses every earlier save and asks for a new game.
+
+### The hero seed of a match
+
+Format 1226 appends one number to `GameRandomizer`: the hero seed, fixed when the match begins.
+What a hero's level decides at random follows from that seed, the kind of draw, the hero and the
+level, and from nothing else (`heroLevelDraws::seed`,
+[HeroLevelDraws.h](../../lib/callback/HeroLevelDraws.h)). Before it, a hero's random stream was
+created from the global generator at the first level, so loading a save and doing something else
+first changed the offer. A new draw gets its own `Kind`; the values are part of saved matches
+and are never renumbered.
 
 ### Return of beaten tournament heroes
 
@@ -131,8 +141,8 @@ attributes when it is gained and queues its choice. No query opens.
 - `levels` holds the later levels: level number, attribute gains and an offer seed.
 - `owedPerks` holds perk tiers that an outside Skill grant still owes.
 
-**Offers do not depend on when they are opened.** The seed is drawn from the
-hero's own random stream when the level is gained, and it alone drives the draws of
+**Offers do not depend on when they are opened.** The offer seed follows from the
+[hero seed of the match](#the-hero-seed-of-a-match), the hero and the level, and it alone drives the draws of
 that level's offer (`GameRandomizer::withHeroOfferSeed`). A reroll uses the same
 seed with a fixed mask. A later level's offer is drawn when the earlier choice is
 made, because it depends on the Skills the hero has then. An offer is drawn again,
@@ -184,9 +194,8 @@ Format 1211, `NEW_HORIZONS_OPPORTUNITY_ATTACK`, added the per-round attacks of
 opportunity counter; format 1210, `NEW_HORIZONS_UNIFIED_ACTIVATION`, the Holding
 stance and the moved-this-activation state.
 
-Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, is the minimum accepted format. Every new game captures the Resistance block
-of the magic rules, so no save written before it loads: the loader refuses it and
-asks for a new game. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
+Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, was the minimum accepted format until 1226. Every new game since captures the
+Resistance block of the magic rules. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
 stack descriptor carries the unit's Cleave use of its current activation; read
 from an older format it is unused, and an older writer refuses a unit that has
 used Cleave. Format 1207, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`, admitted the
@@ -463,9 +472,9 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support format 1209 only. Format 1175 identified the separate
+Public readers support format 1226 only. Format 1175 identified the separate
 equipment preview layout and is rejected before save, replay-payload or
-connection decoding. The version checks for formats older than 1209 remain in
+connection decoding. The version checks for formats older than 1226 remain in
 the code until the post-release cleanup and are no longer reachable from a save.
 
 Historical notes on earlier formats follow. Format

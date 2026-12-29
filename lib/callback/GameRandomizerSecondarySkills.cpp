@@ -91,10 +91,7 @@ std::vector<SecondarySkill> splitSkillOffers(std::set<SecondarySkill> upgrades,
 
 SecondarySkill GameRandomizer::rollSecondarySkillForLevelup(const CGHeroInstance * hero, const std::set<SecondarySkill> & options)
 {
-	if(!heroSkillSeed.count(hero->getHeroTypeID()))
-		heroSkillSeed.try_emplace(hero->getHeroTypeID(), getDefault().nextInt());
-
-	auto & heroRng = heroSkillSeed.at(hero->getHeroTypeID());
+	auto & heroRng = heroStream(hero);
 
 	const bool canonicalSkillOffers = hero->compiledDevelopment()->usesSkillOfferWeights();
 	const SecondarySkill canonicalWisdom(SecondarySkill::decode("new-horizons:wisdom"));
@@ -180,10 +177,7 @@ SecondarySkill GameRandomizer::rollSecondarySkillForLevelup(const CGHeroInstance
 
 std::vector<SecondarySkill> GameRandomizer::rollSecondarySkills(const CGHeroInstance * hero)
 {
-	// Primary growth does not initialize the independent secondary-Skill stream.
-	if(!heroSkillSeed.count(hero->getHeroTypeID()))
-		heroSkillSeed.try_emplace(hero->getHeroTypeID(), getDefault().nextInt());
-	auto & heroRng = heroSkillSeed.at(hero->getHeroTypeID());
+	auto & heroRng = heroStream(hero);
 	const bool canonical = hero->compiledDevelopment()->usesSkillOfferWeights();
 	if(!canonical)
 	{

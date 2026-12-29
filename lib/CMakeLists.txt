@@ -729,6 +729,7 @@ set(lib_MAIN_SRCS
 	callback/GameRandomizerSecondarySkills.cpp
 	callback/GameRandomizerFourOffers.cpp
 	callback/HeroChoicePresentation.cpp
+	callback/HeroLevelDraws.cpp
 	callback/HeroPrimaryGrowth.cpp
 	callback/MapInfoCallback.cpp
 	callback/EditorCallback.cpp
@@ -1971,6 +1972,7 @@ set(lib_MAIN_HEADERS
 	callback/IGameInfoCallback.h
 	callback/IGameRandomizer.h
 	callback/GameRandomizer.h
+	callback/HeroLevelDraws.h
 	callback/HeroChoicePresentation.h
 	callback/SkillOfferLayout.h
 	callback/MapInfoCallback.h

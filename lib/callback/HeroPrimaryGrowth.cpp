@@ -23,9 +23,7 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 	if(view->extraGrowth.empty())
 		return newHorizonsHeroes::completeDiligentStudentGrowth(*hero,
 			newHorizonsHeroes::completeSageGrowth(*hero, view->profile.growth));
-	if(!heroSkillSeed.count(hero->getHeroTypeID()))
-		heroSkillSeed.try_emplace(hero->getHeroTypeID(), getDefault().nextInt());
-	auto & generator = heroSkillSeed.at(hero->getHeroTypeID()).seed;
+	auto & generator = heroStream(hero).seed;
 	std::vector<newHorizonsHeroes::ExtraPrimaryRoll> opportunities;
 	std::vector<int> draws;
 	for(const auto & chance : view->extraGrowth)
@@ -39,12 +37,9 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 
 PrimarySkill GameRandomizer::rollPrimarySkillForLevelup(const CGHeroInstance * hero)
 {
-	if(!heroSkillSeed.count(hero->getHeroTypeID()))
-		heroSkillSeed.try_emplace(hero->getHeroTypeID(), getDefault().nextInt());
-
 	const bool isLowLevelHero = hero->level < GameConstants::HERO_HIGH_LEVEL;
 	const auto & skillChances = isLowLevelHero ? hero->getHeroClass()->primarySkillLowLevel : hero->getHeroClass()->primarySkillHighLevel;
-	auto & heroRng = heroSkillSeed.at(hero->getHeroTypeID());
+	auto & heroRng = heroStream(hero);
 
 	if(hero->isCampaignYog())
 	{

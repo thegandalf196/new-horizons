@@ -88,9 +88,10 @@ TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreserv
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_SHARED_CAPTURED_RULES);
 }
 
-// Beta 23 turns the Resistance rules on: a save of the last format before them is refused.
-TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheResistanceRulesIsRefused)
+// The hero seed of the match exists from its first day: a save of the last format before it is refused.
+TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheHeroSeedIsRefused)
 {
-	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
+	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_HERO_LEVEL_DRAWS);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_TOURNAMENT_RETURN);
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
 }

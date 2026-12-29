@@ -109,6 +109,7 @@ void RandomGeneratorWithBias::validateRoll(int successChance, int totalWeight, i
 
 GameRandomizer::GameRandomizer(const IGameInfoCallback & gameInfo)
 	: gameInfo(gameInfo)
+	, heroSeed(globalRandomNumberGenerator.nextInt())
 {
 }
 
@@ -423,4 +424,5 @@ vstd::RNG & GameRandomizer::getDefault()
 void GameRandomizer::setSeed(int newSeed)
 {
 	globalRandomNumberGenerator.setSeed(newSeed);
+	heroSeed = newSeed;
 }

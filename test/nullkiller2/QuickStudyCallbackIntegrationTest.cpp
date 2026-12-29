@@ -181,7 +181,7 @@ protected:
 			snapshot.iser & probe;
 			probe.rollPrimarySkillsForLevelup(hero);
 			std::vector<SecondarySkill> cards;
-			probe.withHeroOfferSeed(hero, probe.drawHeroOfferSeed(hero), [&]() { cards = probe.rollSecondarySkills(hero); });
+			probe.withHeroOfferSeed(hero, probe.heroLevelSeed(heroLevelDraws::Kind::SKILL_OFFER, hero, static_cast<int32_t>(hero->level) + 1), [&]() { cards = probe.rollSecondarySkills(hero); });
 			if(gateway->nullkiller->heroManager->connoisseurSkillCard(
 				NK2AI::HeroPtr(hero, gateway->cc.get()), cards, hero->level))
 				return true;

@@ -211,6 +211,46 @@ TEST_F(PendingHeroChoiceTest, OffersDependOnTheLevelAndNotOnWhenTheyAreOpened)
 	EXPECT_EQ(hero->getPerkState().getSelected(), later.hero->getPerkState().getSelected());
 }
 
+TEST_F(PendingHeroChoiceTest, OneSaveOffersTheSameWhateverIsDoneBeforeTheFirstLevel)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_EQ(hero->level, 1);
+	auto straight = reload(*gameHandler);
+	auto busy = reload(*gameHandler);
+	ASSERT_TRUE(straight.hero && busy.hero);
+	straight.handler->onAdvInterfaceReady(OWNER);
+	busy.handler->onAdvInterfaceReady(OWNER);
+	gainLevels(*straight.handler, straight.hero, 3);
+
+	// The player loads the same save, does other things first and only then gains the levels.
+	busy.world->day += 3;
+	for(int i = 0; i < 17; ++i)
+		busy.handler->randomizer->getDefault().nextInt();
+	busy.handler->randomizer->rollGoodMorale(busy.hero->id, 1);
+	gainLevels(*busy.handler, busy.world->getHero(defenderSideHero->id), 2);
+	gainLevels(*busy.handler, busy.hero, 1);
+	busy.handler->randomizer->getDefault().nextInt();
+	gainLevels(*busy.handler, busy.hero, 2);
+
+	const auto & expected = straight.hero->getChoices();
+	const auto & actual = busy.hero->getChoices();
+	ASSERT_TRUE(expected.current && actual.current);
+	EXPECT_EQ(actual.current->gained.offerSeed, expected.current->gained.offerSeed);
+	EXPECT_EQ(actual.levels, expected.levels);
+	for(int level = 2; level <= 4; ++level)
+	{
+		SCOPED_TRACE(level);
+		const auto first = openChoice(straight.hero);
+		const auto second = openChoice(busy.hero);
+		ASSERT_TRUE(first && second);
+		EXPECT_EQ(second->hlu.fourOffers, first->hlu.fourOffers);
+		const auto reply = ordinaryLevelUpReply(*first, *straight.world);
+		ASSERT_TRUE(reply);
+		ASSERT_TRUE(answerChoice(*straight.handler, first, *reply));
+		ASSERT_TRUE(answerChoice(*busy.handler, second, *reply));
+	}
+}
+
 TEST_F(PendingHeroChoiceTest, PostponingBelongsToOneChoiceAndIsSaved)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());

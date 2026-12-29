@@ -9,10 +9,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+**Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that began them.
+
 - **The first start after an update no longer takes minutes.** The game used to copy its artwork into thousands
   of small files whenever an update changed a picture. On a slow disk that could take up to ten minutes.
   It now reads the artwork straight from its own file, which it still checks at every start. The old copies
   are removed over the next starts, and that frees their disk space. The game uses about 45 MB more memory.
+- **Loading a save no longer changes what a hero is offered.** The Skills and perks of a hero's next level could
+  differ when you loaded the game and did other things first. They are now settled when the
+  game begins, for every hero and every level.
 - **A two-hex creature no longer gets stuck on top of another.** With Shroud of Malassa or
   Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
   still on another unit, and that unit could then not be attacked. A creature now draws no attack of

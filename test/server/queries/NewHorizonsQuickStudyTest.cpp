@@ -85,7 +85,8 @@ struct ExpectedOffer
 ExpectedOffer prepareExpectedOffer(GameRandomizer & randomizer, const CGHeroInstance * hero)
 {
 	ExpectedOffer result;
-	randomizer.withHeroOfferSeed(hero, randomizer.drawHeroOfferSeed(hero),
+	const auto level = static_cast<int32_t>(hero->level) + 1;
+	randomizer.withHeroOfferSeed(hero, randomizer.heroLevelSeed(heroLevelDraws::Kind::SKILL_OFFER, hero, level),
 		[&]() { result.skills = randomizer.rollSecondarySkills(hero); });
 	const auto & perkState = hero->getPerkState();
 	if(!newHorizonsHeroes::usesPerkRules(perkState.getRules()))

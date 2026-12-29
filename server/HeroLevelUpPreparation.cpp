@@ -57,7 +57,7 @@ GainedHeroLevel newHorizonsLevelUp::gainAttributes(CGameHandler & handler, const
 	gained.level = static_cast<int32_t>(hero->level) + 1;
 	gained.primary = primarySkill;
 	gained.gains = gains;
-	gained.offerSeed = handler.randomizer->drawHeroOfferSeed(hero);
+	gained.offerSeed = handler.randomizer->heroLevelSeed(heroLevelDraws::Kind::SKILL_OFFER, hero, gained.level);
 	return gained;
 }
 
