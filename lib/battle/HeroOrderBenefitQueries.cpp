@@ -76,7 +76,7 @@ bool beneficiary(const CBattleInfoCallback & battle, const battle::Unit * unit)
 	if(!lease) fallback = battle.battleGetHeroOrderStates(side);
 	const auto & orders = lease ? *lease : fallback;
 	return std::ranges::any_of(orders, [&battle, side, unit](const HeroOrderState & order)
-		{ return battle.battleOrderBenefitAppliesTo(order, side, unit); });
+		{ return !heroCommands::isStance(order.command) && battle.battleOrderBenefitAppliesTo(order, side, unit); });
 }
 int64_t mitigateIncomingDamage(const CBattleInfoCallback & battle, const battle::Unit * unit, int64_t ordinary)
 {

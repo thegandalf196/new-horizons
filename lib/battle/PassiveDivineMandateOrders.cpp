@@ -19,7 +19,8 @@ OrderRiders activeOrderRiders(const CBattleInfoCallback & battle, const battle::
 	Policy active;
 	for(const auto & order : orders)
 	{
-		if(!order.passiveDivineMandate
+		// The riders belong to the Orders; a stance covers the army all the time and carries none.
+		if(!order.passiveDivineMandate || heroCommands::isStance(order.command)
 			|| !battle.battleOrderBenefitAppliesTo(order, side, unit))
 			continue;
 		// Several live Orders never multiply the same perk. Each snapshot is an

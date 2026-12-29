@@ -233,32 +233,21 @@ TEST_F(NewHorizonsCommandingPresenceTest, StandReadyCoversItsStackUntilTheRoundE
 	EXPECT_EQ(battle()->battleGetMorale(first), expectedNegativeMorale()) << "the Order ends with its round";
 }
 
-TEST_F(NewHorizonsCommandingPresenceTest, HoldOnlyProtectsAnchoredStacksAndEndsWhenAnchorBreaks)
+TEST_F(NewHorizonsCommandingPresenceTest, NoStanceGivesTheFloor)
 {
 	preparePresenceBattle();
-	auto * anchored = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
-	ASSERT_NE(enemy, nullptr);
-	beginPresenceCombat(anchored);
-	giveNegativeMorale(anchored);
-	EXPECT_EQ(battle()->battleGetMorale(anchored), expectedNegativeMorale());
-	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
-	EXPECT_EQ(battle()->battleGetMorale(anchored), 0);
-
-	auto * lateArrival = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(54), 100);
-	giveNegativeMorale(lateArrival);
-	EXPECT_EQ(battle()->battleGetMorale(lateArrival), expectedNegativeMorale());
-
-	BattleStackMoved moved;
-	moved.battleID = BattleID(0);
-	moved.stack = anchored->unitId();
-	moved.tilesToMove.insert(BattleHex(72));
-	gameHandler->sendAndApply(moved);
-	const auto state = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(state);
-	EXPECT_TRUE(state->containsHoldBroken(anchored->unitId()));
-	EXPECT_EQ(battle()->battleGetMorale(anchored), expectedNegativeMorale())
-		<< "Returning to the original hex cannot restore a broken Hold benefit";
+	auto * stack = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(70), 100);
+	ASSERT_NE(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(80), 100), nullptr);
+	beginPresenceCombat(stack);
+	giveNegativeMorale(stack);
+	for(const auto stance : heroCommands::STANCES)
+	{
+		ASSERT_TRUE(issue(stance));
+		ASSERT_TRUE(battle()->battleOrderBenefitAppliesTo(*battle()->getHeroOrderState(BattleSide::ATTACKER, stance),
+			BattleSide::ATTACKER, stack)) << heroCommands::key(stance);
+		EXPECT_EQ(battle()->battleGetMorale(stack), expectedNegativeMorale()) << heroCommands::key(stance);
+		advanceRound();
+	}
 }
 
 TEST_F(NewHorizonsCommandingPresenceTest, SecondWindFloorEndsWithItsExtraActivation)
@@ -299,7 +288,7 @@ TEST_F(NewHorizonsCommandingPresenceTest, SecondWindFloorEndsWithItsExtraActivat
 	EXPECT_FALSE(afterOrder.commandingPresenceFloorApplied);
 }
 
-TEST_F(NewHorizonsCommandingPresenceTest, PressTheAttackKeepsItsFloorAfterAnAttackAndFollowsControl)
+TEST_F(NewHorizonsCommandingPresenceTest, FeintKeepsItsFloorAfterAnAttackAndFollowsControl)
 {
 	preparePresenceBattle();
 	auto * charger = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(89), 100);
@@ -310,9 +299,9 @@ TEST_F(NewHorizonsCommandingPresenceTest, PressTheAttackKeepsItsFloorAfterAnAtta
 	giveNegativeMorale(otherFriendly);
 	giveNegativeMorale(enemy);
 	ASSERT_EQ(battle()->battleGetMorale(charger), expectedNegativeMorale());
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, charger));
 	EXPECT_EQ(battle()->battleGetMorale(charger), 0);
-	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0);
+	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), expectedNegativeMorale()) << "the Order is for one stack";
 	EXPECT_EQ(battle()->battleGetMorale(enemy), expectedNegativeMorale())
 		<< "An enemy unit is not protected by this hero's Order or perk";
 
@@ -330,6 +319,6 @@ TEST_F(NewHorizonsCommandingPresenceTest, PressTheAttackKeepsItsFloorAfterAnAtta
 	battle()->activeStack = charger->unitId();
 	const auto chargeAttack = BattleAction::makeMeleeAttack(charger, enemy, BattleHex(92), false);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), chargeAttack));
-	EXPECT_EQ(battle()->battleGetMorale(charger), 0) << "the stance helps every melee attack of the round";
-	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0);
+	EXPECT_EQ(battle()->battleGetMorale(charger), 0) << "the Order lasts for the round";
+	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), expectedNegativeMorale()) << "the Order is for one stack";
 }

@@ -546,10 +546,10 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 			checkCase(c);
 		}
 
-	// 3. S1: Charge + Knightly Valor on an area attacker (Chaos Hydras moving 3+ hexes)
+	// 3. S1: an Order with Knightly Valor on an area attacker (Chaos Hydras moving 3+ hexes)
 	{
 		ContainmentCase c;
-		c.label = "S1 Charge+KnightlyValor 1 ChaosHydra area";
+		c.label = "S1 Order+KnightlyValor 1 ChaosHydra area";
 		c.attacker = "core:chaosHydra";
 		c.defender = "core:swordsman";
 		c.attackers = 1;
@@ -559,10 +559,11 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		c.moveFrom = BattleHex(5, 5);
 		c.bystanders.push_back({BattleSide::DEFENDER, "core:swordsman", BattleHex(5, 4), 40, {}});
 		c.seeds = 60;
-		c.prepare = [this](CStack *, CStack *, const std::vector<CStack *> &)
+		c.prepare = [this](CStack * a, CStack *, const std::vector<CStack *> &)
 		{
 			HeroOrderState order;
-			order.command = HeroCommand::PRESS_THE_ATTACK;
+			order.command = HeroCommand::FEINT;
+			order.primaryTargetUnitId = a->unitId();
 			order.issuedRound = battle()->getRound();
 			order.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1,
 				static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::KNIGHTLY_VALOR)};
@@ -570,9 +571,9 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		};
 		checkCase(c);
 
-		// Also 1-blow Swordsman with Charge+KnightlyValor + retaliation (over-refusal check)
+		// Also 1-blow Swordsman with Order+KnightlyValor + retaliation (over-refusal check)
 		ContainmentCase c2 = c;
-		c2.label = "S1 Charge+KnightlyValor Swordsman retal";
+		c2.label = "S1 Order+KnightlyValor Swordsman retal";
 		c2.attacker = "core:swordsman";
 		c2.attackers = 10;
 		c2.seeds = 20;

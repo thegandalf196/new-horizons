@@ -140,20 +140,17 @@ TEST_F(NewHorizonsFiniteCommandTest, UnbrokenRanksRequiresAnActualBenefit)
 	const auto * recipient = battle()->battleActiveUnit();
 	ASSERT_NE(recipient, nullptr);
 	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
+	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient)) << "a stance is no Order";
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	EXPECT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 40), 32);
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 4), 3);
-	// Hold the Line helps the stack only in its place.
-	auto hold = *battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
-	hold.command = HeroCommand::HOLD_THE_LINE;
-	hold.anchors = {{recipient->unitId(), static_cast<int16_t>(recipient->getPosition().toInt())}};
-	battle()->setHeroOrderStates(BattleSide::ATTACKER, {hold});
-	EXPECT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
-	hold.holdBrokenUnitIds = {recipient->unitId()};
-	battle()->setHeroOrderStates(BattleSide::ATTACKER, {hold});
-	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
+	advanceRound();
+	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient)) << "the Order is over";
 }
+
 TEST_F(NewHorizonsFiniteCommandTest, HeroicSpiritSnapshotsHeroMoraleAndCreatesNoBonusOrder)
 {
 	startGame();

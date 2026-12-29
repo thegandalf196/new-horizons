@@ -103,7 +103,8 @@ protected:
 	{
 		activate(target);
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-			BattleAction::makeHeroCommand(BattleSide::DEFENDER, command));
+			heroCommands::needsTarget(command) ? BattleAction::makeTargetedHeroCommand(BattleSide::DEFENDER, command, target->unitId())
+				: BattleAction::makeHeroCommand(BattleSide::DEFENDER, command));
 	}
 
 	CStack * at(BattleSide side, SlotID slot)
@@ -194,7 +195,7 @@ TEST_F(ResistanceMagicRowsTest, UnbrokenRanksGivesTen)
 		{"new-horizons:command.aggressiveCommander", "new-horizons:command.crisisCommand"}));
 	ASSERT_NO_FATAL_FAILURE(arena());
 	EXPECT_EQ(rows(target), 0);
-	ASSERT_TRUE(defenderOrder(HeroCommand::HOLD_THE_LINE));
+	ASSERT_TRUE(defenderOrder(HeroCommand::FEINT));
 	ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), target));
 	EXPECT_EQ(rows(target), 1000);
 }

@@ -33,11 +33,13 @@ protected:
 		beginCombat();
 	}
 
-	/// Issues `command` for the attacking side, its Divine Mandate riders those of `perks`.
-	void order(HeroCommand command, uint16_t perks)
+	/// Issues `command` for the attacking side's `target`, its Divine Mandate riders those of `perks`.
+	void order(HeroCommand command, uint16_t perks, const CStack * target)
 	{
 		HeroOrderState state;
 		state.command = command;
+		if(heroCommands::needsTarget(command))
+			state.primaryTargetUnitId = target->unitId();
 		state.issuedRound = battle()->getRound();
 		if(perks)
 			state.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1, perks};
@@ -127,11 +129,16 @@ TEST_F(EngagementRefusalTest, ASpellAfterTheAttackTheForecastCannotFollow)
 TEST_F(EngagementRefusalTest, DivineFuryUnderAnOrder)
 {
 	begin();
-	order(HeroCommand::PRESS_THE_ATTACK, 0);
-	EXPECT_EQ(meleeCause("core:crusader"), "");
+	constexpr auto fury = static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY);
+	const auto causeUnder = [&](HeroCommand command, uint16_t perks)
+	{
+		battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
+		return meleeCause("core:crusader", [&](CStack * striker) { order(command, perks, striker); });
+	};
+	EXPECT_EQ(causeUnder(HeroCommand::FEINT, 0), "");
+	EXPECT_EQ(causeUnder(HeroCommand::PRESS_THE_ATTACK, fury), "") << "a stance carries no riders";
 	// Holy Wrath, a hero spell, may follow any blow of a striker under the Order.
-	order(HeroCommand::PRESS_THE_ATTACK, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY));
-	EXPECT_EQ(meleeCause("core:crusader"), "Divine Fury");
+	EXPECT_EQ(causeUnder(HeroCommand::FEINT, fury), "Divine Fury");
 }
 
 TEST_F(EngagementRefusalTest, AUnitRisingAgainBeforeALaterBlow)

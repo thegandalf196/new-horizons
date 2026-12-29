@@ -50,18 +50,18 @@ protected:
 	}
 };
 
-TEST_F(PassiveDivineOrderCoverageTest, BrokenHoldCannotRearmDerivedRetaliationAtOriginalAnchor)
+TEST_F(PassiveDivineOrderCoverageTest, AStanceCarriesNoRiders)
 {
 	prepare();
 	const auto baseline = friendly->counterAttacks.total();
-	auto state = order(HeroCommand::HOLD_THE_LINE);
-	state.anchors = {{friendly->unitId(), friendly->getPosition().toInt()}};
-	install(state);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
-	state.holdBrokenUnitIds = {friendly->unitId()};
-	install(state);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline);
-	EXPECT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), friendly).extraRetaliations, 0);
+	for(const auto stance : heroCommands::STANCES)
+	{
+		auto state = order(stance);
+		if(heroCommands::needsUnmovedStack(stance))
+			state.anchors = {{friendly->unitId(), friendly->getPosition().toInt()}};
+		install(state);
+		EXPECT_EQ(friendly->counterAttacks.total(), baseline) << heroCommands::key(stance);
+	}
 }
 
 TEST_F(PassiveDivineOrderCoverageTest, SecondWindCoversOnlyItsActiveRecipient)
@@ -83,7 +83,9 @@ TEST_F(PassiveDivineOrderCoverageTest, OrdinaryExpiryRemovesAllDerivedRetaliatio
 {
 	prepare();
 	const auto baseline = friendly->counterAttacks.total();
-	install(order(HeroCommand::PRESS_THE_ATTACK));
+	auto state = order(HeroCommand::FEINT);
+	state.primaryTargetUnitId = friendly->unitId();
+	install(state);
 	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
 	advanceRound();
 	EXPECT_EQ(friendly->counterAttacks.total(), baseline);

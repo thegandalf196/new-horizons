@@ -246,7 +246,7 @@ TEST_F(CreatureSupplementalStatsTest, UnbrokenProtectionUsesCurrentBenefitOnceAf
 	activation.reason = BattleUnitTurnReason::TURN_QUEUE;
 	gameHandler->sendAndApply(activation);
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, subject));
 	EXPECT_EQ(readout().physicalReductionBasisPoints, 8400);
 	battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
 	EXPECT_EQ(readout().physicalReductionBasisPoints, 8000);

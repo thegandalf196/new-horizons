@@ -197,7 +197,8 @@ TEST_F(EngagementFuryGuardTest, DivineFuryCastsHolyWrathAfterABlow)
 		auto [attacker, defender] = place("core:crusader", 30, "core:swordsman", 40);
 		ASSERT_TRUE(attacker && defender);
 		HeroOrderState order;
-		order.command = HeroCommand::PRESS_THE_ATTACK;
+		order.command = HeroCommand::FEINT;
+		order.primaryTargetUnitId = attacker->unitId();
 		order.issuedRound = battle()->getRound();
 		order.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{3,
 			static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY)};

@@ -201,7 +201,7 @@ TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotA
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(BattleSide::ATTACKER));
 }
 
-TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowTheStanceAndDoNotMultiplyWithAnOrder)
+TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowAnOrderAndNoStance)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander"));
 	const auto * recipient = battle()->battleActiveUnit();
@@ -210,19 +210,20 @@ TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowTheStanceAndDoNotMultiplyWithAn
 	const int defenseBefore = recipient->getDefense(false);
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 0);
 	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 0) << "a stance is no Order";
+	EXPECT_EQ(recipient->getAttack(false), attackBefore);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
 	EXPECT_EQ(recipient->getAttack(false), attackBefore + 2);
 	EXPECT_EQ(recipient->getDefense(false), defenseBefore + 2);
 	const auto detached = recipient->acquireState();
 	EXPECT_EQ(detached->getAttack(false), attackBefore + 2);
 	EXPECT_EQ(detached->getDefenseIgnoringDefensiveStance(false), defenseBefore + 2);
-	auto feint = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
-	feint.command = HeroCommand::FEINT;
-	feint.primaryTargetUnitId = recipient->unitId();
-	battle()->setHeroOrderState(BattleSide::ATTACKER, feint);
-	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
-	battle()->setHeroOrderStates(BattleSide::ATTACKER, {feint});
-	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
+	auto second = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT);
+	second.command = HeroCommand::STAND_READY;
+	battle()->setHeroOrderState(BattleSide::ATTACKER, second);
+	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2) << "two Orders do not add up";
 	battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 0);
 	EXPECT_EQ(recipient->getAttack(false), attackBefore);
@@ -252,6 +253,10 @@ TEST_F(NewHorizonsWarfareTest, DecisiveAndUnbrokenCoverDirectMagicalAttacksAndRe
 		{ return unit->alive() && battle()->battleGetOwner(unit) == PlayerColor(1); });
 	ASSERT_FALSE(enemies.empty());
 	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(newHorizonsWarfare::directAttackBonus(*battle(), BattleAttackInfo(recipient, enemies.front(), 0, false)), 0);
+	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 40), 40) << "a stance is no Order";
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	for(bool shooting : {false, true})
 		for(bool physical : {false, true})
 			for(bool retaliation : {false, true})
