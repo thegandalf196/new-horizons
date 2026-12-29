@@ -10,35 +10,35 @@
 			"schemaVersion": 1,
 			"rulesetVersion": 4,
 			"warfarePolicyVersion": 1,
-			"formationRating": {"version": 1, "attributeDivisor": 2, "commandMultiplier": 0},
+			"formationRating": {"version": 1, "attributeDivisor": 1, "commandMultiplier": 0},
 			"perkBonuses": { "spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5, "combinedArmsFeintReductionPercent": 5 },
 			"commands": {
 				"charge": {
 					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
 					"trigger": "firstMeleeAfterMovingAtLeast3",
-					"effects": { "meleeDamagePercent": { "base": 10, "attack": 0.20, "defense": 0 } }
+					"effects": { "meleeDamagePercent": { "base": 10, "attack": 4, "defense": 0 } }
 				},
 				"holdTheLine": {
 					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
 					"anchor": "issuePosition",
-					"effects": { "damageReductionPercent": { "base": 10, "attack": 0, "defense": 0.20 } }
+					"effects": { "damageReductionPercent": { "base": 10, "attack": 0, "defense": 4 } }
 				},
 				"focusFire": {
 					"kind": "order", "coverage": "ownOrdinaryShootersAtIssue", "duration": "round",
 					"target": "enemyUnit",
-					"effects": { "rangedDamagePercent": { "base": 5, "attack": 0.15, "defense": 0 } }
+					"effects": { "rangedDamagePercent": { "base": 5, "attack": 3, "defense": 0 } }
 				},
 				"riposte": {
 					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
 					"effects": {
-						"meleeDamageReductionPercent": { "base": 5, "attack": 0, "defense": 0.10 },
-						"retaliationDamagePercent": { "base": 5, "attack": 0.15, "defense": 0 }
+						"meleeDamageReductionPercent": { "base": 5, "attack": 0, "defense": 2 },
+						"retaliationDamagePercent": { "base": 5, "attack": 3, "defense": 0 }
 					}
 				},
 				"brace": {
 					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
 					"trigger": "enemyMeleeMovedAtLeast3",
-					"effects": { "preemptiveDamagePercent": { "base": 50, "attack": 0, "defense": 0.25 } }
+					"effects": { "preemptiveDamagePercent": { "base": 50, "attack": 0, "defense": 5 } }
 				},
 				"feint": {
 					"kind": "order",
@@ -47,7 +47,7 @@
 					"effects": {
 						"retaliationDamageReductionPercent": {
 							"base": 15,
-							"formationRating": 0.10,
+							"formationRating": 1,
 							"cap": 60
 						}
 					}
@@ -56,19 +56,19 @@
 					"kind": "order",
 					"coverage": "ownNonUndeadNonMechanicalAtIssue",
 					"duration": {
-						"formationRatingPerRound": 150,
+						"formationRatingPerRound": 15,
 						"minimum": 1,
 						"maximum": 3
 					},
 					"effects": {
 						"primaryAndMorale": {
 							"base": 1,
-							"ratingStep": 75,
+							"ratingStep": 8,
 							"cap": 3
 						},
 						"initiativePercent": {
 							"base": 5,
-							"minimumRating": 0.05,
+							"minimumRating": 0.5,
 							"cap": 18
 						}
 					}
@@ -76,7 +76,7 @@
 				"secondWind": {
 					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
 					"target": "friendlyCompletedActivation",
-					"effects": { "additionalActivationDamagePercent": { "base": 50, "formationRating": 0.10, "cap": 100 } }
+					"effects": { "additionalActivationDamagePercent": { "base": 50, "formationRating": 1, "cap": 100 } }
 				}
 			}
 		}

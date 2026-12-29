@@ -309,10 +309,10 @@
 	"visits" : {
 		// What the buildings of an own town give a hero that enters: a point of a primary skill, another lasting bonus,
 		// one that ends with the week or the next battle, and a missing or additional spell point.
-		"primaryPoint" : 220,
+		"primaryPoint" : 1100,
 		"training" : 1100,
 		"blessing" : 300,
-		"spellPoint" : 8,
+		"spellPoint" : 16,
 		// A spell of the guild the hero can learn, for each level of the spell. Heroes other than the leading and the
 		// strongest one count all of this at the share of their experience.
 		"spellLevel" : 500
