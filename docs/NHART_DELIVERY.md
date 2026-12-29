@@ -202,7 +202,10 @@ At every start, before any resource is available, `nhart::VerifiedPack`
 
 These checks cover every byte the game can use. A damaged, truncated or
 hard-linked package is refused at startup with a message that names the file;
-no artwork from it is shown. The package is limited to 1 GiB.
+no artwork from it is shown. The package is limited to 1 GiB. A package that is
+missing, disappears during startup or does not fit in memory is reported the same
+way. Only the client requires the package (`clientStartup::requireArtPackage`); the
+launcher, map editor, command-line tools and unit tests start without it.
 
 After that the bytes never change and the file is not read again. Both mounts
 (the original resource paths and the module's own) share the one copy and keep

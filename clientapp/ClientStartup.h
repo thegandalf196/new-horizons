@@ -3,6 +3,9 @@
 
 namespace clientStartup
 {
+/// The file system skips an archive that is not there, so the game would run without its pictures.
+/// Throws DataLoadingException when the New Horizons artwork package is missing.
+void requireArtPackage();
 void verifyGameResources();
 void notifyLauncherReady();
 }

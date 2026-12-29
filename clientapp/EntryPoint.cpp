@@ -271,6 +271,7 @@ int main(int argc, char * argv[])
 		LIBRARY = new GameLibrary;
 		LIBRARY->initializeFilesystem(false);
 		reports.captureProductIdentity();
+		clientStartup::requireArtPackage();
 		nhart::removeObsoleteArtCaches(VCMIDirs::get().userCachePath(), std::chrono::seconds(2));
 	}
 	catch (const DataLoadingException & e)
