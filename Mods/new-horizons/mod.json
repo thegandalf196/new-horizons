@@ -564,7 +564,10 @@
 					"effects": {}
 				},
 				"spellPoints": {
-					"rulesetVersion": 1,
+					"rulesetVersion": 2,
+					"manaPerKnowledge": 10,
+					"recoveryPerKnowledge": 1,
+					"mysticismRecoveryPercent": 200,
 					"intelligenceMaximumPercent": 130
 				},
 				"mageGuildGeneration": {
@@ -588,7 +591,7 @@
 				"adventureSpells": {
 					"core:summonBoat": {
 						"guildLevel": 1,
-						"cost": 20,
+						"cost": 10,
 						"unlockCost": {
 							"gold": 2500,
 							"mercury": 1,
@@ -600,7 +603,7 @@
 					"core:waterWalk": {
 						"requireLegalDayEnd": true,
 						"guildLevel": 2,
-						"cost": 30,
+						"cost": 15,
 						"unlockCost": {
 							"gold": 5000,
 							"mercury": 2,
@@ -611,7 +614,7 @@
 					},
 					"core:townPortal": {
 						"guildLevel": 3,
-						"cost": 50,
+						"cost": 25,
 						"unlockCost": {
 							"gold": 10000,
 							"mercury": 4,
@@ -623,7 +626,7 @@
 					"core:fly": {
 						"requireLegalDayEnd": true,
 						"guildLevel": 4,
-						"cost": 60,
+						"cost": 30,
 						"unlockCost": {
 							"gold": 15000,
 							"mercury": 6,
@@ -634,7 +637,7 @@
 					},
 					"core:dimensionDoor": {
 						"guildLevel": 5,
-						"cost": 80,
+						"cost": 40,
 						"unlockCost": {
 							"gold": 25000,
 							"mercury": 10,
@@ -669,10 +672,10 @@
 						"active": false,
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							10,
-							10
+							6,
+							6,
+							5,
+							5
 						]
 					},
 					"core:antiMagic": {
@@ -683,10 +686,10 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							13,
-							13
+							8,
+							8,
+							7,
+							7
 						]
 					},
 					"core:armageddon": {
@@ -695,14 +698,14 @@
 						],
 						"level": 5,
 						"costs": [
-							24,
-							24,
-							24,
-							24
+							12,
+							12,
+							12,
+							12
 						],
 						"directDamage": {
 							"base": 150,
-							"powerCoefficient": 18
+							"powerCoefficient": 35
 						},
 						"structures": {
 							"fortificationDamagePercent": 100,
@@ -715,10 +718,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							6,
-							6
+							4,
+							4,
+							3,
+							3
 						]
 					},
 					"core:bless": {
@@ -727,10 +730,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							3,
-							3
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"new-horizons:massBless": {
@@ -739,10 +742,10 @@
 						],
 						"level": 1,
 						"costs": [
-							12,
-							12,
-							9,
-							9
+							6,
+							6,
+							6,
+							6
 						],
 						"active": true,
 						"ordinaryAcquisition": false,
@@ -762,10 +765,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							6,
-							6
+							4,
+							4,
+							3,
+							3
 						]
 					},
 					"core:bloodlust": {
@@ -781,14 +784,14 @@
 						],
 						"level": 4,
 						"costs": [
-							17,
-							17,
-							17,
-							17
+							9,
+							9,
+							9,
+							9
 						],
 						"directDamage": {
 							"base": 130,
-							"powerCoefficient": 18
+							"powerCoefficient": 35
 						},
 						"elementalTag": "air"
 					},
@@ -798,15 +801,15 @@
 						],
 						"level": 4,
 						"costs": [
-							17,
-							17,
-							17,
-							17
+							9,
+							9,
+							9,
+							9
 						],
 						"ordinaryAcquisition": false,
 						"directDamage": {
 							"base": 130,
-							"powerCoefficient": 18
+							"powerCoefficient": 35
 						},
 						"elementalTag": "air"
 					},
@@ -817,10 +820,10 @@
 						"active": false,
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							10,
-							10
+							6,
+							6,
+							5,
+							5
 						],
 						"ordinaryAcquisition": false,
 						"heroAccess": false
@@ -831,10 +834,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"new-horizons:summonLivingArmor": {
@@ -843,16 +846,16 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"active": true,
 						"livingArmor": {
 							"version": 1,
 							"baseHitPoints": 40,
-							"spellPowerCoefficient": 1,
+							"spellPowerCoefficient": 2,
 							"duration": 3
 						}
 					},
@@ -865,10 +868,10 @@
 						],
 						"level": 1,
 						"costs": [
-							6,
-							6,
-							6,
-							6
+							3,
+							3,
+							3,
+							3
 						]
 					},
 					"new-horizons:hexOfPain": {
@@ -877,10 +880,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"new-horizons:plague": {
@@ -889,10 +892,10 @@
 						],
 						"level": 3,
 						"costs": [
-							11,
-							11,
-							11,
-							11
+							6,
+							6,
+							6,
+							6
 						]
 					},
 					"new-horizons:soulChain": {
@@ -901,10 +904,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						]
 					},
 					"new-horizons:shadowGift": {
@@ -913,10 +916,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						]
 					},
 					"new-horizons:vampirism": {
@@ -925,10 +928,10 @@
 						],
 						"level": 4,
 						"costs": [
-							15,
-							15,
-							15,
-							15
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:reanimate": {
@@ -937,10 +940,10 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							16,
-							16
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:soulReaper": {
@@ -965,10 +968,10 @@
 						],
 						"level": 5,
 						"costs": [
-							25,
-							25,
-							25,
-							25
+							13,
+							13,
+							13,
+							13
 						]
 					},
 					"new-horizons:shieldOfChaos": {
@@ -977,10 +980,10 @@
 						],
 						"level": 5,
 						"costs": [
-							23,
-							23,
-							23,
-							23
+							12,
+							12,
+							12,
+							12
 						]
 					},
 					"new-horizons:handOfFate": {
@@ -989,14 +992,14 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"directDamage": {
 							"base": 70,
-							"powerCoefficient": 25
+							"powerCoefficient": 50
 						}
 					},
 					"new-horizons:holyWrath": {
@@ -1005,14 +1008,14 @@
 						],
 						"level": 3,
 						"costs": [
-							11,
-							11,
-							11,
-							11
+							6,
+							6,
+							6,
+							6
 						],
 						"directDamage": {
 							"base": 40,
-							"powerCoefficient": 20
+							"powerCoefficient": 40
 						}
 					},
 					"new-horizons:holyArmor": {
@@ -1021,10 +1024,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"new-horizons:heavenlyGale": {
@@ -1033,10 +1036,10 @@
 						],
 						"level": 3,
 						"costs": [
-							13,
-							13,
-							13,
-							13
+							7,
+							7,
+							7,
+							7
 						]
 					},
 					"new-horizons:divineRetribution": {
@@ -1045,10 +1048,10 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							16,
-							16
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:entangle": {
@@ -1057,10 +1060,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"new-horizons:summonTrolls": {
@@ -1069,10 +1072,10 @@
 						],
 						"level": 2,
 						"costs": [
-							9,
-							9,
-							9,
-							9
+							5,
+							5,
+							5,
+							5
 						]
 					},
 					"new-horizons:elementalConvergence": {
@@ -1081,10 +1084,10 @@
 						],
 						"level": 5,
 						"costs": [
-							22,
-							22,
-							22,
-							22
+							11,
+							11,
+							11,
+							11
 						],
 						"active": true
 					},
@@ -1094,10 +1097,10 @@
 						],
 						"level": 5,
 						"costs": [
-							23,
-							23,
-							23,
-							23
+							12,
+							12,
+							12,
+							12
 						],
 						"active": true
 					},
@@ -1107,10 +1110,10 @@
 						],
 						"level": 5,
 						"costs": [
-							22,
-							22,
-							22,
-							22
+							11,
+							11,
+							11,
+							11
 						],
 						"active": true
 					},
@@ -1120,10 +1123,10 @@
 						],
 						"level": 4,
 						"costs": [
-							15,
-							15,
-							15,
-							15
+							8,
+							8,
+							8,
+							8
 						],
 						"active": true
 					},
@@ -1133,10 +1136,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"active": true
 					},
@@ -1146,10 +1149,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"new-horizons:confusion": {
@@ -1158,10 +1161,10 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"active": true
 					},
@@ -1171,10 +1174,10 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							16,
-							16
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:hydrasVitality": {
@@ -1183,10 +1186,10 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							16,
-							16
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:verdantPrison": {
@@ -1195,10 +1198,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						]
 					},
 					"new-horizons:vengefulVines": {
@@ -1207,14 +1210,14 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"directDamage": {
 							"base": 20,
-							"powerCoefficient": 11
+							"powerCoefficient": 20
 						}
 					},
 					"new-horizons:crusade": {
@@ -1223,10 +1226,10 @@
 						],
 						"level": 5,
 						"costs": [
-							24,
-							24,
-							24,
-							24
+							12,
+							12,
+							12,
+							12
 						],
 						"active": false
 					},
@@ -1236,15 +1239,15 @@
 						],
 						"level": 5,
 						"costs": [
-							25,
-							25,
-							25,
-							25
+							13,
+							13,
+							13,
+							13
 						],
 						"theChosen": {
 							"baseDuration": 2,
 							"maximumDuration": 4,
-							"spellPowerPerRound": 150,
+							"spellPowerPerRound": 8,
 							"joustingPercent": 5,
 							"exaltedChampionDurationBonus": 1
 						}
@@ -1255,10 +1258,10 @@
 						],
 						"level": 4,
 						"costs": [
-							15,
-							15,
-							15,
-							15
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:sanctuary": {
@@ -1267,10 +1270,10 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						]
 					},
 					"new-horizons:guardianSpirit": {
@@ -1279,10 +1282,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"new-horizons:lifeDrain": {
@@ -1291,14 +1294,14 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"directDamage": {
 							"base": 25,
-							"powerCoefficient": 18
+							"powerCoefficient": 35
 						}
 					},
 					"new-horizons:stormOfDaggers": {
@@ -1307,14 +1310,14 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						],
 						"directDamage": {
 							"base": 45,
-							"powerCoefficient": 15
+							"powerCoefficient": 30
 						}
 					},
 					"new-horizons:phantomArmy": {
@@ -1323,10 +1326,10 @@
 						],
 						"level": 4,
 						"costs": [
-							15,
-							15,
-							15,
-							15
+							8,
+							8,
+							8,
+							8
 						]
 					},
 					"new-horizons:regeneration": {
@@ -1335,10 +1338,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"new-horizons:massRegeneration": {
@@ -1347,10 +1350,10 @@
 						],
 						"level": 1,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"active": true,
 						"ordinaryAcquisition": false,
@@ -1374,10 +1377,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						],
 						"cureAfflictions": [
 							"core:poison",
@@ -1390,10 +1393,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							3,
-							3
+							2,
+							2,
+							2,
+							2
 						],
 						"schoolRankDurations": [
 							3,
@@ -1408,10 +1411,10 @@
 						],
 						"level": 1,
 						"costs": [
-							12,
-							12,
-							9,
-							9
+							6,
+							6,
+							6,
+							6
 						],
 						"active": true,
 						"ordinaryAcquisition": false,
@@ -1428,10 +1431,10 @@
 						],
 						"level": 1,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"active": true,
 						"ordinaryAcquisition": false,
@@ -1450,10 +1453,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							10,
-							10
+							6,
+							6,
+							5,
+							5
 						]
 					},
 					"core:destroyUndead": {
@@ -1476,10 +1479,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						],
 						"temporaryMagicalEffectsOnly": true
 					},
@@ -1496,14 +1499,14 @@
 						],
 						"level": 5,
 						"costs": [
-							25,
-							25,
-							25,
-							25
+							13,
+							13,
+							13,
+							13
 						],
 						"directDamage": {
 							"base": 180,
-							"powerCoefficient": 25
+							"powerCoefficient": 50
 						}
 					},
 					"core:earthElemental": {
@@ -1563,14 +1566,14 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"directDamage": {
 							"base": 40,
-							"powerCoefficient": 10
+							"powerCoefficient": 20
 						},
 						"burnGroundedFlyers": true,
 						"elementalTag": "fire",
@@ -1582,14 +1585,14 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"directDamage": {
 							"base": 25,
-							"powerCoefficient": 8
+							"powerCoefficient": 15
 						},
 						"elementalTag": "fire",
 						"elementalAreaDamage": true
@@ -1607,10 +1610,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"core:fortune": {
@@ -1633,14 +1636,14 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						],
 						"directDamage": {
 							"base": 55,
-							"powerCoefficient": 11
+							"powerCoefficient": 20
 						},
 						"elementalTag": "water",
 						"elementalAreaDamage": true
@@ -1653,10 +1656,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							3,
-							3
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"core:hypnotize": {
@@ -1667,10 +1670,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							10,
-							10
+							6,
+							6,
+							5,
+							5
 						]
 					},
 					"core:iceBolt": {
@@ -1679,14 +1682,14 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"directDamage": {
 							"base": 45,
-							"powerCoefficient": 10
+							"powerCoefficient": 20
 						},
 						"elementalTag": "water"
 					},
@@ -1696,14 +1699,14 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							13,
-							13
+							8,
+							8,
+							7,
+							7
 						],
 						"implosion": {
 							"baseBasisPoints": 1200,
-							"powerBasisPointsPerSpellPower": 10,
+							"powerBasisPointsPerSpellPower": 200,
 							"maximumBasisPoints": 3000,
 							"pullRadius": 3,
 							"pullDistance": 1
@@ -1715,14 +1718,14 @@
 						],
 						"level": 3,
 						"costs": [
-							13,
-							13,
-							13,
-							13
+							7,
+							7,
+							7,
+							7
 						],
 						"directDamage": {
 							"base": 70,
-							"powerCoefficient": 12
+							"powerCoefficient": 25
 						},
 						"elementalTag": "fire",
 						"elementalAreaDamage": true
@@ -1733,14 +1736,14 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						],
 						"directDamage": {
 							"base": 60,
-							"powerCoefficient": 11
+							"powerCoefficient": 20
 						},
 						"elementalTag": "fire"
 					},
@@ -1750,14 +1753,14 @@
 						],
 						"level": 1,
 						"costs": [
-							5,
-							5,
-							5,
-							5
+							3,
+							3,
+							3,
+							3
 						],
 						"directDamage": {
 							"base": 20,
-							"powerCoefficient": 15
+							"powerCoefficient": 30
 						},
 						"elementalTag": "air"
 					},
@@ -1788,10 +1791,10 @@
 						],
 						"level": 4,
 						"costs": [
-							16,
-							16,
-							13,
-							13
+							8,
+							8,
+							7,
+							7
 						]
 					},
 					"core:meteorShower": {
@@ -1800,14 +1803,14 @@
 						],
 						"level": 4,
 						"costs": [
-							18,
-							18,
-							18,
-							18
+							9,
+							9,
+							9,
+							9
 						],
 						"directDamage": {
 							"base": 110,
-							"powerCoefficient": 15
+							"powerCoefficient": 30
 						},
 						"structures": {
 							"fortificationDamagePercent": 50,
@@ -1829,10 +1832,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							3,
-							3
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"core:prayer": {
@@ -1848,10 +1851,10 @@
 						],
 						"level": 2,
 						"costs": [
-							7,
-							7,
-							7,
-							7
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"core:precision": {
@@ -1894,17 +1897,17 @@
 						"elementalTag": "water"
 					},
 					"core:quicksand": {
-						"rawSpellPowerPerPatch": 60,
+						"rawSpellPowerPerPatch": 3,
 						"schools": [
 							"new-horizons:nature"
 						],
 						"level": 4,
 						"selectedPlacement": true,
 						"costs": [
-							16,
-							16,
-							13,
-							13
+							8,
+							8,
+							7,
+							7
 						],
 						"elementalTag": "earth"
 					},
@@ -1921,10 +1924,10 @@
 						],
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							8,
-							8
+							4,
+							4,
+							4,
+							4
 						]
 					},
 					"core:resurrection": {
@@ -1933,10 +1936,10 @@
 						],
 						"level": 5,
 						"costs": [
-							22,
-							22,
-							22,
-							22
+							11,
+							11,
+							11,
+							11
 						],
 						"restoration": {
 							"version": 1
@@ -1980,10 +1983,10 @@
 						],
 						"level": 3,
 						"costs": [
-							11,
-							11,
-							11,
-							11
+							6,
+							6,
+							6,
+							6
 						]
 					},
 					"new-horizons:massSlow": {
@@ -1992,10 +1995,10 @@
 						],
 						"level": 3,
 						"costs": [
-							33,
-							33,
-							33,
-							33
+							18,
+							18,
+							18,
+							18
 						],
 						"active": true,
 						"ordinaryAcquisition": false,
@@ -2012,10 +2015,10 @@
 						],
 						"level": 1,
 						"costs": [
-							4,
-							4,
-							4,
-							4
+							2,
+							2,
+							2,
+							2
 						]
 					},
 					"core:stoneSkin": {
@@ -2032,10 +2035,10 @@
 						],
 						"level": 3,
 						"costs": [
-							12,
-							12,
-							12,
-							12
+							6,
+							6,
+							6,
+							6
 						],
 						"ignoreInterveningBarriers": true
 					},
@@ -2045,10 +2048,10 @@
 						],
 						"level": 5,
 						"costs": [
-							25,
-							25,
-							25,
-							25
+							13,
+							13,
+							13,
+							13
 						]
 					},
 					"new-horizons:forceLance": {
@@ -2057,14 +2060,14 @@
 						],
 						"level": 5,
 						"costs": [
-							30,
-							30,
-							30,
-							30
+							15,
+							15,
+							15,
+							15
 						],
 						"directDamage": {
 							"base": 100,
-							"powerCoefficient": 20
+							"powerCoefficient": 40
 						}
 					},
 					"core:viewAir": {
@@ -2104,10 +2107,10 @@
 						"active": false,
 						"level": 2,
 						"costs": [
-							8,
-							8,
-							6,
-							6
+							4,
+							4,
+							3,
+							3
 						]
 					}
 				},

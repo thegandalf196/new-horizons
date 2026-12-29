@@ -28,7 +28,7 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
 				"description": "Bless all eligible friendly stacks, making them always deal maximum natural creature damage. Duration uses the same capped School-scaled formula as Bless; Benediction adds 1 round. Granted only by Litany; costs three times Bless's listed Mana cost before Wisdom.",
 				"targetModifier": {
@@ -45,7 +45,7 @@
 			},
 			"basic": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
 				"description": "Bless all eligible friendly stacks, making them always deal maximum natural creature damage. Duration uses the same capped School-scaled formula as Bless; Benediction adds 1 round. Granted only by Litany; costs three times Bless's listed Mana cost before Wisdom.",
 				"targetModifier": {
@@ -62,7 +62,7 @@
 			},
 			"advanced": {
 				"range": "X",
-				"cost": 9,
+				"cost": 6,
 				"power": 0,
 				"description": "Bless all eligible friendly stacks, making them always deal maximum natural creature damage. Duration uses the same capped School-scaled formula as Bless; Benediction adds 1 round. Granted only by Litany; costs three times Bless's listed Mana cost before Wisdom.",
 				"targetModifier": {
@@ -79,7 +79,7 @@
 			},
 			"expert": {
 				"range": "X",
-				"cost": 9,
+				"cost": 6,
 				"power": 0,
 				"description": "Bless all eligible friendly stacks, making them always deal maximum natural creature damage. Duration uses the same capped School-scaled formula as Bless; Benediction adds 1 round. Granted only by Litany; costs three times Bless's listed Mana cost before Wisdom.",
 				"targetModifier": {
@@ -139,7 +139,7 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
 				"description": "Curse all eligible enemy stacks, forcing minimum creature damage for 3 rounds. Malediction extends the duration by one round. Granted only by Grand Malediction; costs three times Curse before Mana reductions.",
 				"targetModifier": {
@@ -158,7 +158,7 @@
 			},
 			"basic": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
 				"description": "Curse all eligible enemy stacks, forcing minimum creature damage for 3 rounds. Malediction extends the duration by one round. Granted only by Grand Malediction; costs three times Curse before Mana reductions.",
 				"targetModifier": {
@@ -177,7 +177,7 @@
 			},
 			"advanced": {
 				"range": "X",
-				"cost": 9,
+				"cost": 6,
 				"power": 0,
 				"description": "Curse all eligible enemy stacks, forcing minimum creature damage for 3 rounds. Malediction extends the duration by one round. Granted only by Grand Malediction; costs three times Curse before Mana reductions.",
 				"targetModifier": {
@@ -196,7 +196,7 @@
 			},
 			"expert": {
 				"range": "X",
-				"cost": 9,
+				"cost": 6,
 				"power": 0,
 				"description": "Curse all eligible enemy stacks, forcing minimum creature damage for 3 rounds. Malediction extends the duration by one round. Granted only by Grand Malediction; costs three times Curse before Mana reductions.",
 				"targetModifier": {
@@ -258,9 +258,9 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
-				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 70), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
+				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 4), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
 				"targetModifier": {
 					"smart": true
 				},
@@ -276,9 +276,9 @@
 			},
 			"basic": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
-				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 70), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
+				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 4), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
 				"targetModifier": {
 					"smart": true
 				},
@@ -294,9 +294,9 @@
 			},
 			"advanced": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
-				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 70), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
+				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 4), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
 				"targetModifier": {
 					"smart": true
 				},
@@ -312,9 +312,9 @@
 			},
 			"expert": {
 				"range": "X",
-				"cost": 12,
+				"cost": 6,
 				"power": 0,
-				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 70), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
+				"description": "Reduce all eligible enemy stacks' Morale by 1 + floor(Spell Power / 4), capped at 3 for 3 rounds. Shadow rank and Spellcraft scale the Spell Power term; Malediction extends duration by one round. Granted only by Grand Malediction; costs three times Sorrow before Mana reductions.",
 				"targetModifier": {
 					"smart": true
 				},
@@ -372,8 +372,8 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
-				"cost": 12,
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 3% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"cost": 6,
 				"power": 0,
 				"battleEffects": {
 					"regeneration": {
@@ -392,8 +392,8 @@
 			},
 			"basic": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
-				"cost": 12,
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 3% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"cost": 6,
 				"power": 0,
 				"battleEffects": {
 					"regeneration": {
@@ -412,8 +412,8 @@
 			},
 			"advanced": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
-				"cost": 12,
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 3% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"cost": 6,
 				"power": 0,
 				"battleEffects": {
 					"regeneration": {
@@ -432,8 +432,8 @@
 			},
 			"expert": {
 				"range": "X",
-				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 0.15% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
-				"cost": 12,
+				"description": "Apply Regeneration to every eligible friendly living stack. For 3 rounds, mark 25% + 3% x Spell Power of the creature health each stack loses, including health lost with casualties, as Regenerable, up to 50%; Nature Magic rank scales only the Spell Power term and Herbalist adds 10 percentage points before the cap. At the start of the stack's next activation, the marked health heals wounds first, then permanently restores fallen creatures, up to the stack's size at the start of combat. Summoned stacks only heal wounds; a destroyed stack keeps nothing. Granted only by Verdant Communion; costs three times Regeneration's listed Mana cost before Wisdom.",
+				"cost": 6,
 				"power": 0,
 				"battleEffects": {
 					"regeneration": {
@@ -495,7 +495,7 @@
 		"levels": {
 			"none": {
 				"range": "X",
-				"cost": 33,
+				"cost": 18,
 				"power": 0,
 				"description": "Apply 60% of the final ordinary Slow reduction to Initiative and, under the revised captured profile, Speed to all eligible enemy stacks after rank, caps, and specialties; duration is unchanged. Granted only by Temporal Field and unavailable through ordinary learning. Costs three times Slow's listed Mana before Wisdom.",
 				"targetModifier": {
@@ -514,7 +514,7 @@
 			},
 			"basic": {
 				"range": "X",
-				"cost": 33,
+				"cost": 18,
 				"power": 0,
 				"description": "Apply 60% of the final ordinary Slow reduction to Initiative and, under the revised captured profile, Speed to all eligible enemy stacks after rank, caps, and specialties; duration is unchanged. Granted only by Temporal Field and unavailable through ordinary learning. Costs three times Slow's listed Mana before Wisdom.",
 				"targetModifier": {
@@ -533,7 +533,7 @@
 			},
 			"advanced": {
 				"range": "X",
-				"cost": 33,
+				"cost": 18,
 				"power": 0,
 				"description": "Apply 60% of the final ordinary Slow reduction to Initiative and, under the revised captured profile, Speed to all eligible enemy stacks after rank, caps, and specialties; duration is unchanged. Granted only by Temporal Field and unavailable through ordinary learning. Costs three times Slow's listed Mana before Wisdom.",
 				"targetModifier": {
@@ -552,7 +552,7 @@
 			},
 			"expert": {
 				"range": "X",
-				"cost": 33,
+				"cost": 18,
 				"power": 0,
 				"description": "Apply 60% of the final ordinary Slow reduction to Initiative and, under the revised captured profile, Speed to all eligible enemy stacks after rank, caps, and specialties; duration is unchanged. Granted only by Temporal Field and unavailable through ordinary learning. Costs three times Slow's listed Mana before Wisdom.",
 				"targetModifier": {
