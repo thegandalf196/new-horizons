@@ -148,7 +148,7 @@ TEST_F(ReworkedTrinketsTest, ArmageddonsBladeIsAWeaponForACaster)
 	const auto attack = attribute(PrimarySkill::ATTACK);
 	const auto knowledge = attribute(PrimarySkill::KNOWLEDGE);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::ARMAGEDDONS_BLADE), ArtifactPosition::RIGHT_HAND);
-	EXPECT_EQ(attribute(PrimarySkill::SPELL_POWER), spellPower + 15);
+	EXPECT_EQ(attribute(PrimarySkill::SPELL_POWER), spellPower + 3);
 	EXPECT_EQ(attribute(PrimarySkill::ATTACK), attack);
 	EXPECT_EQ(attribute(PrimarySkill::KNOWLEDGE), knowledge);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:havocMagic")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);

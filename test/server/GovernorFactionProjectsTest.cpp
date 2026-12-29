@@ -233,7 +233,9 @@ TEST_F(GovernorFactionProjectsTest, StormcloudIncomeAndGrowthTracksQuoteTheirExa
 	ASSERT_TRUE(quote);
 	map()->storeGovernorProjectRank(ProjectType::STORMCLOUDS, town->id, 1);
 	EXPECT_EQ(town->dailyIncome()[GameResID::SULFUR], before[GameResID::SULFUR] + quote->dailyIncomeIncrease[GameResID::SULFUR]);
-	EXPECT_EQ(factionBrimstoneSpellPowerBonus(*town), 2);
+	EXPECT_EQ(factionBrimstoneSpellPowerBonus(*town), 0);
+	map()->storeGovernorProjectRank(ProjectType::STORMCLOUDS, town->id, 3);
+	EXPECT_EQ(factionBrimstoneSpellPowerBonus(*town), 1) << "a point only at the last rank";
 	ASSERT_NO_FATAL_FAILURE(depart(handler));
 	EXPECT_EQ(town->dailyIncome()[GameResID::SULFUR], before[GameResID::SULFUR]);
 }

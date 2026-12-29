@@ -14,6 +14,7 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/ProjectedUnitEnvironmentState.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../../lib/spells/MagicalDamageReduction.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -166,7 +167,7 @@ TEST_P(CartIntegrationSupply, ReliquaryTurnsKillsIntoSpellPowerLostWithTheReliqu
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton", expert, "core:pikeman", 140));
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquaryBaseSpellPower,
 		attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 140);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 7);
 	const auto * enemy = enemyStack();
 	ASSERT_NE(enemy, nullptr);
 	kill(*enemy, 10);
@@ -174,15 +175,23 @@ TEST_P(CartIntegrationSupply, ReliquaryTurnsKillsIntoSpellPowerLostWithTheReliqu
 	ASSERT_TRUE(enemy->alive());
 	kill(*archer, 3); // own losses do not
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
-	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), expert ? 60 : 30);
+	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), expert ? 3 : 1);
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto castPower = [&]
+	{
+		const spells::BattleCast probe(battle(), attackerSideHero, spells::Mode::HERO, arrow);
+		return arrow->battleMechanics(&probe)->getEffectPower();
+	};
+	EXPECT_EQ(castPower(), 20 * (7 + (expert ? 3 : 1))) << "a gained point is worth a point of the hero";
 	ASSERT_NO_FATAL_FAILURE(destroyCart());
 	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), 0);
+	EXPECT_EQ(castPower(), 140);
 	kill(*enemy, 5);
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
 }
 TEST_P(CartIntegrationSupply, ReliquaryAddsNoMagicArrowOvercharge)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton", GetParam(), "core:pikeman", 140));
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton", GetParam(), "core:pikeman", 160));
 	const SpellID arrow(SpellID::MAGIC_ARROW);
 	const auto & rules = battle()->getMagicRules();
 	ASSERT_TRUE(newHorizonsMagic::magicArrowOverchargeEnabled(rules, arrow));
@@ -191,7 +200,7 @@ TEST_P(CartIntegrationSupply, ReliquaryAddsNoMagicArrowOvercharge)
 	kill(*enemy, 30);
 	const int gained = newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero);
 	// With the gained Spell Power the limit would be one level higher than an accepted cast.
-	ASSERT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(rules, arrow, attackerSideHero->getEffectPower(arrow.toSpell()) + gained), 5);
+	ASSERT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(rules, arrow, attackerSideHero->getEffectPower(arrow.toSpell()) + 20 * gained), 5);
 	const int maximum = newHorizonsMagic::magicArrowMaxOvercharge(rules, arrow, *attackerSideHero);
 	EXPECT_EQ(maximum, 4);
 	EXPECT_TRUE(newHorizonsMagic::magicArrowSelectionValid(rules, arrow, attackerSideHero, 0, maximum));

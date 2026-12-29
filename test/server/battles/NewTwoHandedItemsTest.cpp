@@ -167,6 +167,7 @@ TEST_F(NewTwoHandedItemsTest, VigilRaisesTheLivingOnly)
 TEST_F(NewTwoHandedItemsTest, CrookMendsTheMostWounded)
 {
 	wear("new-horizons:crookOfMercy");
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 	auto * bruised = own("core:angel");
 	auto * wounded = own("core:angel", 1);
 	auto * dead = own("core:zombie", 2);
@@ -178,7 +179,7 @@ TEST_F(NewTwoHandedItemsTest, CrookMendsTheMostWounded)
 	dead->damage(some);
 	itemRoundEffects::beginRound(*gameHandler, *battle(), false);
 	EXPECT_EQ(lost(bruised), 20);
-	EXPECT_EQ(lost(wounded), 180 - std::min(180, 30 + attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)));
+	EXPECT_EQ(lost(wounded), 180 - 90) << "30 and 20 for each point of Spell Power";
 	EXPECT_EQ(lost(dead), 10);
 }
 

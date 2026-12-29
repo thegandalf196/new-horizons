@@ -5,6 +5,7 @@
 #include "../mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameConstants.h"
+#include "../../lib/battle/NewHorizonsElementalAttunement.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
@@ -17,6 +18,7 @@
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../server/CGameHandler.h"
+#include <cmath>
 #include <numeric>
 
 /// The rules of the small attribute scale on a real hero of a real match.
@@ -142,6 +144,38 @@ TEST_F(SmallAttributesTest, APointIsRatedAtTwentyAndGivesTenMana)
 	EXPECT_EQ(hero->getEffectPower(nullptr), 60);
 	EXPECT_EQ(hero->manaLimit(), 40);
 	EXPECT_EQ(hero->manaRegain(), 4);
+}
+
+TEST_F(SmallAttributesTest, VisionsReachTwoTilesForEachPointOfSpellPowerAndAtLeastThree)
+{
+	auto * hero = prepare("core:orrin", std::array<uint8_t, 4>{2, 2, 5, 1});
+	ASSERT_NE(hero, nullptr);
+	hero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::VISIONS, BonusSource::OTHER, 1,
+		BonusSourceID(), BonusCustomSubtype::visionsHeroes));
+	CGObjectInstance target(gameState().get());
+	const auto seen = [&](int distance)
+	{
+		target.setAnchorPos(hero->visitablePos() + int3(distance, 0, 0));
+		return hero->hasVisions(&target, BonusCustomSubtype::visionsHeroes);
+	};
+	EXPECT_TRUE(seen(9));
+	EXPECT_FALSE(seen(10));
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
+	EXPECT_TRUE(seen(2));
+	EXPECT_FALSE(seen(3));
+}
+
+TEST_F(SmallAttributesTest, StoneboundMagicAndTheMagicEstimateReadAPointAsTwenty)
+{
+	auto * hero = prepare("core:solmyr", std::array<uint8_t, 4>{2, 2, 2, 4});
+	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero), 1000);
+	ASSERT_TRUE(hero->hasSpellbook());
+	hero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	hero->initializeSpellPoints(hero->manaLimit(), 0);
+	EXPECT_NEAR(hero->getMagicStrength(), std::sqrt(1.4 * 1.2), 1e-9);
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 4, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero), 1500);
 }
 
 TEST_F(SmallAttributesTest, WithoutKnowledgeThereIsNoManaAndWithoutSpellPowerNoPower)
