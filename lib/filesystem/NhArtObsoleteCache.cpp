@@ -246,14 +246,26 @@ namespace nhart
 			return (c>='0' && c<='9') || (c>='a' && c<='f');
 		}
 
-		/// `<SHA-256 of a package>` for a finished cache, with `.stage-...` for an interrupted one.
+		/// `<SHA-256 of a package>`: a finished cache.
 		bool isCacheName(std::string_view name)
 		{
-			if(name.size()<digestLength || !std::all_of(name.begin(),name.begin()+digestLength,isHex))
+			return name.size()==digestLength && std::all_of(name.begin(),name.end(),isHex);
+		}
+
+		/// `<SHA-256 of a package>.stage-...`: an extraction that has not finished.
+		bool isStageName(std::string_view name)
+		{
+			if(name.size()<digestLength || !isCacheName(name.substr(0,digestLength)))
 				return false;
 			const auto suffix=name.substr(digestLength);
-			return suffix.empty() || std::equal(suffix.begin(),suffix.end(),stagePattern.begin(),stagePattern.end(),
+			return std::equal(suffix.begin(),suffix.end(),stagePattern.begin(),stagePattern.end(),
 				[](char actual,char expected){return expected=='%' ? isHex(actual) : actual==expected;});
+		}
+
+		bool isPayloadName(std::string_view name)
+		{
+			return name.starts_with(payloadPrefix) && name.size()>payloadPrefix.size()
+				&& std::all_of(name.begin()+payloadPrefix.size(),name.end(),[](char c){return c>='0' && c<='9';});
 		}
 
 		std::string payloadName(size_t index)
@@ -269,18 +281,33 @@ namespace nhart
 			return result;
 		}
 
-		/// Number of payloads when the directory is provably one of our caches, nothing otherwise.
+		/// The files of an unfinished extraction, nothing when anything else is in it. An extraction can stop
+		/// anywhere, even inside the manifest, so this is the rule by which older versions clear it themselves:
+		/// its strict name, and only regular files named payload-<number>.
+		std::optional<std::vector<std::string>> stagePayloads(const Directory & stage)
+		{
+			std::vector<std::string> result;
+			for(const auto & entry:boost::filesystem::directory_iterator(boost::filesystem::path(detail::nativeCachePath(stage.path).native())))
+			{
+				result.push_back(entry.path().filename().string());
+				if(!isPayloadName(result.back()) || !boost::filesystem::is_regular_file(entry.symlink_status()))
+					return std::nullopt;
+			}
+			return result;
+		}
+
+		/// The files of a finished cache when the directory provably is one, nothing otherwise.
 		/// The proof: it holds only payload-0 ... payload-N without a gap, and payload-0 is the artwork
 		/// manifest that every version wrote first, listing at least the other payloads.
-		std::optional<size_t> countOwnPayloads(Directory & cache)
+		std::optional<std::vector<std::string>> cachePayloads(Directory & cache)
 		{
-			const auto names=entryNames(cache);
+			auto names=entryNames(cache);
 			const std::set<std::string> present(names.begin(),names.end());
 			for(size_t i=0;i<present.size();++i)
 				if(!present.count(payloadName(i)))
 					return std::nullopt;
 			if(present.empty())
-				return 0;
+				return names;
 
 			constexpr ui64 manifestLimit=64*1024*1024;
 			const auto bytes=readFile(cache,payloadName(0),manifestLimit);
@@ -291,7 +318,7 @@ namespace nhart
 			const auto manifest=parser.parse("manifest of an old artwork cache");
 			const bool ours=parser.isValid() && manifest.isStruct() && manifest["format"].isNumber() && manifest["format"].Float()==1
 				&& manifest["entries"].isVector() && present.size()<=manifest["entries"].Vector().size()+1;
-			return ours ? std::optional<size_t>(present.size()) : std::nullopt;
+			return ours ? std::optional(std::move(names)) : std::nullopt;
 		}
 
 		using Clock=std::chrono::steady_clock;
@@ -304,20 +331,19 @@ namespace nhart
 
 		enum class Removal { DONE, KEPT, OUT_OF_TIME };
 
-		/// Deletes from the last payload to the manifest, so that an interrupted removal is still recognised.
 		Removal removeCache(Directory & parent,const std::string & name,Clock::time_point deadline)
 		{
 			{
 				// On Windows the directory handle must close before the directory can go.
 				Directory cache(parent.path/name);
-				const auto payloads=countOwnPayloads(cache);
+				const auto payloads=isStageName(name) ? stagePayloads(cache) : cachePayloads(cache);
 				if(!payloads)
 					return Removal::KEPT;
-				for(size_t left=*payloads;left>0;--left)
+				for(const auto & payload:*payloads)
 				{
 					if(Clock::now()>=deadline)
 						return Removal::OUT_OF_TIME;
-					cache.removeFile(payloadName(left-1));
+					cache.removeFile(payload);
 				}
 			}
 			parent.removeEmpty(name);
@@ -333,7 +359,7 @@ namespace nhart
 				auto result=Removal::KEPT;
 				try
 				{
-					if(isCacheName(name) && isPlainDirectory(location/name))
+					if((isCacheName(name) || isStageName(name)) && isPlainDirectory(location/name))
 						result=removeCache(parent,name,deadline);
 				}
 				catch(const std::exception & error)

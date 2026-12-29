@@ -226,12 +226,16 @@ improvements there must be measured rather than assumed.
 Versions up to 0.97.0 Beta 4 extracted the package to `new-horizons-art` in the
 profile's cache directory, one folder per package version, and never removed it.
 After the filesystem is ready, the client deletes these folders
-(`lib/filesystem/NhArtObsoleteCache.cpp`). A folder counts as ours only when
+(`lib/filesystem/NhArtObsoleteCache.cpp`). A finished cache in `v1` counts as ours only when
 
-- its name is a package SHA-256, with the `.stage-` suffix for an interrupted extraction;
+- its name is a package SHA-256;
 - it contains only `payload-0` to `payload-N` without a gap;
 - `payload-0` is the artwork manifest those versions wrote first, and it lists at
   least as many entries as there are other payloads.
+
+An interrupted extraction in `v1.staging` can have stopped anywhere, so the rule by
+which older versions clear it applies: the exact `<SHA-256>.stage-` name, and only
+regular files named `payload-<number>`.
 
 Everything else stays and is named in the log. Links are never followed, and
 nothing outside `new-horizons-art` is touched. Removal stops after two seconds and

@@ -589,6 +589,31 @@ TEST_F(NhArtObsoleteCacheTest, RemovesFinishedAndInterruptedCachesCompletely)
 	EXPECT_TRUE(exists(cacheRoot()/"VCMI_Client_log.txt"));
 }
 
+TEST_F(NhArtObsoleteCacheTest, RemovesExtractionsThatStoppedAnywhere)
+{
+	const auto staging=artRoot()/"v1.staging";
+	put(staging/(finished+".stage-0000-0000-0000-0001")/"payload-0",R"({"format":1,"entr)"); // Cut short.
+	put(staging/(finished+".stage-0000-0000-0000-0002")/"payload-7","art"); // No manifest.
+	putCache(staging/(finished+".stage-0000-0000-0000-0003"));
+	std::filesystem::remove(native(staging/(finished+".stage-0000-0000-0000-0003")/"payload-1")); // A gap.
+	std::filesystem::create_directories(native(staging/(finished+".stage-0000-0000-0000-0004"))); // Nothing yet.
+
+	const std::vector<boost::filesystem::path> kept
+	{
+		staging/(finished+".stage-0000-0000-0000-0005")/"payload-1.png",
+		staging/(finished+".stage-0000-0000-0000-0006")/"payload-1"/"file.txt", // A folder with a payload's name.
+		staging/(finished+".stage-0000")/"payload-0", // Not the exact stage name.
+	};
+	for(const auto & file:kept)
+		put(file,"mine");
+	put(kept[0].parent_path()/"payload-0","art");
+	removeOld(cacheRoot());
+	for(const auto & file:kept)
+		EXPECT_TRUE(exists(file)) << file;
+	EXPECT_TRUE(exists(kept[0].parent_path()/"payload-0"));
+	EXPECT_EQ(std::distance(std::filesystem::directory_iterator(native(staging)),{}),3);
+}
+
 TEST_F(NhArtObsoleteCacheTest, KeepsEverythingItCannotProveToBeOurs)
 {
 	const auto v1=artRoot()/"v1";
