@@ -145,6 +145,8 @@ void TournamentProcessor::startFight()
 
 	logGlobal->info("Tournament fight %d on day %d: %s attacks %s", static_cast<int>(match.nextFight().value_or(0)) + 1,
 		gameHandler.gameInfo().getCalendar().getCurrentDay(), attacker.toString(), match.rivalOf(attacker).toString());
+	logGlobal->info("Tournament fight spell points: %s %d of %d, %s %d of %d", attacker.toString(), attackerHero->getNormalSpellPoints(), attackerHero->manaLimit(),
+		match.rivalOf(attacker).toString(), defenderHero->getNormalSpellPoints(), defenderHero->manaLimit());
 	stage = Stage::FIGHTING;
 	gameHandler.battles->startBattle(attackerHero, defenderHero, host->visitablePos(), attackerHero, defenderHero,
 		BattleLayout::createDefaultLayout(gameHandler.gameInfo(), attackerHero, defenderHero), nullptr);
