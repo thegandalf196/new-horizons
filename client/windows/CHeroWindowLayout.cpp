@@ -74,7 +74,6 @@ void CHeroWindow::configureNewHorizonsLayout()
 		move(labels[i], Point(center, 21));
 		labels[i]->setMaxWidth(heroHeaderRow::PRIMARY_WIDTH - 2);
 		labels[i]->setText(labels[i]->getText());
-		growthValues.push_back(std::make_shared<CLabel>(center + 13, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN, "", 32));
 	}
 	primSkillImages[3]->disable();
 	move(primSkillImages[4], Point(156, 90));
@@ -156,7 +155,6 @@ void CHeroWindow::configureNewHorizonsLayout()
 		Colors::YELLOW, "Skills / learned perks", 376);
 	move(skillsHeading, Point(16, heroStatRow::SKILLS_TOP + 1));
 	labels.push_back(skillsHeading);
-	move(growthButton, Point(14 + static_cast<int>(skillsHeading->getWidth()), heroStatRow::SKILLS_TOP + 1));
 	for(size_t i = 0; i < secSkills.size(); ++i)
 	{
 		const int y = heroStatRow::SKILLS_TOP + 18 + static_cast<int>(i) * 38;
@@ -222,9 +220,8 @@ void CHeroWindow::restoreLegacyLayout()
 	move(banner, Point(606, 8));
 	move(name, Point(190, 38));
 	name->setMaxWidth(0);
-	move(title, Point(175, 61));
+	move(title, Point(190, 61));
 	title->setMaxWidth(180);
-	move(growthButton, Point(273, 49));
 	move(portraitImage, Point(19, 19));
 	move(portraitArea, Point(18, 18));
 	move(portraitWikiArea, Point(18, 18));
@@ -300,8 +297,6 @@ void CHeroWindow::restoreLegacyLayout()
 	}
 	for(size_t i = 7; i < labels.size(); ++i)
 		labels[i]->disable();
-	for(const auto & value : growthValues)
-		value->disable();
 	for(const auto & area : provisionalAbilityAreas)
 		area->disable();
 	for(const auto & icons : provisionalAbilityIcons)

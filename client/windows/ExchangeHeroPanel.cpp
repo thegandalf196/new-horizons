@@ -7,7 +7,7 @@
 
 #include "ExchangeWindowLayout.h"
 #include "HeroCapabilityText.h"
-#include "HeroClassLeanIndicator.h"
+#include "HeroClassOddsWindow.h"
 #include "HeroExperienceBar.h"
 #include "HeroPerkSlotPresentation.h"
 #include "HeroReadouts.h"
@@ -77,7 +77,7 @@ void ExchangeHeroPanel::createHeader()
 	const int nameCenter = blockX(62, NAME_BLOCK_WIDTH - 62) + (NAME_BLOCK_WIDTH - 62) / 2;
 	name = std::make_shared<CLabel>(nameCenter, 32, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, "", 140);
 	title = std::make_shared<CLabel>(nameCenter, 57, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, "", 140);
-	classLean = std::make_shared<HeroClassLeanIndicator>();
+	className = std::make_shared<HeroClassNameArea>();
 
 	const int primariesLeft = blockX(PRIMARY_LEFT, 4 * PRIMARY_WIDTH);
 	for(int i = 0; i < 4; ++i)
@@ -89,7 +89,6 @@ void ExchangeHeroPanel::createHeader()
 		// PSKIL42 keeps Knowledge in frame 5; frame 3 is the spell-point orb.
 		decorations.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), i == 3 ? 5 : i, 0, center - 21, 30));
 		primaryValues[i] = std::make_shared<CLabel>(center, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
-		primaryGrowth[i] = std::make_shared<CLabel>(center, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN);
 		primaryAreas[i] = std::make_shared<LRClickableAreaWTextComp>(Rect(left, HEADER_TOP, PRIMARY_WIDTH, HEADER_HEIGHT), ComponentType::PRIM_SKILL);
 		primaryAreas[i]->component.subType = PrimarySkill(i);
 		MetaString hoverText;
@@ -240,18 +239,14 @@ void ExchangeHeroPanel::refresh()
 	titleText.replaceNumber(hero->level);
 	titleText.replaceTextID(hero->getClassNameTextID());
 	heroWindowLabelText::setTitle(*title, titleText.toString(&GAME->translator()), true);
-	classLean->setHero(*hero, *title);
+	className->setHero(*hero, *title);
 
-	const int primariesLeft = blockX(PRIMARY_LEFT, 4 * PRIMARY_WIDTH);
 	for(int i = 0; i < 4; ++i)
 	{
-		const auto readout = heroReadouts::primary(*hero, i, true);
+		const auto readout = heroReadouts::primary(*hero, i);
 		primaryAreas[i]->component.value = hero->getPrimSkillLevel(static_cast<PrimarySkill>(i));
 		primaryAreas[i]->text = readout.help;
 		primaryValues[i]->setText(readout.value);
-		primaryGrowth[i]->setText(readout.growth);
-		StatCell column{nullptr, nullptr, primaryValues[i], primaryGrowth[i], nullptr};
-		centerValueAndGrowth(column, primariesLeft + i * PRIMARY_WIDTH + PRIMARY_WIDTH / 2, 80);
 	}
 
 	const auto specialty = heroSpecialtyPresentation(*hero);

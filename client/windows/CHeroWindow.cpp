@@ -11,13 +11,12 @@
 #include "CHeroWindow.h"
 #include "HeroSpecialtyPresentation.h"
 #include "HeroWindowLabelText.h"
-#include "HeroClassLeanIndicator.h"
+#include "HeroClassOddsWindow.h"
 #include "HeroPerkSlotPresentation.h"
 #include "HeroReadouts.h"
 #include "NewHorizonsSylvanHybridPerkIcons.h"
 #include "NewHorizonsPerkHelp.h"
 #include "NewHorizonsPerkAvailability.h"
-#include "HeroSkillOddsWindow.h"
 #include "wiki/WikiWindow.h"
 
 #include "CCreatureWindow.h"
@@ -120,25 +119,8 @@ CHeroWindow::CHeroWindow(const CGHeroInstance * hero)
 
 	banner = std::make_shared<CAnimImage>(AnimationPath::builtin("CREST58"), GAME->interface()->playerID.getNum(), 0, 606, 8);
 	name = std::make_shared<CLabel>(190, 38, EFonts::FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW);
-	const bool showsGrowth = hero->getPrimaryGrowthView().has_value();
-	const bool showsCapabilities = hero->getArmyCommand().has_value() || hero->getSiegeCapabilities().has_value();
-	const bool showsMasteries = hero->getMasteryView().has_value();
-	const bool showsPerks = newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules());
-	const bool showsDevelopment = showsGrowth || showsCapabilities || showsMasteries || showsPerks;
-	title = std::make_shared<CLabel>(showsDevelopment ? 175 : 190, 61, EFonts::FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, "", showsDevelopment ? 180 : 0);
-	classLean = std::make_shared<HeroClassLeanIndicator>();
-	if(showsDevelopment)
-	{
-		growthButton = std::make_shared<CButton>(Point(273, 49), AnimationPath::builtin("NH_hero_growth_entry"),
-			CButton::tooltip("Class skill odds", "View class weights for secondary-skill offers. Actual next-level probabilities depend on eligible choices."),
-			[this]
-			{
-				ENGINE->windows().createAndPushWindow<HeroSkillOddsWindow>(*curHero);
-			});
-		growthButton->setHoverable(true);
-		if(newHorizonsLayout)
-			growthButton->setImage(AnimationPath::builtin("NH_info_button_small"));
-	}
+	title = std::make_shared<CLabel>(190, 61, EFonts::FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, "", 180);
+	className = std::make_shared<HeroClassNameArea>();
 
 	createHeroControls(hero);
 	createHeroAttributes();
@@ -192,7 +174,7 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 	titleText.replaceTextID(curHero->getClassNameTextID());
 	const auto fullTitle = titleText.toString(&GAME->translator());
 	const bool titleElided = heroWindowLabelText::setTitle(*title, fullTitle, newHorizonsLayout);
-	classLean->setHero(*curHero, *title);
+	className->setHero(*curHero, *title);
 
 	const auto specialty = heroSpecialtyPresentation(*curHero);
 	specArea->text = specialty.description;

@@ -40,13 +40,12 @@ bool showsLeadership(const CGHeroInstance * hero)
 	return !hero || !hero->cb || leadershipModes::hasLeadership(hero->cb->getLeadershipMode());
 }
 
-Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth)
+Cell primary(const CGHeroInstance & hero, int skill)
 {
 	const auto attribute = static_cast<PrimarySkill>(skill);
 	Cell result;
 	result.value = std::to_string(hero.getPrimSkillLevel(attribute));
-	const auto growth = hero.getPrimaryGrowthView();
-	if(!growth)
+	if(!hero.getPrimaryGrowthView())
 	{
 		result.help = GAME->translator().translate("core.arraytxt", 2 + skill);
 		return result;
@@ -59,15 +58,9 @@ Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth)
 		result.help = "Every point gives " + std::to_string(heroAttributes::knowledgeMana(hero, 1)) + " maximum Mana, and "
 			+ std::to_string(newHorizonsMagic::spellPointsRecoveryPerKnowledge(hero.getMagicRules()))
 			+ " Mana recovered each day. With 0 Knowledge a hero has no Mana.";
-	if(withGrowth)
-	{
-		const auto chance = std::to_string(growth->profile.growth[skill]) + "%";
-		result.growth = chance;
-		result.help += "\nEach new level gives one attribute point. The chance that it goes here is " + chance + ".";
-		if(const auto * steps = newHorizonsHeroes::primaryByLevel(hero); steps && steps->perStep[skill] > 0)
-			result.help += " The hero's specialty adds +" + std::to_string(steps->perStep[skill]) + " every "
-				+ std::to_string(steps->levelStep) + " levels.";
-	}
+	if(const auto * steps = newHorizonsHeroes::primaryByLevel(hero); steps && steps->perStep[skill] > 0)
+		result.help += "\nThe hero's specialty adds +" + std::to_string(steps->perStep[skill]) + " every "
+			+ std::to_string(steps->levelStep) + " levels.";
 	return result;
 }
 

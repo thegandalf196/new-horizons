@@ -91,7 +91,7 @@ void CHeroWindow::alignAttributeReadouts()
 		growth->moveTo(pos.topLeft() + Point(left + baseWidth + gap + growthWidth / 2, y));
 	};
 	for(size_t i = 0; i < primSkillValues.size(); ++i)
-		centerGroup(primSkillValues[i], growthValues[i], heroHeaderRow::primaryCenter(i), 80);
+		primSkillValues[i]->moveTo(pos.topLeft() + Point(heroHeaderRow::primaryCenter(i), 80));
 	fitStatRow();
 	if(commandValue && leadershipGrowthValue && statRowLeadership)
 		centerGroup(commandValue, leadershipGrowthValue,

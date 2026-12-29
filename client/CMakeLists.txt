@@ -285,7 +285,7 @@ set(vcmiclientcommon_SRCS
 	windows/CHeroWindow.cpp
 	windows/CHeroWindowLayout.cpp
 	windows/HeroCapabilityText.cpp
-	windows/HeroClassLeanIndicator.cpp
+	windows/HeroClassOddsWindow.cpp
 	windows/HeroExperienceBar.cpp
 	windows/HeroWindowCommandReadout.cpp
 	windows/HeroWindowStatRow.cpp
@@ -295,7 +295,6 @@ set(vcmiclientcommon_SRCS
 	windows/SpellSchoolBadge.cpp
 	windows/CHeroDemonicReserve.cpp
 	windows/HeroGrowthWindow.cpp
-	windows/HeroSkillOddsWindow.cpp
 	windows/HeroTemporaryEffectsWindow.cpp
 	windows/NewHorizonsPerkBrowser.cpp
 	windows/HeroMasteryWindow.cpp
@@ -769,12 +768,11 @@ set(vcmiclientcommon_HEADERS
 	windows/HeroStatRowLayout.h
 	windows/HeroCapabilityText.h
 	windows/SpellSchoolBadge.h
-	windows/HeroClassLeanIndicator.h
+	windows/HeroClassOddsWindow.h
 	windows/HeroExperienceBar.h
 	windows/CHeroWindow.h
 	windows/HeroGrowthWindow.h
 	windows/HeroGrowthPerkPresentation.h
-	windows/HeroSkillOddsWindow.h
 	windows/HeroTemporaryEffects.h
 	windows/HeroTemporaryEffectsWindow.h
 	windows/NewHorizonsPerkBrowser.h

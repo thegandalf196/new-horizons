@@ -32,7 +32,7 @@ class CGStatusBar;
 class CTextBox;
 class CGarrisonInt;
 class CSlider;
-class HeroClassLeanIndicator;
+class HeroClassNameArea;
 
 /// Button which switches hero selection
 class CHeroSwitcher : public CIntObject
@@ -50,7 +50,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 {
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> title;
-	std::shared_ptr<HeroClassLeanIndicator> classLean;
+	std::shared_ptr<HeroClassNameArea> className;
 
 	std::shared_ptr<CAnimImage> banner;
 
@@ -90,7 +90,6 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CButton> temporaryEffectsButton;
 	std::shared_ptr<CButton> outfitButton;
 	std::shared_ptr<CButton> commanderButton;
-	std::shared_ptr<CButton> growthButton;
 	std::shared_ptr<CButton> backpackButton;
 	std::shared_ptr<CButton> demonicReserveButton;
 
@@ -108,7 +107,6 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::array<std::vector<std::shared_ptr<CLabel>>, 8> provisionalAbilityLabels;
 	std::array<std::vector<std::shared_ptr<CAnimImage>>, 8> provisionalAbilityIcons;
 	std::array<std::vector<std::shared_ptr<CIntObject>>, 8> lentPerkFrames;
-	std::vector<std::shared_ptr<CLabel>> growthValues;
 	std::vector<std::shared_ptr<CIntObject>> capabilityIcons;
 	std::shared_ptr<CLabel> movementValue;
 	std::shared_ptr<CLabel> movementGrowthValue;
