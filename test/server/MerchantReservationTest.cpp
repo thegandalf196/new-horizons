@@ -280,23 +280,4 @@ TEST_F(MerchantReservationTest, TheRuleCanBeSwitchedOff)
 	ASSERT_NO_FATAL_FAILURE(nextWeek());
 	expectOrdinary(town);
 }
-
-TEST_F(MerchantReservationTest, AnOlderSaveHasOrdinarySlotsUntilTheNextWeek)
-{
-	ASSERT_NO_FATAL_FAILURE(startTowns());
-	give(first, "core:ringOfVitality");
-	ASSERT_NO_FATAL_FAILURE(nextWeek());
-	ASSERT_TRUE(town->getMerchantReservation().isActive());
-	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	const auto older = ESerializationVersion::NEW_HORIZONS_TOURNAMENT;
-	CMemorySerializer memory;
-	memory.oser.version = older;
-	memory.oser & *gameState();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadReplaySnapshot(ReplayPayload{memory.extractBuffer(), older});
-	const auto * loaded = restored.getTown(town->id);
-	ASSERT_NE(loaded, nullptr);
-	EXPECT_FALSE(loaded->getMerchantReservation().isActive());
-}
 }

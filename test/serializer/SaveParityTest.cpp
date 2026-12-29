@@ -151,6 +151,7 @@ struct RandomizerImage
 		for(size_t index = 0; index < streams.size(); ++index)
 			streams[index].try_emplace(ObjectInstanceID(0), static_cast<int>(index + 8));
 	}
+	int32_t heroSeed = 7;
 	template<typename H> void serialize(H & h)
 	{
 		h & global;
@@ -158,6 +159,7 @@ struct RandomizerImage
 		h & skills;
 		for(auto & stream : streams)
 			h & stream;
+		h & heroSeed;
 	}
 	void install(GameRandomizer & target) const
 	{

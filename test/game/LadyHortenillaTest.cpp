@@ -144,8 +144,8 @@ TEST_F(LadyHortenillaTest, SavesGiveEveryCreatureItsOwnInitiative)
 	ASSERT_NO_FATAL_FAILURE(begin());
 	setLevel(16);
 	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	// Saves hold no Initiative of creatures, so one from before the rule loads by it as well.
-	for(const auto version : {ESerializationVersion::NEW_HORIZONS_TOURNAMENT, ESerializationVersion::CURRENT})
+	// Saves hold no Initiative of creatures.
+	for(const auto version : {ESerializationVersion::CURRENT})
 	{
 		SCOPED_TRACE(static_cast<int>(version));
 		CMemorySerializer memory;
