@@ -280,31 +280,35 @@ TEST_F(NewHorizonsOffenseRankTest, CanonicalGrowthHasNoSkillBasedChanceRows)
 	}
 }
 
-TEST_F(NewHorizonsOffenseRankTest, SkillChosenAtCurrentLevelKeepsFixedClassGrowth)
+TEST_F(NewHorizonsOffenseRankTest, SkillsNeverChangeTheOnePointOfALevel)
 {
 	acquisitionOnly = true;
 	startGame();
 	const auto skill = offense();
 	attackerSideHero->setSecSkillLevel(skill, 0, ChangeValueMode::ABSOLUTE);
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
-	const auto profile = attackerSideHero->getPrimaryGrowthView()->profile;
-	const auto attackBefore = attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK);
+	const auto attributeTotal = [this]()
+	{
+		int total = 0;
+		for(const auto attribute : PrimarySkill::ALL_SKILLS())
+			total += attackerSideHero->getBasePrimarySkillValue(attribute);
+		return total;
+	};
+	const auto before = attributeTotal();
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
 	gameHandler->expGiven(attackerSideHero);
 	const auto firstQuery = openLevelUp(*gameHandler, attackerSideHero->getOwner());
 	ASSERT_NE(firstQuery, nullptr);
-	EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK) - attackBefore,
-		profile.growth[PrimarySkill(PrimarySkill::ATTACK).getNum()]);
+	EXPECT_EQ(attributeTotal() - before, 1);
 	const auto choice = std::find(firstQuery->hlu.fourOffers.skills.begin(), firstQuery->hlu.fourOffers.skills.end(), skill);
 	ASSERT_NE(choice, firstQuery->hlu.fourOffers.skills.end());
 	ASSERT_TRUE(answerChoice(*gameHandler, firstQuery, static_cast<int>(std::distance(firstQuery->hlu.fourOffers.skills.begin(), choice))));
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(skill), 1);
 
-	const auto attackAfterLearning = attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK);
+	const auto afterLearning = attributeTotal();
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(attackerSideHero->level + 1), ChangeValueMode::ABSOLUTE);
 	gameHandler->expGiven(attackerSideHero);
-	EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill::ATTACK) - attackAfterLearning,
-		profile.growth[PrimarySkill(PrimarySkill::ATTACK).getNum()]);
+	EXPECT_EQ(attributeTotal() - afterLearning, 1);
 }
 
 TEST_F(NewHorizonsOffenseRankTest, CanonicalOffenseIsDefaultAllowedAndLegallyOffered)

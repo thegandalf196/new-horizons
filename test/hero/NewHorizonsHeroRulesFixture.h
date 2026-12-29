@@ -88,6 +88,23 @@ inline JsonNode testHeroRules()
 
 /// The Skill growth rolls that games started before 0.95.0-beta.1 captured. The
 /// installed rules have none, so a test of those rolls has to put them back.
+/// Class profiles of the games that also rolled Attribute points for Skills: every level
+/// gave the same points on the older, large scale.
+inline void captureEarlierProfiles(JsonNode & rules)
+{
+	for(auto & [id, profile] : rules["classProfiles"].Struct())
+	{
+		(void)id;
+		profile["progressionVersion"].Integer() = newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT;
+		profile["starting"].Vector().clear();
+		profile["growth"].Vector().clear();
+		for(int value : {30, 45, 10, 15})
+			profile["starting"].Vector().emplace_back(value);
+		for(int value : {6, 9, 2, 3})
+			profile["growth"].Vector().emplace_back(value);
+	}
+}
+
 inline void captureEarlierSkillGrowth(JsonNode & rules)
 {
 	auto & rows = rules["extraGrowth"].Vector();

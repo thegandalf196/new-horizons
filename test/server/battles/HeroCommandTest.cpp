@@ -848,7 +848,7 @@ TEST_F(HeroCommandTest, HoldTheLineLogsResolvedIncomingDamage)
 TEST_F(IronDisciplineTest, HoldTheLineCapturesHalfClampedPhysicalReductionAfterPriorSpell)
 {
 	prepareIronDiscipline(true, true);
-	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 50, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 2, ChangeValueMode::ABSOLUTE);
 	auto * held = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 100);
 
@@ -857,7 +857,7 @@ TEST_F(IronDisciplineTest, HoldTheLineCapturesHalfClampedPhysicalReductionAfterP
 	ASSERT_TRUE(state);
 	const auto & holdEffect = battle()->getHeroCommandRules()["commands"]["holdTheLine"]["effects"]["damageReductionPercent"];
 	const int physicalReduction = heroCommands::coefficient(holdEffect, *attackerSideHero);
-	ASSERT_EQ(physicalReduction, 20); // 10 fixed + 0.20 * 50 Defense at unranked Command.
+	ASSERT_EQ(physicalReduction, 18); // 10 fixed + 4 * 2 Defense at unranked Command.
 	const int expectedBasisPoints = physicalReduction * newHorizonsIronDiscipline::BASIS_POINTS_PER_PHYSICAL_PERCENT;
 	EXPECT_EQ(state->holdMagicalReductionBasisPoints, expectedBasisPoints);
 	EXPECT_EQ(battle()->battleGetHoldTheLineMagicalReductionBasisPoints(held), expectedBasisPoints);
@@ -949,7 +949,7 @@ TEST_F(IronDisciplineTest, NonHolderKeepsZeroSnapshotEvenIfPerkIsLearnedAfterIss
 TEST_F(IronDisciplineTest, MagicalReductionStacksWithOrdinaryReductionAndMatchesAppliedSpellDamage)
 {
 	prepareIronDiscipline();
-	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 50, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 2, ChangeValueMode::ABSOLUTE);
 	auto * held = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 100);
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
@@ -984,7 +984,7 @@ TEST_F(IronDisciplineTest, MagicalReductionStacksWithOrdinaryReductionAndMatches
 TEST_F(IronDisciplineTest, HoldTheLineReducesScriptedFireShieldReflection)
 {
 	prepareIronDiscipline();
-	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 50, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 2, ChangeValueMode::ABSOLUTE);
 	auto * held = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * shielded = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 1000);
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
@@ -1260,7 +1260,7 @@ TEST_F(CounterchargeTest, PerkSelectionSurvivesGameSaveAndLoad)
 TEST_F(CounterchargeTest, BraceAfterPriorSpellSurvivesBattleDeepCopyWithCounterchargeDamage)
 {
 	prepareCountercharge(true, true);
-	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 1, ChangeValueMode::ABSOLUTE);
 	auto * braced = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);
 	const auto ordinary = battle()->calculateDmgRange(BattleAttackInfo(braced, target, 0, false));
@@ -1843,7 +1843,7 @@ TEST(HeroCommandRulesTest, FormulaIsCoefficientBasedAndUnknownRulesFailClosed)
 {
 	const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
 	auto rules = file["combat"]["heroCommands"];
-	EXPECT_EQ(heroCommands::coefficient(rules["commands"]["charge"]["effects"]["meleeDamagePercent"], 20, 0), 14);
+	EXPECT_EQ(heroCommands::coefficient(rules["commands"]["charge"]["effects"]["meleeDamagePercent"], 1, 0), 14);
 	rules["rulesetVersion"].Integer() = 2;
 	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
 }

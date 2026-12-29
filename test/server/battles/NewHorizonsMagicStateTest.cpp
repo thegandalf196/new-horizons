@@ -1045,13 +1045,13 @@ TEST_F(NewHorizonsMagicStateTest, AdventureSpellUsesOneSharedDailyOpportunityAnd
 TEST_F(NewHorizonsMagicStateTest, BootsOfLevitationGrantPaidUnlearnedWaterWalkAndConsumeTheSharedDailyOpportunity)
 {
 	verifyArtifactMovementException(coreArtifact("core:bootsOfLevitation"),
-		SpellID(SpellID::WATER_WALK), true, 20, 30);
+		SpellID(SpellID::WATER_WALK), true, 10, 15);
 }
 
 TEST_F(NewHorizonsMagicStateTest, AngelWingsGrantPaidUnlearnedFlyAndConsumeTheSharedDailyOpportunity)
 {
 	verifyArtifactMovementException(coreArtifact("core:angelWings"),
-		SpellID(SpellID::FLY), false, 40, 60);
+		SpellID(SpellID::FLY), false, 20, 30);
 }
 
 TEST_F(NewHorizonsMagicStateTest, Version2MovementArtifactsKeepTheirLegacyPassiveBonuses)

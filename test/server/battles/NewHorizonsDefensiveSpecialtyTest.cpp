@@ -186,7 +186,7 @@ protected:
 		const auto maximum = target->getMaxHealth();
 		const auto mana = attackerSideHero->getManaAvailable();
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), merist ? 16 : 8);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), merist ? 8 : 4);
 		EXPECT_EQ(target->getAvailableHealth(), hp);
 		if(merist)
 		{
@@ -243,7 +243,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenHealerThenFixedBas
 	EXPECT_EQ(mechanics->getGuardianSpiritHitPoints(), 467); // 50+floor(348*1.2)
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 4);
 	EXPECT_EQ(target->guardianSpiritHitPoints, 467);
 }
 
@@ -270,7 +270,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenFixedBaseThenGuard
 	EXPECT_EQ(mechanics->getGuardianSpiritHitPoints(), 497); // floor((50+348)*1.25)
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 4);
 	EXPECT_EQ(target->guardianSpiritHitPoints, 497);
 }
 

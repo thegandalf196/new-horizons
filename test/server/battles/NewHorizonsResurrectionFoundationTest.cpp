@@ -450,7 +450,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	EXPECT_EQ(friendly->getCount(), 3);
 	EXPECT_LE(friendly->getCount(), friendly->unitBaseAmount()) << "Resurrection cannot exceed its battle-start count";
 	EXPECT_EQ(friendly->getHealth().getResurrected(), 0) << "Restored creatures are real, not one-battle casualties";
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 11);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_TRUE(friendly->hasBonus(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(SpellID(SpellID::CURSE))))) << "New Horizons Resurrection does not apply legacy magical dispel";
@@ -541,7 +541,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SmallWoundNeedsNoFullCreatureThres
 	EXPECT_EQ(friendly->getAvailableHealth(), healthBeforeDamage);
 	EXPECT_EQ(friendly->getCount(), friendly->unitBaseAmount());
 	EXPECT_EQ(friendly->getHealth().getResurrected(), 0);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 11);
 }
 
 TEST_F(NewHorizonsResurrectionFoundationTest, MarkerlessSavedV3SnapshotKeepsLegacyLevelCostAndEffect)

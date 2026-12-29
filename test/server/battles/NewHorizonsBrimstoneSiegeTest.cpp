@@ -183,11 +183,11 @@ TEST_F(NewHorizonsBrimstoneSiegeTest, BuiltBrimstoneRaisesOnlyDefendingSiegeHero
 
 	ASSERT_NO_FATAL_FAILURE(startBattleAtTown(true));
 	ASSERT_EQ(battle()->getSideHero(BattleSide::DEFENDER), defenderSideHero);
-	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), defenderSpellPower + 66);
+	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), defenderSpellPower + 3);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), attackerSpellPower);
 	const auto granted = brimstoneSpellPowerBonuses(*defenderSideHero, source);
 	ASSERT_EQ(granted.size(), 1u);
-	EXPECT_EQ(granted.front()->val, 66);
+	EXPECT_EQ(granted.front()->val, 3);
 	EXPECT_TRUE(Bonus::OneBattle(granted.front()));
 	EXPECT_TRUE(brimstoneSpellPowerBonuses(*attackerSideHero, source).empty());
 

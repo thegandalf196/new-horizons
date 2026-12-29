@@ -105,7 +105,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		giveArtifact(attackerSideHero, artifactFromKey(testCase.artifactKey), ArtifactPosition::MISC1);
 		attackerSideHero->addSpellToSpellbook(spell->getId());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 23, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		const auto artifactId = artifactFromKey(testCase.artifactKey);
@@ -266,7 +266,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, EarthOrbDoesNotBoostEarthSchoolImplos
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	giveArtifact(attackerSideHero, artifactFromKey("core:orbOfSilt"), ArtifactPosition::MISC1);
 	attackerSideHero->addSpellToSpellbook(implosionId);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 23, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	EXPECT_EQ(implosion->getDamageElement(), SpellDamageElement::NONE);
 	EXPECT_TRUE(implosion->hasSchool(SpellSchool::EARTH));
@@ -282,7 +282,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, EarthOrbDoesNotBoostEarthSchoolImplos
 	// Implosion uses recipient health. Check its unmodified school formula
 	// independently of the Earth artifact and of the target-free tooltip value.
 	const auto & formula = gameState()->getMagicRules()["spells"]["core:implosion"]["implosion"];
-	const auto rate = formula["baseBasisPoints"].Integer() + 23 * formula["powerBasisPointsPerSpellPower"].Integer();
+	const auto rate = formula["baseBasisPoints"].Integer() + 2 * formula["powerBasisPointsPerSpellPower"].Integer();
 	ASSERT_GT(rate, 0);
 	ASSERT_LT(rate, formula["maximumBasisPoints"].Integer());
 	const int64_t rawDamage = static_cast<int64_t>(target->getAvailableHealth()) * rate / 10000;
@@ -309,7 +309,7 @@ TEST_F(NewHorizonsElementalOrbControlTest, ElementalMultiplierIsAppliedAfterRedu
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	giveArtifact(attackerSideHero, artifactFromKey("core:orbOfTempestuousFire"), ArtifactPosition::MISC1);
 	attackerSideHero->addSpellToSpellbook(fireballId);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 23, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	startBattle();
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:behemoth"), BattleHex(rightHex), 1);

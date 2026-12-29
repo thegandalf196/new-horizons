@@ -198,13 +198,13 @@ protected:
 	CStack * enemy = nullptr;
 };
 
-TEST_F(TransfigureMatterPerkTest, CanonicalManaCostIsEightAtEverySorceryRank)
+TEST_F(TransfigureMatterPerkTest, CanonicalManaCostIsFourAtEverySorceryRank)
 {
 	startGame();
 	const auto spell = transfigureMatter();
 	ASSERT_NE(spell, SpellID::NONE);
 	for(int mastery = 0; mastery < 4; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(gameState()->getMagicRules(), spell, mastery), 8);
+		EXPECT_EQ(newHorizonsMagic::spellCost(gameState()->getMagicRules(), spell, mastery), 4);
 }
 
 TEST_F(TransfigureMatterPerkTest, ConvertsPhysicalFootprintIntoExactTemporaryGolemHealth)
@@ -235,7 +235,7 @@ TEST_F(TransfigureMatterPerkTest, ConvertsPhysicalFootprintIntoExactTemporaryGol
 	EXPECT_TRUE(golems.front()->isSummoned());
 	EXPECT_EQ(golems.front()->getPosition(), obstacle->pos);
 	EXPECT_TRUE(battle()->obstacles.empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 4);
 }
 
 TEST_F(TransfigureMatterPerkTest, OnlyMinesTheCasterSeesTakeTheRoomOfTheGolems)

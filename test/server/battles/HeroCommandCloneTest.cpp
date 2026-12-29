@@ -41,9 +41,8 @@ TEST_F(HeroCommandCloneTest, RealCloneDoesNotCopyExpiredOrderButReceivesSubseque
 	prepareCommands(true);
 	attackerSideHero->addSpellToSpellbook(SpellID::CLONE);
 	const auto * cloneSpell = SpellID(SpellID::CLONE).toSpell();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER,
-		3 * attackerSideHero->getEffectPowerDivisor(cloneSpell), ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getEnchantPower(cloneSpell), 3);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(attackerSideHero->getEnchantPower(cloneSpell), 4);
 	const auto * original = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	advanceRound();

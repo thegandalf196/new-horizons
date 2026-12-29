@@ -73,7 +73,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		JsonNode magic = (legacy || historicalSaveContext) ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		if(historicalDamage)
-			magic["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer() = 2;
+			magic["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer() = 4;
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 		if(historicalSaveContext)
 		{
@@ -347,7 +347,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, CapturedEarlierCoefficientKeepsPaidDama
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
 	const auto & rules = battle()->getMagicRules();
-	ASSERT_EQ(rules["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 2);
+	ASSERT_EQ(rules["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 4);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
 	const auto unclassified = holyWrath().toSpell()->battleMechanics(&cast);
 	ASSERT_NO_FATAL_FAILURE(expectCastingPremises(*unclassified, 0));

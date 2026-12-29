@@ -384,7 +384,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, LunaFireWallBoostIsLatchedOnceAndNotRepea
 	ASSERT_TRUE(wall->damageSnapshot);
 	EXPECT_EQ(wall->minimalDamage, expectedSnapshot);
 
-	auto * foe = addStack(BattleSide::DEFENDER, creature("core:pikeman"), BattleHex(70), 100);
+	auto * foe = addStack(BattleSide::DEFENDER, creature("core:pikeman"), BattleHex(70), 1000);
 	ASSERT_NE(foe, nullptr);
 	const auto healthBefore = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
