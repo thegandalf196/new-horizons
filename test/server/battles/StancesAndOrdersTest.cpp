@@ -4,7 +4,6 @@
 
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/HeroOrderEffects.h"
-#include "../../../lib/battle/OpeningStance.h"
 #include "../../../lib/json/JsonValidator.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
@@ -348,23 +347,39 @@ TEST_F(StancesAndOrdersTest, AHeroBeginsBattlesHoldingTheLineUntilThePlayerChoos
 	EXPECT_EQ(restoredHero->openingStance, HeroCommand::VOLLEY);
 }
 
-TEST_F(StancesAndOrdersTest, TheComputerOpensInTheStanceThatSuitsTheArmies)
+struct OpeningCase
 {
-	const auto choiceFor = [&](const char * ours, const char * theirs)
-	{
-		for(const auto * unit : battle()->battleGetAllUnits(false))
-			battle()->removeUnit(unit->unitId());
-		addStack(BattleSide::ATTACKER, creatureByName(ours), BattleHex(3, 5), 100);
-		addStack(BattleSide::DEFENDER, creatureByName(theirs), BattleHex(13, 5), 100);
-		return openingStance::choose(*battle(), BattleSide::ATTACKER);
-	};
+	const char * ours;
+	const char * theirs;
+	bool person;
+	HeroCommand expected;
+};
+
+/// The whole way: armies on the map, the server's battle start, the stance the battle begins with.
+class OpeningStanceTest : public StancesAndOrdersTest, public ::testing::WithParamInterface<OpeningCase>
+{
+};
+
+TEST_P(OpeningStanceTest, TheComputerWeighsTheArmiesAndAPersonsOwnChoiceStands)
+{
+	const auto & row = GetParam();
 	startGame();
-	startBattle();
-	EXPECT_EQ(choiceFor("core:skeleton", "core:titan"), HeroCommand::SPREAD_OUT) << "only shots to fear";
-	EXPECT_EQ(choiceFor("core:titan", "core:skeleton"), HeroCommand::VOLLEY) << "ours shoot and nobody shoots back";
-	EXPECT_EQ(choiceFor("core:champion", "core:skeleton"), HeroCommand::PRESS_THE_ATTACK) << "ours do the harm";
-	EXPECT_EQ(choiceFor("core:halberdier", "core:champion"), HeroCommand::HOLD_THE_LINE) << "theirs do the harm";
+	gameState()->players.at(PlayerColor(0)).human = row.person;
+	attackerSideHero->openingStance = HeroCommand::HOLD_THE_LINE;
+	attackerSideHero->clearSlots();
+	defenderSideHero->clearSlots();
+	ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(row.ours), 100));
+	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creatureByName(row.theirs), 100));
+	gameHandler->battles->startBattle(attackerSideHero, defenderSideHero);
+	EXPECT_EQ(battle()->getStance(BattleSide::ATTACKER), row.expected) << row.ours << " against " << row.theirs;
 }
+
+INSTANTIATE_TEST_SUITE_P(Armies, OpeningStanceTest, ::testing::Values(
+	OpeningCase{"core:titan", "core:skeleton", false, HeroCommand::VOLLEY}, // ours shoot and nobody shoots back
+	OpeningCase{"core:skeleton", "core:titan", false, HeroCommand::SPREAD_OUT}, // only shots to fear
+	OpeningCase{"core:champion", "core:skeleton", false, HeroCommand::PRESS_THE_ATTACK}, // ours do the harm
+	OpeningCase{"core:halberdier", "core:champion", false, HeroCommand::HOLD_THE_LINE}, // theirs do the harm
+	OpeningCase{"core:titan", "core:skeleton", true, HeroCommand::HOLD_THE_LINE}));
 
 TEST_F(StancesAndOrdersTest, TheStrengthOnTheMapCountsTheStanceAndNoOrder)
 {

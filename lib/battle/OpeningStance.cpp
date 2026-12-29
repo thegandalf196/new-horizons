@@ -5,9 +5,9 @@
 #include "HeroCommand.h"
 #include "HeroCommandRules.h"
 #include "IBattleState.h"
-#include "Unit.h"
 #include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../mapObjects/army/CStackInstance.h"
 #include "../spells/CSpell.h"
 
 namespace openingStance
@@ -42,17 +42,19 @@ double expectedSpell(const CGHeroInstance * hero)
 	return ofTheSword ? static_cast<double>(best) / 2 : static_cast<double>(best);
 }
 
+/// Reads the armies, not the battle's stacks: those have no health until the battle is running.
 Strength strengthOf(const CBattleInfoCallback & battle, BattleSide side)
 {
 	Strength result;
-	for(const auto * unit : battle.battleAliveUnits(side))
+	const auto * army = battle.getBattle()->getSideArmy(side);
+	if(!army)
+		return result;
+	for(const auto & [slot, stack] : army->Slots())
 	{
-		if(unit->isTurret() || unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
-			continue;
-		const bool shoots = unit->isShooter();
-		const auto health = static_cast<double>(unit->getAvailableHealth());
-		const double damage = unit->getCount() * (unit->getMinDamage(shoots) + unit->getMaxDamage(shoots)) / 2.0
-			* (1.0 + 0.05 * std::max(0, unit->getAttack(shoots)));
+		const bool shoots = stack->hasBonusOfType(BonusType::SHOOTER);
+		const auto health = static_cast<double>(stack->getCount()) * stack->getMaxHealth();
+		const double damage = stack->getCount() * (stack->getMinDamage(shoots) + stack->getMaxDamage(shoots)) / 2.0
+			* (1.0 + 0.05 * std::max(0, stack->getAttack(shoots)));
 		result.health += health;
 		result.shooterHealth += shoots ? health : 0.0;
 		(shoots ? result.shots : result.melee) += damage;
