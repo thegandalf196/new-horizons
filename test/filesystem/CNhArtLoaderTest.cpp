@@ -15,11 +15,15 @@
 #include "../../lib/texts/TextOperations.h"
 
 #include <array>
+#include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <future>
 #include <limits>
 
-#ifndef _WIN32
+#ifdef _WIN32
+#include <windows.h>
+#else
 #include <csignal>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -57,7 +61,7 @@ void appendLE(Bytes & bytes, ui64 value, size_t width)
 	putLE(bytes, at, value, width);
 }
 
-Archive makeArchive(std::vector<Payload> payloads)
+Archive makeArchive(std::vector<Payload> payloads, const std::function<void(std::string &)> & editManifest = {})
 {
 	// Genuine synthetic self-contained manifest and record hashes. Original
 	// requested rows retain their record indices; metadata is appended last.
@@ -72,6 +76,8 @@ Archive makeArchive(std::vector<Payload> payloads)
 			+",\"sha256\":\""+nhart::hex(nhart::sha256(payloads[i].data))+"\"}";
 	}
 	metadata+="]}";
+	if(editManifest)
+		editManifest(metadata);
 	payloads.push_back({".nhart/manifest.json",Bytes(metadata.begin(),metadata.end())});
 	Archive archive;
 	archive.data.resize(32);
@@ -431,6 +437,39 @@ TEST_F(CNhArtLoaderTest, RejectsAnyDamagedPayloadManifestOrDigest)
 	}
 }
 
+TEST_F(CNhArtLoaderTest, RejectsManifestThatDisagreesWithTheIndex)
+{
+	// Every checksum is right here, so only the comparison of the two inventories can object.
+	const std::vector<Payload> payloads{{"image.png",{1,2,3}},{"other.png",{4}}};
+	const auto digest=nhart::hex(nhart::sha256(Bytes{4}));
+	const std::string row="{\"resource\":\"other.png\",\"size\":1,\"sha256\":\""+digest+"\"}";
+	const auto rejectEdited=[&](const std::string & from,const std::string & to)
+	{
+		const auto path=write(makeArchive(payloads,[&](std::string & manifest)
+		{
+			const auto at=manifest.find(from);
+			ASSERT_NE(at,std::string::npos) << from;
+			manifest.replace(at,from.size(),to);
+		}).data);
+		try
+		{
+			CNhArtLoader loader("",path);
+			ADD_FAILURE() << "Accepted a manifest with " << to << " in place of " << from;
+		}
+		catch(const DataLoadingException & error)
+		{
+			EXPECT_NE(std::string(error.what()).find("manifest inventory"),std::string::npos) << error.what();
+		}
+	};
+	EXPECT_NO_THROW(CNhArtLoader("",write(makeArchive(payloads,[](std::string &){}).data)));
+	rejectEdited("other.png","third.png");
+	rejectEdited("\"size\":1","\"size\":2");
+	rejectEdited(digest,nhart::hex(nhart::sha256(Bytes{5})));
+	rejectEdited(","+row,"");
+	rejectEdited(row,row+","+row);
+	rejectEdited("image.png","other.png"); // Two rows for one entry, none for the other.
+}
+
 TEST_F(CNhArtLoaderTest, RejectsPackTruncatedAnywhere)
 {
 	const auto archive=makeArchive({{"image.png",{1,2,3}},{"other.png",{4}}});
@@ -783,24 +822,66 @@ TEST_F(NhArtObsoleteCacheTest, RemovesCachesBelowDeepPaths)
 	std::filesystem::remove_all(native(cacheRoot())); // TearDown uses ordinary paths.
 }
 
-#ifndef _WIN32
 TEST_F(NhArtObsoleteCacheTest, NeverFollowsLinksOutOfTheCache)
 {
-	const auto outside=cacheRoot().parent_path()/"outside";
-	putCache(outside/finished);
-	boost::filesystem::create_directory(artRoot()/"v1");
-	boost::filesystem::create_directory_symlink(outside/finished,artRoot()/"v1"/finished);
-	removeOld(cacheRoot());
-	EXPECT_TRUE(exists(outside/finished/"payload-2"));
-	EXPECT_TRUE(boost::filesystem::is_symlink(artRoot()/"v1"/finished));
-
-	boost::filesystem::remove_all(cacheRoot());
-	boost::filesystem::create_directory(cacheRoot());
-	boost::filesystem::create_directory(outside/"v1");
-	boost::filesystem::rename(outside/finished,outside/"v1"/finished);
-	boost::filesystem::create_directory_symlink(outside,artRoot());
-	removeOld(cacheRoot());
-	EXPECT_TRUE(exists(outside/"v1"/finished/"payload-2"));
-}
+	// A junction on Windows: unlike a symbolic link, any user may create one.
+	const auto link=[](boost::filesystem::path target,boost::filesystem::path at)
+	{
+#ifdef _WIN32
+		const auto command="mklink /J \""+at.make_preferred().string()+"\" \""+target.make_preferred().string()+"\" >NUL";
+		ASSERT_EQ(std::system(command.c_str()),0) << command;
+#else
+		boost::filesystem::create_directory_symlink(target,at);
 #endif
+	};
+	const auto isLink=[](const boost::filesystem::path & path)
+	{
+#ifdef _WIN32
+		const auto attributes=GetFileAttributesW(path.c_str());
+		return attributes!=INVALID_FILE_ATTRIBUTES && (attributes&FILE_ATTRIBUTE_REPARSE_POINT)!=0;
+#else
+		return boost::filesystem::is_symlink(path);
+#endif
+	};
+	const auto unlink=[](const boost::filesystem::path & path)
+	{
+#ifdef _WIN32
+		ASSERT_TRUE(RemoveDirectoryW(path.c_str()));
+#else
+		ASSERT_TRUE(boost::filesystem::remove(path));
+#endif
+	};
+	const auto stageName=finished+".stage-dead-0000-0000-beef";
+	const auto outside=cacheRoot().parent_path()/"outside";
+	putCache(outside/"v1"/finished);
+	putCache(outside/"v1.staging"/stageName);
+	const auto untouched=[&]()
+	{
+		return countFiles(outside/"v1"/finished)==3 && countFiles(outside/"v1.staging"/stageName)==3;
+	};
+
+	// One cache, one folder of caches, and the whole art folder as links.
+	for(const auto & linked:{boost::filesystem::path("v1")/finished,boost::filesystem::path("v1.staging")/stageName,
+		boost::filesystem::path("v1"),boost::filesystem::path("v1.staging")})
+	{
+		boost::filesystem::create_directories((artRoot()/linked).parent_path());
+		link(outside/linked,artRoot()/linked);
+		removeOld(cacheRoot());
+		EXPECT_TRUE(untouched()) << linked;
+		ASSERT_TRUE(isLink(artRoot()/linked)) << linked;
+		unlink(artRoot()/linked);
+		removeOld(cacheRoot()); // Tidies the empty folders.
+		EXPECT_FALSE(exists(artRoot())) << linked;
+		boost::filesystem::create_directory(artRoot());
+#ifndef _WIN32
+		boost::filesystem::permissions(artRoot(),boost::filesystem::owner_all);
+#endif
+	}
+	boost::filesystem::remove(artRoot());
+	link(outside,artRoot());
+	removeOld(cacheRoot());
+	EXPECT_TRUE(untouched());
+	ASSERT_TRUE(isLink(artRoot()));
+	unlink(artRoot());
+}
 }
