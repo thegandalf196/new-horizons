@@ -368,7 +368,7 @@ static BattleHex WallPartToHex(EWallPart part)
 
 bool CBattleInfoCallback::battleUsesHeroCommands() const
 {
-	return getBattle() && heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), HeroCommand::CHARGE);
+	return getBattle() && heroCommands::enabled(getBattle()->getHeroCommandRules());
 }
 
 HeroCommand CBattleInfoCallback::battleGetActiveDoctrine(BattleSide side) const
@@ -405,7 +405,7 @@ bool CBattleInfoCallback::battleHeroCommandCommonAvailable(BattleSide side, Hero
 		return false;
 	const bool canonical = heroCommands::isCanonicalRules(getBattle()->getHeroCommandRules());
 	const auto sameOrder = canonical ? battleGetHeroOrderState(side, command) : std::nullopt;
-	const bool alreadyIssued = canonical
+	const bool alreadyIssued = heroCommands::isStance(command) ? battleGetStance(side) == command : canonical
 		? sameOrder && sameOrder->issuedRound == battleGetRound()
 		: battleGetActiveOrder(side) != HeroCommand::NONE;
 	if(battleTacticDist() || !battleGetFightingHero(side)
@@ -426,26 +426,13 @@ bool CBattleInfoCallback::battleHeroCommandCommonAvailable(BattleSide side, Hero
 
 bool CBattleInfoCallback::battleCanUseHeroCommand(BattleSide side, HeroCommand command) const
 {
-	if(command == HeroCommand::FOCUS_FIRE || command == HeroCommand::PROTECT
-		|| command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND
-		|| !battleHeroCommandCommonAvailable(side, command))
-		return false;
-	for(const auto * unit : battleGetAllStacks())
-	{
-		if(unit->alive() && battleGetOwner(unit) == sideToPlayer(side)
-			&& !unit->isTurret() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-			&& (command != HeroCommand::VANGUARD || heroCommands::isVanguardCreature(unit)))
-			return true;
-	}
-	return false;
+	return !heroCommands::needsTarget(command) && battleHeroCommandCommonAvailable(side, command)
+		&& !battleStancePositions(side).empty();
 }
 
 bool CBattleInfoCallback::battleIsFocusFireRecipient(const battle::Unit * unit, BattleSide side) const
 {
-	return unit && unit->alive() && !unit->isGhost() && unit->isShooter()
-		&& battleGetOwner(unit) == sideToPlayer(side) && !unit->isTurret()
-		&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
+	return battleOwnOrderUnitRejection(side, unit) == heroCommands::TargetRejection::NONE;
 }
 
 bool CBattleInfoCallback::battleCanConfirmHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId) const
@@ -471,66 +458,31 @@ heroCommands::TargetRejection CBattleInfoCallback::battleFocusFireTargetRejectio
 		return Reason::INVULNERABLE;
 	if(battleGetOwner(target) == sideToPlayer(side))
 		return Reason::ENEMY_REQUIRED;
-	const auto * hero = battleGetFightingHero(side);
-	const bool combinedArms = getBattle()
-		&& heroCommands::isCanonicalRules(getBattle()->getHeroCommandRules())
-		&& heroCommands::hasCombinedArms(hero);
+	// Stacks that have already acted count too, and so do those that only fight hand to hand.
 	for(const auto * unit : battleAliveUnits())
-	{
-		// Shot legality is static: already-acted units do not disable issuing.
-		if(battleIsFocusFireRecipient(unit, side) && battleCanShoot(unit, target->getPosition()))
+		if(battleIsFocusFireRecipient(unit, side))
 			return Reason::NONE;
-		// Combined Arms also lets a melee-only army mark an enemy. Keep the
-		// same ordinary-unit exclusions as the saved cohort below.
-		if(combinedArms && unit && unit->alive() && !unit->isGhost() && unit->isMeleeAttacker()
-			&& battleGetOwner(unit) == sideToPlayer(side) && !unit->isTurret()
-			&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-			&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER)
-			return Reason::NONE;
-	}
 	return Reason::NO_FOCUS_RECIPIENT;
 }
 
 std::vector<uint32_t> CBattleInfoCallback::battleGetHeroCommandTargets(BattleSide side, HeroCommand command) const
 {
 	std::vector<uint32_t> result;
-	if((command != HeroCommand::FOCUS_FIRE && command != HeroCommand::FLANK
-		&& command != HeroCommand::PROTECT && command != HeroCommand::SECOND_WIND)
-		|| !battleHeroCommandCommonAvailable(side, command))
+	if(!heroCommands::needsTarget(command) || !battleHeroCommandCommonAvailable(side, command))
 		return result;
 	for(const auto * unit : battleAliveUnits())
-	{
-		if(command == HeroCommand::PROTECT)
-		{
-			// This list is the legal candidate set for the two-step Protector -> Ward
-			// selector. Pair validation remains authoritative in battlePrepare...().
-			if(battleGetOwner(unit) == sideToPlayer(side) && !unit->isTurret()
-				&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
-				result.push_back(unit->unitId());
-		}
-		else if(command == HeroCommand::FOCUS_FIRE
+		if(command == HeroCommand::FOCUS_FIRE
 			? battleCanConfirmHeroCommand(side, command, unit->unitId())
-			: battlePrepareHeroOrderState(side, command, {unit->unitId()}).has_value())
+			: battleOwnStackOrderRejection(side, command, unit) == heroCommands::TargetRejection::NONE)
 			result.push_back(unit->unitId());
-	}
 	std::sort(result.begin(), result.end());
 	return result;
 }
 
 bool CBattleInfoCallback::battleCanBeginHeroCommand(BattleSide side, HeroCommand command) const
 {
-	if(command == HeroCommand::FOCUS_FIRE || command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND)
-		return !battleGetHeroCommandTargets(side, command).empty();
-	if(command == HeroCommand::PROTECT)
-	{
-		const auto candidates = battleGetHeroCommandTargets(side, command);
-		for(const auto protector : candidates)
-			for(const auto ward : candidates)
-				if(protector != ward && battlePrepareHeroOrderState(side, command, {protector, ward}))
-					return true;
-		return false;
-	}
-	return battleCanUseHeroCommand(side, command);
+	return heroCommands::needsTarget(command)
+		? !battleGetHeroCommandTargets(side, command).empty() : battleCanUseHeroCommand(side, command);
 }
 
 std::optional<FocusFireState> CBattleInfoCallback::battleGetFocusFireState(BattleSide side) const

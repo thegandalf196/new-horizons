@@ -8,76 +8,18 @@
 		"luckBias": 0,
 		"heroCommands": {
 			"schemaVersion": 1,
-			"rulesetVersion": 4,
+			"rulesetVersion": 5,
 			"warfarePolicyVersion": 1,
-			"formationRating": {"version": 1, "attributeDivisor": 1, "commandMultiplier": 0},
-			"perkBonuses": { "spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5, "combinedArmsFeintReductionPercent": 5 },
+			"perkBonuses": { "spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5 },
 			"commands": {
-				"charge": {
-					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
-					"trigger": "firstMeleeAfterMovingAtLeast3",
-					"effects": { "meleeDamagePercent": { "base": 10, "attack": 4, "defense": 0 } }
-				},
-				"holdTheLine": {
-					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
-					"anchor": "issuePosition",
-					"effects": { "damageReductionPercent": { "base": 10, "attack": 0, "defense": 4 } }
-				},
-				"focusFire": {
-					"kind": "order", "coverage": "ownOrdinaryShootersAtIssue", "duration": "round",
-					"target": "enemyUnit",
-					"effects": { "rangedDamagePercent": { "base": 5, "attack": 3, "defense": 0 } }
-				},
-				"riposte": {
-					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
-					"effects": {
-						"meleeDamageReductionPercent": { "base": 5, "attack": 0, "defense": 2 },
-						"retaliationDamagePercent": { "base": 5, "attack": 3, "defense": 0 }
-					}
-				},
-				"brace": {
-					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
-					"trigger": "enemyMeleeMovedAtLeast3",
-					"effects": { "preemptiveDamagePercent": { "base": 50, "attack": 0, "defense": 5 } }
-				},
-				"feint": {
-					"kind": "order",
-					"coverage": "ownLivingNonWarMachines",
-					"duration": "round",
-					"effects": {
-						"retaliationDamageReductionPercent": {
-							"base": 15,
-							"formationRating": 1,
-							"cap": 60
-						}
-					}
-				},
-				"vanguard": {
-					"kind": "order",
-					"coverage": "ownNonUndeadNonMechanicalAtIssue",
-					"duration": {
-						"formationRatingPerRound": 15,
-						"minimum": 1,
-						"maximum": 3
-					},
-					"effects": {
-						"primaryAndMorale": {
-							"base": 1,
-							"ratingStep": 8,
-							"cap": 3
-						},
-						"initiativePercent": {
-							"base": 5,
-							"minimumRating": 0.5,
-							"cap": 18
-						}
-					}
-				},
-				"secondWind": {
-					"kind": "order", "coverage": "ownLivingNonWarMachines", "duration": "round",
-					"target": "friendlyCompletedActivation",
-					"effects": { "additionalActivationDamagePercent": { "base": 50, "formationRating": 1, "cap": 100 } }
-				}
+				"holdTheLine": { "kind": "stance", "percent": { "base": 10, "attack": 0, "defense": 1, "cap": 40 }, "pricePercent": 10 },
+				"pressTheAttack": { "kind": "stance", "percent": { "base": 10, "attack": 1, "defense": 0, "cap": 40 }, "pricePercent": 10 },
+				"spreadOut": { "kind": "stance", "percent": { "base": 15, "attack": 0, "defense": 1.5, "cap": 40 }, "pricePercent": 10 },
+				"volley": { "kind": "stance", "percent": { "base": 10, "attack": 1, "defense": 0, "cap": 40 }, "pricePercent": 10 },
+				"secondWind": { "kind": "order", "percent": { "base": 40, "attack": 1, "defense": 1, "cap": 70 } },
+				"focusFire": { "kind": "order", "percent": { "base": 10, "attack": 3, "defense": 0, "cap": 50 } },
+				"feint": { "kind": "order", "percent": { "base": 0, "attack": 1, "defense": 1, "cap": 100 } },
+				"standReady": { "kind": "order", "percent": { "base": 60, "attack": 0, "defense": 2.5, "cap": 100 } }
 			}
 		}
 	}

@@ -627,6 +627,14 @@ void GameStatePackVisitor::visitChangeTactics(ChangeTactics & pack)
 	gs.getHero(pack.hid)->tacticFormationEnabled = pack.enabled;
 }
 
+void GameStatePackVisitor::visitChangeOpeningStance(ChangeOpeningStance & pack)
+{
+	auto * hero = gs.getHero(pack.hid);
+	if(!hero || !heroCommands::isStance(pack.stance))
+		throw std::runtime_error("Invalid opening stance change");
+	hero->openingStance = pack.stance;
+}
+
 void GameStatePackVisitor::visitChangeTownName(ChangeTownName & pack)
 {
 	gs.getTown(pack.tid)->setCustomName(gs.getMap(), pack.name);
@@ -2563,8 +2571,8 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 			throw std::runtime_error("Legacy or unsupported Hero Doctrine cannot be applied");
 		auto * commandBattle = gs.getBattle(pack.battleID);
 		auto & side = commandBattle->getSide(pack.ba.side);
-		const bool sharedActionBudget = heroCommands::supportedByRules(
-			commandBattle->getHeroCommandRules(), HeroCommand::CHARGE);
+		const bool sharedActionBudget = heroCommands::enabled(
+			commandBattle->getHeroCommandRules());
 		const auto nextCommandResources = newHorizonsCommand::acceptedOrderResources(
 			commandBattle->getHeroCommandRules(), side.commandResources);
 		std::optional<HeroActionAllowanceState::Receipt> orderReceipt;

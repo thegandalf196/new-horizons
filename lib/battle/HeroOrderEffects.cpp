@@ -9,9 +9,9 @@
 #include "IBattleState.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsDiscipline.h"
-#include "NewHorizonsOffense.h"
 #include "Unit.h"
 #include "NewHorizonsWarcast.h"
+#include "../bonuses/BonusCustomTypes.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 #include "../spells/CSpellHandler.h"
@@ -35,30 +35,57 @@ std::optional<PreparedOrderEffects> prepareOrderEffects(const CBattleInfoCallbac
 	return result;
 }
 
+namespace
+{
+constexpr auto SECOND_WIND_MARK = "secondWindGiven";
+
+BonusSourceID commandSource(HeroCommand command)
+{
+	return BonusSourceID(BonusCustomSource(static_cast<int32_t>(command)));
+}
+
+/// Feint: nobody strikes back at this stack while the Order lasts.
+std::vector<Bonus> unansweredBonuses(const HeroOrderState & order)
+{
+	std::vector<Bonus> result;
+	for(const auto type : {BonusType::BLOCKS_RETALIATION, BonusType::BLOCKS_RANGED_RETALIATION})
+	{
+		Bonus bonus(BonusDuration::N_TURNS, type, BonusSource::HERO_COMMAND, 1, commandSource(HeroCommand::FEINT));
+		// An Order that the stack keeps into the next round keeps this part too.
+		bonus.turnsRemain = order.divineDisciplineRecipientUnitIds.empty() ? 1 : 2;
+		result.push_back(std::move(bonus));
+	}
+	return result;
+}
+
+Bonus secondWindMark()
+{
+	Bonus mark(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::HERO_COMMAND, 0, commandSource(HeroCommand::SECOND_WIND));
+	mark.turnsRemain = 2;
+	mark.stacking = SECOND_WIND_MARK;
+	return mark;
+}
+}
+
+bool hadSecondWind(const battle::Unit & unit)
+{
+	return unit.hasBonus(CSelector([](const Bonus * bonus)
+	{
+		return bonus->type == BonusType::NONE && bonus->source == BonusSource::HERO_COMMAND
+			&& bonus->stacking == SECOND_WIND_MARK;
+	}));
+}
+
 IssuedOrderGrants prepareIssuedOrderGrants(const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order)
 {
 	IssuedOrderGrants result;
-	appendVanguardGrants(result, battle, side, order);
 	appendSustainingGrants(result, battle, side, order);
 	const auto * hero = battle.battleGetFightingHero(side);
-	if(order.command == HeroCommand::RIPOSTE && hero
-		&& hero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE))
-	{
-		IssuedOrderGrants::Batch batch;
-		for(const auto * unit : battle.battleGetAllUnits(true))
-		{
-			if(!unit || !unit->alive() || unit->isGhost() || unit->isTurret()
-				|| unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-				|| unit->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-				|| battle.battleGetOwner(unit) != battle.sideToPlayer(side)
-				|| newHorizonsOffense::hasVengeanceRetaliationBonus(unit))
-				continue;
-			batch.emplace_back(unit->unitId(), std::vector<Bonus>{newHorizonsOffense::vengeanceRetaliationBonus()});
-		}
-		if(!batch.empty())
-			result.batches.push_back(std::move(batch));
-	}
+	if(order.command == HeroCommand::FEINT)
+		result.batches.push_back({{order.primaryTargetUnitId, unansweredBonuses(order)}});
+	if(order.command == HeroCommand::SECOND_WIND)
+		result.batches.push_back({{order.primaryTargetUnitId, {secondWindMark()}}});
 	if(order.command == HeroCommand::HOLD_THE_LINE && newHorizonsDiscipline::hasHoldFast(hero))
 	{
 		IssuedOrderGrants::Batch batch;

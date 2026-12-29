@@ -114,7 +114,7 @@ TEST(HazardousBeastsMigration, FormatsFrom1212HoldTheMarker)
 {
 	EXPECT_EQ(static_cast<int>(ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS), 1212);
 	EXPECT_GE(ESerializationVersion::CURRENT, ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS);
-	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::NEW_HORIZONS_SMALL_ATTRIBUTES);
+	EXPECT_EQ(ESerializationVersion::MINIMAL, ESerializationVersion::NEW_HORIZONS_STANCES);
 	const auto marked = shipped();
 	newHorizonsHeroes::RosterFormatSupport older{true, true, true, true, false};
 	EXPECT_THROW(newHorizonsHeroes::validateRosterPolicyFormats(marked, JsonNode(), older, true), std::runtime_error);

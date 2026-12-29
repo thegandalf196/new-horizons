@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../battle/HeroCommand.h"
 #include "../bonuses/BonusSerializationContext.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
 #include "../entities/artifact/HeroOutfits.h"
@@ -789,6 +790,20 @@ struct DLL_LINKAGE ChangeTactics : public CPackForClient
 	{
 		h & hid;
 		h & enabled;
+	}
+};
+
+struct DLL_LINKAGE ChangeOpeningStance : public CPackForClient
+{
+	ObjectInstanceID hid;
+	HeroCommand stance{};
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & hid;
+		h & stance;
 	}
 };
 

@@ -514,6 +514,7 @@ CGHeroInstance::CGHeroInstance(IGameInfoCallback * cb)
 	: CArmedInstance(cb, BonusNodeType::HERO, false),
 	CArtifactSet(cb),
 	tacticFormationEnabled(true),
+	openingStance(heroCommands::DEFAULT_OPENING_STANCE),
 	inTownGarrison(false),
 	moveDir(4),
 	movement(UNINITIALIZED_MOVEMENT),

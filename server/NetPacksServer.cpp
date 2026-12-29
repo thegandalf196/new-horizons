@@ -460,6 +460,14 @@ void ApplyGhNetPackVisitor::visitSetFormation(SetFormation & pack)
 	result = gh.setFormation(pack.hid, pack.formation);
 }
 
+void ApplyGhNetPackVisitor::visitSetOpeningStance(SetOpeningStance & pack)
+{
+	gh.throwIfWrongOwner(connection, &pack, pack.hid);
+	gh.throwIfPlayerNotActive(connection, &pack);
+
+	result = gh.setOpeningStance(pack.hid, pack.stance);
+}
+
 void ApplyGhNetPackVisitor::visitSetTactics(SetTactics & pack)
 {
 	gh.throwIfWrongOwner(connection, &pack, pack.hid);

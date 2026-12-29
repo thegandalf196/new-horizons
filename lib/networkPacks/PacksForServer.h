@@ -736,6 +736,28 @@ struct DLL_LINKAGE SetFormation : public CPackForServer
 	}
 };
 
+/// The stance in which the hero begins every battle.
+struct DLL_LINKAGE SetOpeningStance : public CPackForServer
+{
+	SetOpeningStance() = default;
+	SetOpeningStance(const ObjectInstanceID & hid, HeroCommand stance)
+		: hid(hid)
+		, stance(stance)
+	{
+	}
+	ObjectInstanceID hid;
+	HeroCommand stance{};
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & static_cast<CPackForServer &>(*this);
+		h & hid;
+		h & stance;
+	}
+};
+
 struct DLL_LINKAGE SetTactics : public CPackForServer
 {
 	SetTactics() = default;

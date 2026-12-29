@@ -398,6 +398,12 @@ void CCallback::setFormation(const CGHeroInstance * hero, EArmyFormation mode)
 	sendRequest(pack);
 }
 
+void CCallback::setOpeningStance(const CGHeroInstance * hero, HeroCommand stance)
+{
+	SetOpeningStance pack(hero->id, stance);
+	sendRequest(pack);
+}
+
 void CCallback::setTactics(const CGHeroInstance * hero, bool enabled)
 {
 	SetTactics pack(hero->id, enabled);

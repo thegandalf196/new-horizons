@@ -333,9 +333,10 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_DIFFICULTY_CHOICES = 1223, // starting resources apart from the chess piece
 	NEW_HORIZONS_SEALED_LANDS = 1224, // the random map option without contact between the sides
 	NEW_HORIZONS_TOURNAMENT_RETURN = 1225, // whether a tournament hero beaten by neutral troops returns to a town
-	NEW_HORIZONS_SMALL_ATTRIBUTES = 1226, // small hero attributes and the hero seed of the match, no saved Battle-Tested award; earlier saves are refused
-	MINIMAL = NEW_HORIZONS_SMALL_ATTRIBUTES,
-	CURRENT = NEW_HORIZONS_SMALL_ATTRIBUTES,
+	NEW_HORIZONS_HERO_LEVEL_DRAWS = 1226, // the hero seed of the match, which fixes what every level offers; earlier saves are refused
+	NEW_HORIZONS_STANCES = 1227, // the stance of each side of a battle and the opening stance of a hero, with ruleset 5 of the Orders; earlier saves are refused
+	MINIMAL = NEW_HORIZONS_STANCES,
+	CURRENT = NEW_HORIZONS_STANCES,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

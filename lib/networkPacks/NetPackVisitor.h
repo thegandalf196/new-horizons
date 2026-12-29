@@ -83,6 +83,7 @@ public:
 	virtual void visitAddQuest(AddQuest & pack) {}
 	virtual void visitChangeFormation(ChangeFormation & pack) {}
 	virtual void visitChangeTactics(ChangeTactics & pack) {}
+	virtual void visitChangeOpeningStance(ChangeOpeningStance & pack) {}
 	virtual void visitChangeTownName(ChangeTownName & pack) {}
 	virtual void visitRemoveObject(RemoveObject & pack) {}
 	virtual void visitTryMoveHero(TryMoveHero & pack) {}
@@ -224,6 +225,7 @@ public:
 	virtual void visitTradeOnMarketplace(TradeOnMarketplace & pack) {}
 	virtual void visitSetFormation(SetFormation & pack) {}
 	virtual void visitSetTactics(SetTactics & pack) {}
+	virtual void visitSetOpeningStance(SetOpeningStance & pack) {}
 	virtual void visitSetTownName(SetTownName & pack) {}
 	virtual void visitHireHero(HireHero & pack) {}
 	virtual void visitBuildBoat(BuildBoat & pack) {}

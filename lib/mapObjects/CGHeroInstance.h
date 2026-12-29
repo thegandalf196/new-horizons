@@ -54,6 +54,7 @@ class TurnInfo;
 
 struct TerrainTile;
 struct TurnInfoCache;
+enum class HeroCommand : int8_t;
 
 class DLL_LINKAGE CGHeroPlaceholder : public CGObjectInstance
 {
@@ -129,6 +130,8 @@ public:
 	//          765
 	ui8 moveDir;
 	bool tacticFormationEnabled;
+	/// The stance in which this hero begins every battle; the computer chooses its own for each battle.
+	HeroCommand openingStance;
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -1033,6 +1036,7 @@ public:
 			h & outfits;
 		else if(!h.saving)
 			outfits = {};
+		h & openingStance;
 		if(!h.saving)
 			validateCommandSerialization();
 		rulesEnvelope.verify(*this);

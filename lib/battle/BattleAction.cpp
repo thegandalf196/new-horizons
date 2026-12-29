@@ -176,7 +176,7 @@ BattleAction BattleAction::makeHeroCommand(BattleSide side, HeroCommand command)
 
 BattleAction BattleAction::makeTargetedHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId)
 {
-	if((command != HeroCommand::FOCUS_FIRE && command != HeroCommand::FLANK && command != HeroCommand::SECOND_WIND)
+	if((!heroCommands::needsTarget(command) && command != HeroCommand::FLANK)
 		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		|| targetUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 		throw std::invalid_argument("Invalid targeted hero command identity");

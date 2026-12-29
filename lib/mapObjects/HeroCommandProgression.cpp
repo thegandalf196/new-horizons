@@ -3,6 +3,7 @@
 #include "../network/InitializationProfile.h"
 #include "CGHeroInstance.h"
 #include "../GameLibrary.h"
+#include "../battle/HeroCommand.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../IGameSettings.h"
 #include "../callback/IGameRandomizer.h"
@@ -291,6 +292,8 @@ void CGHeroInstance::validateCommandSerialization() const
 {
 	newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 	choices.validate(static_cast<int32_t>(level));
+	if(openingStance != HeroCommand::NONE && !heroCommands::isStance(openingStance))
+		throw std::runtime_error("Invalid opening stance of a hero");
 	const auto rules = getArmyCommandRules();
 	if(commandLevelEventPending && (!rules || !choices.current))
 		throw std::runtime_error("A hero's Command level waits for no choice");

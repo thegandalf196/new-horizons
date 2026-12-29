@@ -4051,6 +4051,20 @@ bool CGameHandler::setTactics(ObjectInstanceID hid, bool enabled)
 	return true;
 }
 
+bool CGameHandler::setOpeningStance(ObjectInstanceID hid, HeroCommand stance)
+{
+	if(!gameInfo().getHero(hid))
+		return complain("Cannot choose an opening stance for an unknown hero");
+	if(!heroCommands::isStance(stance))
+		return complain("Cannot open a battle with this command");
+
+	ChangeOpeningStance change;
+	change.hid = hid;
+	change.stance = stance;
+	sendAndApply(change);
+	return true;
+}
+
 bool CGameHandler::setTownName(ObjectInstanceID tid, std::string & name)
 {
 	const CGTownInstance *t = gameInfo().getTown(tid);

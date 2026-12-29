@@ -13,6 +13,7 @@
 #include "../json/JsonNode.h"
 #include "NewHorizonsHeroLuck.h"
 #include "HeroCommandRevision.h"
+#include "HeroCommandRules.h"
 #include "HeroOrderWarcast.h"
 
 #include <algorithm>
@@ -50,8 +51,43 @@ enum class HeroCommand : int8_t
 	FLANK = 11,
 	SECOND_WIND = 12,
 	FEINT = 13,
-	VANGUARD = 14
+	VANGUARD = 14,
+	SPREAD_OUT = 15,
+	PRESS_THE_ATTACK = 16,
+	STAND_READY = 17,
+	VOLLEY = 18
 };
+
+namespace heroCommands
+{
+/// Stances are for the whole army. One is in force from the start of the battle, and it stays until the
+/// hero chooses another one.
+inline constexpr std::array STANCES{HeroCommand::HOLD_THE_LINE, HeroCommand::PRESS_THE_ATTACK,
+	HeroCommand::SPREAD_OUT, HeroCommand::VOLLEY};
+/// Orders have one target and last for the round. They leave the stance in force.
+inline constexpr std::array ORDERS{HeroCommand::SECOND_WIND, HeroCommand::FOCUS_FIRE,
+	HeroCommand::FEINT, HeroCommand::STAND_READY};
+inline constexpr HeroCommand DEFAULT_OPENING_STANCE = HeroCommand::HOLD_THE_LINE;
+
+constexpr bool isStance(HeroCommand command)
+{
+	return std::ranges::find(STANCES, command) != STANCES.end();
+}
+/// Orders for one friendly stack; Focus Fire marks an enemy instead.
+constexpr bool aimsAtOwnStack(HeroCommand command)
+{
+	return command == HeroCommand::SECOND_WIND || command == HeroCommand::FEINT || command == HeroCommand::STAND_READY;
+}
+constexpr bool needsTarget(HeroCommand command)
+{
+	return command == HeroCommand::FOCUS_FIRE || aimsAtOwnStack(command);
+}
+/// These stances help only the stacks that stand where they stood when the round began.
+constexpr bool needsUnmovedStack(HeroCommand command)
+{
+	return command == HeroCommand::HOLD_THE_LINE || command == HeroCommand::VOLLEY;
+}
+}
 
 /// A value-only snapshot of the transient state created when an Order is issued.
 /// It is deliberately independent of CStack pointers so it can be serialized in
@@ -158,8 +194,17 @@ struct DLL_LINKAGE HeroOrderState
 		return std::binary_search(crownAndAltarRecipientUnitIds.begin(), crownAndAltarRecipientUnitIds.end(), unitId);
 	}
 
+	/// Whether this command can concern a stack of its own side at all: an Order for one friendly stack
+	/// concerns no other.
+	bool covers(uint32_t unitId) const
+	{
+		return !heroCommands::aimsAtOwnStack(command) || primaryTargetUnitId == unitId;
+	}
+
 	bool scheduledFor(uint32_t unitId, int32_t currentRound) const
 	{
+		if(!covers(unitId))
+			return false;
 		if(revision && command == HeroCommand::VANGUARD)
 			return currentRound >= issuedRound && currentRound <= revision->expiresAfterRound
 				&& (command == HeroCommand::FEINT || revision->contains(unitId));
@@ -214,9 +259,10 @@ struct DLL_LINKAGE HeroOrderState
 		return std::binary_search(holdBrokenUnitIds.begin(), holdBrokenUnitIds.end(), unitId);
 	}
 
+	/// Hold the Line and Volley: the stack still stands where it stood when the round began.
 	bool isHoldTheLineRecipient(uint32_t unitId, int16_t position, int32_t currentRound) const
 	{
-		if(command != HeroCommand::HOLD_THE_LINE || !scheduledFor(unitId, currentRound)
+		if(!heroCommands::needsUnmovedStack(command) || !scheduledFor(unitId, currentRound)
 			|| containsHoldBroken(unitId))
 			return false;
 		const auto * anchor = anchorFor(unitId);
@@ -338,17 +384,19 @@ constexpr int TARGETED_RULESET_VERSION = 2;
 /// Historical Orders-only snapshots (partial three-Order or original eight-Order).
 /// Earlier captured profiles remain readable with their own definitions.
 constexpr int ORDERS_ONLY_RULESET_VERSION = 3;
-constexpr int REVISED_ORDERS_RULESET_VERSION = 4;
-constexpr int CURRENT_RULESET_VERSION = REVISED_ORDERS_RULESET_VERSION;
+/// Stances and Orders (HeroCommandRules.h).
+constexpr int STANCES_RULESET_VERSION = 5;
+constexpr int CURRENT_RULESET_VERSION = STANCES_RULESET_VERSION;
+/// Everything a hero can choose: the stances, then the Orders.
 inline constexpr std::array<HeroCommand, 8> CANONICAL_COMMANDS{
-	HeroCommand::CHARGE,
 	HeroCommand::HOLD_THE_LINE,
+	HeroCommand::PRESS_THE_ATTACK,
+	HeroCommand::SPREAD_OUT,
+	HeroCommand::VOLLEY,
+	HeroCommand::SECOND_WIND,
 	HeroCommand::FOCUS_FIRE,
-	HeroCommand::RIPOSTE,
-	HeroCommand::BRACE,
 	HeroCommand::FEINT,
-	HeroCommand::VANGUARD,
-	HeroCommand::SECOND_WIND};
+	HeroCommand::STAND_READY};
 constexpr int MIN_EFFECT_PERCENT = -90;
 constexpr int MAX_EFFECT_PERCENT = 200;
 /// Basic Offense Encirclement value for each additional distinct Flank side.

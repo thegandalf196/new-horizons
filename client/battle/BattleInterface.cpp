@@ -993,8 +993,8 @@ void BattleInterface::startAction(const BattleAction & action)
 	if(action.actionType == EActionType::HERO_COMMAND
 		&& (action.side == BattleSide::ATTACKER || action.side == BattleSide::DEFENDER))
 	{
-		const bool usesLedger = heroCommands::supportedByRules(
-			getBattle()->getBattle()->getHeroCommandRules(), HeroCommand::CHARGE);
+		const bool usesLedger = heroCommands::enabled(
+			getBattle()->getBattle()->getHeroCommandRules());
 		const auto & ledger = getBattle()->getBattle()->getHeroActionAllowances(action.side);
 		if((usesLedger && ledger.currentRound == getBattle()->battleGetRound() && !ledger.grants.empty())
 			|| (!usesLedger && !getBattle()->getBattle()->getHeroCommandUsed(action.side)))

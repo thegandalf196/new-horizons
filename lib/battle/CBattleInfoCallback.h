@@ -129,7 +129,9 @@ enum class TargetRejection
 {
 	NONE, UNAVAILABLE, TARGET_COUNT, NO_STACK, NOT_LIVING, TARGET_UNAVAILABLE, FRIENDLY_REQUIRED,
 	ENEMY_REQUIRED, ORDINARY_REQUIRED, INVULNERABLE, NO_FOCUS_RECIPIENT,
-	NO_MELEE_RECIPIENT, SAME_STACK, NOT_ADJACENT, NO_ADJACENT_WARD, ACTIVATION_UNSPENT, NO_RECIPIENT
+	NO_MELEE_RECIPIENT, SAME_STACK, NOT_ADJACENT, NO_ADJACENT_WARD, ACTIVATION_UNSPENT, NO_RECIPIENT,
+	/// Second Wind: not the same stack two rounds running.
+	RECENT_SECOND_WIND
 };
 }
 
@@ -205,6 +207,19 @@ public:
 	bool battleHasCommandingPresence(const battle::Unit * unit) const;
 	/// Flat Creature Attack/Defense from an active Veteran Commander benefit.
 	int battleWarfareStatBonus(const battle::Unit * unit) const;
+	/// The stance in force; known to both sides. NONE without a hero or without Order rules.
+	HeroCommand battleGetStance(BattleSide side) const;
+	/// What a stance or an Order gives, and what a stance costs, with the hero's actual numbers: of the
+	/// command in force this round, else as if the hero chose it now. `target` is the friendly stack that a
+	/// stance or an Order for one friendly stack would help, or the enemy of Focus Fire; without it the
+	/// strength that single stacks draw from Warcasting is left out. Empty if the hero is hidden or the
+	/// rules lack the command. Whether it may be chosen at all: battleCanBeginHeroCommand and
+	/// battleGetHeroOrderTargetRejection.
+	std::optional<heroCommands::CommandValues> battleGetCommandValues(BattleSide side, HeroCommand command,
+		uint32_t target = HeroOrderState::INVALID_UNIT_ID) const;
+	/// The percentage that this stance or Order of the hero gives to one stack. Damage, queries and the AI
+	/// all read this one.
+	int battleHeroCommandPercent(const CGHeroInstance * hero, const HeroOrderState & order, uint32_t recipient) const;
 	/// Exact read-only captured formula seam for live damage and AI branches.
 	int battleSecondWindPercent(BattleSide side, const HeroOrderState & order, uint32_t recipient, bool crown = false) const;
 	/// Effective turn-start FEARFUL chance after the current controller's Fearless protection.
@@ -621,9 +636,15 @@ protected:
 	heroCommands::TargetRejection battleOwnOrderUnitRejection(BattleSide side, const battle::Unit * unit) const;
 	/// Warcasting recipients, shares and riders of a committed Order (hero with the Skill only).
 	void battleCaptureWarcastOrder(BattleSide side, HeroOrderState & result) const;
-	void battleCaptureHeroOrderModifiers(BattleSide side, HeroOrderState & result) const;
-	std::optional<heroCommands::RevisedOrderSnapshot> battlePrepareRevisedOrderSnapshot(
-		BattleSide side, const HeroOrderState & order, bool crown = false) const;
+	/// `chosenNow`: also what strengthens only a command that the hero gives at this moment.
+	void battleCaptureHeroOrderModifiers(BattleSide side, HeroOrderState & result, bool chosenNow) const;
+	/// The round's record of a stance that the hero did not choose in this round.
+	HeroOrderState battleStandingStance(BattleSide side, HeroCommand stance) const;
+	/// Where each stack of the army stands now, for the stances that help stacks that do not move.
+	std::vector<HeroOrderAnchor> battleStancePositions(BattleSide side) const;
+	/// Whether an Order for one friendly stack may be given to this one.
+	heroCommands::TargetRejection battleOwnStackOrderRejection(BattleSide side, HeroCommand command,
+		const battle::Unit * target) const;
 	std::optional<HeroOrderState> battleFinalizeHeroOrderState(BattleSide side, HeroOrderState result) const;
 	std::optional<HeroOrderState> battlePrepareHeroOrderStateImpl(BattleSide side, HeroCommand command,
 		const std::vector<uint32_t> & targetUnitIds, heroCommands::TargetRejection & rejection) const;

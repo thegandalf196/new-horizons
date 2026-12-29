@@ -5,6 +5,7 @@
  */
 #include "StdInc.h"
 #include "HeroCommand.h"
+#include "HeroCommandCoefficient.h"
 #include "HeroCommandCoefficientMath.h"
 #include <boost/multiprecision/cpp_int.hpp>
 
@@ -95,8 +96,19 @@ double boundedCoefficientComponent(double coefficient, double factor)
 }
 }
 
+int cappedCoefficient(const JsonNode & effect, int attack, int defense, int attackEfficiency, int defenseEfficiency)
+{
+	const double percent = effect["base"].Float()
+		+ effect["attack"].Float() * std::max(0, attack) * std::max(0, attackEfficiency) / 100.0
+		+ effect["defense"].Float() * std::max(0, defense) * std::max(0, defenseEfficiency) / 100.0;
+	// Rounded down once; the small addition keeps a product that is a whole number at that number.
+	return static_cast<int>(std::floor(std::clamp(percent, 0.0, effect["cap"].Float()) + 1e-6));
+}
+
 int coefficient(const JsonNode & effect, int attack, int defense)
 {
+	if(effect["cap"].isNumber())
+		return cappedCoefficient(effect, attack, defense, 100, 100);
 	return coefficientMath::boundedCoefficient({effect["base"].Float(), effect["attack"].Float(), effect["defense"].Float()},
 		{1, attack, defense});
 }

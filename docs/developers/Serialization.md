@@ -2,16 +2,14 @@
 
 ## Current save boundary
 
-The current writer uses format **1226**, `NEW_HORIZONS_SMALL_ATTRIBUTES`, which is also
+The current writer uses format **1227**, `NEW_HORIZONS_STANCES`, which is also
 the minimum accepted format. The loader refuses every earlier save and asks for a new game.
 
-### Hero attributes on the small scale
+### Stances
 
-Format 1226 removes one number from the hero, the Spell Power counted by the former
-Battle-Tested specialty. Specialties that raise an attribute are computed from the hero's
-level (`PrimaryByLevel.h`) and nothing of them is saved. The captured hero rules hold version 4
-class profiles, whose attributes are about one twentieth of the earlier ones. An older save has
-heroes on the earlier scale and is refused.
+Format 1227 appends the stance in force to each side of a battle (`SideInBattle::stance`, written
+by `BattleInfo`) and the opening stance to each hero (`CGHeroInstance::openingStance`). It comes
+with ruleset 5 of the hero commands, which older saves do not carry.
 
 ### The hero seed of a match
 
@@ -480,9 +478,9 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support format 1226 only. Format 1175 identified the separate
+Public readers support format 1227 only. Format 1175 identified the separate
 equipment preview layout and is rejected before save, replay-payload or
-connection decoding. The version checks for formats older than 1226 remain in
+connection decoding. The version checks for formats older than 1227 remain in
 the code until the post-release cleanup and are no longer reachable from a save.
 
 Historical notes on earlier formats follow. Format

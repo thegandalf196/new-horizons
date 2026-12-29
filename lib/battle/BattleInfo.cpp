@@ -22,6 +22,7 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "HeroStance.h"
 #include "ItemBattleRounds.h"
 #include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsCartEffects.h"
@@ -374,7 +375,7 @@ bool BattleInfo::breakHeroOrderHold(uint32_t unitId)
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
-		auto * state = sides.at(side).findOrder(HeroCommand::HOLD_THE_LINE);
+		auto * state = sides.at(side).findAnchoredOrder();
 		if(!state || state->containsHoldBroken(unitId))
 			continue;
 		const auto * anchor = state->anchorFor(unitId);
@@ -494,6 +495,9 @@ void BattleInfo::setHeroOrderStates(BattleSide side, const std::vector<HeroOrder
 {
 	auto & sideState = sides.at(side);
 	sideState.replaceOrders(states);
+	for(const auto & state : states)
+		if(heroCommands::isStance(state.command))
+			sideState.stance = state.command;
 	sideState.activeOrder = sideState.orderStates.empty() ? HeroCommand::NONE : sideState.orderStates.back().command;
 }
 
@@ -502,6 +506,12 @@ void BattleInfo::setHeroOrderState(BattleSide side, const std::optional<HeroOrde
 	auto & sideState = sides.at(side);
 	if(state)
 	{
+		if(heroCommands::isStance(state->command))
+		{
+			if(sideState.stance != state->command)
+				heroStance::dropRecord(sideState);
+			sideState.stance = state->command;
+		}
 		sideState.upsertOrder(*state);
 		sideState.activeOrder = sideState.orderStates.back().command;
 	}
@@ -739,6 +749,8 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 			currentBattle->sides[i].initialArmyValue.reset();
 			currentBattle->sides[i].initialArmyIsWandering = false;
 		}
+		if(heroes[i] && heroCommands::enabled(currentBattle->heroCommandRules))
+			currentBattle->sides[i].stance = heroes[i]->openingStance;
 		if(heroCommands::hasBattlePlan(heroes[i]))
 			currentBattle->sides[i].preCombatOrderState.phase = PreCombatOrderState::Phase::AVAILABLE;
 		if(heroes[i])
@@ -1334,6 +1346,7 @@ void BattleInfo::nextRound()
 		sides.at(i).castSpellsCount = 0;
 		sides.at(i).moraleSuppression.nextRound();
 		sides.at(i).heroCommandUsed = false;
+		heroStance::dropRecord(sides.at(i));
 		std::erase_if(sides.at(i).orderStates, [this](const HeroOrderState & order)
 			{ return !order.hasScheduledRecipients(round + 1); });
 		sides.at(i).activeOrder = sides.at(i).orderStates.empty()
@@ -1355,7 +1368,7 @@ void BattleInfo::nextRound()
 		auto & spellResponse = sides.at(side).spellResponseState;
 		if(spellResponse.hasState() && !spellResponse.isReadyAt(round))
 			spellResponse = {};
-		if(heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE))
+		if(heroCommands::enabled(heroCommandRules))
 			sides.at(side).heroActionAllowances.resetForRound(round);
 	}
 	metamagicDoubleCast::startRound(*this, round);
@@ -1394,6 +1407,7 @@ void BattleInfo::nextRound()
 	for(auto & stack : stacks)
 		if(!stack->hasBattleForm())
 			stack->removeBonusesRecursive(CSelector(battle::isPolymorphMarker));
+	renewStances();
 }
 
 
@@ -1562,7 +1576,7 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
-			auto * state = sides.at(side).findOrder(HeroCommand::HOLD_THE_LINE);
+			auto * state = sides.at(side).findAnchoredOrder();
 			if(!state || state->containsHoldBroken(id))
 				continue;
 			if(const auto * anchor = state->anchorFor(id); anchor && anchor->position != destination.toInt())

@@ -15,6 +15,7 @@
 
 class CBattleInfoCallback;
 class IBattleState;
+namespace battle { class Unit; }
 
 namespace heroCommands
 {
@@ -52,4 +53,6 @@ DLL_LINKAGE void appendSustainingGrants(IssuedOrderGrants & grants, const CBattl
 DLL_LINKAGE IssuedOrderGrants prepareIssuedOrderGrants(const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order);
 DLL_LINKAGE void applyIssuedOrderGrants(IBattleState & state, const IssuedOrderGrants & grants);
+/// Second Wind is not for the same stack two rounds running: the stack carries a mark until then.
+DLL_LINKAGE bool hadSecondWind(const battle::Unit & unit);
 }

@@ -119,7 +119,7 @@ std::optional<HeroActionAllowanceState::Selection> CBattleInfoEssentials::battle
 {
 	if(getBattle() && getBattle()->getCrisisCommandState().choice()) return {};
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), HeroCommand::CHARGE))
+		|| !heroCommands::enabled(getBattle()->getHeroCommandRules()))
 		return {};
 	const auto round = battleGetRound();
 	const auto & allowances = callbackAllowanceLedger(*this, side);
@@ -140,7 +140,7 @@ DivineMandateStatus CBattleInfoEssentials::battleGetDivineMandateStatus(BattleSi
 {
 	DivineMandateStatus result;
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), HeroCommand::CHARGE))
+		|| !heroCommands::enabled(getBattle()->getHeroCommandRules()))
 		return result;
 	result.maximumPairs = divineMandateMaximumPairs(battleGetFightingHero(side));
 	result.active = result.maximumPairs != 0;

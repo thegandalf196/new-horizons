@@ -79,11 +79,14 @@ void HeroOrderState::validateShape() const
 			|| !anchors.empty() || !flankTargets.empty())
 			throw std::runtime_error("Targetless revised Order contains targeted state");
 	}
-	if((command == HeroCommand::FEINT || command == HeroCommand::VANGUARD) != revision.has_value())
+	if((command == HeroCommand::VANGUARD) != revision.has_value())
 		throw std::runtime_error("Missing or unexpected revised Order snapshot");
+	if(heroCommands::needsTarget(command) != (primaryTargetUnitId != INVALID_UNIT_ID)
+		&& (heroCommands::isStance(command) || heroCommands::needsTarget(command)))
+		throw std::runtime_error("A stance has no target and an Order needs one");
 	if(command == HeroCommand::VANGUARD && (ironWillLifetime || !divineDisciplineRecipientUnitIds.empty()))
 		throw std::runtime_error("Vanguard cannot carry round-only Order lifetime extensions");
-	if(ironWillLifetime && (command == HeroCommand::SECOND_WIND || divineDisciplineRecipientUnitIds.empty()))
+	if(ironWillLifetime && (command == HeroCommand::SECOND_WIND || heroCommands::isStance(command) || divineDisciplineRecipientUnitIds.empty()))
 		throw std::runtime_error("Invalid Iron Will Order carry");
 	validateWarcastShape();
 	const auto validIds = [](const auto & ids)

@@ -224,6 +224,11 @@ void ChangeTactics::visitTyped(ICPackVisitor & visitor)
 	visitor.visitChangeTactics(*this);
 }
 
+void ChangeOpeningStance::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitChangeOpeningStance(*this);
+}
+
 void ChangeTownName::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitChangeTownName(*this);
@@ -904,6 +909,11 @@ void TradeOnMarketplace::visitTyped(ICPackVisitor & visitor)
 void SetFormation::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitSetFormation(*this);
+}
+
+void SetOpeningStance::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitSetOpeningStance(*this);
 }
 
 void SetTactics::visitTyped(ICPackVisitor & visitor)

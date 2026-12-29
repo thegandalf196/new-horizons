@@ -28,6 +28,8 @@ public:
 	int primary(PrimarySkill skill) const;
 };
 
+/// A formula of ruleset 5, {base, attack, defense, cap}, from points of the attributes and their efficiency.
+DLL_LINKAGE int cappedCoefficient(const JsonNode & effect, int attack, int defense, int attackEfficiency, int defenseEfficiency);
 DLL_LINKAGE int attributeEfficiencyPercent(const CGHeroInstance & hero, PrimarySkill attribute, int divineMandateEfficiencyBonusPercent, bool includeCommanderPerks);
 DLL_LINKAGE int coefficient(const JsonNode & effect, const CoefficientInputs & inputs,
 	int divineMandateEfficiencyBonusPercent, bool includeCommanderPerks = true);

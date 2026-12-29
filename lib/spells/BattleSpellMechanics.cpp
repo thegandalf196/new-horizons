@@ -1892,7 +1892,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : 0;
 	std::vector<uint32_t> sharedPurposeFirstRecipients;
 	if(mode == Mode::HERO && !getAutomaticHeroCast().automatic() && validHeroSide && battleRound >= 0
-		&& heroCommands::supportedByRules(battleInfo->getHeroCommandRules(), HeroCommand::CHARGE))
+		&& heroCommands::enabled(battleInfo->getHeroCommandRules()))
 	{
 		const auto & allowances = battleInfo->getHeroActionAllowances(casterSide);
 		if(allowances.currentRound == battleRound)

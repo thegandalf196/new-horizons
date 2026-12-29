@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../battle/HeroCommand.h"
 #include "../constants/EntityIdentifiers.h"
 #include "../networkPacks/TradeItem.h"
 #include "../int3.h"
@@ -109,6 +110,8 @@ public:
 	virtual void buyArtifact(const CGHeroInstance *hero, ArtifactID aid)=0; //used to buy artifacts in towns (including spell book in the guild and war machines in blacksmith)
 	virtual void setFormation(const CGHeroInstance * hero, EArmyFormation mode)=0;
 	virtual void setTactics(const CGHeroInstance * hero, bool enabled)=0;
+	/// The stance in which this hero begins every battle (heroCommands::STANCES).
+	virtual void setOpeningStance(const CGHeroInstance * hero, HeroCommand stance) {}
 	virtual void setTownName(const CGTownInstance * town, std::string & name)=0;
 
 	virtual void save(const std::string &fname, bool notifySuccess) = 0;

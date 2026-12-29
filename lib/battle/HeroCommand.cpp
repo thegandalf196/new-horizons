@@ -10,7 +10,7 @@
 #include "StdInc.h"
 #include "HeroCommand.h"
 #include "NewHorizonsCommandResources.h"
-#include "HeroCommandRevision.h"
+#include "HeroCommandRules.h"
 #include "HeroCommandCoefficient.h"
 #include "HeroCommandCoefficientMath.h"
 #include "IBattleState.h"
@@ -232,6 +232,10 @@ std::string key(HeroCommand command)
 	case HeroCommand::SECOND_WIND: return "secondWind";
 	case HeroCommand::FEINT: return "feint";
 	case HeroCommand::VANGUARD: return "vanguard";
+	case HeroCommand::SPREAD_OUT: return "spreadOut";
+	case HeroCommand::PRESS_THE_ATTACK: return "pressTheAttack";
+	case HeroCommand::STAND_READY: return "standReady";
+	case HeroCommand::VOLLEY: return "volley";
 	default: return {};
 	}
 }
@@ -247,7 +251,7 @@ bool isActive(HeroCommand command)
 		|| command == HeroCommand::FOCUS_FIRE || command == HeroCommand::RIPOSTE
 		|| command == HeroCommand::BRACE || command == HeroCommand::PROTECT
 		|| command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND
-		|| command == HeroCommand::FEINT || command == HeroCommand::VANGUARD;
+		|| command == HeroCommand::FEINT || command == HeroCommand::VANGUARD || isIssuable(command);
 }
 
 bool isIssuable(HeroCommand command)
@@ -258,7 +262,7 @@ bool isIssuable(HeroCommand command)
 bool isRevisedRules(const JsonNode & rules)
 {
 	return rules.isStruct() && rules["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& rules["rulesetVersion"].Integer() == REVISED_ORDERS_RULESET_VERSION;
+		&& rules["rulesetVersion"].Integer() == STANCES_RULESET_VERSION;
 }
 
 bool isCanonicalRules(const JsonNode & rules)
@@ -284,13 +288,11 @@ bool supportedByRules(const JsonNode & rules, HeroCommand command)
 		|| !newHorizonsCommand::usesRules(rules))
 		return false;
 	const auto & version = rules["rulesetVersion"];
-	if((command == HeroCommand::FEINT || command == HeroCommand::VANGUARD) && !isRevisedRules(rules))
-		return false;
 	if(version.getType() != JsonNode::JsonType::DATA_INTEGER)
 		return legacyVersionOne(version) && command != HeroCommand::FOCUS_FIRE;
 	if(isRevisedRules(rules))
 		return isIssuable(command) && rules["commands"].Struct().contains(key(command));
-	if(command == HeroCommand::FEINT || command == HeroCommand::VANGUARD)
+	if(command == HeroCommand::FEINT || command >= HeroCommand::VANGUARD)
 		return false;
 	if(version.Integer() == RULESET_VERSION)
 		return command != HeroCommand::FOCUS_FIRE;
@@ -317,7 +319,7 @@ void validateRules(const JsonNode & rules)
 		throw std::runtime_error("Active Order rules require a recognized issuance policy");
 	if(isRevisedRules(rules))
 	{
-		validateRevisedRules(rules);
+		validateStanceRules(rules);
 		return;
 	}
 	const auto & version = rules["rulesetVersion"];

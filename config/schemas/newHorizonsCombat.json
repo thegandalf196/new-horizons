@@ -1,7 +1,7 @@
 {
 	"$schema": "http://json-schema.org/draft-04/schema",
 	"title": "New Horizons combat ruleset snapshot",
-	"description": "Empty object is legacy mode. v1/v2 Doctrine snapshots remain readable for compatibility; newly emitted New Horizons data uses the Orders-only v3 schema.",
+	"description": "Empty object is legacy mode. v1/v2 Doctrine snapshots remain readable for compatibility; new games use v5, stances and Orders.",
 	"type": "object",
 	"oneOf": [
 		{
@@ -66,7 +66,7 @@
 			"$ref": "newHorizonsCombatV3.json"
 		},
 		{
-			"$ref": "newHorizonsCombatV4.json"
+			"$ref": "newHorizonsCombatV5.json"
 		}
 	],
 	"definitions": {

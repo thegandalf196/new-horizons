@@ -137,6 +137,9 @@ bool CGarrisonDialogQuery::blocksPack(const CPackForServer * pack) const
 	if(auto tactics = dynamic_cast<const SetTactics*>(pack))
 		return !vstd::contains(ourIds, tactics->hid);
 
+	if(auto stance = dynamic_cast<const SetOpeningStance*>(pack))
+		return !vstd::contains(ourIds, stance->hid);
+
 	return CDialogQuery::blocksPack(pack);
 }
 

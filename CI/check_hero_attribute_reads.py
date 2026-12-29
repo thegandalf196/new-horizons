@@ -53,9 +53,7 @@ REVIEWED: dict[str, tuple[int, str]] = {
     "client/windows/KingdomHeroInfo.cpp": (1, "shows the hero's points to the player"),
     "client/windows/TentStatusPresentation.cpp": (1, "shows the points gained from souls"),
     "lib/BasicTypes.cpp": (1, "Defense of a creature, which has its own scale"),
-    "lib/battle/ConsecratedArms.cpp": (2, "Faith is counted from points"),
     "lib/battle/HeroCommandCoefficient.cpp": (2, "Orders' data is written per point"),
-    "lib/battle/HeroCommandCompanions.cpp": (3, "Orders' data is written per point"),
     "lib/battle/MetamagicDoubleCast.cpp": (3, "computes and adds up points for one cast; the callers rate the sum"),
     "lib/battle/NewHorizonsCartEffects.cpp": (
         2, "keeps the points at battle start as the cap of points gained from souls; the callers rate the sum"),

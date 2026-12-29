@@ -390,4 +390,6 @@ void registerTypes(Serializer &s)
 	s.template registerType<TournamentFightEnded>(338);
 	s.template registerType<SetMerchantReservation>(339);
 	s.template registerType<LobbySetStartingResources>(340);
+	s.template registerType<SetOpeningStance>(341);
+	s.template registerType<ChangeOpeningStance>(342);
 }

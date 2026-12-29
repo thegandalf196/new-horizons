@@ -233,6 +233,8 @@ set(lib_MAIN_SRCS
 	battle/DemonicGateArrival.cpp
 	battle/HeroCommandPreparation.cpp
 	battle/HeroCommandRevision.cpp
+	battle/HeroCommandRules.cpp
+	battle/HeroStance.cpp
 	battle/HeroCommandVanguardEffects.cpp
 	battle/HeroCommandState.cpp
 	battle/HeroCommandCompanions.cpp
@@ -1610,6 +1612,8 @@ set(lib_MAIN_HEADERS
 	battle/HeroCommand.h
 	battle/DemonicGateArrival.h
 	battle/HeroCommandRevision.h
+	battle/HeroCommandRules.h
+	battle/HeroStance.h
 	battle/HeroCommandRoyalStandard.h
 	battle/HeroCommandAdjacency.h
 	battle/HeroOrderEffects.h

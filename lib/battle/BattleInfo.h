@@ -62,6 +62,8 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 
 	void postDeserialize();
 	void expireSeparatedHeroOrderProtect();
+	/// Makes the new round's record of each side's stance.
+	void renewStances();
 	std::map<uint32_t, int32_t> collectReserveMovementBonuses() const;
 	void restoreReserveMovementBonuses(const std::map<uint32_t, int32_t> & bonuses);
 	std::map<uint32_t, int32_t> collectRangedFollowUps() const;
@@ -414,6 +416,9 @@ public:
 		const auto command = sides.at(side).activeOrder;
 		return heroCommands::isActive(command) ? command : HeroCommand::NONE;
 	}
+	HeroCommand getStance(BattleSide side) const override;
+	/// Before the first round only.
+	void setOpeningStance(BattleSide side, HeroCommand stance);
 	std::optional<bool> heroOrderDamageStatePresence() const override;
 	std::vector<HeroOrderState> getHeroOrderStates(BattleSide side) const override;
 	bool hasSacredCommandOrderState() const
@@ -787,7 +792,7 @@ public:
 
 		if(!h.saving)
 		{
-			const bool usesSharedActionBudget = heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE);
+			const bool usesSharedActionBudget = heroCommands::enabled(heroCommandRules);
 			for(const auto sideId : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				sides.at(sideId).restoreHeroActionAllowancesAfterLoad(round, usesSharedActionBudget);
 		}
@@ -911,6 +916,8 @@ public:
 			throw std::runtime_error("Cannot write a New Horizons Tournament fight to an older format");
 		else if(!h.saving)
 			tournamentFight = false;
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			h & sides.at(side).stance;
 		if(!h.saving)
 		{
 			validateSeizeInitiativeSerialization(h);
