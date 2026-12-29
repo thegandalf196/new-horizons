@@ -54,52 +54,30 @@ protected:
 };
 }
 
-TEST_F(StrongholdStartingDevelopmentTest, TerekConvertsCompleteGroupsOfThreeThroughHeroSpellAndUiQueries)
+TEST_F(StrongholdStartingDevelopmentTest, TerekGainsAPointOfEveryAttributeEveryTenLevels)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:terek"));
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:confusion"))));
 	EXPECT_FALSE(actor()->spellbookContainsSpell(SpellID(SpellID::decode("new-horizons:focusMagic"))));
-	const auto * rules = newHorizonsHeroes::strongholdRules(actor(), "core:terek");
-	ASSERT_NE(rules, nullptr);
-	ASSERT_TRUE(rules->strongman);
-	EXPECT_EQ(rules->strongman->primaryPointsPerBonus, 3);
 	const auto presentation = actor()->getSpecialtyPresentation();
 	EXPECT_EQ(presentation.name, "Mens Sana in Corpore Sano");
 	EXPECT_EQ(presentation.artwork, "newHorizons/heroSpecialties/TerekMensSanaInCorporeSano");
-	const auto powerBase = actor()->getPrimSkillLevel(PrimarySkill::SPELL_POWER) - actor()->getPrimSkillLevel(PrimarySkill::ATTACK) / 3;
-	const auto knowledgeBase = actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE) - actor()->getPrimSkillLevel(PrimarySkill::DEFENSE) / 3;
-	for(const auto physical : {2, 3, 5, 6, 2})
+	actor()->level = 1;
+	const auto before = actor()->getPrimaryGrowthView();
+	ASSERT_TRUE(before);
+	for(const auto & [level, gained] : {std::pair{9, 0}, {10, 1}, {19, 1}, {20, 2}})
 	{
-		actor()->setPrimarySkill(PrimarySkill::ATTACK, physical, ChangeValueMode::ABSOLUTE);
-		actor()->setPrimarySkill(PrimarySkill::DEFENSE, 8 - physical, ChangeValueMode::ABSOLUTE);
-		const auto power = powerBase + actor()->getPrimSkillLevel(PrimarySkill::ATTACK) / 3;
-		const auto knowledge = knowledgeBase + actor()->getPrimSkillLevel(PrimarySkill::DEFENSE) / 3;
-		EXPECT_EQ(actor()->getEffectPower(nullptr), power);
-		EXPECT_EQ(actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), knowledge);
-		EXPECT_EQ(actor()->manaLimit(), actor()->manaLimitForKnowledge(knowledge, 0));
-		const auto preview = actor()->getPrimaryGrowthView();
-		ASSERT_TRUE(preview);
-		EXPECT_EQ(preview->modified[PrimarySkill::SPELL_POWER], power);
-		EXPECT_EQ(preview->modified[PrimarySkill::KNOWLEDGE], knowledge);
+		actor()->level = level;
+		const auto view = actor()->getPrimaryGrowthView();
+		ASSERT_TRUE(view);
+		for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
+		{
+			EXPECT_EQ(actor()->getPrimSkillLevel(PrimarySkill(i)), before->modified[i] + gained) << "level " << level;
+			EXPECT_EQ(view->modified[i], before->modified[i] + gained) << "level " << level;
+		}
+		EXPECT_EQ(actor()->getEffectPower(nullptr), 20 * view->modified[PrimarySkill::SPELL_POWER]);
 	}
 	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(actor(), SpellID(SpellID::decode("new-horizons:focusMagic"))), 0);
-}
-
-TEST_F(StrongholdStartingDevelopmentTest, TerekWithCapturedStrongmanKeepsHisOriginalSpecialty)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare("core:terek"));
-	ASSERT_FALSE(newHorizonsStrongholdCombat::hasStrongman(actor()));
-	auto savedRules = actor()->getPrimaryGrowthRules();
-	auto & strongman = savedRules["revisedSpecialties"]["strongman"];
-	strongman = JsonNode(JsonMap{});
-	strongman["basePercent"].Integer() = 15;
-	strongman["percentOfBasePerLevel"].Integer() = 3;
-	actor()->replaceCapturedPrimaryGrowthRules(std::move(savedRules));
-	ASSERT_TRUE(newHorizonsStrongholdCombat::hasStrongman(actor()));
-	EXPECT_EQ(actor()->getSpecialtyPresentation().name, "Strongman");
-	const auto power = actor()->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
-	actor()->setPrimarySkill(PrimarySkill::ATTACK, 6, ChangeValueMode::RELATIVE);
-	EXPECT_EQ(actor()->getPrimSkillLevel(PrimarySkill::SPELL_POWER), power);
 }
 
 TEST_F(StrongholdStartingDevelopmentTest, CurrentOrisStartsWithMentorAndRevisedSpiritTeacher)

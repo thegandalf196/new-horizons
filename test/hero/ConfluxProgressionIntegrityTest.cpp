@@ -12,19 +12,15 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../server/CGameHandler.h"
-#include "../../server/battles/ConfluxVictoryRewards.h"
 #include <limits>
 
 class ConfluxProgressionIntegrity : public TinyMapGameTest
 {
 protected:
-	bool historical = false;
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
-		if(historical)
-			rules["revisedSpecialties"].Struct().erase("battleTested");
 		rules.setOverrideFlag(true);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
@@ -68,77 +64,4 @@ TEST_F(ConfluxProgressionIntegrity, InvalidCompleteSpellSetsNeverPartiallyLearnO
 				EXPECT_EQ(gameState()->getPlayerState(PlayerColor(0))->resources, resources);
 			}
 	}
-}
-
-TEST_F(ConfluxProgressionIntegrity, ProgressionReadValidatesCapAndIdentityBeforeCommittingTheReceipt)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * brissa = findHeroAt({5, 5, 0});
-	auto * gelare = findHeroAt({10, 5, 0});
-	ASSERT_TRUE(brissa && gelare);
-	brissa->level = 1;
-	GameHandlerTestServer server(gameState(), PlayerColor(0));
-	CGameHandler handler(server, gameState());
-	newHorizonsConflux::grantBattleTested(handler, brissa);
-	ASSERT_EQ(brissa->getBattleTestedSpellPower(), 1);
-	const auto power = brissa->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
-	for(const int32_t invalid : {-1, 3, std::numeric_limits<int32_t>::max()})
-	{
-		CMemorySerializer packet;
-		packet.oser & invalid;
-		EXPECT_THROW(brissa->serializeBattleTestedProgression(packet.iser), std::runtime_error);
-		EXPECT_EQ(brissa->getBattleTestedSpellPower(), 1);
-		EXPECT_EQ(brissa->getPrimSkillLevel(PrimarySkill::SPELL_POWER), power);
-	}
-	CMemorySerializer foreign;
-	const int32_t receipt = 1;
-	foreign.oser & receipt;
-	EXPECT_THROW(gelare->serializeBattleTestedProgression(foreign.iser), std::runtime_error);
-	EXPECT_EQ(gelare->getBattleTestedSpellPower(), 0);
-	CMemorySerializer current;
-	brissa->serializeBattleTestedProgression(current.oser);
-	EXPECT_NO_THROW(brissa->serializeBattleTestedProgression(current.iser));
-	EXPECT_EQ(brissa->getBattleTestedSpellPower(), 1);
-}
-
-TEST_F(ConfluxProgressionIntegrity, ProgressionWriterRejectsOldFormatForeignIdentityAndReducedCapBeforeBytes)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * hero = findHeroAt({5, 5, 0});
-	ASSERT_NE(hero, nullptr);
-	hero->level = 2;
-	GameHandlerTestServer server(gameState(), PlayerColor(0));
-	CGameHandler handler(server, gameState());
-	for(int victory = 0; victory < 3; ++victory)
-		newHorizonsConflux::grantBattleTested(handler, hero);
-	ASSERT_EQ(hero->getBattleTestedSpellPower(), 3);
-	CMemorySerializer old;
-	old.oser.version = ESerializationVersion::NEW_HORIZONS_FORTRESS_SPECIALTIES;
-	EXPECT_THROW(hero->serialize(old.oser), std::runtime_error);
-	hero->level = 1;
-	CMemorySerializer reduced;
-	EXPECT_THROW(hero->serialize(reduced.oser), std::runtime_error);
-	EXPECT_TRUE(reduced.extractBuffer().empty());
-	hero->level = 2;
-	hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:gelare")));
-	CMemorySerializer foreign;
-	EXPECT_THROW(hero->serialize(foreign.oser), std::runtime_error);
-	EXPECT_TRUE(foreign.extractBuffer().empty());
-}
-
-TEST_F(ConfluxProgressionIntegrity, HistoricalAbsenceRejectsImportedProgressionAndLegacyReadDefaultsToZero)
-{
-	historical = true;
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * hero = findHeroAt({5, 5, 0});
-	ASSERT_NE(hero, nullptr);
-	CMemorySerializer forged;
-	const int32_t receipt = 1;
-	forged.oser & receipt;
-	EXPECT_THROW(hero->serializeBattleTestedProgression(forged.iser), std::runtime_error);
-	EXPECT_EQ(hero->getBattleTestedSpellPower(), 0);
-	CMemorySerializer legacy;
-	legacy.oser.version = legacy.iser.version = ESerializationVersion::NEW_HORIZONS_FORTRESS_SPECIALTIES;
-	EXPECT_NO_THROW(hero->serializeBattleTestedProgression(legacy.oser));
-	EXPECT_EQ(hero->getBattleTestedSpellPower(), 0);
 }

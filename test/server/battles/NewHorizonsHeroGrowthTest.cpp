@@ -388,7 +388,6 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, NewGameHeroNeverGainsMoreThanFixedGr
 	ASSERT_TRUE(view);
 	ASSERT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT);
 	EXPECT_TRUE(view->extraGrowth.empty());
-	ASSERT_EQ(view->fixedSpecialtyGrowth, (std::array<int, GameConstants::PRIMARY_SKILLS>{}));
 	for(int rollSeed = 0; rollSeed < 200; ++rollSeed)
 	{
 		GameRandomizer randomizer(*gameState());

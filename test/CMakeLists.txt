@@ -182,6 +182,8 @@ set(test_SRCS
 		hero/StartingPerkDefaultsTest.cpp
 		hero/HazardousBeastsMigrationTest.cpp
 		hero/HeroLevelDrawsTest.cpp
+		hero/PrimaryByLevelTest.cpp
+		hero/SmallAttributesTest.cpp
 		hero/CastleStartingProfilesTest.cpp
 		hero/UnifiedSkillProgressionTest.cpp
 		server/UnifiedHeroProgressionTest.cpp
@@ -857,7 +859,6 @@ set(test_SRCS
 		server/battles/PostBattleLevelUpOrderTest.cpp
 		server/battles/PendingHeroChoiceTest.cpp
 		server/battles/NewHorizonsRunningStartTest.cpp
-		server/battles/ConfluxAdventureCompletionTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp
 		server/battles/NewHorizonsNecromancyCombatTest.cpp
 		server/battles/NewHorizonsPerkEffectsTest.cpp

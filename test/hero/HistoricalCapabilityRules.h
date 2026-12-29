@@ -207,20 +207,6 @@ inline JsonNode historicalCapabilityRulesV5()
 			"core:fortress": "core:firstAidTent"
 		}
 	},
-	"artifactManaRegeneration": {
-		"core:charmOfMana": {
-			"minimum": 5,
-			"percent": 5
-		},
-		"core:talismanOfMana": {
-			"minimum": 10,
-			"percent": 10
-		},
-		"core:mysticOrbOfMana": {
-			"minimum": 15,
-			"percent": 15
-		}
-	},
 	"glyphsOfFearAura": {
 		"radius": 8,
 		"morale": -1

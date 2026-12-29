@@ -678,13 +678,7 @@ TEST_P(ResolvedSpecialtyArtTest, CapturedMechanicAndStartingProjectionUseSameArt
 		expectResolvedArt(*hero->getHeroType(), preview, row);
 	}
 	EXPECT_EQ(metadata.name, preview.name);
-	if(std::string_view(row.hero) == "core:brissa")
-	{
-		ASSERT_EQ(hero->getBattleTestedSpellPower(), 0);
-		EXPECT_EQ(metadata.description, preview.description + " Spell Power earned through Battle-Tested so far is 0.");
-	}
-	else
-		EXPECT_EQ(metadata.description, preview.description);
+	EXPECT_EQ(metadata.description, preview.description);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), beforeRules);
 	EXPECT_EQ(hero->getExportedBonusList().toJsonNode(), beforeBonuses);
 }

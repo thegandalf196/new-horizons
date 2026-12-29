@@ -6,6 +6,7 @@
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/entities/hero/NewHorizonsConfluxAdventureSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../lib/entities/hero/PrimaryByLevel.h"
 #include "../../lib/entities/hero/HeroStartingProjection.h"
 #include "../../lib/spells/NewHorizonsSorceryRevision.h"
 #include "../../lib/filesystem/ResourcePath.h"
@@ -14,7 +15,6 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../server/CGameHandler.h"
-#include "../../server/battles/ConfluxVictoryRewards.h"
 
 class ConfluxAdventureSpecialties : public TinyMapGameTest
 {
@@ -85,32 +85,24 @@ TEST_F(ConfluxAdventureSpecialties, CurrentBrissaPresentationAndStartingBookReti
 	EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(decoded, focus), 0);
 }
 
-TEST_F(ConfluxAdventureSpecialties, BattleTestedCapsEarnedPowerByCurrentLevelAndPreservesItAcrossSave)
+TEST_F(ConfluxAdventureSpecialties, BrissaGainsSpellPowerFromHerLevelAndKeepsItAcrossSave)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * brissa = findHeroAt({5, 5, 0});
 	ASSERT_NE(brissa, nullptr);
 	brissa->level = 1;
 	const auto before = brissa->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
-	GameHandlerTestServer server(gameState(), PlayerColor(0));
-	CGameHandler handler(server, gameState());
-	for(int victory = 0; victory < 3; ++victory)
-		newHorizonsConflux::grantBattleTested(handler, brissa);
-	EXPECT_EQ(brissa->getBattleTestedSpellPower(), 2);
-	EXPECT_EQ(brissa->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + 2);
-	brissa->level = 2;
-	newHorizonsConflux::grantBattleTested(handler, brissa);
-	EXPECT_EQ(brissa->getBattleTestedSpellPower(), 3);
-	EXPECT_EQ(brissa->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + 3);
-	EXPECT_NO_THROW(brissa->applyBattleTestedSpellPower(3));
-	EXPECT_THROW(brissa->applyBattleTestedSpellPower(2), std::runtime_error);
+	for(const auto & [level, gained] : {std::pair{3, 0}, {4, 1}, {7, 1}, {8, 2}, {20, 5}})
+	{
+		brissa->level = level;
+		EXPECT_EQ(brissa->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + gained) << "level " << level;
+	}
 	CGameState restored;
 	restored.preInit(LIBRARY);
 	restored.loadFromMemory(gameState()->saveToMemory());
 	const auto * decoded = restored.getHero(brissa->id);
 	ASSERT_NE(decoded, nullptr);
-	EXPECT_EQ(decoded->getBattleTestedSpellPower(), 3);
-	EXPECT_EQ(decoded->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + 3);
+	EXPECT_EQ(decoded->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + 5);
 }
 
 TEST_F(ConfluxAdventureSpecialties, WiseBenefactorPaysNewDurableKnowledgeOnDayOneAndNeverDuplicates)
@@ -166,7 +158,7 @@ TEST_F(ConfluxAdventureSpecialties, HistoricalCapturesKeepTheirOldIncomeAndNoPer
 	const auto * gelare = findHeroAt({10, 5, 0});
 	const auto * grindan = findHeroAt({15, 5, 0});
 	ASSERT_TRUE(brissa && gelare && grindan);
-	EXPECT_EQ(newHorizonsHeroes::battleTestedAward(*brissa), 0);
+	EXPECT_EQ(newHorizonsHeroes::primaryByLevel(*brissa), nullptr);
 	EXPECT_EQ(newHorizonsHeroes::goldNoseBonusPermille(grindan), 0);
 	EXPECT_EQ(newHorizonsHeroes::wiseBenefactorGold(gelare, *SpellID(SpellID::MAGIC_ARROW).toSpell()), 0);
 	EXPECT_EQ(gelare->dailyIncome()[EGameResID::GOLD], 350);

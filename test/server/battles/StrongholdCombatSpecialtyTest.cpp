@@ -55,19 +55,6 @@ TEST_F(StrongholdCombatSpecialtyTest, ActualEnemyCasualtiesMarkTheirKillerForDes
 	EXPECT_DOUBLE_EQ(newHorizonsStrongholdCombat::vendettaMultiplier(*battle(), BattleAttackInfo(ally, killer, 0, false)), 1.1);
 	EXPECT_DOUBLE_EQ(newHorizonsStrongholdCombat::vendettaMultiplier(*battle(), BattleAttackInfo(killer, ally, 0, false)), 1.0);
 }
-TEST_F(StrongholdCombatSpecialtyTest, SavedStrongmanIsOnePreciseCreatureFamilyDamageFactor)
-{
-	restored["strongman"]["basePercent"].Integer() = 15;
-	restored["strongman"]["percentOfBasePerLevel"].Integer() = 3;
-	ASSERT_NO_FATAL_FAILURE(specialist("core:terek", 11));
-	ASSERT_NO_FATAL_FAILURE(emptyField());
-	auto * behemoth = place(BattleSide::ATTACKER, "core:ancientBehemoth", BattleHex(4, 5), 4, 1000);
-	auto * ogre = place(BattleSide::ATTACKER, "core:ogre", BattleHex(2, 2), 20, 500);
-	auto * target = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(8, 5), 200, 100);
-	ASSERT_TRUE(behemoth && ogre && target);
-	EXPECT_NEAR(newHorizonsStrongholdCombat::strongmanMultiplier(*battle(), BattleAttackInfo(behemoth, target, 0, false)), 1.195, 1e-12);
-	EXPECT_DOUBLE_EQ(newHorizonsStrongholdCombat::strongmanMultiplier(*battle(), BattleAttackInfo(ogre, target, 0, false)), 1.0);
-}
 TEST_F(StrongholdCombatSpecialtyTest, SpiritTeacherKeepsOnlyMentorAndPreservesHalfPercent)
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:oris", 2));

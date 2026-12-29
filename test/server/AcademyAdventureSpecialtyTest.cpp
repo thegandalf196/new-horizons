@@ -181,28 +181,21 @@ TEST_F(BetaOneAcademyAdventureTest, HistoricalJosephinePaysTheOrdinaryUpgradeCos
 		(gold.toCreature()->getFullRecruitCost() - iron.toCreature()->getFullRecruitCost())[EGameResID::GOLD]);
 }
 
-TEST_F(AcademyAdventureSpecialtyTest, SageOfTheAgesGrantsTwoAndTwoPerGainedLevel)
+TEST_F(AcademyAdventureSpecialtyTest, SageOfTheAgesGivesSpellPowerAndKnowledgeEverySixLevels)
 {
 	ASSERT_NO_FATAL_FAILURE(startAcademy("core:thane"));
 	EXPECT_TRUE(newHorizonsHeroes::hasSageOfTheAges(specialist));
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*specialist), (std::array<int, 4>{0, 0, 2, 2}));
+	const auto * rule = newHorizonsHeroes::primaryByLevel(*specialist);
+	ASSERT_NE(rule, nullptr);
+	EXPECT_EQ(rule->at(5), (std::array<int, 4>{0, 0, 0, 0}));
+	EXPECT_EQ(rule->at(6), (std::array<int, 4>{0, 0, 1, 1}));
+	EXPECT_EQ(rule->at(18), (std::array<int, 4>{0, 0, 3, 3}));
 	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Sage of the Ages");
 	const auto world = reload();
 	const auto * loaded = world->getHero(specialist->id);
 	ASSERT_NE(loaded, nullptr);
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*loaded), (std::array<int, 4>{0, 0, 2, 2})) << "The captured row is saved";
-}
-
-TEST_F(BetaOneAcademyAdventureTest, BetaOneThaneKeepsOneAndOneThroughSaveAndLoad)
-{
-	ASSERT_NO_FATAL_FAILURE(startAcademy("core:thane"));
-	EXPECT_TRUE(newHorizonsHeroes::hasSageOfTheAges(specialist)) << "Sage of the Ages itself was already captured";
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*specialist), (std::array<int, 4>{0, 0, 1, 1}));
-	const auto world = reload();
-	const auto * loaded = world->getHero(specialist->id);
-	ASSERT_NE(loaded, nullptr);
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*loaded), (std::array<int, 4>{0, 0, 1, 1})) << "Old captures keep +1/+1";
-	EXPECT_NE(loaded->getSpecialtyPresentation().description.find("+1 Spell Power and +1 Knowledge"), std::string::npos);
+	ASSERT_NE(newHorizonsHeroes::primaryByLevel(*loaded), nullptr);
+	EXPECT_EQ(*newHorizonsHeroes::primaryByLevel(*loaded), *rule) << "The captured row is saved";
 }
 
 TEST_F(AcademyAdventureSpecialtyTest, RetiredPracticeAndRevisedRowsSurviveSaveAndLoad)
