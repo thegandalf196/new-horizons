@@ -30,7 +30,7 @@ bool savesActivation(const battle::Unit & patient, const tentActions::Plan & pla
 /// returned Mana, the expected Mire Coven Lodge buff and the tonic's reachable restoration.
 int64_t supportValue(const tentActions::Plan & plan)
 {
-	int64_t value = plan.tonicValue + plan.mana * 10;
+	int64_t value = plan.tonicValue + plan.mana * 20;
 	if(!plan.cleansedBonuses.empty())
 		value += 50;
 	if(!plan.buffs.empty())

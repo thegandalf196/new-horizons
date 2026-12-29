@@ -43,7 +43,11 @@ void appendWarcastLog(const CBattleInfoCallback & battle, BattleSide side, const
 		line.appendRawString(" warcast stacks");
 	}
 	if(state.warcast.meditation)
-		line.appendRawString(", and Commander's Meditation restores 3 Mana");
+	{
+		line.appendRawString(", and Commander's Meditation restores ");
+		line.appendNumber(static_cast<int64_t>(newHorizonsWarcast::MEDITATION_MANA));
+		line.appendRawString(" Mana");
+	}
 	if(sustained > 0)
 	{
 		line.appendRawString(state.warcast.meditation ? "; Sustaining Command extends " : ", and Sustaining Command extends ");
