@@ -68,6 +68,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and how it differs from the Monster strength of a random map.
 - **The Monster strength buttons of a random map say what each choice does.** A right-click tells which treasures
   are guarded and how strong the guards are compared with Normal.
+- **Charge, Riposte, Brace and Vanguard are gone.** The perks and items that named them now work with the nearest
+  stance or Order. Spearhead and Shock Assault work under Press the Attack. Countercharge and Vengeance strengthen
+  Stand Ready.
+- **Computer heroes use stances too.** They choose one for each battle from the two armies, and change it when another
+  is worth more than an Order or a spell.
 
 - **In a Tournament the computer saves for its next dwelling.** When one can stand before the fight, its towns no longer spend
   that Gold and those resources on lesser buildings, and trade surplus towards it over several days. The higher the
