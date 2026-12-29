@@ -368,7 +368,7 @@ int inexhaustibleKnowledgeMana(const CGHeroInstance & hero)
 	const int64_t maximum = std::max<int64_t>(0, hero.manaLimit());
 	const int64_t missing = maximum - std::max(0, hero.getNormalSpellPoints());
 	if(missing <= 0)
-		return 0;
+		return 0; // also a hero who can hold no Mana
 	const auto & knowledge = *rules->inexhaustibleKnowledge;
 	const int64_t regained = std::max<int64_t>(knowledge.minimumMana,
 		maximum * knowledge.manaPermille.at(academyHeroLevel(&hero)) / 1000);

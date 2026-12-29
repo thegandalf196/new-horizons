@@ -278,7 +278,6 @@ public:
 	void validateNewHorizonsIndividualSpecialtiesSerialization(bool supported, bool ridersSupported = false, bool schoolSupported = false, bool additionalSupported = false, bool recoverySupported = false) const;
 	void validateNewHorizonsBottomlessMindSerialization(bool supported) const;
 	void validateNewHorizonsMasterSpellwardSerialization(bool supported) const;
-	void validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const;
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;

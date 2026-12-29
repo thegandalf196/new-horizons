@@ -253,7 +253,8 @@ public:
 	bool hasNewHorizonsTerrainAffinity(TerrainId terrain,
 		const CCreatureSet * projectedArmy = nullptr) const;
 	int getLowestCreatureSpeed() const;
-	si32 manaRegain() const; //how many points of mana can hero regain "naturally" in one day
+	/// With completedDay, what a specialty adds at the end of a whole day counts too.
+	si32 manaRegain(bool completedDay = false) const; //how many points of mana can hero regain "naturally" in one day
 	/// Calculate next-day mana, optionally using the Movement limit captured before pool bonus expiry.
 	si32 getManaNewTurn(bool completedDay = true, std::optional<int> previousMovementLimit = std::nullopt) const;
 	int getCurrentLuck(int stack=-1, bool town=false) const;

@@ -1109,12 +1109,6 @@ void LobbyStartGame::validateNewHorizonsRemainingSpellSpecialtySerialization(boo
 		initializedGameState->validateNewHorizonsRemainingSpellSpecialtySerialization(supported);
 }
 
-void LobbyStartGame::validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
-{
-	if(initializedGameState)
-		initializedGameState->validateNewHorizonsArtifactManaRegenerationSerialization(supported);
-}
-
 void LobbyStartGame::validateNewHorizonsGlyphsOfFearSerialization(bool supported) const
 {
 	if(initializedGameState)

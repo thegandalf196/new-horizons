@@ -37,10 +37,6 @@ CompiledCapabilityRules::CompiledCapabilityRules(const JsonNode & resolved, Capa
 		if(!id) throw std::runtime_error("Missing admitted capability identifier " + key);
 		return *id;
 	};
-	if(resolved.Struct().contains("artifactManaRegeneration"))
-		for(const auto & [key, tier] : resolved["artifactManaRegeneration"].Struct())
-			manaTiers.emplace(ArtifactID(identifier(ArtifactID::entityType(), key)),
-				ManaTier{static_cast<int>(tier["minimum"].Integer()), static_cast<int>(tier["percent"].Integer())});
 	if(resolved.Struct().contains("glyphsOfFearAura"))
 		fearAura = newHorizonsHeroes::GlyphsOfFearAura{static_cast<int>(resolved["glyphsOfFearAura"]["radius"].Integer()),
 			static_cast<int>(resolved["glyphsOfFearAura"]["morale"].Integer())};
@@ -80,15 +76,6 @@ CompiledCapabilityRules::CompiledCapabilityRules(const JsonNode & resolved, Capa
 		const auto & formula = resolved["siege"]["outputs"][keys[i]];
 		output[i] = {static_cast<int>(formula["base"].Integer()), static_cast<int>(formula["siegeCoefficientHalf"].Integer())};
 	}
-}
-
-std::optional<int> CompiledCapabilityRules::artifactManaRegeneration(ArtifactID artifact, int maximumMana) const
-{
-	const auto tier = manaTiers.find(artifact);
-	if(tier == manaTiers.end()) return std::nullopt;
-	const int64_t percentage = static_cast<int64_t>(std::max(0, maximumMana)) * tier->second.percent / 100;
-	return static_cast<int>(std::min<int64_t>(std::numeric_limits<int>::max(),
-		std::max<int64_t>(tier->second.minimum, percentage)));
 }
 
 const std::vector<ArtifactID> & CompiledCapabilityRules::warMachineShopInventory(FactionID faction) const

@@ -20,10 +20,8 @@ enum class SiegeOutput { BallistaDamage, CatapultStructuralDamage, FirstAidHeali
 class DLL_LINKAGE CompiledCapabilityRules final
 {
 	struct Formula { int base = 0; int coefficientHalf = 0; };
-	struct ManaTier { int minimum; int percent; };
 	int policy = 0;
 	std::optional<CompiledLeadershipRules> leadershipRules;
-	std::map<ArtifactID, ManaTier> manaTiers;
 	std::optional<newHorizonsHeroes::GlyphsOfFearAura> fearAura;
 	std::optional<int> skeletonHealthPercent;
 	std::vector<ArtifactID> shopInventory;
@@ -40,7 +38,6 @@ public:
 	explicit CompiledCapabilityRules(const JsonNode & rules, CapabilityContext context = CapabilityContext::Hero);
 	int version() const { return policy; }
 	const CompiledLeadershipRules * leadership() const { return leadershipRules ? &*leadershipRules : nullptr; }
-	std::optional<int> artifactManaRegeneration(ArtifactID artifact, int maximumMana) const;
 	std::optional<newHorizonsHeroes::GlyphsOfFearAura> glyphsOfFearAura() const { return fearAura; }
 	std::optional<int> skeletonTransformerHealthPercent() const { return skeletonHealthPercent; }
 	const std::vector<ArtifactID> & warMachineShopInventory(FactionID faction = FactionID::NONE) const;

@@ -2095,9 +2095,11 @@ si32 CGHeroInstance::manaLimit() const
 si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPercentage) const
 {
 	const int ownMana = heroAttributes::knowledgeMana(*this, projectedKnowledge);
+	if(ownMana <= 0)
+		return 0; // No Skill, perk or specialty gives Mana to a hero without Knowledge.
 	if(newHorizonsMagic::spellPointRulesActive(getMagicRules()))
 	{
-		const int64_t knowledge = std::max(0, ownMana);
+		const int64_t knowledge = ownMana;
 		const bool intelligence = perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 			&& hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence");
 		const int32_t percent = intelligence
@@ -2108,8 +2110,8 @@ si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPer
 			knowledgeCapacity + getHighLoreManaBonus(projectedKnowledge) + getBottomlessMindManaBonus(), std::numeric_limits<si32>::max()));
 	}
 
-	// Existing cache has a 1000% (ten mana/Knowledge) base. Normalize that
-	// base to one in the new scale, preserving Intelligence/artifact modifiers.
+	// The cached percentage has a base of 1000%, ten Mana a point of Knowledge. The points of a
+	// New Horizons hero already count so much here, so only the modifiers remain.
 	const int percentageBase = usesPrimaryGrowth() ? 1000 : 100;
 	const auto value = static_cast<int64_t>(ownMana) * legacyPercentage / percentageBase;
 	return std::clamp<int64_t>(value, 0, std::numeric_limits<int32_t>::max());

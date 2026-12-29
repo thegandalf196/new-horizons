@@ -1226,14 +1226,6 @@ void CMap::validateNewHorizonsRemainingSpellSpecialtySerialization(bool supporte
 		[&](const JsonNode & rules) { newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(rules, supported); });
 }
 
-void CMap::validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
-{
-	if(gameSettings)
-		gameSettings->validateNewHorizonsArtifactManaRegenerationSerialization(supported);
-	checkHeroRuleDocuments(objects, heroesPool, capabilityRulesOf,
-		[&](const JsonNode & rules) { newHorizonsHeroes::validateArtifactManaRegenerationSerialization(rules, supported); });
-}
-
 void CMap::validateNewHorizonsGlyphsOfFearSerialization(bool supported) const
 {
 	if(gameSettings)

@@ -264,8 +264,6 @@ void CGameState::serializeWorldCapabilitiesAndMasteries(Handler & h)
 			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldCapability> candidate;
 			h & candidate;
 			newHorizonsHeroes::validateArmyCommandSerialization(candidate);
-			newHorizonsHeroes::validateArtifactManaRegenerationSerialization(candidate,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 			newHorizonsHeroes::validateGlyphsOfFearSerialization(candidate,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 			newHorizonsHeroes::validateCapabilityRules(candidate, false);

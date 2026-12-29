@@ -129,12 +129,6 @@ public:
 			getAllOverrides()["heroes"]["newHorizons"], supported);
 	}
 
-	void validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
-	{
-		newHorizonsHeroes::validateArtifactManaRegenerationSerialization(
-			getAllOverrides()["heroes"]["newHorizonsCapabilities"], supported);
-	}
-
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const
 	{
 		newHorizonsHeroes::validateGlyphsOfFearSerialization(
@@ -272,8 +266,6 @@ private:
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-		newHorizonsHeroes::validateArtifactManaRegenerationSerialization(overrides["heroes"]["newHorizonsCapabilities"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 		newHorizonsHeroes::validateGlyphsOfFearSerialization(overrides["heroes"]["newHorizonsCapabilities"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 		newHorizonsPlague::validateRuleSerialization(overrides["magic"]["newHorizons"],
@@ -348,8 +340,6 @@ private:
 		newHorizonsMagic::validateTravelDayEndSerialization(overrides["magic"]["newHorizons"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_WATER_WALK_DAY_END),
 			h.hasFeature(Handler::Version::NEW_HORIZONS_FLY_DAY_END));
-		newHorizonsHeroes::validateArtifactManaRegenerationSerialization(overrides["heroes"]["newHorizonsCapabilities"],
-			h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 		newHorizonsHeroes::validateGlyphsOfFearSerialization(overrides["heroes"]["newHorizonsCapabilities"],
 			h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 		newHorizonsHeroes::validateStartingDevelopmentSerialization(overrides["heroes"]["newHorizons"],

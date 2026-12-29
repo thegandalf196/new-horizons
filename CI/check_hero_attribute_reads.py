@@ -16,7 +16,7 @@ What a text check does not catch, stated plainly:
 
 * an attribute read here for a listed reason and later multiplied elsewhere;
 * a formula that rates a value twice (rating(rating(...)), or the inputs of an
-  Order, which CoefficientInputs::primary has rated already);
+  Order, whose data is written per point);
 * PRIMARY_SKILL bonuses collected through a selector built somewhere else;
 * weights per point that a script or an AI gives to a bonus, an item or a
   reward: they value what is granted and read no hero.
@@ -42,6 +42,7 @@ REVIEWED: dict[str, tuple[int, str]] = {
         2, "shows the hero's points to the player; the Soul Reliquary's gain is points too"),
     "client/battle/BattleHeroStatus.cpp": (3, "shows the hero's points to the player"),
     "client/battle/HeroInfoWindow.cpp": (4, "shows the hero's points to the player"),
+    "client/battle/NewHorizonsOrderPresentation.h": (2, "Orders' data is written per point"),
     "client/widgets/MiscWidgets.cpp": (8, "shows the hero's points to the player"),
     "client/windows/CExchangeWindow.cpp": (1, "shows the hero's points to the player"),
     "client/windows/CHeroWindow.cpp": (1, "shows the hero's points to the player"),
@@ -53,14 +54,16 @@ REVIEWED: dict[str, tuple[int, str]] = {
     "client/windows/KingdomHeroInfo.cpp": (1, "shows the hero's points to the player"),
     "client/windows/TentStatusPresentation.cpp": (1, "shows the points gained from souls"),
     "lib/BasicTypes.cpp": (1, "Defense of a creature, which has its own scale"),
+    "lib/battle/ConsecratedArms.cpp": (2, "Faith is counted from points"),
+    "lib/battle/HeroCommandCoefficient.cpp": (2, "Orders' data is written per point"),
+    "lib/battle/HeroCommandCompanions.cpp": (3, "Orders' data is written per point"),
     "lib/battle/MetamagicDoubleCast.cpp": (3, "computes and adds up points for one cast; the callers rate the sum"),
     "lib/battle/NewHorizonsCartEffects.cpp": (
         2, "keeps the points at battle start as the cap of points gained from souls; the callers rate the sum"),
     "lib/bonuses/BonusCache.h": (1, "the cache behind the getter"),
     "lib/callback/HeroPrimaryGrowth.cpp": (1, "growth of a level, in points"),
     "lib/caravan/PreparedCaravanArmy.cpp": (1, "passes points to manaLimitForKnowledge, which rates them"),
-    "lib/entities/hero/NewHorizonsConfluxAdventureSpecialties.cpp": (
-        1, "grants points and asks how many fit under the maximum"),
+    "lib/entities/hero/NewHorizonsMysticismRecovery.cpp": (1, "the Mana recovered is written per point"),
     "lib/entities/hero/NewHorizonsSwampSeerExperience.cpp": (2, "counts the points that a visit grants"),
     "lib/gameState/GameStatePackVisitor.cpp": (2, "compares an attribute before and after a change"),
     "lib/gameState/InfoAboutArmy.cpp": (2, "copies the hero's points for the windows"),
@@ -68,11 +71,12 @@ REVIEWED: dict[str, tuple[int, str]] = {
         16, "the getter itself, growth in points, points given to functions that rate them (effect power, Mana) and formulas of the original rules (strength, value carried to the next campaign scenario)"),
     "lib/mapObjects/HeroCommandProgression.cpp": (2, "counts the points that a level gave"),
     "lib/mapObjects/HeroPrimarySkill.cpp": (3, "changes the hero's own points"),
-    "lib/mapObjects/HeroPrimarySkillQueries.cpp": (6, "the getter itself: percentages of points give points"),
+    "lib/mapObjects/HeroPrimarySkillQueries.cpp": (4, "the getter itself: percentages of points give points"),
     "lib/mapObjects/ItemDay.cpp": (2, "difference of points passed to manaLimitForKnowledge, which rates them"),
     "lib/rewardable/Limiter.cpp": (1, "a map's condition is written in points"),
     "lib/rewardable/PrimaryAndExperienceRewardComponents.cpp": (1, "shows the points that a visit grants"),
     "lib/scripting/nativeMap/EventExpressions.cpp": (1, "a map's condition is written in points"),
+    "lib/spells/MetamagicDoubleCastCompletion.cpp": (2, "the ward's strength is written per point"),
     "server/HeroLevelUpPreparation.cpp": (2, "counts the points that a level gave"),
 }
 

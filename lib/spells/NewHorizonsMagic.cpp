@@ -942,13 +942,17 @@ void validateRules(const JsonNode & rules)
 		const auto & spellPoints = rules["spellPoints"];
 		require(version >= DIRECT_DAMAGE_RULESET_VERSION, "Spell Points require magic rules v2 or later");
 		require(spellPoints.isStruct(), "Spell Points object");
-		fields(spellPoints, {"rulesetVersion", "intelligenceMaximumPercent"});
+		fields(spellPoints, {"rulesetVersion", "manaPerKnowledge", "recoveryPerKnowledge",
+			"mysticismRecoveryPercent", "intelligenceMaximumPercent"});
 		require(spellPoints["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& integer(spellPoints["rulesetVersion"], SPELL_POINTS_RULESET_VERSION, SPELL_POINTS_RULESET_VERSION),
 			"Spell Points rulesetVersion");
 		require(spellPoints["intelligenceMaximumPercent"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& integer(spellPoints["intelligenceMaximumPercent"], 100, 1000),
 			"Spell Points intelligenceMaximumPercent");
+		require(integer(spellPoints["manaPerKnowledge"], 1, 1000), "Spell Points manaPerKnowledge");
+		require(integer(spellPoints["recoveryPerKnowledge"], 0, 1000), "Spell Points recoveryPerKnowledge");
+		require(integer(spellPoints["mysticismRecoveryPercent"], 100, 1000), "Spell Points mysticismRecoveryPercent");
 	}
 	if(rules.Struct().contains("mageGuildGeneration"))
 	{
@@ -1254,11 +1258,32 @@ bool spellPointRulesActive(const JsonNode & rules)
 		&& integer(spellPoints["intelligenceMaximumPercent"], 100, 1000);
 }
 
+namespace
+{
+int32_t spellPointsValue(const JsonNode & rules, const std::string & key, int32_t fallback)
+{
+	return spellPointRulesActive(rules) ? static_cast<int32_t>(rules["spellPoints"][key].Integer()) : fallback;
+}
+}
+
 int32_t spellPointsIntelligenceMaximumPercent(const JsonNode & rules)
 {
-	return spellPointRulesActive(rules)
-		? static_cast<int32_t>(rules["spellPoints"]["intelligenceMaximumPercent"].Integer())
-		: SPELL_POINTS_INTELLIGENCE_MAXIMUM_PERCENT;
+	return spellPointsValue(rules, "intelligenceMaximumPercent", SPELL_POINTS_INTELLIGENCE_MAXIMUM_PERCENT);
+}
+
+int32_t spellPointsManaPerKnowledge(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "manaPerKnowledge", SPELL_POINTS_MANA_PER_KNOWLEDGE);
+}
+
+int32_t spellPointsRecoveryPerKnowledge(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "recoveryPerKnowledge", SPELL_POINTS_RECOVERY_PER_KNOWLEDGE);
+}
+
+int32_t spellPointsMysticismRecoveryPercent(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "mysticismRecoveryPercent", SPELL_POINTS_MYSTICISM_RECOVERY_PERCENT);
 }
 
 std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity)

@@ -49,12 +49,15 @@ constexpr int DIRECT_DAMAGE_RULESET_VERSION = 2;
 constexpr int SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION = 3;
 constexpr int CURRENT_RULESET_VERSION = SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
 constexpr int MORALE_RULESET_VERSION = 1;
-constexpr int SPELL_POINTS_RULESET_VERSION = 1;
+constexpr int SPELL_POINTS_RULESET_VERSION = 2;
 constexpr int MAGE_GUILD_GENERATION_RULESET_VERSION = 1;
 constexpr int SPELL_POWER_COEFFICIENT_BASIS_POINTS = 10'000;
 constexpr int SPELLCRAFT_ARCANE_FOCUS_BONUS_PERCENT = 20;
 constexpr int SPELLCRAFT_GRAND_FORMULA_MULTIPLIER_PERCENT = 150;
 constexpr int SPELL_POINTS_INTELLIGENCE_MAXIMUM_PERCENT = 130;
+constexpr int SPELL_POINTS_MANA_PER_KNOWLEDGE = 10;
+constexpr int SPELL_POINTS_RECOVERY_PER_KNOWLEDGE = 1;
+constexpr int SPELL_POINTS_MYSTICISM_RECOVERY_PERCENT = 200;
 constexpr int BLESS_BASE_DURATION = 2;
 constexpr int BLESS_MAX_DURATION = 4;
 constexpr int BLESS_SPELL_POWER_DURATION_DIVISOR = 80;
@@ -165,6 +168,12 @@ DLL_LINKAGE void validateRules(const JsonNode & rules);
 DLL_LINKAGE bool spellPointRulesActive(const JsonNode & rules);
 /// Saved Intelligence capacity multiplier for the opted-in Spell Point rules.
 DLL_LINKAGE int32_t spellPointsIntelligenceMaximumPercent(const JsonNode & rules);
+/// Maximum Mana that a point of Knowledge gives, before Skills and perks.
+DLL_LINKAGE int32_t spellPointsManaPerKnowledge(const JsonNode & rules);
+/// Mana that a point of Knowledge recovers each day.
+DLL_LINKAGE int32_t spellPointsRecoveryPerKnowledge(const JsonNode & rules);
+/// The recovery from Knowledge with the Mysticism perk, percent of the ordinary one.
+DLL_LINKAGE int32_t spellPointsMysticismRecoveryPercent(const JsonNode & rules);
 /// True when the supplied saved battle snapshot uses New Horizons magic.
 /// This is intentionally state-backed; installed content alone must not alter
 /// legacy saves.

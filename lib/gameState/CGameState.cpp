@@ -2049,13 +2049,6 @@ void CGameState::validateNewHorizonsRemainingSpellSpecialtySerialization(bool su
 		map->validateNewHorizonsRemainingSpellSpecialtySerialization(supported);
 }
 
-void CGameState::validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
-{
-	newHorizonsHeroes::validateArtifactManaRegenerationSerialization(heroCapabilityRules, supported);
-	if(map)
-		map->validateNewHorizonsArtifactManaRegenerationSerialization(supported);
-}
-
 void CGameState::validateNewHorizonsGlyphsOfFearSerialization(bool supported) const
 {
 	newHorizonsHeroes::validateGlyphsOfFearSerialization(heroCapabilityRules, supported);

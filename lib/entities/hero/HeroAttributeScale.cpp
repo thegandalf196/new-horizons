@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "HeroAttributeScale.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../spells/NewHorizonsMagic.h"
 #include <algorithm>
 #include <limits>
 
@@ -25,7 +26,7 @@ int rating(const CGHeroInstance & hero, int points)
 
 int knowledgeMana(const CGHeroInstance & hero, int knowledge)
 {
-	return scaled(hero, knowledge, MANA_PER_KNOWLEDGE);
+	return scaled(hero, knowledge, newHorizonsMagic::spellPointsManaPerKnowledge(hero.getMagicRules()));
 }
 
 int rating(const CGHeroInstance & hero, PrimarySkill attribute)

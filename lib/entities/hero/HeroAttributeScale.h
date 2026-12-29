@@ -25,14 +25,13 @@ inline constexpr int RATING_PER_POINT = 20;
 /// divisor is counted in these steps: a hero has two for each point, a creature one for each
 /// point of its own spell power.
 inline constexpr int POWER_STEPS_PER_POINT = 2;
-/// Maximum Mana that a point of Knowledge gives such a hero, before Skills and perks.
-inline constexpr int MANA_PER_KNOWLEDGE = 10;
 
 /// Rating of so many points of any one attribute. A hero of the original rules has its
 /// points as the rating, because those formulas are written for them.
 DLL_LINKAGE int rating(const CGHeroInstance & hero, int points);
 /// Rating of the hero's current attribute, with items and temporary bonuses.
 DLL_LINKAGE int rating(const CGHeroInstance & hero, PrimarySkill attribute);
-/// Maximum Mana from so many points of Knowledge; Mana has a scale of its own.
+/// Maximum Mana from so many points of Knowledge, before Skills and perks. The captured magic
+/// rules say how much a point gives; Mana has a scale of its own.
 DLL_LINKAGE int knowledgeMana(const CGHeroInstance & hero, int knowledge);
 }
