@@ -3,6 +3,7 @@
 #include "HeroStance.h"
 #include "BattleInfo.h"
 #include "HeroOrderEffects.h"
+#include "NewHorizonsCommandResources.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsWarcast.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -15,6 +16,14 @@ void dropRecord(SideInBattle & side)
 	side.activeOrder = side.orderStates.empty() ? HeroCommand::NONE : side.orderStates.back().command;
 }
 
+void captureLastingModifiers(HeroOrderState & order, const CGHeroInstance & hero, int heroMorale)
+{
+	order.heroicSpiritEfficiencyBonusPercent = newHorizonsCommand::heroicSpiritEfficiency(&hero, heroMorale);
+	const auto passive = newHorizonsPassiveDivineMandate::capturePolicy(&hero);
+	if(passive.rank != 0)
+		order.passiveDivineMandate = passive;
+}
+
 void validate(const SideInBattle & side, bool commandsEnabled)
 {
 	if(side.stance != HeroCommand::NONE && (!commandsEnabled || !heroCommands::isStance(side.stance)))
@@ -22,6 +31,31 @@ void validate(const SideInBattle & side, bool commandsEnabled)
 	for(const auto & order : side.orderStates)
 		if(heroCommands::isStance(order.command) && order.command != side.stance)
 			throw std::runtime_error("A battle side has the record of a stance that is not in force");
+}
+}
+
+namespace heroCommands
+{
+int finalPercent(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand command, int own, int warcastPercent)
+{
+	const int added = addedPercent(rules, hero, command);
+	const int percent = std::clamp(newHorizonsWarcast::scaled(own + added, warcastPercent), 0, percentCap(rules, command) + added);
+	return command == HeroCommand::STAND_READY ? newHorizonsCombatSkills::bracePreemptivePercent(percent, &hero) : percent;
+}
+
+std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand stance)
+{
+	if(!isStance(stance) || !supportedByRules(rules, stance))
+		return {};
+	HeroOrderState order;
+	order.command = stance;
+	heroStance::captureLastingModifiers(order, hero, hero.moraleVal());
+	CommandValues result;
+	result.percent = finalPercent(rules, hero, stance,
+		coefficient(percentFormula(rules, stance), hero, order.divineMandateEfficiencyBonusPercent()));
+	result.cap = percentCap(rules, stance) + addedPercent(rules, hero, stance);
+	result.pricePercent = pricePercent(rules, stance);
+	return result;
 }
 }
 
@@ -82,11 +116,8 @@ int CBattleInfoCallback::battleHeroCommandPercent(const CGHeroInstance * hero, c
 	if(!hero || !getBattle() || !heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), order.command))
 		return 0;
 	const auto & rules = getBattle()->getHeroCommandRules();
-	const int added = heroCommands::addedPercent(rules, *hero, order.command);
 	const int own = heroOrderCoefficient(heroCommands::percentFormula(rules, order.command), hero, &order, recipient);
-	const int percent = std::clamp(newHorizonsWarcast::scaled(own + added, order.warcastPercentFor(recipient)),
-		0, heroCommands::percentCap(rules, order.command) + added);
-	return order.command == HeroCommand::STAND_READY ? newHorizonsCombatSkills::bracePreemptivePercent(percent, hero) : percent;
+	return heroCommands::finalPercent(rules, *hero, order.command, own, order.warcastPercentFor(recipient));
 }
 
 std::optional<heroCommands::CommandValues> CBattleInfoCallback::battleGetCommandValues(BattleSide side,

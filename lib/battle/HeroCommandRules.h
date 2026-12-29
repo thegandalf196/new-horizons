@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include <optional>
 
 class CGHeroInstance;
 class JsonNode;
@@ -30,4 +31,13 @@ struct DLL_LINKAGE CommandValues
 	int pricePercent = 0; ///< what a stance costs; 0 for an Order
 	bool operator==(const CommandValues &) const = default;
 };
+
+/// What a command gives after everything that adds to its formula's value `own`, and with its cap.
+DLL_LINKAGE int finalPercent(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand command,
+	int own, int warcastPercent = 0);
+/// Outside battle: what this stance would give and cost the hero's army when a battle begins in it, by the
+/// rules that the hero carries or the game has. Empty when they have no such stance. In battle, ask
+/// CBattleInfoCallback::battleGetCommandValues.
+DLL_LINKAGE std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const CGHeroInstance & hero,
+	HeroCommand stance);
 }

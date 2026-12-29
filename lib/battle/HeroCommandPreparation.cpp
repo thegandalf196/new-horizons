@@ -11,6 +11,7 @@
 #include "IBattleState.h"
 #include "CUnitState.h"
 #include "NewHorizonsDivineMandate.h"
+#include "HeroStance.h"
 #include "NewHorizonsIronWill.h"
 #include "NewHorizonsSwiftRebirth.h"
 #include "NewHorizonsWarcast.h"
@@ -85,15 +86,12 @@ void CBattleInfoCallback::battleCaptureHeroOrderModifiers(BattleSide side, HeroO
 	const auto command = result.command;
 	const auto * hero = battleGetFightingHero(side);
 	const auto allowance = battleGetOrderActionAllowance(side);
-	result.heroicSpiritEfficiencyBonusPercent = newHorizonsCommand::heroicSpiritEfficiency(hero, battleGetHeroMorale(side));
+	heroStance::captureLastingModifiers(result, *hero, battleGetHeroMorale(side));
 	if(chosenNow)
 	{
 		result.battlePlanEfficiencyBonusPercent = newHorizonsWarfare::battlePlanBonus(*this, side);
 		result.staffbreakerEfficiencyBonusPercent = newHorizonsStaffbreaker::orderEfficiencyBonusPercent(*this, side);
 	}
-	const auto passive = newHorizonsPassiveDivineMandate::capturePolicy(hero);
-	if(passive.rank != 0)
-		result.passiveDivineMandate = passive;
 	if(chosenNow && allowance && allowance->allowance == HeroActionAllowanceState::AllowanceKind::ORDER
 		&& allowance->source == HeroActionAllowanceState::GrantSource::DIVINE_MANDATE)
 	{
