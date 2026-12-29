@@ -107,6 +107,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::vector<std::shared_ptr<LRClickableAreaWText>> provisionalAbilityAreas;
 	std::array<std::vector<std::shared_ptr<CLabel>>, 8> provisionalAbilityLabels;
 	std::array<std::vector<std::shared_ptr<CAnimImage>>, 8> provisionalAbilityIcons;
+	std::array<std::vector<std::shared_ptr<CIntObject>>, 8> lentPerkFrames;
 	std::vector<std::shared_ptr<CLabel>> growthValues;
 	std::vector<std::shared_ptr<CIntObject>> capabilityIcons;
 	std::shared_ptr<CLabel> movementValue;

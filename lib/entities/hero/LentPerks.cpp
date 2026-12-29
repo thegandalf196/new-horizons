@@ -32,7 +32,7 @@ const CSelector & fromItem()
 	return result;
 }
 
-/// Calls the visitor with every perk that is lent now, until it returns true.
+/// Calls the visitor with the bonus of every perk that is lent now, until it returns true.
 template<typename Visitor>
 bool anyLent(const CGHeroInstance & hero, const Visitor & visitor)
 {
@@ -46,7 +46,7 @@ bool anyLent(const CGHeroInstance & hero, const Visitor & visitor)
 		if(bonus->source == BonusSource::ARTIFACT && bonus->parameters && bonus->parameters->toNumber() == 1
 			&& newHorizonsItemDay::beginsTomorrow(hero, bonus->sid.as<ArtifactID>()))
 			continue;
-		if(visitor(bonus->stacking))
+		if(visitor(*bonus))
 			return true;
 	}
 	return false;
@@ -60,23 +60,37 @@ std::string skillOf(const std::string & perkId)
 
 bool lends(const CGHeroInstance & hero, const newHorizonsHeroes::PerkId & perk)
 {
-	return anyLent(hero, [&hero, &perk](const std::string & perkId) { return hero.getPerkId(skillOf(perkId), perkId) == perk; });
+	return anyLent(hero, [&hero, &perk](const Bonus & lent) { return hero.getPerkId(skillOf(lent.stacking), lent.stacking) == perk; });
 }
 
 bool lends(const CGHeroInstance & hero, const std::string & perkId)
 {
-	return anyLent(hero, [&perkId](const std::string & lent) { return lent == perkId; });
+	return anyLent(hero, [&perkId](const Bonus & lent) { return lent.stacking == perkId; });
 }
 
 std::vector<std::string> workingOf(const CGHeroInstance & hero, const std::string & skillId)
 {
 	std::vector<std::string> result;
-	anyLent(hero, [&](const std::string & perkId)
+	anyLent(hero, [&](const Bonus & lent)
 	{
+		const std::string & perkId = lent.stacking;
 		if(skillOf(perkId) == skillId && hero.hasActivePerk(skillId, perkId)
 			&& !hero.getPerkState().hasSelection(skillId, perkId) && !vstd::contains(result, perkId))
 			result.push_back(perkId);
 		return false;
+	});
+	return result;
+}
+
+ArtifactID lendingItem(const CGHeroInstance & hero, const std::string & perkId)
+{
+	ArtifactID result = ArtifactID::NONE;
+	anyLent(hero, [&](const Bonus & lent)
+	{
+		if(lent.stacking != perkId)
+			return false;
+		result = lent.source == BonusSource::ARTIFACT ? lent.sid.as<ArtifactID>() : choosingItem(hero);
+		return true;
 	});
 	return result;
 }

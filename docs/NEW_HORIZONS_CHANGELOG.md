@@ -27,6 +27,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the flies burst from the dead. When they took the hex it was going to, the attack was refused.
   It now chooses once they are there.
 - **Frailty has the look and sound of a weakening curse.** It borrowed the effect of an unrelated spell.
+- **A perk lent by an item now looks different from a learned one.** It has a green frame and a green name,
+  stands in the last free slot with the words "Slot free", and its right-click text names the item.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

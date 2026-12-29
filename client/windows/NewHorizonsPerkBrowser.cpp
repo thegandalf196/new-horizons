@@ -6,6 +6,7 @@
 #include "NewHorizonsPerkBrowser.h"
 
 #include "CMessage.h"
+#include "HeroPerkSlotPresentation.h"
 #include "InfoWindows.h"
 #include "NewHorizonsPerkHelp.h"
 #include "NewHorizonsSylvanHybridPerkIcons.h"
@@ -145,12 +146,13 @@ std::string perkHelpText(const CGHeroInstance & hero, const std::string & skillI
 	const auto evaluation = newHorizonsPerkAvailability::evaluatePerk(
 		hero.getPerkState(), skillId, hero.getPerkSkillRank(skillId), perk);
 	const auto effectStatus = implementationStatus(perk);
+	// A lent perk says so first: the popup may need scrolling to show its end.
+	const bool lent = !hero.getPerkState().hasSelection(skillId, perk.id) && newHorizonsLentPerks::lends(hero, perk.id);
 	return newHorizonsPerkHelp::format(&hero, skillId, perk.name,
 		newHorizonsPerkHelp::tierName(perk.requiredRank), perk.description)
+		+ (lent ? "\n\n" + lentPerkLook::explanation(hero, perk.id) : std::string())
 		+ "\n\n" + newHorizonsPerkAvailability::explanation(evaluation, newHorizonsPerkHelp::skillName(&hero, skillId))
-		+ "\nImplementation: " + effectStatus + ". This browser is read-only; it does not unlock perks."
-		+ (!hero.getPerkState().hasSelection(skillId, perk.id) && newHorizonsLentPerks::lends(hero, perk.id)
-			? "\n\n" + LIBRARY->generaltexth->translate("new-horizons.artifact.perkLent") : std::string());
+		+ "\nImplementation: " + effectStatus + ". This browser is read-only; it does not unlock perks.";
 }
 
 /// The perk, and the question whether the item that the hero wears shall lend it.
@@ -163,20 +165,24 @@ std::string perkChoiceQuestion(const CGHeroInstance & hero, const newHorizonsHer
 }
 
 /// One perk: icon and name directly on the column.  A learned perk gets the
-/// Heroes III gold selection frame and a gold name; the rest stay plain.
+/// Heroes III gold selection frame and a gold name, a perk that works only
+/// because an item lends it gets both in green; the rest stay plain.
 void addPerkRow(std::vector<std::shared_ptr<CIntObject>> & elements, const CGHeroInstance & hero,
 	const std::string & skillId, const newHorizonsHeroes::PerkDefinition & perk, const Rect & row)
 {
 	const auto & perkState = hero.getPerkState();
-	const bool learned = perkState.hasSelection(skillId, perk.id) || newHorizonsLentPerks::lends(hero, perk.id);
-	if(learned)
+	const bool learned = perkState.hasSelection(skillId, perk.id);
+	const bool lent = vstd::contains(newHorizonsLentPerks::workingOf(hero, skillId), perk.id);
+	if(lent)
+		elements.push_back(std::make_shared<TransparentFilledRectangle>(row, lentPerkLook::FILL, lentPerkLook::FRAME));
+	else if(learned)
 		elements.push_back(std::make_shared<TransparentFilledRectangle>(row, ColorRGBA(231, 194, 86, 28),
 			ColorRGBA(231, 194, 86, 255)));
 	elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin(newHorizonsHybridCapturedPerkIcon(perk.id, perk.name, perkState.getRules())), 0,
 		Rect(row.x + 3, row.y + (row.h - PERK_ICON) / 2, PERK_ICON, PERK_ICON)));
 	const int nameLeft = row.x + PERK_ICON + 9;
 	elements.push_back(std::make_shared<CMultiLineLabel>(Rect(nameLeft, row.y + 2, row.x + row.w - nameLeft - 3, row.h - 4),
-		FONT_SMALL, ETextAlignment::CENTERLEFT, learned ? Colors::YELLOW : Colors::WHITE, perk.name));
+		FONT_SMALL, ETextAlignment::CENTERLEFT, lent ? lentPerkLook::NAME : learned ? Colors::YELLOW : Colors::WHITE, perk.name));
 
 	auto parentSkill = newHorizonsPerkHelp::skillEntity(skillId);
 	const int skillRank = std::clamp(hero.getPerkSkillRank(skillId), 1, 3);

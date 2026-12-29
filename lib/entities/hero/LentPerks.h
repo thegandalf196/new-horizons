@@ -16,6 +16,8 @@ DLL_LINKAGE bool lends(const CGHeroInstance & hero, const newHorizonsHeroes::Per
 DLL_LINKAGE bool lends(const CGHeroInstance & hero, const std::string & perkId);
 /// The perks of this Skill that work now only because an item lends them.
 DLL_LINKAGE std::vector<std::string> workingOf(const CGHeroInstance & hero, const std::string & skillId);
+/// The item that lends this perk now, or none.
+DLL_LINKAGE ArtifactID lendingItem(const CGHeroInstance & hero, const std::string & perkId);
 
 /// Whether a worn item lets the hero choose a perk, and the hero has not yet chosen one this week.
 DLL_LINKAGE bool mayChoose(const CGHeroInstance & hero);

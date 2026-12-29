@@ -22,6 +22,7 @@
 #include "../render/IFont.h"
 #include "../render/IRenderHandler.h"
 #include "../widgets/CComponentHolder.h"
+#include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
@@ -209,6 +210,8 @@ void ExchangeHeroPanel::createSkills()
 		for(size_t ability = 0; ability < 3; ++ability)
 		{
 			const int x = left + SKILL_NAME_WIDTH + 2 + static_cast<int>(ability) * (PERK_SLOT_WIDTH + 2);
+			skill.lentPerkFrames[ability] = std::make_shared<TransparentFilledRectangle>(Rect(x, y + 2, PERK_SLOT_WIDTH, PERK_SLOT_WIDTH),
+				lentPerkLook::FILL, lentPerkLook::FRAME);
 			skill.perkIcons[ability] = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_perk_neutral"), 0, Rect(x + 2, y + 4, 28, 28));
 			skill.perkIcons[ability]->setScale(Point(28, 28));
 			skill.perkAreas[ability] = std::make_shared<LRClickableAreaWText>(Rect(x, y + 2, PERK_SLOT_WIDTH, PERK_SLOT_WIDTH), "");
@@ -340,6 +343,7 @@ void ExchangeHeroPanel::refreshSkills()
 			if(slot.icon)
 				skill.perkIcons[ability]->setAnimationPath(AnimationPath::builtin(*slot.icon), 0);
 			skill.perkIcons[ability]->setEnabled(slot.icon.has_value());
+			skill.lentPerkFrames[ability]->setEnabled(slot.lent);
 			skill.perkAreas[ability]->text = slot.text;
 			skill.perkAreas[ability]->details = slot.details;
 			skill.perkAreas[ability]->hoverText = slot.hint;

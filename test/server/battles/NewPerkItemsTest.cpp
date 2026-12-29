@@ -2,9 +2,11 @@
 #include "StdInc.h"
 #include "ReworkedArtifactFixture.h"
 
+#include "../../../client/windows/NewHorizonsPerkAvailability.h"
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/entities/hero/LentPerks.h"
+#include "../../../lib/entities/hero/NewHorizonsFourOfferProgression.h"
 #include "../../../lib/mapObjects/ItemDay.h"
 #include "../../../lib/spells/ObstacleCasterProxy.h"
 #include "../../../server/battles/ItemVictoryRewards.h"
@@ -46,6 +48,97 @@ TEST_F(NewPerkItemsTest, AnItemLendsItsPerkToAHeroWithTheSkill)
 	EXPECT_TRUE(newHorizonsLentPerks::workingOf(*attackerSideHero, "new-horizons:offense").empty());
 	learn("new-horizons:offense", 2);
 	EXPECT_TRUE(breakthrough());
+}
+
+class LentPerkLearningTest : public NewPerkItemsTest
+{
+protected:
+	const std::string spellcraft = "new-horizons:spellcraft";
+	const std::string lent = "new-horizons:spellcraft.arcaneFocus";
+	const std::string other = "new-horizons:spellcraft.concentration";
+
+	/// Basic Spellcraft and no perk of it yet.
+	void startWithSpellcraft()
+	{
+		startGame();
+		learn("new-horizons:spellcraft", 1);
+		ASSERT_EQ(learned(), 0);
+	}
+
+	void wearWand() { giveArtifact(attackerSideHero, item("new-horizons:hazelWand"), ArtifactPosition::RIGHT_HAND); }
+
+	bool works(const std::string & perk) const { return attackerSideHero->hasActivePerk(spellcraft, perk); }
+
+	std::ptrdiff_t learned() const
+	{
+		return std::ranges::count(attackerSideHero->getPerkState().getSelected(), spellcraft, &newHorizonsHeroes::PerkSelection::skillId);
+	}
+
+	/// What the perk browser calls available.
+	std::vector<std::string> available() const
+	{
+		std::vector<std::string> result;
+		const auto & state = attackerSideHero->getPerkState();
+		for(const auto & perk : state.findSkill(spellcraft)->perks)
+			if(newHorizonsPerkAvailability::evaluatePerk(state, spellcraft, 1, perk).status == newHorizonsPerkAvailability::Status::AVAILABLE)
+				result.push_back(perk.id);
+		return result;
+	}
+
+	/// What the next level can offer.
+	std::vector<std::string> offered() const
+	{
+		std::vector<std::string> result;
+		for(const auto & candidate : newHorizonsHeroes::fourOfferCandidates(*gameState(), *attackerSideHero))
+			for(const auto & perk : candidate.perks)
+				if(perk.selection.skillId == spellcraft)
+					result.push_back(perk.selection.perkId);
+		return result;
+	}
+};
+
+TEST_F(LentPerkLearningTest, ALentPerkLeavesEveryBasicPerkToLearn)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithSpellcraft());
+	const auto availableBefore = available();
+	const auto offeredBefore = offered();
+	EXPECT_TRUE(vstd::contains(offeredBefore, lent));
+	EXPECT_TRUE(vstd::contains(offeredBefore, other));
+
+	wearWand();
+	ASSERT_TRUE(works(lent));
+	EXPECT_EQ(newHorizonsLentPerks::lendingItem(*attackerSideHero, lent), item("new-horizons:hazelWand"));
+	EXPECT_EQ(newHorizonsLentPerks::lendingItem(*attackerSideHero, other), ArtifactID(ArtifactID::NONE));
+	EXPECT_EQ(available(), availableBefore);
+	EXPECT_EQ(offered(), offeredBefore);
+	EXPECT_EQ(learned(), 0);
+}
+
+TEST_F(LentPerkLearningTest, AnotherPerkLearnedBesideALentOneStays)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithSpellcraft());
+	wearWand();
+	attackerSideHero->applyPerkSelection({spellcraft, other});
+	EXPECT_EQ(learned(), 1);
+	EXPECT_TRUE(works(lent));
+	EXPECT_TRUE(works(other));
+	EXPECT_EQ(newHorizonsLentPerks::workingOf(*attackerSideHero, spellcraft), std::vector<std::string>{lent});
+	const auto offeredWithWand = offered();
+	takeOff(ArtifactPosition::RIGHT_HAND);
+	EXPECT_FALSE(works(lent)) << "only the wand lent it";
+	EXPECT_TRUE(works(other));
+	EXPECT_EQ(offered(), offeredWithWand) << "the wand changes nothing in what comes next";
+}
+
+TEST_F(LentPerkLearningTest, TheLentPerkItselfCanBeLearned)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithSpellcraft());
+	wearWand();
+	attackerSideHero->applyPerkSelection({spellcraft, lent});
+	EXPECT_EQ(learned(), 1);
+	EXPECT_TRUE(newHorizonsLentPerks::workingOf(*attackerSideHero, spellcraft).empty()) << "a learned perk is not shown as lent";
+	takeOff(ArtifactPosition::RIGHT_HAND);
+	EXPECT_TRUE(works(lent)) << "now the hero knows it";
 }
 
 TEST_F(NewPerkItemsTest, ThePerkOfTheSandalsBeginsAtDawn)

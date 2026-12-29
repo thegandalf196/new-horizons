@@ -37,6 +37,7 @@ class ExchangeHeroPanel : public CIntObject
 		std::shared_ptr<CLabel> rank;
 		std::shared_ptr<CLabel> name;
 		std::array<std::shared_ptr<CAnimImage>, 3> perkIcons;
+		std::array<std::shared_ptr<CIntObject>, 3> lentPerkFrames;
 		std::array<std::shared_ptr<LRClickableAreaWText>, 3> perkAreas;
 	};
 

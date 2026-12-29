@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "CHeroWindow.h"
 #include "HeroExperienceBar.h"
+#include "HeroPerkSlotPresentation.h"
 #include "HeroWindowLabelText.h"
 #include "HeroStatRowLayout.h"
 #include "NewHorizonsPerkBrowser.h"
@@ -22,6 +23,7 @@
 #include "../gui/TextAlignment.h"
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
+#include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/HeroChoiceMarker.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
@@ -170,6 +172,10 @@ void CHeroWindow::configureNewHorizonsLayout()
 			move(area, Point(x, y));
 			area->disable();
 			provisionalAbilityAreas.push_back(area);
+			auto lentFrame = std::make_shared<TransparentFilledRectangle>(Rect(x, y, 98, 36), lentPerkLook::FILL, lentPerkLook::FRAME);
+			move(lentFrame, Point(x, y));
+			lentFrame->disable();
+			lentPerkFrames[i].push_back(lentFrame);
 			auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_perk_neutral"), 0, Rect(x + 4, y + 4, 28, 28));
 			icon->setScale(Point(28, 28));
 			move(icon, Point(x + 4, y + 4));
@@ -301,6 +307,9 @@ void CHeroWindow::restoreLegacyLayout()
 	for(const auto & icons : provisionalAbilityIcons)
 		for(const auto & icon : icons)
 			icon->disable();
+	for(const auto & frames : lentPerkFrames)
+		for(const auto & frame : frames)
+			frame->disable();
 	for(const auto & icon : capabilityIcons)
 		icon->disable();
 	if(movementArea)

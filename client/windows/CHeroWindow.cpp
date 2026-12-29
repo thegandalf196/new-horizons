@@ -310,8 +310,12 @@ void CHeroWindow::refreshPerkRow(size_t g, int offset)
 		const auto & cellLabels = provisionalAbilityLabels[g];
 		const auto labelIndex = ability * 3;
 		const auto slot = heroPerkSlotView(*curHero, g + offset, ability);
+		// Three lines of text need the whole height of the cell.
+		const std::array<int, 3> lines = slot.lent ? std::array{12, 1, 23} : std::array{11, 2, 20};
 		for(size_t label = 0; label < 3; ++label)
 		{
+			cellLabels.at(labelIndex + label)->moveTo(area->pos.topLeft() + Point(36, lines[label]));
+			cellLabels.at(labelIndex + label)->color = slot.lent && label < 2 ? lentPerkLook::NAME : Colors::WHITE;
 			cellLabels.at(labelIndex + label)->setText(slot.captions[label]);
 			cellLabels.at(labelIndex + label)->setEnabled(!slot.captions[label].empty());
 		}
@@ -319,6 +323,7 @@ void CHeroWindow::refreshPerkRow(size_t g, int offset)
 		area->details = slot.details;
 		area->hoverText = slot.hint;
 		area->setEnabled(slot.shown);
+		lentPerkFrames[g][ability]->setEnabled(slot.lent);
 		if(slot.icon)
 			provisionalAbilityIcons[g][ability]->setAnimationPath(AnimationPath::builtin(*slot.icon), 0);
 		provisionalAbilityIcons[g][ability]->setEnabled(slot.icon.has_value());
