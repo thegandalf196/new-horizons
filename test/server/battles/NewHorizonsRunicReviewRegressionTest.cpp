@@ -17,7 +17,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, HandOfFatePrimaryReturnsItsOwnShare
 	EXPECT_EQ(dwarf->getAvailableHealth(), nativeHealth - dealt);
 	// The only other stack takes the spill (half of what the primary took) and the return.
 	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - dealt / 2 - (70 - dealt));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 	EXPECT_EQ(server.castsOf(spell).size(), 1u);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound()).heroActions, 0u);
 }

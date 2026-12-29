@@ -155,10 +155,10 @@ TEST_F(EngagementLiteralRulesTest, LuckWidensTheRangeAndSaysSo)
 TEST_F(EngagementLiteralRulesTest, BraceStrikesAChargingAttackerFirst)
 {
 	startGame();
-	heroDefense(defenderSideHero, 20);
+	heroDefense(defenderSideHero, 1);
 	begin();
-	// Brace!, hero Defense 20: an attacker that moved 3 hexes or more is struck first for
-	// 50% + 0.25% x 20 = 55% of normal damage; the ordinary answer follows. 10 Swordsmen walk 6
+	// Brace!, hero Defense 1: an attacker that moved 3 hexes or more is struck first for
+	// 50% + 5% x 1 = 55% of normal damage; the ordinary answer follows. 10 Swordsmen walk 6
 	// hexes to 10 Swordsmen, 0.95 both ways.
 	// Least: 70 x 0.95 x 0.55 = 36, one dies, 264 left = 9 alive (top 24); 45 x 0.95 = 42, one
 	// dies, 258 left = 9 alive; 63 x 0.95 = 59 on a top of 24, 2 die.

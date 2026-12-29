@@ -14,6 +14,7 @@
 #include <array>
 #include <limits>
 
+// A divisor counts the two steps of a point of Spell Power: five is ten steps.
 TEST(NewHorizonsStormOfDaggersDamageTest, CanonicalCountsKeepIndependentPoolAndShareRounding)
 {
 	const std::array<int64_t, 5> totals{195, 224, 254, 283, 312};
@@ -22,20 +23,20 @@ TEST(NewHorizonsStormOfDaggersDamageTest, CanonicalCountsKeepIndependentPoolAndS
 	for(int32_t count = 1; count <= newHorizonsMagic::STORM_OF_DAGGERS_MAX_TARGETS; ++count)
 	{
 		SCOPED_TRACE(count);
-		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, 10000, 0, count, true), totals[count - 1]);
-		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, 10000, 0, count, false), shares[count - 1]);
+		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, 10000, 0, count, true), totals[count - 1]);
+		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, 10000, 0, count, false), shares[count - 1]);
 	}
 	EXPECT_NE(shares[2] * 3, totals[2]);
 }
 
 TEST(NewHorizonsStormOfDaggersDamageTest, HalfValuesAndTargetSharesNeverRoundThePoolFirst)
 {
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 1, 10, 10000, 0, 1, false), 47);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 1, 5, 10000, 0, 1, false), 47);
 	// Power3 creates49.5 before target scaling. Rounding that pool first gives
 	//58 instead of57; dividing the rounded57 by2 half-up gives29 instead of28.
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 3, 10, 10000, 0, 1, true), 50);
-	const auto total = spells::stormOfDaggersRoundedDamage(45, 15, 3, 10, 10000, 0, 2, true);
-	const auto share = spells::stormOfDaggersRoundedDamage(45, 15, 3, 10, 10000, 0, 2, false);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 3, 5, 10000, 0, 1, true), 50);
+	const auto total = spells::stormOfDaggersRoundedDamage(45, 15, 3, 5, 10000, 0, 2, true);
+	const auto share = spells::stormOfDaggersRoundedDamage(45, 15, 3, 5, 10000, 0, 2, false);
 	EXPECT_EQ(total, 57);
 	EXPECT_EQ(share, 28);
 	EXPECT_NE(share, (total + 1) / 2);
@@ -46,21 +47,21 @@ TEST(NewHorizonsStormOfDaggersDamageTest, CapturedCoefficientCastBonusesAndDivis
 	const std::array<int32_t, 4> coefficients{10000, 11500, 13000, 14500};
 	const std::array<int64_t, 4> expected{195, 218, 240, 263};
 	for(size_t index = 0; index < coefficients.size(); ++index)
-		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10,
+		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5,
 			coefficients[index], 0, 1, false), expected[index]);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, 12650, 25, 1, false), 282);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, 12650, 25, 3, true), 367);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, 12650, 25, 3, false), 122);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 100, 10000, 0, 1, false), 60);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 1, 10000, 0, 1, false), 1545);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, 12650, 25, 1, false), 282);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, 12650, 25, 3, true), 367);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, 12650, 25, 3, false), 122);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 50, 10000, 0, 1, false), 60);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 1, 10000, 0, 1, false), 795);
 }
 
 TEST(NewHorizonsStormOfDaggersDamageTest, SavedFormulaAndFixedBaseAreNotReplacedOrScaled)
 {
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(17, 4, 30, 10, 14599, 25, 1, false), 39);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(17, 4, 0, 10, 100000, 1000, 1, false), 17);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(17, 4, 30, 10, 0, 1000, 1, false), 17);
-	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(0, 0, 0, 10, 10000, 0, 1, false), 0);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(17, 4, 30, 5, 14599, 25, 1, false), 39);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(17, 4, 0, 5, 100000, 1000, 1, false), 17);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(17, 4, 30, 5, 0, 1000, 1, false), 17);
+	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(0, 0, 0, 5, 10000, 0, 1, false), 0);
 }
 
 TEST(NewHorizonsStormOfDaggersDamageTest, InvalidDomainsKeepZeroResultBeforeArithmetic)
@@ -76,10 +77,10 @@ TEST(NewHorizonsStormOfDaggersDamageTest, InvalidDomainsKeepZeroResultBeforeArit
 	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, -1, 10, 10000, 0, 1, false), 0);
 	EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 0, 10000, 0, 1, false), 0);
 	for(const int32_t coefficient : {-1, 100001})
-		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, coefficient, 0, 1, false), 0);
+		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, coefficient, 0, 1, false), 0);
 	for(const int32_t bonus : {-1, 1001})
 	{
-		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 10, 10000, bonus, 1, false), 0);
+		EXPECT_EQ(spells::stormOfDaggersRoundedDamage(45, 15, 100, 5, 10000, bonus, 1, false), 0);
 	}
 }
 

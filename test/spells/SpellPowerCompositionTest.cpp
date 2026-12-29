@@ -27,7 +27,7 @@ TEST(SpellPowerComposition, CoefficientEmpowerAndSpecialtyKeepOneFinalFloor)
 	EXPECT_EQ(scaleSpellPowerComponentWithCoefficientBasisPoints(19, 10, 10000, 10), 2);
 	EXPECT_EQ(scaleSpellPowerComponentWithCoefficientBasisPoints(20, 3, 14500, 25, 15), 13);
 	EXPECT_EQ(scaleSpellPowerComponentWithCoefficientBasisPoints(38, 10, 10000), 3);
-	const newHorizonsMagic::DirectDamageFormula formula{100, 20};
+	const newHorizonsMagic::DirectDamageFormula formula{100, 40};
 	EXPECT_EQ(formula.evaluateBasisPoints(0, 3, 14500, 25, 15), 100);
 	EXPECT_EQ(formula.evaluateBasisPoints(1, 3, 14500, 25, 15), 113);
 }

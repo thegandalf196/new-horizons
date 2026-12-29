@@ -266,7 +266,7 @@ TEST_F(ElementalAttunementCombatTest, OpponentObserverCannotReadHiddenProfileThr
 	const auto nativeFacts = battle::UnitEnvironmentQueries(authority).unitElementalAttunement(unit);
 	EXPECT_EQ(battle::UnitEnvironmentQueries(enemyView).unitElementalAttunement(unit), nativeFacts);
 	EXPECT_EQ(nativeFacts.meleeDamagePercent, 60);
-	EXPECT_EQ(nativeFacts.physicalReductionBasisPoints, 1200);
+	EXPECT_EQ(nativeFacts.physicalReductionBasisPoints, 1500);
 	// An ID is not authority to observe another occurrence's hidden policy.
 	const auto foreign = unit->acquireState();
 	ASSERT_EQ(foreign->unitId(), unit->unitId());

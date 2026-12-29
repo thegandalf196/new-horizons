@@ -42,7 +42,7 @@ protected:
 		auto & arrow = rules["spells"]["core:magicArrow"];
 		arrow["magicArrow"]["version"].Integer() = 1;
 		arrow["directDamage"]["base"].Integer() = 20;
-		arrow["directDamage"]["powerCoefficient"].Integer() = 10;
+		arrow["directDamage"]["powerCoefficient"].Integer() = 20;
 		ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
@@ -128,21 +128,21 @@ protected:
 }
 
 
-TEST_F(NewHorizonsMagicArrowChargeMechanics, WisdomDiscountsOnlyTheOrdinaryFourMana)
+TEST_F(NewHorizonsMagicArrowChargeMechanics, WisdomDiscountsOnlyTheOrdinaryCost)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	const auto mana = attackerSideHero->getManaAvailable();
-	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 3);
+	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 1);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 29);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 14);
 }
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, OldCheapChargeAffordabilityCannotSpendAnAction)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(200, 6));
-	// Six Mana paid for old q2; the redesigned q2 costs thirty.
+	ASSERT_NO_FATAL_FAILURE(prepare(200, 3));
+	// Three Mana would pay for a cheap second level; it costs fifteen.
 	rejectWithoutSpending(action(2));
 	rejectWithoutSpending(action(-1));
 	rejectWithoutSpending(action(6));
@@ -151,12 +151,12 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, OldCheapChargeAffordabilityCannotSp
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, StaleRawPowerCapacityIsRevalidated)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(160));
+	ASSERT_NO_FATAL_FAILURE(prepare(180));
 	spells::BattleCast original(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	original.setOvercharge(5);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(spell->battleMechanics(&original)->canBeCast(problem));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 8, ChangeValueMode::ABSOLUTE);
 	rejectWithoutSpending(action(5));
 }
 
@@ -188,7 +188,7 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, OverchargerAddsOnlyOneLegalLevel)
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto health = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(6)));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 140);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 70);
 	EXPECT_EQ(health - target->getAvailableHealth(), 1630);
 }
 
@@ -217,7 +217,7 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, EmpowerDoesNotTreatChargePaymentAsO
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	cast.setOvercharge(5);
 	EXPECT_EQ(spell->battleMechanics(&cast)->getEffectValue(), 1460);
-	EXPECT_EQ(spell->battleMechanics(&cast)->getTargetAwareManaCost({spells::Destination(target)}), 105);
+	EXPECT_EQ(spell->battleMechanics(&cast)->getTargetAwareManaCost({spells::Destination(target)}), 53);
 }
 
 
@@ -233,7 +233,7 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, UnchargedDefaultAndSchoolSpellcraft
 	const auto mechanics = spell->battleMechanics(&cast);
 	EXPECT_EQ(mechanics->getOvercharge(), 0);
 	EXPECT_EQ(mechanics->getEffectValue(), 397);
-	EXPECT_EQ(mechanics->getTargetAwareManaCost({spells::Destination(target)}), 4);
+	EXPECT_EQ(mechanics->getTargetAwareManaCost({spells::Destination(target)}), 2);
 	EXPECT_EQ(newHorizonsMagic::directSpellRawPotential(*attackerSideHero, *spell,
 		attackerSideHero->getMagicRules(), 200, 18850, 0), 397);
 }
@@ -302,7 +302,7 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, CreatureAbilityRetainsItsUnchargedC
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, EquippedScrollKeepsItsManualHeroRouteAndPaysTheCompleteChargePrice)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(200, 30, false, ArtifactPosition::MISC1));
+	ASSERT_NO_FATAL_FAILURE(prepare(200, 15, false, ArtifactPosition::MISC1));
 	ASSERT_FALSE(attackerSideHero->spellbookContainsSpell(ARROW));
 	ASSERT_TRUE(attackerSideHero->canCastThisSpell(spell));
 	const auto health = target->getAvailableHealth();
@@ -376,7 +376,7 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, AcceptedChargedSpellCanReflectWitho
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
 	EXPECT_EQ(target->getAvailableHealth(), protectedHealth);
 	EXPECT_EQ(reflectedHealth - recipient->getAvailableHealth(), 620);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 15);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 }
 
@@ -391,7 +391,7 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, FullPriceDamageAndDetachedPredictio
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
 	EXPECT_EQ(mechanics->getEffectValue(), 620);
-	EXPECT_EQ(mechanics->getTargetAwareManaCost(destination), 30);
+	EXPECT_EQ(mechanics->getTargetAwareManaCost(destination), 15);
 
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto health = target->getAvailableHealth();
@@ -399,6 +399,6 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, FullPriceDamageAndDetachedPredictio
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(2)));
 	EXPECT_EQ(health - target->getAvailableHealth(), 620);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 30);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 15);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 }

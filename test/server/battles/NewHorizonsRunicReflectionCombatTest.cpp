@@ -16,7 +16,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, KeptOutDamageReturnsWithOnePaymentA
 	ASSERT_TRUE(castArrow());
 	EXPECT_EQ(dwarf->getAvailableHealth(), nativeHealth - 13); // 20 less 35% Magic Resistance.
 	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - 7);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound()).heroActions, 0u);
 	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), command);
 	const auto casts = server.castsOf(SpellID::MAGIC_ARROW);

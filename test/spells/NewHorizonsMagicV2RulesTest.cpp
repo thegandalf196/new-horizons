@@ -614,14 +614,14 @@ TEST(NewHorizonsMagicV2RulesTest, SavedRowAccessUsesWidePrimitiveAndReturnsIndep
 	auto rules = formulaRules();
 	const auto captured = newHorizonsMagic::spellDirectDamage(rules, arrowKey);
 	ASSERT_TRUE(captured);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 10), 30);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 24, 10), 68);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 96, 10), 212);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 1), 120);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 5), 30);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 24, 5), 68);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 96, 5), 212);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 1), 70);
 	EXPECT_THROW(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 0), std::runtime_error);
 	rules["spells"][arrowKey]["directDamage"]["base"].Integer() = 100;
-	EXPECT_EQ(captured->evaluate(5, 10), 30);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 10), 110);
+	EXPECT_EQ(captured->evaluate(5, 5), 30);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 5), 110);
 }
 
 TEST(NewHorizonsMagicV2RulesTest, JsonSnapshotRoundTripRetainsFormulaNotLaterSourceValues)
@@ -634,7 +634,7 @@ TEST(NewHorizonsMagicV2RulesTest, JsonSnapshotRoundTripRetainsFormulaNotLaterSou
 	JsonNode restored;
 	wire.iser & restored;
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(restored));
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(restored, arrowKey, 24, 10), 68);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(restored, arrowKey, 24, 5), 68);
 	// JsonNode round-trip only, not actual CGameState/BattleStart entrypoints.
 }
 
@@ -643,7 +643,7 @@ TEST(NewHorizonsMagicV2RulesTest, QuicksandRawStepUsesDisplayedPowerAndAbsentSte
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto current = originalRules();
 	const SpellID spell(SpellID::QUICKSAND);
-	ASSERT_EQ(current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer(), 60);
+	ASSERT_EQ(current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer(), 3);
 	for(const int divisor : {1, 10})
 	{
 		for(const auto [power, expected] : {std::pair{59, 2}, {60, 3}, {119, 3}, {120, 4}, {179, 4}, {180, 5}})
@@ -676,12 +676,12 @@ TEST(NewHorizonsMagicV2RulesTest, QuicksandRawStepRetainsModifiersAndSupportsCap
 	EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, &hero, spell, 48, 10), 2);
 	EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, &hero, spell, 48, 10, 25), 3);
 	EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, &hero, spell, 1000, 10, 100), 5);
-	current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer() = 90;
+	current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer() = 4;
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(current));
 	for(const int divisor : {1, 10})
 	{
-		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 89, divisor), 2);
-		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 90, divisor), 3);
+		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 79, divisor), 2);
+		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 80, divisor), 3);
 	}
 }
 
@@ -731,11 +731,11 @@ TEST(NewHorizonsMagicV2RulesTest, HolyWrathCurrentAndCapturedEarlierCoefficients
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto current = originalRules();
 	constexpr auto key = "new-horizons:holyWrath";
-	ASSERT_EQ(current["spells"][key]["directDamage"]["powerCoefficient"].Integer(), 20);
+	ASSERT_EQ(current["spells"][key]["directDamage"]["powerCoefficient"].Integer(), 40);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(current, key, 0, 10), 40);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(current, key, 100, 10), 240);
 	auto captured = current;
-	captured["spells"][key]["directDamage"]["powerCoefficient"].Integer() = 2;
+	captured["spells"][key]["directDamage"]["powerCoefficient"].Integer() = 4;
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(captured));
 	CMemorySerializer wire;
 	wire.oser & captured;

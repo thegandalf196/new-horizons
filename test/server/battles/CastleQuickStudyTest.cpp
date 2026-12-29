@@ -33,7 +33,7 @@ TEST_F(CastleQuickStudyTest, QuickStudyCopiesASeenSpellOnceAtReducedPower)
 	ASSERT_TRUE(quickStudySpecialty::canCopy(*battle(), *attackerSideHero, bless));
 	spells::BattleCast copy(battle(), attackerSideHero, spells::Mode::HERO, bless.toSpell());
 	const auto mechanics = bless.toSpell()->battleMechanics(&copy);
-	EXPECT_EQ(mechanics->getEffectPower(), attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER) * 500 / 1000);
+	EXPECT_EQ(mechanics->getEffectPower(), attackerSideHero->getEffectPower(bless.toSpell()) * 500 / 1000);
 	ASSERT_TRUE(submit(spellAt(ATTACKER, bless, actor)));
 	EXPECT_TRUE(actor->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(bless)));
 	EXPECT_EQ(quickStudySpecialty::spentCopies(*battle(), *attackerSideHero), 1);

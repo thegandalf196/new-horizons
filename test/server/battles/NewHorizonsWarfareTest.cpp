@@ -311,14 +311,14 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(selectBasicAuthority());
 		ASSERT_FALSE(newHorizonsDivineMandate::hasCrownAndAltarPerk(attackerSideHero));
 		ASSERT_FALSE(attackerSideHero->getArmyCommand());
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 5, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(heroCommands::leadershipEfficiencyPercent(*attackerSideHero, 0), 100);
 		const auto & rules = gameState()->getHeroCommandRules();
 		ASSERT_EQ(orderFormation::command(*attackerSideHero), 0);
 		ASSERT_EQ(orderFormation::rating(rules, attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK),
-			attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), 0), 100);
-		ASSERT_EQ(orderFormation::rating(rules, 100, 100, 123), 100); // No retired Command contribution.
+			attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), 0), 10);
+		ASSERT_EQ(orderFormation::rating(rules, 5, 5, 123), 10); // No retired Command contribution.
 		startBattle();
 		ASSERT_TRUE(newHorizonsWarfare::usesRules(battle()->getHeroCommandRules()));
 		ASSERT_EQ(battle()->getHeroCommandRules()["commands"]["secondWind"]["effects"]

@@ -629,7 +629,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothCrystallizedManaReplacesDai
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::ORE], 1);
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::CRYSTAL], 0);
 	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 0), 0);
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 20), 1);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 20), 2);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, IsraDefaultHistorianBoostsOnlyPrimaryExperienceReward)
@@ -1415,8 +1415,8 @@ TEST_F(NewHorizonsStartingArmyTest, All144DefaultArmiesRetainCompositionAndUnres
 			EXPECT_EQ(initialized->getHeroClassID(), HeroClassID(HeroClassID::decode(
 				halon ? "core:alchemist" : "core:wizard")));
 			const std::array<int, 4> expected = halon
-				? std::array<int, 4>{30, 20, 20, 30}
-				: std::array<int, 4>{5, 5, 45, 45};
+				? std::array<int, 4>{2, 1, 1, 2}
+				: std::array<int, 4>{0, 0, 3, 3};
 			const std::array<PrimarySkill, 4> attributes = {
 				PrimarySkill::ATTACK, PrimarySkill::DEFENSE,
 				PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE};
@@ -1676,7 +1676,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionSerenaMatchesRealIn
 	EXPECT_EQ(view.skills, hero.secSkills);
 	EXPECT_EQ(view.perks, hero.getPerkState().getSelected());
 	EXPECT_EQ(view.spells, hero.getRawStartingSpellIds());
-	EXPECT_EQ(view.primary, (std::array<int, 4>{5, 5, 45, 45}));
+	EXPECT_EQ(view.primary, (std::array<int, 4>{0, 0, 3, 3}));
 	EXPECT_EQ(view.army.front().creature, hero.getHeroType()->initialArmy.front().creature);
 	EXPECT_EQ(view.army.front().minAmount, hero.getHeroType()->initialArmy.front().minAmount);
 	EXPECT_EQ(view.army.front().maxAmount, hero.getHeroType()->initialArmy.front().maxAmount);

@@ -574,9 +574,9 @@ TEST(NewHorizonsHeroRulesTest, BottomlessMindCapturedPolicyIsStrictAndAbsenceSta
 	const auto global = rules;
 	const auto captured = resolveHeroRules(rules, HeroClassID(0));
 	ASSERT_TRUE(bottomlessMindSpecialtyRules(captured));
-	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 2);
+	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 1);
 	rules["bottomlessMindSpecialty"]["pointsPerLevel"].Integer() = 9;
-	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 2);
+	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 1);
 	auto old = captured;
 	old.Struct().erase("bottomlessMindSpecialty");
 	EXPECT_FALSE(bottomlessMindSpecialtyRules(old));

@@ -40,7 +40,7 @@ TEST(NewHorizonsRegenerationTest, CanonicalNatureSpellAndHerbalistPerkAreActive)
 	EXPECT_EQ(regeneration["level"].Integer(), 1);
 	ASSERT_EQ(regeneration["costs"].Vector().size(), 4u);
 	for(const auto & cost : regeneration["costs"].Vector())
-		EXPECT_EQ(cost.Integer(), 4);
+		EXPECT_EQ(cost.Integer(), 2);
 
 	const JsonNode perks(JsonPath::builtin("config/newHorizonsPerks"));
 	const auto & naturePerks = perks["skills"][std::string(NATURE_MAGIC_SKILL)]["perks"].Vector();

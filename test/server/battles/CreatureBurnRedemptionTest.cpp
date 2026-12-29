@@ -45,7 +45,7 @@ protected:
 		ASSERT_EQ(recipient->getBattleStartMaximumAggregateHP(), 1000);
 		auto prayer = consecratedArms::orderEffects(*battle(), BattleSide::DEFENDER,
 			{recipient->unitId()}, {consecratedArms::Prayer::VICARIOUS_REDEMPTION},
-			consecratedArms::capturePolicy(defenderSideHero), 200);
+			consecratedArms::capturePolicy(defenderSideHero), 10);
 		gameHandler->sendAndApply(prayer);
 		ASSERT_EQ(recipient->redemptionShield.capacity, 200);
 		recipient->redemptionShield.remaining = 5;

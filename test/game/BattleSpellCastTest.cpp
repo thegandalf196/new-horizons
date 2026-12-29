@@ -799,7 +799,7 @@ TEST_F(BattleSpellCastTest, chainLightningChainsToDistinctUnits)
 		.playerActive(PlayerColor(0))
 		.playerActive(PlayerColor(1))
 		.hero({5, 5, 0}, HeroTypeID(0), PlayerColor(0))
-			.heroPrimary(0, 0, 20, 20)
+			.heroPrimary(0, 0, 1, 20)
 			.heroEquipped({{ArtifactPosition::SPELLBOOK, ArtifactID::SPELLBOOK}})
 			.heroSpells({SpellID(SpellID::CHAIN_LIGHTNING)})
 			.heroGarrison({{pikeman, 1}}) // token army so the battle is valid
@@ -1172,9 +1172,9 @@ struct SpellLevScaleCase
 static int64_t ordinaryHypnotizeHealthCap(const CGHeroInstance * hero)
 {
 	const CSpell * spell = SpellID(SpellID::HYPNOTIZE).toSpell();
-	const int64_t heroSpellPower = hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	const int64_t steps = 2LL * hero->getEffectPowerDivisor(spell); // two steps to a point of Spell Power
 	const int64_t spellPowerComponent = static_cast<int64_t>(spell->getBasePower())
-		* heroSpellPower * 145 / (100LL * hero->getEffectPowerDivisor(spell));
+		* hero->getEffectPower(spell) * 145 / (100 * steps);
 	return spell->getLevelPower(MasteryLevel::EXPERT) + spellPowerComponent;
 }
 

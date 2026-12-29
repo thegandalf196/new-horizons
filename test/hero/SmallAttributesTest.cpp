@@ -25,11 +25,12 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons module";
 	}
-	CGHeroInstance * prepare(const char * hero, int level = 1, std::optional<std::array<uint8_t, 4>> attributes = std::nullopt)
+	CGHeroInstance * prepare(const char * hero, std::optional<std::array<uint8_t, 4>> attributes = std::nullopt,
+		PlayerColor owner = PlayerColor(0), int level = 1)
 	{
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).name("SmallAttributes").playerActive(PlayerColor(0)).playerActive(PlayerColor(1))
-			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode(hero)), PlayerColor(0))
+			.hero({5, 5, 0}, HeroTypeID(HeroTypeID::decode(hero)), owner)
 			.heroExperience(LIBRARY->heroh->reqExp(level));
 		if(attributes)
 			builder.heroPrimary((*attributes)[0], (*attributes)[1], (*attributes)[2], (*attributes)[3]);
@@ -50,11 +51,11 @@ TEST_F(SmallAttributesTest, TheLevelPointDoesNotDependOnWhatHappenedBefore)
 	first.setSeed(1);
 	const auto expected = first.rollPrimarySkillsForLevelup(hero);
 	EXPECT_EQ(total(expected), 1);
-	for(int seed = 2; seed < 40; ++seed)
+	for(int draws = 1; draws < 40; ++draws)
 	{
 		GameRandomizer other(*gameState());
-		other.setSeed(seed);
-		for(int draw = 0; draw < seed; ++draw)
+		other.setSeed(1);
+		for(int draw = 0; draw < draws; ++draw)
 			other.getDefault().nextInt(0, 99); // battles, visits and offers of another evening
 		EXPECT_EQ(other.rollPrimarySkillsForLevelup(hero), expected);
 	}
@@ -62,7 +63,8 @@ TEST_F(SmallAttributesTest, TheLevelPointDoesNotDependOnWhatHappenedBefore)
 
 TEST_F(SmallAttributesTest, AHeroCreatedAboveLevelOneHasAPointForEachLevel)
 {
-	const auto * hero = prepare("core:solmyr", 9);
+	// An owned hero takes its levels with choices during the first turn; an unowned one has them at once.
+	const auto * hero = prepare("core:solmyr", std::nullopt, PlayerColor::NEUTRAL, 9);
 	ASSERT_NE(hero, nullptr);
 	ASSERT_EQ(hero->level, 9u);
 	const auto view = hero->getPrimaryGrowthView();
@@ -73,7 +75,7 @@ TEST_F(SmallAttributesTest, AHeroCreatedAboveLevelOneHasAPointForEachLevel)
 
 TEST_F(SmallAttributesTest, APointIsRatedAtTwentyAndGivesTenMana)
 {
-	const auto * hero = prepare("core:orrin", 1, std::array<uint8_t, 4>{2, 2, 3, 4});
+	const auto * hero = prepare("core:orrin", std::array<uint8_t, 4>{2, 2, 3, 4});
 	ASSERT_NE(hero, nullptr);
 	EXPECT_EQ(heroAttributes::rating(*hero, PrimarySkill::SPELL_POWER), 60);
 	EXPECT_EQ(hero->getEffectPower(nullptr), 60);
@@ -83,7 +85,7 @@ TEST_F(SmallAttributesTest, APointIsRatedAtTwentyAndGivesTenMana)
 
 TEST_F(SmallAttributesTest, WithoutKnowledgeThereIsNoManaAndWithoutSpellPowerNoPower)
 {
-	auto * hero = prepare("core:orrin", 1, std::array<uint8_t, 4>{2, 2, 0, 0});
+	auto * hero = prepare("core:orrin", std::array<uint8_t, 4>{2, 2, 0, 0});
 	ASSERT_NE(hero, nullptr);
 	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 0);
 	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0);

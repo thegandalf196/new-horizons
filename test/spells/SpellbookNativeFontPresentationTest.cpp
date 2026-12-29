@@ -75,10 +75,10 @@ TEST_F(SpellbookNativeFontPresentationTest, ActualCanonicalFormatterFitsEveryCur
 		const auto * spell = SpellID(SpellID::decode(key)).toSpell();
 		if(!spell->isCombat())
 			continue;
-		for(const int power : {0,1,100,500})
+		for(const int power : {0,1,5,25})
 		{
 			hero->setPrimarySkill(PrimarySkill::SPELL_POWER,power,ChangeValueMode::ABSOLUTE);
-			ASSERT_EQ(hero->getEffectPower(spell), power);
+			ASSERT_EQ(hero->getEffectPower(spell), power * 20);
 			const auto preview = newHorizonsMagic::spellEffectPreview(*hero,*spell);
 			const auto text = line(preview);
 			EXPECT_FALSE(text.empty()) << key;
@@ -96,7 +96,7 @@ TEST_F(SpellbookNativeFontPresentationTest, ExpertTransfigurePreservesBothOrdina
 	hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:iona")));
 	hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),MasteryLevel::EXPERT,ChangeValueMode::ABSOLUTE);
 	hero->setPrimarySkill(PrimarySkill::SPELL_POWER,25,ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 500);
+	ASSERT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 25);
 	const auto preview = newHorizonsMagic::spellEffectPreview(*hero,*SpellID(SpellID::decode("new-horizons:transfigureMatter")).toSpell());
 	ASSERT_TRUE(preview.primary);
 	ASSERT_TRUE(preview.secondary);
@@ -134,7 +134,7 @@ TEST_F(SpellbookNativeFontPresentationTest, LifeDrainKeepsDamageAndHealingRateVi
 	auto preview = newHorizonsMagic::spellEffectPreview(*hero, *spell);
 	ASSERT_TRUE(preview.primary);
 	ASSERT_TRUE(preview.secondary);
-	EXPECT_EQ(preview.primary->value, 205);
+	EXPECT_EQ(preview.primary->value, 200);
 	EXPECT_EQ(preview.secondary->value, 60);
 	for(const int rate : {60, 75})
 	{
@@ -144,10 +144,10 @@ TEST_F(SpellbookNativeFontPresentationTest, LifeDrainKeepsDamageAndHealingRateVi
 		const auto text = line(preview);
 		EXPECT_NE(text, "!");
 		EXPECT_LE(width(text), 78);
-		EXPECT_NE(text.find("205"), std::string::npos);
+		EXPECT_NE(text.find("200"), std::string::npos);
 		EXPECT_NE(text.find(std::to_string(rate) + "%"), std::string::npos);
 		const auto detail = spellbookPresentation::effectDetail(preview, translator);
-		EXPECT_NE(detail.find("205"), std::string::npos);
+		EXPECT_NE(detail.find("200"), std::string::npos);
 		EXPECT_NE(detail.find(std::to_string(rate) + "% of damage"), std::string::npos);
 		// One healing pool: the recipient heals from actual enemy HP lost, wounds first, then casualties.
 		EXPECT_NE(detail.find("actual enemy HP lost"), std::string::npos);

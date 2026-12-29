@@ -108,10 +108,10 @@ TEST_F(SpellEffectPreviewTest, CureUsesTheSharedHealingBudgetAndPoisonNamesItsFi
 TEST(SpellEffectPreviewFormulaTest, EmpowerSharesTheAuthorityPowerFloorInsteadOfScalingTheFixedBase)
 {
 	const newHorizonsMagic::DirectDamageFormula formula{20, 20};
-	EXPECT_EQ(formula.evaluateBasisPoints(24, 10, 10000, 10, 0), 72);
-	EXPECT_EQ(formula.evaluateBasisPoints(24, 10), 68);
+	EXPECT_EQ(formula.evaluateBasisPoints(24, 5, 10000, 10, 0), 72);
+	EXPECT_EQ(formula.evaluateBasisPoints(24, 5), 68);
 	for(const int power : {0, 1, 17, 24, 101})
-		EXPECT_EQ(formula.evaluateBasisPoints(power, 10, 12650, 25, 15),
+		EXPECT_EQ(formula.evaluateBasisPoints(power, 5, 12650, 25, 15),
 			20 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(20LL * power, 10, 12650, 25, 15));
 }
 
@@ -394,10 +394,10 @@ TEST_F(SpellEffectPreviewTest, RestorationRowsTrackHeroPowerWithoutChoosingAReci
 			ASSERT_TRUE(preview.primary);
 			const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(callback.rules, &hero, restored.getId());
 			const int specialty = hero.getNonDamageSpellSpecialtyBonusPercent(restored.getId());
-			// This detached fixture deliberately retains legacy primary bounds (1..99).
+			// This detached fixture deliberately retains legacy primary bounds (0..99).
 			const auto actualPower = hero.getEffectPower(&restored);
 			ASSERT_FALSE(hero.usesPrimaryGrowth());
-			EXPECT_EQ(actualPower, std::clamp(power, 1, 99));
+			EXPECT_EQ(actualPower, std::clamp(power, 0, 99));
 			const auto expected = restored.getId() == SpellID::RESURRECTION
 				? hero.getSpellBonus(&restored, newHorizonsMagic::resurrectionRestorationPool(actualPower, coefficient, 0, specialty), nullptr)
 				: newHorizonsMagic::guardianSpiritHitPoints(actualPower, coefficient, 0, specialty,

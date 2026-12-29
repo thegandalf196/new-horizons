@@ -58,7 +58,8 @@ TEST(LeadershipEfficiencyRules, All18ClassesUseTheirActualMartialGrowth)
 	{
 		SCOPED_TRACE(key);
 		const auto & growth = development["classProfiles"][key]["growth"].Vector();
-		const int64_t martial = growth[0].Integer() + growth[1].Integer();
+		// The growth is a chance in percent; Leadership counts five percent as one step.
+		const int64_t martial = (growth[0].Integer() + growth[1].Integer()) / 5;
 		EXPECT_EQ(profile["base"].Integer(), 500 + 75 * martial);
 		EXPECT_EQ(profile["perLevel"].Integer(), 20 + 5 * martial);
 		const auto captured = resolveCapabilityRules(world, HeroClassID(HeroClassID::decode(key)));

@@ -103,7 +103,7 @@ TEST_F(NewHorizonsHalonInitializationTest, FreshHalonUsesSpellweaverWithFormulaR
 	EXPECT_EQ(perks, nativeRules::doubleCastPerkBit(nativeRules::DoubleCastPerk::FormulaReserve));
 	EXPECT_EQ(rules->maxUses(nativeRules::metamagicSkillRank(halon), perks, true), 2);
 	EXPECT_EQ(rules->maxUses(MasteryLevel::BASIC, perks, false), 1);
-	EXPECT_EQ(rules->formulaReserveMana(perks), 3);
+	EXPECT_EQ(rules->formulaReserveMana(perks), 2);
 	EXPECT_EQ(halon->getHeroType()->getSpecialtyNameTranslated(), "Spellweaver");
 	EXPECT_EQ(halon->getHeroType()->getSpecialtyDescriptionTranslated(),
 		"Halon has one additional Metamagic use per combat: 2 at Basic, 3 at Advanced and 4 at Expert.");
@@ -127,8 +127,8 @@ TEST_F(NewHorizonsHalonInitializationTest, FreshBrissaUsesLightningBoltAndSoftLe
 	EXPECT_EQ(brissa->getNonDamageSpellSpecialtyBonusPercent(focusMagic), 0);
 	const auto specialty = brissa->getSpecialtyPresentation();
 	EXPECT_FALSE(specialty.spell);
-	EXPECT_EQ(specialty.name, "Battle-Tested");
-	EXPECT_NE(specialty.description.find("permanent Spell Power"), std::string::npos);
+	EXPECT_EQ(specialty.name, "Rising Power");
+	EXPECT_NE(specialty.description.find("+1 Spell Power every 4 levels"), std::string::npos);
 	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:elementalRebirth")), MasteryLevel::BASIC);
 	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:natureMagic")), MasteryLevel::NONE);
 	EXPECT_EQ(brissa->getSecSkillLevel(scopedSkill("new-horizons:havocMagic")), MasteryLevel::BASIC);

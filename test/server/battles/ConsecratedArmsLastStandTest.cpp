@@ -46,7 +46,7 @@ protected:
 	void grant(consecratedArms::Prayer prayer)
 	{
 		auto packet = consecratedArms::orderEffects(*battle(), BattleSide::DEFENDER,
-			{target->unitId()}, {prayer}, consecratedArms::Policy{1}, 200);
+			{target->unitId()}, {prayer}, consecratedArms::Policy{1}, 10);
 		gameHandler->sendAndApply(packet);
 	}
 	bool preflight(int64_t incoming, const battle::DamageContext & context,

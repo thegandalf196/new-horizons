@@ -51,15 +51,15 @@ TEST(HeroCommandRevision, CurrentRosterDoesNotReinterpretHistoricalIds)
 TEST(HeroCommandRevision, NominalVanguardUsesMinimumRatingAndExactStepBoundaries)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	EXPECT_EQ(vanguard(2, 74, 999, 0).revision->vanguardStatBonus, 1);
-	EXPECT_EQ(vanguard(2, 75, 999, 0).revision->vanguardStatBonus, 2);
-	EXPECT_EQ(vanguard(2, 999, 149, 0).revision->vanguardStatBonus, 2);
-	EXPECT_EQ(vanguard(2, 999, 150, 0).revision->vanguardStatBonus, 3);
-	EXPECT_EQ(vanguard(2, 999, 999, 0).revision->vanguardStatBonus, 3);
-	EXPECT_EQ(vanguard(2, 0, 999, 0).revision->vanguardInitiativePercent, 5);
-	EXPECT_EQ(vanguard(2, 200, 999, 0).revision->vanguardInitiativePercent, 15);
-	EXPECT_EQ(vanguard(2, 260, 999, 0).revision->vanguardInitiativePercent, 18);
-	EXPECT_EQ(vanguard(2, 999, 999, 0).revision->vanguardInitiativePercent, 18);
+	EXPECT_EQ(vanguard(2, 7, 99, 0).revision->vanguardStatBonus, 1);
+	EXPECT_EQ(vanguard(2, 8, 99, 0).revision->vanguardStatBonus, 2);
+	EXPECT_EQ(vanguard(2, 99, 15, 0).revision->vanguardStatBonus, 2);
+	EXPECT_EQ(vanguard(2, 99, 16, 0).revision->vanguardStatBonus, 3);
+	EXPECT_EQ(vanguard(2, 99, 99, 0).revision->vanguardStatBonus, 3);
+	EXPECT_EQ(vanguard(2, 0, 99, 0).revision->vanguardInitiativePercent, 5);
+	EXPECT_EQ(vanguard(2, 20, 99, 0).revision->vanguardInitiativePercent, 15);
+	EXPECT_EQ(vanguard(2, 26, 99, 0).revision->vanguardInitiativePercent, 18);
+	EXPECT_EQ(vanguard(2, 99, 99, 0).revision->vanguardInitiativePercent, 18);
 }
 
 TEST(HeroCommandRevision, NominalDurationIncludesIssuingRoundAndClampsAtThree)
@@ -141,11 +141,11 @@ TEST(HeroCommandRevision, EfficiencyAffectsDerivedTermsAndUsesMinimumAfterIndivi
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto rules = historicalLeadershipOrderRules();
 	const auto & definition = rules["commands"]["vanguard"];
-	const auto base = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 70, 100, 1500, definition, 100, 100, 100);
-	const auto command = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 70, 100, 1500, definition, 110, 100, 100);
+	const auto base = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 7, 10, 1500, definition, 100, 100, 100);
+	const auto command = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 7, 10, 1500, definition, 120, 100, 100);
 	EXPECT_EQ(base.vanguardStatBonus, 1);
 	EXPECT_EQ(command.vanguardStatBonus, 2);
-	const auto minimum = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 200, 100, 1500, definition, 200, 100, 200);
+	const auto minimum = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 20, 10, 1500, definition, 200, 100, 200);
 	EXPECT_EQ(minimum.vanguardStatBonus, 2);
 	EXPECT_EQ(minimum.vanguardInitiativePercent, 10);
 	EXPECT_EQ(minimum.expiresAfterRound, base.expiresAfterRound);
@@ -182,10 +182,10 @@ TEST(HeroCommandRevision, LuckyDayFinalizationCapsOnceAndDoesNotScaleCompanionOr
 	heroCommands::finalizeRevisedOrderSnapshot(order, magic);
 	EXPECT_EQ(order.revision->feintReductionPercent, 35);
 	order.command = HeroCommand::VANGUARD;
-	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 300, 300, 1500,
+	order.revision = heroCommands::scaledRevisedOrderSnapshot(order.command, 4, 30, 30, 1500,
 		historicalLeadershipOrderRules()["commands"]["vanguard"], 100, 100, 250);
 	order.revision->recipientUnitIds = {1};
-	EXPECT_EQ(order.revision->vanguardStatBonus, 5); // No early cap before Luck.
+	EXPECT_EQ(order.revision->vanguardStatBonus, 4); // No early cap before Luck.
 	magic["heroLuck"]["orderMultiplierPercent"].Integer() = 50;
 	heroCommands::finalizeRevisedOrderSnapshot(order, magic);
 	EXPECT_EQ(order.revision->vanguardStatBonus, 2);
@@ -226,8 +226,8 @@ TEST(HeroCommandRevision, CrownVanguardOnlyBoostsDerivedTermsAndKeepsDuration)
 {
 	const auto definition = historicalLeadershipOrderRules()["commands"]["vanguard"];
 	const auto crownDefinition = heroCommands::crownRevisedOrderDefinition(definition, HeroCommand::VANGUARD);
-	const auto baseline = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 140, 140, 1500, definition, 100, 100, 100);
-	const auto crowned = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 140, 140, 1500, crownDefinition, 100, 100, 100);
+	const auto baseline = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 14, 14, 1500, definition, 100, 100, 100);
+	const auto crowned = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 14, 14, 1500, crownDefinition, 100, 100, 100);
 	EXPECT_EQ(baseline.vanguardStatBonus, 2);
 	EXPECT_EQ(crowned.vanguardStatBonus, 3);
 	EXPECT_EQ(baseline.vanguardInitiativePercent, 12);
@@ -236,7 +236,7 @@ TEST(HeroCommandRevision, CrownVanguardOnlyBoostsDerivedTermsAndKeepsDuration)
 	const auto zero = heroCommands::scaledRevisedOrderSnapshot(HeroCommand::VANGUARD, 4, 0, 0, 1500, crownDefinition, 100, 100, 100);
 	EXPECT_EQ(zero.vanguardStatBonus, 1);
 	EXPECT_EQ(zero.vanguardInitiativePercent, 5);
-	auto order = vanguard(4, 140, 140, 1500);
+	auto order = vanguard(4, 14, 14, 1500);
 	order.revision->crown = heroCommands::CrownRevisedOrderPotency{0, crowned.vanguardStatBonus, crowned.vanguardInitiativePercent};
 	order.crownAndAltarRecipientUnitIds = {1};
 	ASSERT_NO_THROW(order.validateShape());
@@ -270,7 +270,7 @@ TEST_F(HeroCommandRevisionEligibilityTest, NativeVanguardGrantsUseOnlyCapturedCr
 	prepareCommands();
 	auto * crowned = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 10);
 	auto * ordinary = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(73), 10);
-	auto order = vanguard(battle()->getRound(), 140, 140, 1500);
+	auto order = vanguard(battle()->getRound(), 14, 14, 1500);
 	order.revision->recipientUnitIds = {crowned->unitId(), ordinary->unitId()};
 	std::sort(order.revision->recipientUnitIds.begin(), order.revision->recipientUnitIds.end());
 	order.crownAndAltarRecipientUnitIds = {crowned->unitId()};

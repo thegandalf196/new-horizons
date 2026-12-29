@@ -11,8 +11,8 @@ TEST(PlacementPower, WholePoolPerksRetainSeparateFloorsAndActualFootprint)
 TEST(PlacementPower, EarthquakeUsesLoadedProfileAndSeparateSectionCoefficient)
 {
 	JsonNode profile;
-	profile["baseSections"].Integer()=2;profile["maxSections"].Integer()=4;profile["powerPerSection"].Integer()=80;
-	profile["baseDamage"].Integer()=30;profile["powerNumerator"].Integer()=4;profile["powerDivisor"].Integer()=5;
+	profile["baseSections"].Integer()=2;profile["maxSections"].Integer()=4;profile["powerPerSection"].Integer()=4;
+	profile["baseDamage"].Integer()=30;profile["powerNumerator"].Integer()=16;profile["powerDivisor"].Integer()=1;
 	EXPECT_EQ(newHorizonsMagic::earthquakeSectionCount(profile,79,10000,0),2);
 	EXPECT_EQ(newHorizonsMagic::earthquakeSectionCount(profile,80,10000,0),3);
 	EXPECT_EQ(newHorizonsMagic::earthquakeRawDamage(profile,1,10000,0),30);

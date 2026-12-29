@@ -1628,28 +1628,28 @@ TEST_F(BottomlessMindCapacityTest, ActualAndraAddsFlatLevelCapacityWithoutRefill
 	{
 		SCOPED_TRACE(level);
 		attackerSideHero->level = level;
-		EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 2 * level);
-		expectPools(attackerSideHero, 10, 17, 130 + 2 * level);
+		EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), level);
+		expectPools(attackerSideHero, 10, 17, 130 + level);
 	}
 	EXPECT_EQ(rngBytes(), beforeQueries);
 	ASSERT_EQ(defenderSideHero->getHeroType()->getJsonKey(), "core:ayden");
 	ASSERT_TRUE(defenderSideHero->hasActivePerk(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
 	EXPECT_EQ(defenderSideHero->getBottomlessMindManaBonus(), 0);
 	// This follows the existing capacity contract, not multiplicative artifact
-	// mana scaling: the flat specialty remains +40 at L20.
+	// mana scaling: the flat specialty remains +20 at L20.
 	Bonus artifact;
 	artifact.type = BonusType::MANA_PER_KNOWLEDGE_PERCENTAGE;
 	artifact.source = BonusSource::ARTIFACT;
 	artifact.val = 100;
 	GiveBonus grant(GiveBonus::ETarget::OBJECT, attackerSideHero->id, artifact);
 	gameHandler->sendAndApply(grant);
-	expectPools(attackerSideHero, 10, 17, 170);
-	setNormal(attackerSideHero, 170);
+	expectPools(attackerSideHero, 10, 17, 150);
+	setNormal(attackerSideHero, 150);
 	setWisdomActive(false);
 	EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 0);
 	expectPools(attackerSideHero, 100, 17, 100);
 	setWisdomActive(true);
-	expectPools(attackerSideHero, 100, 17, 170); // reactivation does not refill.
+	expectPools(attackerSideHero, 100, 17, 150); // reactivation does not refill.
 }
 
 TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBottomlessMindRemainsFlat)
@@ -1663,7 +1663,7 @@ TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBotto
 	setKnowledge(attackerSideHero, 100);
 	setNormal(attackerSideHero, 10);
 	grantBuffer(attackerSideHero, 17);
-	expectPools(attackerSideHero, 10, 17, 172); // floor((100 + Sage 2) * 1.30) + flat 40.
+	expectPools(attackerSideHero, 10, 17, 152); // floor((100 + Sage 2) * 1.30) + flat 20.
 	const auto policy = attackerSideHero->getPrimaryGrowthRules();
 	const auto bytes = gameState()->saveToMemory();
 	CGameState restored;
@@ -1672,6 +1672,6 @@ TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBotto
 	const auto * hero = restored.getHero(attackerSideHero->id);
 	ASSERT_NE(hero, nullptr);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), policy);
-	EXPECT_EQ(hero->getBottomlessMindManaBonus(), 40);
-	expectPools(hero, 10, 17, 172);
+	EXPECT_EQ(hero->getBottomlessMindManaBonus(), 20);
+	expectPools(hero, 10, 17, 152);
 }

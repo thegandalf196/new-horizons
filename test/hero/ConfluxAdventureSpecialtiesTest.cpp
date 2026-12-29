@@ -70,9 +70,9 @@ TEST_F(ConfluxAdventureSpecialties, CurrentBrissaPresentationAndStartingBookReti
 	EXPECT_FALSE(projected.spells.contains(focus));
 	const auto explicitPreview = newHorizonsHeroes::resolveSpecialtyPresentation(*type,
 		brissa->getPrimaryGrowthRules(), brissa->getMagicRules(), std::nullopt);
-	EXPECT_EQ(explicitPreview.name, "Battle-Tested");
+	EXPECT_EQ(explicitPreview.name, "Rising Power");
 	EXPECT_EQ(brissa->getSpecialtyPresentation().name, explicitPreview.name);
-	EXPECT_NE(brissa->getSpecialtyPresentation().description.find("permanent Spell Power"), std::string::npos);
+	EXPECT_NE(brissa->getSpecialtyPresentation().description.find("+1 Spell Power every 4 levels"), std::string::npos);
 	EXPECT_EQ(brissa->getSpecialtyPresentation().spell, std::nullopt);
 	CGameState restored;
 	restored.preInit(LIBRARY);

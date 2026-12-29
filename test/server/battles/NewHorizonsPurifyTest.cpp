@@ -312,7 +312,7 @@ TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRe
 	ASSERT_TRUE(cast(choices));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::SLOW)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 15);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 8);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 }
 
@@ -357,7 +357,7 @@ TEST_F(NewHorizonsPurifyTest, SelectionIsRadiusLimitedAndRemovesOneCompleteSourc
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::SLOW)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::BLESS)));
 	EXPECT_TRUE(hasEffect(outside, SpellID(SpellID::CURSE)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 15);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 8);
 }
 
 TEST_F(NewHorizonsPurifyTest, RejectsNoopForgedPositiveAndOverCapChoicesBeforeSpending)
@@ -387,7 +387,7 @@ TEST_F(NewHorizonsPurifyTest, RejectsNoopForgedPositiveAndOverCapChoicesBeforeSp
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::SLOW)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::BLESS)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 15);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 8);
 }
 
 TEST_F(NewHorizonsPurifyTest, DoesNotRemoveOrderSourcedEffects)

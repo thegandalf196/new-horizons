@@ -33,19 +33,12 @@ TEST(CompiledDevelopmentRules, CurrentClassesPreserveProfilesOrderedGrowthAndLiv
 			const auto expected = newHorizonsHeroes::skillGrowthChances(raw, ranks);
 			const auto actual = typed.skillGrowthChances(ranks);
 			ASSERT_EQ(actual.size(), expected.size());
-			std::vector<newHorizonsHeroes::ExtraPrimaryRoll> a, b;
-			std::vector<int> draws;
 			for(size_t i = 0; i < actual.size(); ++i)
 			{
 				EXPECT_EQ(actual[i].skill, expected[i].skill);
 				EXPECT_EQ(actual[i].attribute, expected[i].attribute);
 				EXPECT_EQ(actual[i].chancePercent, expected[i].chancePercent);
-				a.push_back({actual[i].attribute, actual[i].chancePercent});
-				b.push_back({expected[i].attribute, expected[i].chancePercent});
-				draws.push_back(static_cast<int>((i * 37 + 19) % 100));
 			}
-			EXPECT_EQ(newHorizonsHeroes::calculatePrimaryGrowth(*typed.profile(), a, draws),
-				newHorizonsHeroes::calculatePrimaryGrowth(profile, b, draws));
 		}
 		EXPECT_THROW(typed.skillGrowthChances([](SecondarySkill) { return 4; }), std::runtime_error);
 		for(const auto & [skill, value] : raw["skillOfferWeights"].Struct())

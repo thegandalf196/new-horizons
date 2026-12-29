@@ -682,18 +682,18 @@ TEST(CompiledMetamagicRules, DoubleCastBindsOnlyItsOwnRosterAndCapturedValues)
 	EXPECT_EQ(rules.maxUses(1, bit(DoubleCastPerk::DeepReserves), false), 2);
 	EXPECT_EQ(rules.maxUses(3, bit(DoubleCastPerk::GrandWeaving), false), 5);
 	EXPECT_EQ(rules.maxUses(3, bit(DoubleCastPerk::DeepReserves) | bit(DoubleCastPerk::GrandWeaving), true), 7);
-	EXPECT_EQ(rules.arcaneWardShield(12, bit(DoubleCastPerk::ArcaneWard)), 60);
+	EXPECT_EQ(rules.arcaneWardShield(12, bit(DoubleCastPerk::ArcaneWard)), 1200);
 	EXPECT_EQ(rules.arcaneWardShield(12, 0), 0);
 	EXPECT_EQ(rules.arcaneWardShield(std::numeric_limits<int>::max(), all), std::numeric_limits<int>::max());
-	EXPECT_EQ(rules.manaSiphonMana(bit(DoubleCastPerk::ManaSiphon)), 4);
-	EXPECT_EQ(rules.formulaReserveMana(bit(DoubleCastPerk::FormulaReserve)), 3);
+	EXPECT_EQ(rules.manaSiphonMana(bit(DoubleCastPerk::ManaSiphon)), 2);
+	EXPECT_EQ(rules.formulaReserveMana(bit(DoubleCastPerk::FormulaReserve)), 2);
 	EXPECT_EQ(rules.formulaReserveMana(bit(DoubleCastPerk::ManaSiphon)), 0);
 	for(const auto & [round, restores] : std::vector<std::pair<int, bool>>{{0, false}, {1, false}, {2, false}, {3, true}, {4, false}, {6, true}})
 		EXPECT_EQ(rules.arcaneCycleRestores(round, bit(DoubleCastPerk::ArcaneCycle)), restores) << round;
 	EXPECT_FALSE(rules.arcaneCycleRestores(3, 0));
 	EXPECT_EQ(rules.afterglowAdditionalRounds(bit(DoubleCastPerk::Afterglow)), 1);
 	EXPECT_EQ(rules.crescendoSpellPower(0, all), 0);
-	EXPECT_EQ(rules.crescendoSpellPower(3, bit(DoubleCastPerk::Crescendo)), 15);
+	EXPECT_EQ(rules.crescendoSpellPower(3, bit(DoubleCastPerk::Crescendo)), 3);
 	EXPECT_EQ(rules.cleansingWeaveEffects(bit(DoubleCastPerk::CleansingWeave)), 1);
 	EXPECT_EQ(rules.spellstormManaReductionPercent(2, bit(DoubleCastPerk::Spellstorm)), 0);
 	EXPECT_EQ(rules.spellstormManaReductionPercent(3, bit(DoubleCastPerk::Spellstorm)), 25);

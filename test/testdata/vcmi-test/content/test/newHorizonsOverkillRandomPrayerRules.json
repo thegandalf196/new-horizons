@@ -35,10 +35,10 @@
 		"potencyFaithBonusByRank": [
 			0,
 			0,
-			50,
-			100
+			3,
+			5
 		],
-		"ferventInvocationAdditionalFaith": 100
+		"ferventInvocationAdditionalFaith": 5
 	},
 	"skills": {
 		"new-horizons:metamagic": {
@@ -194,26 +194,26 @@
 			"description": "Each committed Order grants one uniformly random prayer to its recipients. Faith is Spell Power plus Knowledge; rank adds potency Faith only. Different prayers coexist; repeat prayers refresh without stacking or refilling shields.",
 			"ranks": {
 				"basic": {
-					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 					"effect": {
 						"status": "active",
-						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 					},
 					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 				},
 				"advanced": {
-					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 					"effect": {
 						"status": "active",
-						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 50 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 					},
 					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 				},
 				"expert": {
-					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds.",
+					"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 					"effect": {
 						"status": "active",
-						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 100 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds."
+						"description": "Each committed Order grants one uniformly random prayer. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 					},
 					"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul resists non-damaging hostile spells; Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 				}
@@ -289,10 +289,10 @@
 					"id": "new-horizons:divineMandate.ferventInvocation",
 					"name": "Fervent Invocation",
 					"requires": "advanced",
-					"description": "Calculate prayer potency with 100 additional Faith.",
+					"description": "Calculate prayer potency with 5 additional Faith.",
 					"effect": {
 						"status": "active",
-						"description": "Calculate prayer potency with 100 additional Faith."
+						"description": "Calculate prayer potency with 5 additional Faith."
 					},
 					"details": "Duration still uses actual Spell Power plus Knowledge. Ordinary potency caps remain."
 				},

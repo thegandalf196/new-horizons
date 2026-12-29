@@ -110,7 +110,7 @@ TEST(MetamagicArcaneWardStateTest, RefreshKeepsTheLargerPoolAndAbsorbsDamage)
 
 TEST_F(MetamagicDoubleCastPerkTest, ArcaneWardShieldsEveryFriendlyStackUntilTheNextRound)
 {
-	spellPower = 10;
+	spellPower = 1;
 	ASSERT_NO_FATAL_FAILURE(prepare(1));
 	learn({"arcaneWard"});
 	ASSERT_NO_FATAL_FAILURE(doubleCast());
@@ -118,8 +118,8 @@ TEST_F(MetamagicDoubleCastPerkTest, ArcaneWardShieldsEveryFriendlyStackUntilTheN
 	ASSERT_FALSE(friendly.empty());
 	for(const auto * unit : friendly)
 	{
-		EXPECT_EQ(unit->getArcaneWardHitPoints(), 50);
-		EXPECT_EQ(battle::shieldSnapshot(*unit).pools[2].capacity, 50);
+		EXPECT_EQ(unit->getArcaneWardHitPoints(), 100);
+		EXPECT_EQ(battle::shieldSnapshot(*unit).pools[2].capacity, 100);
 	}
 	for(const auto * unit : stacks(BattleSide::DEFENDER))
 		EXPECT_EQ(unit->getArcaneWardHitPoints(), 0);
@@ -128,7 +128,7 @@ TEST_F(MetamagicDoubleCastPerkTest, ArcaneWardShieldsEveryFriendlyStackUntilTheN
 	auto unitState = target->acquireState();
 	BattleStackAttacked hit;
 	hit.stackAttacked = target->unitId();
-	hit.damageAmount = 60;
+	hit.damageAmount = 110;
 	const battle::DamageContext context{battle::DamageClass::PHYSICAL, battle::DamageOrigin::CREATURE_STRIKE};
 	CStack::prepareAttacked(hit, gameHandler->getRandomGenerator(), unitState, battle::DamageKind::UNCLASSIFIED, false, false,
 		battle::DamageProvenance::PHYSICAL_CREATURE, nullptr, &context);
@@ -159,13 +159,13 @@ TEST_F(MetamagicDoubleCastPerkTest, ManaSiphonDrainsTheEnemyHero)
 	const auto before = attackerSideHero->getManaAvailable();
 	const auto curseCost = cost(SpellID::CURSE);
 	ASSERT_TRUE(cast(SpellID::CURSE));
-	EXPECT_EQ(defenderSideHero->getManaAvailable(), 6);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), before - curseCost + 4);
+	EXPECT_EQ(defenderSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), before - curseCost + 2);
 }
 
 TEST_F(MetamagicDoubleCastPerkTest, ManaSiphonTakesOnlyWhatTheEnemyHas)
 {
-	defenderMana = 3;
+	defenderMana = 1;
 	knowledge = 1000;
 	ASSERT_NO_FATAL_FAILURE(prepare(1));
 	learn({"manaSiphon"});
@@ -174,7 +174,7 @@ TEST_F(MetamagicDoubleCastPerkTest, ManaSiphonTakesOnlyWhatTheEnemyHas)
 	const auto curseCost = cost(SpellID::CURSE);
 	ASSERT_TRUE(cast(SpellID::CURSE));
 	EXPECT_EQ(defenderSideHero->getManaAvailable(), 0);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), before - curseCost + 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), before - curseCost + 1);
 }
 
 TEST_F(MetamagicDoubleCastPerkTest, ManaSiphonNeedsThePerk)
@@ -194,7 +194,7 @@ TEST_F(MetamagicDoubleCastPerkTest, FormulaRecoveryRestoresManaAfterEachDoubleCa
 	const auto before = attackerSideHero->getManaAvailable();
 	const auto curseCost = cost(SpellID::CURSE);
 	ASSERT_TRUE(cast(SpellID::CURSE));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), before - curseCost + 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), before - curseCost + 2);
 }
 
 TEST_F(MetamagicDoubleCastPerkTest, FormulaRecoveryRespectsTheNormalManaCap)
@@ -236,12 +236,12 @@ TEST_F(MetamagicDoubleCastPerkTest, CrescendoAddsSpellPowerPerGrossSpentUseForTh
 	learn({"deepReserves", "crescendo"});
 	const auto power = effectPower(SpellID::BLESS);
 	ASSERT_NO_FATAL_FAILURE(doubleCast());
-	EXPECT_EQ(metamagicDoubleCast::crescendoSpellPower(*attackerSideHero, *battle()), 5);
-	EXPECT_EQ(effectPower(SpellID::BLESS), power + 5);
+	EXPECT_EQ(metamagicDoubleCast::crescendoSpellPower(*attackerSideHero, *battle()), 1);
+	EXPECT_EQ(effectPower(SpellID::BLESS), power + 20);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 10) << "The hero is never changed";
 	advanceRound();
 	ASSERT_NO_FATAL_FAILURE(doubleCast());
-	EXPECT_EQ(effectPower(SpellID::BLESS), power + 10);
+	EXPECT_EQ(effectPower(SpellID::BLESS), power + 40);
 }
 
 TEST_F(MetamagicDoubleCastPerkTest, CrescendoNeedsThePerk)

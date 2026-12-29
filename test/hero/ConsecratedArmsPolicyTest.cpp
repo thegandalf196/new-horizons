@@ -10,8 +10,8 @@ JsonNode prayerRules()
 	JsonNode rules;
 	auto & policy = rules["divineMandatePolicy"];
 	policy["version"].Integer() = 3;
-	policy["potencyFaithBonusByRank"].Vector() = {JsonNode(0), JsonNode(0), JsonNode(50), JsonNode(100)};
-	policy["ferventInvocationAdditionalFaith"].Integer() = 100;
+	policy["potencyFaithBonusByRank"].Vector() = {JsonNode(0), JsonNode(0), JsonNode(3), JsonNode(5)};
+	policy["ferventInvocationAdditionalFaith"].Integer() = 5;
 	return rules;
 }
 }
@@ -45,10 +45,10 @@ TEST(ConsecratedArmsPolicy, UnsupportedValuesAndNumericRepresentationsAreRejecte
 		value.Integer() += 1;
 		EXPECT_THROW(newHorizonsHeroes::validatePassiveFactionPolicies(rules), std::runtime_error);
 		value = JsonNode();
-		value.Float() = index < 2 ? 0.0 : index == 2 ? 50.0 : 100.0;
+		value.Float() = index < 2 ? 0.0 : index == 2 ? 3.0 : 5.0;
 		EXPECT_THROW(newHorizonsHeroes::validatePassiveFactionPolicies(rules), std::runtime_error);
 	}
-	for(const int value : {0, 99, 101})
+	for(const int value : {0, 4, 6})
 	{
 		auto rules = prayerRules();
 		rules["divineMandatePolicy"]["ferventInvocationAdditionalFaith"].Integer() = value;

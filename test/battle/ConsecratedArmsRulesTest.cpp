@@ -91,13 +91,13 @@ TEST(ConsecratedArmsRules, SacredAccordAmplifiesBenefitThenCapsWithoutFeedback)
 	for(int count = 1; count <= 6; ++count)
 	{
 		const int multiplier = 100 + 10 * std::min(count - 1, 3);
-		const auto result = values(200, policy, count);
+		const auto result = values(10, policy, count);
 		EXPECT_EQ(result.redemptionConversionBP, 3000 * multiplier / 100);
 		EXPECT_EQ(result.casualtyCeilingBP, 10000 - 4000 * multiplier / 100);
 		EXPECT_EQ(result.judgmentBP, 1500 * multiplier / 100);
 		EXPECT_EQ(result.attributes, 2); // floor the final integer magnitude.
 	}
-	const auto joyful = values(400, withPerk(Perk::JOYFUL_DEVOTION), 6);
+	const auto joyful = values(20, withPerk(Perk::JOYFUL_DEVOTION), 6);
 	EXPECT_EQ(joyful.attributes, 3);
 	EXPECT_EQ(joyful.moraleLuck, 4);
 }
