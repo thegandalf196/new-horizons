@@ -26,15 +26,21 @@ class DLL_LINKAGE VerifiedPack : boost::noncopyable
 {
 	std::vector<ui8> bytes;
 	std::vector<Record> records;
+	std::time_t lastWriteTime;
 public:
-	/// Throws DataLoadingException when the file is not a complete, undamaged package.
+	/// Throws DataLoadingException when the file is not a complete, undamaged package, and the
+	/// exceptions of the file system and of memory allocation. Use openVerifiedPack.
 	explicit VerifiedPack(const boost::filesystem::path & source);
 
 	const std::vector<Record> & getRecords() const { return records; }
+	size_t fileSize() const { return bytes.size(); }
+	/// Of the file, before it was read.
+	std::time_t getLastWriteTime() const { return lastWriteTime; }
 	/// The view stays valid for the lifetime of the pack.
 	std::span<const ui8> payload(const Record & record) const;
 };
 
 /// Reads and verifies the package once; later mounts of the same file share that copy while it is in use.
+/// Every failure, including a file that disappeared or too little memory, is a DataLoadingException for the player.
 DLL_LINKAGE std::shared_ptr<const VerifiedPack> openVerifiedPack(const boost::filesystem::path & archive);
 }

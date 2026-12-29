@@ -235,6 +235,7 @@ void verifyManifest(std::span<const ui8> bytes, const std::vector<nhart::Record>
 namespace nhart
 {
 VerifiedPack::VerifiedPack(const boost::filesystem::path & source)
+	: lastWriteTime(boost::filesystem::last_write_time(source))
 {
 	const auto archiveName = source.filename().string();
 	bytes = readWholePack(source, archiveName);
@@ -249,31 +250,44 @@ std::span<const ui8> VerifiedPack::payload(const Record & record) const
 	return std::span<const ui8>(bytes).subspan(static_cast<size_t>(record.offset), static_cast<size_t>(record.size));
 }
 
-std::shared_ptr<const VerifiedPack> openVerifiedPack(const boost::filesystem::path & archive)
+static std::shared_ptr<const VerifiedPack> openShared(const boost::filesystem::path & archive)
 {
-	struct Opened
-	{
-		std::weak_ptr<const VerifiedPack> pack;
-		ui64 size = 0;
-		std::time_t modified = 0;
-	};
 	static std::mutex mutex;
-	static std::map<boost::filesystem::path, Opened> openedPacks;
+	static std::map<boost::filesystem::path, std::weak_ptr<const VerifiedPack>> openedPacks;
 
 	// A source tree may link to the pack; the link is resolved once, here.
 	const auto source = boost::filesystem::canonical(archive);
-	const auto size = boost::filesystem::file_size(source);
-	const auto modified = boost::filesystem::last_write_time(source);
 	std::lock_guard guard(mutex);
 	auto & opened = openedPacks[source];
-	if(auto pack = opened.pack.lock())
+	if(auto pack = opened.lock())
 	{
-		require(opened.size == size && opened.modified == modified, "it changed while the game was starting", source.filename().string());
+		require(pack->fileSize() == boost::filesystem::file_size(source) && pack->getLastWriteTime() == boost::filesystem::last_write_time(source),
+			"it changed while the game was starting", source.filename().string());
 		return pack;
 	}
 	auto pack = std::make_shared<const VerifiedPack>(source);
-	opened = {pack, size, modified};
+	opened = pack;
 	logGlobal->info("Verified the NHART artwork package (%zu records)", pack->getRecords().size());
 	return pack;
+}
+
+std::shared_ptr<const VerifiedPack> openVerifiedPack(const boost::filesystem::path & archive)
+{
+	const auto failure = [&archive](const std::string & reason, const std::string & remedy)
+	{
+		return DataLoadingException("The artwork package '" + archive.filename().string() + "' could not be read (" + reason + "). " + remedy);
+	};
+	try
+	{
+		return openShared(archive);
+	}
+	catch(const boost::filesystem::filesystem_error & error)
+	{
+		throw failure(error.code().message(), "Please extract the complete New Horizons package again.");
+	}
+	catch(const std::bad_alloc &)
+	{
+		throw failure("not enough free memory", "Please close other programs and start the game again.");
+	}
 }
 }

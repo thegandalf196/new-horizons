@@ -56,8 +56,7 @@ public:
 }
 
 CNhArtLoader::CNhArtLoader(std::string mountPoint, boost::filesystem::path archive)
-	: archive(std::move(archive)), mountPoint(std::move(mountPoint)), pack(nhart::openVerifiedPack(this->archive)),
-	lastWriteTime(boost::filesystem::last_write_time(this->archive))
+	: archive(std::move(archive)), mountPoint(std::move(mountPoint)), pack(nhart::openVerifiedPack(this->archive))
 {
 	const ResourcePath manifest(this->mountPoint + std::string(nhart::MANIFEST_NAME));
 	const auto & records = pack->getRecords();
@@ -107,5 +106,5 @@ std::string CNhArtLoader::getFullFileURI(const ResourcePath & resourceName) cons
 std::time_t CNhArtLoader::getLastWriteTime(const ResourcePath & resourceName) const
 {
 	entries.at(resourceName);
-	return lastWriteTime;
+	return pack->getLastWriteTime();
 }

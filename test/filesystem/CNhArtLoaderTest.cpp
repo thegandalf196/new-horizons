@@ -457,6 +457,36 @@ TEST_F(CNhArtLoaderTest, DamageIsReportedWithTheFileAndTheRemedy)
 	}
 }
 
+TEST_F(CNhArtLoaderTest, PackThatDisappearedOrCannotBeReadIsReportedPlainly)
+{
+	const auto message=[](const boost::filesystem::path & path)
+	{
+		try
+		{
+			CNhArtLoader loader("",path);
+		}
+		catch(const DataLoadingException & error)
+		{
+			return std::string(error.what());
+		}
+		return std::string("accepted");
+	};
+	// Security software can take the file away after the game found it and before it is opened.
+	const auto path=write(makeArchive({{"image.png",{1}}}).data);
+	boost::filesystem::remove(path);
+	EXPECT_NE(message(path).find("'"+path.filename().string()+"' could not be read"),std::string::npos) << message(path);
+
+	// The same between the two mounts of one start, while the first is in use.
+	const auto shared=write(makeArchive({{"image.png",{2}}}).data);
+	const CNhArtLoader first("",shared);
+	boost::filesystem::remove(shared);
+	EXPECT_NE(message(shared).find("could not be read"),std::string::npos) << message(shared);
+	EXPECT_EQ(readAll(*first.load(ResourcePath("image.png"))),(Bytes{2}));
+
+	boost::filesystem::create_directory(shared);
+	EXPECT_NE(message(shared).find(shared.filename().string()),std::string::npos) << message(shared);
+}
+
 TEST_F(CNhArtLoaderTest, RejectsWindowsDeviceTrailingDotSpaceAndControlNames)
 {
 	for(const auto & name:{"CON.png","art/NUL.json","LPT9.png","COM1.def","bad./art.png","bad /art.png","bad\x01.png"})

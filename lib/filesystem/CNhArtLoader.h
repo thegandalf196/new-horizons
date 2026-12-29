@@ -27,6 +27,5 @@ private:
 	boost::filesystem::path archive;
 	std::string mountPoint;
 	std::shared_ptr<const nhart::VerifiedPack> pack;
-	std::time_t lastWriteTime;
 	std::unordered_map<ResourcePath, size_t> entries; ///< Index into the records of the pack.
 };
