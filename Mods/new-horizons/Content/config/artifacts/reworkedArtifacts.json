@@ -364,7 +364,7 @@
 			"ownDefense": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "defence",
-				"val": 1,
+				"val": 2,
 				"valueType": "BASE_NUMBER"
 			},
 			"titanHealth": {
@@ -386,7 +386,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero has +1 Defense and -1 Knowledge, and your creatures of level 7 have +10% Health."
+			"description": "While equipped, the hero has +2 Defense and -1 Knowledge, and your creatures of level 7 have +10% Health."
 		}
 	},
 	"core:sandalsOfTheSaint": {
@@ -595,18 +595,18 @@
 			"ownPower": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "spellpower",
-				"val": 1,
+				"val": 2,
 				"valueType": "BASE_NUMBER"
 			},
 			"ownKnowledge": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "knowledge",
-				"val": 1,
+				"val": 2,
 				"valueType": "BASE_NUMBER"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero has +1 Spell Power and +1 Knowledge."
+			"description": "While equipped, the hero has +2 Spell Power and +2 Knowledge."
 		}
 	},
 	"core:spyglass": {
@@ -1065,7 +1065,7 @@
 			"ownAttack": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "attack",
-				"val": 1,
+				"val": 2,
 				"valueType": "BASE_NUMBER"
 			},
 			"ownDefence": {
@@ -1082,7 +1082,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero has +1 Attack and -1 Defense. The Charge! Order gives 10 points more damage."
+			"description": "While equipped, the hero has +2 Attack and -1 Defense. The Charge! Order gives 10 points more damage."
 		}
 	},
 	"core:targOfTheRampagingOgre": {

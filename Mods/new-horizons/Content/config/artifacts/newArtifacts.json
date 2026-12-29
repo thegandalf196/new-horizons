@@ -3183,7 +3183,7 @@
 			"spellPower": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "spellpower",
-				"val": 1,
+				"val": 2,
 				"valueType": "BASE_NUMBER"
 			},
 			"knowledge": {
@@ -3200,7 +3200,7 @@
 		},
 		"text": {
 			"name": "Staff of the Open Question",
-			"description": "While equipped, the hero has +1 Spell Power and +1 Knowledge. It takes both hands.",
+			"description": "While equipped, the hero has +2 Spell Power and +1 Knowledge. It takes both hands.",
 			"event": "Two scholars have argued over this staff for thirty years. They give it to you so that they can argue about you."
 		}
 	},
@@ -3631,7 +3631,7 @@
 			"weight": {
 				"type": "PRIMARY_SKILL",
 				"subtype": "spellpower",
-				"val": -1,
+				"val": -2,
 				"valueType": "BASE_NUMBER"
 			}
 		},
@@ -3642,7 +3642,7 @@
 		},
 		"text": {
 			"name": "The Chained Codex",
-			"description": "While equipped, the hero knows every spell of levels 1 to 3. The hero has -1 Spell Power. It takes both hands.",
+			"description": "While equipped, the hero knows every spell of levels 1 to 3. The hero has -2 Spell Power. It takes both hands.",
 			"event": "The library lent out everything except this book. You take the chain as well."
 		}
 	},
