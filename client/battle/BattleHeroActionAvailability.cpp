@@ -67,6 +67,15 @@ std::string orderOfThisRound(const CPlayerBattleCallback & callback, BattleSide 
 	}
 	return text("cost");
 }
+
+/// Second Wind needs such a stack, so none is the usual reason why it is closed early in a round.
+bool hasStackThatActed(const CBattleInfoEssentials & callback, BattleSide side)
+{
+	return !callback.battleGetUnitsIf([side](const battle::Unit * unit)
+	{
+		return unit->unitSide() == side && unit->alive() && unit->moved();
+	}).empty();
+}
 }
 
 void BattleHeroActionWindow::refreshTile(Tile & tile, BattleInterface & owner, const std::string & commonReason)
@@ -82,7 +91,8 @@ void BattleHeroActionWindow::refreshTile(Tile & tile, BattleInterface & owner, c
 	if(reason.empty() && stance && !callback->battleCanUseHeroCommand(side, tile.command))
 		reason = text("reason.unavailable");
 	if(reason.empty() && !stance && !callback->battleCanBeginHeroCommand(side, tile.command))
-		reason = text("reason.noTarget");
+		reason = text(tile.command == HeroCommand::SECOND_WIND && !hasStackThatActed(*callback, side)
+			? "reason.noneActed" : "reason.noTarget");
 	const bool available = reason.empty();
 
 	const auto values = callback->battleGetCommandValues(side, tile.command);

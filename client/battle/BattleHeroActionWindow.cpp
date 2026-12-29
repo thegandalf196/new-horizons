@@ -35,8 +35,8 @@ const ColorRGBA panelLight(174, 139, 82);
 const ColorRGBA panelInner(99, 72, 43);
 const ColorRGBA unavailableTitle(150, 140, 120);
 
-constexpr Point tileSize(148, 132);
-constexpr int tileStride = 156;
+constexpr Point tileSize(154, 132);
+constexpr int tileStride = 162;
 constexpr int tilesLeft = 22;
 constexpr int stancesTop = 94;
 constexpr int ordersTop = 250;
@@ -126,7 +126,7 @@ void BattleHeroActionWindow::addTile(HeroCommand command, const Point & position
 		CButton::tooltip(), [this, command] { choose(command); });
 	tile.button->setHoverable(true);
 	// Two lines of the small font fit below the icon.
-	tile.effect = std::make_shared<CMultiLineLabel>(Rect(position.x + 4, position.y + titleBand + 72, tileSize.x - 8, 34),
+	tile.effect = std::make_shared<CMultiLineLabel>(Rect(position.x + 3, position.y + titleBand + 72, tileSize.x - 6, 34),
 		FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "");
 
 	// The same text as a right-click, for players who look for a button. It chooses nothing.

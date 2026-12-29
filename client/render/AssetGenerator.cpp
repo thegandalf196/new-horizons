@@ -218,7 +218,7 @@ void AssetGenerator::registerDialogAssets()
 	imageFiles[ImagePath::builtin("newHorizonsExchangeBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsExchangeBackground(false); };
 	imageFiles[ImagePath::builtin("newHorizonsLevelUpBackground.png")] = [this](){ return createNewHorizonsLevelUpBackground(); };
 	addDialogBackground("newHorizonsOrdersBackground.png", Point(640, 500));
-	imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground.png")] = [this](){ return createDialogBackground(Point(660, 530), true); };
+	imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground.png")] = [this](){ return createDialogBackground(Point(684, 530), true); };
 	addDialogBackground("newHorizonsAdventureGuildBackground.png", Point(640, 440));
 	for(PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 	{

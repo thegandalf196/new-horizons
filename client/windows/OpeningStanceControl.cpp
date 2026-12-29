@@ -12,6 +12,7 @@
 #include "media/ISoundPlayer.h"
 #include "../render/Colors.h"
 #include "../widgets/Images.h"
+#include "../widgets/TextControls.h"
 #include "render/Canvas.h"
 #include "../../lib/CSoundBase.h"
 #include "../../lib/callback/CCallback.h"
@@ -23,6 +24,7 @@ namespace
 constexpr int cellSize = 30;
 constexpr int cellStride = 32;
 constexpr int pictureSize = 26;
+constexpr Point captionSize(60, 32);
 const ColorRGBA cellShade(45, 31, 20);
 const ColorRGBA cellLight(174, 139, 82);
 }
@@ -86,19 +88,29 @@ void OpeningStanceControl::Cell::showAll(Canvas & to)
 		to.drawBorder(r, Colors::METALLIC_GOLD);
 		to.drawBorder(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), Colors::YELLOW);
 	}
+	else // The pictures are small, so the frame alone would not tell which one is chosen.
+		to.drawColorBlended(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(0, 0, 0, 128));
 }
 
-OpeningStanceControl::OpeningStanceControl(const Point & position)
+OpeningStanceControl::OpeningStanceControl(const Point & position, bool withCaption)
 	: CIntObject(0, position)
 {
 	pos.w = cellStride + cellSize;
 	pos.h = cellStride + cellSize;
 	setRedrawParent(true);
 	OBJECT_CONSTRUCTION;
+	if(withCaption)
+		caption = std::make_shared<CMultiLineLabel>(Rect(Point(-captionSize.x - 4, (pos.h - captionSize.y) / 2), captionSize),
+			FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, newHorizonsOrderPresentation::text("opening.caption"));
 	const auto & stances = newHorizonsOrderPresentation::shownStances;
 	for(size_t i = 0; i < stances.size(); ++i)
 		cells.push_back(std::make_shared<Cell>(*this, stances[i],
 			Point(cellStride * static_cast<int>(i % 2), cellStride * static_cast<int>(i / 2))));
+}
+
+void OpeningStanceControl::removeCaption()
+{
+	caption.reset();
 }
 
 void OpeningStanceControl::setHero(const CGHeroInstance * newHero)

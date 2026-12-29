@@ -9,6 +9,7 @@
 
 class CAnimImage;
 class CGHeroInstance;
+class CMultiLineLabel;
 
 /// Four small pictures in the hero window: the stance in which this hero begins every battle.
 class OpeningStanceControl final : public CIntObject
@@ -31,10 +32,14 @@ class OpeningStanceControl final : public CIntObject
 
 	const CGHeroInstance * hero = nullptr;
 	HeroCommand chosen = HeroCommand::NONE; ///< as drawn
+	std::shared_ptr<CMultiLineLabel> caption;
 	std::vector<std::shared_ptr<Cell>> cells;
 
 public:
-	explicit OpeningStanceControl(const Point & position);
+	/// The caption stands to the left of the pictures.
+	OpeningStanceControl(const Point & position, bool withCaption);
+	/// For the older layout, which has no room for it.
+	void removeCaption();
 	/// Hides the control when the rules of this hero have no stances.
 	void setHero(const CGHeroInstance * newHero);
 	void show(Canvas & to) override;
