@@ -10,7 +10,6 @@
 #include "StdInc.h"
 
 #include "HeroCommandFixture.h"
-#include "HistoricalOrderFixture.h"
 #include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 
 #include "../../../lib/GameConstants.h"
@@ -32,15 +31,11 @@ namespace
 constexpr char ARMORER_SKILL[] = "new-horizons:armorer";
 constexpr char ARMORER_PAVISE[] = "new-horizons:armorer.pavise";
 constexpr char FORMATION_FIGHTING[] = "new-horizons:armorer.formationFighting";
-constexpr char COMMAND_SKILL[] = "new-horizons:command";
-constexpr char AGGRESSIVE_COMMANDER[] = "new-horizons:command.aggressiveCommander";
-constexpr char COMBINED_ARMS[] = "new-horizons:command.combinedArms";
 
 class FormationFightingTest : public HeroCommandFixture
 {
 protected:
 	int physicalReductionCapPercent = 80;
-	bool legacyFlank = false;
 
 	void SetUp() override
 	{
@@ -54,11 +49,6 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
-		if(legacyFlank)
-		{
-			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
-		}
 		auto magicRules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		magicRules["physicalDamageReductionCapPercent"].Integer() = physicalReductionCapPercent;
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
@@ -81,18 +71,6 @@ protected:
 		hero->applyPerkSelection({ARMORER_SKILL, FORMATION_FIGHTING});
 		ASSERT_TRUE(hero->hasActivePerk(ARMORER_SKILL, FORMATION_FIGHTING));
 		EXPECT_EQ(newHorizonsCombatSkills::formationFightingReductionPercent(hero), 10);
-	}
-
-	void selectCommandCombinedArms(CGHeroInstance * hero)
-	{
-		const auto command = skill(COMMAND_SKILL);
-		hero->setPrimarySkill(PrimarySkill::ATTACK, 95, ChangeValueMode::ABSOLUTE);
-		hero->setSecSkillLevel(command, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		hero->applyPerkSelection({COMMAND_SKILL, AGGRESSIVE_COMMANDER});
-		ASSERT_TRUE(hero->hasActivePerk(COMMAND_SKILL, AGGRESSIVE_COMMANDER));
-		hero->setSecSkillLevel(command, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-		hero->applyPerkSelection({COMMAND_SKILL, COMBINED_ARMS});
-		ASSERT_TRUE(hero->hasActivePerk(COMMAND_SKILL, COMBINED_ARMS));
 	}
 
 	void activate(CStack * unit)
@@ -191,22 +169,18 @@ TEST_F(FormationFightingTest, ProtectionRequiresSelectedAdvancedPerkAndCurrentAd
 }
 
 
-TEST_F(FormationFightingTest, ProtectsRearContactFromShroudAndFlankButPreservesCombinedArmsRangedBonus)
+TEST_F(FormationFightingTest, ProtectsRearContactFromShroud)
 {
-	legacyFlank = true;
 	startGame();
 	selectArmorerAdvanced(defenderSideHero);
-	selectCommandCombinedArms(attackerSideHero);
 	const auto shroudSkill = SecondarySkill(SecondarySkill::decode(std::string(newHorizonsShroud::SKILL_ID)));
 	attackerSideHero->setSecSkillLevel(shroudSkill, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	removeStartingStacks();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(82), 100);
-	auto * rangedShooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(leftHex), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(81), 100);
 	auto * friendUnit = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(80), 100);
 	ASSERT_NE(attacker, nullptr);
-	ASSERT_NE(rangedShooter, nullptr);
 	ASSERT_NE(defender, nullptr);
 	ASSERT_NE(friendUnit, nullptr);
 	forceMaximumDamage(attacker);
@@ -217,31 +191,12 @@ TEST_F(FormationFightingTest, ProtectsRearContactFromShroudAndFlankButPreservesC
 	BattleAttackInfo rearAttack(attacker, defender, 0, false);
 	ASSERT_FALSE(battle()->battleIsShroudFlankingAttack(rearAttack));
 	EXPECT_FALSE(battle()->battleShroudDeniesRetaliation(rearAttack));
-	const auto beforeFlank = battle()->calculateDmgRange(rearAttack);
-	ASSERT_TRUE(battle()->battleCanShoot(rangedShooter, defender->getPosition()));
-	const BattleAttackInfo rangedAttack(rangedShooter, defender, 0, true);
-	const auto beforeRangedFlank = battle()->calculateDmgRange(rangedAttack);
-	ASSERT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FLANK));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FLANK, defender->unitId())));
-	EXPECT_EQ(battle()->battleHeroOrderFlankSide(attacker, defender), 0);
-	const auto protectedFlank = battle()->calculateDmgRange(rearAttack);
-	EXPECT_EQ(protectedFlank.damage.min, beforeFlank.damage.min);
-	EXPECT_EQ(protectedFlank.damage.max, beforeFlank.damage.max);
-	EXPECT_EQ(protectedFlank.attackerOrderCause, HeroCommand::NONE)
-		<< "A protected target receives neither Shroud's rear bonus nor FLANK's melee bonus";
-	const auto combinedArmsShot = battle()->calculateDmgRange(rangedAttack);
-	EXPECT_EQ(combinedArmsShot.attackerOrderCause, HeroCommand::FLANK);
-	EXPECT_GT(combinedArmsShot.damage.min, beforeRangedFlank.damage.min)
-		<< "Formation Fighting protects melee from FLANK but leaves Combined Arms' ranged component intact";
+	const auto protectedDamage = battle()->calculateDmgRange(rearAttack).damage;
 
 	moveStack(friendUnit, BattleHex(75));
 	EXPECT_FALSE(battle()->battleHasFormationFightingProtection(defender));
 	EXPECT_TRUE(battle()->battleIsShroudFlankingAttack(rearAttack));
 	EXPECT_TRUE(battle()->battleShroudDeniesRetaliation(rearAttack));
-	EXPECT_NE(battle()->battleHeroOrderFlankSide(attacker, defender), 0)
-		<< "Once the formation is broken, FLANK and Shroud can recognize the same rear contact again";
-	EXPECT_EQ(battle()->calculateDmgRange(rearAttack).attackerOrderCause, HeroCommand::FLANK);
 	moveStack(friendUnit, BattleHex(80));
 	ASSERT_TRUE(battle()->battleHasFormationFightingProtection(defender));
 
@@ -253,7 +208,7 @@ TEST_F(FormationFightingTest, ProtectsRearContactFromShroudAndFlankButPreservesC
 	ASSERT_NE(attackResult, server.attacks.end());
 	const auto hit = std::ranges::find(attackResult->bsa, defender->unitId(), &BattleStackAttacked::stackAttacked);
 	ASSERT_NE(hit, attackResult->bsa.end());
-	EXPECT_EQ(hit->damageAmount, protectedFlank.damage.max);
+	EXPECT_EQ(hit->damageAmount, protectedDamage.max);
 }
 
 TEST_F(FormationFightingTest, NeighborOwnershipMovementAndDeathUpdateProtection)

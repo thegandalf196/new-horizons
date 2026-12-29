@@ -182,7 +182,7 @@ TEST_F(ResistanceMagicRowsTest, WardedRanksGivesTen)
 	pack.toAdd.emplace_back(target->unitId(), std::vector<Bonus>{effect});
 	gameHandler->sendAndApply(pack);
 	EXPECT_EQ(rows(target), 0);
-	ASSERT_TRUE(defenderOrder(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(defenderOrder(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_GT(newHorizonsWarcast::wardedRanksBasisPoints(*battle(), target), 0);
 	EXPECT_EQ(rows(target), 1000);
 }
@@ -194,7 +194,7 @@ TEST_F(ResistanceMagicRowsTest, UnbrokenRanksGivesTen)
 		{"new-horizons:command.aggressiveCommander", "new-horizons:command.crisisCommand"}));
 	ASSERT_NO_FATAL_FAILURE(arena());
 	EXPECT_EQ(rows(target), 0);
-	ASSERT_TRUE(defenderOrder(HeroCommand::BRACE));
+	ASSERT_TRUE(defenderOrder(HeroCommand::HOLD_THE_LINE));
 	ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), target));
 	EXPECT_EQ(rows(target), 1000);
 }

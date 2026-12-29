@@ -227,14 +227,14 @@ TEST_F(BattleResultActionAdmissionTest, SharedBudgetRejectionDoesNotReserveOrAdv
 	const auto * active = battle()->battleActiveUnit();
 	ASSERT_NE(active, nullptr);
 	ASSERT_EQ(battle()->battleCanCastSpell(attackerSideHero, spells::Mode::HERO), ESpellCastProblem::OK);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_NE(battle()->battleCanCastSpell(attackerSideHero, spells::Mode::HERO), ESpellCastProblem::OK);
 	const auto mana = attackerSideHero->getManaAvailable();
 	auto action = heroAction(0);
 	ASSERT_NO_FATAL_FAILURE(expectLiveRefusal(action, "Hero spell unavailable under the shared round action budget"));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_TRUE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::CHARGE);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::PRESS_THE_ATTACK);
 }
 TEST_F(BattleResultActionAdmissionTest, SecondWaitRejectsAfterTheSameUnitNaturallyReturnsInItsRound)
 {

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import unittest
 
-from jsonschema import Draft4Validator, Draft7Validator, RefResolver
+from jsonschema import Draft4Validator, RefResolver
 if __package__:
     from .nh_estates_captures import legacy_estates_perks
 else:
@@ -29,10 +29,6 @@ def load(relative):
 
 def validator(name):
     schema = load("config/schemas/" + name + ".json")
-    # The native Orders validator uses numeric exclusiveMinimum bounds.
-    if name == "newHorizonsCombatV4":
-        Draft7Validator.check_schema(schema)
-        return Draft7Validator(schema)
     Draft4Validator.check_schema(schema)
     bonus_path = ROOT / "config/schemas/bonusInstance.json"
     store = {bonus_path.as_uri(): parse_jsonc(bonus_path.read_text(encoding="utf-8"))} if name == "skill" else {}
@@ -227,94 +223,53 @@ class CommandAuthorityContentTest(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 self.assertFalse(self.perk_validator.is_valid(candidate))
 
-    def test_order_resource_profiles_are_mutually_exclusive(self):
+    def test_stances_and_orders_have_the_decided_values(self):
         rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
-        check = validator("newHorizonsCombatV4")
-        check.validate(rules)
-        self.assertEqual(rules["warfarePolicyVersion"], 1)
-        candidate = copy.deepcopy(rules)
-        candidate["commandResourcePolicyVersion"] = 1
-        self.assertFalse(check.is_valid(candidate))
-        candidate.pop("warfarePolicyVersion")
-        candidate.pop("formationRating")
-        candidate["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"] = {"base": 15, "leadership": .015, "cap": 60}
-        candidate["commands"]["vanguard"]["duration"] = {"leadershipPerRound": 750, "minimum": 1, "maximum": 3}
-        candidate["commands"]["secondWind"]["effects"]["additionalActivationDamagePercent"] = {"base": 50, "attack": 0, "defense": 0}
-        check.validate(candidate)
-        candidate.pop("commandResourcePolicyVersion")
-        self.assertFalse(check.is_valid(candidate))
+        validator("newHorizonsCombatV5").validate(rules)
+        self.assertEqual(rules["rulesetVersion"], 5)
+        self.assertEqual(rules["perkBonuses"], {"spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5})
+        # base, for each point of Attack, for each point of Defense, cap; a stance also has its price.
+        stances = {"holdTheLine": (10, 0, 1, 40), "pressTheAttack": (10, 1, 0, 40),
+                   "spreadOut": (15, 0, 1.5, 40), "volley": (10, 1, 0, 40)}
+        orders = {"secondWind": (40, 1, 1, 70), "focusFire": (10, 3, 0, 50),
+                  "feint": (0, 1, 1, 100), "standReady": (60, 0, 2.5, 100)}
+        expected = {}
+        for kind, values in (("stance", stances), ("order", orders)):
+            for name, percent in values.items():
+                expected[name] = {"kind": kind, "percent": dict(zip(("base", "attack", "defense", "cap"), percent))}
+                if kind == "stance":
+                    expected[name]["pricePercent"] = 10
+        self.assertEqual(rules["commands"], expected)
 
-    def test_formation_policy_is_complete_strict_and_cannot_relabel_legacy_formulas(self):
+    def test_stance_rules_are_complete_and_bounded(self):
         rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
-        check = validator("newHorizonsCombatV4")
-        self.assertEqual(rules["formationRating"], {"version": 1, "attributeDivisor": 1, "commandMultiplier": 0})
-        self.assertEqual(rules["commands"]["secondWind"]["effects"]["additionalActivationDamagePercent"],
-                         {"base": 50, "formationRating": 1, "cap": 100})
-        self.assertEqual(rules["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"],
-                         {"base": 15, "formationRating": 1, "cap": 60})
-        self.assertEqual(rules["commands"]["vanguard"]["duration"],
-                         {"formationRatingPerRound": 15, "minimum": 1, "maximum": 3})
-        for invalid in (None, {}, {"version": True, "attributeDivisor": 2, "commandMultiplier": 0},
-                        {"version": 1, "attributeDivisor": 0, "commandMultiplier": 0},
-                        {"version": 1, "attributeDivisor": 2, "commandMultiplier": -1},
-                        {"version": 1, "attributeDivisor": 2, "commandMultiplier": 0, "unknown": 1}):
+        check = validator("newHorizonsCombatV5")
+        for field in rules:
             candidate = copy.deepcopy(rules)
-            candidate["formationRating"] = invalid
-            self.assertFalse(check.is_valid(candidate), invalid)
-        candidate = copy.deepcopy(rules)
-        candidate["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"]["leadership"] = .015
-        self.assertFalse(check.is_valid(candidate))
-        candidate = copy.deepcopy(rules)
-        candidate["commands"]["vanguard"]["duration"]["leadershipPerRound"] = 750
-        self.assertFalse(check.is_valid(candidate))
-
-    def test_formation_rating_bounds_match_native_validation(self):
-        rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
-        check = validator("newHorizonsCombatV4")
-        paths = (
-            ("formationRating", "attributeDivisor"),
-            ("formationRating", "commandMultiplier"),
-            ("commands", "feint", "effects", "retaliationDamageReductionPercent", "formationRating"),
-            ("commands", "secondWind", "effects", "additionalActivationDamagePercent", "formationRating"),
-            ("commands", "vanguard", "duration", "formationRatingPerRound"),
-        )
-        for path in paths:
-            for value, accepted in ((1000, True), (1001, False)):
-                with self.subTest(path=path, value=value):
-                    candidate = copy.deepcopy(rules)
-                    parent = candidate
-                    for field in path[:-1]:
-                        parent = parent[field]
-                    parent[path[-1]] = value
-                    self.assertEqual(check.is_valid(candidate), accepted)
-
-    def test_vanguard_rate_and_step_have_strictly_positive_lower_bounds(self):
-        check = validator("newHorizonsCombatV4")
-        for field in ("formationRatingPerRound", "ratingStep"):
-            rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
-            vanguard = rules["commands"]["vanguard"]
-            owner = vanguard["duration"] if field == "formationRatingPerRound" else vanguard["effects"]["primaryAndMorale"]
-            with self.subTest(field=field):
-                owner[field] = 0
-                self.assertFalse(check.is_valid(rules))
-                owner[field] = 1
-                check.validate(rules)
-
-    def test_formation_replacement_preserves_other_attribute_components(self):
-        commands = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]["commands"]
-        expected = {
-            "charge": {"meleeDamagePercent": {"base": 10, "attack": 4, "defense": 0}},
-            "holdTheLine": {"damageReductionPercent": {"base": 10, "attack": 0, "defense": 4}},
-            "focusFire": {"rangedDamagePercent": {"base": 5, "attack": 3, "defense": 0}},
-            "riposte": {"meleeDamageReductionPercent": {"base": 5, "attack": 0, "defense": 2},
-                        "retaliationDamagePercent": {"base": 5, "attack": 3, "defense": 0}},
-            "brace": {"preemptiveDamagePercent": {"base": 50, "attack": 0, "defense": 5}},
-            "vanguard": {"primaryAndMorale": {"base": 1, "ratingStep": 8, "cap": 3},
-                         "initiativePercent": {"base": 5, "minimumRating": .5, "cap": 18}},
-        }
-        for order, effects in expected.items():
-            with self.subTest(order=order):
-                self.assertEqual(commands[order]["effects"], effects)
+            candidate.pop(field)
+            self.assertFalse(check.is_valid(candidate), field)
+        for name in rules["commands"]:
+            candidate = copy.deepcopy(rules)
+            candidate["commands"].pop(name)
+            self.assertFalse(check.is_valid(candidate), name)
+        for retired in ("charge", "riposte", "brace", "vanguard", "protect", "flank"):
+            candidate = copy.deepcopy(rules)
+            candidate["commands"][retired] = candidate["commands"]["feint"]
+            self.assertFalse(check.is_valid(candidate), retired)
+        for path, bad, good in (
+                (("commands", "feint", "percent", "attack"), (-1, 1001, "1"), (0, 1000)),
+                (("commands", "feint", "percent", "cap"), (0, 201, 50.5), (1, 200)),
+                (("commands", "volley", "pricePercent"), (-1, 91, 10.5), (0, 90)),
+                (("perkBonuses", "spearheadDamagePercent"), (-1, 101), (0, 100))):
+            for values, accepted in ((bad, False), (good, True)):
+                for value in values:
+                    with self.subTest(path=path, value=value):
+                        candidate = copy.deepcopy(rules)
+                        parent = candidate
+                        for field in path[:-1]:
+                            parent = parent[field]
+                        parent[path[-1]] = value
+                        self.assertEqual(check.is_valid(candidate), accepted)
 
     def test_necromancy_discount_and_phoenix_tide_are_captured(self):
         necromancy = self.perks["skills"]["new-horizons:necromancy"]

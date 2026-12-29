@@ -66,7 +66,7 @@ TEST(BattleActionExportTest, SelectedIntervalRetainsExplicitOrderAndSeparateCast
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto replay = log();
 	start(replay, 3);
-	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	action.battleID = BattleID(3);
 	replay.addPack(ReplayPackSerializer::write(action));
 	BattleSpellCast cast;
@@ -82,7 +82,7 @@ TEST(BattleActionExportTest, SelectedIntervalRetainsExplicitOrderAndSeparateCast
 	ASSERT_TRUE(output["interval"]["complete"].Bool());
 	ASSERT_EQ(output["events"].Vector().size(), 5u);
 	const auto & intent = output["events"].Vector()[1];
-	EXPECT_EQ(intent["command"].Integer(), static_cast<int>(HeroCommand::CHARGE));
+	EXPECT_EQ(intent["command"].Integer(), static_cast<int>(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(intent["kind"].String(), "StartAction");
 	const auto & announced = output["events"].Vector()[2];
 	EXPECT_EQ(announced["kind"].String(), "BattleSpellCast");
@@ -106,7 +106,7 @@ TEST(BattleActionExportTest, AutomaticHeroCastRetainsCurrentProvenanceWithoutRet
 	cast.side = BattleSide::ATTACKER;
 	cast.automaticHeroCast.kind = spells::AutomaticHeroCastKind::DIVINE_MANDATE;
 	cast.automaticHeroCast.mandateUseOrdinal = 2;
-	cast.automaticHeroCast.issuingOrder = HeroCommand::CHARGE;
+	cast.automaticHeroCast.issuingOrder = HeroCommand::PRESS_THE_ATTACK;
 	cast.automaticHeroCast.issuingRound = 3;
 	cast.automaticHeroCast.inspiringDuration = 1;
 	replay.addPack(ReplayPackSerializer::write(cast));
@@ -118,7 +118,7 @@ TEST(BattleActionExportTest, AutomaticHeroCastRetainsCurrentProvenanceWithoutRet
 	const auto & receipt = announced["automaticHeroCast"];
 	EXPECT_EQ(receipt["kind"].Integer(), static_cast<int>(spells::AutomaticHeroCastKind::DIVINE_MANDATE));
 	EXPECT_EQ(receipt["mandateUseOrdinal"].Integer(), 2);
-	EXPECT_EQ(receipt["issuingOrder"].Integer(), static_cast<int>(HeroCommand::CHARGE));
+	EXPECT_EQ(receipt["issuingOrder"].Integer(), static_cast<int>(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(receipt["issuingRound"].Integer(), 3);
 	EXPECT_EQ(receipt["inspiringDuration"].Integer(), 1);
 	EXPECT_EQ(announced["paidHeroManaCost"].Integer(), 0);

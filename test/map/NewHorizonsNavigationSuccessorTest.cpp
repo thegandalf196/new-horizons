@@ -75,8 +75,7 @@ protected:
 		{
 			// Prior to the split Basic profiles these starts depended on Navigation.
 			// Preset Advanced Offense did not yet mandate tier selections.
-			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+			historicalOrderTest::install(*loaded);
 			rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS);
 		}
 		rules.Struct().erase("defaultCreatureLineReplacements");

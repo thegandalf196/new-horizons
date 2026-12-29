@@ -43,7 +43,7 @@ class NativeRedesignDataTest(unittest.TestCase):
         self.assertNotIn("commandResourcePolicyVersion", self.orders)
         self.magic_validator.validate(self.magic)
         Draft4Validator(load("config/schemas/newHorizonsPerks.json")).validate(self.perks)
-        Draft4Validator(load("config/schemas/newHorizonsCombatV4.json")).validate(self.orders)
+        Draft4Validator(load("config/schemas/newHorizonsCombatV5.json")).validate(self.orders)
         module = load("Mods/new-horizons/mod.json")
         self.assertEqual(module["settings"]["magic"]["newHorizons"], self.magic)
         self.assertEqual(module["settings"]["heroes"]["newHorizonsPerks"], self.perks)
@@ -54,7 +54,7 @@ class NativeRedesignDataTest(unittest.TestCase):
         for rules, schema, key in (
                 (self.perks, "newHorizonsPerks", "warfarePolicyVersion"),
                 (self.perks, "newHorizonsPerks", "elementalAttunementPolicy"),
-                (self.orders, "newHorizonsCombatV4", "warfarePolicyVersion")):
+                (self.orders, "newHorizonsCombatV5", "warfarePolicyVersion")):
             validator = Draft4Validator(load(f"config/schemas/{schema}.json"))
             missing = copy.deepcopy(rules)
             missing.pop(key)

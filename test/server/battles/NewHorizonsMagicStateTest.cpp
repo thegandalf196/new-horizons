@@ -793,7 +793,7 @@ TEST_F(NewHorizonsMagicStateTest, ActualSchoolRankCostAndServerCastUseSavedClass
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), heroAction(0)));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 100 - cost);
 	EXPECT_GT(battle()->battleActiveUnit()->getMovementRange(), speed);
-	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(haste->schools, originalSchools);
 	EXPECT_EQ(haste->getLevel(), originalLevel);
 }

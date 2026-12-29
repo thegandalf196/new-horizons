@@ -6,6 +6,7 @@
 
 #include "HistoricalOrderFixture.h"
 
+#include "../../../lib/battle/HeroCommandRules.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -16,7 +17,7 @@ namespace
 struct CommandRankCase
 {
 	int rank;
-	int chargePercent;
+	int pressPercent;
 	int focusFirePercent;
 };
 
@@ -54,21 +55,19 @@ protected:
 
 TEST_P(NewHorizonsCommandTest, ScalesOnlyTheAttributeDerivedPartOfOrderFormulas)
 {
-	prepareRank(GetParam().rank, 50);
-	const auto & commands = battle()->getHeroCommandRules()["commands"];
-
-	// Charge is 10 constant + 20% of Attack. At 50 Attack its attribute
-	// component is exactly 10, making the 110/120/130% rank scaling visible
-	// without a rounding ambiguity. The base-only Flank component must stay 4.
-	EXPECT_EQ(heroCommands::coefficient(commands["charge"]["effects"]["meleeDamagePercent"],
-		*attackerSideHero), GetParam().chargePercent);
-	EXPECT_EQ(heroCommands::coefficient(commands["flank"]["effects"]["additionalSidePercent"],
-		*attackerSideHero), 4);
+	// Press the Attack is 10 and the hero's Attack: 20 here, times 110/120/130% with the rank.
+	prepareRank(GetParam().rank, 20);
+	const auto & rules = battle()->getHeroCommandRules();
+	EXPECT_EQ(heroCommands::coefficient(heroCommands::percentFormula(rules, HeroCommand::PRESS_THE_ATTACK),
+		*attackerSideHero), GetParam().pressPercent);
+	JsonNode fixed = heroCommands::percentFormula(rules, HeroCommand::PRESS_THE_ATTACK);
+	fixed["attack"].Integer() = 0;
+	EXPECT_EQ(heroCommands::coefficient(fixed, *attackerSideHero), 10);
 }
 
 TEST_P(NewHorizonsCommandTest, AuthoritativeFocusFireStateUsesTheRankedCoefficient)
 {
-	prepareRank(GetParam().rank, 100);
+	prepareRank(GetParam().rank, 10);
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(70), 100);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(77), 100);
 	ASSERT_TRUE(battle()->battleCanShoot(shooter, target->getPosition()));
@@ -81,39 +80,19 @@ TEST_P(NewHorizonsCommandTest, AuthoritativeFocusFireStateUsesTheRankedCoefficie
 	EXPECT_EQ(state->rangedDamagePercent, GetParam().focusFirePercent);
 	ASSERT_EQ(server.battleLogLines.size(), 1);
 	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Focus Fire! Target: Angels"));
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Allied shooters concentrate fire this round."));
+	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Attacks on it deal " + std::to_string(GetParam().focusFirePercent) + "% more damage this round."));
 	EXPECT_THAT(server.battleLogLines.front(), ::testing::Not(::testing::HasSubstr("New Horizons:")));
-}
-
-TEST_F(NewHorizonsCommandTest, EncirclementChangesOnlyTheAdditionalFlankSideCoefficient)
-{
-	prepareRank(MasteryLevel::BASIC, 50);
-	const int offenseSkill = SecondarySkill::decode("new-horizons:offense");
-	ASSERT_GE(offenseSkill, 0);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(offenseSkill), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-
-	const auto & effects = battle()->getHeroCommandRules()["commands"]["flank"]["effects"];
-	const int firstSideCoefficient = heroCommands::coefficient(effects["meleeDamagePercent"], *attackerSideHero);
-	EXPECT_EQ(battle()->battleHeroOrderFlankAdditionalSidePercent(BattleSide::ATTACKER), 4);
-	EXPECT_EQ(battle()->battleHeroOrderFlankAdditionalSidePercent(BattleSide::NONE), 0);
-
-	attackerSideHero->applyPerkSelection({"new-horizons:offense", "new-horizons:offense.encirclement"});
-	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:offense", "new-horizons:offense.encirclement"));
-	EXPECT_EQ(battle()->battleHeroOrderFlankAdditionalSidePercent(BattleSide::ATTACKER),
-		heroCommands::ENCIRCLEMENT_ADDITIONAL_SIDE_PERCENT);
-	EXPECT_EQ(heroCommands::coefficient(effects["meleeDamagePercent"], *attackerSideHero), firstSideCoefficient);
 }
 
 TEST_F(NewHorizonsCommandTest, AcceptedOrderWritesOneAuthoritativeHeroAndScopeLine)
 {
 	prepareRank(MasteryLevel::BASIC, 50);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 
 	ASSERT_EQ(server.battleLogLines.size(), 1);
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::StartsWith("Orrin: Charge!"));
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Each allied stack's first melee attack"));
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("at least 3 hexes"));
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("this round."));
+	EXPECT_THAT(server.battleLogLines.front(), ::testing::StartsWith("Orrin: Press the Attack!"));
+	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Melee attacks deal"));
+	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("the army takes 10% more physical damage."));
 }
 
 TEST_F(NewHorizonsCommandTest, RejectedAndStaleOrderClicksWriteNoAuthoritativeLine)
@@ -124,13 +103,13 @@ TEST_F(NewHorizonsCommandTest, RejectedAndStaleOrderClicksWriteNoAuthoritativeLi
 	ASSERT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), invalid));
 	EXPECT_TRUE(server.battleLogLines.empty());
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_EQ(server.battleLogLines.size(), 1);
 	// This stale second click is rejected by the round action budget and must not
 	// forge another accepted-Order line on any client.
 	ASSERT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
 	ASSERT_EQ(server.battleLogLines.size(), 1);
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Charge!"));
+	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Press the Attack!"));
 }
 
 TEST_F(NewHorizonsCommandTest, RanksNeverIncreaseLeadershipOrLeadershipCapacity)
@@ -153,27 +132,23 @@ TEST_F(NewHorizonsCommandTest, RanksNeverIncreaseLeadershipOrLeadershipCapacity)
 	}
 }
 
-TEST_F(NewHorizonsCommandTest, SecondWindScalesOnlyLeadershipDerivedComponent)
+TEST_F(NewHorizonsCommandTest, SecondWindScalesOnlyItsAttributePart)
 {
-	startGame();
-	const auto capacity = attackerSideHero->getLeadershipCapacity();
-	ASSERT_TRUE(capacity);
-
+	prepareRank(0, 10);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
+	const auto & formula = heroCommands::percentFormula(battle()->getHeroCommandRules(), HeroCommand::SECOND_WIND);
 	for(const int rank : {0, static_cast<int>(MasteryLevel::BASIC),
 		static_cast<int>(MasteryLevel::ADVANCED), static_cast<int>(MasteryLevel::EXPERT)})
 	{
 		SCOPED_TRACE(rank);
 		attackerSideHero->setSecSkillLevel(command(), rank, ChangeValueMode::ABSOLUTE);
-		const int efficiency = 100 + rank * 10;
-		const int expected = std::clamp(50 + static_cast<int>(std::lround(
-			0.015 * static_cast<double>(capacity->capacity) * efficiency / 100.0)), 0, 100);
-		EXPECT_EQ(heroCommands::secondWindPercent(*attackerSideHero), expected);
+		EXPECT_EQ(heroCommands::coefficient(formula, *attackerSideHero), 60 + 2 * rank);
 	}
 }
 
 INSTANTIATE_TEST_SUITE_P(NoneBasicAdvancedExpert, NewHorizonsCommandTest,
 	::testing::Values(
-		CommandRankCase{0, 20, 20},
-		CommandRankCase{MasteryLevel::BASIC, 21, 22},
-		CommandRankCase{MasteryLevel::ADVANCED, 22, 23},
-		CommandRankCase{MasteryLevel::EXPERT, 23, 25}));
+		CommandRankCase{0, 30, 40},
+		CommandRankCase{MasteryLevel::BASIC, 32, 43},
+		CommandRankCase{MasteryLevel::ADVANCED, 34, 46},
+		CommandRankCase{MasteryLevel::EXPERT, 36, 49}));

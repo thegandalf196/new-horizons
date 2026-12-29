@@ -19,7 +19,7 @@ TEST_F(NewHorizonsOrderBadgeHelpTest, FormatsTranslatedIssuingSideAndOrderRound)
 	startGame();
 
 	HeroOrderState attackerOrder;
-	attackerOrder.command = HeroCommand::PROTECT;
+	attackerOrder.command = HeroCommand::FEINT;
 	attackerOrder.issuedRound = 3;
 	const auto attackerOriginal = attackerOrder;
 	const auto attackerHelp = newHorizonsOrderBadgeHelp::sourceAndExpiry(
@@ -29,7 +29,7 @@ TEST_F(NewHorizonsOrderBadgeHelpTest, FormatsTranslatedIssuingSideAndOrderRound)
 	EXPECT_EQ(attackerOrder, attackerOriginal);
 
 	HeroOrderState defenderOrder;
-	defenderOrder.command = HeroCommand::BRACE;
+	defenderOrder.command = HeroCommand::HOLD_THE_LINE;
 	defenderOrder.issuedRound = 11;
 	const auto defenderOriginal = defenderOrder;
 	const auto defenderHelp = newHorizonsOrderBadgeHelp::sourceAndExpiry(
@@ -43,7 +43,7 @@ TEST_F(NewHorizonsOrderBadgeHelpTest, InvalidOrNoncurrentOrderMetadataProducesNo
 {
 	startGame();
 	HeroOrderState state;
-	state.command = HeroCommand::PROTECT;
+	state.command = HeroCommand::FEINT;
 	state.issuedRound = 4;
 	const auto original = state;
 
@@ -55,13 +55,13 @@ TEST_F(NewHorizonsOrderBadgeHelpTest, InvalidOrNoncurrentOrderMetadataProducesNo
 
 	state.command = HeroCommand::NONE;
 	EXPECT_TRUE(newHorizonsOrderBadgeHelp::sourceAndExpiry(state, BattleSide::ATTACKER, 4).empty());
-	state.command = HeroCommand::PROTECT;
+	state.command = HeroCommand::FEINT;
 	state.issuedRound = 0;
 	EXPECT_TRUE(newHorizonsOrderBadgeHelp::sourceAndExpiry(state, BattleSide::ATTACKER, 0).empty());
 	state.issuedRound = -1;
 	EXPECT_TRUE(newHorizonsOrderBadgeHelp::sourceAndExpiry(state, BattleSide::DEFENDER, -1).empty());
 	EXPECT_EQ(state.issuedRound, -1);
 
-	EXPECT_EQ(original.command, HeroCommand::PROTECT);
+	EXPECT_EQ(original.command, HeroCommand::FEINT);
 	EXPECT_EQ(original.issuedRound, 4);
 }

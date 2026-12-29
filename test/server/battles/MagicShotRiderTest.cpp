@@ -52,11 +52,10 @@ TEST_F(MagicShotRiderTest, BloodrageAppliesWithoutASpellLikeAttack)
 	ASSERT_NO_FATAL_FAILURE(expectShots());
 }
 
-TEST_F(MagicShotRiderTest, CombinedArmsAdmitsABearersPhysicalMelee)
+TEST_F(MagicShotRiderTest, FocusFireAdmitsABearersPhysicalMelee)
 {
 	ASSERT_NO_FATAL_FAILURE(world());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:ingham")));
-	ASSERT_NO_FATAL_FAILURE(combinedArms());
 	ASSERT_NO_FATAL_FAILURE(field("core:lich", BattleHex(leftHex - 4)));
 	ASSERT_TRUE(shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
 	ASSERT_NO_FATAL_FAILURE(begin());

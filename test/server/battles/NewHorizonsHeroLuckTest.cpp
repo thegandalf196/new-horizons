@@ -4,10 +4,9 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
-#include "HistoricalHasteFixture.h"
-#include "HistoricalLeadershipOrderRules.h"
 #include "HistoricalOrderFixture.h"
+#include "HistoricalHasteFixture.h"
+#include "HeroCommandFixture.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/battle/NewHorizonsHeroLuck.h"
@@ -19,6 +18,7 @@
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/battle/HeroCommandRules.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
@@ -44,11 +44,9 @@ protected:
 	HeroLuckOrderTest() { useRevisedOrders = true; }
 	int chance = 100;
 	CStack * friendly = nullptr;
-	CStack * protector = nullptr;
 	CStack * enemy = nullptr;
 	CStack * shooter = nullptr;
 	bool compoundCapacity = false;
-	bool eightOrderRoster = false;
 	bool paidHaste = false;
 	void selectOffer(const char * skill, const char * perk, MasteryLevel::Type rank)
 	{
@@ -71,12 +69,7 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		if(compoundCapacity)
-			historicalOrderTest::install(*loaded, historicalLeadershipOrderRules());
-		else if(eightOrderRoster)
-		{
-			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
-		}
+			historicalOrderTest::install(*loaded);
 		else
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 				JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
@@ -114,7 +107,6 @@ protected:
 		}
 		startBattle();
 		friendly = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-		protector = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(87), 100);
 		shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(53), 100);
 		enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);
 		beginCombat();
@@ -150,15 +142,12 @@ protected:
 	}
 	BattleAction order(HeroCommand command)
 	{
-		if(command == HeroCommand::FOCUS_FIRE || command == HeroCommand::FLANK)
+		if(command == HeroCommand::FOCUS_FIRE)
 			return BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, command, enemy->unitId());
-		if(command == HeroCommand::PROTECT)
-			return BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, command, protector->unitId(), friendly->unitId());
-		if(command == HeroCommand::SECOND_WIND)
+		if(heroCommands::aimsAtOwnStack(command))
 		{
-			// Existing Second Wind fixture prerequisite: spent activation, not a
-			// fabricated Hero Action allowance or forged positive Luck receipt.
-			friendly->movedThisRound = true;
+			// Second Wind is for a stack whose activation is spent.
+			friendly->movedThisRound = command == HeroCommand::SECOND_WIND;
 			return BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, command, friendly->unitId());
 		}
 		return BattleAction::makeHeroCommand(BattleSide::ATTACKER, command);
@@ -239,7 +228,7 @@ TEST(HeroLuckReceiptTest, SettingsAbsentDefaultsPresentCompleteAndUnsafeNumbersR
 TEST(HeroLuckReceiptTest, OrderCodecPreservesDrawAndRejectsOldWriterBeforePrefix)
 {
 	HeroOrderState state;
-	state.command = HeroCommand::CHARGE;
+	state.command = HeroCommand::PRESS_THE_ATTACK;
 	state.issuedRound = 1;
 	state.heroLuck = Receipt{1, 100, 4, 1, 0, static_cast<uint8_t>(Proc::LuckyDay)};
 	CMemorySerializer wire;
@@ -256,13 +245,11 @@ TEST(HeroLuckReceiptTest, OrderCodecPreservesDrawAndRejectsOldWriterBeforePrefix
 TEST(HeroLuckReceiptTest, CapturedOrderConsumerDoublesAllEightNumericPotenciesNotTheirBudgets)
 {
 	JsonNode magicRules;
-	for(const auto command : {HeroCommand::CHARGE, HeroCommand::FOCUS_FIRE, HeroCommand::RIPOSTE,
-		HeroCommand::HOLD_THE_LINE, HeroCommand::BRACE, HeroCommand::PROTECT, HeroCommand::FLANK, HeroCommand::SECOND_WIND})
+	for(const auto command : heroCommands::CANONICAL_COMMANDS)
 	{
 		HeroOrderState state;
 		state.command = command;
 		state.issuedRound = 2;
-		state.protectInterceptionLimit = 1;
 		state.heroLuck = Receipt{1, 100, 100, 1, 0, static_cast<uint8_t>(Proc::LuckyDay)};
 		const auto before = state;
 		EXPECT_EQ(heroCommands::orderPotency(50, state, magicRules), 100);
@@ -283,7 +270,6 @@ TEST(HeroLuckReceiptTest, CapturedOrderConsumerDoublesAllEightNumericPotenciesNo
 
 TEST_P(HeroLuckOrderTest, EachAcceptedCanonicalOrderCapturesOneLuckyDayWithoutChangingScopeOrCount)
 {
-	eightOrderRoster = GetParam() == HeroCommand::PROTECT || GetParam() == HeroCommand::FLANK;
 	ASSERT_NO_FATAL_FAILURE(prepareLuckyOrder());
 	const auto action = order(GetParam());
 	const auto secondWindBase = battle()->calculateDmgRange(BattleAttackInfo(friendly, enemy, 0, false)).damage;
@@ -331,36 +317,28 @@ TEST_P(HeroLuckOrderTest, EachAcceptedCanonicalOrderCapturesOneLuckyDayWithoutCh
 		const auto mark = battle()->battleGetFocusFireState(BattleSide::ATTACKER);
 		ASSERT_TRUE(mark);
 		EXPECT_EQ(battle()->battleTargetedRangedCommandPercent(shooter, enemy, true, false),
-			2 * mark->rangedDamagePercent);
-	}
-	if(GetParam() == HeroCommand::FLANK)
-	{
-		const int ordinary = heroCommands::coefficient(
-			battle()->getHeroCommandRules()["commands"]["flank"]["effects"]["meleeDamagePercent"],
-			*attackerSideHero, state->divineMandateEfficiencyBonusPercent());
-		EXPECT_EQ(battle()->battleHeroOrderFlankMeleeDamagePercent(BattleAttackInfo(friendly, enemy, 0, false)),
-			2 * ordinary);
+			std::min(2 * mark->rangedDamagePercent,
+				heroCommands::percentCap(battle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE)));
 	}
 	if(GetParam() == HeroCommand::SECOND_WIND)
 	{
 		EXPECT_TRUE(state->secondWindActive);
 		EXPECT_EQ(battle()->getActiveStackID(), friendly->unitId());
 		EXPECT_EQ(state->primaryTargetUnitId, friendly->unitId());
-		const int ordinaryPercent = newHorizonsDivineMandate::crownSecondWindPercent(
-			*attackerSideHero, *state, friendly->unitId());
+		const auto & rules = battle()->getHeroCommandRules();
+		const int luckyPercent = std::min(heroCommands::percentCap(rules, HeroCommand::SECOND_WIND),
+			2 * heroCommands::coefficient(heroCommands::percentFormula(rules, HeroCommand::SECOND_WIND), *attackerSideHero));
 		const auto actual = battle()->calculateDmgRange(BattleAttackInfo(friendly, enemy, 0, false)).damage;
 		ASSERT_LT(secondWindBase.max * 2, enemy->getAvailableHealth()) << "No lethal cap may hide potency";
-		EXPECT_NEAR(actual.min, secondWindBase.min * (2.0 * ordinaryPercent / 100), 2.0);
-		EXPECT_NEAR(actual.max, secondWindBase.max * (2.0 * ordinaryPercent / 100), 2.0);
+		EXPECT_NEAR(actual.min, secondWindBase.min * (luckyPercent / 100.0), 2.0);
+		EXPECT_NEAR(actual.max, secondWindBase.max * (luckyPercent / 100.0), 2.0);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeDefend(friendly)));
 		const auto completed = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND);
 		EXPECT_TRUE(!completed || !completed->secondWindActive) << "Critical strength cannot grant another activation";
 	}
 }
 
-INSTANTIATE_TEST_SUITE_P(AllEight, HeroLuckOrderTest, ::testing::Values(
-	HeroCommand::CHARGE, HeroCommand::FOCUS_FIRE, HeroCommand::RIPOSTE, HeroCommand::HOLD_THE_LINE,
-	HeroCommand::BRACE, HeroCommand::PROTECT, HeroCommand::FLANK, HeroCommand::SECOND_WIND));
+INSTANTIATE_TEST_SUITE_P(AllEight, HeroLuckOrderTest, ::testing::ValuesIn(heroCommands::CANONICAL_COMMANDS));
 
 TEST_F(HeroLuckOrderTest, InvalidOrderDoesNotSeedDrawOrChangeSavedRandomizer)
 {
@@ -500,8 +478,8 @@ TEST_F(HeroLuckOrderTest, ReplacementCommandPerksNeedNoCompanionGrantCapacityOrM
 	CMemorySerializer rngWire(rng);
 	rngWire.iser & expected;
 	ASSERT_TRUE(expected.rollHeroLuck(attackerSideHero->id, attackerSideHero->luckVal()));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto accepted = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto accepted = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(accepted);
 	ASSERT_TRUE(accepted->heroLuck);
 	EXPECT_TRUE(accepted->luckyDay());
@@ -510,11 +488,11 @@ TEST_F(HeroLuckOrderTest, ReplacementCommandPerksNeedNoCompanionGrantCapacityOrM
 	EXPECT_TRUE(side.heroActionAllowances.heroicSpiritProcessedReceipts.empty());
 	EXPECT_EQ(side.heroActionAllowances.nextGrantId, nextGrant);
 	EXPECT_EQ(side.doubleCommandState, DoubleCommandState{});
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, command.remaining - 1);
+	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), command);
 	EXPECT_EQ(side.heroActionAllowances.remainingCounts(battle()->battleGetRound()).heroActions, 0u);
 	EXPECT_EQ(savedRandomizer(*gameHandler->randomizer), savedRandomizer(expected));
 	const auto after = savedRandomizer(*gameHandler->randomizer);
-	EXPECT_FALSE(issue(HeroCommand::BRACE));
+	EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(savedRandomizer(*gameHandler->randomizer), after);
 }
 

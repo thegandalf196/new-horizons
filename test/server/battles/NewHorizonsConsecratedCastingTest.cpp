@@ -227,7 +227,7 @@ TEST_F(NewHorizonsConsecratedCastingTest, AcceptedFollowupWithoutThePerkKeepsThe
 {
 	prepare(false, MasteryLevel::BASIC, 220);
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
 
 	spells::BattleCast followupCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
@@ -246,7 +246,7 @@ TEST_F(NewHorizonsConsecratedCastingTest, NonLightMetamagicAndCreatureModesDoNot
 	enableCreatureCaster = true;
 	prepare(true);
 	ASSERT_NE(creatureCaster, nullptr);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto status = battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER);
 	ASSERT_TRUE(status.pendingFollowup);
 	EXPECT_EQ(status.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
@@ -292,10 +292,10 @@ TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowup
 	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
 		<< "The already-created Mechanics snapshot is stable after its cast opens a follow-up";
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto status = battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER);
 	ASSERT_TRUE(status.pendingFollowup);
 	EXPECT_EQ(status.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);

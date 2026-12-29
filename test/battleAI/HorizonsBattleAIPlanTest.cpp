@@ -65,7 +65,7 @@ protected:
 	}
 };
 
-TEST_F(HorizonsBattleAIPlan, EngagedLinesNeitherChargeNorBrace)
+TEST_F(HorizonsBattleAIPlan, EngagedLinesHaveUseForEveryMeleeCommand)
 {
 	startGame();
 	startBattle();
@@ -74,13 +74,15 @@ TEST_F(HorizonsBattleAIPlan, EngagedLinesNeitherChargeNorBrace)
 	const auto * enemy = addStack(BattleSide::DEFENDER, swordsman, BattleHex(rightHex), 45);
 	beginCombat();
 	const auto worth = worthOfOrders(infantry, BattleAction::makeMeleeAttack(infantry, enemy->getPosition(), infantry->getPosition()));
-	EXPECT_EQ(worth.at(HeroCommand::CHARGE), 0.0);
-	EXPECT_EQ(worth.at(HeroCommand::BRACE), 0.0);
-	EXPECT_GT(worth.at(HeroCommand::RIPOSTE), 0.0);
+	EXPECT_GT(worth.at(HeroCommand::FOCUS_FIRE), 0.0);
+	EXPECT_GT(worth.at(HeroCommand::STAND_READY), 0.0);
 	EXPECT_GT(worth.at(HeroCommand::FEINT), 0.0) << "the attacked stack answers";
+	EXPECT_LE(worth.at(HeroCommand::VOLLEY), 0.0) << "nobody shoots";
+	EXPECT_LT(worth.at(HeroCommand::SPREAD_OUT), 0.0) << "nobody shoots, and the melee attacks hurt more";
+	EXPECT_GT(std::max(worth.at(HeroCommand::PRESS_THE_ATTACK), worth.at(HeroCommand::HOLD_THE_LINE)), worth.at(HeroCommand::SPREAD_OUT));
 }
 
-TEST_F(HorizonsBattleAIPlan, BraceAwaitsEnemiesThatRunIn)
+TEST_F(HorizonsBattleAIPlan, StandReadyAwaitsEnemiesThatRunIn)
 {
 	startGame();
 	startBattle();
@@ -88,20 +90,22 @@ TEST_F(HorizonsBattleAIPlan, BraceAwaitsEnemiesThatRunIn)
 	addStack(BattleSide::DEFENDER, creatureByName("core:cavalier"), BattleHex(11, 5), 20);
 	beginCombat();
 	const auto worth = worthOfOrders(infantry, BattleAction::makeDefend(infantry));
-	EXPECT_GT(worth.at(HeroCommand::BRACE), 0.0);
-	EXPECT_EQ(worth.at(HeroCommand::CHARGE), 0.0);
+	EXPECT_GT(worth.at(HeroCommand::STAND_READY), 0.0);
 	EXPECT_EQ(worth.at(HeroCommand::FEINT), 0.0) << "nobody of ours attacks";
+	EXPECT_GT(worth.at(HeroCommand::HOLD_THE_LINE), worth.at(HeroCommand::PRESS_THE_ATTACK)) << "ours stands and is attacked";
 }
 
-TEST_F(HorizonsBattleAIPlan, ChargeCountsALongRunUp)
+TEST_F(HorizonsBattleAIPlan, SpreadOutAnswersMassedShooters)
 {
 	startGame();
 	startBattle();
-	auto * cavalry = addStack(BattleSide::ATTACKER, creatureByName("core:cavalier"), BattleHex(4, 5), 20);
-	const auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 45);
+	auto * infantry = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(3, 5), 50);
+	addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(14, 3), 80);
+	addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(14, 7), 80);
 	beginCombat();
-	const auto worth = worthOfOrders(cavalry, BattleAction::makeMeleeAttack(cavalry, enemy->getPosition(), BattleHex(9, 5)));
-	EXPECT_GT(worth.at(HeroCommand::CHARGE), 0.0);
+	const auto worth = worthOfOrders(infantry, BattleAction::makeDefend(infantry));
+	EXPECT_GT(worth.at(HeroCommand::SPREAD_OUT), 0.0);
+	EXPECT_GT(worth.at(HeroCommand::SPREAD_OUT), worth.at(HeroCommand::PRESS_THE_ATTACK));
 }
 
 TEST_F(HorizonsBattleAIPlan, TheWholeLineDeploysAndThePhaseEnds)

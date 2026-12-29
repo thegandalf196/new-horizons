@@ -74,7 +74,7 @@ protected:
 		gameHandler->sendAndApply(quiet);
 		beginCombat(); activate(victim);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-			BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::BRACE)));
+			BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::HOLD_THE_LINE)));
 		ASSERT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 60);
 		ASSERT_EQ(victim->elementalAttunementPassives().physicalReductionBasisPoints, 1500);
 		ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), victim));

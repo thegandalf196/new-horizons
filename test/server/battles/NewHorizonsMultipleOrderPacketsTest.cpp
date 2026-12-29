@@ -19,6 +19,8 @@ HeroOrderState makeOrder(HeroCommand command, int32_t issuedRound = 3)
 	HeroOrderState result;
 	result.command = command;
 	result.issuedRound = issuedRound;
+	if(heroCommands::needsTarget(command))
+		result.primaryTargetUnitId = 1;
 	return result;
 }
 
@@ -28,9 +30,10 @@ StartAction makeOrderAction(bool preserveOtherOrders)
 	result.battleID = BattleID(7);
 	result.ba.actionType = EActionType::HERO_COMMAND;
 	result.ba.side = BattleSide::ATTACKER;
-	result.ba.command = HeroCommand::RIPOSTE;
+	result.ba.command = HeroCommand::FEINT;
 	result.ba.stackNumber = std::numeric_limits<uint32_t>::max();
-	result.orderState = makeOrder(HeroCommand::RIPOSTE);
+	result.ba.target.push_back({1, BattleHex::INVALID});
+	result.orderState = makeOrder(HeroCommand::FEINT);
 	result.preserveOtherOrders = preserveOtherOrders;
 	return result;
 }
@@ -67,7 +70,6 @@ void useLastSingleOrderVersion(CMemorySerializer & serializer)
 }
 }
 
-// This packet holds the original Charge, Protect and Flank orders.
 class NewHorizonsMultipleOrderVisitorTest : public HistoricalOrderFixture {};
 
 TEST(NewHorizonsMultipleOrderPacketsTest, StartActionPreservationRoundTripsAndCannotBeWrittenToOlderFormat)
@@ -81,15 +83,15 @@ TEST(NewHorizonsMultipleOrderPacketsTest, StartActionPreservationRoundTripsAndCa
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_TRUE(restored.preserveOtherOrders);
 	ASSERT_TRUE(restored.orderState);
-	EXPECT_EQ(restored.orderState->command, HeroCommand::RIPOSTE);
+	EXPECT_EQ(restored.orderState->command, HeroCommand::FEINT);
 
 }
 
 TEST(NewHorizonsMultipleOrderPacketsTest, CurrentStateUpdateRoundTripsFullCollectionAndEmptyClear)
 {
-	const auto charge = makeOrder(HeroCommand::CHARGE);
-	const auto riposte = makeOrder(HeroCommand::RIPOSTE);
-	const auto outgoing = makeStateUpdate({charge, riposte});
+	const auto press = makeOrder(HeroCommand::PRESS_THE_ATTACK);
+	const auto feint = makeOrder(HeroCommand::FEINT);
+	const auto outgoing = makeStateUpdate({press, feint});
 
 	CMemorySerializer current;
 	useCurrentVersion(current);
@@ -100,7 +102,7 @@ TEST(NewHorizonsMultipleOrderPacketsTest, CurrentStateUpdateRoundTripsFullCollec
 	ASSERT_EQ(restored.states->size(), 2u);
 	EXPECT_EQ(*restored.states, *outgoing.states);
 	ASSERT_TRUE(restored.state);
-	EXPECT_EQ(*restored.state, riposte);
+	EXPECT_EQ(*restored.state, feint);
 
 	const auto clear = makeStateUpdate({});
 	CMemorySerializer clearWire;
@@ -115,17 +117,17 @@ TEST(NewHorizonsMultipleOrderPacketsTest, CurrentStateUpdateRoundTripsFullCollec
 
 TEST(NewHorizonsMultipleOrderPacketsTest, DuplicateAndMismatchedCollectionsAreRejectedBeforeWriting)
 {
-	const auto charge = makeOrder(HeroCommand::CHARGE);
-	const auto riposte = makeOrder(HeroCommand::RIPOSTE);
+	const auto press = makeOrder(HeroCommand::PRESS_THE_ATTACK);
+	const auto feint = makeOrder(HeroCommand::FEINT);
 
-	auto duplicate = makeStateUpdate({charge, charge});
+	auto duplicate = makeStateUpdate({press, press});
 	CMemorySerializer duplicateWire;
 	useCurrentVersion(duplicateWire);
 	EXPECT_THROW(duplicateWire.oser & duplicate, std::runtime_error);
 	EXPECT_TRUE(duplicateWire.extractBuffer().empty());
 
-	auto mismatchedProjection = makeStateUpdate({charge, riposte});
-	mismatchedProjection.state = charge;
+	auto mismatchedProjection = makeStateUpdate({press, feint});
+	mismatchedProjection.state = press;
 	CMemorySerializer projectionWire;
 	useCurrentVersion(projectionWire);
 	EXPECT_THROW(projectionWire.oser & mismatchedProjection, std::runtime_error);
@@ -134,12 +136,12 @@ TEST(NewHorizonsMultipleOrderPacketsTest, DuplicateAndMismatchedCollectionsAreRe
 
 TEST(NewHorizonsMultipleOrderPacketsTest, MultiOrderDownsaveRejectsBeforeBytesAndSingletonMigrates)
 {
-	const auto charge = makeOrder(HeroCommand::CHARGE);
-	const auto riposte = makeOrder(HeroCommand::RIPOSTE);
-	const auto multiple = makeStateUpdate({charge, riposte});
+	const auto press = makeOrder(HeroCommand::PRESS_THE_ATTACK);
+	const auto feint = makeOrder(HeroCommand::FEINT);
+	const auto multiple = makeStateUpdate({press, feint});
 
 
-	const auto singleton = makeStateUpdate({charge});
+	const auto singleton = makeStateUpdate({press});
 	CMemorySerializer older;
 	useLastSingleOrderVersion(older);
 	ASSERT_NO_THROW(older.oser & singleton);
@@ -147,9 +149,9 @@ TEST(NewHorizonsMultipleOrderPacketsTest, MultiOrderDownsaveRejectsBeforeBytesAn
 	ASSERT_NO_THROW(older.iser & restored);
 	ASSERT_TRUE(restored.states);
 	ASSERT_EQ(restored.states->size(), 1u);
-	EXPECT_EQ(restored.states->front(), charge);
+	EXPECT_EQ(restored.states->front(), press);
 	ASSERT_TRUE(restored.state);
-	EXPECT_EQ(*restored.state, charge);
+	EXPECT_EQ(*restored.state, press);
 }
 
 TEST_F(NewHorizonsMultipleOrderVisitorTest, ClientVisitorRejectsMissingReferencesButAllowsOnlyForwardProgress)
@@ -160,33 +162,21 @@ TEST_F(NewHorizonsMultipleOrderVisitorTest, ClientVisitorRejectsMissingReference
 	{
 		return stack->unitSide() == BattleSide::ATTACKER;
 	});
-	const auto enemyStacks = battle()->getStacksIf([](const CStack * stack)
-	{
-		return stack->unitSide() == BattleSide::DEFENDER;
-	});
 	ASSERT_FALSE(ownStacks.empty());
-	ASSERT_FALSE(enemyStacks.empty());
-	auto * ward = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 1);
-	ASSERT_NE(ward, nullptr);
 
-	const auto charge = makeOrder(HeroCommand::CHARGE, round);
-	auto protect = makeOrder(HeroCommand::PROTECT, round);
-	protect.primaryTargetUnitId = ownStacks.front()->unitId();
-	protect.secondaryTargetUnitId = ward->unitId();
-	auto flank = makeOrder(HeroCommand::FLANK, round);
-	flank.primaryTargetUnitId = enemyStacks.front()->unitId();
-	flank.flankTargets.push_back({flank.primaryTargetUnitId, 0});
-	const std::vector<HeroOrderState> activeOrders{charge, protect, flank};
+	auto hold = makeOrder(HeroCommand::HOLD_THE_LINE, round);
+	hold.anchors = battle()->battleStancePositions(BattleSide::ATTACKER);
+	auto secondWind = makeOrder(HeroCommand::SECOND_WIND, round);
+	secondWind.primaryTargetUnitId = ownStacks.front()->unitId();
+	const std::vector<HeroOrderState> activeOrders{hold, secondWind};
+	battle()->getSide(BattleSide::ATTACKER).stance = HeroCommand::HOLD_THE_LINE;
 	battle()->setHeroOrderStates(BattleSide::ATTACKER, activeOrders);
 
 	const auto missingUnitId = static_cast<uint32_t>(std::numeric_limits<int32_t>::max());
 	ASSERT_EQ(battle()->getStack(static_cast<int>(missingUnitId), false), nullptr);
 	auto missingReference = makeStateUpdate(activeOrders);
 	missingReference.battleID = battle()->getBattleID();
-	missingReference.states->at(0).consumedUnitIds.push_back(missingUnitId);
-	missingReference.states->at(1).protectInterceptionsConsumed = 1;
-	missingReference.states->at(1).protectBroken = true;
-	missingReference.states->at(2).flankTargets.front().sideMask = 1;
+	missingReference.states->at(0).holdBrokenUnitIds.push_back(missingUnitId);
 	updateLatestProjection(missingReference);
 	BattleStatePackVisitor battleVisitor(*battle());
 	EXPECT_THROW(battleVisitor.visitBattleHeroOrderStateChanged(missingReference), std::runtime_error);
@@ -194,10 +184,8 @@ TEST_F(NewHorizonsMultipleOrderVisitorTest, ClientVisitorRejectsMissingReference
 
 	auto validProgress = makeStateUpdate(activeOrders);
 	validProgress.battleID = battle()->getBattleID();
-	validProgress.states->at(0).consumedUnitIds.push_back(ownStacks.front()->unitId());
-	validProgress.states->at(1).protectInterceptionsConsumed = 1;
-	validProgress.states->at(1).protectBroken = true;
-	validProgress.states->at(2).flankTargets.front().sideMask = 1;
+	validProgress.states->at(0).holdBrokenUnitIds.push_back(ownStacks.front()->unitId());
+	validProgress.states->at(1).secondWindActive = true;
 	updateLatestProjection(validProgress);
 	ASSERT_NO_THROW(battleVisitor.visitBattleHeroOrderStateChanged(validProgress));
 	EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER), *validProgress.states);

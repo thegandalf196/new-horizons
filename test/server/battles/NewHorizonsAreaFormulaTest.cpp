@@ -74,7 +74,7 @@ protected:
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
 		EXPECT_EQ(battle()->battleActiveUnit(), active);
 		EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
-		EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+		EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	}
 };
 

@@ -19,7 +19,7 @@ TEST(AutomaticHeroCastReceipt, MandateOrdinalIsBoundedAndRequiresGenuineFreeHero
 	for(uint8_t ordinal = 1; ordinal <= 5; ++ordinal)
 	{
 		const spells::AutomaticHeroCastReceipt receipt{spells::AutomaticHeroCastKind::DIVINE_MANDATE, ordinal,
-			HeroCommand::CHARGE, 1, 0};
+			HeroCommand::PRESS_THE_ATTACK, 1, 0};
 		EXPECT_TRUE(receipt.automatic());
 		EXPECT_NO_THROW(receipt.validateEnvelope(true, true, -1, BattleSide::ATTACKER, 0));
 		EXPECT_THROW(receipt.validateEnvelope(false, true, -1, BattleSide::ATTACKER, 0), std::runtime_error);
@@ -43,7 +43,7 @@ TEST(AutomaticHeroCastReceipt, FuryNeverConsumesMandateBudgetOrAcceptsUnknownKin
 TEST(AutomaticHeroCastReceipt, InspirationRequiresMandateOrderAndBoundedScheduledDuration)
 {
 	spells::AutomaticHeroCastReceipt receipt{spells::AutomaticHeroCastKind::DIVINE_MANDATE, 1,
-		HeroCommand::VANGUARD, 2, 3};
+		HeroCommand::FEINT, 2, 3};
 	EXPECT_NO_THROW(receipt.validateShape());
 	receipt.inspiringDuration = 4;
 	EXPECT_THROW(receipt.validateShape(), std::runtime_error);
@@ -56,7 +56,7 @@ TEST(AutomaticHeroCastReceipt, InspirationRequiresMandateOrderAndBoundedSchedule
 TEST(AutomaticHeroCastReceipt, PassiveOrderSnapshotDoesNotReuseHistoricalPerkMagnitudeFields)
 {
 	HeroOrderState order;
-	order.command = HeroCommand::CHARGE;
+	order.command = HeroCommand::PRESS_THE_ATTACK;
 	order.issuedRound = 1;
 	order.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{3, 0};
 	EXPECT_NO_THROW(order.validateShape());

@@ -85,7 +85,7 @@ const std::array<KnowledgeArtifact, 4> & knowledgeArtifacts()
 	return artifacts;
 }
 
-// Both declared world codecs retain V3 Orders and predate The Chosen,
+// Both declared world codecs predate The Chosen,
 // revised Sorcery and Fly day-end. Reuse their existing authored captures.
 void captureHistoricalWorldRules(CMap & map)
 {
@@ -93,10 +93,6 @@ void captureHistoricalWorldRules(CMap & map)
 	magic["adventureSpells"]["core:fly"].Struct().erase("requireLegalDayEnd");
 	magic.setOverrideFlag(true);
 	map.overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-	const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-	const auto orders = combat["combat"]["heroCommands"];
-	heroCommands::validateRules(orders);
-	map.overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, orders);
 }
 
 class SpellPointCapacityTest : public BattleTestFixture

@@ -929,18 +929,14 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(texts['vcmi.keyBindings.keyBinding.battleOpenOrders'],
                          'Battle open Orders and Doctrines')
 
-    def test_new_horizons_combat_emits_orders_only(self):
+    def test_new_horizons_combat_has_four_stances_and_four_orders(self):
         combat = load('config/newHorizonsCombat.json')['combat']['heroCommands']
-        Draft4Validator(load('config/schemas/newHorizonsCombatV4.json')).validate(combat)
-        self.assertEqual(combat['rulesetVersion'], 4)
-        self.assertEqual(set(combat['commands']), {
-            'charge', 'holdTheLine', 'focusFire', 'riposte', 'brace',
-            'feint', 'vanguard', 'secondWind',
+        Draft4Validator(load('config/schemas/newHorizonsCombatV5.json')).validate(combat)
+        kinds = {name: command['kind'] for name, command in combat['commands'].items()}
+        self.assertEqual(kinds, {
+            'holdTheLine': 'stance', 'pressTheAttack': 'stance', 'spreadOut': 'stance', 'volley': 'stance',
+            'secondWind': 'order', 'focusFire': 'order', 'feint': 'order', 'standReady': 'order',
         })
-        self.assertNotIn('advance', combat['commands'])
-        self.assertNotIn('aggressive', combat['commands'])
-        self.assertNotIn('defensive', combat['commands'])
-
 
     def test_physical_reduction_cap_is_optional_bounded_and_v2_or_v3(self):
         self.assertEqual(self.rules['physicalDamageReductionCapPercent'], 80)

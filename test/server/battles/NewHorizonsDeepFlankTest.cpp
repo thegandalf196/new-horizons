@@ -301,11 +301,7 @@ TEST_F(NewHorizonsDeepFlankTest, SingleDoubleWideContactCountsGeometricSidesNotU
 		if(!legal)
 			continue;
 		wide->setPosition(hex);
-		const auto mask = battle()->battleHeroOrderFlankSide(wide, target);
-		int sides = 0;
-		for(auto bits = mask; bits; bits &= static_cast<uint8_t>(bits - 1))
-			++sides;
-		if(sides >= 2)
+		if(battle()->battleShroudMeleeContactSideCount(shot()) >= 2)
 		{
 			EXPECT_DOUBLE_EQ(battle()->battleDeepFlankDamagePercent(shot()), 20.0);
 			found = true;

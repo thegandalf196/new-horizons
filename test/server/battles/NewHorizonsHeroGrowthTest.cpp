@@ -68,23 +68,12 @@
 #include <string>
 #include <string_view>
 
-// Growth formula fixtures retain the finite Orders-only historical coefficients.
-// The issuance marker is part of that complete capture, independent of current
-// Warfare defaults; installed-profile fixtures below opt into current Orders.
 class GrowthCommandFixture : public HeroCommandFixture
 {
 protected:
 	void mapLoaded(CMap * loaded) override
 	{
-		if(!useCommands || useRevisedOrders)
-			return HeroCommandFixture::mapLoaded(loaded);
-		TinyMapGameTest::mapLoaded(loaded);
-		JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		auto rules = file["combat"]["heroCommands"];
-		rules["commandResourcePolicyVersion"].Integer() = 1;
-		rules.setOverrideFlag(true);
-		heroCommands::validateRules(rules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		HeroCommandFixture::mapLoaded(loaded);
 	}
 };
 
@@ -1065,15 +1054,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		NewHorizonsCapabilityStateTest::mapLoaded(loaded);
-		// This save version includes primary ratings and the original
-		// non-targeted command rules, but predates targeted commands and perks.
-		JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV2"));
-		auto rules = combat["combat"]["heroCommands"];
-		rules["rulesetVersion"].Integer() = heroCommands::RULESET_VERSION;
-		rules["commandResourcePolicyVersion"].Integer() = 1;
-		rules["commands"].Struct().erase("focusFire");
-		rules.setOverrideFlag(true);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		// This save version includes primary ratings but predates perks.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
 		// Keep the whole pre-capability checkpoint context, not installed later
 		// magic clauses, mastery policies or creature-category snapshots.
@@ -2336,8 +2317,12 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	EXPECT_NEAR(damage(), plain * 1.5, 1); // 5% for each point of advantage
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 	const auto before = damage();
-	EXPECT_EQ(before, plain);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 150, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(damage(), before); // Separate controls: equal A/D must not hide leakage.
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 150, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
+	EXPECT_EQ(damage(), before);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_GT(damage(), before);
 	advanceRound();
 	EXPECT_EQ(damage(), before);
@@ -2393,7 +2378,7 @@ TEST_F(NewHorizonsHeroGrowthTest, RealCurrentImplosionUsesHealthClauseAndPreserv
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(health - enemy->getAvailableHealth(), health * (1200 + 200 * 2) / 10000);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 }
 
 TEST_F(NewHorizonsHeroGrowthTest, RetiredHeroSummonRejectsWithoutManaActionsOrUnitMutation)
@@ -2492,7 +2477,7 @@ TEST_F(NewHorizonsHeroGrowthTest, RealFireWallKeepsLatchedScaleAndRejectsLossyBa
 	battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *recipient, BattleHexArray());
 	EXPECT_EQ(health - recipient->getAvailableHealth(), expected);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	CMemorySerializer memory;
 	memory.oser & *gameState();
 	CGameState restored;

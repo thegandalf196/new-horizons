@@ -1,9 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "../../OriginalDataRequirement.h"
-#include "HeroCommandFixture.h"
 #include "HistoricalOrderFixture.h"
-#include "HistoricalLeadershipOrderRules.h"
+#include "HeroCommandFixture.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsHeroicSpirit.h"
 #include "../../../lib/battle/HeroCommandCoefficient.h"
@@ -77,9 +76,7 @@ protected:
 			return;
 		}
 		TinyMapGameTest::mapLoaded(map);
-		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
-		ASSERT_TRUE(newHorizonsCommand::usesFiniteResources(
-			map->getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS)));
+		historicalOrderTest::install(*map);
 	}
 	void commandPerk(const char * id, int rank)
 	{
@@ -88,44 +85,7 @@ protected:
 		ASSERT_TRUE(attackerSideHero->getPerkState().canAcquirePerk("new-horizons:command", id, rank));
 		attackerSideHero->applyPerkSelection({"new-horizons:command", id});
 	}
-};
-TEST_F(NewHorizonsFiniteCommandTest, AcceptedOrderPaysOneAndInvalidSecondOrderPaysNothing)
-{
-	finite = true;
-	ASSERT_NO_FATAL_FAILURE(prepareCommands());
-	const auto before = battle()->getCommandResources(BattleSide::ATTACKER);
-	ASSERT_TRUE(before.initialized);
-	ASSERT_GT(before.remaining, 0);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, before.remaining - 1);
-	const auto paid = battle()->getCommandResources(BattleSide::ATTACKER);
-	EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), paid);
-}
-TEST_F(NewHorizonsFiniteCommandTest, EmptyPoolBlocksOrdersButNotHeroSpellAllowance)
-{
-	finite = true;
-	ASSERT_NO_FATAL_FAILURE(prepareCommands(true));
-	auto exhausted = battle()->getCommandResources(BattleSide::ATTACKER);
-	exhausted.remaining = 0;
-	battle()->setCommandResources(BattleSide::ATTACKER, exhausted);
-	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
-	EXPECT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, SpellID::HASTE));
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), exhausted);
-}
-TEST_F(NewHorizonsFiniteCommandTest, RoundAdvanceDoesNotRegenerateCommand)
-{
-	finite = true;
-	ASSERT_NO_FATAL_FAILURE(prepareCommands());
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto paid = battle()->getCommandResources(BattleSide::ATTACKER);
-	ASSERT_TRUE(paid.initialized);
-	ASSERT_EQ(paid.remaining, paid.maximum - 1);
-	advanceRound();
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), paid);
-}
-TEST_F(NewHorizonsFiniteCommandTest, BattlePlanAddsCapacityWithoutOpeningOrder)
+};TEST_F(NewHorizonsFiniteCommandTest, BattlePlanAddsCapacityWithoutOpeningOrder)
 {
 	finite = true;
 	startGame();
@@ -162,7 +122,6 @@ TEST_F(NewHorizonsFiniteCommandTest, MasterCommanderAddsOnlyAttributeEfficiency)
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.doubleCommand", MasteryLevel::EXPERT));
 	EXPECT_EQ(heroCommands::efficiencyPercent(*attackerSideHero), 145);
 	EXPECT_EQ(heroCommands::attributeEfficiencyPercent(*attackerSideHero, PrimarySkill::ATTACK, 30, true), 195);
-	EXPECT_EQ(heroCommands::leadershipEfficiencyPercent(*attackerSideHero, 30), 200);
 	JsonNode fixed;
 	fixed["base"].Integer() = 17;
 	fixed["attack"].Integer() = 0;
@@ -171,7 +130,7 @@ TEST_F(NewHorizonsFiniteCommandTest, MasterCommanderAddsOnlyAttributeEfficiency)
 	EXPECT_FALSE(heroCommands::hasDoubleCommand(attackerSideHero));
 }
 
-TEST_F(NewHorizonsFiniteCommandTest, UnbrokenRanksRequiresAnActualUnconsumedBenefit)
+TEST_F(NewHorizonsFiniteCommandTest, UnbrokenRanksRequiresAnActualBenefit)
 {
 	startGame();
 	ASSERT_NO_FATAL_FAILURE(commandPerk("new-horizons:command.battlePlan", MasteryLevel::BASIC));
@@ -181,21 +140,19 @@ TEST_F(NewHorizonsFiniteCommandTest, UnbrokenRanksRequiresAnActualUnconsumedBene
 	const auto * recipient = battle()->battleActiveUnit();
 	ASSERT_NE(recipient, nullptr);
 	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 40), 32);
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 4), 3);
-	auto charge = battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
-	ASSERT_TRUE(charge);
-	charge->consumedUnitIds = {recipient->unitId()};
-	battle()->setHeroOrderState(BattleSide::ATTACKER, charge);
-	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
-	// A second genuinely active benefit preserves protection after Charge is consumed.
-	auto riposte = *charge;
-	riposte.command = HeroCommand::RIPOSTE;
-	riposte.consumedUnitIds.clear();
-	battle()->setHeroOrderState(BattleSide::ATTACKER, riposte);
+	// Hold the Line helps the stack only in its place.
+	auto hold = *battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
+	hold.command = HeroCommand::HOLD_THE_LINE;
+	hold.anchors = {{recipient->unitId(), static_cast<int16_t>(recipient->getPosition().toInt())}};
+	battle()->setHeroOrderStates(BattleSide::ATTACKER, {hold});
 	EXPECT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
+	hold.holdBrokenUnitIds = {recipient->unitId()};
+	battle()->setHeroOrderStates(BattleSide::ATTACKER, {hold});
+	EXPECT_FALSE(newHorizonsCommand::unbrokenRanks(*battle(), recipient));
 }
 TEST_F(NewHorizonsFiniteCommandTest, HeroicSpiritSnapshotsHeroMoraleAndCreatesNoBonusOrder)
 {
@@ -214,8 +171,8 @@ TEST_F(NewHorizonsFiniteCommandTest, HeroicSpiritSnapshotsHeroMoraleAndCreatesNo
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::MORALE, BonusSource::OTHER, 4 - attackerSideHero->moraleVal(), BonusSourceID()));
 	ASSERT_EQ(attackerSideHero->moraleVal(), 4);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto issued = battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto issued = battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(issued);
 	EXPECT_EQ(issued->heroicSpiritEfficiencyBonusPercent, 20);
 	EXPECT_FALSE(issued->heroMorale);
@@ -223,24 +180,21 @@ TEST_F(NewHorizonsFiniteCommandTest, HeroicSpiritSnapshotsHeroMoraleAndCreatesNo
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(BattleSide::ATTACKER));
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::MORALE, BonusSource::OTHER, -8, BonusSourceID()));
-	EXPECT_EQ(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE)->heroicSpiritEfficiencyBonusPercent, 20);
+	EXPECT_EQ(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK)->heroicSpiritEfficiencyBonusPercent, 20);
 }
 
-TEST(NewHorizonsCommandResources, FullCurrentCapturesRequireFiniteCommandMarkers)
+TEST(NewHorizonsCommandResources, FullCurrentCapturesRequireTheirPolicyMarkers)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const JsonNode combat(JsonPath::builtin("config/newHorizonsCombat"));
+	auto orders = combat["combat"]["heroCommands"];
+	ASSERT_TRUE(newHorizonsCommand::usesRules(orders));
+	ASSERT_EQ(orders.Struct().erase("warfarePolicyVersion"), 1u);
+	EXPECT_FALSE(newHorizonsCommand::usesRules(orders));
+	EXPECT_THROW(heroCommands::validateRules(orders), std::runtime_error);
 	for(const bool finite : {false, true})
 	{
 		SCOPED_TRACE(finite);
-		auto orders = finite ? historicalLeadershipOrderRules() : combat["combat"]["heroCommands"];
-		ASSERT_NO_THROW(heroCommands::validateRules(orders));
-		ASSERT_TRUE(newHorizonsCommand::usesRules(orders));
-		ASSERT_TRUE(heroCommands::supportedByRules(orders, HeroCommand::CHARGE));
-		ASSERT_EQ(orders.Struct().erase(finite ? "commandResourcePolicyVersion" : "warfarePolicyVersion"), 1u);
-		EXPECT_FALSE(newHorizonsCommand::usesRules(orders));
-		EXPECT_FALSE(heroCommands::supportedByRules(orders, HeroCommand::CHARGE));
-		EXPECT_THROW(heroCommands::validateRules(orders), std::runtime_error);
 		auto perks = JsonNode(JsonPath::builtin(finite ? "test/newHorizonsHistoricalHeroLuckPerks" : "config/newHorizonsPerks"));
 		if(finite)
 			perks["commandPolicyVersion"].Integer() = 1;

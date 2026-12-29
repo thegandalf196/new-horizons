@@ -17,8 +17,8 @@ class HeroOrderTargetRejectionTest : public HistoricalOrderFixture
 {
 protected:
 	using Reason = heroCommands::TargetRejection;
-	CStack * protector = nullptr;
-	CStack * ward = nullptr;
+	CStack * first = nullptr;
+	CStack * second = nullptr;
 	CStack * enemy = nullptr;
 
 	void prepareTargets()
@@ -30,20 +30,20 @@ protected:
 		for(const auto * unit : battle()->battleGetAllUnits(false))
 			changes.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(changes);
-		protector = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(70), 10);
-		ward = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(72), 10);
+		first = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(70), 10);
+		second = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(72), 10);
 		enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(93), 10);
 		beginCombat();
 		BattleSetActiveStack active;
 		active.battleID = BattleID(0);
-		active.stack = protector->unitId();
+		active.stack = first->unitId();
 		active.reason = BattleUnitTurnReason::TURN_QUEUE;
 		gameHandler->sendAndApply(active);
 	}
 
-	Reason reason(HeroCommand command, std::vector<uint32_t> ids, bool selectingProtector = false)
+	Reason reason(HeroCommand command, std::vector<uint32_t> ids)
 	{
-		return battle()->battleGetHeroOrderTargetRejection(BattleSide::ATTACKER, command, ids, selectingProtector);
+		return battle()->battleGetHeroOrderTargetRejection(BattleSide::ATTACKER, command, ids);
 	}
 
 	void expectReason(HeroCommand command, std::vector<uint32_t> ids, Reason expected)
@@ -51,15 +51,6 @@ protected:
 		EXPECT_EQ(reason(command, ids), expected);
 		EXPECT_EQ(battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, command, ids).has_value(),
 			expected == Reason::NONE);
-	}
-
-	void moveTo(CStack * stack, BattleHex position)
-	{
-		BattleStackMoved moved;
-		moved.battleID = BattleID(0);
-		moved.stack = stack->unitId();
-		moved.tilesToMove.insert(position);
-		gameHandler->sendAndApply(moved);
 	}
 
 	std::vector<std::byte> randomState()
@@ -70,101 +61,120 @@ protected:
 	}
 };
 
-TEST_F(HeroOrderTargetRejectionTest, ProtectStagesAndFullFootprintAdjacencyMatchPreparation)
+TEST_F(HeroOrderTargetRejectionTest, OrdersForAnOwnStackTakeExactlyOneAndStancesNone)
 {
 	prepareTargets();
-	ASSERT_TRUE(protector->doubleWide());
-	ASSERT_TRUE(ward->doubleWide());
-	ASSERT_GT(BattleHex::getDistance(protector->getPosition(), ward->getPosition()), 1);
-	EXPECT_EQ(reason(HeroCommand::PROTECT, {protector->unitId()}, true), Reason::NONE);
-	expectReason(HeroCommand::PROTECT, {protector->unitId()}, Reason::TARGET_COUNT);
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), ward->unitId()}, Reason::NONE);
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), protector->unitId()}, Reason::SAME_STACK);
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), enemy->unitId()}, Reason::FRIENDLY_REQUIRED);
-	moveTo(ward, BattleHex(120));
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), ward->unitId()}, Reason::NOT_ADJACENT);
-	EXPECT_EQ(reason(HeroCommand::PROTECT, {protector->unitId()}, true), Reason::NO_ADJACENT_WARD);
+	for(const auto command : {HeroCommand::FEINT, HeroCommand::STAND_READY})
+	{
+		expectReason(command, {first->unitId()}, Reason::NONE);
+		expectReason(command, {second->unitId()}, Reason::NONE);
+		expectReason(command, {}, Reason::TARGET_COUNT);
+		expectReason(command, {first->unitId(), second->unitId()}, Reason::TARGET_COUNT);
+		expectReason(command, {enemy->unitId()}, Reason::FRIENDLY_REQUIRED);
+	}
+	for(const auto command : heroCommands::STANCES)
+	{
+		expectReason(command, {}, Reason::NONE);
+		expectReason(command, {first->unitId()}, Reason::TARGET_COUNT);
+	}
 }
 
-TEST_F(HeroOrderTargetRejectionTest, OrdinaryLivingOwnershipAndStaleProtectorAreSharedChecks)
+TEST_F(HeroOrderTargetRejectionTest, OwnTargetsMustBeOrdinaryLivingStacks)
 {
 	prepareTargets();
-	EXPECT_EQ(reason(HeroCommand::PROTECT, {enemy->unitId()}, true), Reason::FRIENDLY_REQUIRED);
-	EXPECT_EQ(reason(HeroCommand::PROTECT, {std::numeric_limits<uint32_t>::max()}, true), Reason::NO_STACK);
-	ward->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+	expectReason(HeroCommand::FEINT, {std::numeric_limits<uint32_t>::max()}, Reason::NO_STACK);
+	second->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::SIEGE_WEAPON, BonusSource::OTHER, 1, BonusSourceID()));
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), ward->unitId()}, Reason::ORDINARY_REQUIRED);
-	EXPECT_EQ(reason(HeroCommand::PROTECT, {ward->unitId()}, true), Reason::ORDINARY_REQUIRED);
+	expectReason(HeroCommand::FEINT, {second->unitId()}, Reason::ORDINARY_REQUIRED);
 
-	auto dead = protector->acquireState();
+	auto dead = first->acquireState();
 	int64_t damage = dead->getAvailableHealth();
 	dead->damage(damage);
 	BattleUnitsChanged killed;
 	killed.battleID = BattleID(0);
-	killed.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::UPDATE);
+	killed.changedStacks.emplace_back(first->unitId(), UnitChanges::EOperation::UPDATE);
 	killed.changedStacks.back().data = dead->save();
 	killed.changedStacks.back().healthDelta = -damage;
 	gameHandler->sendAndApply(killed);
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), enemy->unitId()}, Reason::NOT_LIVING);
+	expectReason(HeroCommand::FEINT, {first->unitId()}, Reason::NOT_LIVING);
+}
+
+TEST_F(HeroOrderTargetRejectionTest, SecondWindRestsForARoundOnTheSameStack)
+{
+	prepareTargets();
+	second->movedThisRound = true;
+	ASSERT_TRUE(issue(HeroCommand::SECOND_WIND, second));
+	advanceRound();
+	first->movedThisRound = true;
+	second->movedThisRound = true;
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::RECENT_SECOND_WIND);
+	expectReason(HeroCommand::SECOND_WIND, {first->unitId()}, Reason::NONE);
+	advanceRound();
+	second->movedThisRound = true;
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::NONE);
 }
 
 TEST_F(HeroOrderTargetRejectionTest, SecondWindUsesExistingMovedDefendAndWaitRules)
 {
-	useRevisedOrders = true;
 	prepareTargets();
 	expectReason(HeroCommand::SECOND_WIND, {enemy->unitId()}, Reason::FRIENDLY_REQUIRED);
-	expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::ACTIVATION_UNSPENT);
-	ward->waiting = true;
-	ward->waitedThisTurn = true;
-	expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::ACTIVATION_UNSPENT);
-	ward->waiting = false;
-	ward->movedThisRound = true;
-	expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::NONE);
-	ward->movedThisRound = false;
-	ward->defending = true;
-	expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::NONE);
-	ward->defending = false;
-	expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::ACTIVATION_UNSPENT);
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::ACTIVATION_UNSPENT);
+	second->waiting = true;
+	second->waitedThisTurn = true;
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::ACTIVATION_UNSPENT);
+	second->waiting = false;
+	second->movedThisRound = true;
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::NONE);
+	second->movedThisRound = false;
+	second->defending = true;
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::NONE);
+	second->defending = false;
+	expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::ACTIVATION_UNSPENT);
 }
 
-TEST_F(HeroOrderTargetRejectionTest, EnemyOrdersAndUnavailableContextKeepOriginalLegality)
+TEST_F(HeroOrderTargetRejectionTest, FocusFireNeedsAnEnemyAndAnyOrdinaryStackMayFollowIt)
 {
 	prepareTargets();
-	expectReason(HeroCommand::FLANK, {ward->unitId()}, Reason::ENEMY_REQUIRED);
-	expectReason(HeroCommand::FLANK, {enemy->unitId()}, Reason::NONE);
-	expectReason(HeroCommand::FOCUS_FIRE, {ward->unitId()}, Reason::ENEMY_REQUIRED);
-	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NO_FOCUS_RECIPIENT);
+	expectReason(HeroCommand::FOCUS_FIRE, {second->unitId()}, Reason::ENEMY_REQUIRED);
+	expectReason(HeroCommand::FOCUS_FIRE, {}, Reason::TARGET_COUNT);
+	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(120), 10);
-	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
-	shooter->movedThisRound = true;
-	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
 	shooter->shots.use(shooter->shots.available());
+	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
+	for(auto * stack : {first, second, shooter})
+		stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
+			BonusType::SIEGE_WEAPON, BonusSource::OTHER, 1, BonusSourceID()));
 	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NO_FOCUS_RECIPIENT);
-	EXPECT_FALSE(battle()->battleCanConfirmHeroCommand(BattleSide::ATTACKER, HeroCommand::FLANK, enemy->unitId()));
+}
+
+TEST_F(HeroOrderTargetRejectionTest, NoOrderWithoutAHeroAnActionOrTheRightSide)
+{
+	prepareTargets();
 	for(const auto side : {BattleSide::NONE, static_cast<BattleSide>(127), BattleSide::DEFENDER})
-		EXPECT_EQ(battle()->battleGetHeroOrderTargetRejection(side, HeroCommand::PROTECT,
-			{protector->unitId(), ward->unitId()}), Reason::UNAVAILABLE);
+		EXPECT_EQ(battle()->battleGetHeroOrderTargetRejection(side, HeroCommand::FEINT,
+			{first->unitId()}), Reason::UNAVAILABLE);
 	expectReason(HeroCommand::NONE, {}, Reason::UNAVAILABLE);
+	for(const auto retired : {HeroCommand::CHARGE, HeroCommand::RIPOSTE, HeroCommand::BRACE,
+		HeroCommand::PROTECT, HeroCommand::FLANK, HeroCommand::VANGUARD})
+		expectReason(retired, {}, Reason::UNAVAILABLE);
 	const auto heroID = battle()->getSide(BattleSide::ATTACKER).heroID;
 	battle()->getSide(BattleSide::ATTACKER).heroID = ObjectInstanceID::NONE;
-	expectReason(HeroCommand::FLANK, {enemy->unitId()}, Reason::UNAVAILABLE);
+	expectReason(HeroCommand::FEINT, {first->unitId()}, Reason::UNAVAILABLE);
 	battle()->getSide(BattleSide::ATTACKER).heroID = heroID;
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	expectReason(HeroCommand::FLANK, {enemy->unitId()}, Reason::UNAVAILABLE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	expectReason(HeroCommand::FEINT, {first->unitId()}, Reason::UNAVAILABLE);
 }
 
 TEST_F(HeroOrderTargetRejectionTest, UnsupportedRulesCannotOfferAnOrderReasonOfNone)
 {
 	useCommands = false;
 	prepareTargets();
-	expectReason(HeroCommand::PROTECT, {protector->unitId(), ward->unitId()}, Reason::UNAVAILABLE);
-	EXPECT_EQ(reason(HeroCommand::PROTECT, {protector->unitId()}, true), Reason::UNAVAILABLE);
+	expectReason(HeroCommand::FEINT, {first->unitId()}, Reason::UNAVAILABLE);
 	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::UNAVAILABLE);
 }
 
 TEST_F(HeroOrderTargetRejectionTest, FocusFireDistinguishesLivingUnavailableFromDeadTargets)
 {
-	useRevisedOrders = true;
 	prepareTargets();
 	addStack(BattleSide::ATTACKER, creatureByName("core:marksman"), BattleHex(120), 10);
 	expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
@@ -209,7 +219,6 @@ TEST_F(HeroOrderTargetRejectionTest, FocusFireDistinguishesLivingUnavailableFrom
 
 TEST_F(HeroOrderTargetRejectionTest, RegisteredRejectionTextsMatchStatusBarKeys)
 {
-	useRevisedOrders = true;
 	startGame();
 	const std::pair<const char *, const char *> texts[] = {
 		{"unavailable", "This Order is no longer available."},
@@ -222,10 +231,6 @@ TEST_F(HeroOrderTargetRejectionTest, RegisteredRejectionTextsMatchStatusBarKeys)
 		{"ordinaryRequired", "Select an ordinary creature stack."},
 		{"invulnerable", "This target is invulnerable."},
 		{"noFocusRecipient", "No eligible friendly stack can attack this target."},
-		{"noMeleeRecipient", "No eligible friendly melee stack can receive this Order."},
-		{"sameStack", "Protector and Ward must be different stacks."},
-		{"notAdjacent", "Protector and Ward must be adjacent."},
-		{"noAdjacentWard", "This Protector has no legal adjacent Ward."},
 		{"activationUnspent", "This stack has not spent its activation."},
 		{"noRecipient", "No eligible friendly stack can receive this Order."},
 		{"generic", "This stack is not a legal target."}
@@ -243,47 +248,23 @@ TEST_F(HeroOrderTargetRejectionTest, RepeatedQueriesDoNotChangeUnitsAllowancesMa
 {
 	prepareTargets();
 	const auto allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
-	const auto first = protector->acquireState()->save();
-	const auto second = ward->acquireState()->save();
+	const auto firstBefore = first->acquireState()->save();
+	const auto secondBefore = second->acquireState()->save();
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto rng = randomState();
 	const auto actions = server.startedActions.size();
 	const auto orders = server.orderStateUpdates.size();
 	for(int i = 0; i < 5; ++i)
 	{
-		EXPECT_EQ(reason(HeroCommand::PROTECT, {protector->unitId()}, true), Reason::NONE);
-		expectReason(HeroCommand::PROTECT, {protector->unitId(), ward->unitId()}, Reason::NONE);
-		expectReason(HeroCommand::SECOND_WIND, {ward->unitId()}, Reason::ACTIVATION_UNSPENT);
-		expectReason(HeroCommand::FLANK, {enemy->unitId()}, Reason::NONE);
+		expectReason(HeroCommand::STAND_READY, {first->unitId()}, Reason::NONE);
+		expectReason(HeroCommand::SECOND_WIND, {second->unitId()}, Reason::ACTIVATION_UNSPENT);
+		expectReason(HeroCommand::FOCUS_FIRE, {enemy->unitId()}, Reason::NONE);
 	}
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowances);
-	EXPECT_EQ(protector->acquireState()->save(), first);
-	EXPECT_EQ(ward->acquireState()->save(), second);
+	EXPECT_EQ(first->acquireState()->save(), firstBefore);
+	EXPECT_EQ(second->acquireState()->save(), secondBefore);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_EQ(randomState(), rng);
 	EXPECT_EQ(server.startedActions.size(), actions);
 	EXPECT_EQ(server.orderStateUpdates.size(), orders);
-}
-
-class LegacyHeroOrderTargetRejectionTest : public HistoricalFocusPreparationFixture
-{
-};
-
-TEST_F(LegacyHeroOrderTargetRejectionTest, FocusFireReasonsPreserveStaticShotAndLegacyPreparation)
-{
-	prepareFocus();
-	using Reason = heroCommands::TargetRejection;
-	const auto query = [&]()
-	{
-		return battle()->battleGetHeroOrderTargetRejection(BattleSide::ATTACKER,
-			HeroCommand::FOCUS_FIRE, {target->unitId()});
-	};
-	EXPECT_EQ(query(), Reason::NONE);
-	EXPECT_TRUE(battle()->battlePrepareFocusFireState(BattleSide::ATTACKER, target->unitId()));
-	EXPECT_FALSE(battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, {target->unitId()}));
-	shooter->movedThisRound = true;
-	EXPECT_EQ(query(), Reason::NONE);
-	shooter->shots.use(shooter->shots.available());
-	EXPECT_EQ(query(), Reason::NO_FOCUS_RECIPIENT);
-	EXPECT_FALSE(battle()->battlePrepareFocusFireState(BattleSide::ATTACKER, target->unitId()));
 }

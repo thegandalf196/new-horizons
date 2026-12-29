@@ -102,7 +102,7 @@ TEST_F(MetamagicDoubleCastTest, OrderCannotBePaidFromTheFollowUpGrant)
 	ASSERT_TRUE(cast(SpellID::BLESS));
 	ASSERT_TRUE(offered());
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(ATTACKER));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(offered());
 	EXPECT_EQ(state().usesSpent, 0);
 }

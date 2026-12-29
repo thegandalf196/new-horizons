@@ -8,84 +8,51 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/texts/MetaString.h"
 
-TEST(HeroOrderLogNames, CurrentAndHistoricalOrderNamesRemainDistinct)
+TEST(HeroOrderLogNames, EveryStanceAndOrderHasItsName)
 {
 	for(const auto & [command, name] : std::vector<std::pair<HeroCommand, const char *>>{
-		{HeroCommand::CHARGE, "Charge"}, {HeroCommand::HOLD_THE_LINE, "Hold the Line"},
-		{HeroCommand::FOCUS_FIRE, "Focus Fire"}, {HeroCommand::RIPOSTE, "Riposte"},
-		{HeroCommand::BRACE, "Brace"}, {HeroCommand::PROTECT, "Protect"},
-		{HeroCommand::FLANK, "Flank"}, {HeroCommand::SECOND_WIND, "Second Wind"},
-		{HeroCommand::FEINT, "Feint"}, {HeroCommand::VANGUARD, "Vanguard"}})
+		{HeroCommand::HOLD_THE_LINE, "Hold the Line"}, {HeroCommand::PRESS_THE_ATTACK, "Press the Attack"},
+		{HeroCommand::SPREAD_OUT, "Spread Out"}, {HeroCommand::VOLLEY, "Volley"},
+		{HeroCommand::SECOND_WIND, "Second Wind"}, {HeroCommand::FOCUS_FIRE, "Focus Fire"},
+		{HeroCommand::FEINT, "Feint"}, {HeroCommand::STAND_READY, "Stand Ready"}})
 		EXPECT_STREQ(heroOrderDisplayName(command), name);
 }
 
 class HeroOrderLogTest : public HeroCommandFixture
 {
 protected:
-	void prepare()
+	/// The one log line of the command, as issued.
+	std::string logOf(HeroCommand command, const battle::Unit * target = nullptr)
 	{
-		useRevisedOrders = true;
-		prepareCommands();
 		server.battleLogLines.clear();
+		EXPECT_TRUE(issue(command, target));
+		EXPECT_EQ(server.battleLogLines.size(), 1u);
+		return server.battleLogLines.empty() ? std::string() : server.battleLogLines.front();
 	}
 };
 
-TEST_F(HeroOrderLogTest, AcceptedFeintLogReadsFinalizedReduction)
+TEST_F(HeroOrderLogTest, AStanceNamesItsValueAndItsPrice)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(issue(HeroCommand::FEINT));
-	const auto state = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT);
-	ASSERT_TRUE(state && state->revision && state->revision->potencyFinalized);
-	ASSERT_EQ(server.battleLogLines.size(), 1);
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr("Feint!"));
-	EXPECT_THAT(server.battleLogLines.front(), ::testing::HasSubstr(
-		std::to_string(state->revision->feintReductionPercent) + "% less physical retaliation damage"));
+	ASSERT_NO_FATAL_FAILURE(prepareCommands());
+	const auto values = battle()->battleGetCommandValues(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
+	ASSERT_TRUE(values);
+	ASSERT_GT(values->percent, 0);
+	ASSERT_GT(values->pricePercent, 0);
+	const auto log = logOf(HeroCommand::PRESS_THE_ATTACK);
+	EXPECT_THAT(log, ::testing::HasSubstr("Press the Attack!"));
+	EXPECT_THAT(log, ::testing::HasSubstr("Melee attacks deal " + std::to_string(values->percent) + "% more damage"));
+	EXPECT_THAT(log, ::testing::HasSubstr("the army takes " + std::to_string(values->pricePercent) + "% more physical damage"));
+	EXPECT_THAT(log, ::testing::Not(::testing::HasSubstr("Target:")));
 }
 
-TEST_F(HeroOrderLogTest, AcceptedVanguardLogReadsFinalizedStatsAndInclusiveDuration)
+TEST_F(HeroOrderLogTest, AnOrderNamesItsTargetAndItsValue)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(issue(HeroCommand::VANGUARD));
-	const auto state = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::VANGUARD);
-	ASSERT_TRUE(state && state->revision && state->revision->potencyFinalized);
-	ASSERT_EQ(server.battleLogLines.size(), 1);
-	const auto & snapshot = *state->revision;
-	const auto & log = server.battleLogLines.front();
-	EXPECT_THAT(log, ::testing::HasSubstr("Vanguard!"));
-	EXPECT_THAT(log, ::testing::HasSubstr("+" + std::to_string(snapshot.vanguardStatBonus) + " Creature Attack, Defense and Morale"));
-	EXPECT_THAT(log, ::testing::HasSubstr("+" + std::to_string(snapshot.vanguardInitiativePercent) + "% Initiative"));
-	EXPECT_THAT(log, ::testing::HasSubstr("for " + std::to_string(snapshot.expiresAfterRound - state->issuedRound + 1) + " round"));
-	EXPECT_THAT(log, ::testing::HasSubstr("through round " + std::to_string(snapshot.expiresAfterRound)));
-}
-
-TEST_F(HeroOrderLogTest, CrownFeedbackReadsStoredVariantsWithoutRecalculatingHero)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	HeroOrderState state;
-	state.command = HeroCommand::VANGUARD;
-	state.issuedRound = 4;
-	state.revision.emplace();
-	state.revision->potencyFinalized = true;
-	state.revision->expiresAfterRound = 6;
-	state.revision->vanguardStatBonus = 2;
-	state.revision->vanguardInitiativePercent = 12;
-	state.revision->recipientUnitIds = {battle()->battleActiveUnit()->unitId()};
-	state.crownAndAltarRecipientUnitIds = state.revision->recipientUnitIds;
-	state.revision->crown = heroCommands::CrownRevisedOrderPotency{0, 3, 13};
-	ASSERT_NO_THROW(state.validateShape());
-	const auto log = heroOrderLogLine(*battle(), BattleSide::ATTACKER, state).toString(LIBRARY->staticTexts());
-	EXPECT_THAT(log, ::testing::HasSubstr("+2 Creature Attack, Defense and Morale, and +12% Initiative"));
-	EXPECT_THAT(log, ::testing::HasSubstr("3 rounds, including this round (through round 6)"));
-	EXPECT_THAT(log, ::testing::HasSubstr("Crown and Altar recipients instead gain +3 Creature Attack, Defense and Morale, and +13% Initiative"));
-	state.command = HeroCommand::FEINT;
-	state.revision->recipientUnitIds.clear();
-	state.revision->expiresAfterRound = state.issuedRound;
-	state.revision->vanguardStatBonus = 0;
-	state.revision->vanguardInitiativePercent = 0;
-	state.revision->feintReductionPercent = 30;
-	state.revision->crown = heroCommands::CrownRevisedOrderPotency{33, 0, 0};
-	ASSERT_NO_THROW(state.validateShape());
-	const auto feint = heroOrderLogLine(*battle(), BattleSide::ATTACKER, state).toString(LIBRARY->staticTexts());
-	EXPECT_THAT(feint, ::testing::HasSubstr("allied stacks take 30% less physical retaliation damage"));
-	EXPECT_THAT(feint, ::testing::HasSubstr("Crown and Altar recipients take 33% less physical retaliation damage"));
+	startGame();
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 7, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 5, ChangeValueMode::ABSOLUTE);
+	startBattle();
+	beginCombat();
+	const auto log = logOf(HeroCommand::FEINT, battle()->battleActiveUnit());
+	EXPECT_THAT(log, ::testing::HasSubstr("Feint! Target:"));
+	EXPECT_THAT(log, ::testing::HasSubstr("Its attacks are not retaliated and deal 12% more damage this round."));
 }

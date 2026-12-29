@@ -128,33 +128,6 @@ TEST(PassiveDivineMandatePolicy, FuryDoesNotAcceptSpellCollateralDeadFriendlyOrI
 	EXPECT_FALSE(furyEligible(policy(3), true, true, true, true));
 }
 
-TEST(PassiveDivineMandatePolicy, VanguardMarkerCannotMasqueradeAsLegacyRoyalEntitlement)
-{
-	Bonus marker;
-	marker.type = BonusType::NONE;
-	marker.source = BonusSource::HERO_COMMAND;
-	marker.valType = BonusValueType::BASE_NUMBER;
-	marker.stacking = "vanguard";
-	marker.duration = BonusDuration::N_TURNS;
-	marker.turnsRemain = 3;
-	marker.subtype = BonusSubtypeID(BonusCustomSubtype(1));
-	marker.val = 1; // Sacred Command alone deliberately overlaps legacy Royal numeric value1.
-	EXPECT_TRUE(isVanguardRiderEntitlement(marker));
-	EXPECT_NO_THROW(validateVanguardRiderEntitlement(marker));
-	marker.valType = BonusValueType::ADDITIVE_VALUE;
-	EXPECT_FALSE(isVanguardRiderEntitlement(marker));
-	marker.valType = BonusValueType::BASE_NUMBER;
-	marker.val = 0;
-	EXPECT_TRUE(isVanguardRiderEntitlement(marker));
-	EXPECT_THROW(validateVanguardRiderEntitlement(marker), std::runtime_error);
-	marker.val = 1;
-	marker.subtype = BonusSubtypeID(BonusCustomSubtype(0));
-	EXPECT_THROW(validateVanguardRiderEntitlement(marker), std::runtime_error);
-	marker.subtype = BonusSubtypeID(BonusCustomSubtype(2));
-	marker.turnsRemain = 4;
-	EXPECT_THROW(validateVanguardRiderEntitlement(marker), std::runtime_error);
-}
-
 TEST(PassiveDivineMandatePolicy, OnlyExactCapturedIntegerVersionTwoEnablesNewRules)
 {
 	JsonNode rules;

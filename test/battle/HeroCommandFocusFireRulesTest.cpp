@@ -14,199 +14,145 @@
 
 namespace
 {
-JsonNode legacyRules()
+JsonNode installedRules()
 {
-	const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV2"));
-	auto rules = config["combat"]["heroCommands"];
-	// A paired private profile may install v2 at this path. Deliberately author
-	// the v1 fixture instead of silently testing whichever profile was mounted.
-	rules["schemaVersion"].Integer() = 1;
-	rules["rulesetVersion"].Integer() = 1;
-	rules["commandResourcePolicyVersion"].Integer() = 1;
-	rules["commands"].Struct().erase("focusFire");
-	return rules;
+	const JsonNode config(JsonPath::builtin("config/newHorizonsCombat"));
+	return config["combat"]["heroCommands"];
 }
 
-JsonNode ordersOnlyRules()
+template<typename Change>
+void expectRefused(Change && change, const std::string & what)
 {
-	const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV3"));
-	auto rules = config["combat"]["heroCommands"];
-	rules["commandResourcePolicyVersion"].Integer() = 1;
-	return rules;
+	auto rules = installedRules();
+	change(rules);
+	const auto before = rules;
+	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << what;
+	EXPECT_EQ(rules, before) << what;
 }
 
-JsonNode targetedRules()
-{
-	auto rules = legacyRules();
-	// The exact v2 schema permits no additional root fields.
-	rules.Struct().erase("commandResourcePolicyVersion");
-	rules["rulesetVersion"].Integer() = heroCommands::TARGETED_RULESET_VERSION;
-	auto & focus = rules["commands"]["focusFire"];
-	focus["kind"].String() = "order";
-	focus["coverage"].String() = "ownOrdinaryShootersAtIssue";
-	focus["duration"].String() = "round";
-	focus["target"].String() = "enemyUnit";
-	auto & formula = focus["effects"]["rangedDamagePercent"];
-	formula["base"].Integer() = 20;
-	formula["attack"].Float() = 0.5;
-	formula["defense"].Integer() = 0;
-	return rules;
-}
+constexpr std::array RETIRED{HeroCommand::CHARGE, HeroCommand::RIPOSTE, HeroCommand::BRACE, HeroCommand::PROTECT,
+	HeroCommand::FLANK, HeroCommand::VANGUARD, HeroCommand::ADVANCE, HeroCommand::AGGRESSIVE, HeroCommand::DEFENSIVE};
 }
 
-TEST(HeroCommandFocusFireRules, ExistingIdsRemainStableAndNewIdIsNotADoctrine)
+TEST(HeroCommandFocusFireRules, IdentifiersOfAllCommandsStayAsTheyWere)
 {
-	EXPECT_EQ(static_cast<int>(HeroCommand::CHARGE), 1);
-	EXPECT_EQ(static_cast<int>(HeroCommand::DEFENSIVE), 5);
-	EXPECT_EQ(static_cast<int>(HeroCommand::FOCUS_FIRE), 6);
-	EXPECT_EQ(heroCommands::key(HeroCommand::FOCUS_FIRE), "focusFire");
-	EXPECT_FALSE(heroCommands::isDoctrine(HeroCommand::FOCUS_FIRE));
-	EXPECT_TRUE(heroCommands::valid(HeroCommand::CHARGE));
-	EXPECT_FALSE(heroCommands::valid(HeroCommand::ADVANCE));
-	EXPECT_FALSE(heroCommands::valid(HeroCommand::AGGRESSIVE));
+	const std::vector<std::tuple<HeroCommand, int, std::string>> identifiers{
+		{HeroCommand::CHARGE, 1, "charge"}, {HeroCommand::HOLD_THE_LINE, 2, "holdTheLine"},
+		{HeroCommand::FOCUS_FIRE, 6, "focusFire"}, {HeroCommand::RIPOSTE, 8, "riposte"},
+		{HeroCommand::BRACE, 9, "brace"}, {HeroCommand::PROTECT, 10, "protect"}, {HeroCommand::FLANK, 11, "flank"},
+		{HeroCommand::SECOND_WIND, 12, "secondWind"}, {HeroCommand::FEINT, 13, "feint"},
+		{HeroCommand::VANGUARD, 14, "vanguard"}, {HeroCommand::SPREAD_OUT, 15, "spreadOut"},
+		{HeroCommand::PRESS_THE_ATTACK, 16, "pressTheAttack"}, {HeroCommand::STAND_READY, 17, "standReady"},
+		{HeroCommand::VOLLEY, 18, "volley"}};
+	for(const auto & [command, number, key] : identifiers)
+	{
+		EXPECT_EQ(static_cast<int>(command), number) << key;
+		EXPECT_EQ(heroCommands::key(command), key);
+	}
+}
+
+TEST(HeroCommandFocusFireRules, OnlyTheFourStancesAndFourOrdersCanBeUsed)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto rules = installedRules();
+	ASSERT_NO_THROW(heroCommands::validateRules(rules));
+	EXPECT_EQ(rules["rulesetVersion"].Integer(), heroCommands::CURRENT_RULESET_VERSION);
+	for(const auto command : heroCommands::STANCES)
+	{
+		EXPECT_TRUE(heroCommands::supportedByRules(rules, command)) << heroCommands::key(command);
+		EXPECT_FALSE(heroCommands::needsTarget(command)) << heroCommands::key(command);
+		EXPECT_EQ(heroCommands::pricePercent(rules, command), 10) << heroCommands::key(command);
+	}
+	for(const auto command : heroCommands::ORDERS)
+	{
+		EXPECT_TRUE(heroCommands::supportedByRules(rules, command)) << heroCommands::key(command);
+		EXPECT_TRUE(heroCommands::needsTarget(command)) << heroCommands::key(command);
+		EXPECT_EQ(heroCommands::pricePercent(rules, command), 0) << heroCommands::key(command);
+	}
+	for(const auto command : RETIRED)
+	{
+		EXPECT_FALSE(heroCommands::valid(command)) << heroCommands::key(command);
+		EXPECT_FALSE(heroCommands::supportedByRules(rules, command)) << heroCommands::key(command);
+	}
 	EXPECT_FALSE(heroCommands::valid(static_cast<HeroCommand>(7)));
 }
 
-TEST(HeroCommandFocusFireRules, LegacyExtraKeyCannotEnableTargetedOrder)
+TEST(HeroCommandFocusFireRules, WithoutRulesThereAreNoCommands)
 {
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto rules = legacyRules();
-	const auto v2 = targetedRules();
-	rules["commands"]["focusFire"] = v2["commands"]["focusFire"];
-	ASSERT_NO_THROW(heroCommands::validateRules(rules));
-	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::FOCUS_FIRE));
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::ADVANCE,
-		HeroCommand::AGGRESSIVE, HeroCommand::DEFENSIVE})
-		EXPECT_EQ(heroCommands::supportedByRules(rules, command),
-			command == HeroCommand::CHARGE || command == HeroCommand::HOLD_THE_LINE);
-}
-
-TEST(HeroCommandFocusFireRules, OrdersOnlyV3RejectsLegacyDoctrineCommands)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto rules = ordersOnlyRules();
-	ASSERT_NO_THROW(heroCommands::validateRules(rules));
-	EXPECT_EQ(rules["rulesetVersion"].Integer(), heroCommands::ORDERS_ONLY_RULESET_VERSION);
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::FOCUS_FIRE})
-		EXPECT_TRUE(heroCommands::supportedByRules(rules, command));
-	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::AGGRESSIVE));
-	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::DEFENSIVE));
-}
-
-TEST(HeroCommandFocusFireRules, V2RejectsFloatVersionRatherThanCoercingIt)
-{
-	auto rules = targetedRules();
-	rules["rulesetVersion"].Float() = 2.0;
-	const JsonNode before = rules;
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::FOCUS_FIRE));
-	EXPECT_EQ(rules, before);
-	rules = targetedRules();
-	rules["schemaVersion"].Float() = 1.0;
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-}
-
-TEST(HeroCommandFocusFireRules, LegacyVersionRepresentationAndAbsenceRemainUnchanged)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto rules = legacyRules();
-	// Legacy Integer() accepted fractional values truncating to one. Keep that
-	// compatibility local to v1; do not extend it to the new strict schema.
-	rules["schemaVersion"].Float() = 1.5;
-	rules["rulesetVersion"].Float() = 1.5;
-	const JsonNode before = rules;
-	ASSERT_NO_THROW(heroCommands::validateRules(rules));
-	EXPECT_EQ(rules, before);
-	EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::FOCUS_FIRE));
 	const JsonNode null;
 	JsonNode empty;
 	empty.Struct();
-	EXPECT_NO_THROW(heroCommands::validateRules(null));
-	EXPECT_NO_THROW(heroCommands::validateRules(empty));
-	EXPECT_FALSE(heroCommands::supportedByRules(null, HeroCommand::FOCUS_FIRE));
-	EXPECT_FALSE(heroCommands::supportedByRules(empty, HeroCommand::CHARGE));
-}
-
-TEST(HeroCommandFocusFireRules, V2RejectsMissingAndExtraCommandsOrDefinitionFields)
-{
-	auto rules = targetedRules();
-	rules["commands"].Struct().erase("focusFire");
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	rules = targetedRules();
-	rules["commands"]["other"].Struct();
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	rules = targetedRules();
-	rules["commands"]["charge"]["target"].String() = "enemyUnit";
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	rules = targetedRules();
-	rules["commands"]["focusFire"]["extra"].Bool() = true;
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-}
-
-TEST(HeroCommandFocusFireRules, V2RejectsWrongTargetCoverageDurationAndKind)
-{
-	for(const auto * field : {"target", "coverage", "duration", "kind"})
+	for(const auto & rules : {null, empty})
 	{
-		auto rules = targetedRules();
-		rules["commands"]["focusFire"][field].String() = "invalid";
-		EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << field;
+		EXPECT_NO_THROW(heroCommands::validateRules(rules));
+		EXPECT_FALSE(heroCommands::enabled(rules));
+		EXPECT_FALSE(heroCommands::supportedByRules(rules, HeroCommand::FOCUS_FIRE));
 	}
 }
 
-TEST(HeroCommandFocusFireRules, V2RejectsNonRangedEffectsAndMalformedCoefficients)
-{
-	auto rules = targetedRules();
-	rules["commands"]["focusFire"]["effects"]["speedPercent"].Struct();
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	rules = targetedRules();
-	rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"].Struct().erase("attack");
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	for(const double bad : {std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN(),
-		heroCommands::MAX_TARGETED_COEFFICIENT + 1, -heroCommands::MAX_TARGETED_COEFFICIENT - 1})
-	{
-		rules = targetedRules();
-		rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"]["base"].Float() = bad;
-		EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
-	}
-}
-
-TEST(HeroCommandFocusFireRules, EveryCoefficientRejectsNonNumericAndUnsafeValues)
+TEST(HeroCommandFocusFireRules, OtherVersionsAndLooseVersionNumbersAreRefused)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	std::vector<JsonNode> badKinds(5);
-	badKinds[1].Bool() = true;
-	badKinds[2].String() = "20";
-	badKinds[3].Struct();
-	badKinds[4].Vector();
+	for(const int version : {0, 1, 2, 3, 4, 6})
+		expectRefused([=](JsonNode & rules) { rules["rulesetVersion"].Integer() = version; }, "ruleset " + std::to_string(version));
+	expectRefused([](JsonNode & rules) { rules["rulesetVersion"].Float() = 5.0; }, "ruleset 5.0");
+	expectRefused([](JsonNode & rules) { rules["schemaVersion"].Float() = 1.0; }, "schema 1.0");
+}
+
+TEST(HeroCommandFocusFireRules, MissingAndUnknownFieldsAreRefused)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	expectRefused([](JsonNode & rules) { rules["other"].Integer() = 1; }, "unknown field");
+	for(const auto * field : {"schemaVersion", "rulesetVersion", "warfarePolicyVersion", "perkBonuses", "commands"})
+		expectRefused([=](JsonNode & rules) { rules.Struct().erase(field); }, field);
+	expectRefused([](JsonNode & rules) { rules["commands"]["charge"] = rules["commands"]["focusFire"]; }, "retired command");
+	for(const auto command : heroCommands::CANONICAL_COMMANDS)
+	{
+		const auto key = heroCommands::key(command);
+		expectRefused([&](JsonNode & rules) { rules["commands"].Struct().erase(key); }, key);
+		expectRefused([&](JsonNode & rules) { rules["commands"][key]["target"].String() = "enemyUnit"; }, key + " target");
+		for(const auto * field : {"base", "attack", "defense", "cap"})
+			expectRefused([&](JsonNode & rules) { rules["commands"][key]["percent"].Struct().erase(field); }, key + " " + field);
+		expectRefused([&](JsonNode & rules)
+		{
+			rules["commands"][key]["kind"].String() = heroCommands::isStance(command) ? "order" : "stance";
+		}, key + " kind");
+	}
+	expectRefused([](JsonNode & rules) { rules["commands"]["volley"].Struct().erase("pricePercent"); }, "stance without a price");
+	expectRefused([](JsonNode & rules) { rules["commands"]["feint"]["pricePercent"].Integer() = 10; }, "Order with a price");
+}
+
+TEST(HeroCommandFocusFireRules, NumbersOutOfRangeAreRefused)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	for(const auto * term : {"base", "attack", "defense"})
 	{
-		for(const auto & bad : badKinds)
+		for(const double bad : {-1.0, 1000.5, std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN()})
 		{
-			auto rules = ordersOnlyRules();
-			rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"][term] = bad;
-			EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << term;
+			auto rules = installedRules();
+			rules["commands"]["focusFire"]["percent"][term].Float() = bad;
+			EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << term << " " << bad;
 		}
-		for(const double bad : {std::numeric_limits<double>::infinity(), std::numeric_limits<double>::quiet_NaN(),
-			heroCommands::MAX_TARGETED_COEFFICIENT + 1, -heroCommands::MAX_TARGETED_COEFFICIENT - 1})
+		expectRefused([=](JsonNode & rules) { rules["commands"]["focusFire"]["percent"][term].String() = "1"; }, term);
+		for(const double good : {0.0, 1.5, 1000.0})
 		{
-			auto rules = ordersOnlyRules();
-			rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"][term].Float() = bad;
-			EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error) << term;
-		}
-		for(const auto boundary : {-heroCommands::MAX_TARGETED_COEFFICIENT, heroCommands::MAX_TARGETED_COEFFICIENT})
-		{
-			auto rules = ordersOnlyRules();
-			rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"][term].Float() = boundary;
-			EXPECT_NO_THROW(heroCommands::validateRules(rules)) << term;
+			auto rules = installedRules();
+			rules["commands"]["focusFire"]["percent"][term].Float() = good;
+			EXPECT_NO_THROW(heroCommands::validateRules(rules)) << term << " " << good;
 		}
 	}
+	for(const int cap : {-1, 0, heroCommands::MAX_EFFECT_PERCENT + 1})
+		expectRefused([=](JsonNode & rules) { rules["commands"]["focusFire"]["percent"]["cap"].Integer() = cap; }, "cap");
+	expectRefused([](JsonNode & rules) { rules["commands"]["focusFire"]["percent"]["cap"].Float() = 50.0; }, "cap 50.0");
+	for(const int price : {-1, 91})
+		expectRefused([=](JsonNode & rules) { rules["commands"]["volley"]["pricePercent"].Integer() = price; }, "price");
+	for(const int bonus : {-1, 101})
+		expectRefused([=](JsonNode & rules) { rules["perkBonuses"]["spearheadDamagePercent"].Integer() = bonus; }, "perk bonus");
 }
 
-TEST(HeroCommandFocusFireRules, LegacyWideCoefficientsCancelOverflowWithoutLosingResidual)
+TEST(HeroCommandFocusFireRules, WideCoefficientsCancelOverflowWithoutLosingResidual)
 {
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	auto rules = legacyRules();
-	auto & formula = rules["commands"]["charge"]["effects"]["meleeDamagePercent"];
+	JsonNode formula;
 	formula["attack"].Float() = 1e308;
 	formula["defense"].Float() = -1e308;
 	for(const auto & [base, expected] : std::vector<std::pair<double, int>>{
@@ -216,7 +162,6 @@ TEST(HeroCommandFocusFireRules, LegacyWideCoefficientsCancelOverflowWithoutLosin
 		{std::numeric_limits<double>::denorm_min(), 0}, {0, 0}})
 	{
 		formula["base"].Float() = base;
-		ASSERT_NO_THROW(heroCommands::validateRules(rules)); // Do not narrow v1 admission.
 		EXPECT_EQ(heroCommands::coefficient(formula, 2, 2), expected);
 	}
 	formula["base"].Float() = 1.5;
@@ -275,12 +220,4 @@ TEST(HeroCommandFocusFireRules, InvalidNonfiniteCoefficientCannotReachIntegerCon
 		}
 		formula[term].Float() = 0;
 	}
-}
-
-TEST(HeroCommandFocusFireRules, UntargetedV2CommandRejectsUnsupportedEffect)
-{
-	auto rules = targetedRules();
-	const auto formula = rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"];
-	rules["commands"]["charge"]["effects"]["unsupportedEffect"] = formula;
-	EXPECT_THROW(heroCommands::validateRules(rules), std::runtime_error);
 }

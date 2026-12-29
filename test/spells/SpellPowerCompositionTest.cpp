@@ -119,7 +119,7 @@ TEST_F(SpellPowerCompositionBattleTest, WarcastingRankAndPreviousOrderDoNotBoost
 		EXPECT_EQ(value(SpellID::MAGIC_ARROW), arrow);
 		EXPECT_EQ(value(SpellID::CURE), cure);
 	}
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 	EXPECT_EQ(value(SpellID::MAGIC_ARROW), arrow);
 	EXPECT_EQ(value(SpellID::CURE), cure);

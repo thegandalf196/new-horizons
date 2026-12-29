@@ -133,15 +133,15 @@ TEST_F(NewHorizonsDivineDisciplineTest, ActualFollowupCarriesOnlyOriginalRecipie
 {
 	prepare();
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto original = current(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	const auto original = current(HeroCommand::FOCUS_FIRE);
 	ASSERT_FALSE(original.divineDisciplineRecipientUnitIds.empty());
 	advanceRound();
-	const auto carried = current(HeroCommand::RIPOSTE);
+	const auto carried = current(HeroCommand::FOCUS_FIRE);
 	EXPECT_EQ(carried.issuedRound, original.issuedRound);
 	EXPECT_TRUE(battle()->battleOrderBenefitAppliesTo(carried, BattleSide::ATTACKER, friendly));
 	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
-	EXPECT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	auto * late = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(110), 100);
 	EXPECT_FALSE(battle()->battleOrderBenefitAppliesTo(carried, BattleSide::ATTACKER, late));
 }
@@ -150,7 +150,7 @@ TEST_F(NewHorizonsDivineDisciplineTest, AcceptedDefendCompletesOnlyActorsCarry)
 {
 	prepare();
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	BattleSetActiveStack active;
 	active.battleID = BattleID(0);
@@ -159,7 +159,7 @@ TEST_F(NewHorizonsDivineDisciplineTest, AcceptedDefendCompletesOnlyActorsCarry)
 	gameHandler->sendAndApply(active);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeDefend(friendly)));
-	const auto order = current(HeroCommand::RIPOSTE);
+	const auto order = current(HeroCommand::FOCUS_FIRE);
 	EXPECT_FALSE(order.scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 	EXPECT_TRUE(order.scheduledFor(ward->unitId(), battle()->battleGetRound()));
 }
@@ -168,7 +168,7 @@ TEST_F(NewHorizonsDivineDisciplineTest, WaitDoesNotCompleteTheDelayedActivation)
 {
 	prepare();
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	BattleSetActiveStack active;
 	active.battleID = BattleID(0);
@@ -177,18 +177,18 @@ TEST_F(NewHorizonsDivineDisciplineTest, WaitDoesNotCompleteTheDelayedActivation)
 	gameHandler->sendAndApply(active);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeWait(friendly)));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
+	EXPECT_TRUE(current(HeroCommand::FOCUS_FIRE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 }
 
 TEST_F(NewHorizonsDivineDisciplineTest, SameOrderReissueReplacesRatherThanStacks)
 {
 	prepare();
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_EQ(current(HeroCommand::RIPOSTE).issuedRound, battle()->battleGetRound());
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).divineDisciplineRecipientUnitIds.empty());
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	EXPECT_EQ(current(HeroCommand::FOCUS_FIRE).issuedRound, battle()->battleGetRound());
+	EXPECT_TRUE(current(HeroCommand::FOCUS_FIRE).divineDisciplineRecipientUnitIds.empty());
 	EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER).size(), 1);
 }
 
@@ -196,10 +196,10 @@ TEST_F(NewHorizonsDivineDisciplineTest, OrdinaryAndUnselectedFollowupsKeepOrdina
 {
 	prepare(false);
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).divineDisciplineRecipientUnitIds.empty());
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	EXPECT_TRUE(current(HeroCommand::FOCUS_FIRE).divineDisciplineRecipientUnitIds.empty());
 	advanceRound();
-	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE));
+	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 }
 
 TEST_F(NewHorizonsDivineDisciplineTest, FocusMarkSurvivesButOnlyOriginalShootersRemainEligible)
@@ -218,8 +218,9 @@ TEST_F(NewHorizonsDivineDisciplineTest, FocusMarkSurvivesButOnlyOriginalShooters
 TEST(NewHorizonsDivineDisciplineProtocolTest, CurrentRoundTripOldWriterPrefixesAndMalformedProgress)
 {
 	HeroOrderState order;
-	order.command = HeroCommand::RIPOSTE;
+	order.command = HeroCommand::FOCUS_FIRE;
 	order.issuedRound = 1;
+	order.primaryTargetUnitId = 5;
 	order.divineDisciplineRecipientUnitIds = {1, 3};
 	order.divineDisciplineCompletedUnitIds = {1};
 	CMemorySerializer currentWire;
@@ -233,7 +234,7 @@ TEST(NewHorizonsDivineDisciplineProtocolTest, CurrentRoundTripOldWriterPrefixesA
 	{
 	};
 	old(order);
-	StartAction start(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::RIPOSTE));
+	StartAction start(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 	start.orderState = order;
 	old(start);
 	BattleHeroOrderStateChanged update;

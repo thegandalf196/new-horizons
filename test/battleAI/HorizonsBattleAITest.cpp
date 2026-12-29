@@ -119,7 +119,7 @@ TEST_F(HorizonsBattleAITest, EngagedInfantryIssuesAnOrderThatCanHelpAStationaryA
 	select(infantry);
 	ASSERT_TRUE(callback->sent);
 	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_COMMAND);
-	EXPECT_NE(callback->sent->command, HeroCommand::CHARGE);
+	EXPECT_NE(callback->sent->command, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(submitCaptured());
 }
 

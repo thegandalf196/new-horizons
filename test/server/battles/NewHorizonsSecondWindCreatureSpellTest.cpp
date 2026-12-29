@@ -88,8 +88,7 @@ protected:
 	{
 		const auto order = battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND);
 		EXPECT_TRUE(order);
-		return order ? newHorizonsDivineMandate::crownSecondWindPercent(*attackerSideHero, *order,
-			actor->unitId()) : 100;
+		return order ? battle()->battleHeroCommandPercent(attackerSideHero, *order, actor->unitId()) : 100;
 	}
 
 	int64_t preview(spells::Mechanics * context, bool indirect = false)

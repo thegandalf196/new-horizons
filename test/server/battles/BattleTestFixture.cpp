@@ -206,8 +206,8 @@ void BattleTestFixture::startGame(bool fortifiedTown)
 	makeNeutral(defenderSideHero);
 }
 
-/// Strips everything that could scale damage on its own - starting skills, primary stats and the
-/// innate specialty - so only what a scenario grants explicitly is left.
+/// Strips everything that could scale damage on its own - starting skills, primary stats, the innate
+/// specialty and the opening stance - so only what a scenario grants explicitly is left.
 void BattleTestFixture::makeNeutral(CGHeroInstance * hero)
 {
 	for(const auto & bonus : hero->getHeroType()->specialty)
@@ -221,6 +221,7 @@ void BattleTestFixture::makeNeutral(CGHeroInstance * hero)
 
 	for(auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE, PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE})
 		hero->setPrimarySkill(skill, 0, ChangeValueMode::ABSOLUTE);
+	hero->openingStance = HeroCommand::NONE;
 }
 
 void BattleTestFixture::startBattle()

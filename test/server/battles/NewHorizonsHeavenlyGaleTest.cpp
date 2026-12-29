@@ -230,7 +230,7 @@ TEST_F(NewHorizonsHeavenlyGaleTest, WarcastingDoesNotScaleTheSpellPowerTerm)
 	const auto skill = SecondarySkill(SecondarySkill::decode(warcastingSkill));
 	ASSERT_TRUE(skill.hasValue());
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 
 	spells::BattleCast castEvent(battle(), attackerSideHero, spells::Mode::HERO, heavenlyGaleSpell().toSpell());

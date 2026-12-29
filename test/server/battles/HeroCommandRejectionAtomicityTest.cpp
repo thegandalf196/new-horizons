@@ -56,7 +56,7 @@ TEST_P(HeroCommandRejectionAtomicityTest, FreshBudgetRejectionPreservesUnitAndAl
 	ASSERT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
 	ASSERT_FALSE(battle()->getHeroCommandUsed(BattleSide::DEFENDER));
 
-	auto action = BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	auto action = BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	auto battleId = BattleID(0);
 	auto sender = PlayerColor(0);
 	switch(GetParam())
@@ -98,9 +98,9 @@ TEST_P(HeroCommandRejectionAtomicityTest, FreshBudgetRejectionPreservesUnitAndAl
 		EXPECT_EQ(battle()->battleGetActiveOrder(side), HeroCommand::NONE);
 		EXPECT_EQ(battle()->battleGetActiveDoctrine(side), HeroCommand::NONE);
 	}
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::CHARGE);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
 	EXPECT_EQ(battle()->battleActiveUnit()->unitId(), activeId);
 	EXPECT_EQ(battle()->battleActiveUnit()->getMovementRange(), speed);

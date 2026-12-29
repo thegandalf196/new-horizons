@@ -120,7 +120,7 @@ protected:
 		active.reason = BattleUnitTurnReason::TURN_QUEUE;
 		gameHandler->sendAndApply(active);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-			BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::BRACE)));
+			BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::HOLD_THE_LINE)));
 		ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), target));
 	}
 };

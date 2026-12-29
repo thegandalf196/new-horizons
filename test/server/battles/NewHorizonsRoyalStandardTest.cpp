@@ -36,7 +36,6 @@ public:
 	const GameCb * game() const override { return state.get(); }
 };
 
-// The paired Mandate and Protect cases use the original finite eight-Order roster.
 class NewHorizonsRoyalStandardTest : public HistoricalOrderFixture
 {
 protected:
@@ -137,7 +136,7 @@ TEST_F(NewHorizonsRoyalStandardTest, ActiveRegistryRequiresActualAdvancedSelecti
 	EXPECT_FALSE(newHorizonsDivineMandate::hasRoyalStandardPerk(defenderSideHero));
 	EXPECT_FALSE(newHorizonsDivineMandate::hasRoyalStandardPerk(nullptr));
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	friendly->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MORALE, BonusSource::OTHER, 200, BonusSourceID()));
 	ASSERT_GT(friendly->moraleVal(), 0);
@@ -147,8 +146,8 @@ TEST_F(NewHorizonsRoyalStandardTest, ActiveRegistryRequiresActualAdvancedSelecti
 TEST_F(NewHorizonsRoyalStandardTest, OrdinaryOrderDoesNotPretendToBeMandate)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_TRUE(current(HeroCommand::CHARGE).royalStandardRecipientUnitIds.empty());
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_TRUE(current(HeroCommand::PRESS_THE_ATTACK).royalStandardRecipientUnitIds.empty());
 	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
 }
 
@@ -156,45 +155,34 @@ TEST_F(NewHorizonsRoyalStandardTest, UnselectedMandateDoesNotGrantFloor)
 {
 	prepare(false);
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_TRUE(current(HeroCommand::CHARGE).royalStandardRecipientUnitIds.empty());
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_TRUE(current(HeroCommand::PRESS_THE_ATTACK).royalStandardRecipientUnitIds.empty());
 	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
 }
 
 
-TEST_F(NewHorizonsRoyalStandardTest, ProtectCapturedPairKeepsFloorAfterBrokenLink)
+TEST_F(NewHorizonsRoyalStandardTest, AnOrderForOneStackGivesTheFloorToThatStack)
 {
 	prepare();
 	castLight();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-			friendly->unitId(), ward->unitId())));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, friendly));
 	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
-	EXPECT_EQ(battle()->battleGetMorale(ward), 0);
+	EXPECT_LT(battle()->battleGetMorale(ward), 0);
 	EXPECT_LT(battle()->battleGetMorale(shooter), 0);
-	auto order = current(HeroCommand::PROTECT);
-	order.protectBroken = true;
-	BattleHeroOrderStateChanged update;
-	update.battleID = BattleID(0);
-	update.side = BattleSide::ATTACKER;
-	update.state = order;
-	update.states = std::vector<HeroOrderState>{order};
-	gameHandler->sendAndApply(update);
-	EXPECT_EQ(battle()->battleGetMorale(ward), 0);
 	auto * late = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(110), 100);
 	late->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MORALE, BonusSource::OTHER, -100, BonusSourceID()));
 	EXPECT_LT(battle()->battleGetMorale(late), 0);
 }
 
-TEST_F(NewHorizonsRoyalStandardTest, FocusOnlyCapturesEligibleFriendlyRecipients)
+TEST_F(NewHorizonsRoyalStandardTest, FocusFireCapturesTheWholeFriendlyArmy)
 {
 	prepare();
 	castLight();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemy->unitId())));
 	EXPECT_EQ(battle()->battleGetMorale(shooter), 0);
-	EXPECT_LT(battle()->battleGetMorale(friendly), 0);
+	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
 	EXPECT_LT(battle()->battleGetMorale(enemy), 0);
 }
 
@@ -202,7 +190,7 @@ TEST_F(NewHorizonsRoyalStandardTest, CurrentHostileControllerLosesCapturedFloor)
 {
 	prepare();
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->battleGetMorale(friendly), 0);
 	auto control = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
@@ -218,7 +206,7 @@ using NewHorizonsRoyalStandardPacketsTest = vcmiTestData::OriginalDataTest;
 TEST_F(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOuterPrefixes)
 {
 	HeroOrderState order;
-	order.command = HeroCommand::CHARGE;
+	order.command = HeroCommand::PRESS_THE_ATTACK;
 	order.issuedRound = 1;
 	order.royalStandardRecipientUnitIds = {1, 3};
 	CMemorySerializer current;
@@ -228,7 +216,7 @@ TEST_F(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOut
 	HeroOrderState restored;
 	ASSERT_NO_THROW(current.iser & restored);
 	EXPECT_EQ(order, restored);
-	StartAction start(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	StartAction start(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	start.orderState = order;
 	BattleHeroOrderStateChanged update;
 	update.state = order;

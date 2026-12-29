@@ -1,39 +1,13 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "MagicShotPayloadFixture.h"
-#include "../../hero/HistoricalHeroEpochFixture.h"
 
 #include "../../../lib/battle/ArcaneInspiration.h"
 #include "../../../lib/battle/NewHorizonsSylvanAmbush.h"
 #include "../../../lib/battle/resistance/ResistanceAttackPreparation.h"
 #include "../../../lib/battle/resistance/ResistanceMath.h"
 
-class MagicShotPayloadTest : public MagicShotPayloadFixture
-{
-protected:
-	bool flankRoster = false;
-
-	void mapLoaded(CMap * map) override
-	{
-		MagicShotPayloadFixture::mapLoaded(map);
-		if(!flankRoster)
-			return;
-
-		// Flank belongs to the eight-Order roster. Retain the Resistance block for this attack.
-		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		auto orders = file["combat"]["heroCommands"];
-		orders["commandResourcePolicyVersion"].Integer() = 1;
-		heroCommands::validateRules(orders);
-		map->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, orders);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS,
-			historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK));
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, historicalCapabilityRulesV4());
-		JsonNode perks(JsonPath::builtin("test/newHorizonsHistoricalHeroLuckPerks"));
-		perks["commandPolicyVersion"].Integer() = 1;
-		perks.setOverrideFlag(true);
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perks);
-	}
-};
+using MagicShotPayloadTest = MagicShotPayloadFixture;
 
 TEST_F(MagicShotPayloadTest, ArcheryRaisesAMagicShot)
 {
@@ -56,11 +30,9 @@ TEST_F(MagicShotPayloadTest, ArcheryRaisesAMagicShot)
 	ASSERT_NO_FATAL_FAILURE(expectShots());
 }
 
-TEST_F(MagicShotPayloadTest, ARangedOrderRiderAppliesToAMagicShot)
+TEST_F(MagicShotPayloadTest, FocusFireAppliesToAMagicShot)
 {
-	flankRoster = true;
 	ASSERT_NO_FATAL_FAILURE(world());
-	ASSERT_NO_FATAL_FAILURE(combinedArms());
 	ASSERT_NO_FATAL_FAILURE(field("core:lich"));
 	grant(shooter, BonusType::MAGIC_SHOT, 1);
 	ASSERT_TRUE(shooter->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK));
@@ -68,12 +40,12 @@ TEST_F(MagicShotPayloadTest, ARangedOrderRiderAppliesToAMagicShot)
 	const BattleAttackInfo shotInfo(shooter, target, 0, true);
 	ASSERT_TRUE(shotInfo.magicShot);
 	ASSERT_FALSE(shotInfo.physicalDamage);
-	ASSERT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FLANK));
+	ASSERT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 	const auto ordinary = battle()->calculateDmgRange(shotInfo);
 	ASSERT_EQ(ordinary.attackerOrderCause, HeroCommand::NONE);
-	ASSERT_TRUE(submit(BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FLANK, target->unitId())));
+	ASSERT_TRUE(submit(BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, target->unitId())));
 	const auto ordered = battle()->calculateDmgRange(shotInfo);
-	EXPECT_EQ(ordered.attackerOrderCause, HeroCommand::FLANK);
+	EXPECT_EQ(ordered.attackerOrderCause, HeroCommand::FOCUS_FIRE);
 	EXPECT_GT(ordered.damage.min, ordinary.damage.max);
 	ASSERT_NO_FATAL_FAILURE(expectShots());
 }

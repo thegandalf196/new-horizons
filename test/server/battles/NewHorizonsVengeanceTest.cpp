@@ -21,6 +21,16 @@
 
 namespace
 {
+bool hasVengeanceRetaliationBonus(const IBonusBearer * unit)
+{
+	const auto granted = newHorizonsOffense::vengeanceRetaliationBonus();
+	return !unit->getAllBonuses(CSelector([&granted](const Bonus * bonus)
+	{
+		return bonus->type == granted.type && bonus->source == granted.source && bonus->sid == granted.sid
+			&& bonus->val == granted.val && bonus->turnsRemain > 0;
+	}))->empty();
+}
+
 class NewHorizonsVengeanceTest : public HeroCommandFixture
 {
 protected:
@@ -45,7 +55,7 @@ protected:
 		ASSERT_GE(offense, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(offense), MasteryLevel::ADVANCED,
 			ChangeValueMode::ABSOLUTE);
-		// This Basic prerequisite affects Charge only, never Riposte.
+		// This Basic prerequisite affects melee attacks only, never Stand Ready.
 		attackerSideHero->applyPerkSelection({newHorizonsOffense::SKILL, "new-horizons:offense.encirclement"});
 		if(vengeance)
 		{
@@ -54,12 +64,6 @@ protected:
 		}
 		startBattle();
 		beginCombat();
-	}
-
-	bool issue(HeroCommand command = HeroCommand::RIPOSTE)
-	{
-		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
 	}
 
 	CStack * addSummonedStack(BattleSide side, const CreatureID & creature, const BattleHex & position)
@@ -98,14 +102,14 @@ protected:
 		return static_cast<size_t>(std::count_if(bonuses->begin(), bonuses->end(), [](const auto & bonus)
 		{
 			return bonus && bonus->duration == BonusDuration::N_TURNS
-				&& bonus->sid == BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::RIPOSTE)))
+				&& bonus->sid == BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::STAND_READY)))
 				&& bonus->type == BonusType::ADDITIONAL_RETALIATION && bonus->val == 1;
 		}));
 	}
 };
 }
 
-TEST_F(NewHorizonsVengeanceTest, AcceptedRiposteGrantsTwoCountersAndTheThirdIsExhausted)
+TEST_F(NewHorizonsVengeanceTest, StandReadyGrantsTwoCountersAndTheThirdIsExhausted)
 {
 	prepare();
 	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 20);
@@ -119,11 +123,11 @@ TEST_F(NewHorizonsVengeanceTest, AcceptedRiposteGrantsTwoCountersAndTheThirdIsEx
 	ASSERT_NE(thirdEnemy, nullptr);
 	ASSERT_EQ(ally->counterAttacks.total(), 1);
 
-	ASSERT_TRUE(issue());
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::STAND_READY);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const auto & line)
 	{
-		return line.find("Vengeance grants each affected stack one additional retaliation this round.") != std::string::npos;
+		return line.find("Vengeance grants it one additional retaliation.") != std::string::npos;
 	})) << ::testing::PrintToString(server.battleLogLines);
 	ASSERT_EQ(vengeanceBonusCount(ally), 1u);
 	const auto commandBonuses = ally->getBonusesFrom(BonusSource::HERO_COMMAND);
@@ -136,12 +140,13 @@ TEST_F(NewHorizonsVengeanceTest, AcceptedRiposteGrantsTwoCountersAndTheThirdIsEx
 	EXPECT_EQ((*bonus)->turnsRemain, 1);
 	EXPECT_EQ((*bonus)->source, BonusSource::HERO_COMMAND);
 	EXPECT_EQ((*bonus)->sid,
-		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::RIPOSTE))));
+		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::STAND_READY))));
 	EXPECT_EQ((*bonus)->val, 1);
 	EXPECT_EQ(ally->counterAttacks.total(), 2);
 	EXPECT_EQ(ally->counterAttacks.available(), 2);
 
-	const auto retaliationCount = [&]
+	// Stand Ready's own strike before each attack is a counter too: one more per attack.
+	const auto counterCount = [&]
 	{
 		return std::ranges::count_if(server.attacks, [ally](const auto & action)
 		{
@@ -149,43 +154,44 @@ TEST_F(NewHorizonsVengeanceTest, AcceptedRiposteGrantsTwoCountersAndTheThirdIsEx
 		});
 	};
 	ASSERT_TRUE(attack(firstEnemy, ally->getPosition()));
-	EXPECT_EQ(retaliationCount(), 1);
+	EXPECT_EQ(counterCount(), 2);
 	EXPECT_EQ(ally->counterAttacks.available(), 1);
 	ASSERT_TRUE(attack(secondEnemy, ally->getPosition()));
-	EXPECT_EQ(retaliationCount(), 2);
+	EXPECT_EQ(counterCount(), 4);
 	EXPECT_EQ(ally->counterAttacks.available(), 0);
 	ASSERT_TRUE(attack(thirdEnemy, ally->getPosition()));
-	EXPECT_EQ(retaliationCount(), 2) << "A third authoritative attack must not receive a retaliation";
+	EXPECT_EQ(counterCount(), 5) << "A third authoritative attack must not receive a retaliation";
 	EXPECT_EQ(ally->counterAttacks.available(), 0);
 	EXPECT_FALSE(ally->counterAttacks.canUse());
-	EXPECT_FALSE(issue()) << "A second accepted Riposte must not duplicate Vengeance";
+	EXPECT_FALSE(issue(HeroCommand::STAND_READY, ally)) << "A second Order of the round must not duplicate Vengeance";
 	EXPECT_EQ(vengeanceBonusCount(ally), 1u);
 }
 
-TEST_F(NewHorizonsVengeanceTest, NonRiposteOrderDoesNotGrantVengeance)
+TEST_F(NewHorizonsVengeanceTest, AnotherCommandDoesNotGrantVengeance)
 {
 	prepare();
 	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 5);
 	ASSERT_NE(ally, nullptr);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_FALSE(newHorizonsOffense::hasVengeanceRetaliationBonus(ally));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_FALSE(hasVengeanceRetaliationBonus(ally));
 	EXPECT_EQ(ally->counterAttacks.total(), 1);
 }
 
-TEST_F(NewHorizonsVengeanceTest, RiposteWithoutPerkDoesNotGrantVengeance)
+TEST_F(NewHorizonsVengeanceTest, StandReadyWithoutPerkDoesNotGrantVengeance)
 {
 	prepare(false);
 	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 5);
 	ASSERT_NE(ally, nullptr);
-	ASSERT_TRUE(issue());
-	EXPECT_FALSE(newHorizonsOffense::hasVengeanceRetaliationBonus(ally));
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
+	EXPECT_FALSE(hasVengeanceRetaliationBonus(ally));
 	EXPECT_EQ(ally->counterAttacks.total(), 1);
 }
 
-TEST_F(NewHorizonsVengeanceTest, OnlyLivingOrdinaryAlliedStacksReceiveTheBonus)
+TEST_F(NewHorizonsVengeanceTest, OnlyItsTargetReceivesTheBonus)
 {
 	prepare();
 	auto * ordinary = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 5);
+	auto * other = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(120), 5);
 	auto * ghost = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80), 5);
 	auto * turret = addStack(BattleSide::ATTACKER, CreatureID::ARROW_TOWERS, BattleHex(90), 1);
 	auto * siege = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(100), 1);
@@ -205,10 +211,12 @@ TEST_F(NewHorizonsVengeanceTest, OnlyLivingOrdinaryAlliedStacksReceiveTheBonus)
 	ASSERT_FALSE(ghost->isGhostPending());
 	ASSERT_TRUE(ghost->isGhost());
 
-	ASSERT_TRUE(issue());
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(ordinary));
-	for(const auto * excluded : {ghost, turret, siege, enemy, commander})
-		EXPECT_FALSE(newHorizonsOffense::hasVengeanceRetaliationBonus(excluded));
+	for(const auto * refused : {ghost, turret, siege, enemy, commander})
+		EXPECT_FALSE(issue(HeroCommand::STAND_READY, refused));
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ordinary));
+	EXPECT_TRUE(hasVengeanceRetaliationBonus(ordinary));
+	for(const auto * excluded : {other, ghost, turret, siege, enemy, commander})
+		EXPECT_FALSE(hasVengeanceRetaliationBonus(excluded));
 }
 
 TEST_F(NewHorizonsVengeanceTest, NoRetaliationStillSuppressesVengeanceCounters)
@@ -220,8 +228,8 @@ TEST_F(NewHorizonsVengeanceTest, NoRetaliationStillSuppressesVengeanceCounters)
 	ASSERT_NE(enemy, nullptr);
 	ally->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::NO_RETALIATION, BonusSource::OTHER, 0, BonusSourceID()));
-	ASSERT_TRUE(issue());
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(ally));
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
+	EXPECT_TRUE(hasVengeanceRetaliationBonus(ally));
 	EXPECT_EQ(ally->counterAttacks.total(), 0);
 
 	ASSERT_TRUE(attack(enemy, ally->getPosition()));
@@ -240,7 +248,7 @@ TEST_F(NewHorizonsVengeanceTest, AStackThatAlreadySpentItsCounterGetsOneNewCount
 	ally->counterAttacks.use();
 	ASSERT_FALSE(ally->counterAttacks.canUse());
 
-	ASSERT_TRUE(issue());
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
 	EXPECT_EQ(ally->counterAttacks.total(), 2);
 	EXPECT_EQ(ally->counterAttacks.available(), 1);
 	EXPECT_TRUE(ally->counterAttacks.canUse());
@@ -248,27 +256,22 @@ TEST_F(NewHorizonsVengeanceTest, AStackThatAlreadySpentItsCounterGetsOneNewCount
 	EXPECT_FALSE(ally->counterAttacks.canUse());
 }
 
-TEST_F(NewHorizonsVengeanceTest, LateArrivalsInheritRiposteAndIntrinsicRetaliationStacks)
+TEST_F(NewHorizonsVengeanceTest, TheBonusAddsToTheStacksOwnRetaliations)
 {
 	prepare();
 	// Only the basic Griffin has a finite extra retaliation.
 	auto * griffin = addStack(BattleSide::ATTACKER, creatureByName("core:griffin"), BattleHex(70), 5);
-	auto * royal = addStack(BattleSide::ATTACKER, creatureByName("core:royalGriffin"), BattleHex(90), 5);
 	ASSERT_NE(griffin, nullptr);
-	ASSERT_NE(royal, nullptr);
 	ASSERT_TRUE(griffin->counterAttacks.isLimited());
-	ASSERT_FALSE(royal->counterAttacks.isLimited());
 	ASSERT_EQ(griffin->counterAttacks.total(), 2);
-	ASSERT_TRUE(issue());
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, griffin));
 	EXPECT_EQ(griffin->counterAttacks.total(), 3);
-	EXPECT_FALSE(royal->counterAttacks.isLimited());
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(royal));
 
 	auto * arrival = addSummonedStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(80));
 	ASSERT_NE(arrival, nullptr);
 	EXPECT_TRUE(arrival->summoned);
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(arrival));
-	EXPECT_EQ(arrival->counterAttacks.total(), 2);
+	EXPECT_FALSE(hasVengeanceRetaliationBonus(arrival)) << "the Order is for one stack";
+	EXPECT_EQ(arrival->counterAttacks.total(), 1);
 }
 
 TEST_F(NewHorizonsVengeanceTest, BonusExpiresAtRoundEndAndCanBeIssuedAgain)
@@ -276,17 +279,17 @@ TEST_F(NewHorizonsVengeanceTest, BonusExpiresAtRoundEndAndCanBeIssuedAgain)
 	prepare();
 	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 5);
 	ASSERT_NE(ally, nullptr);
-	ASSERT_TRUE(issue());
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
 	ASSERT_EQ(ally->counterAttacks.total(), 2);
 
 	advanceRound();
 	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
-	EXPECT_FALSE(newHorizonsOffense::hasVengeanceRetaliationBonus(ally));
+	EXPECT_FALSE(hasVengeanceRetaliationBonus(ally));
 	EXPECT_EQ(ally->counterAttacks.total(), 1);
 	EXPECT_EQ(ally->counterAttacks.available(), 1);
 
-	ASSERT_TRUE(issue());
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(ally));
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
+	EXPECT_TRUE(hasVengeanceRetaliationBonus(ally));
 	EXPECT_EQ(ally->counterAttacks.total(), 2);
 }
 
@@ -295,7 +298,7 @@ TEST_F(NewHorizonsVengeanceTest, BonusSurvivesBattleStartRoundTrip)
 	prepare();
 	auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 5);
 	ASSERT_NE(ally, nullptr);
-	ASSERT_TRUE(issue());
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, ally));
 	ally->counterAttacks.use();
 	ASSERT_EQ(ally->counterAttacks.available(), 1);
 
@@ -307,7 +310,7 @@ TEST_F(NewHorizonsVengeanceTest, BonusSurvivesBattleStartRoundTrip)
 	auto * restoredAlly = restored->getStack(ally->unitId(), false);
 	ASSERT_NE(restoredAlly, nullptr);
 	restoredAlly->localInit(restored.get());
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(restoredAlly));
+	EXPECT_TRUE(hasVengeanceRetaliationBonus(restoredAlly));
 	EXPECT_EQ(restoredAlly->counterAttacks.total(), 2);
 	// Binding a stack to its battle starts the ordinary retaliations afresh, as at the start of a round.
 	EXPECT_EQ(restoredAlly->counterAttacks.available(), 2);
@@ -326,7 +329,7 @@ TEST_F(NewHorizonsVengeanceTest, BonusSurvivesBattleStartRoundTrip)
 	auto * packetAlly = incoming.info->getStack(ally->unitId(), false);
 	ASSERT_NE(packetAlly, nullptr);
 	packetAlly->localInit(incoming.info.get());
-	EXPECT_TRUE(newHorizonsOffense::hasVengeanceRetaliationBonus(packetAlly));
+	EXPECT_TRUE(hasVengeanceRetaliationBonus(packetAlly));
 	EXPECT_EQ(packetAlly->counterAttacks.total(), 2);
 	EXPECT_EQ(packetAlly->counterAttacks.available(), 2);
 }

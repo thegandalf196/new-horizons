@@ -331,7 +331,7 @@ protected:
 	bool issueCharge()
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+			BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	}
 
 	bool castBless()

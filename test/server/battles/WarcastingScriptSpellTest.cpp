@@ -141,7 +141,7 @@ protected:
 
 	void issueOrderThenAdvanceRound()
 	{
-		ASSERT_TRUE(issue(HeroCommand::CHARGE));
+		ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 		advanceRound(); // A new round restores the shared ordinary Hero action.
 	}
 

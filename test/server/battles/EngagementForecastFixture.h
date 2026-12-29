@@ -153,7 +153,7 @@ protected:
 	/// False: the battle AI does not price this kind of attack (a Skirmisher's move and volley).
 	bool aiPrices = true;
 
-	/// Further units a blow of the attack itself may strike, such as Protect's protector.
+	/// Further units a blow of the attack itself may strike.
 	std::vector<uint32_t> alsoStruck;
 
 	std::vector<StruckBlow> described(const battle::engagement::Outcome & outcome) const

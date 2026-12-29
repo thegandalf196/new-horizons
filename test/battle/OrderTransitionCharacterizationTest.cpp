@@ -329,10 +329,10 @@ TEST(OrderTransitionCharacterizationTest, ContinuationBeginValidatesBeforeInacti
 	JsonNode rows;
 	for(const bool malformed : {false, true})
 		for(const bool activePerk : {false, true})
-			for(const auto primary : {HeroCommand::CHARGE, HeroCommand::SECOND_WIND})
+			for(const auto primary : {HeroCommand::PRESS_THE_ATTACK, HeroCommand::SECOND_WIND})
 			{
 				DoubleCommandState state;
-				if(malformed) state.firstOrder = HeroCommand::CHARGE;
+				if(malformed) state.firstOrder = HeroCommand::PRESS_THE_ATTACK;
 				const auto before = state; bool began = false;
 				auto row = outcome([&] { began = state.begin(paid, activePerk, primary, 1, 7,
 					primary == HeroCommand::SECOND_WIND ? 9 : DoubleCommandState::INVALID_UNIT_ID); });

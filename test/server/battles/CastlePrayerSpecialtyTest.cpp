@@ -23,7 +23,7 @@ TEST_F(CastlePrayerSpecialtyTest, BenedictionGivesTheNextOrderPrayerToTheBlessed
 	ASSERT_EQ(castleSpecialtyPrayers::benedictionRecipient(*battle(), ATTACKER), waiter->unitId());
 	ASSERT_NO_FATAL_FAILURE(endRound());
 	ASSERT_NO_FATAL_FAILURE(activate(active));
-	const auto charge = withPrayer(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE),
+	const auto charge = withPrayer(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK),
 		Prayer::DIVINE_PURPOSE, actor->unitId());
 	ASSERT_TRUE(submit(charge));
 	const auto chosen = activePrayer(*actor, Prayer::DIVINE_PURPOSE);
@@ -90,7 +90,7 @@ TEST_F(CastlePrayerSpecialtyTest, OrderWithASkippedPrayerStillSpendsBenediction)
 	ASSERT_TRUE(submit(spellAt(ATTACKER, SpellID::BLESS, waiter)));
 	ASSERT_NO_FATAL_FAILURE(endRound());
 	ASSERT_NO_FATAL_FAILURE(activate(active));
-	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE)));
+	ASSERT_TRUE(submit(BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK)));
 	EXPECT_EQ(activePrayerCount(*actor), 0);
 	EXPECT_EQ(activePrayerCount(*waiter), 0);
 	EXPECT_FALSE(castleSpecialtyPrayers::benedictionRecipient(*battle(), ATTACKER)) << "That Order was the next one";

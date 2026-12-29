@@ -2,7 +2,6 @@
 #include "StdInc.h"
 
 #include "EngagementForecastFixture.h"
-#include "HistoricalOrderFixture.h"
 #include "../../../lib/battle/HeroCommand.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../server/CGameHandler.h"
@@ -30,16 +29,6 @@ protected:
 		int wound = 0; ///< taken from the top Crusader beforehand
 		bool unanswered = false;
 	};
-
-	/// The battle uses the original eight Orders, which still have Protect.
-	bool historicalOrders = false;
-
-	void mapLoaded(CMap * loaded) override
-	{
-		EngagementForecastFixture::mapLoaded(loaded);
-		if(historicalOrders)
-			historicalOrderTest::install(*loaded, JsonNode(JsonPath::builtin("config/newHorizonsCombatV3"))["combat"]["heroCommands"]);
-	}
 
 	void begin()
 	{
@@ -188,57 +177,4 @@ TEST_F(EngagementThresholdServerTest, FireShieldKillingAStrikerTurnsTheSecondBlo
 	}
 	EXPECT_TRUE(met.contains(18) && met.contains(19)) << "the first blow on both sides of its attacker-kill threshold";
 	EXPECT_TRUE(beyond) << "the server went beyond the walks at the ends";
-}
-
-TEST_F(EngagementThresholdServerTest, AProtectorSendingDamageBackGetsThresholds)
-{
-	namespace engagement = battle::engagement;
-	historicalOrders = true;
-	begin();
-	// 32 Swordsmen strike 10 Swordsmen whom 3 Efreet Sultans beside both Protect: the Sultans
-	// take the blow, send back a share of it and answer with those it leaves.
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(5, 5), 32);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 10);
-	ASSERT_TRUE(attacker && defender);
-	CStack * protector = nullptr;
-	for(const auto hex : attacker->getSurroundingHexes())
-		if(!protector && hex.isAvailable() && !battle()->battleGetUnitByPos(hex) && defender->getSurroundingHexes().contains(hex))
-			protector = addStack(BattleSide::DEFENDER, creatureByName("core:efreetSultan"), hex, 3);
-	ASSERT_TRUE(protector);
-	calm(attacker, defender);
-	calm(protector, defender);
-	HeroOrderState state;
-	state.command = HeroCommand::PROTECT;
-	state.issuedRound = battle()->getRound();
-	state.primaryTargetUnitId = protector->unitId();
-	state.secondaryTargetUnitId = defender->unitId();
-	battle()->setHeroOrderState(BattleSide::DEFENDER, state);
-	const auto description = engagement::meleeEngagement(*battle(), *attacker, *defender, {attacker->getPosition()});
-	ASSERT_TRUE(description.supported()) << description.unsupported;
-	ASSERT_TRUE(description.coupled);
-	const auto shown = engagement::forecast(*battle(), description, *attacker, *defender);
-	ASSERT_TRUE(shown.spanned) << shown.unspanned;
-	const auto low = engagement::walk(*battle(), description, *attacker, *defender, Roll::LOW, true, 0u);
-	ASSERT_FALSE(low.blows.empty());
-	ASSERT_EQ(low.blows.front().blow.victim, protector->unitId());
-	const auto range = low.blows.front().range.damage;
-	// Every value the first blow can strike, at every end of the other blows.
-	DamageRange taken{INT64_MAX, 0};
-	int64_t endsTaken = 0;
-	for(auto struck = range.min; struck <= range.max; ++struck)
-		for(const auto roll : {Roll::LOW, Roll::HIGH, Roll::BOTH_LOW, Roll::BOTH_HIGH})
-		{
-			const auto walked = engagement::walk(*battle(), description, *attacker, *defender, roll, true, 0u, nullptr, struck);
-			taken = {std::min(taken.min, walked.taken), std::max(taken.max, walked.taken)};
-			if(struck == range.min || struck == range.max)
-				endsTaken = std::max(endsTaken, walked.taken);
-		}
-	EXPECT_EQ(shown.taken.damage.min, taken.min);
-	EXPECT_EQ(shown.taken.damage.max, taken.max);
-	EXPECT_GT(taken.max, endsTaken) << "the ends of the first blow's range miss the largest answer";
-	BattleUnitsChanged pack;
-	pack.battleID = BattleID(0);
-	pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
-	gameHandler->sendAndApply(pack);
-	remove(attacker, defender);
 }

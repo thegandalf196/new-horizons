@@ -47,15 +47,6 @@ protected:
 		EXPECT_EQ(subject->save(), initial);
 		return requested;
 	}
-	void protect()
-	{
-		HeroOrderState state;
-		state.command = HeroCommand::PROTECT;
-		state.issuedRound = 1;
-		state.primaryTargetUnitId = subject->unitId();
-		state.secondaryTargetUnitId = neighbor->unitId();
-		battle()->setHeroOrderStates(BattleSide::ATTACKER, {state});
-	}
 	void reduced(uint32_t id)
 	{
 		ReducedExtraActivationState state;
@@ -81,10 +72,6 @@ protected:
 		EXPECT_EQ(battle()->getReducedExtraActivationState(BattleSide::ATTACKER), expectedReduced);
 		EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER), expectedOrders);
 		EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER).size(), expectedOrders.size());
-		if(!expectedOrders.empty())
-		{
-			EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER).front().protectBroken, expectedOrders.front().protectBroken);
-		}
 	}
 };
 
@@ -136,29 +123,6 @@ TEST_F(ProjectedUnitTransitionTest, DeathRemovesTransientSpellButRetainsPersiste
 	EXPECT_FALSE(projected.hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::HASTE)))));
 	EXPECT_TRUE(projected.hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::DISRUPTING_RAY)))));
 	EXPECT_TRUE(subject->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::HASTE)))));
-}
-
-TEST_F(ProjectedUnitTransitionTest, ProtectExpiresAfterLoadedPositionAndNeverRearmsWhenAdjacentAgain)
-{
-	protect();
-	auto moved = subject->save();
-	moved["state"]["position"].Integer() = leftHex - 4;
-	const auto initial = subject->save();
-	capture();
-	arena->updateUnit(subject->unitId(), moved, 0);
-	ASSERT_EQ(arena->orderStates(BattleSide::ATTACKER).size(), 1);
-	EXPECT_TRUE(arena->orderStates(BattleSide::ATTACKER).front().protectBroken);
-	arena->updateUnit(subject->unitId(), initial, 0);
-	EXPECT_TRUE(arena->orderStates(BattleSide::ATTACKER).front().protectBroken);
-	EXPECT_FALSE(battle()->getHeroOrderStates(BattleSide::ATTACKER).front().protectBroken);
-}
-
-TEST_F(ProjectedUnitTransitionTest, ProtectExpiryMatchesScalarPositionUpdate)
-{
-	protect();
-	auto moved = subject->save();
-	moved["state"]["position"].Integer() = leftHex - 4;
-	scalarParity(moved, 0);
 }
 
 TEST_F(ProjectedUnitTransitionTest, DeadUpdateClearsOnlyMatchingActiveRecipientWithoutResettingAllowance)
@@ -271,21 +235,18 @@ TEST_F(ProjectedUnitTransitionTest, OccupiedResurrectionIgnoresMalformedPayloadB
 	EXPECT_EQ(arena->size(), battle()->stacks.size());
 }
 
-TEST_F(ProjectedUnitTransitionTest, CompletedRemoveClearsRootActivationAndExpiresProtect)
+TEST_F(ProjectedUnitTransitionTest, CompletedRemoveClearsRootActivation)
 {
-	protect();
 	reduced(subject->unitId());
 	capture();
 	ASSERT_TRUE(arena->removeUnit(subject->unitId()).completed);
 	EXPECT_TRUE(arena->findUnit(subject->unitId())->isGhost());
-	EXPECT_TRUE(arena->orderStates(BattleSide::ATTACKER).front().protectBroken);
 	EXPECT_FALSE(arena->reducedActivation(BattleSide::ATTACKER).hasActiveUnit());
 	EXPECT_TRUE(battle()->getReducedExtraActivationState(BattleSide::ATTACKER).hasActiveUnit());
 }
 
 TEST_F(ProjectedUnitTransitionTest, MissingCloneReturnsAfterPrivateRemovalPrefixBeforeBothCompletionSidecars)
 {
-	protect();
 	reduced(subject->unitId());
 	subject->cloneID = 99999;
 	capture();
@@ -293,7 +254,6 @@ TEST_F(ProjectedUnitTransitionTest, MissingCloneReturnsAfterPrivateRemovalPrefix
 	EXPECT_FALSE(result.completed);
 	EXPECT_EQ(result.missingId, 99999u);
 	EXPECT_TRUE(arena->findUnit(subject->unitId())->isGhost());
-	EXPECT_FALSE(arena->orderStates(BattleSide::ATTACKER).front().protectBroken);
 	EXPECT_TRUE(arena->reducedActivation(BattleSide::ATTACKER).hasActiveUnit());
 	EXPECT_TRUE(subject->alive());
 }
@@ -311,17 +271,14 @@ TEST_F(ProjectedUnitTransitionTest, RecursiveCloneRemovalDoesNotClearItsActivati
 
 TEST_F(ProjectedUnitTransitionTest, CompletedRemoveWholeValuesAndSidecarsMatchScalarAfterRetirement)
 {
-	protect();
 	reduced(subject->unitId());
 	capture();
 	ASSERT_TRUE(arena->removeUnit(subject->unitId()).completed);
 	const auto expected = arena->snapshotAt(subjectIndex());
 	const auto active = arena->reducedActivation(BattleSide::ATTACKER);
-	const auto broken = arena->orderStates(BattleSide::ATTACKER).front().protectBroken;
 	arena.reset();
 	battle()->removeUnit(subject->unitId());
 	EXPECT_EQ(subject->save(), expected);
 	EXPECT_EQ(battle()->getReducedExtraActivationState(BattleSide::ATTACKER), active);
-	EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER).front().protectBroken, broken);
 }
 }

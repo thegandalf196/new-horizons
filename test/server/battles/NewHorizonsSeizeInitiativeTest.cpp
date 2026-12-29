@@ -9,7 +9,6 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "HistoricalOrderFixture.h"
-#include "HistoricalLeadershipOrderRules.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/battle/NewHorizonsSeizeInitiative.h"
@@ -47,8 +46,8 @@ protected:
 		BattleTestFixture::mapLoaded(loaded);
 		if(historicalCommand)
 		{
-			// Paid Grand Marshal predates Warfare. Retain revised Orders and Brace.
-			historicalOrderTest::install(*loaded, historicalLeadershipOrderRules());
+			// Grand Marshal predates Warfare.
+			historicalOrderTest::install(*loaded);
 			return;
 		}
 		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombat"));
@@ -143,7 +142,7 @@ protected:
 		active.battleID = BattleID(0); active.stack = unit->unitId(); active.reason = reason;
 		gameHandler->sendAndApply(active);
 	}
-	bool issue(HeroCommand command = HeroCommand::CHARGE)
+	bool issue(HeroCommand command = HeroCommand::PRESS_THE_ATTACK)
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 			BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
@@ -162,10 +161,10 @@ TEST_F(NewHorizonsSeizeInitiativeTest, GrandMarshalPaidOrderAndNormalCompletionN
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto before = queue(false);
 	const auto resources = battle()->getCommandResources(BattleSide::ATTACKER);
-	ASSERT_TRUE(issue(HeroCommand::BRACE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(queue(true), before);
 	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, resources.remaining - 1);
+	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), resources);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeDefend(first)));
 	EXPECT_EQ(queue(true), queue(false));
 	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
@@ -180,7 +179,7 @@ TEST_F(NewHorizonsSeizeInitiativeTest, RejectedOrderCannotSpendCommandOrCreateAn
 	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), resources);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowances);
 	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
-	ASSERT_TRUE(issue(HeroCommand::BRACE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(queue(true), queue(false));
 	EXPECT_EQ(battle()->getSeizeInitiativeState(), SeizeInitiativeState{});
 }
@@ -188,7 +187,7 @@ TEST_F(NewHorizonsSeizeInitiativeTest, RejectedOrderCannotSpendCommandOrCreateAn
 TEST_F(NewHorizonsSeizeInitiativeTest, ControlChangeCannotCreateADeferredGrandMarshalRecipient)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(issue(HeroCommand::BRACE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	SetStackEffect control;
 	control.battleID = BattleID(0);
 	control.toAdd.emplace_back(second->unitId(), std::vector<Bonus>{Bonus(BonusDuration::ONE_BATTLE,
@@ -201,7 +200,7 @@ TEST_F(NewHorizonsSeizeInitiativeTest, ControlChangeCannotCreateADeferredGrandMa
 TEST_F(NewHorizonsSeizeInitiativeTest, DescriptorKeepsGrandMarshalOwnershipAndDisabledQueueState)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_TRUE(issue(HeroCommand::BRACE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	const auto resources = battle()->getCommandResources(BattleSide::ATTACKER);
 	const auto descriptor = battleStartFixture::snapshot(*battle(), gameState().get());
 	ASSERT_NE(descriptor, nullptr);
@@ -274,7 +273,7 @@ TEST_F(NewHorizonsSeizeInitiativeTest, RapidResponseKeepsItsIndependentWaiterWit
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeWait(second)));
 	ASSERT_TRUE(second->waited());
 	activate(first);
-	ASSERT_TRUE(issue(HeroCommand::BRACE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	BattleRapidResponseStateChanged response;
 	response.battleID = BattleID(0); response.side = BattleSide::ATTACKER;
 	response.expected = battle()->getRapidResponseState(response.side);

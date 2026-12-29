@@ -91,7 +91,6 @@ protected:
 		EXPECT_FALSE(magic["spells"].Struct().contains("new-horizons:theChosen"));
 		EXPECT_NO_THROW(newHorizonsSorceryRevision::validateSerialization(magic, false));
 		EXPECT_NO_THROW(newHorizonsTheChosen::validateSerialization(magic, false));
-		EXPECT_NO_THROW(heroCommands::validateRevisedRulesSerialization(world.getHeroCommandRules(), false));
 		newHorizonsHeroes::SpecialtySerializationContext recovery;
 		recovery.fortuneAndArcane = recovery.individualRiders = recovery.schoolSpellcraft = true;
 		recovery.additional = recovery.recovery = true;

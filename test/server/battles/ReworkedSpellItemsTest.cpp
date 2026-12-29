@@ -178,12 +178,12 @@ TEST_F(ReworkedSpellItemsTest, SwordOfJudgementHurtsUndeadAndInferno)
 	EXPECT_EQ(gainedPower(HAVOC), 0);
 }
 
-TEST_F(ReworkedSpellItemsTest, GladiusServesTheCharge)
+TEST_F(ReworkedSpellItemsTest, GladiusServesPressTheAttack)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:titansGladius", ArtifactPosition::RIGHT_HAND));
-	EXPECT_EQ(gainedAttack(), 2);
-	EXPECT_EQ(gainedDefense(), -1);
-	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::ORDER_DAMAGE, BonusSubtypeID(BonusCustomSubtype::orderCharge)), 10);
+	EXPECT_EQ(gainedAttack(), 15);
+	EXPECT_EQ(gainedDefense(), -10);
+	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::ORDER_DAMAGE, BonusSubtypeID(BonusCustomSubtype::orderPressTheAttack)), 10);
 }
 
 TEST_F(ReworkedSpellItemsTest, ItemPointsAddToTheDamageOfAnOrder)
@@ -191,19 +191,19 @@ TEST_F(ReworkedSpellItemsTest, ItemPointsAddToTheDamageOfAnOrder)
 	ASSERT_NO_FATAL_FAILURE(prepareCommands());
 	const auto * ours = own("core:pikeman");
 	const auto * angels = enemy("core:archangel");
-	for(const auto & [order, subtype] : {std::pair{HeroCommand::CHARGE, BonusCustomSubtype::orderCharge},
-		std::pair{HeroCommand::RIPOSTE, BonusCustomSubtype::orderRiposte}})
+	for(const auto & [order, subtype] : {std::pair{HeroCommand::PRESS_THE_ATTACK, BonusCustomSubtype::orderPressTheAttack},
+		std::pair{HeroCommand::STAND_READY, BonusCustomSubtype::orderStandReady}})
 	{
 		const auto blow = [&](bool active)
 		{
-			BattleAttackInfo info(ours, angels, order == HeroCommand::CHARGE ? 3 : 0, false);
-			info.retaliation = active && order == HeroCommand::RIPOSTE;
+			BattleAttackInfo info(ours, angels, 0, false);
+			info.bracePreemptive = active && order == HeroCommand::STAND_READY;
 			return battle()->calculateDmgRange(info).damage.max;
 		};
 		const auto plain = blow(false);
-		ASSERT_TRUE(issue(order));
+		ASSERT_TRUE(issue(order, order == HeroCommand::STAND_READY ? ours : nullptr));
 		const auto ordered = blow(true);
-		EXPECT_GT(ordered, plain);
+		EXPECT_NE(ordered, plain);
 		const auto points = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::ORDER_DAMAGE,
 			BonusSource::OTHER, 10, BonusSourceID(), BonusSubtypeID(subtype));
 		attackerSideHero->addNewBonus(points);

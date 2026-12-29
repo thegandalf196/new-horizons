@@ -124,8 +124,7 @@ protected:
 		else if(fortressDevelopment)
 		{
 			// Mirlanda's Advanced Bulwark + Withering Touch was an authored pre-split profile.
-			const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+			historicalOrderTest::install(*loaded);
 		}
 		else
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,

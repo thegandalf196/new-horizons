@@ -178,7 +178,7 @@ TEST_F(ArcaneInspirationBattleTest, FriendlySuccessfulCastInspiresButDoesNotGran
 	EXPECT_EQ(arcaneInspiration::activeProfile(*actor, PlayerColor(0)).corePercent, 5);
 	EXPECT_EQ(arcaneInspiration::activeProfile(*victim, PlayerColor(1)).corePercent, 0);
 	EXPECT_FALSE(castOn(attackerSideHero, SpellID::MAGIC_ARROW, victim));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 	EXPECT_FALSE(actor->hasBonus(CSelector(arcaneInspiration::isActive)));
 }

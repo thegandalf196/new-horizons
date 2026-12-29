@@ -356,7 +356,7 @@ TEST_F(NewHorizonsCounterpressureTest, AcceptedOrderAndCreatureSpellDoNotConsume
 	ASSERT_TRUE(battle()->getSpellResponseState(BattleSide::ATTACKER).isReadyAt(battle()->getRound()));
 
 	activate(attackerCaster);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(battle()->getSpellResponseState(BattleSide::ATTACKER).isReadyAt(battle()->getRound()));
 
 	auto * creatureCaster = addStack(BattleSide::ATTACKER, creatureByName("core:imp"), BattleHex(leftHex + 4), 1);

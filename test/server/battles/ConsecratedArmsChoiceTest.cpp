@@ -57,7 +57,7 @@ protected:
 
 	BattleAction charge(std::vector<uint8_t> prayers, uint32_t recipient) const
 	{
-		auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+		auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 		action.prayerChoices = std::move(prayers);
 		action.prayerRecipient = recipient;
 		return action;
@@ -136,7 +136,7 @@ TEST_F(ConsecratedArmsChoiceTest, PlayerFlowSpendsNothingBeforeTheRecipientClick
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto allowances = battle()->getHeroActionAllowances(ATTACKER);
 	const int mana = attackerSideHero->getManaAvailable();
-	const auto order = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	const auto order = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	const auto request = choiceRequest(*battle(), order);
 	consecratedArmsPrayerChoice::Selection chosen(request.prayers, request.recipients);
 	ASSERT_TRUE(chosen.togglePrayer(Prayer::DAUNTLESS_ASSAULT)); // Picked in the spellbook.
@@ -163,7 +163,7 @@ TEST_F(ConsecratedArmsChoiceTest, RecipientKilledBeforeTheClickFallsBackWithoutL
 {
 	using consecratedArmsPrayerChoice::RecipientClick;
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto order = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	const auto order = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	const auto request = choiceRequest(*battle(), order);
 	consecratedArmsPrayerChoice::Selection chosen(request.prayers, request.recipients);
 	ASSERT_TRUE(chosen.togglePrayer(Prayer::VICARIOUS_REDEMPTION));
@@ -209,7 +209,7 @@ TEST_F(ConsecratedArmsChoiceTest, AntiphonalAppliesTwoDifferentChosenPrayers)
 TEST_F(ConsecratedArmsChoiceTest, ChoiceRequestMatchesAuthorityAndPlayerPickerChoiceIsAccepted)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	const auto request = choiceRequest(*battle(), action);
 	ASSERT_EQ(request.prayers, 1u);
 	EXPECT_TRUE(request.policy.chosen);
@@ -231,7 +231,7 @@ TEST_F(ConsecratedArmsChoiceTest, ChoiceRequestAsksForTwoPrayersWithAntiphonal)
 	ASSERT_NO_FATAL_FAILURE(prepare(MasteryLevel::EXPERT));
 	for(const auto * perk : {".enduringPrayer", ".sacredAccord", ".antiphonalPrayer"})
 		attackerSideHero->applyPerkSelection({SKILL, std::string(SKILL) + perk});
-	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	const auto request = choiceRequest(*battle(), action);
 	ASSERT_EQ(request.prayers, 2u);
 	consecratedArmsPrayerChoice::Selection selection(request.prayers, request.recipients);
@@ -249,7 +249,7 @@ TEST_F(ConsecratedArmsChoiceTest, HeroWithoutTheSkillCarriesNoChoice)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(MasteryLevel::NONE));
 	EXPECT_FALSE(submit(charge({0}, friendly.front()->unitId())));
-	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	EXPECT_EQ(choiceRequest(*battle(), action).prayers, 0u);
 	EXPECT_TRUE(choiceRequest(*battle(), action).recipients.empty());
 	EXPECT_TRUE(action.prayerChoices.empty());
@@ -263,7 +263,7 @@ TEST_F(ConsecratedArmsChoiceTest, VersionThreeRejectsChoiceFieldsAndStaysRandom)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_FALSE(capturePolicy(attackerSideHero).chosen);
 	expectRejected(charge({0}, friendly.front()->unitId()));
-	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	EXPECT_EQ(choiceRequest(*battle(), action).prayers, 0u); // Random prayers open no picker.
 	EXPECT_TRUE(action.prayerChoices.empty());
 	ASSERT_TRUE(submit(action));
@@ -274,7 +274,7 @@ TEST_F(ConsecratedArmsChoiceTest, VersionThreeRejectsChoiceFieldsAndStaysRandom)
 
 TEST(ConsecratedArmsChoiceSerialization, ChoiceFieldsRoundTripAndRefuseOlderFormats)
 {
-	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	auto action = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	action.prayerChoices = {2, 5};
 	action.prayerRecipient = 7;
 	CMemorySerializer current;
@@ -284,7 +284,7 @@ TEST(ConsecratedArmsChoiceSerialization, ChoiceFieldsRoundTripAndRefuseOlderForm
 	EXPECT_EQ(decoded, action);
 
 	// A skipped prayer is an Order without choice fields; it round-trips unchanged.
-	const auto skipped = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	const auto skipped = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	CMemorySerializer skippedStream;
 	skippedStream.oser & skipped;
 	BattleAction skippedDecoded;
@@ -292,7 +292,7 @@ TEST(ConsecratedArmsChoiceSerialization, ChoiceFieldsRoundTripAndRefuseOlderForm
 	skippedStream.iser & skippedDecoded;
 	EXPECT_EQ(skippedDecoded, skipped);
 
-	const auto plain = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::CHARGE);
+	const auto plain = BattleAction::makeHeroCommand(ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	CMemorySerializer legacy;
 	legacy.oser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;
 	legacy.iser.version = ESerializationVersion::NEW_HORIZONS_CONSECRATED_ARMS;

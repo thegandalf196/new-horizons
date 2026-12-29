@@ -10,7 +10,6 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HeroCommandFixture.h"
-#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameSettings.h"
@@ -49,26 +48,10 @@ protected:
 			GTEST_SKIP() << "Requires the New Horizons content module";
 	}
 
-	bool originalOrders = false;
-
 	void mapLoaded(CMap * loaded) override
 	{
-		JsonNode perks;
-		if(originalOrders)
-		{
-			// Protect and Flank belong to the original eight-Order roster.
-			TinyMapGameTest::mapLoaded(loaded);
-			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-			const auto & rules = file["combat"]["heroCommands"];
-			historicalOrderTest::install(*loaded, rules);
-			perks = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
-			perks.setOverrideFlag(true);
-		}
-		else
-		{
-			HeroCommandFixture::mapLoaded(loaded);
-			perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
-		}
+		HeroCommandFixture::mapLoaded(loaded);
+		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
 		bool found = false;
 		for(auto & perk : perks["skills"][commandSkill]["perks"].Vector())
 		{
@@ -178,23 +161,10 @@ protected:
 		return static_cast<int>(morale["minimum"].Integer());
 	}
 
-	bool issue(HeroCommand command)
-	{
-		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
-	}
-
 	bool issueTargeted(HeroCommand command, const CStack * target)
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 			BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, command, target->unitId()));
-	}
-
-	bool issueProtect(const CStack * protector, const CStack * ward)
-	{
-		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-				protector->unitId(), ward->unitId()));
 	}
 
 	bool act(const CStack * stack, const BattleAction & action)
@@ -221,7 +191,7 @@ TEST_F(NewHorizonsCommandingPresenceTest, AdvancedPerkRequiresLegalBasicThenAdva
 }
 
 
-TEST_F(NewHorizonsCommandingPresenceTest, FocusFireCoversItsShooterCohortButNotMeleeStacks)
+TEST_F(NewHorizonsCommandingPresenceTest, FocusFireCoversShootersAndMeleeStacks)
 {
 	preparePresenceBattle();
 	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 100);
@@ -235,47 +205,16 @@ TEST_F(NewHorizonsCommandingPresenceTest, FocusFireCoversItsShooterCohortButNotM
 	ASSERT_TRUE(battle()->battleCanShoot(shooter, target->getPosition()));
 	ASSERT_TRUE(issueTargeted(HeroCommand::FOCUS_FIRE, target));
 	EXPECT_EQ(battle()->battleGetMorale(shooter), 0);
-	EXPECT_EQ(battle()->battleGetMorale(melee), expectedNegativeMorale());
+	EXPECT_EQ(battle()->battleGetMorale(melee), 0);
 
 	auto control = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
 	target->addNewBonus(control);
 	EXPECT_EQ(battle()->battleGetMorale(shooter), expectedNegativeMorale())
-		<< "The shooter cohort loses its floor when the marked enemy is no longer hostile";
+		<< "The army loses its floor when the marked enemy is no longer hostile";
 }
 
-TEST_F(NewHorizonsCommandingPresenceTest, CombinedArmsFocusFireDropsSpellLikeMeleeFromItsSavedCohort)
-{
-	startGame();
-	const int decoded = SecondarySkill::decode(commandSkill);
-	ASSERT_GE(decoded, 0);
-	const auto skill = SecondarySkill(decoded);
-	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	acceptPerk(attackerSideHero, basicCommandPerk);
-	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
-	acceptPerk(attackerSideHero, "new-horizons:command.combinedArms");
-	ASSERT_TRUE(attackerSideHero->hasActivePerk(commandSkill, "new-horizons:command.combinedArms"));
-
-	startBattle();
-	clearStartingUnits();
-	auto * melee = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);
-	beginPresenceCombat(melee);
-	ASSERT_TRUE(issueTargeted(HeroCommand::FOCUS_FIRE, target));
-	const auto state = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(state);
-	const auto focus = battle()->battleGetFocusFireState(BattleSide::ATTACKER);
-	ASSERT_TRUE(focus);
-	ASSERT_TRUE(std::binary_search(focus->recipientUnitIds.begin(), focus->recipientUnitIds.end(), melee->unitId()));
-	EXPECT_TRUE(battle()->battleOrderBenefitAppliesTo(*state, BattleSide::ATTACKER, melee));
-
-	melee->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::SPELL_LIKE_ATTACK, BonusSource::OTHER, 1, BonusSourceID()));
-	EXPECT_FALSE(battle()->battleOrderBenefitAppliesTo(*state, BattleSide::ATTACKER, melee))
-		<< "Combined Arms does not preserve Focus Fire eligibility for a spell-like attack";
-}
-
-TEST_F(NewHorizonsCommandingPresenceTest, RiposteAndBraceCoverLivingFriendlyStacksUntilRoundExpiry)
+TEST_F(NewHorizonsCommandingPresenceTest, StandReadyCoversItsStackUntilTheRoundEnds)
 {
 	preparePresenceBattle();
 	auto * first = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 100);
@@ -286,21 +225,12 @@ TEST_F(NewHorizonsCommandingPresenceTest, RiposteAndBraceCoverLivingFriendlyStac
 	giveNegativeMorale(first);
 	giveNegativeMorale(second);
 	EXPECT_EQ(battle()->battleGetMorale(first), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(second), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(enemy), expectedNegativeMorale());
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, first));
 	EXPECT_EQ(battle()->battleGetMorale(first), 0);
-	EXPECT_EQ(battle()->battleGetMorale(second), 0);
+	EXPECT_EQ(battle()->battleGetMorale(second), expectedNegativeMorale()) << "the Order is for one stack";
 	EXPECT_EQ(battle()->battleGetMorale(enemy), expectedNegativeMorale());
-
 	advanceRound();
-	EXPECT_EQ(battle()->battleGetMorale(first), expectedNegativeMorale());
-	ASSERT_TRUE(issue(HeroCommand::BRACE));
-	EXPECT_EQ(battle()->battleGetMorale(first), 0);
-	EXPECT_EQ(battle()->battleGetMorale(second), 0);
-	advanceRound();
-	EXPECT_EQ(battle()->battleGetMorale(first), expectedNegativeMorale())
-		<< "Brace's benefit, like Riposte's, expires with its round-scoped Order";
+	EXPECT_EQ(battle()->battleGetMorale(first), expectedNegativeMorale()) << "the Order ends with its round";
 }
 
 TEST_F(NewHorizonsCommandingPresenceTest, HoldOnlyProtectsAnchoredStacksAndEndsWhenAnchorBreaks)
@@ -329,79 +259,6 @@ TEST_F(NewHorizonsCommandingPresenceTest, HoldOnlyProtectsAnchoredStacksAndEndsW
 	EXPECT_TRUE(state->containsHoldBroken(anchored->unitId()));
 	EXPECT_EQ(battle()->battleGetMorale(anchored), expectedNegativeMorale())
 		<< "Returning to the original hex cannot restore a broken Hold benefit";
-}
-
-TEST_F(NewHorizonsCommandingPresenceTest, ProtectIsPairScopedAndEndsOnSeparationOrExhaustion)
-{
-	originalOrders = true;
-	ASSERT_NO_FATAL_FAILURE(preparePresenceBattle());
-	ASSERT_FALSE(heroCommands::isRevisedRules(battle()->getHeroCommandRules()));
-	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::PROTECT));
-	auto * firstProtector = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-	auto * firstWard = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(71), 100);
-	auto * firstEnemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(72), 100);
-	auto * secondProtector = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(54), 100);
-	auto * secondWard = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(55), 100);
-	auto * secondEnemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(56), 100);
-	ASSERT_NE(firstEnemy, nullptr);
-	beginPresenceCombat(firstProtector);
-	for(auto * stack : {firstProtector, firstWard, secondProtector, secondWard})
-		giveNegativeMorale(stack);
-	EXPECT_EQ(battle()->battleGetMorale(firstProtector), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(firstWard), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(secondProtector), expectedNegativeMorale());
-	ASSERT_TRUE(issueProtect(firstProtector, firstWard));
-	EXPECT_EQ(battle()->battleGetMorale(firstProtector), 0);
-	EXPECT_EQ(battle()->battleGetMorale(firstWard), 0);
-	EXPECT_EQ(battle()->battleGetMorale(secondProtector), expectedNegativeMorale());
-
-	BattleStackMoved separated;
-	separated.battleID = BattleID(0);
-	separated.stack = firstWard->unitId();
-	separated.tilesToMove.insert(BattleHex(74));
-	gameHandler->sendAndApply(separated);
-	ASSERT_TRUE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER)->protectBroken);
-	EXPECT_EQ(battle()->battleGetMorale(firstProtector), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(firstWard), expectedNegativeMorale());
-
-	advanceRound();
-	ASSERT_TRUE(issueProtect(secondProtector, secondWard));
-	blockRetaliation(secondProtector);
-	blockRetaliation(secondWard);
-	ASSERT_TRUE(attack(secondEnemy, secondWard->getPosition()));
-	const auto exhausted = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(exhausted);
-	EXPECT_EQ(exhausted->protectInterceptionsConsumed, exhausted->protectInterceptionLimit);
-	EXPECT_EQ(battle()->battleGetMorale(secondProtector), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(secondWard), expectedNegativeMorale())
-		<< "The paired recipients lose the floor after Protect spends its final interception";
-}
-
-TEST_F(NewHorizonsCommandingPresenceTest, FlankCoversMeleeCapableStacksAndRequiresAHostileTarget)
-{
-	originalOrders = true;
-	ASSERT_NO_FATAL_FAILURE(preparePresenceBattle());
-	ASSERT_FALSE(heroCommands::isRevisedRules(battle()->getHeroCommandRules()));
-	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::FLANK));
-	auto * melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 100);
-	auto * shooter = addStack(BattleSide::ATTACKER, creatureByName("core:archer"), BattleHex(3, 5), 100);
-	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);
-	beginPresenceCombat(melee);
-	giveNegativeMorale(melee);
-	giveNegativeMorale(shooter);
-	EXPECT_EQ(battle()->battleGetMorale(melee), expectedNegativeMorale());
-	EXPECT_EQ(battle()->battleGetMorale(shooter), expectedNegativeMorale());
-	ASSERT_TRUE(issueTargeted(HeroCommand::FLANK, target));
-	EXPECT_EQ(battle()->battleGetMorale(melee), 0);
-	EXPECT_EQ(battle()->battleGetMorale(shooter), 0)
-		<< "A shooter is also a melee attacker and receives Flank's melee benefit";
-
-	auto control = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
-	target->addNewBonus(control);
-	EXPECT_EQ(battle()->battleGetMorale(melee), expectedNegativeMorale())
-		<< "A Flank order no longer benefits melee stacks after its hostile target ceases to be hostile";
-	EXPECT_EQ(battle()->battleGetMorale(shooter), expectedNegativeMorale());
 }
 
 TEST_F(NewHorizonsCommandingPresenceTest, SecondWindFloorEndsWithItsExtraActivation)
@@ -442,7 +299,7 @@ TEST_F(NewHorizonsCommandingPresenceTest, SecondWindFloorEndsWithItsExtraActivat
 	EXPECT_FALSE(afterOrder.commandingPresenceFloorApplied);
 }
 
-TEST_F(NewHorizonsCommandingPresenceTest, ChargeBenefitEndsOnConsumptionAndIsBranchLocal)
+TEST_F(NewHorizonsCommandingPresenceTest, PressTheAttackKeepsItsFloorAfterAnAttackAndFollowsControl)
 {
 	preparePresenceBattle();
 	auto * charger = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(89), 100);
@@ -453,7 +310,7 @@ TEST_F(NewHorizonsCommandingPresenceTest, ChargeBenefitEndsOnConsumptionAndIsBra
 	giveNegativeMorale(otherFriendly);
 	giveNegativeMorale(enemy);
 	ASSERT_EQ(battle()->battleGetMorale(charger), expectedNegativeMorale());
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->battleGetMorale(charger), 0);
 	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0);
 	EXPECT_EQ(battle()->battleGetMorale(enemy), expectedNegativeMorale())
@@ -473,11 +330,6 @@ TEST_F(NewHorizonsCommandingPresenceTest, ChargeBenefitEndsOnConsumptionAndIsBra
 	battle()->activeStack = charger->unitId();
 	const auto chargeAttack = BattleAction::makeMeleeAttack(charger, enemy, BattleHex(92), false);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), chargeAttack));
-	const auto consumed = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
-	ASSERT_TRUE(consumed);
-	EXPECT_TRUE(consumed->containsConsumed(charger->unitId()));
-	EXPECT_EQ(battle()->battleGetMorale(charger), expectedNegativeMorale())
-		<< "The floor ends as soon as this stack spends its one-shot Charge benefit";
-	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0)
-		<< "Other unconsumed recipients keep their own Charge benefit";
+	EXPECT_EQ(battle()->battleGetMorale(charger), 0) << "the stance helps every melee attack of the round";
+	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0);
 }

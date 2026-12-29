@@ -258,7 +258,7 @@ protected:
 TEST_F(NewHorizonsSharedPurposeTest, ActualOrderThenLightGrantsOnlyCompletedOverlap)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_FALSE(hasPurpose(friendly));
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_TRUE(hasPurpose(friendly));
@@ -275,7 +275,7 @@ TEST_F(NewHorizonsSharedPurposeTest, ActualLightThenOrderUsesOriginalRecipientEv
 	EXPECT_FALSE(hasPurpose(friendly));
 	activate(enemy);
 	activate(friendly);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(hasPurpose(friendly));
 }
 
@@ -283,7 +283,7 @@ TEST_F(NewHorizonsSharedPurposeTest, OrderThenResurrectionGrantsAfterActualResto
 {
 	prepare(MasteryLevel::BASIC, true, -1, 0, true);
 	learnResurrection();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	makeCorpse();
 	auto * other = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(81), 50);
 	activate(other);
@@ -303,7 +303,7 @@ TEST_F(NewHorizonsSharedPurposeTest, FirstResurrectionCapturesCorpseForLaterOrde
 	ASSERT_TRUE(cast(SpellID(SpellID::RESURRECTION), friendly));
 	ASSERT_TRUE(friendly->alive());
 	EXPECT_FALSE(hasPurpose(friendly));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(hasPurpose(friendly));
 }
 
@@ -311,22 +311,17 @@ TEST_F(NewHorizonsSharedPurposeTest, DifferentFriendlyRecipientsDoNotQualify)
 {
 	prepare();
 	auto * guard = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(81), 50);
-	auto * ward = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(82), 50);
 	ASSERT_NE(guard, nullptr);
-	ASSERT_NE(ward, nullptr);
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-			guard->unitId(), ward->unitId())));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, guard));
 	EXPECT_FALSE(hasPurpose(friendly));
 	EXPECT_FALSE(hasPurpose(guard));
-	EXPECT_FALSE(hasPurpose(ward));
 }
 
 TEST_F(NewHorizonsSharedPurposeTest, UnselectedCompletedPairRetainsOrdinaryDivineMandate)
 {
 	prepare(MasteryLevel::BASIC, false);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_FALSE(hasPurpose(friendly));
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
@@ -348,7 +343,7 @@ TEST_F(NewHorizonsSharedPurposeTest, ActualMassLightCapturesAllEligibleRecipient
 	immune->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SPELL_IMMUNITY, BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(mass)));
 	ASSERT_TRUE(cast(mass, friendly));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(hasPurpose(friendly));
 	EXPECT_TRUE(hasPurpose(other));
 	EXPECT_FALSE(hasPurpose(immune));
@@ -374,7 +369,7 @@ TEST_F(NewHorizonsSharedPurposeTest, PurifyThenOrderUsesActuallyRemovedSelectedG
 	});
 	ASSERT_NE(pending, ledger.grants.end());
 	EXPECT_EQ(pending->divineMandateRecipients, std::vector<uint32_t>{friendly->unitId()});
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(hasPurpose(friendly));
 	EXPECT_FALSE(hasPurpose(unselected));
 }
@@ -385,7 +380,7 @@ TEST_F(NewHorizonsSharedPurposeTest, OrderThenPurifyPublishesAfterSelectedRemova
 	auto * unselected = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex - 1), 50);
 	addCurse(friendly);
 	addCurse(unselected);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(purify(friendly));
 	EXPECT_FALSE(hasCurse(friendly));
 	EXPECT_TRUE(hasCurse(unselected));
@@ -397,7 +392,7 @@ TEST_F(NewHorizonsSharedPurposeTest, OrderThenPurifyPublishesAfterSelectedRemova
 TEST_F(NewHorizonsSharedPurposeTest, BenefitExpiresAtNextCreatureActivationNotAtRoundBoundary)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	ASSERT_TRUE(hasPurpose(friendly));
 	advanceRound();
@@ -412,7 +407,7 @@ TEST_F(NewHorizonsSharedPurposeTest, ExpiredUnusedPairDoesNotOverlapNewRoundOrde
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	ASSERT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_FALSE(hasPurpose(friendly));
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 0);
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));

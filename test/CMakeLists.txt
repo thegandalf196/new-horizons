@@ -210,7 +210,6 @@ set(test_SRCS
 		game/LadyHortenillaTest.cpp
 		bonus/CommandArmyBonusSerializationTest.cpp
 		battle/WarfareStateTest.cpp
-		battle/OrderFormationTest.cpp
 		battle/CommandArmyBonusesTest.cpp
 		server/battles/CommandArmyProjectionTest.cpp
 		server/battles/CommandProgressionIntegrationTest.cpp
@@ -410,7 +409,6 @@ set(test_SRCS
 		battle/FocusFireStateTest.cpp
 		battle/RelentlessAssaultStateTest.cpp
 		battle/HeroCommandFocusFireRulesTest.cpp
-		battle/HeroCommandRevisionTest.cpp
 		battle/battle_UnitTest.cpp
 
 		bonus/BonusSystemTest.cpp
@@ -894,7 +892,7 @@ set(test_SRCS
 		server/battles/WarMachineControlTest.cpp
 		server/battles/AcceptedHeroSpellAllowanceTest.cpp
 		server/battles/HeroCommandTest.cpp
-		server/battles/NewHorizonsProtectLinkTest.cpp
+		server/battles/StancesAndOrdersTest.cpp
 		server/battles/NewHorizonsMultipleOrderPacketsTest.cpp
 		server/battles/NewHorizonsMultipleOrdersTest.cpp
 		server/battles/NewHorizonsDoubleCommandTest.cpp
@@ -926,7 +924,6 @@ set(test_SRCS
 		server/battles/NewHorizonsDisciplineTest.cpp
 		server/battles/NewHorizonsEspritDeCorpsTest.cpp
 		server/battles/HeroCommandPersistenceTest.cpp
-		server/battles/HeroCommandRevisionEffectsTest.cpp
 		server/battles/HeroOrderLogTest.cpp
 		server/battles/HeroCommandFixtureExportTest.cpp
 		server/battles/NewHorizonsDemonicGatingFixtureExportTest.cpp
@@ -937,7 +934,6 @@ set(test_SRCS
 		server/battles/HeroCommandCloneTest.cpp
 		server/battles/FocusFireLifecycleTest.cpp
 		server/battles/FocusFirePersistenceTest.cpp
-		server/battles/FocusFireCompatibilityTest.cpp
 		server/battles/FocusFireServerTest.cpp
 		server/battles/HeroCommandTurnLifecycleTest.cpp
 		server/battles/TeleporterPerkLifecycleTest.cpp
@@ -1153,7 +1149,6 @@ set(test_SRCS
 	server/battles/GraveDustPrimaryShotTest.cpp
 		server/battles/NewHorizonsChaosBlinkTest.cpp
 		server/battles/NewHorizonsCommandEfficiencyTest.cpp
-		server/battles/NewHorizonsCombinedArmsTest.cpp
 		server/battles/NewHorizonsPreparedCasterTest.cpp
 		server/battles/NewHorizonsManaConservationTest.cpp
 		server/battles/NewHorizonsMagicalDamageReductionTest.cpp

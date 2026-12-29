@@ -9,7 +9,6 @@
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
 #include "HistoricalOrderFixture.h"
-#include "HistoricalLeadershipOrderRules.h"
 
 #include "BattleStartSnapshotFixture.h"
 
@@ -47,7 +46,7 @@ protected:
 	void mapLoaded(CMap * map) override
 	{
 		TinyMapGameTest::mapLoaded(map);
-		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
+		historicalOrderTest::install(*map);
 	}
 
 	bool offerContains(CGHeroInstance * hero, std::string_view perkId)
@@ -172,11 +171,11 @@ TEST_F(NewHorizonsBattlePlanTest, BothBattlePlansBeginOrdinaryCreatureCombatAndP
 	}
 	const auto side = battle()->playerToSide(battle()->battleGetOwner(battle()->battleActiveUnit()));
 	const auto resources = battle()->getCommandResources(side);
-	ASSERT_TRUE(issueOrder(side, HeroCommand::BRACE));
-	EXPECT_EQ(battle()->getCommandResources(side).remaining, resources.remaining - 1);
+	ASSERT_TRUE(issueOrder(side, HeroCommand::HOLD_THE_LINE));
+	EXPECT_EQ(battle()->getCommandResources(side), resources);
 	EXPECT_EQ(battle()->getHeroActionAllowances(side).remainingCounts(1).heroActions, 0u);
-	EXPECT_FALSE(issueOrder(side, HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->getCommandResources(side).remaining, resources.remaining - 1);
+	EXPECT_FALSE(issueOrder(side, HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(battle()->getCommandResources(side), resources);
 }
 
 TEST_F(NewHorizonsBattlePlanTest, NoControlledOpeningAnchorDoesNotCreateAChoiceOrStallBattle)
@@ -196,7 +195,7 @@ TEST_F(NewHorizonsBattlePlanTest, NoControlledOpeningAnchorDoesNotCreateAChoiceO
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).countBattlePlanOrderGrants(1), 0u);
 }
 
-TEST_F(NewHorizonsBattlePlanTest, RoundsDoNotReopenAnOrderWindowOrRefillSpentCommand)
+TEST_F(NewHorizonsBattlePlanTest, RoundsDoNotReopenAnOrderWindow)
 {
 	startGame();
 	selectBattlePlan(attackerSideHero, true); // Stable Double Command ID now owns Master Commander.
@@ -207,12 +206,12 @@ TEST_F(NewHorizonsBattlePlanTest, RoundsDoNotReopenAnOrderWindowOrRefillSpentCom
 	ASSERT_NE(active, nullptr);
 	const auto side = battle()->playerToSide(battle()->battleGetOwner(active));
 	const auto resources = battle()->getCommandResources(side);
-	ASSERT_TRUE(issueOrder(side, HeroCommand::BRACE));
+	ASSERT_TRUE(issueOrder(side, HeroCommand::HOLD_THE_LINE));
 	EXPECT_FALSE(battle()->battleHasPendingDoubleCommand(side));
 	EXPECT_FALSE(battle()->getDoubleCommandState(side).used);
 	endRound();
 	EXPECT_EQ(battle()->getRound(), 2);
-	EXPECT_EQ(battle()->getCommandResources(side).remaining, resources.remaining - 1);
+	EXPECT_EQ(battle()->getCommandResources(side), resources);
 	EXPECT_FALSE(battle()->battleHasPendingPreCombatOrder(side));
 	EXPECT_FALSE(battle()->battleHasPendingDoubleCommand(side));
 	EXPECT_EQ(battle()->getHeroActionAllowances(side).countBattlePlanOrderGrants(2), 0u);

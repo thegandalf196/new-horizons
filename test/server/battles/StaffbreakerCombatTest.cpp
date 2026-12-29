@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "StaffbreakerFixture.h"
+#include "../../../lib/battle/HeroCommandRules.h"
 #include "../../../lib/battle/HeroCommandCoefficient.h"
 #include "../../../lib/battle/MetamagicDoubleCast.h"
 #include "../../../lib/callback/GameRandomizer.h"
@@ -62,7 +63,7 @@ TEST_F(StaffbreakerCombatTest, StackValueIsTenPlusYogsLevel)
 		attackerSideHero->level = level;
 		EXPECT_EQ(newHorizonsHeroes::staffbreakerPercentPerStack(attackerSideHero), perStack) << "level " << level;
 		EXPECT_EQ(newHorizonsStaffbreaker::orderEfficiencyBonusPercent(*battle(), ATTACKER), 2 * perStack) << "level " << level;
-		EXPECT_EQ(prepared(HeroCommand::CHARGE)->staffbreakerEfficiencyBonusPercent, 2 * perStack) << "level " << level;
+		EXPECT_EQ(prepared(HeroCommand::PRESS_THE_ATTACK)->staffbreakerEfficiencyBonusPercent, 2 * perStack) << "level " << level;
 	}
 }
 
@@ -72,8 +73,8 @@ TEST_F(StaffbreakerCombatTest, StacksPersistAcrossRoundsAndTheNextOrderConsumesT
 	ASSERT_NO_FATAL_FAILURE(gainStacks(2));
 	advanceRound();
 	EXPECT_EQ(stacks(), 2) << "stacks persist between rounds";
-	const auto formula = battle()->getHeroCommandRules()["commands"]["charge"]["effects"]["meleeDamagePercent"];
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	const auto formula = heroCommands::percentFormula(battle()->getHeroCommandRules(), HeroCommand::PRESS_THE_ATTACK);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto order = battle()->battleGetHeroOrderState(ATTACKER);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->staffbreakerEfficiencyBonusPercent, 60) << "a level-20 Yog with 2 stacks gets +60 pp";
@@ -99,7 +100,7 @@ TEST_F(StaffbreakerCombatTest, WorksWithAndWithoutWarfareAtEveryRank)
 	for(const int rank : {MasteryLevel::NONE, MasteryLevel::BASIC, MasteryLevel::ADVANCED, MasteryLevel::EXPERT})
 	{
 		attackerSideHero->setSecSkillLevel(warfare, rank, ChangeValueMode::ABSOLUTE);
-		const auto order = prepared(HeroCommand::CHARGE);
+		const auto order = prepared(HeroCommand::PRESS_THE_ATTACK);
 		ASSERT_TRUE(order) << "rank " << rank;
 		EXPECT_EQ(order->staffbreakerEfficiencyBonusPercent, 20) << "rank " << rank;
 		const int total = order->divineMandateEfficiencyBonusPercent();
@@ -107,8 +108,6 @@ TEST_F(StaffbreakerCombatTest, WorksWithAndWithoutWarfareAtEveryRank)
 			EXPECT_EQ(heroCommands::attributeEfficiencyPercent(*attackerSideHero, attribute, total, true)
 				- heroCommands::attributeEfficiencyPercent(*attackerSideHero, attribute, total - 20, true), 20)
 				<< "rank " << rank << " adds the full stack value on top of the rank's efficiency";
-		EXPECT_EQ(heroCommands::leadershipEfficiencyPercent(*attackerSideHero, total)
-			- heroCommands::leadershipEfficiencyPercent(*attackerSideHero, total - 20), 20) << "rank " << rank;
 	}
 }
 
@@ -130,8 +129,6 @@ TEST_F(StaffbreakerCombatTest, ScalesOnlyTheAttributeDerivedOrderComponents)
 	EXPECT_GT(heroCommands::coefficient(defenseOnly, *attackerSideHero, with),
 		heroCommands::coefficient(defenseOnly, *attackerSideHero, without)) << "Defense-derived component";
 	EXPECT_EQ(heroCommands::coefficient(flatOnly, *attackerSideHero, with), 37) << "fixed base effects are unchanged";
-	EXPECT_EQ(heroCommands::leadershipEfficiencyPercent(*attackerSideHero, with)
-		- heroCommands::leadershipEfficiencyPercent(*attackerSideHero, without), 60) << "Leadership-derived component";
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	const auto issued = battle()->battleGetHeroOrderState(ATTACKER);
 	ASSERT_TRUE(issued);
@@ -143,8 +140,8 @@ TEST_F(StaffbreakerCombatTest, RejectedExtraAllowancePreservesStacksAndLaterOrde
 {
 	ASSERT_NO_FATAL_FAILURE(duel(5));
 	ASSERT_NO_FATAL_FAILURE(gainStacks(2));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::CHARGE)->staffbreakerEfficiencyBonusPercent, 30);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::PRESS_THE_ATTACK)->staffbreakerEfficiencyBonusPercent, 30);
 	EXPECT_EQ(stacks(), 0);
 	ASSERT_TRUE(enemyCasts());
 	ASSERT_EQ(stacks(), 1);
@@ -166,8 +163,8 @@ TEST_F(StaffbreakerCombatTest, RejectedExtraAllowancePreservesStacksAndLaterOrde
 	advanceRound();
 	ASSERT_TRUE(enemyCasts());
 	ASSERT_EQ(stacks(), 1);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::CHARGE)->staffbreakerEfficiencyBonusPercent, 15);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(battle()->battleGetHeroOrderState(ATTACKER, HeroCommand::PRESS_THE_ATTACK)->staffbreakerEfficiencyBonusPercent, 15);
 	EXPECT_EQ(stacks(), 0);
 }
 
@@ -248,7 +245,7 @@ TEST_F(StaffbreakerCombatTest, StacksRoundTripAndOlderWritersRejectThem)
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->getStaffbreakerStacks(ATTACKER), 2) << "the battle save keeps the stacks";
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto withOrder = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(withOrder, nullptr);
 	ASSERT_TRUE(withOrder->getHeroOrderState(ATTACKER));

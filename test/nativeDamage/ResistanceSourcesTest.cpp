@@ -64,8 +64,6 @@ void resistanceSetToday(ResistanceSourceId id, DamageAttackInfo & p)
 		break;
 	case ResistanceSourceId::HOLDOUT: p.resistanceFacts.holdoutBasisPoints = 1000; break;
 	case ResistanceSourceId::HOLD_THE_LINE: p.resistanceFacts.holdTheLinePercent = 16; break;
-	case ResistanceSourceId::RIPOSTE: p.resistanceFacts.ripostePercent = 13; break;
-	case ResistanceSourceId::PROTECT: p.resistanceFacts.protectPercent = 17; break;
 	case ResistanceSourceId::SHIELD_OF_FAITH: p.resistanceFacts.shieldOfFaithPercent = 10; break;
 	case ResistanceSourceId::CRISIS_COMMAND: p.commandBeneficiaryDamageMultiplierPercent = 80; break;
 	case ResistanceSourceId::STONEBOUND: p.stoneboundPhysicalReductionBasisPoints = 1500; break;
@@ -96,9 +94,7 @@ const std::vector<ResistanceSourceCase> RESISTANCE_SOURCE_CASES{
 	{ResistanceSourceId::BASTION, 1500, 1500},
 	{ResistanceSourceId::BATTLECRAFT_DEFEND, 2000, 2000},
 	{ResistanceSourceId::HOLDOUT, 1000, 1000},
-	{ResistanceSourceId::HOLD_THE_LINE, 1500, 1500},
-	{ResistanceSourceId::RIPOSTE, 1000, 0},
-	{ResistanceSourceId::PROTECT, 1500, 1500},
+	{ResistanceSourceId::HOLD_THE_LINE, 1600, 1600},
 	{ResistanceSourceId::SHIELD_OF_FAITH, 1000, 1000},
 	{ResistanceSourceId::CRISIS_COMMAND, 1000, 1000},
 	{ResistanceSourceId::STONEBOUND, 1000, 1000},
@@ -184,13 +180,12 @@ TEST(ResistanceSources, CeilingsAndFormulasOfTheBalanceSheet)
 		gale.heavenlyGaleDamageReductionBasisPoints = carried;
 		EXPECT_EQ(resistanceOf(gale, resistance::Kind::RANGED), expected);
 	}
-	// Hold the Line!: ceiling 15, 20 with Shield Master.
-	payload.resistanceFacts.holdTheLinePercent = 21;
-	EXPECT_EQ(resistanceOf(payload, resistance::Kind::RANGED), 1500);
-	payload.resistanceFacts.shieldMaster = true;
-	EXPECT_EQ(resistanceOf(payload, resistance::Kind::RANGED), 2000);
-	payload.resistanceFacts.holdTheLinePercent = 12;
-	EXPECT_EQ(resistanceOf(payload, resistance::Kind::RANGED), 1200);
+	// Hold the Line: the stance's own ceiling is applied before the payload is prepared.
+	for(const int percent : {12, 40, 45})
+	{
+		payload.resistanceFacts.holdTheLinePercent = percent;
+		EXPECT_EQ(resistanceOf(payload, resistance::Kind::RANGED), percent * 100);
+	}
 	// Armorer keeps 5 / 10 / 15; Stonebound stops at 10.
 	for(const int rank : {5, 10, 15})
 	{
@@ -247,10 +242,7 @@ TEST(ResistanceSources, AWeakenedRetaliationIsTheStrongestSourceAndNoResistance)
 	// Dauntless Assault: 20 + 0.1 x Faith, here Faith 150.
 	blow.resistanceFacts.dauntlessBasisPoints = 3500;
 	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 3500);
-	blow.resistanceFacts.feintPercent = 40;
-	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 4000);
 	// Every source at its strongest: the older ceilings of 60 give 50, once.
-	blow.resistanceFacts.feintPercent = 60;
 	blow.resistanceFacts.dauntlessBasisPoints = 6000;
 	blow.resistanceFacts.startled = true;
 	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 5000);
@@ -258,7 +250,6 @@ TEST(ResistanceSources, AWeakenedRetaliationIsTheStrongestSourceAndNoResistance)
 	blow.resistanceFacts.prepared = true;
 	blow.resistanceFacts.startled = true;
 	EXPECT_EQ(resistance::weakenedRetaliationBasisPoints(blow), 5000);
-	blow.resistanceFacts.feintPercent = 60;
 	blow.resistanceFacts.dauntlessBasisPoints = 6000;
 	EXPECT_EQ(resistanceOf(blow, resistance::Kind::MELEE), 0);
 	// It multiplies the blow beside Resistance and is not capped with it.
@@ -270,7 +261,7 @@ TEST(ResistanceSources, AWeakenedRetaliationIsTheStrongestSourceAndNoResistance)
 	blow.resistanceUsedBasisPoints = 5000;
 	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 250);
 	// A prepared blow that meets no Resistance (it names the Magic kind): Startle and
-	// Hardened are the multipliers they were; Feint and Dauntless Assault return
+	// Hardened are the multipliers they were; Dauntless Assault returns
 	// through the older steps outside this function.
 	blow.resistanceUsedBasisPoints = -1;
 	EXPECT_EQ(nativeDamage::calculate(blow, facts).damage.min, 500);
@@ -441,10 +432,9 @@ TEST(ResistanceOverflow, ThePhysicalCombinationsComeOutOfTheTableWithTheSameTota
 	using enum resistance::PhysicalSource;
 	const auto melee = [](const DamageAttackInfo & p) { return resistanceOf(p, resistance::Kind::MELEE); };
 	const auto ranged = [](const DamageAttackInfo & p) { return resistanceOf(p, resistance::Kind::RANGED); };
-	// Armorer 15 + Formation 5 + Defend/Entrench 20 + Hold the Line 20 (Shield Master), then Bastion 15.
+	// Armorer 15 + Formation 5 + Defend/Entrench 20 + Hold the Line 20, then Bastion 15.
 	auto line = resistanceWith(false, {ARMORER, FORMATION_FIGHTING, BATTLECRAFT_DEFEND});
-	line.resistanceFacts.holdTheLinePercent = 21;
-	line.resistanceFacts.shieldMaster = true;
+	line.resistanceFacts.holdTheLinePercent = 20;
 	EXPECT_EQ(melee(line), 6000);
 	line.armorerBastionFinalDamageMultiplier = 70;
 	EXPECT_EQ(melee(line), 7500);

@@ -2,7 +2,6 @@
 #include "StdInc.h"
 
 #include "EngagementForecastFixture.h"
-#include "HistoricalOrderFixture.h"
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/IGameSettings.h"
@@ -124,7 +123,6 @@ protected:
 	ContainmentTally tally;
 	bool enableCleave = false;
 	bool enableHeroCommands = false;
-	bool useHistoricalOrders = false;
 	static constexpr int32_t sweepObstacleId = 7001;
 	std::string attackerHeroId;
 	int attackerHeroLevel = 1;
@@ -132,12 +130,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		EngagementForecastFixture::mapLoaded(loaded);
-		if(useHistoricalOrders)
-		{
-			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
-		}
-		else if(enableHeroCommands)
+		if(enableHeroCommands)
 		{
 			const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
 			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
@@ -569,7 +562,7 @@ TEST_F(EngagementContainmentSweepTest, TargetedReviewShapes)
 		c.prepare = [this](CStack *, CStack *, const std::vector<CStack *> &)
 		{
 			HeroOrderState order;
-			order.command = HeroCommand::CHARGE;
+			order.command = HeroCommand::PRESS_THE_ATTACK;
 			order.issuedRound = battle()->getRound();
 			order.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1,
 				static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::KNIGHTLY_VALOR)};
@@ -1028,43 +1021,6 @@ TEST_F(EngagementContainmentSweepTest, CleaveRebirthShape)
 	EXPECT_EQ(tally.failedCases, 0);
 }
 
-TEST_F(EngagementContainmentSweepTest, ProtectRedirectShapes)
-{
-	const auto t0 = std::chrono::steady_clock::now();
-	useHistoricalOrders = true;
-	startGame();
-	startBattle();
-	beginCombat();
-
-	// Protect redirects: ordinary protector and Efreet Sultan protector
-	for(const auto * prot : {"core:swordsman", "core:efreetSultan"})
-	{
-		ContainmentCase pr;
-		pr.label = std::string("Protect redirect: ") + prot;
-		pr.attacker = "core:swordsman";
-		pr.defender = "core:swordsman";
-		pr.attackers = 25;
-		pr.defenders = 10;
-		pr.bystanders.push_back({BattleSide::DEFENDER, prot, BattleHex(5, 4), 5, {}});
-		pr.seeds = std::string_view(prot) == "core:efreetSultan" ? 300 : 20;
-		pr.prepare = [this](CStack *, CStack * d, const std::vector<CStack *> & bs)
-		{
-			HeroOrderState state;
-			state.command = HeroCommand::PROTECT;
-			state.issuedRound = battle()->getRound();
-			state.primaryTargetUnitId = bs.front()->unitId();
-			state.secondaryTargetUnitId = d->unitId();
-			battle()->setHeroOrderState(BattleSide::DEFENDER, state);
-		};
-		checkCase(pr);
-	}
-
-	const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-	std::cerr << tally.summary(elapsed);
-	EXPECT_EQ(tally.described, 2);
-	EXPECT_EQ(tally.failedCases, 0);
-}
-
 TEST_F(EngagementContainmentSweepTest, ShippedCreatureSweep)
 {
 	const auto t0 = std::chrono::steady_clock::now();
@@ -1302,26 +1258,27 @@ TEST_F(EngagementContainmentSweepTest, ExtendedDescribedShapes)
 		checkCase(ls);
 	}
 
-	// 6. Hero Order BRACE
+	// 6. Stand Ready
 	{
-		ContainmentCase brace;
-		brace.label = "HeroOrder BRACE vs moving Swordsmen";
-		brace.attacker = "core:swordsman";
-		brace.defender = "core:swordsman";
-		brace.attackers = 10;
-		brace.defenders = 20;
-		brace.attackerHex = BattleHex(5, 5);
-		brace.defenderHex = BattleHex(10, 5);
-		brace.moveFrom = BattleHex(9, 5);
-		brace.seeds = 60;
-		brace.prepare = [this](CStack *, CStack *, const std::vector<CStack *> &)
+		ContainmentCase ready;
+		ready.label = "Stand Ready vs moving Swordsmen";
+		ready.attacker = "core:swordsman";
+		ready.defender = "core:swordsman";
+		ready.attackers = 10;
+		ready.defenders = 20;
+		ready.attackerHex = BattleHex(5, 5);
+		ready.defenderHex = BattleHex(10, 5);
+		ready.moveFrom = BattleHex(9, 5);
+		ready.seeds = 60;
+		ready.prepare = [this](CStack *, CStack * d, const std::vector<CStack *> &)
 		{
 			HeroOrderState state;
-			state.command = HeroCommand::BRACE;
+			state.command = HeroCommand::STAND_READY;
 			state.issuedRound = battle()->getRound();
+			state.primaryTargetUnitId = d->unitId();
 			battle()->setHeroOrderState(BattleSide::DEFENDER, state);
 		};
-		checkCase(brace);
+		checkCase(ready);
 	}
 
 	// 7. First Strike (BlowRole::FIRST_STRIKE)

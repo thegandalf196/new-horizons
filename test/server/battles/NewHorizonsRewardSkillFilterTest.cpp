@@ -8,8 +8,8 @@
  *
  */
 #include "StdInc.h"
-#include "HeroCommandFixture.h"
 #include "HistoricalOrderFixture.h"
+#include "HeroCommandFixture.h"
 
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/GameConstants.h"
@@ -70,8 +70,7 @@ protected:
 		}
 
 		TinyMapGameTest::mapLoaded(loaded);
-		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-		historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		historicalOrderTest::install(*loaded);
 		loaded->allowedAbilities.insert(canonical("new-horizons:quartermaster"));
 	}
 

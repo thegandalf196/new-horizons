@@ -84,7 +84,7 @@ TEST_F(ConsecratedArmsOrderTest, AcceptedOrderGrantsPrayerWithoutSpellOrAddition
 	ASSERT_TRUE(newHorizonsWarfare::usesRules(battle()->getHeroCommandRules()));
 	ASSERT_TRUE(newHorizonsWarfare::enabled(attackerSideHero));
 	const auto serial = battle()->getActivationSerial();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto & allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_TRUE(std::ranges::none_of(allowances.grants, [](const auto & grant)
 	{
@@ -144,7 +144,7 @@ TEST_F(ConsecratedArmsOrderTest, PaidLightSpellDoesNotCreateTheRetiredDivineMand
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(side).active);
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(side).pendingFollowup);
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(side));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->getHeroActionAllowances(side), allowances);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
 	EXPECT_EQ(server.casts.size(), casts + 1);
@@ -169,7 +169,7 @@ TEST_F(ConsecratedArmsOrderTest, GrantNamesRecipientsAndPlaysOnePrayerVisualForB
 	server.battleAnimations.clear();
 	server.battleLogLines.clear();
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_EQ(server.battleAnimations.size(), 1);
 	const auto & animation = server.battleAnimations.front();
 	const auto * prayer = SpellID(SpellID::PRAYER).toSpell();

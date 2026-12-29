@@ -118,13 +118,6 @@ protected:
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), owner, action);
 	}
 
-	void combinedArms()
-	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 95, ChangeValueMode::ABSOLUTE);
-		ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:command", {"aggressiveCommander", "combinedArms"}));
-		ASSERT_TRUE(heroCommands::hasCombinedArms(attackerSideHero));
-	}
-
 	void expectProjection(const BattleAttackInfo & live, bool = false)
 	{
 		const auto expected = battle()->calculateDmgRange(live);

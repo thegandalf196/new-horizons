@@ -57,8 +57,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		BattleTestFixture::mapLoaded(loaded);
-		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-		historicalOrderTest::install(*loaded, combat["combat"]["heroCommands"]);
+		historicalOrderTest::install(*loaded);
 		const auto & rules = loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
 		for(const auto & perk : rules["skills"][std::string(newHorizonsShroud::SKILL_ID)]["perks"].Vector())
 		{

@@ -105,7 +105,7 @@ TEST_F(TeleporterPerkLifecycleTest, StackActivationSurvivesNonUnitAndRejectedAct
 	ASSERT_FALSE(active->getAllBonuses(Bonus::UntilActivationEnds)->empty());
 
 	// Hero actions share the active stack but are not the stack's creature activation.
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_FALSE(active->getAllBonuses(Bonus::UntilActivationEnds)->empty());
 
 	// The server must not consume the bonus for an action it rejects.

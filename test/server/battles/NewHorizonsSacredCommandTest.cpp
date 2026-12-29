@@ -13,6 +13,7 @@
 #include "../../HistoricalFactionPerkRules.h"
 #include "../../hero/PinnedStartingPerks.h"
 
+#include "../../../lib/battle/HeroCommandRules.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -151,9 +152,9 @@ protected:
 		else
 			ASSERT_FALSE(attackerSideHero->hasActivePerk(divineMandateSkill, sacredCommandPerk));
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 3, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 1, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
@@ -188,9 +189,9 @@ protected:
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
 
-	const JsonNode & chargeFormula() const
+	const JsonNode & pressFormula() const
 	{
-		return battle()->getHeroCommandRules()["commands"]["charge"]["effects"]["meleeDamagePercent"];
+		return heroCommands::percentFormula(battle()->getHeroCommandRules(), HeroCommand::PRESS_THE_ATTACK);
 	}
 
 	int64_t chargeDamage() const
@@ -227,16 +228,16 @@ TEST_F(NewHorizonsSacredCommandTest, LightFirstSacredOrderSnapshotsBonusAndChang
 	EXPECT_EQ(pending.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
 	EXPECT_EQ(pending.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::ORDER);
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto order = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
 	ASSERT_TRUE(order);
-	EXPECT_EQ(order->command, HeroCommand::CHARGE);
+	EXPECT_EQ(order->command, HeroCommand::PRESS_THE_ATTACK);
 	EXPECT_EQ(order->sacredCommandEfficiencyBonusPercent, 10);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
 
-	const int ordinaryCoefficient = heroCommands::coefficient(chargeFormula(), *attackerSideHero, 0);
-	const int sacredCoefficient = heroCommands::coefficient(chargeFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent);
+	const int ordinaryCoefficient = heroCommands::coefficient(pressFormula(), *attackerSideHero, 0);
+	const int sacredCoefficient = heroCommands::coefficient(pressFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent);
 	EXPECT_EQ(sacredCoefficient, ordinaryCoefficient + 1);
 	const int64_t capturedOrderDamage = chargeDamage();
 	EXPECT_GT(capturedOrderDamage, ordinaryDamage)
@@ -288,13 +289,13 @@ TEST_F(NewHorizonsSacredCommandTest, AnOrdinaryHeroOrderIsNotBoostedByTheSelecte
 {
 	prepare(true);
 	const int64_t ordinaryDamage = chargeDamage();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 
 	const auto order = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->sacredCommandEfficiencyBonusPercent, 0);
-	EXPECT_EQ(heroCommands::coefficient(chargeFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent),
-		heroCommands::coefficient(chargeFormula(), *attackerSideHero, 0));
+	EXPECT_EQ(heroCommands::coefficient(pressFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent),
+		heroCommands::coefficient(pressFormula(), *attackerSideHero, 0));
 	EXPECT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup)
 		<< "An ordinary Hero Order may open the paired Light Spell opportunity without receiving Sacred Command";
 	const int64_t ordinaryOrderDamage = chargeDamage();
@@ -310,13 +311,13 @@ TEST_F(NewHorizonsSacredCommandTest, UnselectedPerkLeavesTheAcceptedLightFirstFo
 	EXPECT_EQ(newHorizonsDivineMandate::sacredCommandEfficiencyBonusPercent(attackerSideHero), 0);
 	const int64_t ordinaryDamage = chargeDamage();
 	ASSERT_TRUE(castBless());
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 
 	const auto order = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->sacredCommandEfficiencyBonusPercent, 0);
-	EXPECT_EQ(heroCommands::coefficient(chargeFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent),
-		heroCommands::coefficient(chargeFormula(), *attackerSideHero, 0));
+	EXPECT_EQ(heroCommands::coefficient(pressFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent),
+		heroCommands::coefficient(pressFormula(), *attackerSideHero, 0));
 	EXPECT_GT(chargeDamage(), ordinaryDamage)
 		<< "The ordinary Charge still applies; the unselected perk adds no extra efficiency";
 }

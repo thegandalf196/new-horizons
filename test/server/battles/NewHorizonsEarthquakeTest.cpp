@@ -319,7 +319,7 @@ TEST_F(NewHorizonsEarthquakeTest, ActualFieldCastHitsGroundUnitsCreatesTerrainAn
 	EXPECT_EQ(cost, 6);
 	EXPECT_EQ(battle()->battleActiveUnit(), active);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
-	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(friendlyGround->valOfBonuses(BonusType::MORALE), friendlyMorale);
 	EXPECT_EQ(friendlyGround->valOfBonuses(BonusType::STACKS_SPEED), friendlySpeed);
 	EXPECT_EQ(friendlyGround->valOfBonuses(BonusType::PRIMARY_SKILL,

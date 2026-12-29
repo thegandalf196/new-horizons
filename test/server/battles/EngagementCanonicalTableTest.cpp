@@ -99,26 +99,6 @@ TEST_F(EngagementCanonicalTableTest, CounterfireMatchesTheLiteralTable)
 		{Role::PRIMARY, Role::COUNTERFIRE, Role::PRIMARY, Role::COUNTERFIRE}});
 }
 
-TEST_F(EngagementCanonicalTableTest, AProtectRedirectMatchesTheLiteralTable)
-{
-	historicalOrders = true;
-	startGame();
-	startBattle();
-	beginCombat();
-	// 10 Crusaders on 10 Swordsmen whom 27 Pikemen Protect: the Pikemen take the first blow,
-	// 1.25 (11 on 6) less the Order's 5% for an intercepted blow, and answer it at 0.825 (5 on
-	// 12); the second blow falls on the Swordsmen at 1.0 (11 on 11).
-	// Least: 60 x 1.25 = 75, x 0.95 = 71, 7 die; 199 left = 20 alive, 60 x 0.825 = 49, one
-	// Crusader dies; 9 alive, 54 on the Swordsmen, one dies.
-	// Most: 80 x 1.25 = 100, x 0.95 = 95, 9 die; 175 left = 18 alive, 18 x 0.825 = 14, none;
-	// 80 on the Swordsmen, 2 die.
-	Row row{"core:crusader", "core:swordsman", 10, 10, false, "A>P 71/7; P>A 49/1; A>D 54/1", "A>P 95/9; P>A 14/0; A>D 80/2",
-		{Role::PRIMARY, Role::RETALIATION, Role::PRIMARY}};
-	row.protector = "core:pikeman";
-	row.protectors = 27;
-	check(row);
-}
-
 TEST_F(EngagementCanonicalTableTest, FireShieldAgainstADoubleAttackerMatchesTheLiteralTable)
 {
 	startGame();

@@ -43,7 +43,7 @@ protected:
 	bool chanceSucceeds = true;
 	bool selectDoubleCommand = false;
 	bool selectLuckyDay = false;
-	bool finiteOrders = false;
+	bool historicalPerks = false;
 	void SetUp() override
 	{
 		HeroCommandFixture::SetUp();
@@ -54,11 +54,8 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		if(finiteOrders)
-		{
-			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
-		}
+		if(historicalPerks)
+			historicalOrderTest::install(*loaded);
 		JsonNode chance;
 		for(int i = 0; i < 10; ++i)
 			chance.Vector().emplace_back(chanceSucceeds ? 100 : 0);
@@ -134,12 +131,6 @@ protected:
 			attackerSideHero->initializeSpellPoints(20, 0);
 		}
 		startBattle();
-		if(finiteOrders)
-		{
-			const auto pool = battle()->getCommandResources(BattleSide::ATTACKER);
-			ASSERT_TRUE(pool.initialized);
-			ASSERT_GT(pool.remaining, 0);
-		}
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -173,20 +164,18 @@ protected:
 
 TEST_F(NewHorizonsHeroicSpiritTest, AcceptedOrderSnapshotsMoraleEfficiencyWithoutAnExtraActionOrRandomDraw)
 {
-	finiteOrders = true;
+	historicalPerks = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(4));
 	CMemorySerializer before;
 	before.oser & *gameHandler->randomizer;
 	const auto randomState = before.extractBuffer();
-	const auto resources = battle()->getCommandResources(BattleSide::ATTACKER);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->heroicSpiritEfficiencyBonusPercent, 20);
 	EXPECT_FALSE(order->heroMorale);
 	EXPECT_EQ(order->heroMoraleActionGrantId, 0u);
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, resources.remaining - 1);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(1), (HeroActionAllowanceState::Counts{}));
 	EXPECT_TRUE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).heroicSpiritProcessedReceipts.empty());
 	EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
@@ -194,12 +183,12 @@ TEST_F(NewHorizonsHeroicSpiritTest, AcceptedOrderSnapshotsMoraleEfficiencyWithou
 	after.oser & *gameHandler->randomizer;
 	EXPECT_EQ(after.extractBuffer(), randomState);
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(1));
-	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE), order);
+	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK), order);
 }
 
 TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpentCommandWithoutRetiredGrant)
 {
-	finiteOrders = true;
+	historicalPerks = true;
 	selectLuckyDay = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
@@ -210,8 +199,8 @@ TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpent
 	auto spellMechanics = haste->battleMechanics(&validSpell);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(spellMechanics->canBeCastAt(spells::Target{spells::Destination(actor)}, problem));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto sourceOrder = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto sourceOrder = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(sourceOrder);
 	ASSERT_TRUE(sourceOrder->heroLuck);
 	ASSERT_TRUE(sourceOrder->heroLuck->has(newHorizonsHeroLuck::Proc::LuckyDay));
@@ -286,7 +275,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpent
 	ASSERT_EQ(restoredBattle->battleGetActionController(restoredActor), PlayerColor(0));
 	EXPECT_EQ(restoredActor->acquireState()->save(), actorState);
 	EXPECT_EQ(restoredEnemy->acquireState()->save(), enemyState);
-	EXPECT_EQ(restoredBattle->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE), sourceOrder);
+	EXPECT_EQ(restoredBattle->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK), sourceOrder);
 	EXPECT_EQ(restoredBattle->getHeroActionAllowances(BattleSide::ATTACKER), sourceLedger);
 	EXPECT_EQ(restoredBattle->getCommandResources(BattleSide::ATTACKER), sourceResources);
 	// BattleStart intentionally restores INITIAL pools; no paid-mana resume claim.
@@ -316,7 +305,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpent
 	EXPECT_EQ(restoredBattle->getHeroOrderStates(BattleSide::ATTACKER).size(), 1u);
 	EXPECT_EQ(restoredBattle->getHeroActionAllowances(BattleSide::ATTACKER), sourceLedger);
 	EXPECT_EQ(restoredBattle->getCommandResources(BattleSide::ATTACKER), sourceResources);
-	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE), sourceOrder);
+	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK), sourceOrder);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), sourceLedger);
 	EXPECT_EQ(savedRandomizer(*gameHandler->randomizer), sourceRandomizer);
 	EXPECT_EQ(actor->acquireState()->save(), actorState);
@@ -325,44 +314,40 @@ TEST_F(NewHorizonsHeroicSpiritTest, ComposedBattleAndRngReconstructionKeepsSpent
 
 TEST_F(NewHorizonsHeroicSpiritTest, MasterCommanderAndHeroicSpiritCannotChainAdditionalOrders)
 {
-	finiteOrders = true;
+	historicalPerks = true;
 	selectDoubleCommand = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(6));
-	const auto resources = battle()->getCommandResources(BattleSide::ATTACKER);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->heroicSpiritEfficiencyBonusPercent, 30);
 	EXPECT_FALSE(battle()->battleHasPendingDoubleCommand(BattleSide::ATTACKER));
 	EXPECT_FALSE(battle()->getDoubleCommandState(BattleSide::ATTACKER).used);
 	EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
-	EXPECT_FALSE(issue(HeroCommand::RIPOSTE));
+	EXPECT_FALSE(issue(HeroCommand::STAND_READY, actor));
 	EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER).size(), 1u);
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER).remaining, resources.remaining - 1);
 	EXPECT_TRUE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).heroicSpiritProcessedReceipts.empty());
 }
 
-TEST_F(NewHorizonsHeroicSpiritTest, NextRoundRenewsOnlyTheOrdinaryActionWithoutRefillingCommand)
+TEST_F(NewHorizonsHeroicSpiritTest, NextRoundRenewsTheOrdinaryActionOnly)
 {
-	finiteOrders = true;
+	historicalPerks = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto resources = battle()->getCommandResources(BattleSide::ATTACKER);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(1).orderActions, 0u);
 	advanceRound();
 	const auto & ledger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_EQ(ledger.remainingCounts(battle()->getRound()), (HeroActionAllowanceState::Counts{1, 0, 0}));
 	EXPECT_TRUE(ledger.heroicSpiritProcessedReceipts.empty());
-	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), resources);
 }
 
 TEST_F(NewHorizonsHeroicSpiritTest, ZeroHeroMoraleNeverGrantsAnOrder)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(0));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto & ledger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_EQ(ledger.remainingCounts(battle()->getRound()), (HeroActionAllowanceState::Counts{}));
 	EXPECT_TRUE(ledger.heroicSpiritProcessedReceipts.empty());
@@ -372,7 +357,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, NegativeHeroMoraleNeverPenalizesOrGrantsAnOr
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(-1));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto & ledger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_EQ(ledger.remainingCounts(battle()->getRound()), (HeroActionAllowanceState::Counts{}));
 	EXPECT_TRUE(ledger.heroicSpiritProcessedReceipts.empty());
@@ -383,7 +368,7 @@ TEST_F(NewHorizonsHeroicSpiritTest, PositiveHeroMoraleWithoutPerkNeverGrantsAnOr
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto & ledger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_EQ(ledger.remainingCounts(battle()->getRound()), (HeroActionAllowanceState::Counts{}));
 	EXPECT_TRUE(ledger.heroicSpiritProcessedReceipts.empty());
@@ -394,8 +379,8 @@ TEST_F(NewHorizonsHeroicSpiritTest, ZeroMoraleRollChanceDoesNotDisableDeterminis
 	chanceSucceeds = false;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(setHeroMorale(3));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->heroicSpiritEfficiencyBonusPercent, 15);
 	EXPECT_FALSE(order->heroMorale);
