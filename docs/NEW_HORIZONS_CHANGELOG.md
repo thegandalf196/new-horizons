@@ -13,6 +13,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
   still on another unit, and that unit could then not be attacked. A creature now draws no attack of
   opportunity until all of it is clear of the unit it walks through.
+- **A hero stopped on the way no longer tries to walk on from the wrong place.** When something hidden
+  by the Fog of War stood in the way and the fight was over at once, the rest of the route was
+  still tried and refused. The computer then gave up that goal for the day. Now it plans a new route.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

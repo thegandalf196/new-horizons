@@ -1265,6 +1265,7 @@ set(test_SRCS
 		server/queries/NewHorizonsSpeedArtifactTest.cpp
 		server/queries/NewHorizonsConfluxGrowthTest.cpp
 		server/queries/NewHorizonsMagicUniversityTest.cpp
+		server/HeroPathStopTest.cpp
 		server/HouseOfWisdomConnoisseurTest.cpp
 		server/queries/NewHorizonsAdventureSpellUnlockTest.cpp
 		server/queries/NewHorizonsTownPortalMovementTest.cpp

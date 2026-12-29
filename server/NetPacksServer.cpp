@@ -85,6 +85,16 @@ void ApplyGhNetPackVisitor::visitMoveHero(MoveHero & pack)
 			result = true;
 			return;
 		}
+
+		// The path was planned over what its player could see. An unseen hero or pile on the way stops
+		// the hero in front of it, and a fight there may be over at once and leave no query, or no hero.
+		// The rest of the path starts from a tile the hero does not stand on: ignore it in the same way.
+		const auto * hero = gh.gameInfo().getHero(pack.hid);
+		if(!hero || hero->anchorPos() != dest)
+		{
+			result = true;
+			return;
+		}
 	}
 
 	result = true;
