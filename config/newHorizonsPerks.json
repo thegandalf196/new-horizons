@@ -129,20 +129,20 @@
 					"id": "new-horizons:offense.shockAssault",
 					"name": "Shock Assault",
 					"requires": "basic",
-					"description": "Attacks benefiting from Charge! ignore 25% of the target's Creature Defense.",
+					"description": "Melee attacks after at least 3 hexes of travel, under Press the Attack, ignore 25% of the target's Creature Defense.",
 					"effect": {
 						"status": "active",
-						"description": "Attacks benefiting from Charge! ignore 25% of the target's Creature Defense."
+						"description": "Melee attacks after at least 3 hexes of travel, under Press the Attack, ignore 25% of the target's Creature Defense."
 					}
 				},
 				{
 					"id": "new-horizons:offense.encirclement",
 					"name": "Spearhead",
 					"requires": "basic",
-					"description": "Charge! grants an additional +5 percentage points of damage.",
+					"description": "Press the Attack grants an additional +5 percentage points of damage.",
 					"effect": {
 						"status": "active",
-						"description": "Charge! grants an additional +5 percentage points of damage."
+						"description": "Press the Attack grants an additional +5 percentage points of damage."
 					}
 				},
 				{
@@ -200,10 +200,10 @@
 					"id": "new-horizons:offense.vengeance",
 					"name": "Vengeance",
 					"requires": "advanced",
-					"description": "While Riposte! is active, each affected stack gains one additional retaliation for the round.",
+					"description": "A stack under Stand Ready gains one additional retaliation for the round.",
 					"effect": {
 						"status": "active",
-						"description": "While Riposte! is active, each affected stack gains one additional retaliation for the round."
+						"description": "A stack under Stand Ready gains one additional retaliation for the round."
 					}
 				},
 				{
@@ -263,10 +263,10 @@
 					"id": "new-horizons:armorer.shieldMaster",
 					"name": "Shield Master",
 					"requires": "basic",
-					"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.",
+					"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 45%.",
 					"effect": {
 						"status": "active",
-						"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%."
+						"description": "Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 45%."
 					}
 				},
 				{
@@ -283,10 +283,10 @@
 					"id": "new-horizons:armorer.countercharge",
 					"name": "Countercharge",
 					"requires": "basic",
-					"description": "The pre-emptive attack granted by Brace! deals an additional +25 percentage points of normal damage, up to 100%.",
+					"description": "The first strike of Stand Ready deals an additional +25 percentage points of normal damage, up to 100%.",
 					"effect": {
 						"status": "active",
-						"description": "The pre-emptive attack granted by Brace! deals an additional +25 percentage points of normal damage, up to 100%."
+						"description": "The first strike of Stand Ready deals an additional +25 percentage points of normal damage, up to 100%."
 					}
 				},
 				{
@@ -1225,7 +1225,7 @@
 						"status": "active",
 						"description": "Friendly stacks benefiting from your Orders treat negative Morale as 0 until their Order benefit is spent or broken."
 					},
-					"details": "Friendly stacks benefiting from your hero's Orders treat negative Morale as 0. The protection ends as soon as that stack's Order benefit is spent or broken.\n\nFor example, it ends when Charge is consumed, a Protect pair breaks or is exhausted, or Second Wind's extra activation ends. An Order remaining on record until round end does not extend this protection."
+					"details": "Friendly stacks benefiting from your hero's Orders treat negative Morale as 0. The protection ends as soon as that stack's Order benefit is spent or broken.\n\nFor example, it ends when a stack under Hold the Line moves, or when Second Wind's extra activation ends. An Order remaining on record until round end does not extend this protection."
 				},
 				{
 					"id": "new-horizons:command.crisisCommand",
@@ -5116,7 +5116,7 @@
 						"status": "active",
 						"description": "Orders are 20% stronger on friendly stacks that carry your beneficial spells."
 					},
-					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 20% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire! also warcasts all its shooters when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
+					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 20% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire also warcasts every friendly stack when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
 				},
 				"advanced": {
 					"description": "Orders are 35% stronger on friendly stacks that carry your beneficial spells.",
@@ -5124,7 +5124,7 @@
 						"status": "active",
 						"description": "Orders are 35% stronger on friendly stacks that carry your beneficial spells."
 					},
-					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 35% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire! also warcasts all its shooters when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
+					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 35% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire also warcasts every friendly stack when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
 				},
 				"expert": {
 					"description": "Orders are 50% stronger on friendly stacks that carry your beneficial spells.",
@@ -5132,7 +5132,7 @@
 						"status": "active",
 						"description": "Orders are 50% stronger on friendly stacks that carry your beneficial spells."
 					},
-					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 50% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire! also warcasts all its shooters when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
+					"details": "When you issue an Order, each friendly stack it affects that carries at least one beneficial spell you cast is warcast for that Order: the Order's numbers on that stack rise by 50% of their value, rounded down. This is checked once, when the Order is issued: a later Dispel or a new spell does not change it. Durations, targets and Morale do not change, and the usual caps still apply. Focus Fire also warcasts every friendly stack when the chosen enemy carries one of your hostile spells. Prayers, specialty marks and spells cast by creatures do not count."
 				}
 			},
 			"perks": [
@@ -5244,7 +5244,7 @@
 						"status": "active",
 						"description": "An Order that would end at round end stays on its warcast stacks through their next activation."
 					},
-					"details": "An Order that would end at the end of the round stays on the stacks it warcast until each of them finishes its next Creature Activation. Vanguard! and Second Wind! keep their own durations."
+					"details": "An Order that would end at the end of the round stays on the stacks it warcast until each of them finishes its next Creature Activation. Stances and Second Wind keep their own durations."
 				}
 			],
 			"details": "Warcasting links your spells to your Orders without any extra action: the spells already on your stacks make the Orders you issue to them stronger. Spell rounds and Order rounds follow from the board rather than from a required sequence."

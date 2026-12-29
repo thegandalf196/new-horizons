@@ -87,8 +87,8 @@ CIdentifierStorage::CIdentifierStorage()
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "combatEventCast", static_cast<int>(CombatEventType::UNIT_SPELLCAST));
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellsHelpful", BonusCustomSubtype::spellsHelpful.getNum());
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellsHarmful", BonusCustomSubtype::spellsHarmful.getNum());
-	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "orderCharge", BonusCustomSubtype::orderCharge.getNum());
-	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "orderRiposte", BonusCustomSubtype::orderRiposte.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "orderPressTheAttack", BonusCustomSubtype::orderPressTheAttack.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "orderStandReady", BonusCustomSubtype::orderStandReady.getNum());
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentFirstRound", BonusCustomSubtype::momentFirstRound.getNum());
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentAttackingTown", BonusCustomSubtype::momentAttackingTown.getNum());
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentAgainstNeutral", BonusCustomSubtype::momentAgainstNeutral.getNum());

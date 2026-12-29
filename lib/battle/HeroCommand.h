@@ -348,8 +348,6 @@ DLL_LINKAGE int coefficient(const JsonNode & effect, const CGHeroInstance & hero
 DLL_LINKAGE int coefficient(const JsonNode & effect, const CGHeroInstance & hero,
 	int divineMandateEfficiencyBonusPercent);
 DLL_LINKAGE int efficiencyPercent(const CGHeroInstance & hero);
-DLL_LINKAGE int leadershipEfficiencyPercent(const CGHeroInstance & hero,
-	int divineMandateEfficiencyBonusPercent);
 /// True when the hero currently has the active Expert Command Double Command perk.
 DLL_LINKAGE bool hasDoubleCommand(const CGHeroInstance * hero);
 /// True when the hero currently has the active Basic Command Battle Plan perk.

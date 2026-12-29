@@ -468,9 +468,9 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
     def test_revised_order_perks_preserve_saved_ids_and_tiers(self):
         expected = (
             ('offense', 'encirclement', 'Spearhead', 'basic',
-             'Charge! grants an additional +5 percentage points of damage.'),
+             'Press the Attack grants an additional +5 percentage points of damage.'),
             ('armorer', 'shieldMaster', 'Shield Master', 'basic',
-             'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.'),
+             'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 45%.'),
             ('command', 'combinedArms', 'Combined Arms', 'advanced',
              'Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. '
              'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%.'),
@@ -669,7 +669,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             for perk in self.rules["skills"]["new-horizons:offense"]["perks"]
             if perk["id"] == "new-horizons:offense.vengeance"
         )
-        description = "While Riposte! is active, each affected stack gains one additional retaliation for the round."
+        description = "A stack under Stand Ready gains one additional retaliation for the round."
         self.assertEqual(vengeance["name"], "Vengeance")
         self.assertEqual(vengeance["requires"], "advanced")
         self.assertEqual(vengeance["description"], description)

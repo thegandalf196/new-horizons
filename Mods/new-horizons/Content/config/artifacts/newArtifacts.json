@@ -385,7 +385,7 @@
 		"bonuses": {
 			"charge": {
 				"type": "ORDER_DAMAGE",
-				"subtype": "orderCharge",
+				"subtype": "orderPressTheAttack",
 				"val": 8,
 				"valueType": "ADDITIVE_VALUE"
 			}
@@ -397,7 +397,7 @@
 		},
 		"text": {
 			"name": "Antlered War Helm",
-			"description": "While equipped, the Charge! Order gives 8 points more damage.",
+			"description": "While equipped, the stance Press the Attack gives 8 points more damage.",
 			"event": "A helm with antlers hangs in a tree at the edge of a clearing. The ground below it is torn up by hooves."
 		}
 	},

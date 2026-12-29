@@ -941,9 +941,9 @@ The first spell that the enemy hero casts in each battle costs more Mana. The sp
 
 ### ORDER_DAMAGE
 
-Adds to the damage percentage of an Order while affected hero commands it
+Adds to the percentage of a stance or an Order of the affected hero
 
-- subtype: `orderCharge` or `orderRiposte`
+- subtype: `orderPressTheAttack` or `orderStandReady`
 - val: points added to the percentage
 
 ### SPELL_DURATION

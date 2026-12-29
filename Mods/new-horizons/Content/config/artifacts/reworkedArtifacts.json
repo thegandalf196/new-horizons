@@ -1076,13 +1076,13 @@
 			},
 			"charge": {
 				"type": "ORDER_DAMAGE",
-				"subtype": "orderCharge",
+				"subtype": "orderPressTheAttack",
 				"val": 10,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero has +2 Attack and -1 Defense. The Charge! Order gives 10 points more damage."
+			"description": "While equipped, the hero gains 15% of their own Attack and loses 10% of their own Defense; attributes from other items are not counted. The stance Press the Attack gives 10 points more damage."
 		}
 	},
 	"core:targOfTheRampagingOgre": {
@@ -1096,13 +1096,13 @@
 			},
 			"riposte": {
 				"type": "ORDER_DAMAGE",
-				"subtype": "orderRiposte",
+				"subtype": "orderStandReady",
 				"val": 10,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, your creatures have +5% Melee Resistance. The Riposte! Order gives their retaliations 10 points more damage."
+			"description": "While equipped, your creatures have +5% Melee Resistance. The first strike of the Stand Ready Order deals 10 points more damage."
 		}
 	},
 	"core:helmOfTheAlabasterUnicorn": {
