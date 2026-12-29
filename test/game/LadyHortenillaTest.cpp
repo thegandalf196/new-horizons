@@ -9,7 +9,6 @@
 #include "StdInc.h"
 #include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
-#include "../serializer/UndeadArmyMarks.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/CSkillHandler.h"
@@ -21,7 +20,6 @@
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
-#include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
 namespace
@@ -143,26 +141,17 @@ TEST_F(LadyHortenillaTest, SavesGiveEveryCreatureItsOwnInitiative)
 {
 	ASSERT_NO_FATAL_FAILURE(begin());
 	setLevel(16);
-	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	// Saves hold no Initiative of creatures.
-	for(const auto version : {ESerializationVersion::CURRENT})
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadReplaySnapshot(gameState()->saveReplaySnapshot());
+	const auto * loaded = restored.getHero(lady->id);
+	ASSERT_NE(loaded, nullptr);
+	for(const auto slot : {SlotID(0), SlotID(1)})
 	{
-		SCOPED_TRACE(static_cast<int>(version));
-		CMemorySerializer memory;
-		memory.oser.version = version;
-		memory.oser & *gameState();
-		CGameState restored;
-		restored.preInit(LIBRARY);
-		restored.loadReplaySnapshot(ReplayPayload{memory.extractBuffer(), version});
-		const auto * loaded = restored.getHero(lady->id);
-		ASSERT_NE(loaded, nullptr);
-		for(const auto slot : {SlotID(0), SlotID(1)})
-		{
-			const auto & stack = loaded->getStack(slot);
-			EXPECT_EQ(stack.getInitiative(), stack.getCreature()->getBaseInitiative());
-			EXPECT_EQ(stack.getMovementRange(), stack.getCreature()->getBaseSpeed() + 3);
-		}
-		EXPECT_EQ(loaded->getStack(SlotID(0)).getInitiative(), 4) << "the copy of a Pikeman's Speed";
-		EXPECT_EQ(loaded->getStack(SlotID(1)).getInitiative(), 14) << "authored for the Air Elemental";
+		const auto & stack = loaded->getStack(slot);
+		EXPECT_EQ(stack.getInitiative(), stack.getCreature()->getBaseInitiative());
+		EXPECT_EQ(stack.getMovementRange(), stack.getCreature()->getBaseSpeed() + 3);
 	}
+	EXPECT_EQ(loaded->getStack(SlotID(0)).getInitiative(), 4) << "the copy of a Pikeman's Speed";
+	EXPECT_EQ(loaded->getStack(SlotID(1)).getInitiative(), 14) << "authored for the Air Elemental";
 }

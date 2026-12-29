@@ -1,6 +1,5 @@
 /* Part of VCMI / New Horizons tests. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "../../serializer/UndeadArmyMarks.h"
 
 #include "NewHorizonsItemFixture.h"
 #include "../battles/FullGameSnapshotTypes.h"
@@ -9,7 +8,6 @@
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/networkPacks/ArtifactLocation.h"
 #include "../../../lib/networkPacks/PacksForServer.h"
-#include "../../../lib/serializer/CMemorySerializer.h"
 
 namespace
 {
@@ -234,7 +232,7 @@ TEST_F(HeroOutfitsTest, AFullBackpackStopsTheSwitchAndSaysSo)
 	EXPECT_NE(notices().front().find(" has no room in the backpack to put on outfit I."), std::string::npos) << notices().front();
 }
 
-TEST_F(HeroOutfitsTest, ASaveKeepsBothOutfitsAndAnOlderOneHasNone)
+TEST_F(HeroOutfitsTest, ASaveKeepsBothOutfits)
 {
 	bootsAndGloves();
 	switchOutfit(hero);
@@ -244,16 +242,6 @@ TEST_F(HeroOutfitsTest, ASaveKeepsBothOutfitsAndAnOlderOneHasNone)
 	const auto & kept = restored.getHero(hero->id)->getOutfits();
 	EXPECT_TRUE(kept.secondWorn);
 	EXPECT_EQ(kept.other, hero->getOutfits().other);
-
-	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT;
-	older.oser & *gameState();
-	CGameState old;
-	old.preInit(LIBRARY);
-	old.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT});
-	EXPECT_FALSE(old.getHero(hero->id)->getOutfits().secondWorn);
-	EXPECT_FALSE(old.getHero(hero->id)->getOutfits().other);
 }
 
 TEST_F(HeroOutfitsTest, WingsPutOnByTheSwitchServeOneHeroADay)

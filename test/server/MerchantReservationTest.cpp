@@ -2,14 +2,12 @@
 // The slot that a town Artifact Merchant keeps each week for a combination artifact of its owner.
 #include "StdInc.h"
 #include "RevisedEstatesFixture.h"
-#include "../serializer/UndeadArmyMarks.h"
 
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/ArtifactCollections.h"
 #include "../../lib/entities/artifact/CArtHandler.h"
 #include "../../lib/mapObjects/MerchantReservation.h"
 #include "../../lib/mapping/CMap.h"
-#include "../../lib/serializer/CMemorySerializer.h"
 
 namespace estatesTest
 {

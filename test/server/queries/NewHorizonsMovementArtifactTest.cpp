@@ -7,7 +7,6 @@
 #include "NewHorizonsItemFixture.h"
 #include "../battles/FullGameSnapshotTypes.h"
 #include "../../OriginalDataRequirement.h"
-#include "../../serializer/UndeadArmyMarks.h"
 #include "../../mock/GameHandlerTestServer.h"
 #include "../../mock/TinyH3MBuilder.h"
 #include "../../mock/TinyMapGameTest.h"
@@ -146,33 +145,6 @@ TEST_F(NewHorizonsMovementArtifactTest, ASaveInTheMiddleOfTheDayKeepsTheRule)
 	erase.posPack.push_back(ArtifactPosition::FEET);
 	restored.apply(erase);
 	EXPECT_EQ(restored.getHero(hero->id)->movementPointsRemaining(), own);
-}
-
-TEST_F(NewHorizonsMovementArtifactTest, AnOlderSaveCountsWornItemsSinceMorningAndTakesTheirNewValues)
-{
-	handler->onNewTurn();
-	const int attack = hero->getPrimSkillLevel(PrimarySkill::ATTACK);
-	give(hero, "core:bootsOfSpeed", ArtifactPosition::FEET);
-	give(hero, "core:quietEyeOfTheDragon", ArtifactPosition::RIGHT_RING);
-	// The value that the ring had when the older save was written.
-	for(const auto & bonus : hero->getArt(ArtifactPosition::RIGHT_RING)->getExportedBonusList())
-		bonus->val = 1;
-
-	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_PENDING_HERO_CHOICES;
-	older.oser & *gameState();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_PENDING_HERO_CHOICES});
-	const auto * loaded = restored.getHero(hero->id);
-	EXPECT_EQ(loaded->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 5);
-	EXPECT_EQ(newHorizonsItemDay::movementCostOfRemoval(*loaded, ArtifactPosition::FEET), 30);
-	BulkEraseArtifacts erase;
-	erase.artHolder = hero->id;
-	erase.posPack.push_back(ArtifactPosition::FEET);
-	restored.apply(erase);
-	EXPECT_EQ(loaded->movementPointsRemaining(), own - 30);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, TheHatPutOnBeforeBoardingCostsItsShareAtSea)
@@ -444,21 +416,6 @@ TEST_F(NewHorizonsMovementArtifactTest, PartsOfAnAssembledItemCountAsWorn)
 	EXPECT_TRUE(worn.contains(artifact("core:necklaceOfOceanGuidance")));
 	for(const auto & item : worn)
 		EXPECT_FALSE(day::beginsTomorrow(*hero, item));
-}
-
-TEST_F(NewHorizonsMovementArtifactTest, ASaveWithoutTheNoteOfTheDawnCountsWhatIsWorn)
-{
-	handler->onNewTurn();
-	const int sight = hero->getSightRadius();
-	give(hero, "core:spyglass", ArtifactPosition::MISC1);
-	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	CMemorySerializer older;
-	older.oser.version = ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT;
-	older.oser & *gameState();
-	CGameState restored;
-	restored.preInit(LIBRARY);
-	restored.loadReplaySnapshot({older.extractBuffer(), ESerializationVersion::NEW_HORIZONS_ITEM_MOVEMENT});
-	EXPECT_EQ(restored.getHero(hero->id)->getSightRadius(), sight + 3);
 }
 
 TEST_F(NewHorizonsMovementArtifactTest, WingsServeOneHeroADay)

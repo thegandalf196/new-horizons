@@ -8,7 +8,6 @@
  *
  */
 #include "StdInc.h"
-#include "../../serializer/UndeadArmyMarks.h"
 #include "../../PerkStateFixture.h"
 #include "../../PerkTestSetup.h"
 #include "../../HeroLevelUpTestReplies.h"
@@ -408,40 +407,32 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, StartedGameKeepsItsCapturedSkillRoll
 		hero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	}
 	ASSERT_TRUE(hero->getChoices().empty());
-	historicalWorldTest::dropUndeadArmyMarks(*gameState());
-	for(const auto version : {ESerializationVersion::CURRENT})
-	{
-		SCOPED_TRACE(static_cast<int>(version));
-		CMemorySerializer memory;
-		memory.oser.version = version;
-		memory.oser & *gameState();
-		CGameState restored;
-		restored.preInit(LIBRARY);
-		restored.loadReplaySnapshot(ReplayPayload{memory.extractBuffer(), version});
-		const auto * loaded = restored.getHero(hero->id);
-		ASSERT_NE(loaded, nullptr);
-		EXPECT_TRUE(loaded->getChoices().empty());
-		EXPECT_EQ(loaded->getChoices().count(), 0u);
-		const auto view = loaded->getPrimaryGrowthView();
-		ASSERT_TRUE(view);
-		ASSERT_EQ(view->extraGrowth.size(), EARLIER_GROWTH_SKILL_IDS.size());
-		for(const auto & opportunity : view->extraGrowth)
-			EXPECT_EQ(opportunity.chancePercent, 30);
-		// Heroes hired later in the loaded game resolve these world rules.
-		EXPECT_EQ(restored.getHeroDevelopmentRules()["extraGrowth"].Vector().size(), EARLIER_GROWTH_SKILL_IDS.size());
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadReplaySnapshot(gameState()->saveReplaySnapshot());
+	const auto * loaded = restored.getHero(hero->id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_TRUE(loaded->getChoices().empty());
+	EXPECT_EQ(loaded->getChoices().count(), 0u);
+	const auto view = loaded->getPrimaryGrowthView();
+	ASSERT_TRUE(view);
+	ASSERT_EQ(view->extraGrowth.size(), EARLIER_GROWTH_SKILL_IDS.size());
+	for(const auto & opportunity : view->extraGrowth)
+		EXPECT_EQ(opportunity.chancePercent, 30);
+	// Heroes hired later in the loaded game resolve these world rules.
+	EXPECT_EQ(restored.getHeroDevelopmentRules()["extraGrowth"].Vector().size(), EARLIER_GROWTH_SKILL_IDS.size());
 
-		GameRandomizer randomizer(restored);
-		randomizer.setSeed(seed);
-		std::array<int, GameConstants::PRIMARY_SKILLS> bonus{};
-		for(int level = 0; level < 200; ++level)
-		{
-			const auto gains = randomizer.rollPrimarySkillsForLevelup(loaded);
-			for(size_t attribute = 0; attribute < bonus.size(); ++attribute)
-				bonus[attribute] += gains[attribute] - view->profile.growth[attribute];
-		}
-		for(const auto points : bonus)
-			EXPECT_GT(points, 0);
+	GameRandomizer randomizer(restored);
+	randomizer.setSeed(seed);
+	std::array<int, GameConstants::PRIMARY_SKILLS> bonus{};
+	for(int level = 0; level < 200; ++level)
+	{
+		const auto gains = randomizer.rollPrimarySkillsForLevelup(loaded);
+		for(size_t attribute = 0; attribute < bonus.size(); ++attribute)
+			bonus[attribute] += gains[attribute] - view->profile.growth[attribute];
 	}
+	for(const auto points : bonus)
+		EXPECT_GT(points, 0);
 }
 
 TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillGrowthRandomizerContinuesAcrossSerialization)

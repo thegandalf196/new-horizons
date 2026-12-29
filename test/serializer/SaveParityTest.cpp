@@ -145,13 +145,13 @@ struct RandomizerImage
 	std::map<HeroTypeID, HeroSkillImage> skills;
 	// goodMorale, badMorale, goodLuck, badLuck, combatAbility, heroLuck, heroMorale
 	std::array<std::map<ObjectInstanceID, RandomGeneratorWithBias>, 7> streams;
+	int32_t heroSeed = 77;
 	RandomizerImage()
 	{
 		skills.try_emplace(HeroTypeID(0));
 		for(size_t index = 0; index < streams.size(); ++index)
 			streams[index].try_emplace(ObjectInstanceID(0), static_cast<int>(index + 8));
 	}
-	int32_t heroSeed = 7;
 	template<typename H> void serialize(H & h)
 	{
 		h & global;
@@ -520,7 +520,7 @@ TEST_F(SaveParityTest, TimedGamesAndPublicationAreRejected)
 
 TEST_F(SaveParityTest, EverySavedRandomizerStreamCounterAndBiasIsCompared)
 {
-	for(size_t field = 0; field < 12; ++field)
+	for(size_t field = 0; field < 13; ++field)
 	{
 		SCOPED_TRACE(field);
 		RandomizerImage image;
@@ -537,6 +537,8 @@ TEST_F(SaveParityTest, EverySavedRandomizerStreamCounterAndBiasIsCompared)
 			++image.skills.at(HeroTypeID(0)).magicSchoolCounter;
 		else if(field == 4)
 			++image.skills.at(HeroTypeID(0)).wisdomCounter;
+		else if(field == 12)
+			++image.heroSeed;
 		else
 			image.streams[field - 5].at(ObjectInstanceID(0)).roll(50, 100, 10);
 		image.install(*handler->randomizer);
