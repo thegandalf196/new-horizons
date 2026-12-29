@@ -36,10 +36,10 @@ class OpeningStanceControl final : public CIntObject
 	std::vector<std::shared_ptr<Cell>> cells;
 
 public:
-	/// The caption stands to the left of the pictures.
+	/// Two rows of two pictures with a caption to the left of them, or one row without a caption.
 	OpeningStanceControl(const Point & position, bool withCaption);
-	/// For the older layout, which has no room for it.
-	void removeCaption();
+	/// For the older layout, which has room only for this.
+	void showAsOneRow();
 	/// Hides the control when the rules of this hero have no stances.
 	void setHero(const CGHeroInstance * newHero);
 	void show(Canvas & to) override;

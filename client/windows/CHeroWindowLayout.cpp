@@ -250,7 +250,7 @@ void CHeroWindow::restoreLegacyLayout()
 	// not widget positioning. Recover the concrete button before moving it.
 	move(std::static_pointer_cast<CToggleButton>(formations->buttons.at(0)), Point(481, 483));
 	move(std::static_pointer_cast<CToggleButton>(formations->buttons.at(1)), Point(481, 519));
-	openingStance->removeCaption();
+	openingStance->showAsOneRow();
 	move(openingStance, Point(317, 18));
 	for(size_t i = 0; i < heroList.size(); ++i)
 		move(heroList[i], Point(612, 87 + static_cast<int>(i) * 54));

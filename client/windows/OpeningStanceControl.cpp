@@ -23,6 +23,7 @@ namespace
 {
 constexpr int cellSize = 30;
 constexpr int cellStride = 32;
+constexpr int rowStride = 31;
 constexpr int pictureSize = 26;
 constexpr Point captionSize(60, 32);
 const ColorRGBA cellShade(45, 31, 20);
@@ -46,7 +47,12 @@ void OpeningStanceControl::Cell::refresh()
 	auto text = MetaString::createFromTextID(owner.chosen == stance
 		? "new-horizons.combat.orders.opening.chosen" : "new-horizons.combat.orders.opening.hover");
 	text.replaceRawString(newHorizonsOrderPresentation::name(stance));
+	const bool shown = isHovered();
+	if(shown)
+		ENGINE->statusbar()->clearIfMatching(hoverText);
 	hoverText = text.toString(&GAME->translator());
+	if(shown)
+		ENGINE->statusbar()->write(hoverText);
 }
 
 void OpeningStanceControl::Cell::clickPressed(const Point & cursorPosition)
@@ -89,7 +95,7 @@ void OpeningStanceControl::Cell::showAll(Canvas & to)
 		to.drawBorder(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), Colors::YELLOW);
 	}
 	else // The pictures are small, so the frame alone would not tell which one is chosen.
-		to.drawColorBlended(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(0, 0, 0, 128));
+		to.drawColorBlended(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(0, 0, 0, 96));
 }
 
 OpeningStanceControl::OpeningStanceControl(const Point & position, bool withCaption)
@@ -106,11 +112,17 @@ OpeningStanceControl::OpeningStanceControl(const Point & position, bool withCapt
 	for(size_t i = 0; i < stances.size(); ++i)
 		cells.push_back(std::make_shared<Cell>(*this, stances[i],
 			Point(cellStride * static_cast<int>(i % 2), cellStride * static_cast<int>(i / 2))));
+	if(!withCaption)
+		showAsOneRow();
 }
 
-void OpeningStanceControl::removeCaption()
+void OpeningStanceControl::showAsOneRow()
 {
 	caption.reset();
+	pos.w = rowStride * (static_cast<int>(cells.size()) - 1) + cellSize;
+	pos.h = cellSize;
+	for(size_t i = 0; i < cells.size(); ++i)
+		cells[i]->moveTo(pos.topLeft() + Point(rowStride * static_cast<int>(i), 0));
 }
 
 void OpeningStanceControl::setHero(const CGHeroInstance * newHero)
