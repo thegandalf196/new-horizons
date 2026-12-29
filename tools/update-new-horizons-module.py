@@ -369,7 +369,7 @@ def main():
     adventure_translations = canonical('newHorizonsAdventureSpellTexts.json')
     economy_translations = canonical('newHorizonsEconomyTexts.json')
     metadata = base_metadata(settings, schools, skills, module_version)
-    metadata['description'] += (' Primary growth grants a fixed twenty-point class vector on every level, '
+    metadata['description'] += (' Every level grants one Primary Attribute point, drawn by the percentages of the hero class, '
                                 'with no bonus rolls from Skills. '
                                 'Future mastery and creature-tier work remains separate.')
     destination = root / 'Mods/new-horizons/mod.json'

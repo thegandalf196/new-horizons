@@ -10,8 +10,8 @@
 			"perLevel": 95
 		},
 		"core:cleric": {
-			"base": 875,
-			"perLevel": 45
+			"base": 1025,
+			"perLevel": 55
 		},
 		"core:ranger": {
 			"base": 1550,

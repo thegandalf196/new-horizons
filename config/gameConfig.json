@@ -534,7 +534,7 @@
 			// if heroes are invitable in tavern
 			"tavernInvite"            : false,
 			// minimal primary skills for heroes
-			"minimalPrimarySkills": [ 0, 0, 1, 1],
+			"minimalPrimarySkills": [ 0, 0, 0, 0],
 			// maximal primary skills for heroes. Values above this limit have no effect
 			"maximalPrimarySkills": [ 99, 99, 99, 99],
 

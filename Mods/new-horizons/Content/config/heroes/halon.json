@@ -233,8 +233,8 @@
 		"texts": {
 			"specialty": {
 				"name": "Mens Sana in Corpore Sano",
-				"tooltip": "+1 Spell Power per 3 Attack, +1 Knowledge per 3 Defense",
-				"description": "Terek gains +1 Spell Power for every 3 Attack and +1 Knowledge for every 3 Defense."
+				"tooltip": "+1 to every Primary Attribute at every 10th level",
+				"description": "Terek gains +1 Attack, +1 Defense, +1 Spell Power and +1 Knowledge at every 10th hero level."
 			}
 		},
 		"specialty": {
