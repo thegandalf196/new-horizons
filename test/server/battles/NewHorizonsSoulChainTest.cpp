@@ -250,7 +250,7 @@ TEST_F(NewHorizonsSoulChainTest, CanonicalRegistrationAndEchoFormulaUseSavedScho
 	EXPECT_TRUE(newHorizonsSoulChain::isEnabled(rules));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 3);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 12);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 6);
 	EXPECT_EQ(newHorizonsSoulChain::echoPercentBasisPoints(100, 10000, false), 3000);
 	EXPECT_EQ(newHorizonsSoulChain::echoPercentBasisPoints(100, 11500, false), 3150);
 	EXPECT_EQ(newHorizonsSoulChain::echoPercentBasisPoints(1000, 10000, false), 4000);

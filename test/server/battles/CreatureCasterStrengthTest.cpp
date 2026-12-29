@@ -60,9 +60,10 @@ protected:
 	}
 };
 
+/// Magic Arrow has a rule of its own that reads a creature's spell power as a rating.
 TEST_F(CreatureCasterStrengthTest, MagicArrow)
 {
-	EXPECT_EQ(damageOf(SpellID::MAGIC_ARROW), 20 + 10 * 50);
+	EXPECT_EQ(damageOf(SpellID::MAGIC_ARROW), 20 + 50);
 }
 
 TEST_F(CreatureCasterStrengthTest, LightningBolt)

@@ -159,7 +159,7 @@ protected:
 			selectPerk(attackerSideHero, MasteryLevel::ADVANCED, knightlySequencePerk);
 		attackerSideHero->setSecSkillLevel(wisdom(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 50, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 5, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);

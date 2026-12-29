@@ -255,9 +255,9 @@ TEST_F(NewHorizonsPlagueTest, CanonicalShadowRosterAndRawDamageAreRegistered)
 	EXPECT_FALSE(rules["spells"][std::string(PLAGUE_KEY)].isNull());
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 3);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 11);
-	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 10000), 105);
-	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 12650), 126);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 6);
+	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 10000), 100);
+	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 12650), 119);
 	EXPECT_NE(spell.toSpell(), nullptr);
 }
 

@@ -61,7 +61,7 @@ void validateWorld(const CGameState & game, const CBattleInfoCallback & battle)
 		&& hero->getSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"))) > 0
 		&& newHorizonsMagic::hasSchoolProficiency(hero, cure)
 		&& newHorizonsMagic::spellAllowedByBattleRoster(battle, cure)
-		&& battle.battleGetSpellCost(cure.toSpell(), hero) == 4 && hero->getManaAvailable() >= 4
+		&& battle.battleGetSpellCost(cure.toSpell(), hero) == 2 && hero->getManaAvailable() >= 2
 		&& battle.battleGetSpellActionAllowance(BattleSide::ATTACKER, cure).has_value()
 		&& battle.battleCanCastSpell(hero, spells::Mode::HERO) == ESpellCastProblem::OK
 		&& battle.getBattle()->getCastSpells(BattleSide::ATTACKER) == 0

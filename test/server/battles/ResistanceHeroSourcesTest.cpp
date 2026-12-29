@@ -75,25 +75,25 @@ TEST_F(ResistanceHeroSourcesTest, HoldTheLineAndArmorerOfARealHeroAreSourcesUnde
 	startGame();
 	strip(attackerSideHero);
 	strip(defenderSideHero);
-	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 1, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	beginCombat();
 	auto * held = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
 	ASSERT_EQ(met(enemy, held), 0);
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
-	// 10 + 0.20 x Defense 10 = 12, the first Order of the list and its only cause.
-	EXPECT_EQ(met(enemy, held), 1200);
+	// 10 + 4 x Defense 1 = 14, the first Order of the list and its only cause.
+	EXPECT_EQ(met(enemy, held), 1400);
 	// The enemy's own stacks are under no Order.
 	EXPECT_EQ(met(held, enemy), 0);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:armorer"), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(met(enemy, held), 1200 + 1500);
+	EXPECT_EQ(met(enemy, held), 1400 + 1500);
 	// Battlecraft on a Defending stack: the Expert rank, 15.
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:battlecraft"), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(met(enemy, held), 1200 + 1500);
+	EXPECT_EQ(met(enemy, held), 1400 + 1500);
 	held->defending = true;
 	ASSERT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero), 15);
-	EXPECT_EQ(met(enemy, held), 1200 + 1500 + 1500);
+	EXPECT_EQ(met(enemy, held), 1400 + 1500 + 1500);
 }
 
 class ResistanceHoldTheLineCeilingTest : public ResistanceHeroSourcesTest, public testing::WithParamInterface<bool>

@@ -269,7 +269,7 @@ TEST_F(NewHorizonsWarcastTest, FieldEnchanterCutsTwoManaOnStacksUnderAnOrder)
 	EXPECT_EQ(slow->battleMechanics(&hostile)->getTargetAwareManaCost(aim), battle()->battleGetSpellCost(slow, attackerSideHero));
 }
 
-TEST_F(NewHorizonsWarcastTest, CommandersMeditationRestoresThreeManaOncePerRound)
+TEST_F(NewHorizonsWarcastTest, CommandersMeditationRestoresManaOncePerRound)
 {
 	arena(MasteryLevel::BASIC, {COMMANDERS_MEDITATION});
 	ASSERT_GT(attackerSideHero->manaLimit(), 10);

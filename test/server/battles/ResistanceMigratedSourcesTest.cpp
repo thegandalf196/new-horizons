@@ -177,9 +177,9 @@ TEST_F(ResistanceMigratedSourcesTest, TheWorstCaseOfARetaliationIsAQuarterOfItsD
 TEST_F(ResistanceMigratedSourcesTest, DauntlessAssaultBelowItsCeilingKeepsItsOwnValue)
 {
 	const auto base = estimate(true);
-	pray(150); // 20 + 15 = 35%
+	pray(7); // 20 + 2 x 7 = 34%
 	const auto weakened = estimate(true);
-	EXPECT_NEAR(static_cast<double>(weakened.damage.min), base.damage.min * 0.65, 1.0);
+	EXPECT_NEAR(static_cast<double>(weakened.damage.min), base.damage.min * 0.66, 1.0);
 }
 
 TEST_F(ResistanceMigratedSourcesTest, ShieldOfChaosIsRecognisedByItsSpellAndParadoxShieldIgnoresPenetration)
@@ -358,6 +358,6 @@ TEST_F(ResistanceMigratedSourcesTest, AnAttackThatNamesTheMagicKindKeepsHardened
 	answer.damageKind = battle::DamageKind::MAGIC;
 	answer.retaliation = true;
 	const auto before = battle()->calculateDmgRange(answer).damage.min;
-	pray(150);
-	EXPECT_NEAR(static_cast<double>(battle()->calculateDmgRange(answer).damage.min), before * 0.65, 1.0);
+	pray(7);
+	EXPECT_NEAR(static_cast<double>(battle()->calculateDmgRange(answer).damage.min), before * 0.66, 1.0);
 }

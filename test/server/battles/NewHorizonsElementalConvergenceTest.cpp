@@ -32,7 +32,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell());
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 41, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		if(healthArtifact)
@@ -80,20 +80,20 @@ TEST_F(NewHorizonsElementalConvergenceTest, LegalSelectedPositionUsesCapturedTer
 	const auto armySizeBefore = attackerSideHero->Slots().size();
 	const auto forecast = battle()->getSpellEffectValue(spell().toSpell(), attackerSideHero, spells::Mode::HERO, selected);
 	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->hpDelta, 455);
+	EXPECT_EQ(forecast->hpDelta, 450);
 	const auto type = creatureByName("core:airElemental");
 	const auto effectiveHP = newHorizonsElementalRebirth::effectiveSummonMaxHP(
 		attackerSideHero, type, attackerSideHero->getOwner(), BattleSide::ATTACKER);
 	const auto * ordinary = addStack(BattleSide::ATTACKER, type, BattleHex(3, 5), 1);
 	ASSERT_NE(ordinary, nullptr);
 	EXPECT_EQ(effectiveHP, ordinary->getMaxHealth());
-	EXPECT_EQ(forecast->unitsDelta, (455 + effectiveHP - 1) / effectiveHP);
+	EXPECT_EQ(forecast->unitsDelta, (450 + effectiveHP - 1) / effectiveHP);
 	ASSERT_TRUE(castAt(selected));
 	const auto * output = summoned();
 	ASSERT_NE(output, nullptr);
 	EXPECT_EQ(output->creatureId(), type);
 	EXPECT_EQ(output->getPosition(), selected);
-	EXPECT_EQ(output->getAvailableHealth(), 455);
+	EXPECT_EQ(output->getAvailableHealth(), 450);
 	EXPECT_EQ(output->getCount(), forecast->unitsDelta);
 	EXPECT_EQ(output->getMaxHealth(), effectiveHP);
 	// The summoned elementals carry the same element immunity as ordinary ones.
@@ -108,7 +108,7 @@ TEST_F(NewHorizonsElementalConvergenceTest, LegalSelectedPositionUsesCapturedTer
 	state->load(data);
 	EXPECT_TRUE(state->summoned);
 	EXPECT_TRUE(state->natureSummoned);
-	EXPECT_EQ(state->getAvailableHealth(), 455);
+	EXPECT_EQ(state->getAvailableHealth(), 450);
 }
 
 TEST_F(NewHorizonsElementalConvergenceTest, NatureRankScalesOnlyPowerComponentAndPaidCastMatchesPreview)
@@ -123,7 +123,7 @@ TEST_F(NewHorizonsElementalConvergenceTest, NatureRankScalesOnlyPowerComponentAn
 		const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 			battle()->getMagicRules(), attackerSideHero, spell());
 		const auto expected = (25000 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-			5LL * 41 * 100, 1, coefficient, 0)) / 100;
+			5LL * 40 * 100, 1, coefficient, 0)) / 100;
 		const auto forecast = battle()->getSpellEffectValue(spell().toSpell(), attackerSideHero, spells::Mode::HERO, selected);
 		ASSERT_NE(forecast, nullptr);
 		EXPECT_EQ(forecast->hpDelta, expected) << "Nature rank " << rank;
@@ -166,7 +166,7 @@ TEST_F(NewHorizonsElementalConvergenceTest, SelectedConjurerScalesWholePoolAndIn
 	const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		battle()->getMagicRules(), attackerSideHero, spell());
 	const auto expected = (250 * 130 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		5LL * 41 * 130, 1, coefficient, 0)) / 100;
+		5LL * 40 * 130, 1, coefficient, 0)) / 100;
 	const auto forecast = battle()->getSpellEffectValue(spell().toSpell(), attackerSideHero, spells::Mode::HERO, selected);
 	ASSERT_NE(forecast, nullptr);
 	EXPECT_EQ(forecast->hpDelta, expected);

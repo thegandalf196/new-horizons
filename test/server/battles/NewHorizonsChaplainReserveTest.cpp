@@ -198,7 +198,7 @@ TEST_F(NewHorizonsChaplainReserveTest, FirstCompletedPairRecoversAfterSpellCostA
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), capacity);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 0);
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), capacity - blessCost + 3);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), std::min(capacity, capacity - blessCost + 3));
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 
