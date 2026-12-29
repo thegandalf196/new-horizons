@@ -21,7 +21,6 @@ inline constexpr const char * PHANTOM_ARMY_SPELL = "new-horizons:phantomArmy";
 inline constexpr const char * SORCERY_MAGIC_SKILL = "new-horizons:sorceryMagic";
 inline constexpr const char * FOCUS_MAGIC_SPELL = "new-horizons:focusMagic";
 
-constexpr int PHANTOM_ARMY_MANA = 15;
 constexpr int PHANTOM_ARMY_DURATION_ROUNDS = 2;
 /// Validated timer domain, not a balance cap on authored duration extensions.
 constexpr int PHANTOM_ARMY_MAX_DURATION_ROUNDS = 1000;
