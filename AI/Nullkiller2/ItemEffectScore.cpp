@@ -34,7 +34,7 @@ int32_t worth(const Bonus & bonus)
 		case BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED:
 			return -bonus.val * 50;
 		case BonusType::COMBAT_MANA_BONUS:
-			return bonus.val * 400;
+			return bonus.val * 800;
 		case BonusType::SIEGE_RATING:
 			return bonus.val * 200;
 		case BonusType::SPELL_IMMUNITY:
@@ -42,11 +42,11 @@ int32_t worth(const Bonus & bonus)
 		case BonusType::DIPLOMACY_ARMY_STRENGTH_MULTIPLIER: // percent of the real strength
 			return (bonus.val - 100) * 100;
 		case BonusType::SCHOOL_SPELL_POWER: // a point of Spell Power for one School in about three
-			return bonus.val * 400;
+			return bonus.val * 2000;
 		case BonusType::SPELL_COST_PERCENTAGE:
 			return -bonus.val * 200;
 		case BonusType::ENEMY_SPELL_COST:
-			return bonus.val * 500;
+			return bonus.val * 1000;
 		case BonusType::FIRST_REPEATED_SPELL_FREE:
 			return 3000;
 		case BonusType::FIRST_SPELL_DURATION:
@@ -66,11 +66,11 @@ int32_t worth(const Bonus & bonus)
 		case BonusType::FALLEN_ENEMIES_RISE:
 			return bonus.val * 250;
 		case BonusType::MANA_FROM_FALLEN:
-			return bonus.val * 700;
+			return bonus.val * 1400;
 		case BonusType::EXECUTION_DREAD:
 			return bonus.val * 5000;
 		case BonusType::FIRST_SPELL_POWER:
-			return bonus.val * 200;
+			return bonus.val * 1000;
 		case BonusType::ELEMENT_SPELL_SLOW:
 			return bonus.val * 2000;
 		case BonusType::LENT_PERK:
@@ -84,7 +84,7 @@ int32_t worth(const Bonus & bonus)
 		case BonusType::FORTIFICATION_DAMAGE_RECEIVED: // only in a siege
 			return -bonus.val * 60;
 		case BonusType::FIRST_SPELL_COST:
-			return -bonus.val * 500;
+			return -bonus.val * 1000;
 		case BonusType::SMALL_LOSSES_RETURN:
 			return bonus.val * 400;
 		case BonusType::HOMELAND_REGALIA: // almost one rank of the strongest Skill of a hero
@@ -114,17 +114,17 @@ int32_t worth(const Bonus & bonus)
 		case BonusType::ORDER_EFFICIENCY:
 			return bonus.val * 500;
 		case BonusType::ELEMENT_SPELL_COST:
-			return -bonus.val * 800;
+			return -bonus.val * 1600;
 		case BonusType::FIRST_SCHOOL_SPELL_FREE:
 			return 3000;
 		case BonusType::WEEKDAY_SPELL_POWER: // the School of the day is not always the hero's
-			return bonus.val * 300;
+			return bonus.val * 1500;
 		case BonusType::JOINING_PRICE:
 			return -bonus.val * 60;
 		case BonusType::QUICK_VICTORY_MOVEMENT:
 			return bonus.val * 150;
 		case BonusType::SINGLE_SPELL_POWER: // one bonus for each spell of a group
-			return bonus.val * 60;
+			return bonus.val * 300;
 		case BonusType::SHOOTING_RANGE:
 			return bonus.val * 800;
 		case BonusType::WAIT_ATTACK_DAMAGE:

@@ -286,7 +286,7 @@ float HeroManager::getMagicStrength(const CGHeroInstance * hero) const
 
 	vstd::amin(score, 1);
 
-	score *= std::min(1.0f, manaLimit / 100.0f);
+	score *= std::min(1.0f, manaLimit / 50.0f);
 
 	return std::min(score, 1.0f);
 }

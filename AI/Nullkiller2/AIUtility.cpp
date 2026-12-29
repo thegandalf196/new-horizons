@@ -481,8 +481,8 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 			return bonus->val * 1500;
 		case BonusType::LUCK:
 			return bonus->val * 1000;
-		case BonusType::PRIMARY_SKILL:
-			return bonus->val * 1000;
+		case BonusType::PRIMARY_SKILL: // a limiter picks troops; a point of the hero's own is worth more
+			return bonus->val * (bonus->limiter ? 1000 : 5000);
 		case BonusType::SURRENDER_DISCOUNT:
 			return 0; // irrelevant in gameplay
 		case BonusType::WATER_WALKING:
@@ -514,7 +514,7 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 		case BonusType::MANA_PERCENTAGE_REGENERATION:
 			return bonus->val * 150;
 		case BonusType::MANA_REGENERATION:
-			return bonus->val * 500;
+			return bonus->val * 1000;
 		case BonusType::SPELLS_OF_SCHOOL:
 			return 20000;
 		case BonusType::SPELLS_OF_LEVEL:
@@ -621,24 +621,15 @@ int64_t getArtifactScoreForHero(const CGHeroInstance * hero, const CArtifactInst
 	if (type->getId() == ArtifactID::SPELLBOOK)
 		return 0;
 
-	const auto scoreForHero = [hero](const std::shared_ptr<Bonus> & bonus)
-	{
-		if(bonus->type == BonusType::MANA_REGENERATION && bonus->source == BonusSource::ARTIFACT
-			&& bonus->valType == BonusValueType::BASE_NUMBER)
-			if(const auto recovery = newHorizonsHeroes::capabilityArtifactManaRegeneration(
-				hero->getCapabilityRules(), bonus->sid.as<ArtifactID>(), hero->manaLimit()))
-				return static_cast<int64_t>(*recovery) * 500;
-		return static_cast<int64_t>(getArtifactBonusScore(bonus));
-	};
 	for (const auto & bonus : type->getExportedBonusList())
-		totalScore += getArtifactBonusRelevance(hero, bonus) * scoreForHero(bonus);
+		totalScore += getArtifactBonusRelevance(hero, bonus) * getArtifactBonusScore(bonus);
 
 	if (type->hasParts())
 	{
 		for (const auto & part : type->getConstituents())
 		{
 			for (const auto & bonus : part->getExportedBonusList())
-				totalScore += getArtifactBonusRelevance(hero, bonus) * scoreForHero(bonus);
+				totalScore += getArtifactBonusRelevance(hero, bonus) * getArtifactBonusScore(bonus);
 		}
 	}
 

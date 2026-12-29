@@ -44,6 +44,9 @@ int64_t guardValue(const Nullkiller & ai, const GovernorProjectDecision & candid
 		+ mine->dailyIncome().marketValue() * remaining / 2;
 }
 
+/// Gold that a point of Mana is worth.
+constexpr int64_t MANA_WORTH = 200;
+
 int64_t manaServiceValue(const Nullkiller & ai, const CGTownInstance & town, ProjectType type, int64_t remaining)
 {
 	int64_t result = 0;
@@ -55,13 +58,13 @@ int64_t manaServiceValue(const Nullkiller & ai, const CGTownInstance & town, Pro
 		if(type == ProjectType::ARCANE_RESERVOIR)
 		{
 			if(hero->getVisitedTown() == &town)
-				result += 100 * std::min<int64_t>(10 * (remaining / ai.cc->getCalendar().getDaysInWeek()), missing);
+				result += MANA_WORTH * std::min<int64_t>(5 * (remaining / ai.cc->getCalendar().getDaysInWeek()), missing);
 			continue;
 		}
 		const auto position = hero->visitablePos();
 		const auto * tile = ai.cc->getTile(position, false);
 		if(tile && tile->getTerrainID() == ETerrainId::SAND && ai.cc->getGovernorJurisdictionTown(position) == town.id)
-			result += 100 * std::min<int64_t>(2 * remaining, missing);
+			result += MANA_WORTH * std::min<int64_t>(remaining, missing);
 	}
 	return result;
 }
@@ -87,7 +90,7 @@ int64_t cisternBufferValue(const Nullkiller & ai, const CGTownInstance & town,
 		extraBuffer += std::max(0, after - before);
 	}
 	const auto refillCycles = std::max<int64_t>(1, remaining / ai.cc->getCalendar().getDaysInWeek());
-	return 100LL * extraBuffer * refillCycles;
+	return MANA_WORTH * extraBuffer * refillCycles;
 }
 
 int64_t researchServiceValue(const Nullkiller & ai, const CGTownInstance & town, ProjectType type,
