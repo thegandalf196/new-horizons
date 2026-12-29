@@ -25,6 +25,10 @@ in Attack / Defense / Spell Power / Knowledge order.
   a bonus roll in a new game. Games started earlier keep the Skill/rank chance
   rows and the specialty scaling they captured, independent of the fixed vector;
   rows always come from captured rules, not newly installed defaults.
+- Version 4 requires starting total 6 and growth percentages totaling 100. Each
+  level gives one point, rolled by those percentages, so there is no deterministic
+  base formula. The installed classes use this version. Heroes with a level-step
+  specialty add its `primaryPerStep` vector once every `levelStep` levels.
 - Unsupported versions and malformed/nonintegral ratings are rejected.
   Calculations use 64-bit intermediates and the existing primary cap when ratings
   are installed. Neither a new mutable counter nor per-update polling is needed.

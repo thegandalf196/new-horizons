@@ -110,7 +110,7 @@ Basic, Advanced, or Expert from the displayed percentage.
 ## Battle Meditation contract
 
 An accepted ordinary hero spell that consumes an unexpired Order-to-Spell
-empowerment restores 3 Mana after its casting cost is paid, at most once per
+empowerment restores 2 Mana after its casting cost is paid, at most once per
 battle round. An accepted spell suppressed by Counterspell still consumes that
 empowerment and qualifies. Rejected casts, expired readiness, spells without
 empowerment, and Metamagic follow-ups do not qualify.

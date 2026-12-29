@@ -240,10 +240,10 @@ never relabel or reinterpret saved historical perks with current defaults.
 
 The Chosen has its own `new-horizons:theChosen` spell identity. Current magic
 configuration keeps historical Crusade inactive rather than reusing its ID.
-The Chosen is a level-5 Light spell costing 25 Mana, granting native additional
+The Chosen is a level-5 Light spell costing 13 Mana, granting native additional
 attack, unlimited retaliations, flight and jousting to one eligible recipient
 per original army. Its captured profile supplies a nominal 2–4-round duration;
-with Expert Light's coefficient, raw Spell Power 104 and 207 reach 3 and 4 rounds.
+with Expert Light's coefficient, raw Spell Power 6 and 12 reach 3 and 4 rounds.
 Apply Exalted Champion's extra round after the nominal cap, alongside the
 established duration extensions. Validate replacement, immunity, stasis and
 Reality Warp against the one-recipient invariant, including dead stacks.
@@ -276,8 +276,8 @@ widgets when their subject changes, including commander rebuild paths.
 
 ### Quicksand Spell Power units
 
-New Quicksand rows capture `rawSpellPowerPerPatch: 60`: ordinary patch count is
-`min(5, 2 + floor(scaled displayed Spell Power / 60))`. School, Spellcraft and
+New Quicksand rows capture `rawSpellPowerPerPatch: 3`: ordinary patch count is
+`min(5, 2 + floor(scaled displayed Spell Power / 3))`. School, Spellcraft and
 eligible cast modifiers strengthen only the power term; Mire Shaper adds its
 patch after the ordinary cap. The field is a positive integer exclusive to the
 Quicksand row in magic rules version 3.
