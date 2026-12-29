@@ -103,6 +103,29 @@ namespace nhart
 #endif
 			Directory(const Directory &)=delete;
 			Directory & operator=(const Directory &)=delete;
+			void make(const std::string & name)
+			{
+#ifdef _WIN32
+				check(CreateDirectoryW(detail::nativeCachePath(path/name).c_str(),nullptr) || GetLastError()==ERROR_ALREADY_EXISTS);
+#else
+				check(::mkdirat(handle,name.c_str(),0700)==0 || errno==EEXIST);
+#endif
+			}
+			/// Moves one entry here in a single step that also survives a power cut. Never replaces anything.
+			void moveHere(Directory & from,const std::string & source,const std::string & target)
+			{
+#ifdef _WIN32
+				check(MoveFileExW(detail::nativeCachePath(from.path/source).c_str(),
+					detail::nativeCachePath(path/target).c_str(),MOVEFILE_WRITE_THROUGH));
+#else
+				struct stat info
+				{
+				};
+				check(::fstatat(handle,target.c_str(),&info,AT_SYMLINK_NOFOLLOW)<0 && errno==ENOENT);
+				check(::renameat(from.handle,source.c_str(),handle,target.c_str())==0);
+				check(::fsync(handle)==0 && ::fsync(from.handle)==0);
+#endif
+			}
 			void removeEmpty(const std::string & name)
 			{
 #ifdef _WIN32
@@ -165,8 +188,10 @@ namespace nhart
 			return bytes;
 		}
 		/// Operating-system lock on a regular file: the kernel releases it when the
-		/// owning process exits for any reason (crash, kill, Ctrl+C), so an
-		/// older version that is preparing a cache is never disturbed.
+		/// owning process exits for any reason (crash, kill, Ctrl+C). It keeps this
+		/// removal away from an older version that is preparing a cache, not from one
+		/// that is being played: older versions leave no mark on a cache in use.
+		/// The launch scripts' profile lock keeps two games off one profile.
 		class PreparationLock
 		{
 #ifdef _WIN32
@@ -238,6 +263,8 @@ namespace nhart
 			PreparationLock & operator=(const PreparationLock &)=delete;
 		};
 		constexpr size_t digestLength=64;
+		const std::string finishedFolder="v1";
+		const std::string stagingFolder="v1.staging";
 		constexpr std::string_view payloadPrefix="payload-";
 		constexpr std::string_view stagePattern=".stage-%%%%-%%%%-%%%%-%%%%";
 
@@ -296,18 +323,18 @@ namespace nhart
 			return result;
 		}
 
-		/// The files of a finished cache when the directory provably is one, nothing otherwise.
+		/// Whether the directory provably is a finished cache.
 		/// The proof: it holds only payload-0 ... payload-N without a gap, and payload-0 is the artwork
 		/// manifest that every version wrote first, listing at least the other payloads.
-		std::optional<std::vector<std::string>> cachePayloads(Directory & cache)
+		bool isOwnCache(Directory & cache)
 		{
-			auto names=entryNames(cache);
+			const auto names=entryNames(cache);
 			const std::set<std::string> present(names.begin(),names.end());
 			for(size_t i=0;i<present.size();++i)
 				if(!present.count(payloadName(i)))
-					return std::nullopt;
+					return false;
 			if(present.empty())
-				return names;
+				return true;
 
 			constexpr ui64 manifestLimit=64*1024*1024;
 			const auto bytes=readFile(cache,payloadName(0),manifestLimit);
@@ -316,9 +343,8 @@ namespace nhart
 			parsing.strict=false;
 			JsonParser parser(reinterpret_cast<const char *>(bytes.data()),bytes.size(),parsing);
 			const auto manifest=parser.parse("manifest of an old artwork cache");
-			const bool ours=parser.isValid() && manifest.isStruct() && manifest["format"].isNumber() && manifest["format"].Float()==1
+			return parser.isValid() && manifest.isStruct() && manifest["format"].isNumber() && manifest["format"].Float()==1
 				&& manifest["entries"].isVector() && present.size()<=manifest["entries"].Vector().size()+1;
-			return ours ? std::optional(std::move(names)) : std::nullopt;
 		}
 
 		using Clock=std::chrono::steady_clock;
@@ -329,50 +355,83 @@ namespace nhart
 				boost::filesystem::path(detail::nativeCachePath(location).native())));
 		}
 
-		enum class Removal { DONE, KEPT, OUT_OF_TIME };
-
-		Removal removeCache(Directory & parent,const std::string & name,Clock::time_point deadline)
+		void logKept(const std::string & name)
 		{
-			{
-				// On Windows the directory handle must close before the directory can go.
-				Directory cache(parent.path/name);
-				const auto payloads=isStageName(name) ? stagePayloads(cache) : cachePayloads(cache);
-				if(!payloads)
-					return Removal::KEPT;
-				for(const auto & payload:*payloads)
-				{
-					if(Clock::now()>=deadline)
-						return Removal::OUT_OF_TIME;
-					cache.removeFile(payload);
-				}
-			}
-			parent.removeEmpty(name);
-			return Removal::DONE;
+			logGlobal->info("Kept %s in the old artwork cache: not recognised as written by this game",name);
 		}
 
+		/// Moves every finished cache to the staging folder. An older version treats an incomplete cache as an
+		/// error at each of its starts, but clears the staging folder itself. So a cache leaves its final name
+		/// complete and in one step, and files are deleted only in the staging folder.
 		/// Returns false when the time is up.
-		bool removeCaches(const fs::path & location,Clock::time_point deadline)
+		bool retireCaches(Directory & root,Clock::time_point deadline)
 		{
-			Directory parent(location);
-			for(const auto & name:entryNames(parent))
+			Directory caches(root.path/finishedFolder);
+			for(const auto & name:entryNames(caches))
 			{
-				auto result=Removal::KEPT;
+				if(Clock::now()>=deadline)
+					return false;
 				try
 				{
-					if((isCacheName(name) || isStageName(name)) && isPlainDirectory(location/name))
-						result=removeCache(parent,name,deadline);
+					const auto isOurs=[&]()
+					{
+						// Windows cannot move a folder whose handle is open, so it closes here.
+						Directory cache(caches.path/name);
+						return isOwnCache(cache);
+					};
+					if(!isCacheName(name) || !isPlainDirectory(caches.path/name) || !isOurs())
+					{
+						logKept(name);
+						continue;
+					}
+					root.make(stagingFolder);
+					Directory staging(root.path/stagingFolder);
+					staging.moveHere(caches,name,name+boost::filesystem::unique_path(std::string(stagePattern)).string());
 				}
 				catch(const std::exception & error)
 				{
 					logGlobal->warn("Could not remove %s from the old artwork cache: %s",name,error.what());
-					continue;
 				}
-				if(result==Removal::OUT_OF_TIME)
-					return false;
-				if(result==Removal::DONE)
+			}
+			return true;
+		}
+
+		/// Returns false when the time is up.
+		bool removeStages(Directory & root,Clock::time_point deadline)
+		{
+			Directory staging(root.path/stagingFolder);
+			for(const auto & name:entryNames(staging))
+			{
+				try
+				{
+					if(!isStageName(name) || !isPlainDirectory(staging.path/name))
+					{
+						logKept(name);
+						continue;
+					}
+					{
+						// On Windows the directory handle must close before the directory can go.
+						Directory stage(staging.path/name);
+						const auto payloads=stagePayloads(stage);
+						if(!payloads)
+						{
+							logKept(name);
+							continue;
+						}
+						for(const auto & payload:*payloads)
+						{
+							if(Clock::now()>=deadline)
+								return false;
+							stage.removeFile(payload);
+						}
+					}
+					staging.removeEmpty(name);
 					logGlobal->info("Removed the old artwork cache %s",name);
-				else
-					logGlobal->info("Kept %s in the old artwork cache: not recognised as written by this game",name);
+				}
+				catch(const std::exception & error)
+				{
+					logGlobal->warn("Could not remove %s from the old artwork cache: %s",name,error.what());
+				}
 			}
 			return true;
 		}
@@ -395,17 +454,20 @@ namespace nhart
 				check(::fstat(root.handle,&info)==0 && info.st_uid==::geteuid() && !(info.st_mode&(S_IWGRP|S_IWOTH)));
 #endif
 				PreparationLock lock(root,"v1.prepare.lock");
-				for(const std::string name:{"v1.staging","v1"})
+				const auto run=[&](const std::string & folder,const auto & step)
 				{
-					if(!isPlainDirectory(artRoot/name))
-						continue;
-					if(!removeCaches(artRoot/name,deadline))
-					{
-						logGlobal->info("More of the old artwork cache is removed at the next start");
-						return;
-					}
-					if(entryNames(Directory(artRoot/name)).empty())
-						root.removeEmpty(name);
+					if(!isPlainDirectory(artRoot/folder))
+						return true;
+					if(!step(root,deadline))
+						return false;
+					if(entryNames(Directory(artRoot/folder)).empty())
+						root.removeEmpty(folder);
+					return true;
+				};
+				if(!run(finishedFolder,retireCaches) || !run(stagingFolder,removeStages))
+				{
+					logGlobal->info("More of the old artwork cache is removed at the next start");
+					return;
 				}
 #ifndef _WIN32
 				// Windows deletes the lock file itself when the handle closes.

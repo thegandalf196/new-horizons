@@ -238,10 +238,19 @@ which older versions clear it applies: the exact `<SHA-256>.stage-` name, and on
 regular files named `payload-<number>`.
 
 Everything else stays and is named in the log. Links are never followed, and
-nothing outside `new-horizons-art` is touched. Removal stops after two seconds and
-continues at the next start; the manifest goes last, so a partly removed folder is
-still recognised. An older version started later on the same profile
-extracts its cache again. `NhArtObsoleteCacheTest` protects these rules.
+nothing outside `new-horizons-art` is touched.
+
+An older version refuses to start when a cache in `v1` is incomplete. A finished
+cache is therefore first renamed to an interrupted extraction in `v1.staging`, which
+older versions clear themselves, and files are deleted only there. Removal stops
+after two seconds and continues at the next start. Wherever it stops, or is killed,
+`v1` holds a cache completely or not at all.
+
+Older versions leave no mark on a cache in use. If one is still being played when a
+newer version starts on the same profile, its cache is removed under it. This is
+accepted: the launch scripts' profile lock keeps two games off one profile, and
+Stable and Beta use separate profiles. An older version started later on the same
+profile extracts its cache again. `NhArtObsoleteCacheTest` protects these rules.
 
 ## Acceptance boundaries
 

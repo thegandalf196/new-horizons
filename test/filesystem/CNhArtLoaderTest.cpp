@@ -19,6 +19,12 @@
 #include <future>
 #include <limits>
 
+#ifndef _WIN32
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
+
 namespace test
 {
 namespace
@@ -547,9 +553,12 @@ protected:
 		std::ofstream(native(path),std::ios::binary) << content;
 		ASSERT_TRUE(exists(path));
 	}
-	static void putCache(const boost::filesystem::path & cache,size_t payloads=3)
+	static void putCache(const boost::filesystem::path & cache,size_t payloads=3,size_t listed=2)
 	{
-		put(cache/"payload-0",R"({"format":1,"entries":[{"resource":"a.png"},{"resource":"b.png"}]})");
+		std::string rows;
+		for(size_t i=0;i<listed;++i)
+			rows+=(i ? ",{\"resource\":\"" : "{\"resource\":\"")+std::to_string(i)+".png\"}";
+		put(cache/"payload-0","{\"format\":1,\"entries\":["+rows+"]}");
 		for(size_t i=1;i<payloads;++i)
 			put(cache/("payload-"+std::to_string(i)),"art");
 	}
@@ -560,6 +569,32 @@ protected:
 #ifndef _WIN32
 		boost::filesystem::permissions(artRoot(),boost::filesystem::owner_all);
 #endif
+	}
+	static size_t countFiles(const boost::filesystem::path & folder)
+	{
+		size_t result=0;
+		std::error_code error; // The folder may go away while it is counted.
+		for(std::filesystem::recursive_directory_iterator at(native(folder),error),end;!error && at!=end;at.increment(error))
+			result+=at->path().filename().string().starts_with("payload-");
+		return result;
+	}
+	/// What an older version accepts: every cache under its final name is complete, and everything in the
+	/// staging folder follows its own rule for clearing it. Returns whether the finished cache is still there.
+	bool olderVersionCanStart(size_t payloads) const
+	{
+		const bool present=exists(artRoot()/"v1"/finished);
+		if(present)
+		{
+			EXPECT_EQ(countFiles(artRoot()/"v1"/finished),payloads);
+		}
+		if(exists(artRoot()/"v1.staging"))
+			for(const auto & entry:std::filesystem::directory_iterator(native(artRoot()/"v1.staging")))
+			{
+				const auto name=entry.path().filename().string();
+				EXPECT_EQ(name.size(),finished.size()+std::string(".stage-0000-0000-0000-0000").size()) << name;
+				EXPECT_TRUE(name.starts_with(finished+".stage-")) << name;
+			}
+		return present;
 	}
 	static void removeOld(const boost::filesystem::path & root,std::chrono::milliseconds budget=std::chrono::seconds(60))
 	{
@@ -642,14 +677,65 @@ TEST_F(NhArtObsoleteCacheTest, KeepsEverythingItCannotProveToBeOurs)
 
 TEST_F(NhArtObsoleteCacheTest, ContinuesAtTheNextStartWhenTheTimeIsUp)
 {
-	const auto cache=artRoot()/"v1"/finished;
-	putCache(cache);
+	constexpr size_t payloads=3000;
+	putCache(artRoot()/"v1"/finished,payloads,payloads);
 	removeOld(cacheRoot(),std::chrono::milliseconds(0));
-	EXPECT_TRUE(exists(cache/"payload-2"));
-	std::filesystem::remove(native(cache/"payload-2")); // Where an interrupted removal stops.
+	EXPECT_TRUE(olderVersionCanStart(payloads));
+
+	// Whatever moment the time runs out at, an older version never finds a part of the cache.
+	int starts=0;
+	while(exists(artRoot()) && starts<10000)
+	{
+		removeOld(cacheRoot(),std::chrono::milliseconds(++starts));
+		olderVersionCanStart(payloads);
+	}
+	EXPECT_FALSE(exists(artRoot()));
+}
+
+TEST_F(NhArtObsoleteCacheTest, TimeRunningOutHalfwayLeavesOnlyAStage)
+{
+	const auto stage=artRoot()/"v1.staging"/(finished+".stage-dead-0000-0000-beef");
+	putCache(stage,2);
+	putCache(artRoot()/"v1"/finished);
+	std::filesystem::remove(native(stage/"payload-0")); // Where an interrupted removal can stop.
+	EXPECT_TRUE(olderVersionCanStart(3));
 	removeOld(cacheRoot());
 	EXPECT_FALSE(exists(artRoot()));
 }
+
+#ifndef _WIN32
+TEST_F(NhArtObsoleteCacheTest, KilledRemovalNeverLeavesAPartialCache)
+{
+	constexpr size_t payloads=8000;
+	bool halfway=false;
+	for(int attempt=0;attempt<20 && !halfway;++attempt)
+	{
+		putCache(artRoot()/"v1"/finished,payloads,payloads);
+		const auto child=::fork();
+		ASSERT_GE(child,0);
+		if(child==0)
+		{
+			removeOld(cacheRoot());
+			::_exit(0);
+		}
+		// Kill as soon as files begin to disappear.
+		int status=0;
+		while(countFiles(artRoot())>=payloads && ::waitpid(child,&status,WNOHANG)==0)
+			;
+		::kill(child,SIGKILL);
+		::waitpid(child,&status,0);
+
+		const bool present=olderVersionCanStart(payloads);
+		const auto left=countFiles(artRoot());
+		halfway=!present && left>0 && left<payloads;
+		removeOld(cacheRoot());
+		EXPECT_FALSE(exists(artRoot()));
+		boost::filesystem::create_directories(artRoot());
+		boost::filesystem::permissions(artRoot(),boost::filesystem::owner_all);
+	}
+	EXPECT_TRUE(halfway) << "No attempt was killed between the first and the last file";
+}
+#endif
 
 TEST_F(NhArtObsoleteCacheTest, RemovesCachesBelowDeepPaths)
 {
