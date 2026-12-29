@@ -105,7 +105,7 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(startGame(withTown));
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:solmyr")));
 		ASSERT_NO_FATAL_FAILURE(learn(basic, advanced, expert));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::MAGIC_ARROW}) attackerSideHero->addSpellToSpellbook(spell);
@@ -185,14 +185,14 @@ TEST_F(NewHorizonsWisdomRevisionTest, InsightAndArchmageWorkWithoutMetamagicAndS
 TEST_F(NewHorizonsWisdomRevisionTest, SageKnowledgeIsDerivedExactlyOnceAndIntelligenceUsesIt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.intelligence", "new-horizons:wisdom.manaConservation", "new-horizons:wisdom.sage"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 151);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 151);
-	EXPECT_EQ(attackerSideHero->manaLimit(), 196);
-	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->modified[PrimarySkill::KNOWLEDGE], 151);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 12);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 12);
+	EXPECT_EQ(attackerSideHero->manaLimit(), 156);
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->modified[PrimarySkill::KNOWLEDGE], 12);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")), 2, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 101);
-	EXPECT_EQ(attackerSideHero->manaLimit(), 131);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
+	EXPECT_EQ(attackerSideHero->manaLimit(), 130);
 }
 TEST_F(NewHorizonsWisdomRevisionTest, ScholarDiscountUsesVisitingOwnerOnlyAndCeilsEveryResource)
 {
@@ -244,26 +244,26 @@ TEST_F(NewHorizonsWisdomRevisionTest, ScholarDiscountUsesVisitingOwnerOnlyAndCei
 TEST_F(NewHorizonsWisdomRevisionTest, FastingIsVictoryAndNoCastGatedAndCappedToNormalCapacity)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.intelligence", "new-horizons:wisdom.manaFasting"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 13);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, false, false), 0);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, true), 0);
-	setTestSpellPointTotal(attackerSideHero, 130);
+	setTestSpellPointTotal(attackerSideHero, 129);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 1);
-	setTestSpellPointTotal(attackerSideHero, 131);
+	setTestSpellPointTotal(attackerSideHero, 130);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 0);
 }
-TEST_F(NewHorizonsWisdomRevisionTest, MysticismRecoversAtDayStartWithMinimumAndMaximumCaps)
+TEST_F(NewHorizonsWisdomRevisionTest, MysticismDoublesDayStartRecoveryUpToCapacity)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.mysticism"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 41, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 4, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 0);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 5);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 10);
-	setTestSpellPointTotal(attackerSideHero, 100);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 101);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 8);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 20);
+	setTestSpellPointTotal(attackerSideHero, 90);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 100);
 }
 
 TEST_F(NewHorizonsWisdomRevisionTest, ConservationUsesActualGrossSpendFloorAndTwentyPointCap)
