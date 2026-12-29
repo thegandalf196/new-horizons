@@ -30,7 +30,6 @@ constexpr auto FAFNER = "core:fafner";
 constexpr auto JOSEPHINE = "core:josephine";
 constexpr auto HALON = "core:halon";
 constexpr auto CYRA = "core:cyra";
-constexpr auto THANE = "core:thane";
 constexpr auto THEODORUS = "core:theodorus";
 
 /// getJsonKey returns by value; compare the held string, never a view of it.

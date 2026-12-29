@@ -466,7 +466,7 @@ Changes the Spell Power with which affected hero casts spells, after all points
 
 ### SPELL_COST_PERCENTAGE
 
-Changes the Mana cost of combat spells of affected hero. A changed cost rounds up and is at least 1
+Changes the Mana cost of combat spells of affected hero. A changed cost rounds to the nearest whole Mana and is at least 1. A reduction always takes off at least 1 Mana from a spell that costs 3 or more
 
 - subtype: spell school, or none for all spells
 - val: change in percent. Negative values make spells cheaper

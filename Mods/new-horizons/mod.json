@@ -16021,7 +16021,6 @@
 		"new-horizons.muster.externalTargetUsed": "Muster already used at this dwelling",
 		"new-horizons.muster.externalRecruiterNote": "Choose one owned external Core dwelling to reinforce.",
 		"new-horizons.muster.noExternalTargets": "No legal Core recruit is available in this external dwelling.",
-		"new-horizons.conflux.battleTested.victory": "%s gains %d permanent Spell Power from Battle-Tested.",
 		"new-horizons.conflux.goldNose.pickup": "Gold Nose adds %d Gold.",
 		"new-horizons.command.name": "Command",
 		"new-horizons.command.value": "Command %COMMAND%",

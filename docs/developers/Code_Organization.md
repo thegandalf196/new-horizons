@@ -45,15 +45,15 @@ granted bonus, never the perk's name.
 
 ## Hero attributes in rules
 
-A rule with a number per attribute point (damage per Spell Power, Mana per Knowledge, an
-Order's coefficient) asks `heroAttributes::rating`
+A combat formula in C++ is written for a rating, 20 for each point of a New Horizons hero. It asks `heroAttributes::rating`
 (`lib/entities/hero/HeroAttributeScale.h`) and never reads the attribute itself, so that the
-scale those rules are written for is set in one place. Maximum Mana has its own number beside it
-(`knowledgeMana`). `CGHeroInstance::getEffectPower`,
-`manaLimitForKnowledge` and the inputs of Order coefficients rate the attribute already: do
-not rate their result again. Growth, item bonuses, map conditions, comparisons and
+scale those rules are written for is set in one place. Maximum Mana comes from
+`knowledgeMana` beside it, by the captured magic rules. `CGHeroInstance::getEffectPower` and
+`manaLimitForKnowledge` rate the attribute already: do
+not rate their result again. Amounts in JSON are per point, and Orders and Faith count points
+directly. Growth, item bonuses, map conditions, comparisons and
 everything shown to the player stay in points. Attributes added for one cast are points
-too; rate their sum once. Creatures have their own scale. `CI/check_hero_attribute_reads.py`
+too; rate their sum once. Creatures have their own scale and are never multiplied. `CI/check_hero_attribute_reads.py`
 finds direct reads and lists the reviewed ones with their reasons.
 
 ## Combat extension points

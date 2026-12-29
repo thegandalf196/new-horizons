@@ -11,6 +11,20 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 **Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that began them.
 
+- **Hero Attributes are small numbers again.** A hero starts with 6 points in all and gains 1 point at each level.
+  The class decides how likely each Attribute is. The growth window shows those chances. The point of a level is
+  settled when the game begins, so loading a save does not change it.
+- **One point is worth about what twenty were before.** Spells, Orders, Faith, towns and items were fitted to the small
+  numbers. Items and buildings that gave 15 to 20 points now mostly give 1.
+- **Knowledge gives 10 Mana a point, and spells cost about half as much.** A hero recovers 1 Mana a day for each point
+  of Knowledge. Mysticism doubles that, and items that recover Mana add to it.
+- **A hero can have 0 in an Attribute.** Without Knowledge there is no Mana. Without Spell Power only the
+  fixed part of a spell works, and a spell with a duration lasts one round.
+- **Discounts on spells round to the nearest whole Mana.** A discount always takes off at least 1 Mana from a spell
+  that costs 3 or more. No spell becomes free this way.
+- **Four specialties give Attributes by level.** Thane gains 1 Spell Power and 1 Knowledge every 6 levels,
+  Brissa 1 Spell Power every 4, Tiva 1 Knowledge every 4 and Terek 1 of everything every 10. Brissa no longer
+  gains Spell Power from victories.
 - **The first start after an update no longer takes minutes.** The game used to copy its artwork into thousands
   of small files whenever an update changed a picture. On a slow disk that could take up to ten minutes.
   It now reads the artwork straight from its own file, which it still checks at every start. The old copies

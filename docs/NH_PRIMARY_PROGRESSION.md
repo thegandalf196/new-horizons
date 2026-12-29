@@ -27,7 +27,10 @@ in Attack / Defense / Spell Power / Knowledge order.
   rows always come from captured rules, not newly installed defaults.
 - Version 4 requires starting total 6 and growth percentages totaling 100. Each
   level gives one point, rolled by those percentages, so there is no deterministic
-  base formula. The installed classes use this version. Heroes with a level-step
+  base formula. The roll comes from the match, the hero and the level
+  (`lib/callback/HeroLevelDraws.h`), so loading a save and doing other things first
+  gives the same point. A hero created above level 1 gets the points of the levels
+  below by the same rolls. The installed classes use this version. Heroes with a level-step
   specialty add its `primaryPerStep` vector once every `levelStep` levels.
 - Unsupported versions and malformed/nonintegral ratings are rejected.
   Calculations use 64-bit intermediates and the existing primary cap when ratings
@@ -42,10 +45,28 @@ attributes at once, before any of the waiting choices. In a game started before
 0.95.0-beta.1, which still rolls for Skills, a Skill rank chosen for an earlier
 level therefore counts from the next level gained.
 
+A specialty that raises an attribute adds points every so many levels
+(`PrimaryByLevel`). They follow from the hero's level and are never stored.
+
 Class IDs and displayed names are different concerns: Tower core:alchemist is
 Battle Mage, Stronghold core:battlemage is Shaman, Conflux core:planeswalker
 is Avatar and Rampart core:ranger is Warden; Solmyr is a Wizard.
 Prototype class changes do not prove that historical class identity was captured.
+
+## The scale of a point
+
+A class starts with six points and gains one a level, so attributes are small
+numbers. Most combat formulas in C++ are written for a rating: a New Horizons hero has
+`RATING_PER_POINT` (20) of it for each point. `heroAttributes::rating` is the only place that
+multiplies. The amounts in JSON are written per point. Orders and Faith count
+points directly. A hero of the original rules is not multiplied, and neither is the
+spell power of a creature. A creature's unit of power counts for half a hero's
+point in the coefficients of direct damage. `CI/check_hero_attribute_reads.py`
+finds code that reads an attribute without the scale.
+
+A point of Knowledge gives 10 maximum Mana and recovers 1 Mana a day. Without
+Knowledge a hero holds no Mana. Without Spell Power only the fixed part of a spell
+works, and a timed spell lasts one round.
 
 ## Source and regression ownership
 
