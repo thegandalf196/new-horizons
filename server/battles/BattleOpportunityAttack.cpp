@@ -222,8 +222,7 @@ bool BattleActionProcessor::commitWalkSegmentWithOpportunityAttacks(const CBattl
 		}
 		if(provokesOpportunityAttacks)
 		{
-			const auto * cursorOccupant = battle.battleGetUnitByPos(cursor, true);
-			const bool cursorOccupiedByOther = cursorOccupant && cursorOccupant->unitId() != currentUnit->unitId();
+			const bool cursorOccupiedByOther = newHorizonsOpportunityAttack::sharesFootprint(battle, *currentUnit, cursor);
 			const auto provokers = newHorizonsOpportunityAttack::provokersOnLeave(
 				battle, *currentUnit, cursor, stepHex, alreadyStruck, crossesOccupied);
 			if(provokers.empty() && !cursorOccupiedByOther && newHorizonsOpportunityAttack::shedsTail(

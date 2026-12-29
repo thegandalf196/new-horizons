@@ -128,6 +128,15 @@ bool pathCrossesOccupiedHex(const CBattleInfoCallback & battle, const battle::Un
 	return false;
 }
 
+bool sharesFootprint(const CBattleInfoCallback & battle, const battle::Unit & mover, BattleHex position)
+{
+	return std::ranges::any_of(mover.getHexes(position), [&](const BattleHex & hex)
+	{
+		const auto * occupant = hex.isAvailable() ? battle.battleGetUnitByPos(hex, true) : nullptr;
+		return occupant && occupant->unitId() != mover.unitId();
+	});
+}
+
 bool threatensFrom(const CBattleInfoCallback & battle, const battle::Unit & threatener,
 	const battle::Unit & mover, BattleHex moverPos)
 {

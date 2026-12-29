@@ -85,9 +85,8 @@ const OpportunityTolls::Way & OpportunityTolls::way(BattleHex destination)
 			reached.lost = ways[hex.toInt()].lost;
 			reached.struck = ways[hex.toInt()].struck;
 		}
-		// A step out of a hex shared with another unit draws nothing, as on the server.
-		const auto * under = passesUnits ? view.battleGetUnitByPos(hex, true) : nullptr;
-		if(!under || under->unitId() == mover.unitId())
+		// A step out of a place shared with another unit draws nothing, as on the server.
+		if(!passesUnits || !newHorizonsOpportunityAttack::sharesFootprint(view, mover, hex))
 			for(const auto & [enemy, damage] : strikesOnLeaving(hex, *next))
 				if(std::find(reached.struck.begin(), reached.struck.end(), enemy) == reached.struck.end())
 				{

@@ -9,6 +9,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **A two-hex creature no longer gets stuck on top of another.** With Shroud of Malassa or
+  Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
+  still on another unit, and that unit could then not be attacked. A creature now draws no attack of
+  opportunity until all of it is clear of the unit it walks through.
+
 ## 0.97.0-beta.4 — Released 2026-12-29
 
 A Two-Step Lobby, Three Difficulty Choices and Tournaments on Random Maps

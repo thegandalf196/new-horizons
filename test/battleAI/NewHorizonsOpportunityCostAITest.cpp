@@ -12,6 +12,8 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsOpportunityAttack.h"
+#include "../../lib/battle/NewHorizonsShroud.h"
+#include "../../lib/battle/NewHorizonsStun.h"
 #include "../../lib/battle/ReachabilityInfo.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/callback/AIFactory.h"
@@ -254,6 +256,31 @@ TEST_F(NewHorizonsOpportunityCostAITest, ExemptMoversAndSpentThreatsCostNothing)
 	EXPECT_EQ(tolls(*swords, swordReach).to(away).value, 0);
 	// Staying costs nothing either way.
 	EXPECT_EQ(tolls(*swords, swordReach).to(swords->getPosition()).value, 0);
+}
+
+TEST_F(NewHorizonsOpportunityCostAITest, AWideStackPaysNothingToLeaveAPlaceItSharesWithAnotherUnit)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const int shroud = SecondarySkill::decode(std::string(newHorizonsShroud::SKILL_ID));
+	ASSERT_GE(shroud, 0);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(shroud), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	const BattleHex between(5, 5);
+	const BattleHex astride(6, 5);
+	const BattleHex clear(7, 5);
+	auto * cavaliers = place(BattleSide::ATTACKER, "core:cavalier", BattleHex(4, 5), 30);
+	auto * bystander = place(BattleSide::DEFENDER, "core:pikeman", between, 20);
+	auto * dendroids = place(BattleSide::DEFENDER, "core:dendroidGuard", astride.cloneInDirection(BattleHex::TOP_RIGHT), 3);
+	ASSERT_TRUE(cavaliers && bystander && dendroids);
+	bystander->addNewBonus(std::make_shared<Bonus>(newHorizonsStun::marker()));
+	const auto reach = callback->getBattle(BattleID(0))->getReachability(cavaliers);
+	ASSERT_EQ(reach.predecessors[clear.toInt()], astride);
+	auto priced = tolls(*cavaliers, reach);
+	EXPECT_EQ(priced.to(clear).value, 0) << "the server lets them step off the bystander unharmed";
+	EXPECT_GT(priced.to(BattleHex(8, 5)).value, 0) << "the Dendroids strike as they go on";
+	battle()->activeStack = cavaliers->unitId();
+	ASSERT_TRUE(submit(BattleAction::makeMove(cavaliers, clear)));
+	EXPECT_EQ(dendroids->opportunityAttacksUsed, 0);
+	EXPECT_EQ(cavaliers->getPosition(), clear);
 }
 
 TEST_F(NewHorizonsOpportunityCostAITest, AttacksFromAHexReachedWithoutProvoking)
