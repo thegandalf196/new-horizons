@@ -31,6 +31,13 @@ TournamentSettings readTournament(const JsonNode & source)
 	};
 	result.even = limits(source["even"]);
 	result.ahead = limits(source["ahead"]);
+	const auto & returning = source["heroReturns"];
+	result.returnRatio = returning["guardRatio"].Float();
+	result.returnRatioBeforeFight = returning["ratioBeforeFight"].Float();
+	result.returnDays = static_cast<int>(returning["daysBeforeFight"].Integer());
+	const auto & lost = source["heroLost"];
+	result.smallArmy = lost["smallArmy"].Float();
+	result.smallArmyRatio = lost["smallArmyRatio"].Float();
 	result.rivalStrength = source["rivalStrength"].Float();
 	result.rivalHero = source["rivalHero"].Float();
 	result.huntDays = source["huntDays"].Float();

@@ -149,6 +149,11 @@ struct TournamentSettings
 		double reachMargin = 1; ///< takes the place of the safety setting of that name
 	};
 	Limits even, ahead;        ///< `ahead` while this side has won more fights
+	double returnRatio = 1;    ///< limits a guard where a beaten hero returns without its army
+	double returnRatioBeforeFight = 1;
+	int returnDays = 0;        ///< before a fight the second one counts
+	double smallArmy = 0;      ///< where the hero is lost, an army below this
+	double smallArmyRatio = 1; ///< takes on a guard of this share of its power at most
 	double rivalStrength = 1;  ///< an enemy army counts for so many times its estimate when the hero keeps out of its way
 	double rivalHero = 0;      ///< worth of beating the rival's hero outside a scheduled fight
 	double huntDays = 0;       ///< when it is no further away than this

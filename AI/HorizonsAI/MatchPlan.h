@@ -17,11 +17,13 @@ class Strategy;
 /// everything is weighed as in any other match. The numbers are the "tournament" settings of adventure.json.
 ///
 /// A scheduled fight costs nothing: both sides are restored after it. So the army on the morning of a fight is what
-/// counts, and what pays later than the last fight does not. The one hero must live: with it the match is lost.
+/// counts, and what pays later than the last fight does not. A beaten hero costs the match, or, where heroes return from
+/// neutral troops, the army: shortly before a fight that is nearly the same.
 class DLL_LINKAGE MatchPlan
 {
 	int today = 0, fightDay = 0, lastDay = 0;
 	bool ahead = false;
+	bool heroReturns = false;
 	PlayerColor rival = PlayerColor::NEUTRAL;
 public:
 	static std::optional<MatchPlan> read(const CCallback & cb);
@@ -30,8 +32,8 @@ public:
 	int daysToFight() const { return fightDay - today; }
 	int daysToLastFight() const { return lastDay - today; }
 
-	/// The share of the hero's power a guard, or the rival's hero, may have at most.
-	double acceptRatio(bool rivalHero) const;
+	/// The share of the hero's power a guard, or the rival's hero, may have at most. A forecast is least certain for a small `army`.
+	double acceptRatio(double army, bool rivalHero) const;
 	double caution() const;
 	/// Share of its worth that something paying evenly over so many days keeps until the last fight.
 	double payoff(double days) const;

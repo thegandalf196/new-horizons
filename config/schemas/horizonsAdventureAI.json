@@ -217,7 +217,7 @@
 		},
 		"tournament" : {
 			"type" : "object",
-			"required" : [ "even", "ahead", "rivalStrength", "rivalHero", "huntDays", "rivalTown", "lastTown", "growthWeight", "growth", "income", "troopLimit", "troopShare", "spareDays", "urgentShare", "spellPointShare", "troopDays", "hallDays", "authorityWorth" ],
+			"required" : [ "even", "ahead", "heroReturns", "heroLost", "rivalStrength", "rivalHero", "huntDays", "rivalTown", "lastTown", "growthWeight", "growth", "income", "troopLimit", "troopShare", "spareDays", "urgentShare", "spellPointShare", "troopDays", "hallDays", "authorityWorth" ],
 			"additionalProperties" : false,
 			"properties" : {
 				"even" : {
@@ -238,6 +238,25 @@
 						"guardRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 						"rivalRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
 						"reachMargin" : { "type" : "number", "minimum" : 0, "maximum" : 2 }
+					}
+				},
+				"heroReturns" : {
+					"type" : "object",
+					"required" : [ "guardRatio", "ratioBeforeFight", "daysBeforeFight" ],
+					"additionalProperties" : false,
+					"properties" : {
+						"guardRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+						"ratioBeforeFight" : { "type" : "number", "minimum" : 0, "maximum" : 1 },
+						"daysBeforeFight" : { "type" : "integer", "minimum" : 0 }
+					}
+				},
+				"heroLost" : {
+					"type" : "object",
+					"required" : [ "smallArmy", "smallArmyRatio" ],
+					"additionalProperties" : false,
+					"properties" : {
+						"smallArmy" : { "type" : "number", "minimum" : 0 },
+						"smallArmyRatio" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
 					}
 				},
 				"rivalStrength" : { "type" : "number", "minimum" : 1 },

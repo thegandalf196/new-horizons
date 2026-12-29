@@ -25,15 +25,20 @@ std::optional<MatchPlan> MatchPlan::read(const CCallback & cb)
 	plan.fightDay = std::max(*next, plan.today + 1);
 	plan.lastDay = std::max(match->getDays().back(), plan.fightDay);
 	plan.rival = match->rivalOf(*player);
+	plan.heroReturns = match->heroesReturn();
 	plan.ahead = match->wins(*player) > match->wins(plan.rival);
 	return plan;
 }
 
-double MatchPlan::acceptRatio(bool rivalHero) const
+double MatchPlan::acceptRatio(double army, bool rivalHero) const
 {
 	const auto & settings = adventureSettings().tournament;
 	const auto & limits = ahead ? settings.ahead : settings.even;
-	return rivalHero ? limits.rivalRatio : limits.guardRatio;
+	if(rivalHero)
+		return limits.rivalRatio;
+	if(heroReturns)
+		return std::min(limits.guardRatio, daysToFight() <= settings.returnDays ? settings.returnRatioBeforeFight : settings.returnRatio);
+	return army < settings.smallArmy ? std::min(limits.guardRatio, settings.smallArmyRatio) : limits.guardRatio;
 }
 
 double MatchPlan::caution() const

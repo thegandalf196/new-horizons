@@ -103,9 +103,9 @@ double Strategy::experienceWorth(const CGHeroInstance & hero) const
 	return settings.experiencePoint * (hero.id == leading ? 1 : settings.escortExperience) * (tournament ? settings.tournament.growthWeight : 1);
 }
 
-double Strategy::acceptRatio(bool rivalHero) const
+double Strategy::acceptRatio(double army, bool rivalHero) const
 {
-	return tournament ? tournament->acceptRatio(rivalHero) : adventureSettings().fights.acceptRatio;
+	return tournament ? tournament->acceptRatio(army, rivalHero) : adventureSettings().fights.acceptRatio;
 }
 
 double Strategy::troopLimit() const
@@ -303,9 +303,9 @@ void demand(CCallback & cb, Goal & goal, const CGObjectInstance & object, const 
 	const double cautious = requiredPower(guard.expected, guard.largest, settings.powerMargin, settings.expectedMargin);
 	goal.required = patient ? settings.expectedMargin * guard.expected : cautious;
 	goal.overdue = patient && power < cautious;
-	// Where the match is lost with the hero, the planner refuses a close fight, and so does the goal.
+	// Where the hero is the match, the planner refuses a close fight, and so does the goal.
 	if(match)
-		goal.required = std::max(goal.required, std::max(guard.expected, guard.risk) / std::max(0.01, match->acceptRatio(match->holdsRivalHero(cb, object))));
+		goal.required = std::max(goal.required, std::max(guard.expected, guard.risk) / std::max(0.01, match->acceptRatio(fieldStrength(carrier->hero), match->holdsRivalHero(cb, object))));
 	goal.carrier = carrier->hero.id;
 	goal.held = power;
 	goal.status = goal.held >= goal.required ? Goal::Status::ACCEPTED : Goal::Status::SHORT_OF_POWER;

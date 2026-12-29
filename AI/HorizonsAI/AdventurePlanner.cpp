@@ -258,7 +258,7 @@ std::optional<Candidate> objectCandidate(const CGObjectInstance & obj, double re
 	if(danger > 0)
 		logAi->trace("HorizonsAI guard choice hero %d objective %d kind %d at %s reward %.0f days %.2f danger %.0f projected loss %.0f safety ratio %.2f",
 			hero.id.getNum(),obj.id.getNum(),obj.ID.getNum(),pos.toString(),reward,path.lastNode().getCost(),danger,loss,ratio);
-	const double limit = strategy.acceptRatio(decisive);
+	const double limit = strategy.acceptRatio(strength, decisive);
 	// Where the hero is the match, a hidden number counts at the upper end of its band.
 	if(ratio >= limit || (strategy.match() && risk >= limit * heroPower)) return {};
 	// Whoever gets there first helps the enemy, and a long march ends somewhere else than it was planned for.
@@ -661,7 +661,7 @@ std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero
 					second = std::move(option);
 			}
 		}
-		scoreContinuations(options,strength,multiplier,strategy.acceptRatio());
+		scoreContinuations(options,strength,multiplier,strategy.acceptRatio(strength));
 		if(!defending)
 		{
 			if(auto scout = exploreFrontiers(cb, hero, paths, campaign,

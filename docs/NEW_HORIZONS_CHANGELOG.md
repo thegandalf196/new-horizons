@@ -90,6 +90,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The computer judges neutral armies better.** Its estimate now rests on about 60,000 fights
   and covers every creature. Faeries and Sprites count for half as much again as before. Before it
   attacks a wandering army, it learns the exact number, as you do when you are asked.
+- **The computer risks its tournament hero less.** It leaves neutral armies alone that are too
+  strong for its hero, and keeps a wider margin in the last week before a fight, or with a
+  small army when a beaten hero would be lost.
 
 ### Interface
 

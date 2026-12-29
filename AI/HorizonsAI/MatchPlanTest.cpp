@@ -20,10 +20,11 @@ protected:
 
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override { info.extraOptionsInfo.tournament = request; }
 
-	void schedule(std::vector<int32_t> days)
+	void schedule(std::vector<int32_t> days, bool heroReturns = true)
 	{
 		request = tournament::Request();
 		request->days = std::move(days);
+		request->heroReturns = heroReturns;
 	}
 
 	/// Red's archers near a town with a garrison, blue far away.
@@ -44,7 +45,7 @@ TEST_F(HorizonsMatchPlan, withoutTheModeEverythingIsWeighedAsUsual)
 	horizons::Strategy strategy;
 	strategy.reconsider(*cb);
 	EXPECT_EQ(strategy.match(), nullptr);
-	EXPECT_EQ(strategy.acceptRatio(), horizons::adventureSettings().fights.acceptRatio);
+	EXPECT_EQ(strategy.acceptRatio(1000), horizons::adventureSettings().fights.acceptRatio);
 	EXPECT_EQ(strategy.weigh(Obj::MINE), 1);
 	EXPECT_EQ(strategy.weigh(Obj::ARTIFACT), 1);
 	EXPECT_EQ(strategy.troopLimit(), 6000);
@@ -52,7 +53,7 @@ TEST_F(HorizonsMatchPlan, withoutTheModeEverythingIsWeighedAsUsual)
 
 TEST_F(HorizonsMatchPlan, thePlanCountsTheDaysAndGetsMoreCarefulWhenAhead)
 {
-	schedule({4, 8, 12});
+	schedule({4, 8, 12}, false);
 	const auto cb = play(realm());
 	gameState()->day = 1;
 	const auto even = horizons::MatchPlan::read(*cb);
@@ -67,8 +68,37 @@ TEST_F(HorizonsMatchPlan, thePlanCountsTheDaysAndGetsMoreCarefulWhenAhead)
 	const auto ahead = horizons::MatchPlan::read(*cb);
 	ASSERT_TRUE(ahead);
 	EXPECT_EQ(ahead->daysToFight(), 4);
-	EXPECT_LT(ahead->acceptRatio(false), even->acceptRatio(false));
+	EXPECT_LT(ahead->acceptRatio(10000, false), even->acceptRatio(10000, false));
 	EXPECT_GT(ahead->caution(), even->caution());
+}
+
+TEST_F(HorizonsMatchPlan, aGuardIsLimitedByWhatADefeatCosts)
+{
+	for(const bool returns : {false, true})
+	{
+		TearDown();
+		SetUp();
+		schedule({10, 20, 30}, returns);
+		const auto cb = play(realm());
+		const auto limit = [&](int day, double army)
+		{
+			gameState()->day = day;
+			return horizons::MatchPlan::read(*cb)->acceptRatio(army, false);
+		};
+		if(returns)
+		{
+			EXPECT_DOUBLE_EQ(limit(1, 3000), 0.5) << "the army alone is at stake";
+			EXPECT_DOUBLE_EQ(limit(2, 30000), 0.5);
+			EXPECT_DOUBLE_EQ(limit(3, 30000), 0.4) << "seven days are left to make up for it";
+			EXPECT_DOUBLE_EQ(limit(9, 3000), 0.4);
+		}
+		else
+		{
+			EXPECT_DOUBLE_EQ(limit(1, 4999), 0.4);
+			EXPECT_DOUBLE_EQ(limit(9, 5000), 0.6);
+		}
+		EXPECT_DOUBLE_EQ(horizons::MatchPlan::read(*cb)->acceptRatio(3000, true), 0.7) << "the rival's hero decides the match";
+	}
 }
 
 /// The band 20 to 49 is expected to be 35. Standing before the army, the hero learns the number first, as a person would.

@@ -362,6 +362,12 @@
 		// place of the one under "safety". The second set counts while this side has won more fights.
 		"even" : { "guardRatio" : 0.6, "rivalRatio" : 0.7, "reachMargin" : 1.5 },
 		"ahead" : { "guardRatio" : 0.5, "rivalRatio" : 0.6, "reachMargin" : 2 },
+		// Where a hero beaten by neutral troops returns without its army, a guard may have "guardRatio" at most, and in the
+		// last days before a fight "ratioBeforeFight": an army lost then is nearly a fight lost.
+		"heroReturns" : { "guardRatio" : 0.5, "ratioBeforeFight" : 0.4, "daysBeforeFight" : 7 },
+		// Where it is lost and the match with it, an army of less than "smallArmy" takes on only so much. Of 131 heroes lost
+		// in 51800 fights under 0.6, 69 led such an army.
+		"heroLost" : { "smallArmy" : 5000, "smallArmyRatio" : 0.4 },
 		// Where the hero keeps out of an enemy's way, that army counts for so many times its estimate.
 		"rivalStrength" : 1.2,
 		// Beating the rival's hero on the map wins the match. It is hunted when it can be caught within so many days.
