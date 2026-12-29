@@ -12,8 +12,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 **Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that began them.
 
 - **Hero Attributes are small numbers again.** A hero starts with 6 points in all and gains 1 point at each level.
-  The class decides how likely each Attribute is. The growth window shows those chances. The point of a level is
-  settled when the game begins, so loading a save does not change it.
+  The class decides how likely each Attribute is. Click the class name in the hero window to see the class's chances
+  for Attributes and Skills. The point of a level is settled when the game begins, so loading a save does not change it.
 - **One point is worth about what twenty were before.** Spells, Orders, Faith, towns and items were fitted to the small
   numbers. Items and buildings that gave 15 to 20 points now mostly give 1.
 - **Knowledge gives 10 Mana a point, and spells cost about half as much.** A hero recovers 1 Mana a day for each point
