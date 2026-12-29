@@ -129,6 +129,12 @@ protected:
 		gameHandler->sendAndApply(effect);
 		ASSERT_GT(active->getMovementRange(), speed);
 	}
+	/// One refusal: the rule that was broken, then who asked for which action.
+	std::vector<std::string> refusalLog(const std::string & reason, const BattleAction & action) const
+	{
+		const auto * actor = action.isUnitAction() ? battle()->battleGetStackByID(action.stackNumber, false) : nullptr;
+		return {reason, "Refused battle action of " + (actor ? actor->nodeName() : std::string("the hero")) + ": " + action.toString()};
+	}
 	/// `reprompt`: the active stack is prompted again (ACTION_REJECTED). A stale
 	/// unit action answers an earlier prompt and must not be re-prompted.
 	void expectLiveRefusal(const BattleAction & action, const std::string & expectedReason, bool reprompt = true)
@@ -150,7 +156,7 @@ protected:
 			EXPECT_EQ(server.stackActivations.size(), activations);
 		}
 		EXPECT_EQ(admissionState(*battle()), state);
-		EXPECT_EQ(errors.messages(), std::vector<std::string>{expectedReason});
+		EXPECT_EQ(errors.messages(), refusalLog(expectedReason, action));
 	}
 	void sameRejectedActivation(size_t starts, size_t activations, uint32_t activeId)
 	{
@@ -195,17 +201,21 @@ TEST_F(BattleResultActionAdmissionTest, StaleAnswerToReplacedPromptDoesNotLeaveC
 	ASSERT_NE(other, units.end());
 	std::deque<uint32_t> prompts{(*other)->unitId(), id};
 	size_t seen = server.stackActivations.size();
+	BattleAction staleAnswer;
 	AdmissionErrorCapture errors;
 	for(int answer = 0; answer < 12 && !prompts.empty(); ++answer)
 	{
 		const auto * stack = battle()->getStack(prompts.front(), false);
 		prompts.pop_front();
 		ASSERT_NE(stack, nullptr);
-		submit(BattleAction::makeDefend(stack), battle()->battleGetActionController(stack));
+		const auto action = BattleAction::makeDefend(stack);
+		if(answer == 0)
+			staleAnswer = action;
+		submit(action, battle()->battleGetActionController(stack));
 		for(; seen < server.stackActivations.size(); ++seen)
 			prompts.push_back(server.stackActivations[seen].stack);
 	}
-	EXPECT_EQ(errors.messages(), std::vector<std::string>{"Can not make actions - stack is not active!"});
+	EXPECT_EQ(errors.messages(), refusalLog("Can not make actions - stack is not active!", staleAnswer));
 	EXPECT_EQ(prompts.size(), 1u) << "exactly the current prompt is outstanding";
 	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
 	if(!prompts.empty())
