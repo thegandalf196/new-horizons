@@ -3,6 +3,7 @@
 #include "BattleWindow.h"
 #include "BattleInterface.h"
 #include "HeroInfoWindow.h"
+#include "NewHorizonsOrderPresentation.h"
 #include "PassiveFactionSkillPresentation.h"
 #include "CurrentFactionSkillPresentation.h"
 #include "DoubleCastCue.h"
@@ -163,6 +164,16 @@ std::vector<CombatStatusEntry> heroSkillStatuses(const CGHeroInstance * hero,
 	}
 	return entries;
 }
+
+/// Both armies know the stance of the other; its numbers show only while the hero is known.
+CombatStatusEntry stanceStatus(const CBattleInfoCallback & battle, BattleSide side)
+{
+	const auto stance = battle.battleGetStance(side);
+	if(stance == HeroCommand::NONE)
+		return {};
+	return {{}, newHorizonsOrderPresentation::text("badge.stance"), newHorizonsOrderPresentation::name(stance),
+		newHorizonsOrderPresentation::help(stance, battle.battleGetCommandValues(side, stance))};
+}
 }
 
 void BattleWindow::refreshHeroBattleStatus(BattleSide side)
@@ -190,6 +201,8 @@ void BattleWindow::refreshHeroBattleStatus(BattleSide side)
 		: HeroActionAllowanceState::Counts{};
 	const bool normalHeroActionAvailable = showNormalHeroAction && actionCounts.heroActions > 0;
 
+	const auto stance = stanceStatus(*battleCallback, side);
+
 	const auto panel = side == BattleSide::ATTACKER ? attackerHeroWindow : defenderHeroWindow;
 	if(panel)
 	{
@@ -202,12 +215,12 @@ void BattleWindow::refreshHeroBattleStatus(BattleSide side)
 					newHorizonsCartEffects::reliquarySpellPower(*battleCallback, *visibleHero);
 			panel->update(info);
 		}
-		panel->setBattleStatus(entries, normalHeroActionAvailable, showNormalHeroAction);
+		panel->setBattleStatus(entries, normalHeroActionAvailable, showNormalHeroAction, stance);
 	}
 
 	const auto statusArea = side == BattleSide::ATTACKER ? attackerHeroStatus : defenderHeroStatus;
 	if(statusArea)
-		statusArea->setStatus(entries, normalHeroActionAvailable, showNormalHeroAction);
+		statusArea->setStatus(entries, normalHeroActionAvailable, showNormalHeroAction, stance);
 }
 
 int BattleWindow::heroBattleStatusHeight(BattleSide side) const

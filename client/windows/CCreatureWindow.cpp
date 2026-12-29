@@ -906,7 +906,7 @@ void CStackWindow::initSections()
 	{
 		activeSpellsSection = std::make_shared<ActiveSpellsSection>(this, pos.h);
 		pos.h += activeSpellsSection->pos.h;
-		if(!newHorizonsOrderIndicators::activeOrderIndicators(info->stack).empty())
+		if(!newHorizonsOrderIndicators::indicators(info->stack).empty())
 			orderIndicatorsSection = std::make_shared<OrderIndicatorsSection>(this, 177, info->stack);
 	}
 

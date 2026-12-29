@@ -68,17 +68,20 @@ class HeroBattleStatusArea : public CIntObject
 	bool hasVisibleStatus = false;
 	bool normalHeroActionAvailable = false;
 	bool showNormalHeroAction = false;
+	CombatStatusEntry stance; ///< label, name and help; empty when there is none
 	std::string statusbarText;
 	std::string helpText;
 	bool renderDuringShow = true;
 
 	void refreshContents();
+	void addPanel(const std::string & title, const std::string & value, const ColorRGBA & valueColor);
+	void addHelp(const std::string & statusbar, const std::string & help);
 	void addFramedBackground(const Rect & bounds);
 
 public:
 	HeroBattleStatusArea(const Point & position);
 	void setStatus(const std::vector<CombatStatusEntry> & entries,
-		bool normalHeroActionAvailable, bool showNormalHeroAction);
+		bool normalHeroActionAvailable, bool showNormalHeroAction, const CombatStatusEntry & stance);
 	int statusHeight() const;
 	void setRenderDuringShow(bool value);
 	void hover(bool on) override;
@@ -104,7 +107,7 @@ public:
 	void initializeData(const InfoAboutHero & hero);
 	void update(const InfoAboutHero & updatedInfo);
 	void setBattleStatus(const std::vector<CombatStatusEntry> & entries,
-		bool normalHeroActionAvailable, bool showNormalHeroAction);
+		bool normalHeroActionAvailable, bool showNormalHeroAction, const CombatStatusEntry & stance);
 	int battleStatusHeight() const;
 	void setBattleStatusRenderDuringShow(bool value);
 };
