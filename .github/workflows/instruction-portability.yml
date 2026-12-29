@@ -57,6 +57,7 @@ jobs:
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_bonus_list_lifetimes.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_unit_state_writes.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_damage_producers.py
+          "$PYTHON" -B -m unittest discover -s tools/tests -p test_hero_attribute_reads.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_class_key_mismatches.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_window_escape.py
           "$PYTHON" -B -m unittest discover -s tools/tests -p test_pointer_order.py
@@ -125,6 +126,7 @@ jobs:
           "$PYTHON" -B CI/check_bonus_list_lifetimes.py
           "$PYTHON" -B CI/check_unit_state_writes.py
           "$PYTHON" -B CI/check_damage_producers.py
+          "$PYTHON" -B CI/check_hero_attribute_reads.py
           "$PYTHON" -B CI/check_attack_state_writers.py
           "$PYTHON" -B CI/check_class_key_mismatches.py
           "$PYTHON" -B CI/check_window_escape.py

@@ -43,6 +43,19 @@ granted bonus, never the perk's name.
 - Content is authored in `config/` and regenerated into
   `Mods/new-horizons/mod.json` with `tools/update-new-horizons-module.py`.
 
+## Hero attributes in rules
+
+A rule with a number per attribute point (damage per Spell Power, Mana per Knowledge, an
+Order's coefficient) asks `heroAttributes::rating`
+(`lib/entities/hero/HeroAttributeScale.h`) and never reads the attribute itself, so that the
+scale those rules are written for is set in one place. Maximum Mana has its own number beside it
+(`knowledgeMana`). `CGHeroInstance::getEffectPower`,
+`manaLimitForKnowledge` and the inputs of Order coefficients rate the attribute already: do
+not rate their result again. Growth, item bonuses, map conditions, comparisons and
+everything shown to the player stay in points. Attributes added for one cast are points
+too; rate their sum once. Creatures have their own scale. `CI/check_hero_attribute_reads.py`
+finds direct reads and lists the reviewed ones with their reasons.
+
 ## Combat extension points
 
 | Need | Where |

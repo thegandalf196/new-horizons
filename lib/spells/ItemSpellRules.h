@@ -14,8 +14,9 @@ namespace spells { class Caster; class Spell; }
 /// Rules that look back ("the first spell", "the second time") read the completed casts of the battle.
 namespace itemSpellRules
 {
-/// Spell Power of the hero for this spell: points for its School, then the shares of the battle.
-DLL_LINKAGE int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower);
+/// Rating (entities/hero/HeroAttributeScale.h) of the hero's Spell Power for this spell: points for
+/// its School are added first, and the shares of the battle are taken from the rating of the sum.
+DLL_LINKAGE int32_t spellPowerRating(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower);
 
 /// Whether the item that strengthens the first spell of a battle still waits for it.
 DLL_LINKAGE bool firstSpellWaits(const IBonusBearer & hero);

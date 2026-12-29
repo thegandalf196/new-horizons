@@ -28,6 +28,7 @@
 #include "../entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include "../entities/hero/NewHorizonsHerbalSurgeon.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HeroAttributeScale.h"
 
 namespace newHorizonsMagic
 {
@@ -60,9 +61,9 @@ void adjustFactionDamagePreview(SpellEffectPreview & result, const CGHeroInstanc
 int initialSpellPower(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback * callback)
 {
 	const int power = std::max(0, hero.getEffectPower(&spell));
-	return power + (callback ? brimstoneSpellPowerBonus(hero, *callback)
+	return power + (callback ? heroAttributes::rating(hero, brimstoneSpellPowerBonus(hero, *callback)
 		+ metamagicDoubleCast::crescendoSpellPower(hero, *callback)
-		+ newHorizonsCartEffects::reliquarySpellPower(*callback, hero) : 0);
+		+ newHorizonsCartEffects::reliquarySpellPower(*callback, hero)) : 0);
 }
 
 

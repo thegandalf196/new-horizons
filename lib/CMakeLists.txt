@@ -815,6 +815,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsRetainedSpecialtyArtwork.cpp
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
+	entities/hero/HeroAttributeScale.cpp
 	entities/hero/HeroStartingProjection.cpp
 	entities/hero/NewHorizonsLeadership.cpp
 	entities/hero/FightingTroops.cpp
@@ -2052,6 +2053,7 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsRuleValidation.h
 	entities/hero/NewHorizonsSkillSpecialtyMarker.h
 	entities/hero/NewHorizonsSkillSpecialtyRules.h
+	entities/hero/HeroAttributeScale.h
 	entities/hero/HeroStartingProjection.h
 	entities/hero/NewHorizonsStartingPerks.h
 	entities/hero/NewHorizonsLeadership.h

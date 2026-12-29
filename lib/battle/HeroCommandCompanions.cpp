@@ -8,6 +8,7 @@
 #include "NewHorizonsWarfare.h"
 #include "HeroCommandCoefficient.h"
 #include "HeroCommandCoefficientMath.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "OrderFormation.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../IGameSettings.h"
@@ -63,7 +64,7 @@ int secondWindPercent(const CGHeroInstance & hero,
 	if(newHorizonsWarfare::enabled(&hero))
 	{
 		return orderFormation::secondWindPercent(hero.getHeroOrderRules(),
-			hero.getPrimSkillLevel(PrimarySkill::ATTACK), hero.getPrimSkillLevel(PrimarySkill::DEFENSE), orderFormation::command(hero),
+			heroAttributes::rating(hero, PrimarySkill::ATTACK), heroAttributes::rating(hero, PrimarySkill::DEFENSE), orderFormation::command(hero),
 			leadershipEfficiencyPercent(hero, divineMandateEfficiencyBonusPercent), crownAndAltar);
 	}
 	int64_t leadership = 0;
@@ -107,7 +108,7 @@ double combinedArmsFlankPercent(const JsonNode & meleeDamageFormula, const CGHer
 {
 	if(!hasCombinedArms(&hero))
 		return 0;
-	const double attackFactor = static_cast<double>(hero.getPrimSkillLevel(PrimarySkill::ATTACK))
+	const double attackFactor = static_cast<double>(heroAttributes::rating(hero, PrimarySkill::ATTACK))
 		* attributeEfficiencyPercent(hero, PrimarySkill::ATTACK,
 			divineMandateEfficiencyBonusPercent, true) / 100.0;
 	return coefficientMath::boundedCoefficientComponent(meleeDamageFormula["attack"].Float(), attackFactor) / 2.0;

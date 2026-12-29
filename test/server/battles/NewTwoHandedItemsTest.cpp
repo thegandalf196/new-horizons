@@ -220,7 +220,7 @@ TEST_F(NewTwoHandedItemsTest, HalberdAnswersWhileHolding)
 TEST_F(NewTwoHandedItemsTest, ThinMoonShinesOnTheFirstSpell)
 {
 	wear("new-horizons:thinMoonStaff");
-	const auto power = [this] { return itemSpellRules::spellPower(*attackerSideHero, *spell("core:magicArrow"), 50); };
+	const auto power = [this] { return itemSpellRules::spellPowerRating(*attackerSideHero, *spell("core:magicArrow"), 50); };
 	EXPECT_EQ(power(), 70);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*attackerSideHero), 2500);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*defenderSideHero), 0);

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "ConsecratedArms.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../entities/hero/HomelandRegalia.h"
 #include "../json/JsonNode.h"
 #include <algorithm>
@@ -68,8 +69,8 @@ Policy capturePolicy(const CGHeroInstance * hero)
 
 int actualFaith(const CGHeroInstance & hero)
 {
-	const int64_t faith = int64_t{hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER)}
-		+ hero.getPrimSkillLevel(PrimarySkill::KNOWLEDGE);
+	const int64_t faith = int64_t{heroAttributes::rating(hero, PrimarySkill::SPELL_POWER)}
+		+ heroAttributes::rating(hero, PrimarySkill::KNOWLEDGE);
 	return static_cast<int>(std::clamp<int64_t>(faith, 0, std::numeric_limits<int>::max() - 200));
 }
 

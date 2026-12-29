@@ -12,6 +12,7 @@
 #include "../battle/QuickStudySpecialty.h"
 #include "../entities/hero/NewHorizonsCastleSpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HeroAttributeScale.h"
 namespace spells
 {
 void BaseMechanics::initializeHeroCastContext(const IBattleCast * event)
@@ -77,9 +78,9 @@ void BaseMechanics::initializeCastPower(const IBattleCast * event)
 		// hero's battle-only PRIMARY_SKILL bonus, already in getEffectPower.
 		// Only a governor project's extra power is added here.
 		if(const auto * heroCaster = caster->getHeroCaster())
-			effectPower += newHorizonsMagic::brimstoneSpellPowerBonus(*heroCaster, *cb)
+			effectPower += heroAttributes::rating(*heroCaster, newHorizonsMagic::brimstoneSpellPowerBonus(*heroCaster, *cb)
 				+ metamagicDoubleCast::crescendoSpellPower(*heroCaster, *cb)
-				+ newHorizonsCartEffects::reliquarySpellPower(*cb, *heroCaster); // Soul Reliquary, while it stands
+				+ newHorizonsCartEffects::reliquarySpellPower(*cb, *heroCaster)); // Soul Reliquary, while it stands
 		// Sanya's Quick Study: a copied spell uses a fraction of her Spell Power.
 		if(const auto * heroCaster = caster->getHeroCaster(); heroCaster && mode == Mode::HERO && !value)
 			effectPower = quickStudySpecialty::copyEffectPower(*heroCaster, owner->getId(), effectPower);

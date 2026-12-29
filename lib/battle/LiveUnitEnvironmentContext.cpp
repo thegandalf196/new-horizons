@@ -119,8 +119,7 @@ newHorizonsElementalAttunement::Profile battle::LiveUnitEnvironmentContext::elem
 	auto profile = callback.getBattle()->getElementalAttunementProfile(side);
 	if(profile.stoneboundMagic)
 		if(const auto * hero = callback.battleGetFightingHero(side))
-			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(
-				hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero);
 	return profile;
 }
 uint8_t battle::LiveUnitEnvironmentContext::elementalAttunementMask(BattleSide side) const
@@ -153,8 +152,7 @@ battle::LiveUnitEnvironmentContext::committedElementalAttunement(const Unit * un
 	auto profile = callback.getBattle()->getElementalAttunementProfile(side);
 	if(profile.stoneboundMagic)
 		if(const auto * hero = callback.getBattle()->getSideHero(side))
-			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(
-				hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero);
 	return newHorizonsElementalAttunement::passivesForCreature(profile,
 		callback.getBattle()->getElementalAttunementMask(side), unit->creatureId());
 }

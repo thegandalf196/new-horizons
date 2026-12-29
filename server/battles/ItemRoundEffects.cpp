@@ -11,6 +11,7 @@
 #include "../../lib/battle/RedemptionEvent.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/entities/hero/HomelandRegalia.h"
+#include "../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -176,7 +177,7 @@ void mendMostWounded(CGameHandler & handler, const CBattleInfoCallback & battle,
 	if(!worst)
 		return;
 	auto state = worst->acquireState();
-	int64_t health = mending + hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	int64_t health = mending + heroAttributes::rating(hero, PrimarySkill::SPELL_POWER);
 	const auto receipt = state->heal(health, EHealLevel::HEAL, EHealPower::PERMANENT);
 	if(receipt.healedHealthPoints <= 0)
 		return;

@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "../entities/hero/ItemLimits.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../entities/hero/FightingTroops.h"
 #include "../entities/hero/HardLeadershipAdmission.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
@@ -1320,8 +1321,8 @@ double CGHeroInstance::getMagicStrength() const
 	if(usesPrimaryGrowth())
 	{
 		const double fraction = static_cast<double>(getManaAvailable()) / manaLimit();
-		const double power = static_cast<double>(getPrimSkillLevel(PrimarySkill::SPELL_POWER)) / getEffectPowerDivisor(nullptr);
-		const double knowledge = getPrimSkillLevel(PrimarySkill::KNOWLEDGE) / 10.0;
+		const double power = static_cast<double>(heroAttributes::rating(*this, PrimarySkill::SPELL_POWER)) / getEffectPowerDivisor(nullptr);
+		const double knowledge = heroAttributes::rating(*this, PrimarySkill::KNOWLEDGE) / 10.0;
 		return sqrt((1.0 + 0.05 * knowledge * fraction) * (1.0 + 0.05 * power * fraction));
 	}
 	const double manaFraction = static_cast<double>(getManaAvailable()) / manaLimit();
@@ -1502,7 +1503,7 @@ int32_t CGHeroInstance::getEffectLevel(const spells::Spell * spell) const
 int32_t CGHeroInstance::getEffectPower(const spells::Spell * spell) const
 {
 	const int32_t own = getPrimSkillLevel(PrimarySkill::SPELL_POWER);
-	return spell ? itemSpellRules::spellPower(*this, *spell, own) : own;
+	return spell ? itemSpellRules::spellPowerRating(*this, *spell, own) : heroAttributes::rating(*this, own);
 }
 
 int32_t CGHeroInstance::getEffectPowerDivisor(const spells::Spell * spell) const
@@ -2024,7 +2025,7 @@ int64_t CGHeroInstance::getHighLoreManaBonus(int projectedKnowledge) const
 		|| !perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 		|| !hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"))
 		return 0;
-	const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
+	const int64_t knowledge = std::max(0, heroAttributes::knowledgeMana(*this, projectedKnowledge));
 	const auto ordinaryIntelligenceGain = std::max<int64_t>(0,
 		knowledge * newHorizonsMagic::spellPointsIntelligenceMaximumPercent(getMagicRules()) / 100 - knowledge);
 	return newHorizonsHeroes::druidSpecialtyExtra(ordinaryIntelligenceGain,
@@ -2049,7 +2050,7 @@ int32_t CGHeroInstance::getArcanePreparationBufferBonus() const
 		|| !newHorizonsMagic::spellPointRulesActive(getMagicRules())
 		|| !hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"))
 		return 0;
-	const int64_t knowledge = std::max<int64_t>(0, getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+	const int64_t knowledge = std::max(0, heroAttributes::knowledgeMana(*this, getPrimSkillLevel(PrimarySkill::KNOWLEDGE)));
 	const int64_t intelligence = std::max<int64_t>(0,
 		knowledge * newHorizonsMagic::spellPointsIntelligenceMaximumPercent(getMagicRules()) / 100 - knowledge);
 	if(intelligence == 0)
@@ -2101,9 +2102,10 @@ si32 CGHeroInstance::manaLimit() const
 
 si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPercentage) const
 {
+	const int ownMana = heroAttributes::knowledgeMana(*this, projectedKnowledge);
 	if(newHorizonsMagic::spellPointRulesActive(getMagicRules()))
 	{
-		const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
+		const int64_t knowledge = std::max(0, ownMana);
 		const bool intelligence = perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 			&& hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence");
 		const int32_t percent = intelligence
@@ -2117,7 +2119,7 @@ si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPer
 	// Existing cache has a 1000% (ten mana/Knowledge) base. Normalize that
 	// base to one in the new scale, preserving Intelligence/artifact modifiers.
 	const int percentageBase = usesPrimaryGrowth() ? 1000 : 100;
-	const auto value = static_cast<int64_t>(projectedKnowledge) * legacyPercentage / percentageBase;
+	const auto value = static_cast<int64_t>(ownMana) * legacyPercentage / percentageBase;
 	return std::clamp<int64_t>(value, 0, std::numeric_limits<int32_t>::max());
 }
 
@@ -2827,7 +2829,7 @@ bool CGHeroInstance::hasVisions(const CGObjectInstance * target, BonusSubtypeID 
 	//VISIONS spell support
 	const int visionsMultiplier = valOfBonuses(BonusType::VISIONS, subtype);
 
-	int visionsRange = visionsMultiplier * getPrimSkillLevel(PrimarySkill::SPELL_POWER) / getEffectPowerDivisor(nullptr);
+	int visionsRange = visionsMultiplier * heroAttributes::rating(*this, PrimarySkill::SPELL_POWER) / getEffectPowerDivisor(nullptr);
 
 	if (visionsMultiplier > 0)
 		vstd::amax(visionsRange, 3); //minimum range is 3 tiles, but only if VISIONS bonus present

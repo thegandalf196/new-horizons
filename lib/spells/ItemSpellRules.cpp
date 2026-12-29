@@ -13,6 +13,7 @@
 #include "../bonuses/BonusParameters.h"
 #include "../bonuses/BonusSelector.h"
 #include "../callback/IGameInfoCallback.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 #include <vcmi/spells/Caster.h>
@@ -76,7 +77,7 @@ int32_t firstSpellPenetration(const IBonusBearer & hero)
 	return item && item->parameters ? item->parameters->toNumber() * 100 : 0;
 }
 
-int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower)
+int32_t spellPowerRating(const CGHeroInstance & hero, const spells::Spell & spell, int32_t ownSpellPower)
 {
 	int64_t result = ownSpellPower;
 	if(hero.hasBonusOfType(BonusType::SCHOOL_SPELL_POWER))
@@ -87,6 +88,7 @@ int32_t spellPower(const CGHeroInstance & hero, const spells::Spell & spell, int
 		result += hero.valOfBonuses(BonusType::FIRST_SPELL_POWER);
 	if(hero.hasBonusOfType(BonusType::WEEKDAY_SPELL_POWER))
 		result += fromTheStars(hero, spell);
+	result = heroAttributes::rating(hero, static_cast<int32_t>(std::clamp<int64_t>(result, 0, std::numeric_limits<int32_t>::max())));
 	if(hero.hasBonusOfType(BonusType::HERO_SPELL_POWER_PERCENTAGE))
 		result = result * std::max(0, 100 + hero.valOfBonuses(BonusType::HERO_SPELL_POWER_PERCENTAGE)) / 100;
 	return static_cast<int32_t>(std::clamp<int64_t>(result, 0, std::numeric_limits<int32_t>::max()));

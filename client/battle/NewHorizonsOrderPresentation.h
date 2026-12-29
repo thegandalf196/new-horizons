@@ -9,6 +9,7 @@
 #include "../../lib/battle/OrderFormation.h"
 #include "NewHorizonsBattleStatus.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/entities/hero/HeroAttributeScale.h"
 #include <array>
 #include <cstdlib>
 #include <string>
@@ -334,7 +335,7 @@ inline std::string commandEffects(const JsonNode & rules, HeroCommand command, c
 		try
 		{
 			int value = formation ? orderFormation::secondWindPercent(rules,
-				hero.getPrimSkillLevel(PrimarySkill::ATTACK), hero.getPrimSkillLevel(PrimarySkill::DEFENSE),
+				heroAttributes::rating(hero, PrimarySkill::ATTACK), heroAttributes::rating(hero, PrimarySkill::DEFENSE),
 				orderFormation::command(hero), heroCommands::leadershipEfficiencyPercent(hero, divineMandateEfficiencyBonusPercent))
 				: secondWind
 				? heroCommands::secondWindPercent(hero, divineMandateEfficiencyBonusPercent)
