@@ -107,7 +107,7 @@ function Test-SaveFolders {
     Assert-Check ((Get-NHDocumentsFolder (Join-Path $local 'NewHorizons-Beta')) -ceq $documents) 'the beta uses the same Documents folder'
     Assert-Check ((Get-NHDocumentsFolder $script:privateData) -ceq '') 'a private profile does not use Documents'
 
-    $documents = Join-Path $script:fixture ('docs ' + [char]0x00E9 + [char]0x6F22)
+    $documents = Join-Path $script:fixture ("docs O'Brien & Sons " + [char]0x00F6 + [char]0x0418 + [char]0x5C71)
     $null = [IO.Directory]::CreateDirectory($documents)
     $stable = Join-Path $documents 'My Games\nh\Saves'
     $beta = Join-Path $documents 'My Games\nh\Saves-Beta'
@@ -131,6 +131,22 @@ function Test-SaveFolders {
     Assert-Check ([IO.File]::GetLastWriteTimeUtc((Join-Path $stable ('Autosave\' + $script:oddName.Substring(17) + '\turn.vsgm1'))) -eq $time) 'the copies keep their times'
     Assert-Check ((Get-TreeFingerprint $old) -ceq $before) 'the earlier save folder is untouched'
     Assert-Check (([IO.File]::ReadAllText($record) | ConvertFrom-Json).path -ceq $stable) 'the new folder is recorded for the game'
+    # The game's JSON reader knows no \uXXXX escapes, so the bytes must be the plain UTF-8 text.
+    $plain = '{"format":1,"path":"' + $stable.Replace('\', '\\') + '"}'
+    $plainBytes = [Convert]::ToBase64String((New-Object Text.UTF8Encoding $false).GetBytes($plain))
+    Assert-Check ([Convert]::ToBase64String([IO.File]::ReadAllBytes($record)) -ceq $plainBytes) 'the record holds the path as plain UTF-8 without a byte order mark'
+    Assert-Check (-not [IO.File]::ReadAllText($record).Contains('\u00')) 'the record has no \u00 escapes'
+
+    # A record written with escapes: the launcher reads it, the game did not and kept
+    # saving in the earlier folder. The next start brings those saves over and renews it.
+    $escaped = [ordered]@{ format = 1; path = $stable } | ConvertTo-Json -Compress
+    Assert-Check ($escaped.Contains('\u0027') -and $escaped.Contains('\u0026')) 'Windows PowerShell 5.1 escapes the path in its own JSON'
+    [IO.File]::WriteAllText($record, $escaped, (New-Object Text.UTF8Encoding $false))
+    Assert-Check ((Read-NHSaveFolderRecord $script:privateData) -ceq $stable) 'the launcher still reads an escaped record'
+    Write-FixtureFile (Join-Path $old 'played.vsgm1') 'SAVED IN THE EARLIER FOLDER'
+    $result = Invoke-Setup -Documents $documents
+    Assert-Check ($result.code -eq 0 -and [Convert]::ToBase64String([IO.File]::ReadAllBytes($record)) -ceq $plainBytes) "an escaped record is renewed: $($result.output)"
+    Assert-Check ((Get-TreeFingerprint $stable) -ceq (Get-TreeFingerprint $old)) 'saves made in the earlier folder meanwhile are brought over'
     Assert-Check (-not (Test-Path -LiteralPath $beta)) 'a stable start makes no beta folder'
 
     Remove-Item -LiteralPath (Join-Path $stable 'retain.vcgm1') -Force

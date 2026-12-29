@@ -67,11 +67,26 @@ function Read-NHSaveFolderRecord([string]$LocalData) {
     } catch { return '' }
 }
 
+function ConvertTo-NHSaveFolderRecord([string]$Folder) {
+    # Not ConvertTo-Json: Windows PowerShell 5.1 writes ' & and others as \uXXXX escapes,
+    # which the game's JSON reader does not know. It reads all other characters as UTF-8.
+    return '{"format":1,"path":"' + $Folder.Replace('\', '\\').Replace('"', '\"') + '"}'
+}
+
+function Test-NHEscapedSaveFolderRecord([string]$LocalData) {
+    # True for a record with \uXXXX escapes (an odd number of backslashes before the u).
+    # The game could not use it and went on saving in the earlier folder.
+    try {
+        $path = Join-Path $LocalData $script:NHSaveFolderRecord
+        return [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) -cmatch '(?<!\\)(?:\\\\)*\\u[0-9a-fA-F]{4}'
+    } catch { return $false }
+}
+
 function Write-NHSaveFolderRecord([string]$LocalData, [string]$Folder) {
     $path = Join-Path $LocalData $script:NHSaveFolderRecord
     $temporary = $path + '.' + [Guid]::NewGuid().ToString('N')
     try {
-        [IO.File]::WriteAllText($temporary, ([ordered]@{ format = 1; path = $Folder } | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+        [IO.File]::WriteAllText($temporary, (ConvertTo-NHSaveFolderRecord $Folder), (New-Object Text.UTF8Encoding $false))
         if ([IO.File]::Exists($path)) { [IO.File]::Replace($temporary, $path, [NullString]::Value) }
         else { [IO.File]::Move($temporary, $path) }
     } finally {
@@ -92,7 +107,7 @@ function Resolve-NHSaveFolder([string]$LocalData, [string]$Default, [string]$Log
     # start copies the earlier saves there and records the folder; the earlier ones stay.
     # Any failure keeps the previous folder and tries again at the next start.
     $current = Read-NHSaveFolderRecord $LocalData
-    if (-not $current) { $current = $Default }
+    if (-not $current -or (Test-NHEscapedSaveFolderRecord $LocalData)) { $current = $Default }
     try {
         $documents = Get-NHDocumentsFolder $LocalData
         if (-not $documents) { return $current }
