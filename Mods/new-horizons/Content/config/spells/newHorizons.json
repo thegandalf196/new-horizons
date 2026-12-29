@@ -3051,10 +3051,10 @@
 			"iconScenarioBonus" : "NH_frailty_32.png"
 		},
 		"animation" : {
-			"hit" : ["C18SPW0"]
+			"affect" : ["C17SPW0"]
 		},
 		"sounds" : {
-			"cast" : "MAGICBLT"
+			"cast" : "WEAKNESS"
 		},
 		"levels" : {
 			"none" : {

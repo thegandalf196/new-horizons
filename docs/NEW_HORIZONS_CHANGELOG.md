@@ -26,6 +26,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **A creature under Berserk no longer loses its turn when parasites hatch.** It chose its attack before
   the flies burst from the dead. When they took the hex it was going to, the attack was refused.
   It now chooses once they are there.
+- **Frailty has the look and sound of a weakening curse.** It borrowed the effect of an unrelated spell.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 
