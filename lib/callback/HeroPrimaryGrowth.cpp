@@ -7,6 +7,32 @@
 #include "../entities/hero/NewHorizonsPrimaryGrowth.h"
 #include <vstd/RNG.h>
 
+std::array<int, GameConstants::PRIMARY_SKILLS> newHorizonsHeroes::levelAttributeChances(const CGHeroInstance & hero)
+{
+	std::array<int, GameConstants::PRIMARY_SKILLS> chances{};
+	bool drawn = true;
+	if(hero.usesPrimaryGrowth())
+	{
+		const auto view = hero.getPrimaryGrowthView();
+		if(!view)
+			return chances;
+		chances = view->profile.growth;
+		drawn = view->profile.progressionVersion == PRIMARY_PROFILE_VERSION_ROLLED_POINT;
+	}
+	else
+	{
+		const auto * heroClass = hero.getHeroClass();
+		const auto & classChances = hero.level < GameConstants::HERO_HIGH_LEVEL
+			? heroClass->primarySkillLowLevel : heroClass->primarySkillHighLevel;
+		for(size_t i = 0; i < chances.size(); ++i)
+			chances[i] = classChances.at(i);
+	}
+	// Yog can only receive Attack or Defence on level-up
+	if(drawn && hero.isCampaignYog())
+		chances[PrimarySkill::SPELL_POWER] = chances[PrimarySkill::KNOWLEDGE] = 0;
+	return chances;
+}
+
 std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkillsForLevelup(const CGHeroInstance * hero)
 {
 	if(!hero->usesPrimaryGrowth())
@@ -19,15 +45,10 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 	if(!view)
 		return {};
 
-	auto gains = view->profile.growth;
+	auto gains = newHorizonsHeroes::levelAttributeChances(*hero);
 	if(view->profile.progressionVersion == newHorizonsHeroes::PRIMARY_PROFILE_VERSION_ROLLED_POINT)
-	{
-		// Yog can only receive Attack or Defence on level-up
-		if(hero->isCampaignYog())
-			gains[PrimarySkill::SPELL_POWER] = gains[PrimarySkill::KNOWLEDGE] = 0;
 		gains = newHorizonsHeroes::rolledPrimaryPoint(gains,
 			heroLevelSeed(heroLevelDraws::Kind::ATTRIBUTES, hero, static_cast<int32_t>(hero->level) + 1));
-	}
 	if(view->extraGrowth.empty())
 		return gains;
 	auto & generator = heroStream(hero).seed;
@@ -43,15 +64,6 @@ std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkills
 
 PrimarySkill GameRandomizer::rollPrimarySkillForLevelup(const CGHeroInstance * hero)
 {
-	const bool isLowLevelHero = hero->level < GameConstants::HERO_HIGH_LEVEL;
-	const auto & skillChances = isLowLevelHero ? hero->getHeroClass()->primarySkillLowLevel : hero->getHeroClass()->primarySkillHighLevel;
-	auto & heroRng = heroStream(hero);
-
-	if(hero->isCampaignYog())
-	{
-		// Yog can only receive Attack or Defence on level-up
-		std::vector<int> yogChances = {skillChances[0], skillChances[1]};
-		return static_cast<PrimarySkill>(RandomGeneratorUtil::nextItemWeighted(yogChances, heroRng.seed));
-	}
-	return static_cast<PrimarySkill>(RandomGeneratorUtil::nextItemWeighted(skillChances, heroRng.seed));
+	const auto chances = newHorizonsHeroes::levelAttributeChances(*hero);
+	return static_cast<PrimarySkill>(RandomGeneratorUtil::nextItemWeighted(chances, heroStream(hero).seed));
 }

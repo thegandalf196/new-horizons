@@ -6,10 +6,14 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/GameConstants.h"
 #include "../../lib/callback/GameRandomizer.h"
+#include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../lib/entities/hero/NewHorizonsPrimaryGrowth.h"
+#include "../../lib/IGameSettings.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapping/CMap.h"
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../server/CGameHandler.h"
@@ -41,7 +45,64 @@ protected:
 	{
 		return std::accumulate(points.begin(), points.end(), 0);
 	}
+	/// What a window shows as the odds of the next level is what 10,000 matches draw.
+	void expectRollsFollowShownChances(const CGHeroInstance & hero)
+	{
+		constexpr int ROLLS = 10000;
+		const auto chances = newHorizonsHeroes::levelAttributeChances(hero);
+		ASSERT_GT(total(chances), 0);
+		GameRandomizer randomizer(*gameState());
+		std::array<int, GameConstants::PRIMARY_SKILLS> counted{};
+		for(int seed = 0; seed < ROLLS; ++seed)
+		{
+			randomizer.setSeed(seed);
+			const auto gains = randomizer.rollPrimarySkillsForLevelup(&hero);
+			ASSERT_EQ(total(gains), 1);
+			for(size_t i = 0; i < counted.size(); ++i)
+				counted[i] += gains[i];
+		}
+		for(size_t i = 0; i < counted.size(); ++i)
+			EXPECT_NEAR(100.0 * counted[i] / ROLLS, 100.0 * chances[i] / total(chances), 2.0) << "attribute " << i;
+	}
 };
+
+/// A match of the original rules, where heroes have no class profile.
+class OriginalAttributesTest : public SmallAttributesTest
+{
+protected:
+	void mapLoaded(CMap * map) override
+	{
+		SmallAttributesTest::mapLoaded(map);
+		for(const auto option : {EGameSettings::COMBAT_HERO_COMMANDS, EGameSettings::MAGIC_NEW_HORIZONS,
+			EGameSettings::HEROES_NEW_HORIZONS, EGameSettings::HEROES_NEW_HORIZONS_PERKS})
+			map->overrideGameSetting(option, JsonNode());
+	}
+};
+
+TEST_F(SmallAttributesTest, TheShownChancesOfALevelAreTheOnesItDrawsFrom)
+{
+	const auto * hero = prepare("core:solmyr");
+	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(newHorizonsHeroes::levelAttributeChances(*hero), (std::array<int, GameConstants::PRIMARY_SKILLS>{5, 5, 45, 45}));
+	expectRollsFollowShownChances(*hero);
+}
+
+TEST_F(OriginalAttributesTest, AHeroWithoutAProfileShowsTheRowOfItsLevel)
+{
+	auto * hero = prepare("core:solmyr");
+	ASSERT_NE(hero, nullptr);
+	ASSERT_FALSE(hero->usesPrimaryGrowth());
+	const auto expectRow = [hero](const std::vector<int> & row)
+	{
+		const auto chances = newHorizonsHeroes::levelAttributeChances(*hero);
+		EXPECT_EQ(std::vector<int>(chances.begin(), chances.end()), row);
+	};
+	expectRow(hero->getHeroClass()->primarySkillLowLevel);
+	expectRollsFollowShownChances(*hero);
+	hero->level = GameConstants::HERO_HIGH_LEVEL;
+	expectRow(hero->getHeroClass()->primarySkillHighLevel);
+	expectRollsFollowShownChances(*hero);
+}
 
 TEST_F(SmallAttributesTest, TheLevelPointDoesNotDependOnWhatHappenedBefore)
 {

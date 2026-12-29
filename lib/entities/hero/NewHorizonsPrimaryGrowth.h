@@ -13,6 +13,8 @@
 #include "../../constants/EntityIdentifiers.h"
 #include <span>
 
+class CGHeroInstance;
+
 namespace newHorizonsHeroes
 {
 /// One independent skill-based primary-stat bonus opportunity.
@@ -34,6 +36,11 @@ DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> calculatePrimaryGrowt
 /// attribute. Uses no random generator, so every platform gives the same point.
 DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> rolledPrimaryPoint(
 	const std::array<int, GameConstants::PRIMARY_SKILLS> & percentages, int32_t seed);
+
+/// The weights by which the next level-up of the hero draws its point: the roll itself uses
+/// them, so what a window shows is what is drawn. They need not add up to 100. Under a class
+/// profile older than version 4 nothing is drawn and these are the points of every level.
+DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> levelAttributeChances(const CGHeroInstance & hero);
 
 /// Adds each opportunity whose draw succeeds to the given gains.
 DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> withExtraPrimaryGrowth(
