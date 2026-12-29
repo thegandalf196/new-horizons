@@ -882,7 +882,14 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	tournamentReturn::bringHome(*gameHandler, defenderHero, defenderSide, attackerSide);
 
 	//handle victory/loss of engaged players
-	gameHandler->checkVictoryLossConditions({finishingBattle->loser, finishingBattle->victor});
+	if(finishingBattle->isDraw())
+		gameHandler->checkVictoryLossConditions({finishingBattle->loser, finishingBattle->victor});
+	else
+	{
+		// The winner may have lost its hero too. The beaten side is judged first, so the winner is not taken for the loser.
+		gameHandler->checkVictoryLossConditions({finishingBattle->loser});
+		gameHandler->checkVictoryLossConditions({finishingBattle->victor});
+	}
 
 	finishingBattles.erase(battleID);
 	battleResults.erase(battleID);

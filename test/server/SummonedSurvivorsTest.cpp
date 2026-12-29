@@ -44,13 +44,13 @@ protected:
 			seat.connectedPlayerIDs.clear();
 	}
 
-	void begin(std::vector<int32_t> fightDays = {})
+	void begin(std::vector<int32_t> fightDays = {}, bool heroReturns = true)
 	{
 		if(!fightDays.empty())
 		{
 			request.emplace();
 			request->days = std::move(fightDays);
-			request->heroReturns = true;
+			request->heroReturns = heroReturns;
 		}
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
 		builder.size(36, false).playerActive(RED).playerActive(BLUE).playerActive(TAN)
@@ -240,4 +240,30 @@ TEST_F(SummonedSurvivorsTest, SummonedCreaturesDecideAScheduledFight)
 		EXPECT_EQ(match.nextFightDay(), 4);
 		EXPECT_EQ(heroOf(winner)->stacksCount(), troops) << "the fight restores both armies";
 	}
+}
+
+TEST_F(SummonedSurvivorsTest, TheRivalBeatenOnTheMapLosesTheMatchThoughBothHeroesAreGone)
+{
+	for(const bool heroReturns : {true, false})
+		for(const auto attacker : {RED, BLUE})
+			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			{
+				SCOPED_TRACE(attacker.toString() + (side == BattleSide::ATTACKER ? " attacks and wins" : " attacks and loses")
+					+ (heroReturns ? ", heroes return" : ", heroes do not return"));
+				TearDown();
+				SetUp();
+				ASSERT_NO_FATAL_FAILURE(begin({5, 6, 7}, heroReturns));
+				const auto rival = attacker == RED ? BLUE : RED;
+				handler->battles->startBattle(heroOf(attacker), heroOf(rival));
+				ASSERT_NE(fight(), nullptr);
+				ASSERT_FALSE(fight()->isTournamentFight());
+				const auto winner = side == BattleSide::ATTACKER ? attacker : rival;
+				ASSERT_NO_FATAL_FAILURE(endWithOnlySummoned(side));
+
+				EXPECT_EQ(gameState()->getPlayerState(winner)->status, EPlayerStatus::WINNER);
+				EXPECT_EQ(gameState()->getPlayerState(winner == RED ? BLUE : RED)->status, EPlayerStatus::LOSER);
+				EXPECT_EQ(heroOf(RED), nullptr);
+				EXPECT_EQ(heroOf(BLUE), nullptr);
+				EXPECT_EQ(gameState()->tournamentMatch->getAttempts().size(), 0u) << "only scheduled fights score";
+			}
 }
