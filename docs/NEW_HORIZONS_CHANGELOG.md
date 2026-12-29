@@ -30,6 +30,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **A creature under Berserk no longer loses its turn when parasites hatch.** It chose its attack before
   the flies burst from the dead. When they took the hex it was going to, the attack was refused.
   It now chooses once they are there.
+- **Summoned creatures can win a battle for you.** When they were the only ones left alive, the battle counted as a
+  draw, in a Tournament fight too. Now their side wins, and a draw needs both sides to be dead. They still leave after the
+  battle, so a hero who has no other troops goes back to the tavern, as after a retreat, and takes neither the place nor
+  the loot.
 - **Frailty has the look and sound of a weakening curse.** It borrowed the effect of an unrelated spell.
 - **A perk lent by an item now looks different from a learned one.** It has a green frame and a green name,
   stands in the last free slot with the words "Slot free", and its right-click text names the item.

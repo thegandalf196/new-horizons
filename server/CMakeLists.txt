@@ -89,6 +89,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleBroodArrival.h
 	battles/BattleLivingStone.h
 	battles/BattleResultCreatureState.h
+	battles/WinnerArmy.h
 	battles/BattleAcademySpecialties.h
 	battles/BattlePrimaryAttackCasting.cpp
 	battles/BattleStunActivation.cpp

@@ -1339,6 +1339,7 @@ set(test_SRCS
 		server/NewHorizonsMarchLeftTest.cpp
 		server/DaysMarchOptionTest.cpp
 		server/TournamentModeTest.cpp
+		server/SummonedSurvivorsTest.cpp
 		server/TournamentReturnTest.cpp
 		game/TournamentFightScheduleTest.cpp
 		server/CurrentArmyArrangementTest.cpp

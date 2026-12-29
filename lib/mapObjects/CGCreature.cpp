@@ -899,7 +899,7 @@ void CGCreature::battleFinished(IGameEventCallback & gameEvents, const CGHeroIns
 		giveReward(gameEvents, hero);
 		gameEvents.removeObject(this, hero->getOwner());
 	}
-	else if(result.winner == BattleSide::NONE) // draw
+	else if(result.winner == BattleSide::NONE || stacks.empty()) // draw, or only summoned guards were left and they are gone
 	{
 		// guarded reward is lost forever on draw
 		gameEvents.removeObject(this, result.attacker);

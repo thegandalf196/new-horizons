@@ -17,6 +17,7 @@
 #include "ItemOpenings.h"
 #include "ItemVictoryRewards.h"
 #include "BattleResultCreatureState.h"
+#include "WinnerArmy.h"
 #include "../../lib/entities/hero/NewHorizonsLearning.h"
 #include "NewHorizonsWellspringRecovery.h"
 #include "BattleAcademySpecialties.h"
@@ -541,7 +542,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	{
 		winnerHero = (*battle)->battleGetFightingHero(finishingBattle->winnerSide);
 		loserHero = (*battle)->battleGetFightingHero(CBattleInfoEssentials::otherSide(finishingBattle->winnerSide));
-		winnerHasUnitsLeft = winnerHero ? winnerHero->stacksCount() > 0 || (winnerHero->getCommander() && winnerHero->getCommander()->alive) : true;
+		winnerHasUnitsLeft = !winnerHero || battleResults::hasArmyLeft(*winnerHero);
 	}
 
 	const auto strongholdDestroyed = finishingBattle->isDraw() ? 0

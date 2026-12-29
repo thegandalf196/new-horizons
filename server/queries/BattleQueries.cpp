@@ -15,6 +15,7 @@
 
 #include "../CGameHandler.h"
 #include "../battles/BattleProcessor.h"
+#include "../battles/WinnerArmy.h"
 
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/BattleLayout.h"
@@ -56,8 +57,13 @@ void CBattleQuery::notifyObjectAboutRemoval(const CGObjectInstance * visitedObje
 {
 	assert(result);
 
-	if(result)
-		visitedObject->battleFinished(*gh, visitingHero, *result);
+	if(!result)
+		return;
+	auto outcome = *result;
+	// A visitor that won with nobody left has gone, or came home without troops: nobody is there to take the place.
+	if(outcome.winner == BattleSide::ATTACKER && (!visitingHero || !battleResults::hasArmyLeft(*visitingHero)))
+		outcome.winner = BattleSide::NONE;
+	visitedObject->battleFinished(*gh, visitingHero, outcome);
 }
 
 CBattleQuery::CBattleQuery(CGameHandler * owner, const IBattleInfo * bi):

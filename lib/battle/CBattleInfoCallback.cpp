@@ -3387,38 +3387,25 @@ si8 CBattleInfoCallback::battleMaxSpellLevel(BattleSide side) const
 
 std::optional<BattleSide> CBattleInfoCallback::battleIsFinished() const
 {
-	auto units = battleGetUnitsIf([=](const battle::Unit * unit)
-	{
-		return unit->alive() && !unit->isTurret() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
-	});
-
-	BattleSideArray<bool> hasUnit = {false, false}; //index is BattleSide
-
-	for(auto & unit : units)
+	// Any living creature wins against nobody, also a summoned one that leaves with the battle.
+	// War machines and towers fight on for nobody.
+	const auto units = battleGetUnitsIf([](const battle::Unit * unit)
 	{
 		//todo: move SIEGE_WEAPON check to Unit state
-		hasUnit.at(unit->unitSide()) = true;
-
-		if(hasUnit[BattleSide::ATTACKER] && hasUnit[BattleSide::DEFENDER])
-			return std::nullopt;
-	}
-	
-	hasUnit = {false, false};
-
-	for(auto & unit : units)
+		return unit->alive() && !unit->isTurret() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
+	});
+	const auto stands = [&units](BattleSide side)
 	{
-		if(!unit->isClone() && !unit->acquireState()->summoned && !dynamic_cast <const CCommanderInstance *>(unit))
-		{
-			hasUnit.at(unit->unitSide()) = true;
-		}
-	}
+		return std::ranges::any_of(units, [side](const battle::Unit * unit) { return unit->unitSide() == side; });
+	};
+	const bool attacker = stands(BattleSide::ATTACKER);
+	const bool defender = stands(BattleSide::DEFENDER);
 
-	if(!hasUnit[BattleSide::ATTACKER] && !hasUnit[BattleSide::DEFENDER])
-		return BattleSide::NONE;
-	if(!hasUnit[BattleSide::DEFENDER])
+	if(attacker && defender)
+		return std::nullopt;
+	if(attacker)
 		return BattleSide::ATTACKER;
-	else
-		return BattleSide::DEFENDER;
+	return defender ? BattleSide::DEFENDER : BattleSide::NONE;
 }
 
 const scripting::Pool & CBattleInfoCallback::getScriptContextPool() const

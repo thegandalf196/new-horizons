@@ -108,6 +108,13 @@ public:
 		EXPECT_CALL(*this, creatureIndex()).WillRepeatedly(Return(0));
 	}
 
+	/// It leaves with the battle, like everything a spell brings.
+	void makeSummoned()
+	{
+		setDefaultState();
+		state->summoned = true;
+	}
+
 	void setDefaultState()
 	{
 		EXPECT_CALL(*this, isClone()).WillRepeatedly(Return(false));
@@ -903,6 +910,62 @@ TEST_F(BattleFinishedTest, LastWarMachineLoose)
 	{
 		logGlobal->error(e.what());
 	}
+}
+
+TEST_F(BattleFinishedTest, SummonedCreaturesAloneWin)
+{
+	UnitFake & summoned = unitsFake.add(BattleSide::ATTACKER);
+	summoned.makeAlive();
+	summoned.makeSummoned();
+	UnitFake & fallen = unitsFake.add(BattleSide::DEFENDER);
+	fallen.makeDead();
+	fallen.setDefaultState();
+
+	setDefaultExpectations();
+	startBattle();
+	expectBattleWinner(BattleSide::ATTACKER);
+}
+
+TEST_F(BattleFinishedTest, ACloneAloneWins)
+{
+	UnitFake & clone = unitsFake.add(BattleSide::DEFENDER);
+	clone.makeAlive();
+	clone.setDefaultState();
+	EXPECT_CALL(clone, isClone()).WillRepeatedly(Return(true));
+
+	setDefaultExpectations();
+	startBattle();
+	expectBattleWinner(BattleSide::DEFENDER);
+}
+
+TEST_F(BattleFinishedTest, WarMachinesDoNotStandAgainstSummonedCreatures)
+{
+	UnitFake & machine = unitsFake.add(BattleSide::ATTACKER);
+	machine.makeAlive();
+	machine.makeWarMachine();
+	machine.setDefaultState();
+	UnitFake & summoned = unitsFake.add(BattleSide::DEFENDER);
+	summoned.makeAlive();
+	summoned.makeSummoned();
+
+	setDefaultExpectations();
+	startBattle();
+	expectBattleWinner(BattleSide::DEFENDER);
+}
+
+TEST_F(BattleFinishedTest, OnlyWarMachinesOrDeadUnitsIsDraw)
+{
+	UnitFake & machine = unitsFake.add(BattleSide::ATTACKER);
+	machine.makeAlive();
+	machine.makeWarMachine();
+	machine.setDefaultState();
+	UnitFake & fallen = unitsFake.add(BattleSide::DEFENDER);
+	fallen.makeDead();
+	fallen.makeSummoned();
+
+	setDefaultExpectations();
+	startBattle();
+	expectBattleDraw();
 }
 
 class BattleMatchOwnerTest : public CBattleInfoCallbackTest
