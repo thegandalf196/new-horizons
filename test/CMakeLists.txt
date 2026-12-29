@@ -832,6 +832,7 @@ set(test_SRCS
 		server/battles/OptionalHydraIdentityTest.cpp
 		server/battles/NewHorizonsMoraleActivationTest.cpp
 		server/battles/NewHorizonsMoraleActivationProtocolTest.cpp
+		server/battles/CreatureCasterStrengthTest.cpp
 		server/battles/NewHorizonsMoraleCreatureSpellTest.cpp
 		server/battles/NewHorizonsSecondWindCreatureSpellTest.cpp
 		server/battles/NewHorizonsRetainedTownMechanicsTest.cpp
