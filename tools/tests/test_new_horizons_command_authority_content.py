@@ -241,6 +241,17 @@ class CommandAuthorityContentTest(unittest.TestCase):
                     expected[name]["pricePercent"] = 10
         self.assertEqual(rules["commands"], expected)
 
+    def test_stance_schema_counts_its_required_fields(self):
+        # The game does not check "required" for core data. Without a count the empty default block
+        # of gameConfig.json would match both branches of newHorizonsCombat.json.
+        def check(node):
+            if isinstance(node, dict):
+                if "required" in node:
+                    self.assertEqual(node.get("minProperties"), len(node["required"]), node["required"])
+                for child in node.values():
+                    check(child)
+        check(load("config/schemas/newHorizonsCombatV5.json"))
+
     def test_stance_rules_are_complete_and_bounded(self):
         rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
         check = validator("newHorizonsCombatV5")

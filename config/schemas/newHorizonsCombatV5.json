@@ -3,6 +3,7 @@
 	"title": "New Horizons stances and Orders v5",
 	"description": "Stances are for the whole army and stay until another one is chosen; each has a price. Orders have one target and last for the round.",
 	"type": "object",
+	"minProperties": 5,
 	"required": [
 		"schemaVersion",
 		"rulesetVersion",
@@ -33,6 +34,7 @@
 		},
 		"perkBonuses": {
 			"type": "object",
+			"minProperties": 2,
 			"required": [
 				"spearheadDamagePercent",
 				"shieldMasterReductionPercent"
@@ -54,6 +56,7 @@
 		},
 		"commands": {
 			"type": "object",
+			"minProperties": 8,
 			"required": [
 				"holdTheLine",
 				"pressTheAttack",
@@ -96,6 +99,7 @@
 	"definitions": {
 		"percent": {
 			"type": "object",
+			"minProperties": 4,
 			"required": [
 				"base",
 				"attack",
@@ -129,6 +133,7 @@
 		},
 		"stance": {
 			"type": "object",
+			"minProperties": 3,
 			"required": [
 				"kind",
 				"percent",
@@ -155,6 +160,7 @@
 		},
 		"order": {
 			"type": "object",
+			"minProperties": 2,
 			"required": [
 				"kind",
 				"percent"

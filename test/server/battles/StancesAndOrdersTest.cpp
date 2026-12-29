@@ -5,6 +5,7 @@
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/HeroOrderEffects.h"
 #include "../../../lib/battle/OpeningStance.h"
+#include "../../../lib/json/JsonValidator.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -373,4 +374,19 @@ TEST_F(StancesAndOrdersTest, TheStrengthOnTheMapCountsTheStanceAndNoOrder)
 	EXPECT_NEAR(strengthOf(20, 0), std::sqrt(1.3 / 1.1), 1e-9);
 	EXPECT_NEAR(strengthOf(0, 20), std::sqrt(0.9 / 0.7), 1e-9);
 	EXPECT_NEAR(strengthOf(90, 90), std::sqrt(0.9 / 0.6), 1e-9) << "the caps bound it";
+}
+
+/// Core data is not checked for "required" fields, so the empty default block must not also pass as ruleset 5.
+TEST(StancesAndOrdersSchema, TheGamesValidatorTakesTheRulesAndTheEmptyBlock)
+{
+	JsonNode empty;
+	empty.Struct();
+	empty.setModScope("core");
+	EXPECT_EQ(JsonValidator().check("vcmi:newHorizonsCombat", empty), "");
+
+	JsonNode rules = JsonNode(JsonPath::builtin("config/newHorizonsCombat"))["combat"]["heroCommands"];
+	rules.setModScope("core");
+	EXPECT_EQ(JsonValidator().check("vcmi:newHorizonsCombat", rules), "");
+	rules["commands"].Struct().erase("feint");
+	EXPECT_NE(JsonValidator().check("vcmi:newHorizonsCombat", rules), "");
 }
