@@ -18,6 +18,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Loading a save no longer changes what a hero is offered.** The Skills and perks of a hero's next level could
   differ when you loaded the game and did other things first. They are now settled when the
   game begins, for every hero and every level.
+- **Magic Arrow no longer shows an Overcharge level that it refuses.** With a Soul Reliquary the window counted the
+  Spell Power gained from souls towards the highest level, but the cast did not. Both now use the hero's own
+  Spell Power. The souls still add damage.
 - **A two-hex creature no longer gets stuck on top of another.** With Shroud of Malassa or
   Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
   still on another unit, and that unit could then not be attacked. A creature now draws no attack of

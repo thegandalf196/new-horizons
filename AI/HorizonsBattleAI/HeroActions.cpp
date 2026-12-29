@@ -311,9 +311,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		}
 		if(id == SpellID::MAGIC_ARROW && newHorizonsMagic::magicArrowOverchargeEnabled(rules, id))
 		{
-			const int power = hero.getEffectPower(spell);
-			const int maxCharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, id, power,
-				newHorizonsMagic::magicArrowOverchargeModifiers(&hero));
+			const int maxCharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, id, hero);
 			for(int charge = 1; charge <= maxCharge; ++charge)
 				selectedVariant(result, battle, hero, actor, *spell, charge, 0, false);
 		}

@@ -8,11 +8,9 @@
 #include "../GameEngine.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
-#include "../../lib/battle/NewHorizonsCartEffects.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
-#include "../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../lib/spells/BattleSpellMechanics.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
@@ -99,10 +97,7 @@ struct ArrowSelection
 			return values;
 		const auto & [active, callback, hero, target, spell] = *state;
 		const auto & rules = callback->getBattle()->getMagicRules();
-		const int powerForCap = hero->getEffectPower(spell)
-			+ heroAttributes::rating(*hero, newHorizonsCartEffects::reliquarySpellPower(*callback, *hero));
-		values.maximumOvercharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, spellId,
-			powerForCap, newHorizonsMagic::magicArrowOverchargeModifiers(hero));
+		values.maximumOvercharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, spellId, *hero);
 		values.availableMana = hero->getManaAvailable();
 		values.targetDescription = "Target: " + std::to_string(target->getCount()) + " "
 			+ target->unitType()->getNamePluralTranslated();

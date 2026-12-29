@@ -14,6 +14,7 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/ProjectedUnitEnvironmentState.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../../lib/spells/MagicalDamageReduction.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -178,6 +179,23 @@ TEST_P(CartIntegrationSupply, ReliquaryTurnsKillsIntoSpellPowerLostWithTheReliqu
 	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), 0);
 	kill(*enemy, 5);
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
+}
+TEST_P(CartIntegrationSupply, ReliquaryAddsNoMagicArrowOvercharge)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton", GetParam(), "core:pikeman", 140));
+	const SpellID arrow(SpellID::MAGIC_ARROW);
+	const auto & rules = battle()->getMagicRules();
+	ASSERT_TRUE(newHorizonsMagic::magicArrowOverchargeEnabled(rules, arrow));
+	const auto * enemy = enemyStack();
+	ASSERT_NE(enemy, nullptr);
+	kill(*enemy, 30);
+	const int gained = newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero);
+	// With the gained Spell Power the limit would be one level higher than an accepted cast.
+	ASSERT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(rules, arrow, attackerSideHero->getEffectPower(arrow.toSpell()) + gained), 5);
+	const int maximum = newHorizonsMagic::magicArrowMaxOvercharge(rules, arrow, *attackerSideHero);
+	EXPECT_EQ(maximum, 4);
+	EXPECT_TRUE(newHorizonsMagic::magicArrowSelectionValid(rules, arrow, attackerSideHero, 0, maximum));
+	EXPECT_FALSE(newHorizonsMagic::magicArrowSelectionValid(rules, arrow, attackerSideHero, 0, maximum + 1));
 }
 TEST_P(CartIntegrationSupply, CapacitorShredStacksAndOutlastsTheCapacitor)
 {

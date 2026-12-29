@@ -24,6 +24,9 @@ DLL_LINKAGE MagicArrowOverchargeModifiers magicArrowOverchargeModifiers(const CG
 /// Supply the unscaled hero Spell Power rating, not School/Spellcraft or cast bonuses.
 DLL_LINKAGE int magicArrowMaxOvercharge(const JsonNode & rules, SpellID spell, int32_t rawSpellPower,
 	MagicArrowOverchargeModifiers modifiers = MagicArrowOverchargeModifiers{});
+/// Maximum for this hero, the one answer for the window, the AI and the check of the action.
+/// Spell Power gained during the battle (Soul Reliquary, Crescendo) adds damage but no level.
+DLL_LINKAGE int magicArrowMaxOvercharge(const JsonNode & rules, SpellID spell, const CGHeroInstance & hero);
 DLL_LINKAGE bool magicArrowSelectionValid(const JsonNode & rules, SpellID spell,
 	const CGHeroInstance * hero, int32_t effectPower, int overcharge, bool manualHeroRoute = true);
 /// Missing means invalid selection/overflow; the ordinary cost already includes its normal discounts.

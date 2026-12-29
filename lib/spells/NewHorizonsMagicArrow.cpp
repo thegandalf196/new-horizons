@@ -105,6 +105,12 @@ int magicArrowMaxOvercharge(const JsonNode & rules, SpellID spell, int32_t rawSp
 	return std::min(5, 2 + rawSpellPower / 50) + modifiers.maximumBonus;
 }
 
+int magicArrowMaxOvercharge(const JsonNode & rules, SpellID spell, const CGHeroInstance & hero)
+{
+	return magicArrowMaxOvercharge(rules, spell, std::max(0, hero.getEffectPower(spell.toSpell())),
+		magicArrowOverchargeModifiers(&hero));
+}
+
 bool magicArrowSelectionValid(const JsonNode & rules, SpellID spell,
 	const CGHeroInstance * hero, int32_t effectPower, int overcharge, bool manualHeroRoute)
 {
@@ -112,9 +118,9 @@ bool magicArrowSelectionValid(const JsonNode & rules, SpellID spell,
 		return false;
 	if(!magicArrowOverchargeEnabled(rules, spell))
 		return overcharge == 0;
-	const int32_t rawPower = hero ? hero->getEffectPower(spell.toSpell()) : effectPower;
-	return rawPower >= 0 && overcharge <= magicArrowMaxOvercharge(rules, spell, rawPower,
-		magicArrowOverchargeModifiers(hero));
+	if(hero)
+		return overcharge <= magicArrowMaxOvercharge(rules, spell, *hero);
+	return effectPower >= 0 && overcharge <= magicArrowMaxOvercharge(rules, spell, effectPower);
 }
 
 std::optional<int32_t> magicArrowManaCost(const JsonNode & rules, SpellID spell,
