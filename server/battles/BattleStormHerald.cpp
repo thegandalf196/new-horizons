@@ -28,7 +28,7 @@ std::vector<BattleActionProcessor::StormHeraldJump> BattleActionProcessor::prepa
 		child.targetHex = target->getPosition();
 		const auto before = packet.bsa.size();
 		applyBattleEffects(battle, packet, source, payload, target, child, false, false,
-			0, 0, false, 0, original.archeryRangedDamageMultiplierPercent, false, lastStandUsed, 100, consecrated);
+			0, 0, 0, original.archeryRangedDamageMultiplierPercent, false, lastStandUsed, 100, consecrated);
 		if(packet.bsa.size() != before + 1) throw std::logic_error("Storm Herald must produce one native hit per jump");
 		result.push_back({target->unitId(), impact, target->getPosition()});
 		impact = target->getPosition();

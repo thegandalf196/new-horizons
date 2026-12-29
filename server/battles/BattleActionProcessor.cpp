@@ -3057,7 +3057,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 
 		const auto estimation = applyBattleEffects(battle, bat, attackerState, payload, unit,
 			attack, true, attack.brace, attack.preemptiveDamagePercent,
-			attack.cleaveDamagePercent, false,
+			attack.cleaveDamagePercent,
 			relentlessAssault && relentlessAssault->eligible ? relentlessAssault->damagePercent : 0,
 			attack.archeryRangedDamageMultiplierPercent, attack.retaliation, lastStandUsedThisAttack,
 			attack.dreadCavalryDamagePercent, consecrated);
