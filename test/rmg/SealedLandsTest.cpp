@@ -460,13 +460,19 @@ TEST_F(SealedLandsGeneratorTest, FlyAndDimensionDoorStopAtTheBorder)
 	EXPECT_TRUE(cast("core:dimensionDoor", *inside));
 	EXPECT_EQ(hero->visitablePos(), *inside);
 
+	// A flying hero may hover over an obstacle, so the ground beside the border need not be free.
+	const auto isFlownOver = [&](const int3 & tile)
+	{
+		const auto & ground = map.getTile(tile);
+		return ground.entrableTerrain() && !ground.visitable() && !map.isInTheMap(map.guardingCreaturePositions[tile]);
+	};
 	const auto edge = std::ranges::find_if(barriers, [&](const int3 & tile)
 	{
-		return std::ranges::any_of(int3::getDirs(), [&](const int3 & step) { return map.isInTheMap(tile + step) && landAt(tile + step) == home && isFree(tile + step); });
+		return isFlownOver(tile) && std::ranges::any_of(int3::getDirs(), [&](const int3 & step) { return map.isInTheMap(tile + step) && landAt(tile + step) == home && isFlownOver(tile + step); });
 	});
 	ASSERT_NE(edge, barriers.end());
 	const auto directions = int3::getDirs();
-	const auto beside = std::ranges::find_if(directions, [&](const int3 & step) { return map.isInTheMap(*edge + step) && landAt(*edge + step) == home && isFree(*edge + step); });
+	const auto beside = std::ranges::find_if(directions, [&](const int3 & step) { return map.isInTheMap(*edge + step) && landAt(*edge + step) == home && isFlownOver(*edge + step); });
 	hero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_DAY, BonusType::FLYING_MOVEMENT, BonusSource::OTHER, 0, BonusSourceID()));
 	map.moveObject(hero->id, hero->convertFromVisitablePos(*edge + *beside));
 	hero->setMovementPoints(2000);
