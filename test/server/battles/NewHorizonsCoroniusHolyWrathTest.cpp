@@ -106,8 +106,8 @@ protected:
 	}
 	void combat(const std::string & creature = "core:pikeman")
 	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
@@ -202,7 +202,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedB
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast baseCast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
 	EXPECT_EQ(holyWrath().toSpell()->battleMechanics(&baseCast)->getEffectValue(), 40);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
 	const auto mechanics = holyWrath().toSpell()->battleMechanics(&cast);
 	ASSERT_NO_FATAL_FAILURE(expectCastingPremises(*mechanics, 0));

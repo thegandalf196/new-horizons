@@ -33,7 +33,7 @@ protected:
 		attackerSideHero->addSpellToSpellbook(spell());
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 41, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		if(healthArtifact)
 			giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:ringOfVitality")), ArtifactPosition::MISC1);

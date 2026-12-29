@@ -148,7 +148,7 @@ protected:
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(selected));
 		defenderSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(defenderSideHero, 100);
 		startBattle();
 		beginCombat();

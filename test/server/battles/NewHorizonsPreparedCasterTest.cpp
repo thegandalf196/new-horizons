@@ -221,7 +221,7 @@ protected:
 		if(includeMetamagic)
 			grantBasicMetamagic(attackerSideHero);
 		prepareAttackerSpellbook(attackerSideHero);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		startBattle();
 		auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
 		beginCombat();

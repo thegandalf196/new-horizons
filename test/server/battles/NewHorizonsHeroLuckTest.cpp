@@ -140,7 +140,7 @@ protected:
 		ASSERT_EQ(attackerSideHero->luckVal(), 1);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(20, 0);
 		startBattle();
 		beginCombat();

@@ -128,7 +128,7 @@ protected:
 			ASSERT_NO_FATAL_FAILURE(select("new-horizons:luck.luckyRecovery", MasteryLevel::ADVANCED, "new-horizons:luck"));
 			attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 				BonusType::LUCK, BonusSource::OTHER, 1 - attackerSideHero->luckVal(), BonusSourceID()));
-			attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+			attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 			attackerSideHero->initializeSpellPoints(20, 0);

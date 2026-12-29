@@ -141,7 +141,7 @@ protected:
 		attackerSideHero->setSecSkillLevel(SecondarySkill(spellcraft), MasteryLevel::NONE,
 			ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 
 		bless = SpellID(SpellID::BLESS).toSpell();
 		magicArrow = SpellID(SpellID::MAGIC_ARROW).toSpell();

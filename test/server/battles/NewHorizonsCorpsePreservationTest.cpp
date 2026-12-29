@@ -157,12 +157,12 @@ protected:
 		ASSERT_NE(disintegrate, SpellID::NONE);
 		attackerSideHero->addSpellToSpellbook(disintegrate);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, attackerSpellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		defenderSideHero->addSpellToSpellbook(SpellID::RESURRECTION);
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		const int lightMagicIndex = SecondarySkill::decode("new-horizons:lightMagic");
 		if(lightMagicIndex >= 0)

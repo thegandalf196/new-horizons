@@ -217,8 +217,8 @@ TEST_F(MagicShotPayloadTest, ArcaneSupremacyPiercesTenPointsThroughARealInspirat
 	const auto light = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
 	ASSERT_TRUE(light.hasValue());
 	attackerSideHero->setSecSkillLevel(light, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::BLESS);
 	setTestSpellPointTotal(attackerSideHero, 100);

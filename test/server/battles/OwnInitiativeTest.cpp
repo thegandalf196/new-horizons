@@ -149,7 +149,7 @@ TEST_F(OwnInitiativeTest, HasteGivesReachAndNoEarlierTurn)
 TEST_F(OwnInitiativeTest, SlowNamesInitiativeAndDelaysTheTurn)
 {
 	startGame();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	const auto * steady = own("core:pikeman");
 	auto * slowed = enemy("core:halberdier");

@@ -40,7 +40,7 @@ protected:
 	{
 		prepareCommands(true);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
@@ -50,7 +50,7 @@ protected:
 	void checkPaidThreshold(int expected, int powerStep)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepareQuicksand());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 60, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 		const SpellID spell(SpellID::QUICKSAND);
 		ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell.toSpell()), 10);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
@@ -188,7 +188,7 @@ TEST_F(NewHorizonsQuicksandRuntimeTest, MireShaperPaidSixPatchCastRejectsShortDu
 {
 	ASSERT_NO_FATAL_FAILURE(prepareQuicksand());
 	ASSERT_NO_FATAL_FAILURE(acquireMireShaper());
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1800, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 90, ChangeValueMode::ABSOLUTE);
 	const auto mana = attackerSideHero->getManaAvailable();
 	for(const int hex : {70, 71, 72, 73, 74, 75})
 		ASSERT_TRUE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(hex), BattleSide::ATTACKER));

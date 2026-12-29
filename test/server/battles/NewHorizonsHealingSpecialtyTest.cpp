@@ -811,8 +811,8 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION)
 		<< "The ordinary control remains below the first duration threshold";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_MAX_DURATION);
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_MAX_DURATION)
 		<< "The normal four-round cap remains authoritative";

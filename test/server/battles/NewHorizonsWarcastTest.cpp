@@ -79,7 +79,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::CURSE})
 			attackerSideHero->addSpellToSpellbook(SpellID(spell));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 200);
 		startBattle();
 		BattleUnitsChanged remove;

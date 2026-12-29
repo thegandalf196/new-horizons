@@ -76,7 +76,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -202,7 +202,7 @@ TEST_F(NewHorizonsDivineRetributionTest, RecastReplacesThePreviousCapAndRefreshe
 	EXPECT_EQ(protectionBonuses()->front()->val, 150);
 
 	endRound();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(castRetribution());
 	const auto refreshed = protectionBonuses();
 	ASSERT_EQ(refreshed->size(), 1u);

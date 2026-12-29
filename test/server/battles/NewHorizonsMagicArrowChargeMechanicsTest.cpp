@@ -61,7 +61,7 @@ protected:
 		if(scrollPosition)
 			ASSERT_TRUE(gameHandler->giveHeroNewScroll(attackerSideHero, ARROW, *scrollPosition));
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 200, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, mana);
 		startBattle();
 		target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);

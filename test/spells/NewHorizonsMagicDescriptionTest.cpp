@@ -349,7 +349,7 @@ TEST_F(NewHorizonsMagicDescriptionTest, LivingArmorUsesCapturedPoolAndLifetimeAn
 {
 	const auto * spell = descriptionSpell("new-horizons:summonLivingArmor");
 	// This uninitialized legacy hero clamps primary ratings at 99; stay below that cap.
-	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 80, ChangeValueMode::ABSOLUTE);
+	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 4, ChangeValueMode::ABSOLUTE);
 	rank(spell, 1, 1);
 	SCOPED_TRACE(describe(spell));
 	ASSERT_EQ(hero.getEffectPower(spell), 80);

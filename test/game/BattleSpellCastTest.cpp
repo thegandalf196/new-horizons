@@ -439,7 +439,7 @@ public:
 	void configureCaster(CGHeroInstance * hero, SpellID spell, int spellpower)
 	{
 		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellpower, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 		for(auto school : {SecondarySkill::AIR_MAGIC, SecondarySkill::FIRE_MAGIC, SecondarySkill::WATER_MAGIC, SecondarySkill::EARTH_MAGIC})
 			hero->setSecSkillLevel(school, 3, ChangeValueMode::ABSOLUTE);
 
@@ -658,8 +658,8 @@ TEST_F(BattleSpellCastTest, battleResurrection)
 
 	attacker->setSecSkillLevel(SecondarySkill::EARTH_MAGIC, 3, ChangeValueMode::ABSOLUTE);
 	attacker->addSpellToSpellbook(SpellID::RESURRECTION);
-	attacker->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attacker->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+	attacker->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+	attacker->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attacker, attacker->manaLimit());
 
 	if(!attacker->getArt(ArtifactPosition::SPELLBOOK)) // A second spellbook cannot take the occupied slot.

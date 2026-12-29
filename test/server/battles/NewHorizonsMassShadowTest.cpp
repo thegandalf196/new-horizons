@@ -149,7 +149,7 @@ protected:
 		attackerSideHero->addSpellToSpellbook(SpellID::CURSE);
 		attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const auto shadow = SecondarySkill(SecondarySkill::decode(shadowSkillKey));
 		ASSERT_TRUE(shadow.hasValue());
 		attackerSideHero->setSecSkillLevel(shadow, shadowRank, ChangeValueMode::ABSOLUTE);

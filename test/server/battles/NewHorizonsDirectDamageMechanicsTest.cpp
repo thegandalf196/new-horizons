@@ -478,7 +478,7 @@ protected:
 		prepare();
 		selectEmpowerSpell();
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		const auto wisdom = SecondarySkill(SecondarySkill::decode("new-horizons:wisdom"));
 		ASSERT_TRUE(wisdom.hasValue());
 		attackerSideHero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -517,7 +517,7 @@ protected:
 		forceRealHeroScale = true;
 		selectedSpellKey = "core:iceBolt";
 		prepare();
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), expectedVersion);
 		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 5);
 
@@ -798,7 +798,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePred
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
@@ -1017,7 +1017,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V3SchoolRanksScaleOnlySavedCoeffici
 	authoredRules = savedV3Formula();
 	authoredRules["spells"][arrowKey]["schools"].Vector().push_back(JsonNode("new-horizons:havoc"));
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const SecondarySkill sorcery(SecondarySkill::decode("new-horizons:sorceryMagic"));
 	const SecondarySkill havoc(SecondarySkill::decode("new-horizons:havocMagic"));
 	attackerSideHero->setSecSkillLevel(sorcery, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
@@ -1064,7 +1064,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellcraftComposesWithSchoolRanksIn
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const SecondarySkill sorcery(SecondarySkill::decode("new-horizons:sorceryMagic"));
 	const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
 	attackerSideHero->setSecSkillLevel(sorcery, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -1128,7 +1128,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, GenericDamageFormulaUsesTheSameRank
 	authoredRules["spells"][selectedSpellKey].Struct().erase("implosion");
 	authoredRules.setOverrideFlag(true);
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(spell->isDamage());
@@ -1147,7 +1147,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, CureScalesOnlyItsSpellPowerTermAndT
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto * cure = SpellID(SpellID::CURE).toSpell();
 	ASSERT_NE(cure, nullptr);
 	const SecondarySkill light(SecondarySkill::decode("new-horizons:lightMagic"));
@@ -1171,7 +1171,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V2SavedDamageFormulaIgnoresInstalle
 	forceRealHeroScale = true;
 	authoredRules = savedFormula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), 2);
@@ -1192,7 +1192,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPower
 	forceRealHeroScale = true;
 	selectedSpellKey = "core:lightningBolt";
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 5);
 	auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	const auto healthBefore = target->getAvailableHealth();
@@ -1214,7 +1214,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTar
 	forceRealHeroScale = true;
 	selectedSpellKey = "core:fireball";
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	auto * distant = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 2), 1000);
 	ASSERT_TRUE(vstd::contains(BattleHexArray::getNeighbouringTiles(target->getPosition()), adjacent->getPosition()));
@@ -1243,7 +1243,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamages
 	selectedSpellKey = "core:frostRing";
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	const auto havoc = SecondarySkill(SecondarySkill::decode(havocMagicKey));
 	ASSERT_TRUE(havoc.hasValue());
 	attackerSideHero->setSecSkillLevel(havoc, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
@@ -1280,7 +1280,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCan
 	forceRealHeroScale = true;
 	selectedSpellKey = "core:inferno";
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	auto * inner = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	auto * outer = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 2), 1000);
 	auto * distant = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 3), 1000);
@@ -1604,7 +1604,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 
 	int64_t initialWound = 1;
 	target->editHealth()->damage(initialWound);
@@ -1671,7 +1671,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrowBaseButNot
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const int wisdomId = SecondarySkill::decode("new-horizons:wisdom");
 	ASSERT_GE(wisdomId, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(wisdomId), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -1977,7 +1977,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsOutOfRangeOverchar
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
 
@@ -1997,7 +1997,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBefor
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
 
@@ -2243,7 +2243,7 @@ protected:
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(school)),
 				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		}
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(20, permanentBuffer);
 		const SecondarySkill skill(SecondarySkill::decode("new-horizons:luck"));

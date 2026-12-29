@@ -48,7 +48,7 @@ protected:
 		const auto spell = vampirismSpell();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		const auto shadowMagic = SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL));
 		ASSERT_GE(shadowMagic, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(shadowMagic), MasteryLevel::EXPERT,
@@ -240,7 +240,7 @@ TEST_F(NewHorizonsVampirismTest, NightFeederAddsFifteenPointsAfterTheOrdinaryCap
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	selectNightFeeder();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(cast(bearer));
 	ASSERT_NE(status(bearer), nullptr);
 	EXPECT_EQ(status(bearer)->val, newHorizonsMagic::VAMPIRISM_MAX_HEAL_BASIS_POINTS);

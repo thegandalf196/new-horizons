@@ -382,8 +382,8 @@ TEST_F(NewHorizonsSteadfastTest, HostileSorrowCastIsStampedAndReducesTheActualEf
 	selectSteadfast(defenderSideHero);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 140, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	startBattle();
 	clearStartingUnits();
@@ -412,7 +412,7 @@ TEST_F(NewHorizonsSteadfastTest, FriendlyShieldOfChaosPenaltyIsNotAttenuated)
 	ASSERT_NE(spell, SpellID::NONE);
 	attackerSideHero->addSpellToSpellbook(spell);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	startBattle();
 	clearStartingUnits();

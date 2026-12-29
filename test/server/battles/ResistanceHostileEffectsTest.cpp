@@ -61,7 +61,7 @@ TEST_F(ResistanceHostileEffectsTest, ABeneficialSpellIsUnchanged)
 	startGame();
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::BLESS);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	startBattle();
 	// Bless on the hero's own stacks: one plain, one with Magic Resistance 50.

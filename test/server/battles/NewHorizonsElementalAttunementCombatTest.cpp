@@ -300,7 +300,7 @@ TEST_F(ElementalAttunementCombatTest, PhysicalHeroPoisonCapturesConduitButCreatu
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:natureMagic")),
 		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(heroPoisonSpell);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(82), 1000);
@@ -329,7 +329,7 @@ TEST_F(ElementalAttunementCombatTest, PlagueCapturesConduitInItsStoredTickWithou
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit", nullptr, nullptr, 3, 0));
 	const SpellID plague(SpellID::decode("new-horizons:plague"));
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:shadowMagic")), 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(plague);
 	setTestSpellPointTotal(attackerSideHero, 1000);
@@ -391,7 +391,7 @@ TEST_F(ElementalAttunementCombatTest, DivineRetributionKeepsOffenseInItsSavedPro
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit", nullptr, nullptr, 3, 0));
 	const SpellID divine(SpellID::decode("new-horizons:divineRetribution"));
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")), 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(divine);
 	setTestSpellPointTotal(attackerSideHero, 1000);

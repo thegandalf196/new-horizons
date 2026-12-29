@@ -50,7 +50,7 @@ protected:
 		ASSERT_EQ(newHorizonsNecromancy::policy(hero->getPerkState().getRules())->version, GetParam() ? 2 : 1);
 		hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID)),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 0);
 		ASSERT_GE(hero->manaLimit(), 50);
 		hero->applyPerkSelection({newHorizonsNecromancy::SKILL_ID, GetParam()

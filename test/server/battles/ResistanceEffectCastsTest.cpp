@@ -71,7 +71,7 @@ TEST_F(ResistanceEffectCastsTest, CastingAgainRefreshingAndRecastingAfterADispel
 		attackerSideHero->addSpellToSpellbook(SpellID::CURSE);
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		defenderSideHero->addSpellToSpellbook(SpellID::DISPEL);
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(defenderSideHero, 1000);
 	};
 	prepare(SpellID::SLOW, 50);
@@ -99,7 +99,7 @@ TEST_F(ResistanceEffectCastsTest, CastingAgainRefreshingAndRecastingAfterADispel
 TEST_F(ResistanceEffectCastsTest, FrailtysPreviewShowsWhatLandsAndItsTotalAgrees)
 {
 	const auto frailty = resistanceCastSpell(newHorizonsMagic::SHADOW_FRAILTY_SPELL);
-	equipCaster = [](CGHeroInstance & hero) { hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE); };
+	equipCaster = [](CGHeroInstance & hero) { hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE); };
 	prepare(frailty, 50, "new-horizons:shadowMagic");
 	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, frailty.toSpell());
 	const auto mechanics = frailty.toSpell()->battleMechanics(&preview);
@@ -130,7 +130,7 @@ TEST_F(ResistanceEffectCastsTest, FrailtysPreviewShowsWhatLandsAndItsTotalAgrees
 TEST_F(ResistanceEffectCastsTest, SoulChainsPreviewRoundsAreTheRoundsThatLand)
 {
 	const auto chain = resistanceCastSpell("new-horizons:soulChain");
-	equipCaster = [](CGHeroInstance & hero) { hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE); };
+	equipCaster = [](CGHeroInstance & hero) { hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE); };
 	prepare(chain, 50, "new-horizons:shadowMagic");
 	auto * anchor = addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(13, 5), 100);
 	ASSERT_NE(anchor, nullptr);
@@ -154,7 +154,7 @@ TEST_F(ResistanceEffectCastsTest, SoulChainsPreviewRoundsAreTheRoundsThatLand)
 TEST_F(ResistanceEffectCastsTest, PolymorphsFormRoundsShortenWithMagicResistance)
 {
 	const auto polymorph = resistanceCastSpell("new-horizons:polymorph");
-	equipCaster = [](CGHeroInstance & hero) { hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE); };
+	equipCaster = [](CGHeroInstance & hero) { hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE); };
 	prepare(polymorph, 50, "new-horizons:chaosMagic");
 	castAtBoth(polymorph);
 	const auto whole = plain->getBattleFormRoundsRemaining();

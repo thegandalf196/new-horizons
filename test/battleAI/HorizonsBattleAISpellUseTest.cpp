@@ -78,7 +78,7 @@ protected:
 		for(const auto * school : {"light", "shadow", "nature", "sorcery", "chaos", "havoc"})
 			if(const auto skill = SecondarySkill::decode("new-horizons:" + std::string(school) + "Magic"); skill >= 0)
 				attackerSideHero->setSecSkillLevel(SecondarySkill(skill), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 60, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 300);
 	}
 

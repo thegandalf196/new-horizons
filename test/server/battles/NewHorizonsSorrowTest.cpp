@@ -260,7 +260,7 @@ TEST_F(NewHorizonsSorrowTest, StrongerRecastReplacesPenaltyWithoutStackingAndRef
 	ASSERT_NE(sorrowMorale(target), nullptr);
 	EXPECT_EQ(sorrowMorale(target)->turnsRemain, 2);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(castSorrow(target));
 	const auto currentSorrow = target->getBonuses(Selector::source(
 		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SORROW)))

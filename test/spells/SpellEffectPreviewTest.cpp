@@ -84,7 +84,7 @@ TEST_F(SpellEffectPreviewTest, CurrentHeroPowerChangesTheResolvedDamageWithoutSp
 	EXPECT_EQ(hero.getManaAvailable(), mana);
 	EXPECT_EQ(hero.getSpellsInSpellbook(), known);
 	EXPECT_EQ(hero.getPerkState().getSelected(), perks);
-	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto second = newHorizonsMagic::spellEffectPreview(hero, bolt);
 	ASSERT_TRUE(second.primary);
 	EXPECT_GT(second.primary->value, first.primary->value);
@@ -160,7 +160,7 @@ TEST_F(SpellEffectPreviewTest, HexAndPlagueUseCapturedDamageHelpersWithoutAdding
 
 TEST_F(SpellEffectPreviewTest, KnownUtilityFamiliesExposeTheirActualSharedCasterQuantity)
 {
-	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto & sand = spell("core:quicksand");
 	const auto sandPreview = newHorizonsMagic::spellEffectPreview(hero, sand);
 	ASSERT_TRUE(sandPreview.primary);
@@ -304,7 +304,7 @@ TEST_F(SpellEffectPreviewTest, CasterAdditiveThenFixedEnchantOverridesReachTheBo
 
 TEST_F(SpellEffectPreviewTest, BasicBuffRowsUseSharedSlowMagnitudeAndLoadedHasteFortune)
 {
-	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	hero.setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto & slow = spell("core:slow");
 	const auto slowed = newHorizonsMagic::spellEffectPreview(hero, slow);
 	ASSERT_TRUE(slowed.primary);

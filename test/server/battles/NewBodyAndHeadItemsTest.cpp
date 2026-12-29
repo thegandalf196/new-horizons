@@ -223,7 +223,7 @@ TEST_F(NewBodyAndHeadItemsTest, CrownRaisesOneFallenUndeadStack)
 TEST_F(NewBodyAndHeadItemsTest, LinenGivesTheLargerOfItsTwoAmounts)
 {
 	startGame();
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	const int before = attackerSideHero->manaRegain();
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:linenVestment")), ArtifactPosition::TORSO);
 	EXPECT_EQ(attackerSideHero->manaRegain(), std::max(before + 8, attackerSideHero->manaLimit() * 8 / 100));

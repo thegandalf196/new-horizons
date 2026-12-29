@@ -77,7 +77,7 @@ protected:
 			attackerSideHero->applyPerkSelection({havocMagicSkillId, pyromancerPerkId});
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(havocMagicSkillId, pyromancerPerkId));
 		}
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, schoolRank, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));

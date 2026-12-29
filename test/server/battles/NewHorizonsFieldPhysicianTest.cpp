@@ -104,7 +104,7 @@ protected:
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::CURE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		attackerSideHero->clearSlots();
 		defenderSideHero->clearSlots();

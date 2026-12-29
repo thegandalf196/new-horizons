@@ -144,7 +144,7 @@ protected:
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 	void combat()
@@ -541,7 +541,7 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, HexTriggerRetainsInitialSnapshotA
 	ASSERT_EQ(effects->size(), 1u);
 	const int64_t captured = effects->front()->val;
 	ASSERT_EQ(captured, 95);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	server.attacks.clear();
 	server.injuries.clear();
 	ASSERT_TRUE(attack(enemy, friendly->getPosition()));
@@ -568,7 +568,7 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, PlagueTickAndChildReuseBoostedSna
 	ASSERT_NE(child, nullptr);
 	ASSERT_TRUE(paid());
 	const auto hp = enemy->getAvailableHealth();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	endRound();
 	const auto parentEffects = enemy->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));
 	const auto childEffects = child->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));

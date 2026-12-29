@@ -85,8 +85,8 @@ protected:
 		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		hero->addSpellToSpellbook(spell);
 		hero->addSpellToSpellbook(SpellID::DISPEL);
-		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const auto skill = SecondarySkill(SecondarySkill::decode(std::string(SHADOW_MAGIC_SKILL)));
 		ASSERT_TRUE(skill.hasValue());
 		hero->setSecSkillLevel(skill, soulBinder ? MasteryLevel::ADVANCED : MasteryLevel::BASIC,

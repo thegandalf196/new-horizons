@@ -53,7 +53,7 @@ protected:
 			giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			defenderSideHero->addSpellToSpellbook(SpellID::FORGETFULNESS);
 			defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-			defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+			defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 			setTestSpellPointTotal(defenderSideHero, 1000);
 			if(useVulnerabilityOrb)
 				giveArtifact(defenderSideHero, ArtifactID(ArtifactID::decode("core:orbOfVulnerability")),

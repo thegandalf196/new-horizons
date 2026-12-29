@@ -113,7 +113,7 @@ protected:
 		else
 			attackerSideHero->setSecSkillLevel(divineMandate(), rank, ChangeValueMode::ABSOLUTE);
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::MAGIC_ARROW));
@@ -242,7 +242,7 @@ protected:
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::WISDOM),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::RESURRECTION));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	}
 
 	int32_t spellCost(SpellID spell) const

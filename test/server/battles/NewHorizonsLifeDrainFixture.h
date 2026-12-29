@@ -205,7 +205,7 @@ protected:
 	{
 		for(auto * hero : {attackerSideHero, defenderSideHero})
 		{
-			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 			ASSERT_LE(hero->luckVal(), 0);
 		}
 		// Four permanent Buffer points exercise the normal-pool remainder charge.

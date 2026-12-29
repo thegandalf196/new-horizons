@@ -141,7 +141,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAndItsAutomaticLightCastDoN
 	attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.mysticism"});
 	attackerSideHero->setSecSkillLevel(wisdom, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.manaFasting"});
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 10);
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	if(server.casts.empty())
@@ -229,7 +229,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ChosenRefreshUsesItsNativeCapped
 	ASSERT_NE(spell, SpellID::NONE);
 	attackerSideHero->removeAllSpells();
 	attackerSideHero->addSpellToSpellbook(spell);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 900, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 45, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate")),

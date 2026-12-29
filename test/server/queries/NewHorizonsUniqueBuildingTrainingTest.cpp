@@ -384,7 +384,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, AstralNexusStatusPreviewsOnlyNorma
 	auto * hero = findHeroByOwner(PlayerColor(0));
 	ASSERT_NE(town, nullptr);
 	ASSERT_NE(hero, nullptr);
-	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 50, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 5, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 50);
 	town->addBuilding(BuildingID::SPECIAL_2);
 	ASSERT_TRUE(town->rewardableBuildings.contains(BuildingID::SPECIAL_2));

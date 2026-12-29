@@ -99,7 +99,7 @@ protected:
 		const auto skill = SecondarySkill(SecondarySkill::decode(arcaneInspiration::SKILL));
 		ASSERT_TRUE(skill.hasValue());
 		attackerSideHero->setSecSkillLevel(skill, rank, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::MAGIC_ARROW}) attackerSideHero->addSpellToSpellbook(spell);
 		setTestSpellPointTotal(attackerSideHero, 1000);

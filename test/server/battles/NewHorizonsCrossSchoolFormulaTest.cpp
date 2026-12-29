@@ -40,7 +40,7 @@ protected:
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(SKILL)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({SKILL, selected ? std::string(cross::PERK) : "new-horizons:spellcraft.spellPenetration"});
 		ASSERT_EQ(attackerSideHero->hasActivePerk(SKILL, std::string(cross::PERK)), selected);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		for(const auto * key : {"core:bless", "core:haste", "core:magicArrow", "core:fireball"})

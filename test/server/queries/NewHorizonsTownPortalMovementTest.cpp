@@ -78,7 +78,7 @@ protected:
 
 		server = std::make_unique<GameHandlerTestServer>(gameState(), PlayerColor(0));
 		gameHandler = std::make_unique<CGameHandler>(*server, gameState());
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 100);
 		hero->setMovementPoints(1000);
 		hero->addSpellToSpellbook(SpellID(SpellID::TOWN_PORTAL));

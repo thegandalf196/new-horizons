@@ -187,7 +187,7 @@ protected:
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(activeSpell->getId());
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		if(siege)
@@ -382,7 +382,7 @@ TEST_F(NewHorizonsHavocPerksTest, SelectedCataclysmAtZeroPowerPreservesFlat150An
 TEST_F(NewHorizonsHavocPerksTest, CataclysmPositivePowerBoostsOnlySPOnceAndMatchesPaidForecast)
 {
 	prepare(armageddonKey, true, false, true, false, true);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 1000);
 	auto * hostile = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 5), 1000);
 	beginScenario();

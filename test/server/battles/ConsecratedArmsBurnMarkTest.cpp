@@ -64,8 +64,8 @@ protected:
 		if(unshakable)
 			defenderSideHero->applyPerkSelection({consecratedArms::SKILL,
 				std::string(consecratedArms::SKILL) + ".unshakableFaith"});
-		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 300, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 300, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 15, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 30, ChangeValueMode::ABSOLUTE);
 		startBattle();
 		for(const auto & unit : battle()->stacks)
 			if(unit->unitSlot() == SlotID(0))

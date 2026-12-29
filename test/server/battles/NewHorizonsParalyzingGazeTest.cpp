@@ -316,7 +316,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, CureAndDispelKeepPhysicalPendingToke
 	if(!defenderSideHero->hasSpellbook())
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	defenderSideHero->addSpellToSpellbook(SpellID::CURE);
-	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->initializeSpellPoints(1000);
 	install(target);
 	StacksInjured wound;
@@ -335,7 +335,7 @@ TEST_F(NewHorizonsParalyzingGazeBattleTest, CureAndDispelKeepPhysicalPendingToke
 	if(!attackerSideHero->hasSpellbook())
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->initializeSpellPoints(1000);
 	Bonus haste(BonusDuration::N_TURNS, BonusType::STACKS_SPEED,
 		BonusSource::SPELL_EFFECT, 2, BonusSourceID(SpellID(SpellID::HASTE)));

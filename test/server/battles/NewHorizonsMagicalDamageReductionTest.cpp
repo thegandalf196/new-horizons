@@ -69,7 +69,7 @@ protected:
 		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
 		attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
 		attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();

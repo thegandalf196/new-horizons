@@ -152,7 +152,7 @@ TEST_F(NewHorizonsSerpentsEmbraceBattleTest, VoluntaryTeleportIsRejectedWithoutM
 	if(!defenderSideHero->hasSpellbook())
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	defenderSideHero->addSpellToSpellbook(SpellID::TELEPORT);
-	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->initializeSpellPoints(1000);
 	install(source, target);
 	battle()->activeStack = target->unitId();
@@ -176,7 +176,7 @@ TEST_F(NewHorizonsSerpentsEmbraceBattleTest, CureHealsTheWoundedTargetWithoutRem
 	if(!defenderSideHero->hasSpellbook())
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	defenderSideHero->addSpellToSpellbook(SpellID::CURE);
-	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->initializeSpellPoints(1000);
 	ASSERT_TRUE(attack(source, target->getPosition()));
 	ASSERT_TRUE(heldBy(source));
@@ -250,7 +250,7 @@ TEST_F(NewHorizonsSerpentsEmbraceBattleTest, DispelRemovesMagicWithoutRemovingTh
 	if(!attackerSideHero->hasSpellbook())
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->initializeSpellPoints(1000);
 	install(source, target);
 	Bonus haste(BonusDuration::N_TURNS, BonusType::STACKS_SPEED,

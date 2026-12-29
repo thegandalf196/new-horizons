@@ -97,7 +97,7 @@ protected:
 			hero->addSpellToSpellbook(forgetfulnessSpell());
 		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, caster ? casterSpellPower : 0,
 			ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 1000);
 	}
 

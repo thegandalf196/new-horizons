@@ -114,7 +114,7 @@ protected:
 		else
 			attackerSideHero->setSecSkillLevel(divineMandate(), rank, ChangeValueMode::ABSOLUTE);
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::MAGIC_ARROW));

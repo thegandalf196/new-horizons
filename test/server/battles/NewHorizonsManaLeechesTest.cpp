@@ -50,8 +50,8 @@ protected:
 	void prepare(bool familiar = true, int own = 5, int enemy = 5, int buffer = 0)
 	{
 		startGame();
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(own);
 		defenderSideHero->initializeSpellPoints(enemy, buffer);
 		startBattle();

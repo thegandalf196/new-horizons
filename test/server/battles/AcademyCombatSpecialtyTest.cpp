@@ -161,7 +161,7 @@ TEST_F(AcademyCombatSpecialtyTest, StormLordStrengthensLightningAndTeachesChainL
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:solmyr"));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::LIGHTNING_BOLT, "new-horizons:havocMagic"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 400, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
 	ASSERT_NO_FATAL_FAILURE(arena());
 	const int level1 = enhancedBasisPoints(SpellID::LIGHTNING_BOLT);
 	ASSERT_GT(level1, 0) << "Storm Lord scales the Spell Power term";
@@ -303,7 +303,7 @@ TEST_F(AcademyCombatSpecialtyTest, InexhaustibleKnowledgeRegainsManaEachLaterRou
 {
 	ASSERT_NO_FATAL_FAILURE(specialist("core:theodorus"));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID::MAGIC_ARROW, "new-horizons:sorceryMagic"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 400, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 40, ChangeValueMode::ABSOLUTE);
 	ASSERT_NO_FATAL_FAILURE(arena());
 	const int maximum = attackerSideHero->manaLimit();
 	ASSERT_GE(maximum, 50);
@@ -326,7 +326,7 @@ TEST_F(AcademyCombatSpecialtyTest, InexhaustibleKnowledgeRegainsManaEachLaterRou
 	EXPECT_EQ(newHorizonsHeroes::inexhaustibleKnowledgeMana(*attackerSideHero), 1) << "Never above his maximum";
 	setTestSpellPointTotal(attackerSideHero, maximum);
 	EXPECT_EQ(newHorizonsHeroes::inexhaustibleKnowledgeMana(*attackerSideHero), 0);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 0);
 	if(attackerSideHero->manaLimit() > 0 && attackerSideHero->manaLimit() * 80 / 1000 == 0)
 		EXPECT_EQ(newHorizonsHeroes::inexhaustibleKnowledgeMana(*attackerSideHero), 1) << "At least 1 Mana";
@@ -354,7 +354,7 @@ TEST_F(AcademyCombatSpecialtyTest, CyraAndArcaneArsenalRaiseTheRangedAttackOfFoc
 	const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
 	constexpr auto sorcery = "new-horizons:sorceryMagic";
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, focus, sorcery));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	ASSERT_NO_FATAL_FAILURE(emptyField());
 	auto * archers = place(ACADEMY_ATTACKER, "core:archer", BattleHex(1, 1), 50, 900);

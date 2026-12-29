@@ -118,7 +118,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::BLESS);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const SecondarySkill light(SecondarySkill::decode(lightMagicSkill));
 		ASSERT_TRUE(light.hasValue());
 		attackerSideHero->setSecSkillLevel(light, lightRank, ChangeValueMode::ABSOLUTE);
@@ -419,7 +419,7 @@ TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCost
 		<< "Advanced Light at 62 Spell Power gives three ordinary rounds plus Benediction";
 	EXPECT_EQ(massBlessDefinition->battleMechanics(&thresholdVariantCast)->getEffectDuration(), thresholdDuration)
 		<< "Mass Bless uses the same uncapped Bless duration term";
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 500, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 25, ChangeValueMode::ABSOLUTE);
 
 	Bonus priorCurse(BonusDuration::N_TURNS, BonusType::ALWAYS_MINIMUM_DAMAGE,
 		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::CURSE)));

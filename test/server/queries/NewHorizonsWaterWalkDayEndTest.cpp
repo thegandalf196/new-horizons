@@ -94,7 +94,7 @@ protected:
 		handler->onNewTurn();
 		ASSERT_EQ(gameState()->getCalendar().getCurrentDay(), 1);
 		handler->turnOrder->onGameStarted();
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 100);
 		hero->addSpellToSpellbook(SpellID::WATER_WALK);
 	}

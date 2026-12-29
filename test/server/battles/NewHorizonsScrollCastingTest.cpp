@@ -65,7 +65,7 @@ protected:
 		for(auto * hero : {attackerSideHero, defenderSideHero})
 			for(int skill = 0; skill < LIBRARY->skillh->size(); ++skill)
 				hero->setSecSkillLevel(SecondarySkill(skill), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 		if(!attackerSideHero->hasSpellbook())
 			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);

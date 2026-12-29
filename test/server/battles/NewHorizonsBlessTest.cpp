@@ -240,7 +240,7 @@ TEST_F(NewHorizonsBlessTest, WarcastingDoesNotChangeTheSpellPowerDurationThresho
 	ASSERT_TRUE(warcasting.hasValue());
 	attackerSideHero->setSecSkillLevel(warcasting, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_BASE_DURATION);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 80, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 4, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 1);
 }
 

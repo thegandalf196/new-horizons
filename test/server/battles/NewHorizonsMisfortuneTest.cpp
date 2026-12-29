@@ -88,7 +88,7 @@ protected:
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
 		defenderSideHero->addSpellToSpellbook(SpellID::DISPEL);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const SecondarySkill chaos(SecondarySkill::decode(std::string(CHAOS_MAGIC)));
 		const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
 		attackerSideHero->setSecSkillLevel(chaos, chaosRank, ChangeValueMode::ABSOLUTE);

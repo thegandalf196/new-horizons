@@ -119,7 +119,7 @@ protected:
 		hero->setSecSkillLevel(SecondarySkill(shadowMagic), shadowRank, ChangeValueMode::ABSOLUTE);
 		hero->setSecSkillLevel(SecondarySkill(spellcraft), spellcraftRank, ChangeValueMode::ABSOLUTE);
 		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		hero->addSpellToSpellbook(spell);
 		setTestSpellPointTotal(hero, 1000);
@@ -239,7 +239,7 @@ TEST_F(NewHorizonsHexOfPainTest, AcceptedBasicOfferScalesTheV3PowerTermOnceAndKe
 	const int64_t storedSnapshot = hexBonuses(cursed).front()->val;
 	ASSERT_EQ(storedSnapshot, 24);
 
-	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto targetBefore = target->getAvailableHealth();
 	const auto cursedBefore = cursed->getAvailableHealth();
 	server.attacks.clear();

@@ -597,7 +597,7 @@ TEST_F(NewHorizonsMovementArtifactTest, TheCostOfRemovalIsKnownBeforehand)
 
 TEST_F(NewHorizonsMovementArtifactTest, RemovingAShareOfKnowledgeCostsItsPointsAndNotItsPercent)
 {
-	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 30, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 3, ChangeValueMode::ABSOLUTE);
 	give(hero, "core:thunderHelmet", ArtifactPosition::HEAD);
 	handler->onNewTurn();
 	hero->setNormalSpellPoints(hero->manaLimit());

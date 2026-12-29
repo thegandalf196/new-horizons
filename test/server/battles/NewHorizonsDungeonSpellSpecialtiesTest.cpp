@@ -54,7 +54,7 @@ protected:
 	void expectAcceptedEnemyMindtap(bool known, bool captured)
 	{
 		ASSERT_NO_FATAL_FAILURE(arena("core:geon", 1));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		ASSERT_GE(attackerSideHero->manaLimit(), 100);
 		attackerSideHero->initializeSpellPoints(10, 7);
 		attackerSideHero->removeAllSpells();
@@ -62,7 +62,7 @@ protected:
 		ASSERT_EQ(attackerSideHero->spellbookContainsSpell(SpellID::FIREBALL), known);
 		EXPECT_EQ(newHorizonsHeroes::mindtapManaPermille(attackerSideHero), captured ? 250 : 0);
 		ASSERT_NO_FATAL_FAILURE(book(defenderSideHero, SpellID::FIREBALL, "new-horizons:havocMagic"));
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 		ASSERT_GE(defenderSideHero->manaLimit(), 100);
 		defenderSideHero->initializeSpellPoints(100, 0);
@@ -189,7 +189,7 @@ TEST_F(DungeonSpellSpecialtiesTest, MindtapRequiresKnownSpellAndUsesPaidCostWith
 	attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
 	// Normal recovery needs real Knowledge-derived headroom; the TinyMap hero
 	// starts at zero capacity after the battle fixture strips primary skills.
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	ASSERT_GE(attackerSideHero->manaLimit(), 1);
 	ASSERT_EQ(newHorizonsHeroes::mindtapManaPermille(attackerSideHero), 250);
 	attackerSideHero->setNormalSpellPoints(0);

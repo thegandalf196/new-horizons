@@ -381,7 +381,7 @@ TEST_F(NewHorizonsPurifyTest, RejectsNoopForgedPositiveAndOverCapChoicesBeforeSp
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::SLOW)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::BLESS)));
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 120, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 6, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(cast({{static_cast<int32_t>(friendly->unitId()), SpellID(SpellID::CURSE)},
 		{static_cast<int32_t>(friendly->unitId()), SpellID(SpellID::SLOW)}}));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));

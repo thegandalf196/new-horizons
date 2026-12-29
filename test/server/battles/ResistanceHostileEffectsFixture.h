@@ -108,7 +108,7 @@ protected:
 		if(equipCaster)
 			equipCaster(*attackerSideHero);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
 		plain = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 3), 100);

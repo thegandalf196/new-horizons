@@ -254,7 +254,7 @@ TEST_F(FortressCombatTest, WitheringHexExpandsOnceAndHalvesAdjacentMagnitude)
 	const auto frailty = SpellID(SpellID::decode("new-horizons:frailty"));
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(frailty);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	auto * primary = place(BattleSide::DEFENDER, "core:angel", BattleHex(9, 5), 100, 20);
 	auto * adjacent = place(BattleSide::DEFENDER, "core:angel", BattleHex(10, 5), 100, 10);
 	auto * friendly = place(BattleSide::ATTACKER, "core:angel", BattleHex(8, 5), 100, 100);

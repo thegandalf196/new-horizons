@@ -87,7 +87,7 @@ protected:
 		for(int x = origin.x - 2; x <= origin.x + 8; ++x)
 			for(int y = origin.y - 2; y <= origin.y + 8; ++y)
 				map()->getTile({x, y, 0}).terrainType = ETerrainId::GRASS;
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 100);
 		hero->setMovementPoints(2000);
 		server = std::make_unique<GameHandlerTestServer>(gameState(), PlayerColor(0));

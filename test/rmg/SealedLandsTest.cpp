@@ -420,7 +420,7 @@ TEST_F(SealedLandsGeneratorTest, FlyAndDimensionDoorStopAtTheBorder)
 	ASSERT_TRUE(from && across && inside) << "no two free tiles face each other over the border";
 
 	map.moveObject(hero->id, hero->convertFromVisitablePos(*from));
-	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	const auto refresh = [&]
 	{
 		setTestSpellPointTotal(hero, 200);

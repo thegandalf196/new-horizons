@@ -72,8 +72,8 @@ protected:
 			attackerSideHero->setSecSkillLevel(skill, required, ChangeValueMode::ABSOLUTE);
 		ASSERT_TRUE(newHorizonsMagic::hasSchoolProficiency(attackerSideHero, spell));
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		startBattle();
 		BattleUnitsChanged remove;
@@ -109,7 +109,7 @@ protected:
 		const auto spell = identified(identity);
 		ASSERT_NO_FATAL_FAILURE(prepare("core:malekith", spell));
 		if(spell == SpellID::IMPLOSION)
-			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_MIRROR,
 			BonusSource::OTHER, 100, BonusSourceID()));
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());

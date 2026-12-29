@@ -471,7 +471,7 @@ protected:
 			EXPECT_TRUE(attackerSideHero->canLearnSpell(implosion.toSpell()));
 		}
 		setTestSpellPointTotal(attackerSideHero, 100);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 
 		const auto rules = gameState()->getMagicRules();
 		ASSERT_EQ(rules["rulesetVersion"].Integer(), magicVersion);

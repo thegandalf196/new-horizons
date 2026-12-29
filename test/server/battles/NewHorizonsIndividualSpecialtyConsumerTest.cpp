@@ -80,7 +80,7 @@ protected:
 	void prepareCast()
 	{
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		startBattle();
 		beginCombat();
@@ -181,7 +181,7 @@ TEST_F(NewHorizonsIndividualSpecialtyConsumerTest, MagicArrowKeepsItsFixedBaseAn
 	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 20 + 221);
 
 	// Keep the original two-point specialty delta at the halved coefficient.
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 400, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast direct(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&direct);
 	EXPECT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11000);

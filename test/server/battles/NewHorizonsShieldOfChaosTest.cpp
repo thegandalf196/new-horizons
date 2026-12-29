@@ -76,7 +76,7 @@ protected:
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		if(chaosRank != MasteryLevel::NONE)

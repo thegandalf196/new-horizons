@@ -296,7 +296,7 @@ protected:
 		ASSERT_GE(chaosMagic, 0);
 		defenderSideHero->setSecSkillLevel(SecondarySkill(chaosMagic), MasteryLevel::BASIC,
 			ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(defenderSideHero, 1000);
 		const auto mana = defenderSideHero->getManaAvailable();
 		const auto casts = battle()->battleCastSpells(BattleSide::DEFENDER);
@@ -1506,7 +1506,7 @@ TEST_F(NewHorizonsCureTest, ExpertCureStaysSingleTargetWhileRestoringOriginalCas
 	ASSERT_GE(lightMagic, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(lightMagic), MasteryLevel::EXPERT,
 		ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 100);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::CURE);
@@ -1545,7 +1545,7 @@ TEST_F(NewHorizonsCureTest, UlandSpellSpecialtyStillScalesTheHealingComponent)
 	for(const auto & bonus : attackerSideHero->getHeroType()->specialty)
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(*bonus));
 	attackerSideHero->level = 7;
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 100);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::CURE);

@@ -105,7 +105,7 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(startGame(withTown));
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:solmyr")));
 		ASSERT_NO_FATAL_FAILURE(learn(basic, advanced, expert));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::MAGIC_ARROW}) attackerSideHero->addSpellToSpellbook(spell);

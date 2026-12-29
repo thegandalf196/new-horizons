@@ -68,7 +68,7 @@ protected:
 	}
 	void learnPerk(const std::string & skill, const std::string & perk)
 	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")), 3, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), 3, ChangeValueMode::ABSOLUTE);
 		const auto & rows = attackerSideHero->getPerkState().getRules()["skills"][skill]["perks"].Vector();

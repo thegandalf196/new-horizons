@@ -128,7 +128,7 @@ protected:
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 	void combat()
@@ -231,7 +231,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenHealerThenFixedBas
 		EXPECT_EQ(defensiveSpell(false).toSpell()->battleMechanics(&sample)->getGuardianSpiritHitPoints(),
 			50 + 2 * power * 120 / 100);
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:lightMagic", "new-horizons:lightMagic.healer"});
@@ -258,7 +258,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenFixedBaseThenGuard
 		EXPECT_EQ(defensiveSpell(false).toSpell()->battleMechanics(&sample)->getGuardianSpiritHitPoints(),
 			50 + 2 * power * 120 / 100);
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:lightMagic", "new-horizons:lightMagic.guardian"});

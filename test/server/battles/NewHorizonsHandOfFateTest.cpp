@@ -118,7 +118,7 @@ protected:
 		const auto formula = newHorizonsMagic::spellDirectDamage(attackerSideHero->getMagicRules(), handOfFateKey);
 		ASSERT_TRUE(formula.has_value());
 		ASSERT_EQ(formula->powerCoefficient, 25);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();

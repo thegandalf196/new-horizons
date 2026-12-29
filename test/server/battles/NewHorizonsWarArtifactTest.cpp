@@ -43,7 +43,7 @@ protected:
 	{
 		startGame();
 		// Strong enough that a spell's own rule would last longer than the item's rounds.
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 80, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 4, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), slot);
 		startBattle();
 	}

@@ -95,7 +95,7 @@ TEST_F(SpellbookNativeFontPresentationTest, ExpertTransfigurePreservesBothOrdina
 {
 	hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:iona")));
 	hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),MasteryLevel::EXPERT,ChangeValueMode::ABSOLUTE);
-	hero->setPrimarySkill(PrimarySkill::SPELL_POWER,500,ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER,25,ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 500);
 	const auto preview = newHorizonsMagic::spellEffectPreview(*hero,*SpellID(SpellID::decode("new-horizons:transfigureMatter")).toSpell());
 	ASSERT_TRUE(preview.primary);
@@ -130,7 +130,7 @@ TEST_F(SpellbookNativeFontPresentationTest, HugeDamageAndHealingKeepBothUnitsAnd
 TEST_F(SpellbookNativeFontPresentationTest, LifeDrainKeepsDamageAndHealingRateVisibleAtNativeWidth)
 {
 	const auto * spell = SpellID(SpellID::decode("new-horizons:lifeDrain")).toSpell();
-	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	auto preview = newHorizonsMagic::spellEffectPreview(*hero, *spell);
 	ASSERT_TRUE(preview.primary);
 	ASSERT_TRUE(preview.secondary);

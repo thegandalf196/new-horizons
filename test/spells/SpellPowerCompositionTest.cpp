@@ -214,7 +214,7 @@ TEST_F(SpellPowerCompositionBattleTest, PlacementCardsUseUniformOutputAndEarthqu
 			EXPECT_EQ(preview.primary->value, mechanics->adjustMetamagicMagnitude(ordinary, nullptr));
 		}
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 500, ChangeValueMode::ABSOLUTE);
 	const auto id = SpellID(SpellID::EARTHQUAKE);
 	const auto preview = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *id.toSpell(), battle());
 	ASSERT_TRUE(preview.secondary);

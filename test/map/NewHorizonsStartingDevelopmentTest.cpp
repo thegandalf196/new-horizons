@@ -548,7 +548,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, JaegarAuthoredMysticismWithoutRecover
 	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[1]));
 	EXPECT_FALSE(actor()->getPrimaryGrowthRules()["recoverySpecialties"].Struct().contains("ritualReserve"));
 	expectStart(dungeonStarts[1], *actor());
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
 }
@@ -658,7 +658,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, NimbusDefaultEagleEyeSelectsObservedU
 TEST_F(NewHorizonsStartingDevelopmentTest, ThantDefaultMysticismFeedsActualDailyRecovery)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(necropolisStarts[5]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->manaLimit(), 100);
 	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
@@ -717,7 +717,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, XyronKindlingReplacesInfernoSpecialty
 TEST_F(NewHorizonsStartingDevelopmentTest, AxsisDefaultMysticismFeedsRealDailyRecoveryWithoutNewRider)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(infernoStarts[2]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->manaLimit(), 100);
 	EXPECT_EQ(actor()->manaRegain(), 10);
@@ -815,7 +815,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AdelaideDefaultCryomancerFeedsOnlyIce
 TEST_F(NewHorizonsStartingDevelopmentTest, InghamDefaultMysticismSuppliesRealDailyRecovery)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(castleStarts[1]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->manaLimit(), 100);
 	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
@@ -852,7 +852,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, RosicDefaultMysticismActuallyRestores
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(fortressStarts[1]));
 	ASSERT_TRUE(actor()->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 100);
 	EXPECT_EQ(actor()->manaLimit(), 100);
 	EXPECT_EQ(actor()->manaRegain(), 10);

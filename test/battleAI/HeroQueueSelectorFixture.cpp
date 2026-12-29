@@ -84,7 +84,7 @@ void HeroQueueSelectorTest::book(CGHeroInstance * hero, SpellID spell, const std
 	const auto id = SecondarySkill(SecondarySkill::decode(skill));
 	ASSERT_TRUE(id.hasValue());
 	hero->setSecSkillLevel(id, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(hero, 1000);
 }
 
