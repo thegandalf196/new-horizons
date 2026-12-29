@@ -118,6 +118,24 @@ def restore_resistance_texts(config):
             levels[rank]['description'] = historical
 
 
+# Frailty borrowed the obstacle-removal effect and the Magic Arrow sound until it got those of a weakening
+# curse. Only these two stock references changed; its own icons did not.
+FRAILTY_CURRENT = {'animation': {'affect': ['C17SPW0']}, 'sounds': {'cast': 'WEAKNESS'}}
+FRAILTY_HISTORICAL = {'animation': {'hit': ['C18SPW0']}, 'sounds': {'cast': 'MAGICBLT'}}
+
+
+def restore_frailty_presentation(config):
+    # Configs older than the spell do not hold it.
+    if 'frailty' not in config:
+        return
+    presentation = {key: config['frailty'].get(key) for key in FRAILTY_CURRENT}
+    if presentation == FRAILTY_HISTORICAL:
+        return
+    if presentation != FRAILTY_CURRENT:
+        raise ValueError('Unrecognized Frailty presentation revision')
+    config['frailty'].update(copy.deepcopy(FRAILTY_HISTORICAL))
+
+
 def restore_specialty_names(config):
     """Jeddite's specialty was renamed in Soul Chain's text; the art proof keeps the old name."""
     for level in config.get('soulChain', {}).get('levels', {}).values():
@@ -168,6 +186,7 @@ def before_sorcery(config, path=CONFIG):
         return result
     # The newest revision first: these texts were rewritten after the presentation revision.
     config = copy.deepcopy(config)
+    restore_frailty_presentation(config)
     restore_resistance_texts(config)
     restore_specialty_names(config)
     config = before_presentation(config)
