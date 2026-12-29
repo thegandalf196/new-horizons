@@ -11,7 +11,7 @@ BETA = "github.ref == 'refs/heads/beta'"
 # Release builds also run from version tags (see the Windows dispatch gate).
 GATES = {
     'new-horizons-linux-build.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/heads/ci/'))",
-    'new-horizons-windows-launcher-smokes.yml': REPOSITORY + BETA,
+    'new-horizons-windows-launcher-smokes.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/heads/ci/'))",
     'new-horizons-windows-notices.yml': REPOSITORY + BETA,
     'new-horizons-windows-tests.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/heads/ci/'))",
     'new-horizons-windows.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/tags/v') || "
