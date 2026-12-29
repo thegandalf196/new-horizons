@@ -226,12 +226,12 @@
 			"knowledge": null,
 			"battleMana": {
 				"type": "COMBAT_MANA_BONUS",
-				"val": 20,
+				"val": 10,
 				"valueType": "BASE_NUMBER"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero starts every battle with 20 extra Mana. What is left of it is lost when the battle ends."
+			"description": "While equipped, the hero starts every battle with 10 extra Mana. What is left of it is lost when the battle ends."
 		}
 	},
 	"core:thunderHelmet": {
@@ -1257,12 +1257,12 @@
 			"enemyCost": {
 				"type": "ENEMY_SPELL_COST",
 				"subtype": "spellLevel1",
-				"val": 2,
+				"val": 1,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero sees 2 tiles further, and the enemy hero's spells of level 1 cost 2 more Mana in battle."
+			"description": "While equipped, the hero sees 2 tiles further, and the enemy hero's spells of level 1 cost 1 more Mana in battle."
 		}
 	},
 	"core:capeOfConjuring": {

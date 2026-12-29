@@ -288,10 +288,10 @@
 				},
 				"special4": {
 					"name": "Arcane Reservoir",
-					"description": "Once per week, the Arcane Reservoir grants one visiting hero 50 Buffer Spell Points. It does not restore Normal Spell Points.",
+					"description": "Once per week, the Arcane Reservoir grants one visiting hero 25 Buffer Spell Points. It does not restore Normal Spell Points.",
 					"manualHeroVisit": true,
 					"configuration": {
-						"notVisitedTooltip": "Available this week: +50 Buffer Spell Points for one visiting hero.",
+						"notVisitedTooltip": "Available this week: +25 Buffer Spell Points for one visiting hero.",
 						"visitedTooltip": "Used this week. Available again next week.",
 						"resetParameters": {
 							"weeks": 1,
@@ -300,8 +300,8 @@
 						"visitMode": "once",
 						"rewards": [
 							{
-								"message": "The Arcane Reservoir grants 50 Buffer Spell Points. Normal Spell Points are unchanged.",
-								"manaBuffer": 50
+								"message": "The Arcane Reservoir grants 25 Buffer Spell Points. Normal Spell Points are unchanged.",
+								"manaBuffer": 25
 							}
 						]
 					}

@@ -1,17 +1,32 @@
 {
 	"core:charmOfMana": {
+		"bonuses": {
+			"mana": {
+				"val": 3
+			}
+		},
 		"text": {
-			"description": "While equipped, recovers the greater of 5 Spell Points or 5% of maximum Spell Points each day."
+			"description": "While equipped, the hero recovers 3 more Mana each day."
 		}
 	},
 	"core:talismanOfMana": {
+		"bonuses": {
+			"mana": {
+				"val": 6
+			}
+		},
 		"text": {
-			"description": "While equipped, recovers the greater of 10 Spell Points or 10% of maximum Spell Points each day."
+			"description": "While equipped, the hero recovers 6 more Mana each day."
 		}
 	},
 	"core:mysticOrbOfMana": {
+		"bonuses": {
+			"mana": {
+				"val": 9
+			}
+		},
 		"text": {
-			"description": "While equipped, recovers the greater of 15 Spell Points or 15% of maximum Spell Points each day."
+			"description": "While equipped, the hero recovers 9 more Mana each day."
 		}
 	}
 }

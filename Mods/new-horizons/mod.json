@@ -3391,9 +3391,9 @@
 						"maximumPercent": 50
 					},
 					"wellspringOfWealth": {
-						"goldPerManaPermille": 1500,
-						"goldPerManaPermillePerLevel": 75,
-						"maximumGoldPerManaPermille": 3000
+						"goldPerManaPermille": 3000,
+						"goldPerManaPermillePerLevel": 150,
+						"maximumGoldPerManaPermille": 6000
 					},
 					"stormLord": {
 						"damagePercent": 3,
@@ -3474,10 +3474,10 @@
 						"maximumCapPercent": 50
 					},
 					"residualLife": {
-						"damagePerBuffer": 50,
-						"damagePerBufferReductionPerLevel": 1,
-						"minimumDamagePerBuffer": 25,
-						"maximumPerCombat": 20
+						"damagePerBuffer": 100,
+						"damagePerBufferReductionPerLevel": 2,
+						"minimumDamagePerBuffer": 50,
+						"maximumPerCombat": 10
 					},
 					"earthboundDrain": {
 						"percentPerLevel": 5,
@@ -3526,9 +3526,9 @@
 						"meteorShowerLevel": 10
 					},
 					"crystallizedMana": {
-						"manaPerCrystalPermille": 20000,
-						"manaReductionPermillePerLevel": 500,
-						"minimumManaPerCrystalPermille": 10000,
+						"manaPerCrystalPermille": 10000,
+						"manaReductionPermillePerLevel": 250,
+						"minimumManaPerCrystalPermille": 5000,
 						"maximumCrystal": 5
 					},
 					"ironAndShadow": {
@@ -3685,7 +3685,7 @@
 				},
 				"bottomlessMindSpecialty": {
 					"version": 1,
-					"pointsPerLevel": 2
+					"pointsPerLevel": 1
 				},
 				"masterSpellwardSpecialty": {
 					"version": 1,
@@ -3814,8 +3814,8 @@
 						"healingMaximumPercent": 100
 					},
 					"manaFurnace": {
-						"restorePointsPerLevel": 2,
-						"maximumRestorePoints": 40
+						"restorePointsPerLevel": 1,
+						"maximumRestorePoints": 20
 					},
 					"preparedCreatureSpecialties": {
 						"version": 1,
@@ -7490,20 +7490,6 @@
 							"new-horizons:elementalPrism",
 							"new-horizons:elementalSanctuary"
 						]
-					}
-				},
-				"artifactManaRegeneration": {
-					"core:charmOfMana": {
-						"minimum": 5,
-						"percent": 5
-					},
-					"core:talismanOfMana": {
-						"minimum": 10,
-						"percent": 10
-					},
-					"core:mysticOrbOfMana": {
-						"minimum": 15,
-						"percent": 15
 					}
 				},
 				"glyphsOfFearAura": {

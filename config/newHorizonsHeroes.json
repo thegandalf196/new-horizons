@@ -112,7 +112,7 @@
 		"hardened": {"hitPermille": 50, "totalPermille": 100, "totalPermillePerLevel": 5, "maximumTotalPermille": 200},
 		"spoilsOfAlchemy": {"goldPerMercury": 2000, "goldPerMercuryPerLevel": 50, "minimumGoldPerMercury": 1000, "maximumMercury": 10},
 		"spellSculptor": {"percent": 10, "percentPerLevel": 2, "maximumPercent": 50},
-		"wellspringOfWealth": {"goldPerManaPermille": 1500, "goldPerManaPermillePerLevel": 75, "maximumGoldPerManaPermille": 3000},
+		"wellspringOfWealth": {"goldPerManaPermille": 3000, "goldPerManaPermillePerLevel": 150, "maximumGoldPerManaPermille": 6000},
 		"stormLord": {"damagePercent": 3, "damagePercentPerLevel": 3, "maximumDamagePercent": 60, "chainLightningLevel": 10},
 		"serpentsEmbraceBound": {"damagePercent": 2, "damagePercentPerLevel": 2, "maximumDamagePercent": 40},
 		"goldStandardDiscount": {"discountPercent": 10, "discountPercentPerLevel": 1, "maximumDiscountPercent": 30},
@@ -128,7 +128,7 @@
 		"burnAway": {"effects": 1, "levelsPerEffect": 10, "maximumEffects": 3},
 		"hellfireBattery": {"firePermille": 200, "firePermillePerLevel": 15, "maximumFirePermille": 500},
 		"hoardedPower": {"baseCapPercent": 10, "capPercentPerLevel": 1, "maximumCapPercent": 50},
-		"residualLife": {"damagePerBuffer": 50, "damagePerBufferReductionPerLevel": 1, "minimumDamagePerBuffer": 25, "maximumPerCombat": 20},
+		"residualLife": {"damagePerBuffer": 100, "damagePerBufferReductionPerLevel": 2, "minimumDamagePerBuffer": 50, "maximumPerCombat": 10},
 		"earthboundDrain": {"percentPerLevel": 5, "maximumPercent": 100},
 		"eternalServitude": {"basePercent": 20, "percentPerLevel": 2, "maximumPercent": 60},
 		"unyieldingBones": {"basePermille": 50, "permillePerLevel": 5, "maximumPermille": 150},
@@ -139,7 +139,7 @@
 		"soulBinder": {"levelsPerVictim": 5, "echoPercentPerLevel": 3, "maximumEchoPercent": 60},
 		"mindtap": {"manaPermille": 250, "manaPermillePerLevel": 25, "maximumManaPermille": 750},
 		"stonefall": {"damagePercentPerLevel": 3, "maximumDamagePercent": 60, "meteorShowerLevel": 10},
-		"crystallizedMana": {"manaPerCrystalPermille": 20000, "manaReductionPermillePerLevel": 500, "minimumManaPerCrystalPermille": 10000, "maximumCrystal": 5},
+		"crystallizedMana": {"manaPerCrystalPermille": 10000, "manaReductionPermillePerLevel": 250, "minimumManaPerCrystalPermille": 5000, "maximumCrystal": 5},
 		"ironAndShadow": {"damagePercent": 10, "damagePercentPerLevel": 1, "maximumDamagePercent": 30},
 		"goldSniffer": {"goldBonusPercent": 25, "goldBonusBasisPointsPerLevel": 125, "maximumGoldBonusPercent": 50, "otherResources": 1, "levelsPerAdditionalResource": 10},
 		"runningStart": {"movementStepPercent": 25, "speedPerStep": 1, "initiativePerStepPercent": 5, "initiativePerStepBasisPointsPerLevel": 50, "maximumInitiativePerStepPercent": 15},
@@ -182,7 +182,7 @@
 	"arcanePreparationSpecialty": {"version": 1, "initialPercent": 25, "percentPerLevel": 5, "maximumPercent": 100},
 	"bottomlessMindSpecialty": {
 		"version": 1,
-		"pointsPerLevel": 2
+		"pointsPerLevel": 1
 	},
 	"masterSpellwardSpecialty": {
 		"version": 1,
@@ -273,7 +273,7 @@
 		"forestAmbush": {"enabled": true},
 		"aerialSupremacy": {"enabled": true},
 		"fieldPhysician": {"healingPercentPerLevel": 5, "healingMaximumPercent": 100},
-		"manaFurnace": {"restorePointsPerLevel": 2, "maximumRestorePoints": 40},
+		"manaFurnace": {"restorePointsPerLevel": 1, "maximumRestorePoints": 20},
 		"preparedCreatureSpecialties": {
 			"version": 1,
 			"heroes": {

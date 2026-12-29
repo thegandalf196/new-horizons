@@ -668,7 +668,7 @@
 			"fire": {
 				"type": "ELEMENT_SPELL_COST",
 				"subtype": "spellElementFire",
-				"val": -2,
+				"val": -1,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -679,7 +679,7 @@
 		},
 		"text": {
 			"name": "Cinder Diadem",
-			"description": "While equipped, the hero's Fire spells cost 2 less Mana, but at least 1.",
+			"description": "While equipped, the hero's Fire spells cost 1 less Mana, but at least 1.",
 			"event": "A crown of small flames burns in a cold hearth. It warms your hand and does not hurt."
 		}
 	},
@@ -750,12 +750,7 @@
 		"bonuses": {
 			"points": {
 				"type": "MANA_REGENERATION",
-				"val": 8,
-				"valueType": "BASE_NUMBER"
-			},
-			"share": {
-				"type": "MANA_PERCENTAGE_REGENERATION",
-				"val": 8,
+				"val": 5,
 				"valueType": "BASE_NUMBER"
 			}
 		},
@@ -766,7 +761,7 @@
 		},
 		"text": {
 			"name": "Undyed Linen Vestment",
-			"description": "While equipped, the hero recovers 8 Mana or 8% of their maximum Mana each day, whichever is more.",
+			"description": "While equipped, the hero recovers 5 more Mana each day.",
 			"event": "The monks have left, and the washing still hangs on the line. The plain linen robe smells of soap and quiet."
 		}
 	},
@@ -1776,7 +1771,7 @@
 		"bonuses": {
 			"mana": {
 				"type": "COMBAT_MANA_BONUS",
-				"val": 20,
+				"val": 10,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"blood": {
@@ -1792,7 +1787,7 @@
 		},
 		"text": {
 			"name": "Ritual Wave-Dagger",
-			"description": "While equipped, the hero has 20 more Mana in each battle. When a battle begins, 3% of your largest living stack die, at least one creature.",
+			"description": "While equipped, the hero has 10 more Mana in each battle. When a battle begins, 3% of your largest living stack die, at least one creature.",
 			"event": "The blade is wavy like water, and the altar below it is very clean. Your soldiers would like to leave now."
 		}
 	},
@@ -3867,7 +3862,7 @@
 		"bonuses": {
 			"harvest": {
 				"type": "MANA_FROM_FALLEN",
-				"val": 6,
+				"val": 3,
 				"valueType": "ADDITIVE_VALUE"
 			}
 		},
@@ -3878,7 +3873,7 @@
 		},
 		"text": {
 			"name": "Harvester's War Scythe",
-			"description": "While equipped, the hero recovers 6 Mana for each enemy stack that is destroyed in battle. It takes both hands.",
+			"description": "While equipped, the hero recovers 3 Mana for each enemy stack that is destroyed in battle. It takes both hands.",
 			"event": "The field is cut to the last stalk. It was not a field of wheat."
 		}
 	},
@@ -4354,7 +4349,7 @@
 		"bonuses": {
 			"first": {
 				"type": "FIRST_SPELL_COST",
-				"val": -2,
+				"val": -1,
 				"valueType": "ADDITIVE_VALUE"
 			},
 			"perk": {
@@ -4371,7 +4366,7 @@
 		},
 		"text": {
 			"name": "Hazel Wand",
-			"description": "While equipped, the hero's first spell in each battle costs 2 Mana less. A hero with Basic Spellcraft has the perk Arcane Focus.",
+			"description": "While equipped, the hero's first spell in each battle costs 1 Mana less. A hero with Basic Spellcraft has the perk Arcane Focus.",
 			"event": "You break a straight twig from a hazel bush. The bush does not mind, and the twig seems to have been waiting."
 		}
 	},

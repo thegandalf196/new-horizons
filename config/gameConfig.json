@@ -989,20 +989,6 @@
 			},
 			"perHero":
 			{
-				"manaRegeneration" :
-				{
-					"type" : "MANA_REGENERATION", //default mana regeneration
-					"val" : 1,
-					"valueType" : "BASE_NUMBER",
-					"limiters" : [
-						"noneOf",
-						{
-							"type" : "HAS_ANOTHER_BONUS_LIMITER",
-							"bonusType" : "MANA_REGENERATION",
-							"bonusSourceType" : "SECONDARY_SKILL"
-						}
-					]
-				},
 				"experienceGain" :
 				{
 					"type" : "HERO_EXPERIENCE_GAIN_PERCENT", //default hero xp
