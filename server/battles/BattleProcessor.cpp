@@ -489,6 +489,8 @@ bool BattleProcessor::makePlayerBattleAction(const BattleID & battleID, PlayerCo
 		&masterGateActivationContinuation);
 	if(!result)
 	{
+		const auto * actor = ba.isUnitAction() ? battle->battleGetStackByID(ba.stackNumber, false) : nullptr;
+		logGlobal->error("Refused battle action of %s: %s", actor ? actor->nodeName() : std::string("the hero"), ba.toString());
 		// A rejected action never crossed the authoritative action boundary. In
 		// particular, do not let a failed hero spell release Time Stop or let a
 		// failed stopped-stack request advance the queue a second time.
