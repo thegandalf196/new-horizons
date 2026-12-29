@@ -204,7 +204,7 @@ std::optional<PlayerColor> OrdersView::getPlayerID() const
 	return source.getPlayerID();
 }
 
-CBattleInfoEssentials::VisibleHeroPolicy OrdersView::battleGetVisibleHeroPolicy(BattleSide side) const
+VisibleHeroPolicy OrdersView::battleGetVisibleHeroPolicy(BattleSide side) const
 {
 	return source.battleGetVisibleHeroPolicy(side);
 }
