@@ -75,11 +75,6 @@ JsonNode crownOrderFormula(const JsonNode & formula, bool eligible)
 	return result;
 }
 
-int32_t crownSecondWindPercent(const CGHeroInstance & hero, const HeroOrderState & order, uint32_t unitId)
-{
-	return heroCommands::secondWindPercent(hero, order.divineMandateEfficiencyBonusPercent(), order.crownAndAltarAppliesTo(unitId));
-}
-
 bool hasSharedPurposePerk(const CGHeroInstance * hero)
 {
 	return hasActiveDivineMandate(hero) && hero->hasActivePerk("new-horizons:divineMandate",

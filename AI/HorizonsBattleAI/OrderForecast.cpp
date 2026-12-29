@@ -3,205 +3,112 @@
 #include "OrderForecast.h"
 #include "HeroActions.h"
 #include "RoundOutlook.h"
+#include "StanceForecast.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
-#include "../../lib/battle/HeroCommand.h"
-#include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/HeroCommandRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace horizonsCombat
 {
 namespace
 {
-/// Charge! and Brace! both start at three hexes of travel.
-constexpr int LONG_APPROACH = 3;
-
-struct OrderQuestion
+/// The Order's percentage if it is given to (or, for Focus Fire, against) this stack, as a fraction.
+double percentOf(const OrderQuestion & question, HeroCommand order, const StackOutlook & target)
 {
-	const CPlayerBattleCallback & battle;
-	const CStack & actor;
-	const RoundOutlook & outlook;
-	const BattleAction & stackAction;
-	BattleSide side;
-	const CGHeroInstance & hero;
-
-	/// The Order's own coefficient for this hero, as a fraction.
-	double effect(HeroCommand command, const std::string & name) const
-	{
-		const auto & rules = battle.getBattle()->getHeroCommandRules()["commands"][heroCommands::key(command)]["effects"][name];
-		return rules.isNull() ? 0.0 : heroCommands::coefficient(rules, hero) / 100.0;
-	}
-	bool acts(const StackOutlook & stack) const
-	{
-		return stack.unit == &actor || stack.unit->willMove();
-	}
-	/// Attacks hand to hand before the round is over.
-	bool strikesThisRound(const StackOutlook & stack) const
-	{
-		if(stack.unit == &actor)
-			return stackAction.actionType == EActionType::WALK_AND_ATTACK;
-		return stack.prey && !stack.shoots && stack.approach == 0 && acts(stack);
-	}
-};
-
-/// The walk to the enemy, around whatever is in the way.
-bool chargesFar(const OrderQuestion & question, const StackOutlook & stack)
-{
-	if(!question.strikesThisRound(stack))
-		return false;
-	const auto reach = question.battle.getReachability(stack.unit);
-	if(stack.unit == &question.actor)
-	{
-		if(question.stackAction.target.empty())
-			return false;
-		const auto landing = question.stackAction.target.front().hexValue;
-		if(!landing.isAvailable() || landing == stack.unit->getPosition())
-			return false;
-		const auto steps = reach.distances[landing.toInt()];
-		return steps >= LONG_APPROACH && steps < ReachabilityInfo::INFINITE_DIST;
-	}
-	if(!stack.unit->isMeleeAttacker())
-		return false;
-	const auto landings = question.battle.battleGetAvailableHexes(reach, stack.unit, false);
-	return std::ranges::any_of(question.outlook.stacks(), [&](const StackOutlook & enemy)
-	{
-		if(enemy.mine || BattleHex::getDistance(stack.unit->getPosition(), enemy.unit->getPosition()) <= LONG_APPROACH
-			|| !question.battle.battleCanAttackUnitAction(stack.unit, enemy.unit))
-			return false;
-		BattleHex landing;
-		const auto steps = reach.distToNearestNeighbour(stack.unit, enemy.unit, &landing);
-		return steps >= LONG_APPROACH && landing.isAvailable() && landings.contains(landing)
-			&& question.battle.isMeleeAttackPossibleWithLongReach(stack.unit, enemy.unit, landing);
-	});
+	const auto values = question.battle.battleGetCommandValues(question.side, order, target.unit->unitId());
+	return values ? values->percent / 100.0 : 0.0;
 }
 
-double charge(const OrderQuestion & question)
+/// Focus Fire and Feint share one bracket with the stack's other damage bonuses, so they raise its damage
+/// by less than their percentage. Feint for this stack shows by how much, per point of percentage.
+double bracketShare(const OrderQuestion & question, const StackOutlook & stack)
 {
-	double total = 0;
-	for(const auto & stack : question.outlook.stacks())
-		if(stack.mine && chargesFar(question, stack))
-			total += stack.output;
-	return total * question.effect(HeroCommand::CHARGE, "meleeDamagePercent");
-}
-
-/// Protects whoever keeps its hex: those that have acted, shooters, and those that wait for the enemy.
-double holdTheLine(const OrderQuestion & question)
-{
-	double total = 0;
-	for(const auto & stack : question.outlook.stacks())
+	HeroOrderState order;
+	order.command = HeroCommand::FEINT;
+	order.issuedRound = question.battle.battleGetRound();
+	order.primaryTargetUnitId = stack.unit->unitId();
+	const double percent = question.battle.battleHeroCommandPercent(question.battle.battleGetMyHero(), order, stack.unit->unitId()) / 100.0;
+	if(percent <= 0 || !stack.prey)
+		return 1.0;
+	const auto middle = [&](const CBattleInfoCallback & view)
 	{
-		if(!stack.mine)
-			continue;
-		const bool walks = stack.unit == &question.actor ? question.stackAction.actionType == EActionType::WALK
-			|| question.stackAction.actionType == EActionType::WALK_AND_ATTACK : !stack.shoots && stack.unit->willMove();
-		if(!walks)
-			total += stack.incoming * question.outlook.roundsUnderAttack(stack, 1);
-	}
-	return total * question.effect(HeroCommand::HOLD_THE_LINE, "damageReductionPercent");
+		const auto hit = view.battleEstimateDamage(BattleAttackInfo(stack.unit, stack.prey, 0, stack.shoots));
+		return std::midpoint(static_cast<double>(hit.damage.min), static_cast<double>(hit.damage.max));
+	};
+	auto without = question.battle.battleGetHeroOrderStates(question.side);
+	std::erase_if(without, [](const HeroOrderState & held) { return held.command == HeroCommand::FEINT; });
+	auto with = without;
+	with.push_back(order);
+	const double plain = middle(OrdersView(question.battle, question.side, std::move(without)));
+	if(plain <= 0)
+		return 1.0;
+	return std::clamp((middle(OrdersView(question.battle, question.side, std::move(with))) / plain - 1.0) / percent, 0.0, 1.0);
 }
 
-double riposte(const OrderQuestion & question)
+/// The chance that a shooter leaves its best target for the marked one. It does so when the Order makes
+/// the marked one the better shot.
+double turnsTo(const StackOutlook & shooter, const StackOutlook & target, double raised)
 {
-	double blows = 0;
-	double answers = 0;
-	for(const auto & stack : question.outlook.stacks())
-	{
-		if(stack.mine)
-			blows += (stack.incoming - stack.incomingShot) * question.outlook.roundsUnderAttack(stack, 1);
-		else if(question.strikesThisRound(stack))
-			if(const auto * victim = question.outlook.of(stack.prey); victim && victim->unit->ableToRetaliate())
-				answers += victim->output;
-	}
-	return blows * question.effect(HeroCommand::RIPOSTE, "meleeDamageReductionPercent")
-		+ answers * question.effect(HeroCommand::RIPOSTE, "retaliationDamagePercent");
+	constexpr double OTHERWISE = 0.25;
+	return !shooter.prey || shooter.prey == target.unit
+		|| healthValue(*target.unit, 1) * (1.0 + raised) >= healthValue(*shooter.prey, 1) ? 1.0 : OTHERWISE;
 }
 
-/// Our stacks strike first at the enemies that come from afar.
-double brace(const OrderQuestion & question)
-{
-	double total = 0;
-	for(const auto & stack : question.outlook.stacks())
-		if(!stack.mine && stack.distance > LONG_APPROACH && question.strikesThisRound(stack))
-			if(const auto * victim = question.outlook.of(stack.prey))
-				total += victim->shoots ? 0.5 * victim->output : victim->output;
-	return total * question.effect(HeroCommand::BRACE, "preemptiveDamagePercent");
-}
-
-/// Softens the answers to our own attacks.
-double feint(const OrderQuestion & question)
-{
-	const auto order = question.battle.battlePrepareHeroOrderState(question.side, HeroCommand::FEINT, {});
-	if(!order || !order->revision)
-		return 0;
-	double answers = 0;
-	for(const auto & stack : question.outlook.stacks())
-	{
-		if(!stack.mine || !question.strikesThisRound(stack) || stack.unit->hasBonusOfType(BonusType::BLOCKS_RETALIATION))
-			continue;
-		const auto * enemy = question.outlook.of(stack.prey);
-		if(!enemy || !enemy->unit->ableToRetaliate())
-			continue;
-		const double left = 1.0 - std::min(1.0, stack.outputHitPoints / std::max<double>(1.0, static_cast<double>(enemy->unit->getAvailableHealth())));
-		answers += left * healthValue(*stack.unit, std::min(enemy->outputHitPoints, static_cast<double>(stack.unit->getAvailableHealth())))
-			* (enemy->shoots ? 0.5 : 1.0);
-	}
-	return answers * order->revision->feintReductionPercent / 100.0;
-}
-
-/// Attack, Defense and Initiative for the living while the Order lasts.
-double vanguard(const OrderQuestion & question)
-{
-	constexpr double DAMAGE_PER_POINT = 0.05;
-	constexpr double WORTH_OF_HASTE = 0.2;
-	const auto order = question.battle.battlePrepareHeroOrderState(question.side, HeroCommand::VANGUARD, {});
-	if(!order || !order->revision)
-		return 0;
-	const double points = order->revision->vanguardStatBonus * DAMAGE_PER_POINT;
-	const int rounds = std::max(1, order->revision->expiresAfterRound - order->issuedRound + 1);
-	const double haste = WORTH_OF_HASTE * order->revision->vanguardInitiativePercent / 100.0;
-	double total = 0;
-	for(const auto & stack : question.outlook.stacks())
-		if(stack.mine && order->revision->contains(stack.unit->unitId()))
-			total += (points + haste) * stack.output * question.outlook.attacks(stack, rounds)
-				+ points * stack.incoming * question.outlook.roundsUnderAttack(stack, rounds);
-	return total;
-}
-
-struct SideOrder
-{
-	HeroCommand command;
-	double (*forecast)(const OrderQuestion &);
-};
-
-constexpr std::array SIDE_ORDERS{
-	SideOrder{HeroCommand::CHARGE, charge},
-	SideOrder{HeroCommand::HOLD_THE_LINE, holdTheLine},
-	SideOrder{HeroCommand::RIPOSTE, riposte},
-	SideOrder{HeroCommand::BRACE, brace},
-	SideOrder{HeroCommand::VANGUARD, vanguard},
-	SideOrder{HeroCommand::FEINT, feint},
-};
-
-/// More damage from every shooter that still fires at the marked enemy this round.
+/// More damage from everybody who still attacks the marked enemy this round.
 double focusFire(const OrderQuestion & question, const StackOutlook & target)
 {
-	double hits = 0;
+	const double percent = percentOf(question, HeroCommand::FOCUS_FIRE, target);
+	double gained = 0;
 	for(const auto & stack : question.outlook.stacks())
-		if(stack.mine && stack.shoots && question.acts(stack) && question.battle.battleCanShoot(stack.unit, target.unit->getPosition()))
-			hits += stack.prey == target.unit ? stack.outputHitPoints : 0.6 * stack.outputHitPoints;
-	const double gained = hits * question.effect(HeroCommand::FOCUS_FIRE, "rangedDamagePercent");
+	{
+		if(!stack.mine || !question.attacks(stack))
+			continue;
+		if(stack.shoots ? !question.battle.battleCanShoot(stack.unit, target.unit->getPosition()) : stack.prey != target.unit)
+			continue;
+		const double raised = percent * bracketShare(question, stack);
+		gained += stack.outputHitPoints * raised * (stack.shoots ? turnsTo(stack, target, raised) : 1.0);
+	}
 	return healthValue(*target.unit, std::min(gained, static_cast<double>(target.unit->getAvailableHealth())));
+}
+
+/// More damage from the one stack, and no answer to it.
+double feint(const OrderQuestion & question, const StackOutlook & target)
+{
+	if(!question.attacks(target))
+		return 0;
+	return target.output * percentOf(question, HeroCommand::FEINT, target) * bracketShare(question, target)
+		+ expectedAnswer(question, question.battle, target);
+}
+
+/// The stack strikes everyone who comes to it, and those it hurts strike back with fewer.
+double standReady(const OrderQuestion & question, const StackOutlook & target)
+{
+	const auto order = question.battle.battlePrepareHeroOrderState(question.side, HeroCommand::STAND_READY, {target.unit->unitId()});
+	if(!order)
+		return 0;
+	const OrdersView view(question.battle, question.side, ordersWith(question.battle, question.side, *order));
+	double total = 0;
+	for(const auto & enemy : question.outlook.stacks())
+	{
+		if(enemy.mine || enemy.shoots || enemy.prey != target.unit)
+			continue;
+		const double chance = question.attackChance(enemy);
+		if(chance <= 0)
+			continue;
+		BattleAttackInfo strike(target.unit, enemy.unit, 0, false);
+		strike.bracePreemptive = true;
+		const auto hit = view.battleEstimateDamage(strike);
+		const auto health = static_cast<double>(enemy.unit->getAvailableHealth());
+		const double damage = std::min(health, std::midpoint(static_cast<double>(hit.damage.min), static_cast<double>(hit.damage.max)));
+		total += chance * (healthValue(*enemy.unit, damage) + enemy.output * damage / std::max(1.0, health));
+	}
+	return total;
 }
 
 double secondWind(const OrderQuestion & question, const StackOutlook & target)
 {
-	return target.approach == 0 ? target.output * heroCommands::secondWindPercent(question.hero) / 100.0 : 0.0;
-}
-
-/// Retired Orders are only offered by battles saved under older rules.
-double retired(const OrderQuestion & question, const StackOutlook & target)
-{
-	return 0.05 * std::min(armyValue(*target.unit), armyValue(question.actor));
+	return target.approach == 0 ? target.output * percentOf(question, HeroCommand::SECOND_WIND, target) : 0.0;
 }
 
 struct AimedOrder
@@ -211,9 +118,10 @@ struct AimedOrder
 };
 
 constexpr std::array AIMED_ORDERS{
-	AimedOrder{HeroCommand::FOCUS_FIRE, focusFire},
 	AimedOrder{HeroCommand::SECOND_WIND, secondWind},
-	AimedOrder{HeroCommand::FLANK, retired},
+	AimedOrder{HeroCommand::FOCUS_FIRE, focusFire},
+	AimedOrder{HeroCommand::FEINT, feint},
+	AimedOrder{HeroCommand::STAND_READY, standReady},
 };
 }
 
@@ -221,24 +129,16 @@ std::vector<std::pair<BattleAction, double>> orderForecasts(const CPlayerBattleC
 	const RoundOutlook & outlook, const BattleAction & stackAction)
 {
 	std::vector<std::pair<BattleAction, double>> result;
-	const auto * hero = battle.battleGetMyHero();
-	if(!hero)
+	if(!battle.battleGetMyHero())
 		return result;
-	const auto side = battle.battleGetMySide();
-	const OrderQuestion question{battle, actor, outlook, stackAction, side, *hero};
-	for(const auto & [command, forecast] : SIDE_ORDERS)
-		if(battle.battleCanUseHeroCommand(side, command))
-			result.emplace_back(BattleAction::makeHeroCommand(side, command), forecast(question));
+	// The hero has one action a round: these values compete with each other and with the spells.
+	const OrderQuestion question(battle, actor, outlook, stackAction);
+	for(const auto & [stance, worth] : stanceForecasts(question))
+		result.emplace_back(BattleAction::makeHeroCommand(question.side, stance), worth);
 	for(const auto & [command, forecast] : AIMED_ORDERS)
-		for(const auto id : battle.battleGetHeroCommandTargets(side, command))
+		for(const auto id : battle.battleGetHeroCommandTargets(question.side, command))
 			if(const auto * target = outlook.of(battle.battleGetUnitByID(id)))
-				result.emplace_back(BattleAction::makeTargetedHeroCommand(side, command, id), forecast(question, *target));
-	const auto wards = battle.battleGetHeroCommandTargets(side, HeroCommand::PROTECT);
-	for(const auto protector : wards)
-		for(const auto ward : wards)
-			if(const auto * target = protector == ward ? nullptr : outlook.of(battle.battleGetUnitByID(ward)))
-				if(battle.battlePrepareHeroOrderState(side, HeroCommand::PROTECT, {protector, ward}))
-					result.emplace_back(BattleAction::makePairedHeroCommand(side, HeroCommand::PROTECT, protector, ward), retired(question, *target));
+				result.emplace_back(BattleAction::makeTargetedHeroCommand(question.side, command, id), forecast(question, *target));
 	return result;
 }
 }

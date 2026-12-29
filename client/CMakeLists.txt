@@ -75,7 +75,6 @@ set(vcmiclientcommon_SRCS
 	battle/ShadowGiftWindow.cpp
 	battle/SelectiveDispelWindow.cpp
 	battle/TemporalFieldWindow.cpp
-	battle/FocusFireTargetWindow.cpp
 	battle/BattleOrderPresentation.cpp
 	battle/BattleOrderHelp.cpp
 	battle/BattleInterface.cpp
@@ -517,10 +516,8 @@ set(vcmiclientcommon_HEADERS
 	battle/DoubleCastCue.h
 	battle/SelectiveDispelWindow.h
 	battle/TemporalFieldWindow.h
-	battle/FocusFireTargetWindow.h
 	battle/NewHorizonsBattleStatus.h
 	battle/NewHorizonsQueueActivationStatus.h
-	battle/NewHorizonsProtectLink.h
 	battle/NewHorizonsHoldAnchor.h
 	battle/StackInfoPanelHoverState.h
 	battle/NewHorizonsOrderPresentation.h

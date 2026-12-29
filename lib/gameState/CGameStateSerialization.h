@@ -130,14 +130,9 @@ void CGameState::serializeWorldCommandRules(Handler & h)
 {
 	if(h.hasFeature(Handler::Version::HERO_COMMANDS))
 	{
-		if(h.saving)
-			heroCommands::validateRevisedRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
 		h & heroCommandRules;
 		if(!h.saving)
 		{
-			heroCommands::validateRevisedRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
 			newHorizonsCommand::validateRulesSerialization(heroCommandRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,

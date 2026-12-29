@@ -10,7 +10,6 @@
 #include "StackInitializationReceipts.h"
 #include "UnitStateValueFields.h"
 #include "UnitAdditionRules.h"
-#include "NewHorizonsOffense.h"
 #include "NewHorizonsPrismaticVanguard.h"
 #include "../mapObjects/army/CArmedInstance.h"
 #include "../mapObjects/army/CStackBasicDescriptor.h"
@@ -84,14 +83,6 @@ void battle::ProjectedBattleWorldArena::Data::initializeAdded(Slot & slot, const
 		graph->addExported(*slot.original, std::make_shared<Bonus>(*entry));
 	if(info.phantomIntegrity > 0)
 		slot.state->initializePhantomProfile(info.phantomIntegrity, info.phantomDuration);
-	const auto & sideOrders = orders.at(info.side);
-	const auto found = std::find_if(sideOrders.begin(), sideOrders.end(), [](const HeroOrderState & order)
-	{
-		return order.command == HeroCommand::RIPOSTE;
-	});
-	const auto * riposte = found == sideOrders.end() ? nullptr : &*found;
-	if(unitAdditionNeedsVengeance(*slot.state, riposte, round, heroes.at(info.side)))
-		graph->addExported(*slot.original, std::make_shared<Bonus>(newHorizonsOffense::vengeanceRetaliationBonus()));
 	graph->nodeHasChanged(*slot.original);
 }
 

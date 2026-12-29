@@ -2779,27 +2779,13 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 			estimation.kills.max += shared.range.kills.max;
 		}
 
-	std::string flankPrefix;
-	const auto battle = owner.getBattle();
-	const auto side = battle->battleGetMySide();
-	const auto activeFlank = battle->battleGetHeroOrderState(side, HeroCommand::FLANK);
-	if(activeFlank && attacker && battle->battleOrderBenefitAppliesTo(*activeFlank, side, attacker)
-		&& activeFlank->primaryTargetUnitId == targetStack->unitId()
-		&& attacker && attacker->alive() && !attacker->isGhost()
-		&& battle->playerToSide(battle->battleGetOwner(attacker)) == side
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-		&& targetStack->alive() && !targetStack->isGhost())
-	{
-		const int flankPercent = owner.getBattle()->battleHeroOrderFlankMeleeDamagePercent(attackInfo);
-		flankPrefix = "Flank +" + std::to_string(flankPercent) + "% here (included): ";
-	}
 	auto & badges = owner.actionsController->forecastBadges;
 	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
-		return badges.attack = {}, flankPrefix + skipped;
+		return badges.attack = {}, skipped;
 	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
-	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect))
+	return formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect))
 		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled, battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect))
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
 		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));

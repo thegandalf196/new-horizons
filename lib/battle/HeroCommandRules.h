@@ -40,4 +40,7 @@ DLL_LINKAGE int finalPercent(const JsonNode & rules, const CGHeroInstance & hero
 /// CBattleInfoCallback::battleGetCommandValues.
 DLL_LINKAGE std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const CGHeroInstance & hero,
 	HeroCommand stance);
+/// How much stronger the hero's army fights for its stance, as a factor on its strength: the better of
+/// Hold the Line and Press the Attack, less the price. One while the hero has no stances.
+DLL_LINKAGE double stanceStrength(const JsonNode & rules, const CGHeroInstance & hero);
 }

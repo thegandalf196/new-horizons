@@ -55,9 +55,8 @@ struct DLL_LINKAGE BattleAttackInfo
 	uint8_t runicBoltsPart = 0; // Runic Bolts half of a split Ballista shot; zero for every other attack. // Ephemeral.
 	bool equipmentPoisonAvailable = true; // One first qualifying hit of the chosen attack. // Ephemeral; never serialized or inferred from activation history.
 	bool secondaryAttack = false; // Collateral cannot inherit a targeted primary-shot Order.
-	bool protectIntercepted = false; // This exact blow was redirected by Protect.
 	bool retaliation = false; // The blow is a normal creature retaliation/counterattack.
-	bool bracePreemptive = false; // The blow is Brace's one pre-emptive strike.
+	bool bracePreemptive = false; // The blow is Stand Ready's strike before the enemy's.
 	int preemptiveDamagePercent = 0; // Explicit final multiplier for a pre-emptive reaction.
 	int cleaveDamagePercent = 0; // Independent final multiplier for an automatic Cleave strike.
 	/// Accepted ordinary Dread Cavalry action output; ephemeral, not a save field.

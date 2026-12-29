@@ -27,41 +27,12 @@ inline bool ordinaryOrderStack(const CStack * stack)
 		&& stack->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
 }
 
-inline std::string orderName(HeroCommand command)
-{
-	switch(command)
-	{
-	case HeroCommand::CHARGE: return "Charge";
-	case HeroCommand::HOLD_THE_LINE: return "Hold the Line";
-	case HeroCommand::FOCUS_FIRE: return "Focus Fire";
-	case HeroCommand::RIPOSTE: return "Riposte";
-	case HeroCommand::BRACE: return "Brace";
-	case HeroCommand::PROTECT: return "Protect";
-	case HeroCommand::FLANK: return "Flank";
-	case HeroCommand::SECOND_WIND: return "Second Wind";
-	case HeroCommand::FEINT: return "Feint";
-	case HeroCommand::VANGUARD: return "Vanguard";
-	default: return "Order";
-	}
-}
-
 inline std::vector<OrderIndicator> activeOrderIndicators(const CStack * stack)
 {
 	std::vector<OrderIndicator> result;
 	if(!ordinaryOrderStack(stack) || !stack->getBattle())
 		return result;
 
-	// Show the unit's surviving Order bonuses independently of the latest
-	// side snapshot.
-	if(const auto vanguard = heroCommands::activeVanguardBonuses(stack))
-	{
-		const std::string detail = "Vanguard\nCreature Attack/Defense/Morale +" + std::to_string(vanguard->statBonus)
-			+ "; Initiative +" + std::to_string(vanguard->initiativePercent) + "%"
-			+ "\n" + std::to_string(vanguard->roundsRemaining) + " rounds remaining on this stack."
-			+ "\nMorale immunity still applies."
-			+ "\nTactical Order: not a spell and cannot be dispelled.";
-		result.push_back({HeroCommand::VANGUARD, "Vanguard", detail});
-	}
 	const auto * battle = stack->getBattle();
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	for(const auto & order : battle->battleGetHeroOrderStates(side))
@@ -76,10 +47,12 @@ inline std::vector<OrderIndicator> activeOrderIndicators(const CStack * stack)
 		std::string detail;
 		switch(state->command)
 		{
-		case HeroCommand::CHARGE:
-			applies = own && !state->containsConsumed(stack->unitId());
+		case HeroCommand::PRESS_THE_ATTACK:
+		case HeroCommand::SPREAD_OUT:
+			applies = own;
 			break;
 		case HeroCommand::HOLD_THE_LINE:
+		case HeroCommand::VOLLEY:
 			if(own)
 			{
 				const auto * anchor = state->anchorFor(stack->unitId());
@@ -92,50 +65,11 @@ inline std::vector<OrderIndicator> activeOrderIndicators(const CStack * stack)
 			suffix = "marked target";
 			break;
 		case HeroCommand::FEINT:
-			applies = own && state->revision && battle->battleOrderBenefitAppliesTo(*state, side, stack);
-			if(applies)
-				detail = "Physical retaliation taken -"
-					+ std::to_string(heroCommands::revisedFeintReductionFor(*state, stack->unitId())) + "%";
-			break;
-		case HeroCommand::RIPOSTE:
-			applies = own;
-			break;
-		case HeroCommand::BRACE:
-			applies = own && !state->containsBraceTrigger(stack->unitId());
-			break;
-		case HeroCommand::PROTECT:
-			if(own && !state->protectBroken)
-			{
-				if(state->primaryTargetUnitId == stack->unitId())
-				{
-					applies = true;
-					suffix = "protector";
-				}
-				else if(state->secondaryTargetUnitId == stack->unitId())
-				{
-					applies = true;
-					const int limit = battle->battleHeroOrderProtectInterceptionLimit(side);
-					const int used = state->protectInterceptionsConsumed;
-					suffix = "ward " + std::to_string(used) + "/" + std::to_string(limit);
-					detail = "Protect interceptions: " + std::to_string(used) + "/" + std::to_string(limit)
-							+ " used; " + std::to_string(std::max(0, limit - used)) + " remaining for this Order.";
-				}
-			}
-			break;
-		case HeroCommand::FLANK:
-			applies = !own && state->primaryTargetUnitId == stack->unitId();
-			suffix = "marked target";
-			if(applies)
-			{
-				const auto * flank = state->flankFor(stack->unitId());
-				if(flank)
-					detail = "Contributing attack sides relative to this target: "
-						+ newHorizonsFlankReadback::formatDirections(flank->sideMask) + ".";
-			}
+		case HeroCommand::STAND_READY:
+			applies = own && state->primaryTargetUnitId == stack->unitId();
 			break;
 		case HeroCommand::SECOND_WIND:
-			applies = own && state->primaryTargetUnitId == stack->unitId()
-				&& !state->containsConsumed(stack->unitId());
+			applies = own && state->primaryTargetUnitId == stack->unitId();
 			suffix = state->secondWindActive ? "extra activation" : "ready";
 			break;
 		default:
@@ -152,14 +86,14 @@ inline std::vector<OrderIndicator> activeOrderIndicators(const CStack * stack)
 
 		if(applies)
 		{
-			const auto name = orderName(state->command);
+			const auto name = newHorizonsOrderPresentation::commandName(state->command);
 			std::string description = name + (suffix.empty() ? "" : " — " + suffix)
 				+ (detail.empty() ? "" : "\n" + detail);
 			const auto sourceExpiry = newHorizonsOrderBadgeHelp::sourceAndExpiry(
 				*state, side, battle->battleGetRound());
 			if(!sourceExpiry.empty())
 				description += "\n" + sourceExpiry.toString(&GAME->translator());
-			description += "\nTactical Order: not a spell and cannot be dispelled.";
+			description += "\nNot a spell and cannot be dispelled.";
 			result.push_back({state->command, suffix.empty() ? name : name + ": " + suffix,
 				std::move(description)});
 		}

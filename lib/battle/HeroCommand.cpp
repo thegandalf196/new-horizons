@@ -11,210 +11,12 @@
 #include "HeroCommand.h"
 #include "NewHorizonsCommandResources.h"
 #include "HeroCommandRules.h"
-#include "HeroCommandCoefficient.h"
-#include "HeroCommandCoefficientMath.h"
 #include "IBattleState.h"
-#include "../bonuses/Bonus.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../callback/IGameInfoCallback.h"
 
 namespace heroCommands
 {
-namespace
-{
-bool legacyVersionOne(const JsonNode & value)
-{
-	// Preserve the legacy const Integer() interpretation without unsafe conversion
-	// of malformed infinity/NaN or values outside the integer range.
-	return value.isNumber() && std::isfinite(value.Float())
-		&& value.Float() >= 1 && value.Float() < 2;
-}
-
-void exactFields(const JsonNode & node, std::initializer_list<const char *> fields)
-{
-	if(!node.isStruct() || node.Struct().size() != fields.size())
-		throw std::runtime_error("Invalid New Horizons targeted combat fields");
-	for(const auto * field : fields)
-	{
-		if(!node.Struct().contains(field))
-			throw std::runtime_error("Missing New Horizons targeted combat field: " + std::string(field));
-	}
-}
-
-void validateTargetedRules(const JsonNode & rules)
-{
-	exactFields(rules, {"schemaVersion", "rulesetVersion", "commands"});
-	if(rules["schemaVersion"].getType() != JsonNode::JsonType::DATA_INTEGER
-		|| rules["schemaVersion"].Integer() != 1
-		|| rules["rulesetVersion"].getType() != JsonNode::JsonType::DATA_INTEGER
-		|| rules["rulesetVersion"].Integer() != TARGETED_RULESET_VERSION)
-		throw std::runtime_error("Unsupported New Horizons targeted combat ruleset version");
-	exactFields(rules["commands"], {"charge", "holdTheLine", "advance", "aggressive", "defensive", "focusFire"});
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::ADVANCE,
-		HeroCommand::AGGRESSIVE, HeroCommand::DEFENSIVE, HeroCommand::FOCUS_FIRE})
-	{
-		const auto & definition = rules["commands"][key(command)];
-		const bool targeted = command == HeroCommand::FOCUS_FIRE;
-		if(targeted)
-			exactFields(definition, {"kind", "coverage", "duration", "target", "effects"});
-		else
-			exactFields(definition, {"kind", "coverage", "duration", "effects"});
-		if(!definition["kind"].isString() || !definition["duration"].isString()
-			|| !definition["coverage"].isString()
-			|| definition["kind"].String() != (isDoctrine(command) ? "doctrine" : "order")
-			|| definition["duration"].String() != (isDoctrine(command) ? "battle" : "round")
-			|| definition["coverage"].String()
-				!= (targeted ? "ownOrdinaryShootersAtIssue" : "ownLivingNonWarMachines"))
-			throw std::runtime_error("Invalid New Horizons targeted command definition: " + key(command));
-		if(targeted && (!definition["target"].isString() || definition["target"].String() != "enemyUnit"))
-			throw std::runtime_error("Invalid New Horizons Focus Fire target policy");
-		const auto & effects = definition["effects"];
-		if(targeted)
-			exactFields(effects, {"rangedDamagePercent"});
-		if(!effects.isStruct() || effects.Struct().empty())
-			throw std::runtime_error("Missing New Horizons targeted command effects");
-		for(const auto & [effect, formula] : effects.Struct())
-		{
-			if(effect != "meleeDamagePercent" && effect != "rangedDamagePercent"
-				&& effect != "damageReductionPercent" && effect != "speedPercent")
-				throw std::runtime_error("Unsupported New Horizons command effect: " + effect);
-			exactFields(formula, {"base", "attack", "defense"});
-			for(const auto * term : {"base", "attack", "defense"})
-			{
-				if(!formula[term].isNumber() || !std::isfinite(formula[term].Float())
-					|| std::abs(formula[term].Float()) > MAX_TARGETED_COEFFICIENT)
-					throw std::runtime_error("Invalid New Horizons targeted command coefficient");
-			}
-		}
-	}
-}
-
-void validateOrdersOnlyRules(const JsonNode & rules)
-{
-	exactFields(rules, {"schemaVersion", "rulesetVersion", "commands", "commandResourcePolicyVersion"});
-	if(rules["schemaVersion"].getType() != JsonNode::JsonType::DATA_INTEGER
-		|| rules["schemaVersion"].Integer() != 1
-		|| rules["rulesetVersion"].getType() != JsonNode::JsonType::DATA_INTEGER
-		|| rules["rulesetVersion"].Integer() != ORDERS_ONLY_RULESET_VERSION)
-		throw std::runtime_error("Unsupported New Horizons Orders-only combat ruleset version");
-	const auto & commands = rules["commands"];
-	const bool canonical = commands.isStruct() && commands.Struct().size() == 8
-		&& commands.Struct().contains("riposte") && commands.Struct().contains("brace")
-		&& commands.Struct().contains("protect") && commands.Struct().contains("flank")
-		&& commands.Struct().contains("secondWind");
-	if(canonical)
-		exactFields(commands, {"charge", "holdTheLine", "focusFire", "riposte", "brace", "protect", "flank", "secondWind"});
-	else
-		exactFields(commands, {"charge", "holdTheLine", "focusFire"});
-	const auto validateFormula = [](const JsonNode & formula, const char * error)
-	{
-		exactFields(formula, {"base", "attack", "defense"});
-		for(const auto * term : {"base", "attack", "defense"})
-		{
-			if(!formula[term].isNumber() || !std::isfinite(formula[term].Float())
-				|| std::abs(formula[term].Float()) > MAX_TARGETED_COEFFICIENT)
-				throw std::runtime_error(error);
-		}
-	};
-	const auto validateEffects = [&](const JsonNode & effects, std::initializer_list<const char *> allowed, const char * error)
-	{
-		if(!effects.isStruct() || effects.Struct().empty())
-			throw std::runtime_error(error);
-		for(const auto & [effect, formula] : effects.Struct())
-		{
-			if(std::find(allowed.begin(), allowed.end(), effect) == allowed.end())
-				throw std::runtime_error(error);
-			validateFormula(formula, error);
-		}
-	};
-	const auto validateCommon = [&](const JsonNode & definition, const char * coverage,
-		const char * target, const char * trigger, const char * anchor,
-		std::initializer_list<const char *> effects)
-	{
-		std::vector<const char *> fields{"kind", "coverage", "duration", "effects"};
-		if(target)
-			fields.push_back("target");
-		if(trigger)
-			fields.push_back("trigger");
-		if(anchor)
-			fields.push_back("anchor");
-		if(!definition.isStruct() || definition.Struct().size() != fields.size())
-			throw std::runtime_error("Invalid New Horizons canonical Order fields");
-		for(const auto * field : fields)
-			if(!definition.Struct().contains(field))
-				throw std::runtime_error("Missing New Horizons canonical Order field: " + std::string(field));
-		if(!definition["kind"].isString() || definition["kind"].String() != "order"
-			|| !definition["duration"].isString() || definition["duration"].String() != "round"
-			|| !definition["coverage"].isString() || definition["coverage"].String() != coverage)
-			throw std::runtime_error("Invalid New Horizons canonical Order definition");
-		if(target && (!definition["target"].isString() || definition["target"].String() != target))
-			throw std::runtime_error("Invalid New Horizons canonical Order target policy");
-		if(trigger && (!definition["trigger"].isString() || definition["trigger"].String() != trigger))
-			throw std::runtime_error("Invalid New Horizons canonical Order trigger policy");
-		if(anchor && (!definition["anchor"].isString() || definition["anchor"].String() != anchor))
-			throw std::runtime_error("Invalid New Horizons canonical Order anchor policy");
-		validateEffects(definition["effects"], effects, "Invalid New Horizons canonical Order effects");
-	};
-	if(canonical)
-	{
-		validateCommon(commands["charge"], "ownLivingNonWarMachines", nullptr,
-			"firstMeleeAfterMovingAtLeast3", nullptr, {"meleeDamagePercent"});
-		validateCommon(commands["holdTheLine"], "ownLivingNonWarMachines", nullptr,
-			nullptr, "issuePosition", {"damageReductionPercent"});
-		validateCommon(commands["focusFire"], "ownOrdinaryShootersAtIssue", "enemyUnit",
-			nullptr, nullptr, {"rangedDamagePercent"});
-		validateCommon(commands["riposte"], "ownLivingNonWarMachines", nullptr,
-			nullptr, nullptr, {"meleeDamageReductionPercent", "retaliationDamagePercent"});
-		validateCommon(commands["brace"], "ownLivingNonWarMachines", nullptr,
-			"enemyMeleeMovedAtLeast3", nullptr, {"preemptiveDamagePercent"});
-		validateCommon(commands["protect"], "ownLivingNonWarMachines", "protectorAndWard",
-			nullptr, nullptr, {"interceptedDamageReductionPercent"});
-		validateCommon(commands["flank"], "ownLivingNonWarMachines", "enemyUnit",
-			nullptr, nullptr, {"meleeDamagePercent", "additionalSidePercent"});
-		validateCommon(commands["secondWind"], "ownLivingNonWarMachines", "friendlyCompletedActivation",
-			nullptr, nullptr, {"additionalActivationDamagePercent"});
-		return;
-	}
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE,
-		HeroCommand::FOCUS_FIRE})
-	{
-		const auto & definition = rules["commands"][key(command)];
-		const bool targeted = command == HeroCommand::FOCUS_FIRE;
-		if(targeted)
-			exactFields(definition, {"kind", "coverage", "duration", "target", "effects"});
-		else
-			exactFields(definition, {"kind", "coverage", "duration", "effects"});
-		if(!definition["kind"].isString() || !definition["duration"].isString()
-			|| !definition["coverage"].isString()
-			|| definition["kind"].String() != "order"
-			|| definition["duration"].String() != "round"
-			|| definition["coverage"].String()
-				!= (targeted ? "ownOrdinaryShootersAtIssue" : "ownLivingNonWarMachines"))
-			throw std::runtime_error("Invalid New Horizons Orders-only command definition: " + key(command));
-		if(targeted && (!definition["target"].isString() || definition["target"].String() != "enemyUnit"))
-			throw std::runtime_error("Invalid New Horizons Focus Fire target policy");
-		const auto & effects = definition["effects"];
-		if(targeted)
-			exactFields(effects, {"rangedDamagePercent"});
-		if(!effects.isStruct() || effects.Struct().empty())
-			throw std::runtime_error("Missing New Horizons Orders-only command effects");
-		for(const auto & [effect, formula] : effects.Struct())
-		{
-			if(effect != "meleeDamagePercent" && effect != "rangedDamagePercent"
-				&& effect != "damageReductionPercent" && effect != "speedPercent")
-				throw std::runtime_error("Unsupported New Horizons command effect: " + effect);
-			exactFields(formula, {"base", "attack", "defense"});
-			for(const auto * term : {"base", "attack", "defense"})
-			{
-				if(!formula[term].isNumber() || !std::isfinite(formula[term].Float())
-					|| std::abs(formula[term].Float()) > MAX_TARGETED_COEFFICIENT)
-					throw std::runtime_error("Invalid New Horizons Orders-only command coefficient");
-			}
-		}
-	}
-}
-}
-
 std::string key(HeroCommand command)
 {
 	switch(command)
@@ -247,61 +49,19 @@ bool valid(HeroCommand command)
 
 bool isActive(HeroCommand command)
 {
-	return command == HeroCommand::CHARGE || command == HeroCommand::HOLD_THE_LINE
-		|| command == HeroCommand::FOCUS_FIRE || command == HeroCommand::RIPOSTE
-		|| command == HeroCommand::BRACE || command == HeroCommand::PROTECT
-		|| command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND
-		|| command == HeroCommand::FEINT || command == HeroCommand::VANGUARD || isIssuable(command);
-}
-
-bool isIssuable(HeroCommand command)
-{
-	return std::find(CANONICAL_COMMANDS.begin(), CANONICAL_COMMANDS.end(), command) != CANONICAL_COMMANDS.end();
-}
-
-bool isRevisedRules(const JsonNode & rules)
-{
-	return rules.isStruct() && rules["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& rules["rulesetVersion"].Integer() == STANCES_RULESET_VERSION;
+	return std::ranges::find(CANONICAL_COMMANDS, command) != CANONICAL_COMMANDS.end();
 }
 
 bool isCanonicalRules(const JsonNode & rules)
 {
-	if(isRevisedRules(rules))
-		return true;
 	return rules.isStruct() && rules["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& rules["rulesetVersion"].Integer() == ORDERS_ONLY_RULESET_VERSION
-		&& rules["commands"].isStruct() && rules["commands"].Struct().size() == 8
-		&& rules["commands"].Struct().contains("riposte")
-		&& rules["commands"].Struct().contains("brace")
-		&& rules["commands"].Struct().contains("protect")
-		&& rules["commands"].Struct().contains("flank")
-		&& rules["commands"].Struct().contains("secondWind");
+		&& rules["rulesetVersion"].Integer() == CURRENT_RULESET_VERSION;
 }
 
 bool supportedByRules(const JsonNode & rules, HeroCommand command)
 {
-	// Advance, Aggressive and Defensive are retained solely so old enum values
-	// and save slots can be decoded. They are never part of the active command
-	// surface, including when a legacy v1/v2 snapshot is loaded.
-	if(!isActive(command) || !rules.isStruct() || rules.Struct().empty()
-		|| !newHorizonsCommand::usesRules(rules))
-		return false;
-	const auto & version = rules["rulesetVersion"];
-	if(version.getType() != JsonNode::JsonType::DATA_INTEGER)
-		return legacyVersionOne(version) && command != HeroCommand::FOCUS_FIRE;
-	if(isRevisedRules(rules))
-		return isIssuable(command) && rules["commands"].Struct().contains(key(command));
-	if(command == HeroCommand::FEINT || command >= HeroCommand::VANGUARD)
-		return false;
-	if(version.Integer() == RULESET_VERSION)
-		return command != HeroCommand::FOCUS_FIRE;
-	if(version.Integer() == TARGETED_RULESET_VERSION)
-		return command == HeroCommand::CHARGE || command == HeroCommand::HOLD_THE_LINE
-			|| command == HeroCommand::FOCUS_FIRE;
-	if(version.Integer() == ORDERS_ONLY_RULESET_VERSION)
-		return rules["commands"].isStruct() && rules["commands"].Struct().contains(key(command));
-	return false;
+	return isActive(command) && isCanonicalRules(rules) && newHorizonsCommand::usesRules(rules)
+		&& rules["commands"].Struct().contains(key(command));
 }
 
 bool isDoctrine(HeroCommand command)
@@ -317,46 +77,7 @@ void validateRules(const JsonNode & rules)
 		throw std::runtime_error("Invalid New Horizons combat ruleset shape");
 	if(!newHorizonsCommand::usesRules(rules))
 		throw std::runtime_error("Active Order rules require a recognized issuance policy");
-	if(isRevisedRules(rules))
-	{
-		validateStanceRules(rules);
-		return;
-	}
-	const auto & version = rules["rulesetVersion"];
-	if(version.getType() == JsonNode::JsonType::DATA_INTEGER
-		&& version.Integer() == ORDERS_ONLY_RULESET_VERSION)
-	{
-		validateOrdersOnlyRules(rules);
-		return;
-	}
-	if(version.isNumber() && version.Float() == TARGETED_RULESET_VERSION)
-	{
-		validateTargetedRules(rules);
-		return;
-	}
-	if(!legacyVersionOne(rules["schemaVersion"]) || !legacyVersionOne(version))
-		throw std::runtime_error("Unsupported New Horizons combat ruleset version");
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::ADVANCE,
-		HeroCommand::AGGRESSIVE, HeroCommand::DEFENSIVE})
-	{
-		const auto & definition = rules["commands"][key(command)];
-		if(definition["kind"].String() != (isDoctrine(command) ? "doctrine" : "order")
-			|| definition["duration"].String() != (isDoctrine(command) ? "battle" : "round")
-			|| definition["coverage"].String() != "ownLivingNonWarMachines"
-			|| !definition["effects"].isStruct() || definition["effects"].Struct().empty())
-			throw std::runtime_error("Invalid New Horizons command definition: " + key(command));
-		for(const auto & [effect, formula] : definition["effects"].Struct())
-		{
-			if(effect != "meleeDamagePercent" && effect != "rangedDamagePercent"
-				&& effect != "damageReductionPercent" && effect != "speedPercent")
-				throw std::runtime_error("Unsupported New Horizons command effect: " + effect);
-			for(const auto & term : {"base", "attack", "defense"})
-			{
-				if(!formula[term].isNumber() || !std::isfinite(formula[term].Float()))
-					throw std::runtime_error("Invalid New Horizons command coefficient");
-			}
-		}
-	}
+	validateStanceRules(rules);
 }
 
 int orderPotency(int value, const HeroOrderState & state, const JsonNode & magicRules)
@@ -371,52 +92,6 @@ int orderPotency(int intrinsicValue, int valueWithCompanions,
 		+ static_cast<int64_t>(valueWithCompanions) - intrinsicValue;
 	return static_cast<int>(std::clamp<int64_t>(result,
 		std::numeric_limits<int>::min(), std::numeric_limits<int>::max()));
-}
-
-std::vector<Bonus> bonuses(const JsonNode & rules, HeroCommand command, const CGHeroInstance & hero)
-{
-	std::vector<Bonus> result;
-	// The canonical eight Orders are evaluated from HeroOrderState at the exact
-	// attack/target moment.  Emitting broad unit bonuses here would make Charge
-	// unconditional, let Hold the Line follow moved stacks, and lose one-shot
-	// triggers.  Keep the old generic path solely for readable three-Order v3
-	// snapshots.
-	if(isCanonicalRules(rules))
-		return result;
-	// Focus Fire is contextual side state, never an unconditional unit bonus.
-	if(!isActive(command) || command == HeroCommand::FOCUS_FIRE)
-		return result;
-	for(const auto & [effect, formula] : rules["commands"][key(command)]["effects"].Struct())
-	{
-		Bonus bonus;
-		bonus.source = BonusSource::HERO_COMMAND;
-		bonus.duration = BonusDuration::N_TURNS;
-		bonus.turnsRemain = 1;
-		// Saved v1-v3 rules do not gain perks added to the current canonical
-		// Orders profile. Keep their historic rank scaling while excluding the
-		// attribute-specific Commander bonuses introduced with the canonical rules.
-		bonus.val = coefficient(formula, CoefficientInputs::native(hero), 0, false);
-		bonus.description.appendRawString("New Horizons: " + key(command));
-		if(effect == "speedPercent")
-		{
-			bonus.type = BonusType::STACKS_SPEED;
-			bonus.valType = BonusValueType::PERCENT_TO_BASE;
-		}
-		else if(effect == "damageReductionPercent")
-		{
-			bonus.type = BonusType::GENERAL_DAMAGE_REDUCTION;
-			bonus.subtype = BonusCustomSubtype::damageTypeAll;
-			bonus.val = std::min(bonus.val, 90);
-		}
-		else
-		{
-			bonus.type = BonusType::PERCENTAGE_DAMAGE_BOOST;
-			bonus.subtype = effect == "rangedDamagePercent"
-				? BonusCustomSubtype::damageTypeRanged : BonusCustomSubtype::damageTypeMelee;
-		}
-		result.push_back(bonus);
-	}
-	return result;
 }
 }
 

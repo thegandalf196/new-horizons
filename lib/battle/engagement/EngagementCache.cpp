@@ -90,18 +90,7 @@ cache::BattleFacts readBattleFacts(const CBattleInfoCallback & battle)
 {
 	cache::BattleFacts result;
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		const size_t idx = side == BattleSide::DEFENDER ? 1 : 0;
-		for(const auto & order : battle.battleGetHeroOrderStates(side))
-		{
-			if(order.command == HeroCommand::CHARGE)
-				result.hasCharge[idx] = true;
-			else if(order.command == HeroCommand::PROTECT)
-				result.hasProtect[idx] = true;
-			else if(order.command == HeroCommand::BRACE)
-				result.hasBrace[idx] = true;
-		}
-	}
+		result.hasStandReady = result.hasStandReady || battle.battleGetHeroOrderState(side, HeroCommand::STAND_READY).has_value();
 	const auto obstacles = battle.battleGetAllObstacles();
 	result.anyPathObstacles = std::ranges::any_of(obstacles,
 		[](const auto & obstacle) { return obstacle->triggersEffects() || obstacle->stopsMovement(); });

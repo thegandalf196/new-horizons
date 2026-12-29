@@ -76,7 +76,6 @@ public:
 	static BattleAction makeNoAction(const battle::Unit * stack);
 	static BattleAction makeHeroCommand(BattleSide side, HeroCommand command);
 	static BattleAction makeTargetedHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId);
-	static BattleAction makePairedHeroCommand(BattleSide side, HeroCommand command, uint32_t firstUnitId, uint32_t secondUnitId);
 
 	static BattleAction makeHeal(const battle::Unit * healer, const battle::Unit * healed);
 	static BattleAction makeDefend(const battle::Unit * stack);

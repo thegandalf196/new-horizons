@@ -42,7 +42,7 @@ enum class BlowGate : uint8_t
 enum class Preempt : uint8_t
 {
 	NONE,
-	BRACE, ///< the Brace Order: not a retaliation, at full damage
+	BRACE, ///< the Stand Ready Order: not a retaliation, at the Order's damage
 	BATTLECRAFT ///< Battlecraft's Pre-emptive Strike: once a round for a Defending stack
 };
 
@@ -75,9 +75,6 @@ struct Blow
 	bool defiant = false;
 	/// An answer the attacker's Fearless Advance may prevent: one chance roll.
 	bool fearless = false;
-	/// Protect redirected this blow from `ward` to its protector, the victim; once the protector
-	/// is gone the blow strikes the ward.
-	uint32_t ward = 0;
 	int cleavePercent = 0; ///< Cleave's blow on an enemy beside one the blow before destroyed
 	int pathStep = -1; ///< OVERWATCH: the pause of `Leg::path` at which the shot strikes the mover
 

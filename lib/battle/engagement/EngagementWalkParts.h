@@ -81,8 +81,6 @@ struct EngagementSpent
 	bool firstOnly = false; ///< the walk ends once that blow is over
 	bool sentBack = false; ///< the blow after the first sent damage back at its striker
 	bool rose = false; ///< a hit destroyed a unit that rises again (Rebirth)
-	/// Optional hook to spend Charge on a per-walk Order copy right after the primary hit.
-	std::function<void(const Unit &, const Blow &)> onPrimaryHit;
 	/// Which after-hit rolls land, one bit each in the order they come; empty: none is rolled.
 	std::optional<uint32_t> landing;
 	EngagementStruck struck;
@@ -207,7 +205,7 @@ EngagementHit engagementHit(const CBattleInfoCallback & battle, const Engagement
 /// Strikes one admitted blow as makeAttack does: its own hit, the further hits of the same packet,
 /// what the blow ends and uses up, the spells after the attack, then the
 /// attack-event reactions. `index`: the blow's place in the description, -1 for a blow the walk
-/// made up (a pre-emptive strike on a ward, Cleave). Returns the blow's own hit.
+/// made up (a pre-emptive strike judged again, Cleave). Returns the blow's own hit.
 BlowOutcome engagementStrike(const CBattleInfoCallback & battle, EngagementParty & party, const Blow & blow, int index,
 	WalkedUnit & actorUnit, WalkedUnit & victimUnit, Roll roll, bool chances, EngagementSpent & spent, Outcome & outcome);
 /// The pre-emptive strikes before a blow, each with its place in the description (-1: made up).

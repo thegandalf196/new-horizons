@@ -7,7 +7,6 @@
 #include "UnitAdditionRules.h"
 #include "UnitTransitionSidecars.h"
 #include "NewHorizonsElementalRebirth.h"
-#include "NewHorizonsOffense.h"
 #include "NewHorizonsSerpentsEmbrace.h"
 #include "../CStack.h"
 #include "../mapObjects/army/CArmedInstance.h"
@@ -70,10 +69,6 @@ void BattleInfo::addUnit(uint32_t id, const JsonNode & data)
 		stacks.back()->addNewBonus(std::make_shared<Bonus>(*entry));
 	if(info.phantomIntegrity > 0)
 		stacks.back()->initializePhantomProfile(info.phantomIntegrity, info.phantomDuration);
-	const auto * orderState = sides.at(info.side).findOrder(HeroCommand::RIPOSTE);
-	const auto * hero = battleGetFightingHero(info.side);
-	if(battle::unitAdditionNeedsVengeance(*stacks.back(), orderState, round, hero))
-		stacks.back()->addNewBonus(std::make_shared<Bonus>(newHorizonsOffense::vengeanceRetaliationBonus()));
 	// Existing recipients may have cached limiters that inspect the roster.
 	nodeHasChanged();
 }
@@ -128,5 +123,4 @@ void BattleInfo::removeUnit(uint32_t id)
 	{
 		battle::clearReducedActivationForUnit(sides.at(side).reducedExtraActivation, id);
 	}
-	expireSeparatedHeroOrderProtect();
 }

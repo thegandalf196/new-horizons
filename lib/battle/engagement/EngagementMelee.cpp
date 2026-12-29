@@ -22,59 +22,6 @@ VCMI_LIB_NAMESPACE_BEGIN
 
 namespace battle::engagement
 {
-namespace
-{
-/// Protect, as makeAttack resolves it for each melee blow in turn: a blow on a ward goes to its
-/// protector while the side's Order has interceptions left.
-class EngagementProtect
-{
-	const CBattleInfoCallback & battle;
-	std::array<bool, 2> hasProtect{};
-	std::array<int, 2> used{};
-
-public:
-	EngagementProtect(const CBattleInfoCallback & battle, std::array<bool, 2> hasProtect)
-		: battle(battle), hasProtect(hasProtect) {}
-
-	/// Where a melee blow of `actor` on `victim` lands; `spend`: the blow is made and takes an interception.
-	const Unit & aim(const Unit & actor, const Unit & victim, bool spend = true)
-	{
-		if(!hasProtect[0] && !hasProtect[1])
-			return victim;
-		const auto side = battle.playerToSide(battle.battleGetOwner(&victim));
-		if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || !hasProtect[static_cast<size_t>(side)])
-			return victim;
-		const auto * target = battle.battleResolveHeroOrderTarget(&actor, &victim, false);
-		if(!target || target == &victim)
-			return victim;
-		const auto order = battle.battleGetHeroOrderState(side, HeroCommand::PROTECT);
-		auto & count = used[static_cast<size_t>(side)];
-		if(!order || order->protectInterceptionsConsumed + count >= battle.battleHeroOrderProtectInterceptionLimit(side))
-			return victim;
-		count += spend ? 1 : 0;
-		return *target;
-	}
-
-	/// The blow from `actor` on `victim`, redirected as `aim` says.
-	Blow blow(Blow made, const Unit & actor, const Unit & victim)
-	{
-		const auto & target = aim(actor, victim);
-		made.victim = target.unitId();
-		made.ward = &target == &victim ? 0 : victim.unitId();
-		return made;
-	}
-};
-
-/// The reactions makeAttack strikes before a melee blow of `actor` on `victim`, each where Protect sends it.
-void engagementPreempt(const CBattleInfoCallback & battle, EngagementProtect & protect, const Unit & actor,
-	const Unit & victim, const Blow & provoking, std::vector<Blow> & blows)
-{
-	for(const auto & made : reactions::preempts(battle, actor, victim, provoking))
-		blows.push_back(protect.blow(made, victim, actor));
-}
-
-}
-
 MeleeAnswers meleeAnswers(const CBattleInfoCallback & battle, const Unit & attacker, const Unit & answerer,
 	const BattleAttackInfo & opening, bool answerable)
 {
@@ -106,21 +53,11 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 {
 	const AttackForecastScope forecastScope;
 	Engagement result{attacker.unitId(), defender.unitId(), leg, {}, {}};
-	const auto bf = cache::battle(battle);
-	EngagementProtect protect(battle, bf.hasProtect);
 	const auto pairBase = cache::meleePair(battle, attacker, defender, side, [&]
 	{
 		cache::MeleePairFacts base;
-		const auto & target = protect.aim(attacker, defender, false);
-		base.answererId = target.unitId();
 		base.facts = checks::pairFacts(battle, attacker, defender, false);
-		if(base.facts.unsupported.empty() && &target != &defender)
-		{
-			const auto answerFacts = checks::pairFacts(battle, attacker, target, false);
-			base.facts.unsupported = answerFacts.unsupported;
-			base.facts.actsBeforeFirstBlow = answerFacts.actsBeforeFirstBlow;
-		}
-		base.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&attacker, &target);
+		base.relentlessPercent = battle.battleGetRelentlessAssaultDamagePercent(&attacker, &defender);
 		const auto resolvedSide = side == BattleSide::NONE ? blowSide(battle, attacker) : side;
 		base.blowCount = std::max(1, blowCount(battle, attacker, resolvedSide, false));
 		if(const auto ferocity = attacker.getBonus(Selector::type()(BonusType::FEROCITY)))
@@ -131,12 +68,9 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 		base.attackerInvincible = attacker.isInvincible();
 		return base;
 	});
-	// The unit the first blow strikes, and so the one that answers it.
-	const auto * redirected = pairBase.answererId == defender.unitId() ? &defender : battle.battleGetUnitByID(pairBase.answererId);
-	const auto & answerer = redirected ? *redirected : defender;
-	const Blow opening{.actor = attacker.unitId(), .victim = answerer.unitId(), .actorPos = leg.from,
+	const Blow opening{.actor = attacker.unitId(), .victim = defender.unitId(), .actorPos = leg.from,
 		.travel = leg.distance, .voluntaryFlight = leg.voluntaryFlight};
-	const auto openingInfo = blowInfo(opening, attacker, answerer);
+	const auto openingInfo = blowInfo(opening, attacker, defender);
 	result.unsupported = pairBase.facts.unsupported;
 	result.actsBeforeFirstBlow = pairBase.facts.actsBeforeFirstBlow;
 	// The Overwatch shots and obstacles the attacker meets on its way come first.
@@ -148,26 +82,26 @@ Engagement meleeEngagement(const CBattleInfoCallback & battle, const Unit & atta
 	}
 	result.afterHit = pairBase.facts.afterHit;
 	result.afterHitRanged = false;
-	result.relentlessTarget = answerer.unitId();
+	result.relentlessTarget = defender.unitId();
 	result.relentlessPercent = pairBase.relentlessPercent;
 
-	// The server's conditions in doAttackAction, read without consuming anything. Like the
-	// server, they judge the reach against the unit attacked, not a protector answering for it.
+	// The server's conditions in doAttackAction, read without consuming anything.
 	const auto from = leg.from.isValid() ? leg.from : attacker.getPosition();
 	const bool longWeapon = battleMeleeApproach::isLongWeaponAttack(battle, &attacker, &defender, from, BattleHex::INVALID);
 	const bool longReach = !battle.isMeleeAttackPossible(&attacker, &defender, from)
 		&& battle.isMeleeAttackPossibleWithLongReach(&attacker, &defender, from);
-	const auto answers = meleeAnswers(battle, attacker, answerer, openingInfo, !pairBase.attackerInvincible && !longWeapon && !longReach);
+	const auto answers = meleeAnswers(battle, attacker, defender, openingInfo, !pairBase.attackerInvincible && !longWeapon && !longReach);
 
-	const Blow answer{.actor = answerer.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
+	const Blow answer{.actor = defender.unitId(), .victim = attacker.unitId(), .role = BlowRole::FIRST_STRIKE,
 		.gate = BlowGate::ALSO_RETALIATION_LEFT, .victimPos = leg.from, .defiant = answers.firstDefiant,
 		.fearless = answers.fearless};
 	const auto strike = [&](const Blow & made)
 	{
-		const auto * actor = made.actor == attacker.unitId() ? &attacker : &answerer;
-		const auto & victim = protect.aim(*actor, actor == &attacker ? defender : attacker, false);
-		engagementPreempt(battle, protect, *actor, victim, made, result.blows);
-		result.blows.push_back(protect.blow(made, *actor, actor == &attacker ? defender : attacker));
+		// The reactions makeAttack strikes before the blow.
+		const bool own = made.actor == attacker.unitId();
+		for(const auto & preempt : reactions::preempts(battle, own ? attacker : defender, own ? defender : attacker, made))
+			result.blows.push_back(preempt);
+		result.blows.push_back(made);
 	};
 	if(answers.strikesFirst)
 		strike(answer);

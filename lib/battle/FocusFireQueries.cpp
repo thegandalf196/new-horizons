@@ -29,10 +29,10 @@ bool CBattleInfoCallback::battleIsFocusFireTargetActive(BattleSide side) const
 	return target && target->alive() && !target->isGhost() && battleGetOwner(target) != sideToPlayer(side);
 }
 
-bool CBattleInfoCallback::battleIsTargetedRangedCommand(const battle::Unit * attacker,
-	const battle::Unit * defender, bool shooting, bool secondaryAttack) const
+bool CBattleInfoCallback::battleIsFocusFireBlow(const battle::Unit * attacker, const battle::Unit * defender,
+	bool secondaryAttack) const
 {
-	if(!shooting || secondaryAttack || !getBattle() || !attacker || !defender || !attacker->alive() || attacker->isGhost()
+	if(secondaryAttack || !getBattle() || !attacker || !defender || !attacker->alive() || attacker->isGhost()
 		|| !defender->alive() || defender->isGhost() || battleGetOwner(attacker) == battleGetOwner(defender))
 		return false;
 	const auto side = playerToSide(battleGetOwner(attacker));
@@ -45,21 +45,29 @@ bool CBattleInfoCallback::battleIsTargetedRangedCommand(const battle::Unit * att
 		&& std::binary_search(mark->recipientUnitIds.begin(), mark->recipientUnitIds.end(), attacker->unitId());
 }
 
+int CBattleInfoCallback::battleFocusFirePercent(BattleSide side, uint32_t attacker) const
+{
+	const auto mark = battleGetFocusFireState(side);
+	const auto order = battleGetHeroOrderState(side, HeroCommand::FOCUS_FIRE);
+	if(!mark || !order)
+		return 0;
+	const int value = order->crownAndAltarAppliesTo(attacker) ? order->crownAndAltarFocusFirePercent : mark->rangedDamagePercent;
+	const int potency = heroCommands::orderPotency(mark->rangedDamagePercent, value, *order, getBattle()->getMagicRules());
+	return std::min(heroCommands::percentCap(getBattle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE),
+		newHorizonsWarcast::scaled(potency, order->warcastPercentFor(attacker)));
+}
+
+bool CBattleInfoCallback::battleIsTargetedRangedCommand(const battle::Unit * attacker,
+	const battle::Unit * defender, bool shooting, bool secondaryAttack) const
+{
+	return shooting && battleIsFocusFireBlow(attacker, defender, secondaryAttack);
+}
+
 int CBattleInfoCallback::battleTargetedRangedCommandPercent(const battle::Unit * attacker,
 	const battle::Unit * defender, bool shooting, bool secondaryAttack) const
 {
-	if(!battleIsTargetedRangedCommand(attacker, defender, shooting, secondaryAttack))
-		return 0;
-	const auto side = playerToSide(battleGetOwner(attacker));
-	const auto mark = battleGetFocusFireState(side);
-	const auto order = battleGetHeroOrderState(side, HeroCommand::FOCUS_FIRE);
-	const int value = order && order->crownAndAltarAppliesTo(attacker->unitId())
-		? order->crownAndAltarFocusFirePercent : mark->rangedDamagePercent;
-	if(!order)
-		return value;
-	const int potency = heroCommands::orderPotency(mark->rangedDamagePercent, value, *order, getBattle()->getMagicRules());
-	return std::min(heroCommands::percentCap(getBattle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE),
-		newHorizonsWarcast::scaled(potency, order->warcastPercentFor(attacker->unitId())));
+	return battleIsTargetedRangedCommand(attacker, defender, shooting, secondaryAttack)
+		? battleFocusFirePercent(playerToSide(battleGetOwner(attacker)), attacker->unitId()) : 0;
 }
 
 void focusFireQueries::validateMarkContext(const CBattleInfoCallback & battle, BattleSide side,

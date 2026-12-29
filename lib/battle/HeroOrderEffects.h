@@ -32,7 +32,7 @@ struct DLL_LINKAGE PreparedOrderEffects
 struct DLL_LINKAGE IssuedOrderGrants
 {
 	using Batch = std::vector<std::pair<uint32_t, std::vector<Bonus>>>;
-	/// Remove obsolete Vanguard grants first; additions retain companion ordering.
+	/// Applied before the additions.
 	std::vector<Batch> removals;
 	std::vector<Batch> batches;
 	size_t holdFastRecipientCount = 0;
@@ -44,8 +44,6 @@ struct DLL_LINKAGE IssuedOrderGrants
 DLL_LINKAGE std::optional<PreparedOrderEffects> prepareOrderEffects(
 	const CBattleInfoCallback & battle, BattleSide side, HeroCommand command,
 	const std::vector<uint32_t> & targets);
-DLL_LINKAGE void appendVanguardGrants(IssuedOrderGrants & grants, const CBattleInfoCallback & battle,
-	BattleSide side, const HeroOrderState & order);
 /// Sustaining Command: extend the caster's expiring beneficial spells on warcast recipients.
 DLL_LINKAGE void appendSustainingGrants(IssuedOrderGrants & grants, const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order);

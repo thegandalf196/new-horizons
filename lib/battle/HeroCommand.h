@@ -12,7 +12,6 @@
 
 #include "../json/JsonNode.h"
 #include "NewHorizonsHeroLuck.h"
-#include "HeroCommandRevision.h"
 #include "HeroCommandRules.h"
 #include "HeroOrderWarcast.h"
 
@@ -106,20 +105,6 @@ struct DLL_LINKAGE HeroOrderAnchor
 	}
 };
 
-struct DLL_LINKAGE HeroOrderFlankTarget
-{
-	uint32_t unitId = std::numeric_limits<uint32_t>::max();
-	uint8_t sideMask = 0;
-
-	bool operator==(const HeroOrderFlankTarget &) const = default;
-
-	template <typename Handler> void serialize(Handler & h)
-	{
-		h & unitId;
-		h & sideMask;
-	}
-};
-
 struct DLL_LINKAGE HeroOrderState
 {
 	static constexpr uint32_t INVALID_UNIT_ID = std::numeric_limits<uint32_t>::max();
@@ -127,29 +112,14 @@ struct DLL_LINKAGE HeroOrderState
 	static constexpr uint16_t BASIS_POINTS_PER_PHYSICAL_PERCENT = 50;
 	static constexpr int32_t MAX_STAFFBREAKER_EFFICIENCY_PERCENT = 2000; // the Warfare efficiency-bonus clamp
 
-	std::optional<heroCommands::RevisedOrderSnapshot> revision;
 	/// Frozen new-policy Order potency and conditional recipient riders.
 	std::optional<newHorizonsPassiveDivineMandate::Policy> passiveDivineMandate;
 	HeroCommand command = HeroCommand::NONE;
 	int32_t issuedRound = 0;
 	uint32_t primaryTargetUnitId = INVALID_UNIT_ID;
-	uint32_t secondaryTargetUnitId = INVALID_UNIT_ID;
-	/// Number of qualifying melee attacks redirected by Protect during this Order.
-	/// This count and the issued-order limit below are public battle snapshots, so
-	/// AI and clients never need to inspect a concealed opposing hero.
-	uint8_t protectInterceptionsConsumed = 0;
-	/// Protect allowance captured when the Order is issued: one normally, two with
-	/// Shield Master. It does not change if perk data or hero visibility changes.
-	uint8_t protectInterceptionLimit = 1;
-	/// Protect is a one-way adjacency contract. Once either unit separates, it
-	/// cannot become armed again merely by moving back next to its partner.
-	bool protectBroken = false;
 	bool secondWindActive = false;
-	std::vector<uint32_t> consumedUnitIds;
-	std::vector<uint32_t> braceTriggeredUnitIds;
 	std::vector<uint32_t> holdBrokenUnitIds;
 	std::vector<HeroOrderAnchor> anchors;
-	std::vector<HeroOrderFlankTarget> flankTargets;
 	/// Iron Discipline's magical reduction, captured as basis points when Hold is issued.
 	/// Basis points preserve exactly half of an odd integer physical reduction value.
 	uint16_t holdMagicalReductionBasisPoints = 0;
@@ -205,9 +175,6 @@ struct DLL_LINKAGE HeroOrderState
 	{
 		if(!covers(unitId))
 			return false;
-		if(revision && command == HeroCommand::VANGUARD)
-			return currentRound >= issuedRound && currentRound <= revision->expiresAfterRound
-				&& (command == HeroCommand::FEINT || revision->contains(unitId));
 		return currentRound == issuedRound || (currentRound > issuedRound
 			&& std::binary_search(divineDisciplineRecipientUnitIds.begin(), divineDisciplineRecipientUnitIds.end(), unitId)
 			&& !std::binary_search(divineDisciplineCompletedUnitIds.begin(), divineDisciplineCompletedUnitIds.end(), unitId));
@@ -215,15 +182,12 @@ struct DLL_LINKAGE HeroOrderState
 
 	bool hasScheduledRecipients(int32_t currentRound) const
 	{
-		if(revision && command == HeroCommand::VANGUARD)
-			return currentRound >= issuedRound && currentRound <= revision->expiresAfterRound;
 		return currentRound == issuedRound || (currentRound > issuedRound
 			&& divineDisciplineCompletedUnitIds.size() < divineDisciplineRecipientUnitIds.size());
 	}
 
-	/// Whether this Order may still be in its side's collection in `currentRound`. Vanguard stands until
-	/// its own expiry; every other Order stands for its round, or longer when it was issued with carry
-	/// recipients. A carried Order stays for the rest of the round in which the last of them completes.
+	/// Whether this Order may still be in its side's collection in `currentRound`: it stands for its round,
+	/// or longer when it was issued with carry recipients. A carried Order stays for the rest of the round in which the last of them completes.
 	bool standsInRound(int32_t currentRound) const;
 
 	bool completeDisciplineActivation(uint32_t unitId, int32_t currentRound);
@@ -243,16 +207,6 @@ struct DLL_LINKAGE HeroOrderState
 	}
 
 	bool operator==(const HeroOrderState &) const = default;
-
-	bool containsConsumed(uint32_t unitId) const
-	{
-		return std::binary_search(consumedUnitIds.begin(), consumedUnitIds.end(), unitId);
-	}
-
-	bool containsBraceTrigger(uint32_t unitId) const
-	{
-		return std::binary_search(braceTriggeredUnitIds.begin(), braceTriggeredUnitIds.end(), unitId);
-	}
 
 	bool containsHoldBroken(uint32_t unitId) const
 	{
@@ -278,24 +232,6 @@ struct DLL_LINKAGE HeroOrderState
 		return it == anchors.end() ? nullptr : &*it;
 	}
 
-	HeroOrderFlankTarget * flankFor(uint32_t unitId)
-	{
-		const auto it = std::find_if(flankTargets.begin(), flankTargets.end(), [unitId](const HeroOrderFlankTarget & target)
-		{
-			return target.unitId == unitId;
-		});
-		return it == flankTargets.end() ? nullptr : &*it;
-	}
-
-	const HeroOrderFlankTarget * flankFor(uint32_t unitId) const
-	{
-		const auto it = std::find_if(flankTargets.begin(), flankTargets.end(), [unitId](const HeroOrderFlankTarget & target)
-		{
-			return target.unitId == unitId;
-		});
-		return it == flankTargets.end() ? nullptr : &*it;
-	}
-
 	void validateShape() const;
 
 private:
@@ -317,16 +253,9 @@ public:
 		h & command;
 		h & issuedRound;
 		h & primaryTargetUnitId;
-		h & secondaryTargetUnitId;
-		h & protectInterceptionsConsumed;
-		h & protectInterceptionLimit;
-		h & protectBroken;
 		h & secondWindActive;
-		h & consumedUnitIds;
-		h & braceTriggeredUnitIds;
 		h & holdBrokenUnitIds;
 		h & anchors;
-		h & flankTargets;
 		h & holdMagicalReductionBasisPoints;
 		h & sacredCommandEfficiencyBonusPercent;
 		h & knightlySequenceEfficiencyBonusPercent;
@@ -340,7 +269,6 @@ public:
 		h & heroLuck;
 		h & heroMorale;
 		h & heroMoraleActionGrantId;
-		h & revision;
 		bool present = passiveDivineMandate.has_value();
 		h & present;
 		if(present)
@@ -365,8 +293,6 @@ namespace newHorizonsShieldMaster
 {
 constexpr char SKILL[] = "new-horizons:armorer";
 constexpr char PERK[] = "new-horizons:armorer.shieldMaster";
-constexpr uint8_t ORDINARY_PROTECT_INTERCEPTION_LIMIT = 1;
-constexpr uint8_t SHIELD_MASTER_PROTECT_INTERCEPTION_LIMIT = 2;
 }
 
 namespace newHorizonsIronDiscipline
@@ -379,14 +305,9 @@ constexpr uint16_t BASIS_POINTS_PER_PHYSICAL_PERCENT = HeroOrderState::BASIS_POI
 namespace heroCommands
 {
 DLL_LINKAGE bool sameIssuance(const HeroOrderState & previous, const HeroOrderState & next);
-constexpr int RULESET_VERSION = 1;
-constexpr int TARGETED_RULESET_VERSION = 2;
-/// Historical Orders-only snapshots (partial three-Order or original eight-Order).
-/// Earlier captured profiles remain readable with their own definitions.
-constexpr int ORDERS_ONLY_RULESET_VERSION = 3;
-/// Stances and Orders (HeroCommandRules.h).
-constexpr int STANCES_RULESET_VERSION = 5;
-constexpr int CURRENT_RULESET_VERSION = STANCES_RULESET_VERSION;
+/// Stances and Orders (HeroCommandRules.h). Versions 1 to 4 had the retired Orders; no save that still
+/// loads carries them.
+constexpr int CURRENT_RULESET_VERSION = 5;
 /// Everything a hero can choose: the stances, then the Orders.
 inline constexpr std::array<HeroCommand, 8> CANONICAL_COMMANDS{
 	HeroCommand::HOLD_THE_LINE,
@@ -399,21 +320,16 @@ inline constexpr std::array<HeroCommand, 8> CANONICAL_COMMANDS{
 	HeroCommand::STAND_READY};
 constexpr int MIN_EFFECT_PERCENT = -90;
 constexpr int MAX_EFFECT_PERCENT = 200;
-/// Basic Offense Encirclement value for each additional distinct Flank side.
-constexpr int ENCIRCLEMENT_ADDITIONAL_SIDE_PERCENT = 7;
 /// Arithmetic safety bound, not a gameplay balance target.
 constexpr double MAX_TARGETED_COEFFICIENT = 1000000;
 DLL_LINKAGE std::string key(HeroCommand command);
 DLL_LINKAGE bool isDoctrine(HeroCommand command);
 DLL_LINKAGE bool valid(HeroCommand command);
-/// Rules must have passed validateRules; legacy enum values never enable a new command.
+/// Rules must have passed validateRules; the identifiers of retired commands are never supported.
 DLL_LINKAGE bool supportedByRules(const JsonNode & rules, HeroCommand command);
-/// Recognized executable Order identifiers, including historical Protect/Flank.
+/// Whether this is a stance or an Order that a hero can choose; false for the identifiers of retired ones.
 DLL_LINKAGE bool isActive(HeroCommand command);
-/// Current issuance roster, distinct from historical executable identifiers.
-DLL_LINKAGE bool isIssuable(HeroCommand command);
-DLL_LINKAGE bool isRevisedRules(const JsonNode & rules);
-/// True for either captured eight-Order profile, excluding partial three-Order v3 snapshots.
+/// Whether the captured rules have stances and Orders.
 DLL_LINKAGE bool isCanonicalRules(const JsonNode & rules);
 /// Empty rules mean legacy gameplay. Unsupported or malformed nonempty rules fail closed.
 DLL_LINKAGE void validateRules(const JsonNode & rules);
@@ -434,26 +350,8 @@ DLL_LINKAGE int coefficient(const JsonNode & effect, const CGHeroInstance & hero
 DLL_LINKAGE int efficiencyPercent(const CGHeroInstance & hero);
 DLL_LINKAGE int leadershipEfficiencyPercent(const CGHeroInstance & hero,
 	int divineMandateEfficiencyBonusPercent);
-/// Native hero adapter; captured Warfare uses formation rating, historical rules
-/// retain Leadership. Battle/AI callers use battleSecondWindPercent for projections.
-DLL_LINKAGE int secondWindPercent(const CGHeroInstance & hero,
-	int divineMandateEfficiencyBonusPercent);
-DLL_LINKAGE int secondWindPercent(const CGHeroInstance & hero,
-	int divineMandateEfficiencyBonusPercent, bool crownAndAltar);
-DLL_LINKAGE int secondWindPercent(const CGHeroInstance & hero);
 /// True when the hero currently has the active Expert Command Double Command perk.
 DLL_LINKAGE bool hasDoubleCommand(const CGHeroInstance * hero);
 /// True when the hero currently has the active Basic Command Battle Plan perk.
 DLL_LINKAGE bool hasBattlePlan(const CGHeroInstance * hero);
-/// True when the hero currently has the active Advanced Command perk.
-DLL_LINKAGE bool hasCombinedArms(const CGHeroInstance * hero);
-/// Half of Focus Fire's snapshotted Order bonus, preserving a half percentage point.
-DLL_LINKAGE double combinedArmsFocusFirePercent(int rangedDamagePercent, const CGHeroInstance & hero);
-/// Half of only Flank's Attack-derived component. The returned fractional percentage is
-/// applied by the damage calculator so normal damage rounding remains the final rounding step.
-DLL_LINKAGE double combinedArmsFlankPercent(const JsonNode & meleeDamageFormula,
-	const CGHeroInstance & hero);
-DLL_LINKAGE double combinedArmsFlankPercent(const JsonNode & meleeDamageFormula,
-	const CGHeroInstance & hero, int divineMandateEfficiencyBonusPercent);
-DLL_LINKAGE std::vector<Bonus> bonuses(const JsonNode & rules, HeroCommand command, const CGHeroInstance & hero);
 }

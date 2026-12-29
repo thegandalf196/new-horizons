@@ -53,8 +53,11 @@ int64_t Mechanics::adjustRecipientDamage(const battle::Unit * target, int64_t ra
 		newHorizonsMetamagic::recipientDamagePercent(*this, target)), 0,
 		holdReductionBasisPoints, 100, usesNewHorizonsMultiplicativeMDR(),
 		usesNewHorizonsMagicV3(), false, perkReductionBasisPoints, penetrations, hit ? &*hit : nullptr);
-	return callback ? newHorizonsMetamagic::spellDamage(ordinary, getMetamagicCastProfile(), *callback,
-		target, callback->sideToPlayer(getEffectCasterSide()), spell->isMagical(), hit.has_value()) : ordinary;
+	if(!callback)
+		return ordinary;
+	const auto damage = newHorizonsMetamagic::spellDamage(ordinary, getMetamagicCastProfile(), *callback,
+		target, callback->sideToPlayer(getEffectCasterSide()), spell->isMagical(), hit.has_value());
+	return caster && caster->getHeroCaster() ? callback->battleHeroSpellDamageAfterStance(target, damage) : damage;
 }
 
 int64_t BaseMechanics::adjustEffectValue(const battle::Unit * target) const
@@ -134,8 +137,9 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 	{
 		if(hero && target && cb)
 			damage = newHorizonsRampart::holyWrathDamage(*cb, hero, *owner, *target, damage);
-		return newHorizonsMetamagic::spellDamage(damage, getMetamagicCastProfile(), *cb,
+		damage = newHorizonsMetamagic::spellDamage(damage, getMetamagicCastProfile(), *cb,
 			target, cb->sideToPlayer(getEffectCasterSide()), magicalHpDamage, hit.has_value());
+		return hero && target && cb ? cb->battleHeroSpellDamageAfterStance(target, damage) : damage;
 	};
 	// What was kept out is worth what it would have dealt, so it takes the same
 	// multipliers as the rest. What Spell Grounding stopped is not Magic Resistance's.

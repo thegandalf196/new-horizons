@@ -164,7 +164,6 @@ class BattleActionProcessor : boost::noncopyable
 		int preemptiveDamagePercent = 0;
 		bool cleaveFollowup = false;
 		int cleaveDamagePercent = 0;
-		bool protectIntercepted = false;
 		BattleSide perfectMomentSide = BattleSide::NONE;
 		bool * manaLeechSequenceSpent = nullptr;
 		bool * equipmentPoisonSpent = nullptr;
@@ -282,7 +281,7 @@ class BattleActionProcessor : boost::noncopyable
 	DamageEstimation applyBattleEffects(const CBattleInfoCallback & battle, BattleAttack & bat,
 		std::shared_ptr<battle::CUnitState> attackerState, CombatEventPayload & payload,
 		const battle::Unit * def, const AttackDescriptor & attack, bool secondary, bool bracePreemptive,
-		int preemptiveDamagePercent, int cleaveDamagePercent, bool protectIntercepted,
+		int preemptiveDamagePercent, int cleaveDamagePercent,
 		int relentlessAssaultDamagePercent, int archeryRangedDamageMultiplierPercent,
 		bool retaliation, std::array<bool, 2> & lastStandUsedThisAttack, int dreadCavalryDamagePercent,
 		battleConsecratedArms::AttackContext & consecrated) const;

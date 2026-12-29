@@ -10,7 +10,6 @@
 
 #include "StdInc.h"
 #include "../json/JsonBonusFortressParameters.h"
-#include "../battle/PassiveDivineMandateVanguard.h"
 #include "../battle/CommandArmyBonuses.h"
 #include "../spells/NewHorizonsDivineRetribution.h"
 #include "Bonus.h"
@@ -360,15 +359,10 @@ void validateDivinePayoutSerialization(const Bonus & bonus, BonusSerializationCo
 		throw std::runtime_error("Unsupported captured Divine Retribution payout format");
 }
 
-void validateVanguardRiderSerialization(const Bonus & bonus, BonusSerializationContext context)
+void validatePrismaticVanguardSerialization(const Bonus & bonus, BonusSerializationContext context)
 {
 	if(newHorizonsPrismaticVanguard::isEffect(&bonus) && bonus.val > 100 && !context.confluxSpecialtiesSupported)
 		throw std::runtime_error("Scaled Prismatic Vanguard requires the Conflux specialty format");
-	if(!newHorizonsPassiveDivineMandate::isVanguardRiderEntitlement(bonus))
-		return;
-	newHorizonsPassiveDivineMandate::validateVanguardRiderEntitlement(bonus);
-	if(!context.passiveFactionSkillsSupported)
-		throw std::runtime_error("Unsupported passive Vanguard rider entitlement format");
 }
 
 void validateCommandArmySerialization(const Bonus & bonus, BonusSerializationContext context)
@@ -407,7 +401,7 @@ void validateUnsupportedOwnedBonuses(const Bonus * root, const BonusParameters *
 			&& bonus->type <= BonusType::NATIVE_RESISTANCE_REFLECTION) || newHorizonsStun::isMarker(bonus) || newHorizonsAttackControllers::isCripple(bonus)
 			|| newHorizonsSpecialtyProcs::isStrongWyvernPoison(bonus) || stonecaller))
 			throw std::runtime_error("Native passive Bonus requires format1157");
-		validateVanguardRiderSerialization(*bonus, context);
+		validatePrismaticVanguardSerialization(*bonus, context);
 		validateDivinePayoutSerialization(*bonus, context);
 		if(!context.adjacencyFiltersSupported
 			&& (bonus->type == BonusType::TARGET_MAGICAL_DAMAGE_REDUCTION_PENETRATION
@@ -459,7 +453,7 @@ void Bonus::validateAdjacencyCapabilitySerialization(BonusSerializationContext c
 		&& type <= BonusType::NATIVE_RESISTANCE_REFLECTION) || newHorizonsStun::isMarker(this) || newHorizonsAttackControllers::isCripple(this)
 		|| newHorizonsSpecialtyProcs::isStrongWyvernPoison(this) || stonecaller))
 		throw std::runtime_error("Native passive Bonus requires format1157");
-	validateVanguardRiderSerialization(*this, context);
+	validatePrismaticVanguardSerialization(*this, context);
 	validateDivinePayoutSerialization(*this, context);
 	// Supported owner preflights stay constant-time; the direct codec still validates reserved provenance.
 	if(context.ordinaryRangedSpecialtiesSupported)

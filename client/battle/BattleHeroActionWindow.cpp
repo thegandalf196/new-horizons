@@ -36,20 +36,7 @@ using namespace newHorizonsOrderPresentation;
 
 std::string HeroCommandUI::name(HeroCommand command)
 {
-	switch(command)
-	{
-		case HeroCommand::CHARGE: return "Charge";
-		case HeroCommand::HOLD_THE_LINE: return "Hold the Line";
-		case HeroCommand::FOCUS_FIRE: return "Focus Fire";
-		case HeroCommand::RIPOSTE: return "Riposte";
-		case HeroCommand::BRACE: return "Brace";
-		case HeroCommand::PROTECT: return "Protect";
-		case HeroCommand::FLANK: return "Flank";
-		case HeroCommand::SECOND_WIND: return "Second Wind";
-		case HeroCommand::FEINT: return "Feint";
-		case HeroCommand::VANGUARD: return "Vanguard";
-		default: return "None";
-	}
+	return commandName(command);
 }
 
 namespace
@@ -209,10 +196,7 @@ void BattleHeroActionWindow::createOrdersLayout()
 	labels.push_back(targetReadback);
 	orderInstructions = std::make_shared<CMultiLineLabel>(Rect(notes.x + 8, notes.y + 41, notes.w - 16, 34), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
 		"Targeted Orders select stacks directly on the battlefield.\nRight-click/Escape cancels without spending an action.");
-	const auto footer = battleOwner && heroCommands::isRevisedRules(
-		battleOwner->getBattle()->getBattle()->getHeroCommandRules())
-		? "Most Orders end this round; Vanguard uses the displayed duration."
-		: "Orders end with this round.";
+	const std::string footer = "Stances stay in force; Orders end with this round.";
 	// Cancelling the choice uses the original framed cancel button, above the status bar.
 	cancel = std::make_shared<CButton>(Point(pos.w - orderCardsLeft - 64, pos.h - 26 - 8 - 30), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip("Cancel", "Return to battle without spending an action."), [this] { cancelSelection(); }, EShortcut::GLOBAL_CANCEL);
@@ -241,19 +225,12 @@ void BattleHeroActionWindow::setStateText(const std::string & text)
 		state->setText(text);
 }
 
-void BattleHeroActionWindow::refreshEffects(const CGHeroInstance & hero, const JsonNode & rules,
-	int divineMandateEfficiencyBonusPercent)
+void BattleHeroActionWindow::refreshEffects(const CPlayerBattleCallback & callback, BattleSide side)
 {
-	// Command and standing perks also affect these values. Re-read the shared
-	// calculation on refresh; only changed labels request a redraw.
+	// Perks also affect these values. Only changed labels request a redraw.
 	for(size_t i = 0; i < commands.size(); ++i)
 	{
-		if(commands[i].first == HeroCommand::FEINT || commands[i].first == HeroCommand::VANGUARD)
-			continue; // Refreshed from live preparation below, outside the legacy rating cache.
-		// The snapshot's coefficient helper is the single source of truth for
-		// the preview. The client only formats the returned numbers.
-		const auto effects = commandEffects(rules, commands[i].first, hero,
-			divineMandateEfficiencyBonusPercent);
+		const auto effects = commandEffects(callback, side, commands[i].first);
 		if(i < effectLabels.size() && effectLabels[i]->getText() != effects)
 			effectLabels[i]->setText(effects);
 	}
@@ -277,10 +254,7 @@ void BattleHeroActionWindow::chooseTargetedCommand(HeroCommand command)
 	const auto side = callback->battleGetMySide();
 	if(!callback->battleCanBeginHeroCommand(side, command))
 	{
-		if(command == HeroCommand::PROTECT)
-			owner->curInt->showInfoDialog("Protect unavailable. No legal Protector/Ward pair is available; the two friendly unit footprints must touch.");
-		else
-			owner->curInt->showInfoDialog(HeroCommandUI::name(command) + " unavailable. No legal target is available right now.");
+		owner->curInt->showInfoDialog(HeroCommandUI::name(command) + " unavailable. No legal target is available right now.");
 		refresh();
 		return;
 	}

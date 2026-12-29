@@ -37,8 +37,7 @@ std::string commandUnavailableReason(BattleInterface & owner)
 }
 }
 
-bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleInterface> & owner,
-	const CGHeroInstance * hero)
+bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleInterface> & owner)
 {
 	const auto callback = owner->getBattle();
 	const auto side = callback->battleGetMySide();
@@ -58,9 +57,7 @@ bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleI
 			&& !callback->battleGetHeroCommandTargets(side, entry.first).empty();
 		const bool available = commonAvailable && supported
 			&& (targeted ? targetReady : callback->battleCanUseHeroCommand(side, entry.first));
-		const bool protectPairUnavailable = entry.first == HeroCommand::PROTECT && targeted && supported
-			&& commonAvailable && !targetReady;
-		entry.second->block(!available && !protectPairUnavailable);
+		entry.second->block(!available);
 		entry.second->addUsedEvents(SHOW_POPUP);
 		anyCommand |= available;
 		std::string reason = commonReason;
@@ -68,31 +65,21 @@ bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleI
 			reason = "This Order is not available in this battle.";
 		if(reason.empty() && !available)
 			reason = unavailableOrderReason(*callback, side, entry.first, hasTargets);
-		const auto revisedPreview = commonAvailable
-			? revisedOrderPreview(*callback, side, entry.first, hero) : RevisedOrderPreview{};
-		if(!revisedPreview.label.empty() && i < effectLabels.size()
-			&& effectLabels[i]->getText() != revisedPreview.label)
-			effectLabels[i]->setText(revisedPreview.label);
 		const auto & display = commandDisplay(entry.first);
 		const auto effect = i < effectLabels.size() ? effectLabels[i]->getText() : std::string{};
 		const auto coverage = targeted ? "\n\nTargets are checked again when you confirm."
-			: "\n\nOnly eligible troops present when the Order is issued receive it; later summons and clones do not inherit it.";
+			: "\n\nA stance stays until you choose another one. Orders do not end it.";
 		entry.second->setHelp(CButton::tooltip(display.name,
 			std::string(display.description) + (reason.empty() ? "\n\nReady: choose this Order." : "\n\nDisabled: " + reason)
 			+ (effect.empty() ? "" : "\n\nCurrent effect: " + effect)
-			+ revisedPreview.help
-			+ revisedActiveHelp(callback->battleGetHeroOrderState(side, entry.first), callback->battleGetRound())
-			+ formationFormulaHelp(rules, entry.first)
-			+ combinedArmsHelp(rules, entry.first, hero)
 			+ "\nUses the shared Hero Action; no Mana or Command is spent." + coverage));
 		const bool active = callback->battleGetHeroOrderState(side, entry.first).has_value();
 		// With Order cards, the card's gold frame alone marks the active Order.
-		entry.second->setBorderColor(protectPairUnavailable ? std::optional<ColorRGBA>(Colors::ORANGE)
-			: active && orderCards.empty() ? std::optional<ColorRGBA>(Colors::YELLOW)
+		entry.second->setBorderColor(active && orderCards.empty() ? std::optional<ColorRGBA>(Colors::YELLOW)
 			: std::nullopt);
 		if(i < orderCards.size())
 			orderCards[i]->setState(active ? BattleOrderPanel::State::ACTIVE
-				: available || protectPairUnavailable ? BattleOrderPanel::State::READY
+				: available ? BattleOrderPanel::State::READY
 				: BattleOrderPanel::State::UNAVAILABLE);
 	}
 	return anyCommand;
@@ -124,13 +111,8 @@ void BattleHeroActionWindow::refresh()
 	const auto callback = owner->getBattle();
 	const auto side = callback->battleGetMySide();
 	const auto * hero = owner->currentHero();
-	const auto & rules = callback->getBattle()->getHeroCommandRules();
 	if(hero)
-	{
-		const auto preparedHold = callback->battlePrepareHeroOrderState(side, HeroCommand::HOLD_THE_LINE, {});
-		refreshEffects(*hero, rules,
-			preparedHold ? preparedHold->divineMandateEfficiencyBonusPercent() : 0);
-	}
+		refreshEffects(*callback, side);
 	const bool canAct = owner->makingTurn() && !owner->curInt->isAutoFightOn && !owner->isInTacticsMode()
 		&& !owner->actionsController->heroSpellcastingModeActive();
 	const auto spellProblem = hero ? callback->battleCanCastSpell(hero, spells::Mode::HERO) : ESpellCastProblem::INVALID;
@@ -138,11 +120,11 @@ void BattleHeroActionWindow::refresh()
 		|| spellProblem == ESpellCastProblem::CASTS_PER_TURN_LIMIT);
 	if(spellButton)
 		spellButton->block(!canAct || !canSpell);
-	const bool anyCommand = refreshCommandButtons(owner, hero);
+	const bool anyCommand = refreshCommandButtons(owner);
 	const auto order = callback->battleGetActiveOrder(side);
 	if(targetReadback)
 	{
-		const auto readback = activeOrderReadback(*callback, side, rules, order);
+		const auto readback = activeOrderReadback(*callback, side, order);
 		if(targetReadback->getText() != readback)
 			targetReadback->setText(readback);
 	}

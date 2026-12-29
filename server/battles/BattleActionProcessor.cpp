@@ -394,11 +394,13 @@ static void appendHeroOrderCauseNames(MetaString & line, const CBattleInfoCallba
 
 static std::vector<HeroCommand> damageOrderCauses(const DamageEstimation & estimation, bool attacker)
 {
-	const auto & causes = attacker ? estimation.attackerOrderCauses : estimation.defenderOrderCauses;
-	if(!causes.empty())
-		return causes;
-	const auto legacyCause = attacker ? estimation.attackerOrderCause : estimation.defenderOrderCause;
-	return legacyCause == HeroCommand::NONE ? std::vector<HeroCommand>{} : std::vector<HeroCommand>{legacyCause};
+	auto causes = attacker ? estimation.attackerOrderCauses : estimation.defenderOrderCauses;
+	const auto single = attacker ? estimation.attackerOrderCause : estimation.defenderOrderCause;
+	if(causes.empty() && single != HeroCommand::NONE)
+		causes.push_back(single);
+	// A stance changes every blow of its army; the log names only Orders.
+	std::erase_if(causes, heroCommands::isStance);
+	return causes;
 }
 
 static MetaString orderDamageLogLine(const CBattleInfoCallback & battle, const CStack * attacker,
@@ -1152,16 +1154,9 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 
 	BonusList attackerBonusesToRemove = *stack->getAllBonuses(Bonus::untilAfterAttackSequence);	//they need to be gathered here since bonuses with this duration added during attack (like blind) should not be removed
 	BonusList defenderBonusesToRemove = *destinationStack->getAllBonuses(Bonus::untilAfterAttackSequence);
-	const auto resolveAttackTarget = [&]() -> const CStack *
-	{
-		return dynamic_cast<const CStack *>(battle.battleResolveHeroOrderTarget(stack, destinationStack, false));
-	};
-	const CStack * openingAttackTarget = resolveAttackTarget();
-	if(!openingAttackTarget)
-		return false;
 	static const auto firstStrikeSelector = Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeAll).Or(Selector::typeSubtype(BonusType::FIRST_STRIKE, BonusCustomSubtype::damageTypeMelee));
-	const bool firstStrike = openingAttackTarget->hasBonus(firstStrikeSelector) && !openingAttackTarget->hasBonusOfType(BonusType::NOT_ACTIVE)
-		&& !newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, openingAttackTarget, movementResult.distance, false));
+	const bool firstStrike = destinationStack->hasBonus(firstStrikeSelector) && !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE)
+		&& !newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, movementResult.distance, false));
 
 	// The blows come in the order the engagement describes; each is made under the conditions
 	// below, judged on the units as they are when its turn comes.
@@ -1170,7 +1165,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		{stack->getPosition(), movementResult.distance, movementResult.voluntaryFlightDistance}, ba.side);
 	const int totalAttacks = battle::engagement::blowCount(battle, *stack, ba.side, false);
 	int begun = -1; // the attacker's blow whose target and conditions below were read
-	const CStack * attackTarget = nullptr;
+	const CStack * attackTarget = destinationStack;
 	bool frozenBeforeHit = false, featheredBeforeHit = false;
 	bool blowCame = false; // the attacker's latest blow was struck, so it can be answered
 	for(const auto & blow : engagement.blows)
@@ -1187,8 +1182,6 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			if(armorerLastStandEndedActivation(stack) || newHorizonsFrozen::isFrozen(*stack))
 				break;
 			begun = i;
-			if(!(attackTarget = resolveAttackTarget()))
-				return false;
 			// Shatter removes the marker after damage, but that hit still denies retaliation.
 			frozenBeforeHit = newHorizonsFrozen::isFrozen(*attackTarget);
 			featheredBeforeHit = newHorizonsCoordinatedMarks::deniesRetaliation(battle,
@@ -1198,15 +1191,15 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			blowCame = false;
 		if(blow.role == BlowRole::FIRST_STRIKE)
 		{
-			if(!firstStrike || !openingAttackTarget->ableToRetaliate() || stack->isInvincible() || longWeaponAttack || longReachAttack)
+			if(!firstStrike || !destinationStack->ableToRetaliate() || stack->isInvincible() || longWeaponAttack || longReachAttack)
 				continue;
-			const BattleAttackInfo denial(stack, openingAttackTarget, movementResult.distance, false);
+			const BattleAttackInfo denial(stack, destinationStack, movementResult.distance, false);
 			if(stack->hasBonusOfType(BonusType::BLOCKS_RETALIATION) && (battle.battleHasMagicalRetaliationBlock(stack)
 				|| !battleDefiant::consume(*gameHandler, battle, denial, newHorizonsArmorer::DefiantDenialCause::INNATE_BLOCK)))
 				continue;
 			if(battleConsecratedArms::fearlessAdvance(*gameHandler, battle, *stack))
 				continue;
-			makeAttack(battle, openingAttackTarget, stack, {.targetHex = stack->getPosition(), .first = true, .counter = true, .retaliation = true});
+			makeAttack(battle, destinationStack, stack, {.targetHex = stack->getPosition(), .first = true, .counter = true, .retaliation = true});
 			if(armorerLastStandEndedActivation(stack))
 				break;
 		}
@@ -1214,8 +1207,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		else if(blow.role == BlowRole::PRIMARY && stack->alive() && !stack->hasBonusOfType(BonusType::NOT_ACTIVE)
 			&& !newHorizonsFrozen::isFrozen(*stack) && attackTarget->alive())
 		{
-			// No distance on later blows. The originally selected Ward goes to makeAttack so Protect can
-			// consume its first interception atomically; attackTarget is the recipient that answers.
+			// No distance on later blows.
 			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .distance = (i ? 0 : movementResult.distance), .voluntaryFlightDistance = (i ? 0 : movementResult.voluntaryFlightDistance), .attackIndex = i, .first = i == 0, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .manaLeechSequenceSpent = &manaLeechSequenceSpent, .dreadCavalryDamagePercent = dreadCavalry.percent, .struck = &blowCame}, &destroyedEnemy, &relentlessAssault, nullptr, &dreadCavalry, &completedPrimaryTarget);
 			if(armorerLastStandEndedActivation(stack))
 				break;
@@ -2224,9 +2216,6 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 		}
 	}
 
-	if(preparedOrderState)
-		heroCommands::finalizeRevisedOrderSnapshot(*preparedOrderState, battle.getBattle()->getMagicRules());
-
 	// for these events client does not expects StartAction/EndAction wrapper
 	if (!ba.isBattleEndAction())
 	{
@@ -2779,34 +2768,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	if(dreadCavalry && !dreadCavalryAction::acceptedBlowStillLegal(battle, attacker, defender, *dreadCavalry))
 		return;
 	std::array<bool, 2> lastStandUsedThisAttack{};
-	std::vector<HeroOrderState> orderStatesBeforeAttacker = battle.getBattle()->getHeroOrderStates(BattleSide::ATTACKER);
-	std::vector<HeroOrderState> orderStatesBeforeDefender = battle.getBattle()->getHeroOrderStates(BattleSide::DEFENDER);
-	bool protectIntercepted = attack.protectIntercepted;
-	// Protect redirects each qualifying melee blow until this saved Order's
-	// snapshot-aware interception allowance is consumed. Resolve and consume the
-	// destination on the authoritative battle snapshot before reactions or damage.
-	if(defender && !attack.ranged)
-	{
-		const auto * redirected = battle.battleResolveHeroOrderTarget(attacker, defender, false);
-		if(redirected != defender)
-		{
-			if(const auto * state = dynamic_cast<const BattleInfo *>(battle.getBattle()))
-			{
-				const auto side = battle.playerToSide(battle.battleGetOwner(defender));
-				protectIntercepted = const_cast<BattleInfo *>(state)->interceptHeroOrderProtect(side);
-				if(protectIntercepted)
-				{
-					publishHeroOrderState(battle, side);
-					if(side == BattleSide::ATTACKER)
-						orderStatesBeforeAttacker = battle.getBattle()->getHeroOrderStates(side);
-					else
-						orderStatesBeforeDefender = battle.getBattle()->getHeroOrderStates(side);
-				}
-			}
-			if(const auto * redirectedStack = dynamic_cast<const CStack *>(redirected))
-				defender = redirectedStack;
-		}
-	}
+	const std::vector<HeroOrderState> orderStatesBeforeAttacker = battle.getBattle()->getHeroOrderStates(BattleSide::ATTACKER);
+	const std::vector<HeroOrderState> orderStatesBeforeDefender = battle.getBattle()->getHeroOrderStates(BattleSide::DEFENDER);
 
 	// spell-casting abilities keep their own rule - once per attack action and never on a counter.
 	// Combat event reactions are notified before every attack instead, further below
@@ -2854,11 +2817,9 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		}
 	}
 
-	// Brace answers every qualifying incoming melee attack after the enemy has
-	// voluntarily crossed three or more hexes. The recursive pre-emptive strike
-	// is marked as a counter so it cannot recursively trigger Brace itself.
-	if(defender && !attack.ranged && !attack.counter
-		&& battle.battleCanTriggerHeroOrderBrace(attacker, defender, attack.distance, false, false))
+	// The stack under Stand Ready strikes before the first blow of every melee attack on it. Its own
+	// strike is marked as a counter so it cannot set off another.
+	if(defender && !attack.ranged && !attack.counter && attack.first && battle.battleStandReadyStrikesFirst(attacker, defender))
 	{
 		makeAttack(battle, defender, attacker, {.targetHex = attacker->getPosition(), .first = true,
 			.counter = true, .retaliation = true, .brace = true});
@@ -3056,7 +3017,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	{
 		const auto estimation = applyBattleEffects(battle, bat, attackerState, payload, defender,
 			attack, false, attack.brace, attack.preemptiveDamagePercent,
-			attack.cleaveDamagePercent, protectIntercepted,
+			attack.cleaveDamagePercent,
 			relentlessAssault && relentlessAssault->eligible ? relentlessAssault->damagePercent : 0,
 			attack.archeryRangedDamageMultiplierPercent, attack.retaliation, lastStandUsedThisAttack,
 			attack.dreadCavalryDamagePercent, consecrated);
@@ -3082,24 +3043,6 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		const auto defenderOrderCauses = damageOrderCauses(estimation, false);
 		if(!attackerOrderCauses.empty() || !defenderOrderCauses.empty())
 			resolvedOrderCauses.push_back({defender->unitId(), attackerOrderCauses, defenderOrderCauses});
-		if(!attack.ranged && !attack.counter)
-		{
-			if(const auto * state = dynamic_cast<const BattleInfo *>(battle.getBattle()))
-			{
-				auto * mutableState = const_cast<BattleInfo *>(state);
-				const auto side = battle.playerToSide(battle.battleGetOwner(attacker));
-				const auto chargeOrder = battle.getBattle()->getHeroOrderState(side, HeroCommand::CHARGE);
-				const auto flankOrder = battle.getBattle()->getHeroOrderState(side, HeroCommand::FLANK);
-				const bool eligibleOrderUnit = !attacker->isGhost() && !attacker->isTurret()
-					&& !attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
-					&& attacker->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
-				if(chargeOrder && strikeAftermath::chargeConsumedByBlow(*attacker, attack.distance, attack.ranged, attack.counter))
-					mutableState->consumeHeroOrderUnit(side, attacker->unitId());
-				if(flankOrder && eligibleOrderUnit
-					&& flankOrder->primaryTargetUnitId == defender->unitId())
-					mutableState->recordHeroOrderFlankSide(side, defender->unitId(), battle.battleHeroOrderFlankSide(attacker, defender));
-			}
-		}
 	}
 
 	const auto stormHeraldHits = chainJumps > 0 && defender && shotRoll
@@ -3185,7 +3128,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 			if(!target)
 				continue;
 			if(!wroteTarget)
-				braceLogLine.appendRawString("Brace preemptive strike: ");
+				braceLogLine.appendRawString("Stand Ready: ");
 			else
 				braceLogLine.appendRawString("; ");
 			braceLogLine.appendRawString("%s hit ");
@@ -3209,7 +3152,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 		if(wroteTarget)
 			braceLogLine.appendRawString(" before the incoming melee attack.");
 		else
-			braceLogLine = MetaString::createFromRawString("Brace triggers, but its preemptive strike deals no damage.");
+			braceLogLine = MetaString::createFromRawString("Stand Ready: the strike before the attack deals no damage.");
 	}
 	// Format provenance while Order state and hero names are still available.
 	// The outgoing BattleAttack may consume the source Order.
@@ -3445,10 +3388,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 	noQuarterAttack.cleaveDamagePercent = attack.cleaveDamagePercent;
 	noQuarterAftermath::apply(*gameHandler, battle, noQuarterAttack, bat.bsa);
 
-	// A lethal BattleAttack can invalidate a Protect pair while the authoritative
-	// BattleStackAttacked updates are applied (for example, killing the protector).
-	// Publish every state transition made by the complete attack, including those
-	// updates, so remote battle snapshots cannot retain an armed pair.
+	// Publish every Order state transition made by the complete attack.
 	if(orderStatesBeforeAttacker != battle.getBattle()->getHeroOrderStates(BattleSide::ATTACKER))
 		publishHeroOrderState(battle, BattleSide::ATTACKER);
 	if(orderStatesBeforeDefender != battle.getBattle()->getHeroOrderStates(BattleSide::DEFENDER))
@@ -3638,7 +3578,7 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCallback & battle, BattleAttack & bat,
 	std::shared_ptr<battle::CUnitState> attackerState, CombatEventPayload & payload,
 	const battle::Unit * def, const AttackDescriptor & attack, bool secondary, bool bracePreemptive,
-	int preemptiveDamagePercent, int cleaveDamagePercent, bool protectIntercepted,
+	int preemptiveDamagePercent, int cleaveDamagePercent,
 	int relentlessAssaultDamagePercent, int archeryRangedDamageMultiplierPercent,
 	bool retaliation, std::array<bool, 2> & lastStandUsedThisAttack, int dreadCavalryDamagePercent,
 	battleConsecratedArms::AttackContext & consecrated) const
@@ -3650,8 +3590,8 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	bsa.attackerID = attackerState->unitId();
 	bsa.stackAttacked = def->unitId();
 
-	// Master Gunner's follow-up is a new action although its event index stays 1. Brace travels the
-	// counter path but is not a normal retaliation for Riposte or retaliation consumption.
+	// Master Gunner's follow-up is a new action although its event index stays 1. Stand Ready's
+	// strike travels the counter path but is not a normal retaliation and consumes none.
 	using battle::engagement::BlowRole;
 	const auto role = !bat.counter() ? BlowRole::PRIMARY : bracePreemptive ? BlowRole::PREEMPTIVE : BlowRole::RETALIATION;
 	auto bai = battle::engagement::blowInfo({.actor = attackerState->unitId(), .victim = def->unitId(), .role = role,
@@ -3665,7 +3605,6 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 	bai.cleaveDamagePercent = cleaveDamagePercent;
 	bai.relentlessAssaultDamagePercent = relentlessAssaultDamagePercent;
 	bai.archeryRangedDamageMultiplierPercent = archeryRangedDamageMultiplierPercent;
-	bai.protectIntercepted = protectIntercepted;
 	if(attack.aerialExcursion)
 		bai.aerialCounterDamagePercent = newHorizonsHeroes::aerialCounterDamagePercent(
 			battle.battleGetFightingHero(attackerState->unitSide()));

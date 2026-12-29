@@ -155,7 +155,8 @@ std::optional<int64_t> defendedDamage(const CBattleInfoCallback & callback, cons
 		callback.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		mechanics.usesNewHorizonsMultiplicativeMDR(), mechanics.usesNewHorizonsMagicV3(), false,
 		callback.battleGetPerkMagicalReductionBasisPoints(&target), {}, hit ? &*hit : nullptr);
-	return hit ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, &target, damage);
+	return callback.battleHeroSpellDamageAfterStance(&target,
+		hit ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, &target, damage));
 }
 bool readyRebirth(const battle::Unit * unit)
 {

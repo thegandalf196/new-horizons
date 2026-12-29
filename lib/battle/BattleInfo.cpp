@@ -352,25 +352,6 @@ void BattleInfo::clearBloodrageStackDeath(uint32_t unitId)
 	bloodrageDestroyedUnits.erase(unitId);
 }
 
-bool BattleInfo::consumeHeroOrderUnit(BattleSide side, uint32_t unitId)
-{
-	auto * state = sides.at(side).findOrder(HeroCommand::CHARGE);
-	if(!state || state->containsConsumed(unitId))
-		return false;
-	state->consumedUnitIds.insert(std::lower_bound(state->consumedUnitIds.begin(), state->consumedUnitIds.end(), unitId), unitId);
-	return true;
-}
-
-bool BattleInfo::triggerHeroOrderBrace(BattleSide side, uint32_t unitId)
-{
-	const auto * state = sides.at(side).findOrder(HeroCommand::BRACE);
-	// Brace is a reaction to every qualifying incoming melee attack, not a
-	// once-per-unit/round charge. Keep the old entry point for callers while
-	// making the trigger itself stateless and therefore deterministic on clients.
-	(void)unitId;
-	return state != nullptr;
-}
-
 bool BattleInfo::breakHeroOrderHold(uint32_t unitId)
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
@@ -387,18 +368,6 @@ bool BattleInfo::breakHeroOrderHold(uint32_t unitId)
 		}
 	}
 	return false;
-}
-
-bool BattleInfo::interceptHeroOrderProtect(BattleSide side)
-{
-	auto * state = sides.at(side).findOrder(HeroCommand::PROTECT);
-	if(!state || !state->scheduledFor(state->secondaryTargetUnitId, getRound())
-		|| !state->scheduledFor(state->primaryTargetUnitId, getRound())
-		|| state->protectInterceptionsConsumed >= battleHeroOrderProtectInterceptionLimit(side)
-		|| state->protectBroken)
-		return false;
-	++state->protectInterceptionsConsumed;
-	return true;
 }
 
 void BattleInfo::validateDoubleCommandStructure() const
@@ -572,32 +541,6 @@ void BattleInfo::setPreCombatOrderState(BattleSide side, const PreCombatOrderSta
 	sideState.heroActionAllowances = std::move(nextAllowances);
 	sideState.preCombatOrderState = state;
 	sideState.validatePreCombatOrderState();
-}
-
-void BattleInfo::expireSeparatedHeroOrderProtect()
-{
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		auto * state = sides.at(side).findOrder(HeroCommand::PROTECT);
-		if(!state || state->protectBroken)
-			continue;
-		const auto * protector = getStack(static_cast<int>(state->primaryTargetUnitId), false);
-		const auto * ward = getStack(static_cast<int>(state->secondaryTargetUnitId), false);
-		if(battle::protectOrderIsSeparated(protector, ward))
-			state->protectBroken = true;
-	}
-}
-
-bool BattleInfo::recordHeroOrderFlankSide(BattleSide side, uint32_t targetUnitId, uint8_t sideMask)
-{
-	auto * state = sides.at(side).findOrder(HeroCommand::FLANK);
-	if(!state || sideMask == 0 || sideMask > 0x3f)
-		return false;
-	auto * target = state->flankFor(targetUnitId);
-	if(!target || (target->sideMask & sideMask) == sideMask)
-		return false;
-	target->sideMask |= sideMask;
-	return true;
 }
 
 bool BattleInfo::setHeroOrderSecondWindActive(BattleSide side, bool active)
@@ -1587,7 +1530,6 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 		}
 	}
 	sta->setPosition(destination);
-	expireSeparatedHeroOrderProtect();
 	//Bonuses can be limited by unit placement, so, change tree version
 	//to force updating a bonus. TODO: update version only when such bonuses are present
 	nodeHasChanged();

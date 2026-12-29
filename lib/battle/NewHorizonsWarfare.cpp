@@ -55,7 +55,6 @@ Policy readPolicy(const JsonNode & rules)
 	result.masterCommanderEfficiencyBonusPercent = value(parameters(rules, "new-horizons:command.doubleCommand"), "allEfficiencyBonusPP");
 	result.decisiveOrdersDamagePercent = value(parameters(rules, "new-horizons:command.decisiveOrders"), "directAttackDamagePercent");
 	result.unbrokenRanksReductionPercent = value(parameters(rules, "new-horizons:command.crisisCommand"), "attackAndSpellReductionPercent", 100);
-	result.combinedArmsFocusFirePercent = value(parameters(rules, "new-horizons:command.combinedArms"), "focusFireMeleeBonusPercent", 100);
 	return result;
 }
 

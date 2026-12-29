@@ -141,8 +141,7 @@ void BattleActionProcessor::castPassiveDivineMandate(const CBattleInfoCallback &
 	receipt.issuingOrder = order.command;
 	receipt.issuingRound = order.issuedRound;
 	if(order.passiveDivineMandate->has(newHorizonsPassiveDivineMandate::Perk::INSPIRING_LEADERSHIP))
-		receipt.inspiringDuration = order.revision && order.command == HeroCommand::VANGUARD
-			? std::clamp(order.revision->expiresAfterRound - order.issuedRound + 1, 1, 3) : 1;
+		receipt.inspiringDuration = 1;
 	const auto recipients = heroCommands::recipientIds(battle, side, order);
 	const auto pool = newHorizonsPassiveDivineMandate::buildSpellPool(battle, *hero, receipt, recipients);
 	if(pool.empty())

@@ -17,7 +17,6 @@
 #include "SelectiveDispelWindow.h"
 #include "ShadowGiftWindow.h"
 #include "TemporalFieldWindow.h"
-#include "NewHorizonsProtectLink.h"
 
 #include "lib/spells/NewHorizonsBlink.h"
 
@@ -183,7 +182,6 @@ class BattleActionsController
 	std::optional<HeroCommand> selectedHeroOrderCommand;
 	/// The same selector choosing the optional prayer recipient of a Chosen Prayers Order or Sermon.
 	std::shared_ptr<PrayerRecipientTargeting> prayerRecipientTargeting;
-	std::optional<uint32_t> heroOrderTargetingFirst;
 	BattleID heroOrderTargetingBattleID;
 	BattleSide heroOrderTargetingSide = BattleSide::NONE;
 	int32_t heroOrderTargetingRound = -1;
@@ -387,7 +385,6 @@ public:
 	bool heroOrderTargetingModeActive() const;
 	BattleHexArray getHeroOrderTargetingLegalHexes() const;
 	BattleHexArray getHeroOrderTargetingSelectedHexes() const;
-	std::optional<newHorizonsProtectLink::Link> getProposedProtectLink(const BattleHex & hoveredHex) const;
 	bool heroOrderTargetingHexIsLegal(const BattleHex & hex) const;
 	void cancelHeroOrderTargeting();
 

@@ -1138,11 +1138,7 @@ int32_t BaseMechanics::getDirectCreatureActivationDamagePercent() const
 	// Second Wind and earned Morale are separate genuine origins: the live
 	// activation transition clears Morale when beginning Second Wind, and the
 	// completion transition spends Second Wind before any earned Morale check.
-	return heroCommands::orderPotency(
-		heroCommands::secondWindPercent(*hero,
-			order->divineMandateEfficiencyBonusPercent()),
-		newHorizonsDivineMandate::crownSecondWindPercent(*hero, *order, unit->unitId()),
-		*order, callback->getBattle()->getMagicRules());
+	return callback->battleHeroCommandPercent(hero, *order, unit->unitId());
 }
 
 int32_t BaseMechanics::getCrownAndAltarBonusPercent(const battle::Unit * target) const

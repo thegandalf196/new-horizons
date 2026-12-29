@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleActionsController.h"
+#include "BattleHeroActionWindow.h"
 #include "BattleInterface.h"
 #include "ConsecratedArmsPrayerFlow.h"
 #include "ConsecratedArmsPrayerTargeting.h"
@@ -21,25 +22,6 @@
 
 // Battlefield selection for targeted Orders and for the optional prayer
 // recipient of a committed Chosen Prayers Order (BattleActionsController routes here).
-namespace
-{
-const char * heroOrderTargetName(HeroCommand command)
-{
-	switch(command)
-	{
-	case HeroCommand::FOCUS_FIRE: return "Focus Fire";
-	case HeroCommand::PROTECT: return "Protect";
-	case HeroCommand::FLANK: return "Flank";
-	case HeroCommand::SECOND_WIND: return "Second Wind";
-	default: return "Order";
-	}
-}
-
-bool isHeroOrderPair(HeroCommand command)
-{
-	return command == HeroCommand::PROTECT;
-}
-}
 
 bool BattleActionsController::heroOrderTargetingContextIsCurrent() const
 {
@@ -64,32 +46,7 @@ std::vector<uint32_t> BattleActionsController::heroOrderTargetIds() const
 
 	const auto side = owner.getBattle()->battleGetMySide();
 	const auto command = *selectedHeroOrderCommand;
-	const auto candidates = owner.getBattle()->battleGetHeroCommandTargets(side, command);
-	if(!isHeroOrderPair(command))
-		return candidates;
-
-	std::vector<uint32_t> result;
-	if(!heroOrderTargetingFirst)
-	{
-		for(const auto firstId : candidates)
-		{
-			const auto hasWard = std::ranges::any_of(candidates, [this, side, command, firstId](const auto secondId)
-			{
-				return firstId != secondId && owner.getBattle()->battlePrepareHeroOrderState(
-					side, command, {firstId, secondId}).has_value();
-			});
-			if(hasWard)
-				result.push_back(firstId);
-		}
-		return result;
-	}
-
-	for(const auto id : candidates)
-	{
-		if(id != *heroOrderTargetingFirst && heroOrderTargetIdIsLegal(id))
-			result.push_back(id);
-	}
-	return result;
+	return owner.getBattle()->battleGetHeroCommandTargets(side, command);
 }
 
 bool BattleActionsController::heroOrderTargetIdIsLegal(uint32_t unitId) const
@@ -102,21 +59,6 @@ bool BattleActionsController::heroOrderTargetIdIsLegal(uint32_t unitId) const
 	const auto * target = owner.getBattle()->battleGetUnitByID(unitId);
 	if(!target || !target->alive() || target->isGhost())
 		return false;
-
-	if(isHeroOrderPair(command))
-	{
-		if(!heroOrderTargetingFirst || *heroOrderTargetingFirst == unitId)
-		{
-			const auto candidates = heroOrderTargetIds();
-			return !heroOrderTargetingFirst && std::ranges::find(candidates, unitId) != candidates.end();
-		}
-		return owner.getBattle()->battlePrepareHeroOrderState(side, command,
-			{*heroOrderTargetingFirst, unitId}).has_value();
-	}
-
-	if(command == HeroCommand::FOCUS_FIRE
-		&& !heroCommands::isCanonicalRules(owner.getBattle()->getBattle()->getHeroCommandRules()))
-		return owner.getBattle()->battlePrepareFocusFireState(side, unitId).has_value();
 
 	return owner.getBattle()->battlePrepareHeroOrderState(side, command, {unitId}).has_value();
 }
@@ -152,19 +94,7 @@ BattleHexArray BattleActionsController::getHeroOrderTargetingLegalHexes() const
 BattleHexArray BattleActionsController::getHeroOrderTargetingSelectedHexes() const
 {
 	// Prayer recipients stand out from the active stack's movement shading.
-	if(prayerRecipientTargeting)
-		return prayerRecipientTargeting->legalHexes();
-	BattleHexArray result;
-	if(!heroOrderTargetingFirst || !heroOrderTargetingContextIsCurrent())
-		return result;
-
-	const auto * stack = owner.getBattle()->battleGetStackByID(*heroOrderTargetingFirst, true);
-	if(!stack)
-		return result;
-	result.insert(stack->getPosition());
-	if(stack->doubleWide())
-		result.insert(stack->occupiedHex());
-	return result;
+	return prayerRecipientTargeting ? prayerRecipientTargeting->legalHexes() : BattleHexArray{};
 }
 
 std::string BattleActionsController::heroOrderTargetRejectionText(heroCommands::TargetRejection reason) const
@@ -188,6 +118,7 @@ std::string BattleActionsController::heroOrderTargetRejectionText(heroCommands::
 		case Reason::NOT_ADJACENT: key = "notAdjacent"; break;
 		case Reason::NO_ADJACENT_WARD: key = "noAdjacentWard"; break;
 		case Reason::ACTIVATION_UNSPENT: key = "activationUnspent"; break;
+		case Reason::RECENT_SECOND_WIND: key = "recentSecondWind"; break;
 		case Reason::NO_RECIPIENT: key = "noRecipient"; break;
 		case Reason::NONE: break;
 	}
@@ -219,12 +150,7 @@ void BattleActionsController::updateHeroOrderTargetingStatus(const BattleHex & h
 		return;
 	}
 
-	std::string message = std::string(heroOrderTargetName(*selectedHeroOrderCommand)) + ": ";
-	if(isHeroOrderPair(*selectedHeroOrderCommand) && heroOrderTargetingFirst)
-		message += "select an adjacent Ward on the battlefield.";
-	else
-		message += "select a legal stack on the battlefield.";
-
+	std::string message = HeroCommandUI::name(*selectedHeroOrderCommand) + ": select a legal stack on the battlefield.";
 	if(hoveredHex.isValid())
 	{
 		const auto * stack = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
@@ -234,15 +160,8 @@ void BattleActionsController::updateHeroOrderTargetingStatus(const BattleHex & h
 		{
 			auto reason = heroCommands::TargetRejection::NO_STACK;
 			if(stack)
-			{
-				std::vector<uint32_t> targets;
-				if(heroOrderTargetingFirst)
-					targets.push_back(*heroOrderTargetingFirst);
-				targets.push_back(stack->unitId());
 				reason = owner.getBattle()->battleGetHeroOrderTargetRejection(heroOrderTargetingSide,
-					*selectedHeroOrderCommand, targets,
-					isHeroOrderPair(*selectedHeroOrderCommand) && !heroOrderTargetingFirst);
-			}
+					*selectedHeroOrderCommand, {stack->unitId()});
 			message += " " + heroOrderTargetRejectionText(reason);
 		}
 	}
@@ -257,8 +176,7 @@ bool BattleActionsController::beginHeroOrderTargeting(HeroCommand command)
 {
 	invalidateChainLightningPreview();
 	cancelHeroOrderTargeting();
-	if(command != HeroCommand::FOCUS_FIRE && command != HeroCommand::PROTECT
-		&& command != HeroCommand::FLANK && command != HeroCommand::SECOND_WIND)
+	if(!heroCommands::needsTarget(command))
 		return false;
 
 	if(!owner.curInt || !owner.curInt->cb || !owner.getBattle() || !owner.currentHero())
@@ -300,18 +218,6 @@ bool BattleActionsController::heroOrderTargetingModeActive() const
 	return selectedHeroOrderCommand.has_value() || prayerRecipientTargeting != nullptr;
 }
 
-std::optional<newHorizonsProtectLink::Link> BattleActionsController::getProposedProtectLink(const BattleHex & hoveredHex) const
-{
-	if(!heroOrderTargetingContextIsCurrent() || *selectedHeroOrderCommand != HeroCommand::PROTECT
-		|| !heroOrderTargetingFirst || !hoveredHex.isValid())
-		return std::nullopt;
-	const auto * ward = owner.getBattle()->battleGetStackByPos(hoveredHex, true);
-	if(!ward)
-		return std::nullopt;
-	return newHorizonsProtectLink::proposedLink(*owner.getBattle(), heroOrderTargetingSide,
-		*heroOrderTargetingFirst, ward->unitId());
-}
-
 void BattleActionsController::cancelHeroOrderTargeting()
 {
 	heroOrderTargetingSide = BattleSide::NONE;
@@ -323,7 +229,6 @@ void BattleActionsController::cancelHeroOrderTargeting()
 	if(!selectedHeroOrderCommand && !prayer)
 		return;
 	selectedHeroOrderCommand.reset();
-	heroOrderTargetingFirst.reset();
 	if(!currentConsoleMsg.empty())
 		ENGINE->statusbar()->clearIfMatching(currentConsoleMsg);
 	currentConsoleMsg.clear();
@@ -360,32 +265,8 @@ void BattleActionsController::selectHeroOrderTarget(const BattleHex & clickedHex
 		return;
 	}
 
-	if(isHeroOrderPair(*selectedHeroOrderCommand) && !heroOrderTargetingFirst)
-	{
-		heroOrderTargetingFirst = target->unitId();
-		updateHeroOrderTargetingStatus(clickedHex);
-		ENGINE->windows().totalRedraw();
-		return;
-	}
-
-	const auto side = owner.getBattle()->battleGetMySide();
-	const auto command = *selectedHeroOrderCommand;
-	const auto first = heroOrderTargetingFirst;
-	const auto prepared = command == HeroCommand::FOCUS_FIRE
-		&& !heroCommands::isCanonicalRules(owner.getBattle()->getBattle()->getHeroCommandRules())
-		? owner.getBattle()->battlePrepareFocusFireState(side, target->unitId()).has_value()
-		: owner.getBattle()->battlePrepareHeroOrderState(side, command,
-			isHeroOrderPair(command) ? std::vector<uint32_t>{*first, target->unitId()}
-				: std::vector<uint32_t>{target->unitId()}).has_value();
-	if(!prepared || (isHeroOrderPair(command) && !first))
-	{
-		updateHeroOrderTargetingStatus(clickedHex);
-		return;
-	}
-
-	const auto action = isHeroOrderPair(command)
-		? BattleAction::makePairedHeroCommand(side, command, *first, target->unitId())
-		: BattleAction::makeTargetedHeroCommand(side, command, target->unitId());
+	const auto action = BattleAction::makeTargetedHeroCommand(owner.getBattle()->battleGetMySide(),
+		*selectedHeroOrderCommand, target->unitId());
 	cancelHeroOrderTargeting();
 	consecratedArmsPrayerUI::submitOrder(CPlayerInterface::battleInt, action);
 }

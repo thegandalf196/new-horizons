@@ -6,7 +6,6 @@
 #include "BattleInfo.h"
 #include "BattleProxy.h"
 #include "IBattleState.h"
-#include "HeroCommandRoyalStandard.h"
 #include "Unit.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../json/JsonNode.h"

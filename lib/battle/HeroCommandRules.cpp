@@ -83,7 +83,7 @@ void validateStanceRules(const JsonNode & rules)
 {
 	requireFields(rules, {"schemaVersion", "rulesetVersion", "warfarePolicyVersion", "perkBonuses", "commands"});
 	requireInteger(rules["schemaVersion"], 1, 1);
-	requireInteger(rules["rulesetVersion"], STANCES_RULESET_VERSION, STANCES_RULESET_VERSION);
+	requireInteger(rules["rulesetVersion"], CURRENT_RULESET_VERSION, CURRENT_RULESET_VERSION);
 	requireInteger(rules["warfarePolicyVersion"], 1, 1);
 	requireFields(rules["perkBonuses"], {"spearheadDamagePercent", "shieldMasterReductionPercent"});
 	for(const auto & [name, value] : rules["perkBonuses"].Struct())

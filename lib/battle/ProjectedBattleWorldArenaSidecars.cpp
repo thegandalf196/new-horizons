@@ -8,24 +8,6 @@
 #include "ProjectedBattleWorldArenaState.h"
 #include "UnitTransitionSidecars.h"
 
-void battle::ProjectedBattleWorldArena::Data::expireProtect()
-{
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		auto & list = orders.at(side);
-		const auto found = std::find_if(list.begin(), list.end(), [](const HeroOrderState & order)
-		{
-			return order.command == HeroCommand::PROTECT;
-		});
-		if(found == list.end() || found->protectBroken)
-			continue;
-		const auto * protector = find(found->primaryTargetUnitId, false);
-		const auto * ward = find(found->secondaryTargetUnitId, false);
-		if(protectOrderIsSeparated(protector ? protector->state.get() : nullptr, ward ? ward->state.get() : nullptr))
-			found->protectBroken = true;
-	}
-}
-
 const std::vector<HeroOrderState> & battle::ProjectedBattleWorldArena::orderStates(BattleSide side) const
 {
 	impl->requireUsable();
@@ -48,7 +30,6 @@ battle::ProjectedUnitRemoval::Result battle::ProjectedBattleWorldArena::removeUn
 			return result; // legacy missing-root/clone skips BOTH completion stages
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 			clearReducedActivationForUnit(impl->reduced.at(side), id);
-		impl->expireProtect();
 		return result;
 	}
 	catch(...)

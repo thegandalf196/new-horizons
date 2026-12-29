@@ -65,10 +65,8 @@ bool automaticHeroCastAllowed(const CBattleInfoCallback & battle, const CGHeroIn
 		|| receipt.issuingRound != battle.battleGetRound()
 		|| order->passiveDivineMandate != std::optional{policy})
 		return false;
-	const int scheduledDuration = order->revision && order->command == HeroCommand::VANGUARD
-		? order->revision->expiresAfterRound - order->issuedRound + 1 : 1;
 	const int expectedInspiringDuration = policy.has(newHorizonsPassiveDivineMandate::Perk::INSPIRING_LEADERSHIP)
-		? std::clamp(scheduledDuration, 1, 3) : 0;
+		? 1 : 0;
 	if(receipt.inspiringDuration != expectedInspiringDuration)
 		return false;
 	const auto next = newHorizonsPassiveDivineMandate::afterAcceptedCast(policy,

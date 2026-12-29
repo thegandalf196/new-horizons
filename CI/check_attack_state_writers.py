@@ -174,7 +174,7 @@ WRITERS = {
         "publish": (1, OUTSIDE, "the Defend action", []),
     },
     "BattleOrderIssuance.cpp": {
-        "BattleActionProcessor::doHeroCommandAction": (3, OUTSIDE, "hero Orders", []),
+        "BattleActionProcessor::doHeroCommandAction": (2, OUTSIDE, "hero Orders", []),
     },
     "BattlePetrifyingBlood.cpp": {
         "BattleActionProcessor::handlePetrifyingBlood": (1, SHARED, "Petrifying Blood's mark on a struck unit",
@@ -320,8 +320,6 @@ CALLED_WRITERS = {
         "BattleActionProcessor::handleAfterAttackCasting": (WALKED, "the spells cast after an attack", ["afterHit::land"]),
     },
     "server/battles/BattleActionProcessor.cpp": {
-        "consumeHeroOrderUnit": (SHARED, "a Charge the first melee blow spends (travel >= 3), walked on a per-walk Order copy",
-                                 ["strikeAftermath::chargeConsumedByBlow"]),
         "battleFocusMagic::consumeAcceptedStrike": (WALKED, "Focus Magic strike-counter bookkeeping; changes no blow damage or unit count",
                                                     ["engagementFocusPaid"]),
     },

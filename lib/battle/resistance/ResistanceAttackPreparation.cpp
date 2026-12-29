@@ -10,7 +10,6 @@
 #include "../CUnitState.h"
 #include "../ConsecratedArmsCombat.h"
 #include "../DamagePayloadPreparation.h"
-#include "../HeroCommandRevision.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsAcademySpecialties.h"
 #include "../NewHorizonsBattlecraft.h"
@@ -59,9 +58,6 @@ void resistanceOrderFacts(const DamagePayloadPreparation & p, AttackFacts & fact
 		switch(causes[index])
 		{
 		case HeroCommand::HOLD_THE_LINE: facts.holdTheLinePercent = std::max(facts.holdTheLinePercent, value); break;
-		case HeroCommand::RIPOSTE: facts.ripostePercent = std::max(facts.ripostePercent, value); break;
-		case HeroCommand::PROTECT: facts.protectPercent = std::max(facts.protectPercent, value); break;
-		case HeroCommand::FEINT: facts.feintPercent = std::max(facts.feintPercent, value); break;
 		default: break;
 		}
 	}
@@ -123,7 +119,7 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 	resistanceOrderFacts(p, facts);
 	const auto & payload = p.payload;
 	// The hero is asked for only when a number of the payload needs its origin.
-	const bool heroBorne = facts.holdTheLinePercent > 0 || payload.newHorizonsArmorerReductionPercent > 0
+	const bool heroBorne = payload.newHorizonsArmorerReductionPercent > 0
 		|| payload.battlecraftDefendReductionPercent > 0;
 	const auto * hero = p.readDefenderHero(battle, attack);
 	facts.defenderHeroLevel = hero ? static_cast<int16_t>(std::clamp<int>(hero->level, 1, 1000)) : 0;
@@ -132,8 +128,6 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 		facts.holdoutBasisPoints = static_cast<int16_t>(newHorizonsHeroes::holdoutResistanceBasisPoints(hero));
 	if(!heroBorne || !hero)
 		return;
-	facts.shieldMaster = facts.holdTheLinePercent > 0
-		&& heroCommands::revisedPerkBonus(state->getHeroCommandRules(), hero, HeroCommand::HOLD_THE_LINE) > 0;
 	facts.armorerSpecialist = payload.newHorizonsArmorerReductionPercent > 0
 		&& hero->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARMORER)) > 0;
 	if(payload.battlecraftDefendReductionPercent > 0)

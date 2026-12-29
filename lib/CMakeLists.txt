@@ -106,7 +106,6 @@ set(lib_MAIN_SRCS
 	battle/CommandArmyBonuses.cpp
 	battle/UnitCombatStats.cpp
 	battle/StackUnitEnvironment.cpp
-	battle/OrderFormation.cpp
 	battle/LeadershipQueries.cpp
 	entities/creature/NewHorizonsAssimilation.cpp
 	entities/creature/CreatureAttackSkill.cpp
@@ -232,10 +231,9 @@ set(lib_MAIN_SRCS
 	battle/HeroCommand.cpp
 	battle/DemonicGateArrival.cpp
 	battle/HeroCommandPreparation.cpp
-	battle/HeroCommandRevision.cpp
 	battle/HeroCommandRules.cpp
 	battle/HeroStance.cpp
-	battle/HeroCommandVanguardEffects.cpp
+	battle/OpeningStance.cpp
 	battle/HeroCommandState.cpp
 	battle/HeroCommandCompanions.cpp
 	battle/HeroCommandBattleValidation.cpp
@@ -288,7 +286,6 @@ set(lib_MAIN_SRCS
 	battle/PassiveDivineMandateOrders.cpp
 	battle/PassiveDivineMandatePolicy.cpp
 	battle/PassiveDivineMandateSpellPool.cpp
-	battle/PassiveDivineMandateVanguard.cpp
 	spells/AutomaticHeroCast.cpp
 	spells/NewHorizonsHandOfFateTargeting.cpp
 	spells/NewHorizonsMetamagicEffects.cpp
@@ -1512,7 +1509,6 @@ set(lib_MAIN_HEADERS
 	nativeRules/CompiledCapabilityRules.h
 	battle/NewHorizonsWarfare.h
 	battle/CommandArmyBonuses.h
-	battle/OrderFormation.h
 	entities/creature/NewHorizonsAssimilation.h
 	entities/creature/CreatureAttackSkill.h
 	entities/hero/NewHorizonsCommandRules.h
@@ -1611,10 +1607,9 @@ set(lib_MAIN_HEADERS
 	battle/AttackForecastScope.h
 	battle/HeroCommand.h
 	battle/DemonicGateArrival.h
-	battle/HeroCommandRevision.h
 	battle/HeroCommandRules.h
 	battle/HeroStance.h
-	battle/HeroCommandRoyalStandard.h
+	battle/OpeningStance.h
 	battle/HeroCommandAdjacency.h
 	battle/HeroOrderEffects.h
 	battle/HeroCommandCoefficient.h
@@ -1754,7 +1749,6 @@ set(lib_MAIN_HEADERS
 	battle/resistance/ResistanceCollect.h
 	battle/PassiveDivineMandateInspiration.h
 	battle/PassiveDivineMandateSpellPool.h
-	battle/PassiveDivineMandateVanguard.h
 	spells/AutomaticHeroCast.h
 	spells/NewHorizonsHandOfFateTargeting.h
 	spells/NewHorizonsMetamagicEffects.h

@@ -18,7 +18,7 @@ bool strikesFirst(const Unit & defender, bool ranged, bool feathered);
 /// side's blows may come back to it or heal it.
 std::string reactions(const CBattleInfoCallback & battle, Engagement & engagement);
 /// What the hero's Orders do between the blows that the walk does not follow, by name, or
-/// empty: Divine Fury's Holy Wrath after a blow, and a Charge the first blow spends.
+/// empty: Divine Fury's Holy Wrath after a blow.
 std::string orders(const CBattleInfoCallback & battle, const Engagement & engagement);
 }
 

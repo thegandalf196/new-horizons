@@ -87,7 +87,7 @@ std::vector<Share> describe(const CBattleInfoCallback & battle, const Engagement
 	const auto from = engagement.leg.from.isValid() ? engagement.leg.from : attacker.getPosition();
 	const auto aim = engagement.leg.aim.isValid() ? engagement.leg.aim : defender.getPosition();
 	const bool cleaves = battle.battleCanTriggerCleave(&attacker);
-	// A blow's area excludes its own victim, which Protect may change: read once per actor and victim.
+	// A blow's area excludes its own victim: read once per actor and victim.
 	std::vector<std::tuple<uint32_t, uint32_t, bool, AreaVictims>> areas;
 	for(int index = 0; index < static_cast<int>(engagement.blows.size()); ++index)
 	{

@@ -39,7 +39,6 @@
 #include "NewHorizonsParalyzingGaze.h"
 #include "../spells/IncomingMagicalDamage.h"
 #include "HeroCommandAdjacency.h"
-#include "HeroCommandRoyalStandard.h"
 #include "DamageCalculationTiming.h"
 #include "DamagePayloadPreparation.h"
 #include "CPlayerBattleCallback.h"
@@ -105,9 +104,8 @@ bool admitsBerserkTarget(const CBattleInfoCallback & callback, const battle::Uni
 		&& !(newHorizonsForestAmbush::protectsFromMelee(u) && callback.battleMatchOwner(berserker, u));
 }
 
-/// Order targeting is based on occupied hexes, not a unit's primary position.
-/// This matters for double-wide stacks: their rear hex may be the one actually
-/// touching the ward or presenting a flank.
+/// The sides of `defender` that `attacker` touches, by occupied hexes and not by the units' primary
+/// positions: the rear hex of a double-wide stack may be the one that touches.
 uint8_t orderContactingSideMask(const battle::Unit * attacker, const battle::Unit * defender,
 	const BattleHex & attackerPosition = BattleHex::INVALID, const BattleHex & defenderPosition = BattleHex::INVALID)
 {
@@ -1025,63 +1023,15 @@ heroCommands::TargetRejection CBattleInfoCallback::battleOwnOrderUnitRejection(
 }
 
 heroCommands::TargetRejection CBattleInfoCallback::battleGetHeroOrderTargetRejection(
-	BattleSide side, HeroCommand command, const std::vector<uint32_t> & targetUnitIds, bool selectingProtector) const
+	BattleSide side, HeroCommand command, const std::vector<uint32_t> & targetUnitIds) const
 {
 	using Reason = heroCommands::TargetRejection;
 	if(command == HeroCommand::FOCUS_FIRE)
 		return targetUnitIds.size() == 1
 			? battleFocusFireTargetRejection(side, command, targetUnitIds.front()) : Reason::TARGET_COUNT;
-	if(selectingProtector && command == HeroCommand::PROTECT)
-	{
-		if(!battleHeroCommandCommonAvailable(side, command))
-			return Reason::UNAVAILABLE;
-		if(targetUnitIds.size() != 1)
-			return Reason::TARGET_COUNT;
-		const auto id = targetUnitIds.front();
-		const auto ordinary = battleOwnOrderUnitRejection(side, battleGetUnitByID(id));
-		if(ordinary != Reason::NONE)
-			return ordinary;
-		const auto candidates = battleGetHeroCommandTargets(side, command);
-		if(std::ranges::find(candidates, id) == candidates.end())
-			return Reason::ORDINARY_REQUIRED;
-		for(const auto ward : candidates)
-			if(id != ward && battlePrepareHeroOrderState(side, command, {id, ward}))
-				return Reason::NONE;
-		return Reason::NO_ADJACENT_WARD;
-	}
 	Reason rejection;
 	battlePrepareHeroOrderStateImpl(side, command, targetUnitIds, rejection);
 	return rejection;
-}
-
-const battle::Unit * CBattleInfoCallback::battleResolveHeroOrderTarget(const battle::Unit * attacker,
-	const battle::Unit * defender, bool shooting) const
-{
-	if(shooting || !getBattle() || !attacker || !defender || !defender->alive()
-		|| battleGetOwner(attacker) == battleGetOwner(defender))
-		return defender;
-	const auto side = playerToSide(battleGetOwner(defender));
-	const auto state = battleGetHeroOrderState(side, HeroCommand::PROTECT);
-	if(!state || !state->scheduledFor(defender->unitId(), battleGetRound())
-		|| !state->scheduledFor(state->primaryTargetUnitId, battleGetRound())
-		|| state->protectInterceptionsConsumed >= battleHeroOrderProtectInterceptionLimit(side)
-		|| state->protectBroken || state->secondaryTargetUnitId != defender->unitId())
-		return defender;
-	const auto * protector = battleGetUnitByID(state->primaryTargetUnitId);
-	if(!protector || !protector->alive() || protector->isGhost()
-		|| !heroCommands::orderUnitsAdjacent(protector, defender))
-		return defender;
-	return protector;
-}
-
-int CBattleInfoCallback::battleHeroOrderProtectInterceptionLimit(BattleSide side) const
-{
-	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		return newHorizonsShieldMaster::ORDINARY_PROTECT_INTERCEPTION_LIMIT;
-	const auto state = battleGetHeroOrderState(side, HeroCommand::PROTECT);
-	return state
-		? state->protectInterceptionLimit
-		: newHorizonsShieldMaster::ORDINARY_PROTECT_INTERCEPTION_LIMIT;
 }
 
 bool CBattleInfoCallback::battleIsForcedDisplacementImmune(const battle::Unit * unit,
@@ -1157,110 +1107,19 @@ int CBattleInfoCallback::battleGetPerkMagicalReductionBasisPoints(const battle::
 		+ newHorizonsWarcast::wardedRanksBasisPoints(*this, unit);
 }
 
-bool CBattleInfoCallback::battleCanTriggerHeroOrderBrace(const battle::Unit * attacker,
-	const battle::Unit * defender, int movementDistance, bool shooting, bool counter) const
+bool CBattleInfoCallback::battleStandReadyStrikesFirst(const battle::Unit * attacker,
+	const battle::Unit * defender) const
 {
-	if(shooting || counter || movementDistance < 3 || !getBattle() || !attacker || !defender
-		|| !attacker->alive() || !defender->alive() || attacker->isGhost() || defender->isGhost()
-		|| attacker->isTurret() || defender->isTurret()
-		|| attacker->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-		|| defender->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-		|| attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		|| defender->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		|| battleGetOwner(attacker) == battleGetOwner(defender))
+	const auto eligible = [](const battle::Unit * unit)
+	{
+		return unit && unit->alive() && !unit->isGhost() && !unit->isTurret()
+			&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
+	};
+	if(!getBattle() || !eligible(attacker) || !eligible(defender) || battleGetOwner(attacker) == battleGetOwner(defender)
+		|| attacker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE))
 		return false;
-	const auto side = playerToSide(battleGetOwner(defender));
-	const auto state = battleGetHeroOrderState(side, HeroCommand::BRACE);
-	return state && state->scheduledFor(defender->unitId(), battleGetRound())
-		&& !attacker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE)
-		&& !defender->isTurret() && !defender->hasBonusOfType(BonusType::SIEGE_WEAPON);
-}
-
-uint8_t CBattleInfoCallback::battleHeroOrderFlankSide(const battle::Unit * attacker,
-	const battle::Unit * defender, const BattleHex & attackerPosition, const BattleHex & defenderPosition) const
-{
-	if(!attacker || !defender
-		|| !(attackerPosition.isValid() || attacker->getPosition().isValid())
-		|| !(defenderPosition.isValid() || defender->getPosition().isValid()))
-		return 0;
-	if(battleHasFormationFightingProtection(defender, defenderPosition))
-		return 0;
-	return orderContactingSideMask(attacker, defender, attackerPosition, defenderPosition);
-}
-
-int CBattleInfoCallback::battleHeroOrderFlankMeleeDamagePercent(const BattleAttackInfo & attack) const
-{
-	const auto * currentBattle = getBattle();
-	if(!currentBattle || !heroCommands::isCanonicalRules(currentBattle->getHeroCommandRules())
-		|| !attack.attacker || !attack.defender || attack.shooting
-		|| attack.attacker->isGhost() || attack.defender->isGhost())
-		return 0;
-
-	const auto * attacker = attack.attacker;
-	if(!attacker->alive() || attacker->isTurret() || attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		|| attacker->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER)
-		return 0;
-
-	const auto attackerSide = playerToSide(battleGetOwner(attacker));
-	if(attackerSide != BattleSide::ATTACKER && attackerSide != BattleSide::DEFENDER)
-		return 0;
-	const auto * hero = battleGetOwnerHero(attacker);
-	if(!hero)
-		return 0;
-	const auto state = battleGetHeroOrderState(attackerSide, HeroCommand::FLANK);
-	if(!state || !state->scheduledFor(attacker->unitId(), battleGetRound())
-		|| state->primaryTargetUnitId != attack.defender->unitId())
-		return 0;
-	const auto * flank = state->flankFor(attack.defender->unitId());
-	if(!flank || battleHasFormationFightingProtection(attack.defender, attack.defenderPos))
-		return 0;
-
-	const auto sideMask = battleHeroOrderFlankSide(attacker, attack.defender, attack.attackerPos, attack.defenderPos);
-	int distinctSides = 0;
-	for(auto bits = flank->sideMask; bits; bits &= static_cast<uint8_t>(bits - 1))
-		++distinctSides;
-	for(auto bits = static_cast<uint8_t>(sideMask & ~flank->sideMask); bits; bits &= static_cast<uint8_t>(bits - 1))
-		++distinctSides;
-	const int additionalSides = std::max(0, distinctSides - 1);
-	const auto & formula = currentBattle->getHeroCommandRules()["commands"]["flank"]["effects"]["meleeDamagePercent"];
-	const int intrinsicBaseDamagePercent = heroCommands::coefficient(formula, *hero,
-		state->divineMandateEfficiencyBonusPercent());
-	const int baseDamagePercent = heroCommands::coefficient(newHorizonsDivineMandate::crownOrderFormula(formula,
-		state->crownAndAltarAppliesTo(attacker->unitId())), *hero,
-		state->divineMandateEfficiencyBonusPercent());
-	const int additionalSidePercent = state->crownAndAltarAppliesTo(attacker->unitId())
-		&& !hero->hasActivePerk("new-horizons:offense", "new-horizons:offense.encirclement")
-		? heroCommands::coefficient(newHorizonsDivineMandate::crownOrderFormula(
-			currentBattle->getHeroCommandRules()["commands"]["flank"]["effects"]["additionalSidePercent"], true),
-			*hero, state->divineMandateEfficiencyBonusPercent())
-		: battleHeroOrderFlankAdditionalSidePercent(attackerSide,
-			state->divineMandateEfficiencyBonusPercent());
-	const int intrinsicAdditionalSidePercent = heroCommands::coefficient(
-		currentBattle->getHeroCommandRules()["commands"]["flank"]["effects"]["additionalSidePercent"],
-		*hero, state->divineMandateEfficiencyBonusPercent());
-	return heroCommands::orderPotency(intrinsicBaseDamagePercent + additionalSides * intrinsicAdditionalSidePercent,
-		baseDamagePercent + additionalSides * additionalSidePercent, *state, currentBattle->getMagicRules());
-}
-
-int CBattleInfoCallback::battleHeroOrderFlankAdditionalSidePercent(BattleSide side) const
-{
-	return battleHeroOrderFlankAdditionalSidePercent(side, 0);
-}
-
-int CBattleInfoCallback::battleHeroOrderFlankAdditionalSidePercent(BattleSide side,
-	int divineMandateEfficiencyBonusPercent) const
-{
-	const auto * battle = getBattle();
-	if(!battle || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
-		return 0;
-	const auto & formula = battle->getHeroCommandRules()["commands"]["flank"]["effects"]["additionalSidePercent"];
-	const auto * hero = battle->getSideHero(side);
-	if(hero && hero->hasActivePerk("new-horizons:offense", "new-horizons:offense.encirclement"))
-		return heroCommands::ENCIRCLEMENT_ADDITIONAL_SIDE_PERCENT;
-	if(hero)
-		return heroCommands::coefficient(formula, *hero,
-			divineMandateEfficiencyBonusPercent);
-	return heroCommands::coefficient(formula, 0, 0);
+	const auto order = battleGetHeroOrderState(playerToSide(battleGetOwner(defender)), HeroCommand::STAND_READY);
+	return order && order->scheduledFor(defender->unitId(), battleGetRound());
 }
 
 std::pair< BattleHexArray, int > CBattleInfoCallback::getPath(const BattleHex & start, const BattleHex & dest, const battle::Unit * stack) const

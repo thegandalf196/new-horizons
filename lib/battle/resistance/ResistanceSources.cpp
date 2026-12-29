@@ -24,8 +24,6 @@ constexpr std::array<PhysicalSourceRow, static_cast<size_t>(PhysicalSource::COUN
 	{PhysicalSource::BATTLECRAFT_DEFEND, "battlecraft.defend", "Battlecraft", RESISTANCE_ROLE_GIVES, true, true, true},
 	{PhysicalSource::HOLDOUT, "tazar.holdout", "Holdout", RESISTANCE_ROLE_GIVES, true, true, true},
 	{PhysicalSource::HOLD_THE_LINE, "order.holdTheLine", "Hold the Line!", RESISTANCE_ROLE_GIVES, true, true, false},
-	{PhysicalSource::RIPOSTE, "order.riposte", "Riposte", RESISTANCE_ROLE_GIVES, true, false, false},
-	{PhysicalSource::PROTECT, "order.protect", "Protect", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::SHIELD_OF_FAITH, "divineMandate.shieldOfFaith", "Shield of Faith", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::CRISIS_COMMAND, "command.crisisCommand", "Crisis Command", RESISTANCE_ROLE_GIVES, true, true, false},
 	{PhysicalSource::STONEBOUND, "elementalRebirth.stonebound", "Stonebound", RESISTANCE_ROLE_GIVES, true, true, false},
@@ -78,9 +76,8 @@ void resistanceVisitSources(const DamageAttackInfo & attack, Kind kind, SourceRo
 	give(BATTLECRAFT_DEFEND, attack.battlecraftDefendReductionPercent > 0
 		? upTo(2000, resistanceSourcePercent(facts.battlecraftDefendPercent)) : 0);
 	give(HOLDOUT, facts.holdoutBasisPoints);
-	give(HOLD_THE_LINE, upTo(facts.shieldMaster ? 2000 : 1500, resistanceSourcePercent(facts.holdTheLinePercent)));
-	give(RIPOSTE, upTo(1000, resistanceSourcePercent(facts.ripostePercent)));
-	give(PROTECT, upTo(1500, resistanceSourcePercent(facts.protectPercent)));
+	// The stance has its own ceiling in the rules, which Shield Master lifts.
+	give(HOLD_THE_LINE, resistanceSourcePercent(facts.holdTheLinePercent));
 	give(SHIELD_OF_FAITH, upTo(1000, resistanceSourcePercent(facts.shieldOfFaithPercent)));
 	give(CRISIS_COMMAND, attack.commandBeneficiaryDamageMultiplierPercent < 100 ? 1000 : 0);
 	give(STONEBOUND, upTo(1000, attack.stoneboundPhysicalReductionBasisPoints));
@@ -145,7 +142,7 @@ std::string payloadSourceLabel(PhysicalSource source)
 int weakenedRetaliationBasisPoints(const DamageAttackInfo & attack)
 {
 	const auto & facts = attack.resistanceFacts;
-	const int strongest = std::max({std::min(facts.feintPercent * 100, 5000), std::min(facts.evasiveFlightPercent * 100, 3000),
+	const int strongest = std::max({std::min(facts.evasiveFlightPercent * 100, 3000),
 		facts.startled ? 5000 : 0, std::min<int>(facts.dauntlessBasisPoints, 5000)});
 	return std::clamp(strongest, 0, 5000);
 }

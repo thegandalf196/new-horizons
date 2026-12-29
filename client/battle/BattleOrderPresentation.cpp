@@ -13,7 +13,6 @@
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/NewHorizonsHeroLuck.h"
-#include "../../lib/battle/NewHorizonsFrozen.h"
 
 namespace
 {
@@ -26,20 +25,16 @@ struct OrderEffect
 	float transparency;
 };
 
-// Each Order has its own animation and sound, shared with no spell and no other Order.
-// CI/check_order_effects.py reads these rows. Protect and Flank are retired: current rules
-// never issue them, and they keep the spell resources they always had.
+// CI/check_order_effects.py reads these rows. Spread Out uses the original shield of a resisted spell.
 constexpr std::array orderEffects = {
-	OrderEffect{HeroCommand::CHARGE, "NH_order_charge", "NH_order_charge_mirrored", "nh_order_charge.wav", 1.f},
 	OrderEffect{HeroCommand::HOLD_THE_LINE, "NH_order_holdTheLine", nullptr, "nh_order_holdTheLine.wav", 1.f},
-	OrderEffect{HeroCommand::RIPOSTE, "NH_order_riposte", nullptr, "nh_order_riposte.wav", 1.f},
-	OrderEffect{HeroCommand::BRACE, "NH_order_brace", nullptr, "nh_order_brace.wav", 1.f},
+	OrderEffect{HeroCommand::PRESS_THE_ATTACK, "NH_order_charge", "NH_order_charge_mirrored", "nh_order_charge.wav", 1.f},
+	OrderEffect{HeroCommand::SPREAD_OUT, "SP09_", nullptr, "MAGICRES", 1.f},
+	OrderEffect{HeroCommand::VOLLEY, "NH_order_focusFire", nullptr, "WELFSHOT", 1.f},
+	OrderEffect{HeroCommand::SECOND_WIND, "NH_order_secondWind", nullptr, "nh_order_secondWind.wav", 1.f},
 	OrderEffect{HeroCommand::FOCUS_FIRE, "NH_order_focusFire", nullptr, "nh_order_focusFire.wav", 1.f},
 	OrderEffect{HeroCommand::FEINT, "NH_order_feint", "NH_order_feint_mirrored", "nh_order_feint.wav", 1.f},
-	OrderEffect{HeroCommand::VANGUARD, "NH_order_vanguard", nullptr, "nh_order_vanguard.wav", 1.f},
-	OrderEffect{HeroCommand::SECOND_WIND, "NH_order_secondWind", nullptr, "nh_order_secondWind.wav", 1.f},
-	OrderEffect{HeroCommand::PROTECT, "C01SPA0", nullptr, "AIRSHELD", 1.f},
-	OrderEffect{HeroCommand::FLANK, "C07SPA1", nullptr, "DISRUPTR", 0.5f},
+	OrderEffect{HeroCommand::STAND_READY, "NH_order_brace", nullptr, "nh_order_brace.wav", 1.f},
 };
 
 // Own the existing nonmagical raise-arm gesture through the ordinary battle
@@ -137,27 +132,9 @@ void BattleInterface::presentAcceptedHeroOrder(const BattleAction & action)
 		if(unit && unit->alive() && !unit->isGhost() && unit->getPosition().isValid())
 			targets.insert(unit->getPosition());
 	};
-	if(action.command == HeroCommand::VANGUARD && state && state->revision)
-	{
-		for(const auto * unit : getBattle()->battleAliveUnits())
-			if(state->revision->contains(unit->unitId()))
-				addTarget(unit->unitId());
-	}
-	else if(action.command == HeroCommand::FEINT)
-	{
-		for(const auto * stack : getBattle()->battleGetAllStacks(true))
-			if(stack && stack->alive() && !stack->isGhost()
-				&& getBattle()->battleGetOwner(stack) == getBattle()->sideToPlayer(action.side)
-				&& !stack->isTurret() && !stack->hasBonusOfType(BonusType::SIEGE_WEAPON)
-				&& stack->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-				&& !stack->isFrozen() && !newHorizonsFrozen::isFrozen(*stack))
-				addTarget(stack->unitId());
-	}
-	else if(state && state->primaryTargetUnitId != HeroOrderState::INVALID_UNIT_ID)
+	if(state && state->primaryTargetUnitId != HeroOrderState::INVALID_UNIT_ID)
 	{
 		addTarget(state->primaryTargetUnitId);
-		if(state->secondaryTargetUnitId != HeroOrderState::INVALID_UNIT_ID)
-			addTarget(state->secondaryTargetUnitId);
 	}
 	else if(!action.target.empty())
 	{
@@ -171,7 +148,8 @@ void BattleInterface::presentAcceptedHeroOrder(const BattleAction & action)
 			if(getBattle()->battleGetOwner(unit) == getBattle()->sideToPlayer(action.side)
 				&& !unit->isGhost() && !unit->isTurret()
 				&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-				&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER)
+				&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
+				&& (action.command != HeroCommand::VOLLEY || unit->isShooter()))
 				addTarget(unit->unitId());
 	}
 

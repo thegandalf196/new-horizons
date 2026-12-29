@@ -4,7 +4,6 @@
 #include "IBattleState.h"
 #include "Unit.h"
 #include "../bonuses/BonusList.h"
-#include "HeroCommandRoyalStandard.h"
 #include "HeroCommandAdjacency.h"
 #include "NewHorizonsDiscipline.h"
 #include "NewHorizonsBloodrage.h"
@@ -72,8 +71,6 @@ BattleMoraleInfo CBattleInfoCallback::battleGetMoraleInfo(const battle::Unit * u
 		const auto side = playerToSide(battleGetOwner(unit));
 		if(side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
 		{
-			if(heroCommands::hasVanguardRoyalStandardEntitlement(unit, side))
-				return 0;
 			const auto orders = battleGetHeroOrderStates(side);
 			if(std::ranges::any_of(orders, [this, unit](const HeroOrderState & order)
 			{

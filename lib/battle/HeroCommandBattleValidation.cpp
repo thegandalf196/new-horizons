@@ -79,21 +79,9 @@ void BattleInfo::validateFocusFireStates() const
 				if(!order.standsInRound(round)
 					|| !heroCommands::supportedByRules(heroCommandRules, order.command))
 					throw std::runtime_error("Invalid New Horizons canonical Order context");
-				if(order.revision && !order.revision->potencyFinalized)
-					throw std::runtime_error("Installed revised Order potency is not finalized");
-				if(order.revision)
-					for(const auto id : order.revision->recipientUnitIds)
-						if(!battleGetUnitByID(id))
-							throw std::runtime_error("Vanguard references a missing recipient");
 				if(order.primaryTargetUnitId != HeroOrderState::INVALID_UNIT_ID
 					&& !battleGetUnitByID(order.primaryTargetUnitId))
 					throw std::runtime_error("Invalid New Horizons canonical Order target");
-				if(order.secondaryTargetUnitId != HeroOrderState::INVALID_UNIT_ID
-					&& !battleGetUnitByID(order.secondaryTargetUnitId))
-					throw std::runtime_error("Invalid New Horizons canonical Order secondary target");
-				if(order.command == HeroCommand::PROTECT
-					&& order.protectInterceptionsConsumed > battleHeroOrderProtectInterceptionLimit(side))
-					throw std::runtime_error("Shield Master Protect interception count exceeds the saved hero perk limit");
 			}
 		}
 		else if(canonicalOrderRules && state.activeOrder != HeroCommand::NONE)

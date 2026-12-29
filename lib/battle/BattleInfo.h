@@ -61,7 +61,6 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	newHorizonsCreatures::CreatureCategoryRules creatureCategoryRules;
 
 	void postDeserialize();
-	void expireSeparatedHeroOrderProtect();
 	/// Makes the new round's record of each side's stance.
 	void renewStances();
 	std::map<uint32_t, int32_t> collectReserveMovementBonuses() const;
@@ -1093,11 +1092,7 @@ public:
 	/// Server-side lifecycle updates for transient canonical Order triggers.  They
 	/// operate on the authoritative battle snapshot; presentation packets may
 	/// mirror the resulting state through the normal battle snapshot path.
-	bool consumeHeroOrderUnit(BattleSide side, uint32_t unitId);
-	bool triggerHeroOrderBrace(BattleSide side, uint32_t unitId);
 	bool breakHeroOrderHold(uint32_t unitId);
-	bool interceptHeroOrderProtect(BattleSide side);
-	bool recordHeroOrderFlankSide(BattleSide side, uint32_t targetUnitId, uint8_t sideBit);
 	bool setHeroOrderSecondWindActive(BattleSide side, bool active);
 	void recordBloodrageStackDeath(uint32_t unitId);
 	void clearBloodrageStackDeath(uint32_t unitId);

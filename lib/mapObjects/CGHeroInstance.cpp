@@ -32,6 +32,7 @@
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
 #include "../pathfinder/NewHorizonsMovement.h"
 #include "../battle/HeroCommand.h"
+#include "../battle/HeroCommandRules.h"
 #include "CGHeroInstance.h"
 #include "TravelItems.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
@@ -1299,7 +1300,16 @@ double CGHeroInstance::getOrderStrength() const
 
 double CGHeroInstance::getFightingStrength() const
 {
-	return usesPrimaryGrowth() ? getArmyAttributeStrength() * getOrderStrength() : getArmyAttributeStrength();
+	if(usesPrimaryGrowth())
+	{
+		// Detached campaign previews have saved ratings but no world's command
+		// rules. Do not dereference a missing callback or invent a troop bonus.
+		if(!cb)
+			return 1.0;
+		return heroCommands::stanceStrength(cb->getHeroCommandRules(), *this);
+	}
+	const auto & skillValues = primarySkills.getSkills();
+	return sqrt((1.0 + 0.05*skillValues[PrimarySkill::ATTACK.getNum()]) * (1.0 + 0.05*skillValues[PrimarySkill::DEFENSE.getNum()]));
 }
 
 double CGHeroInstance::getMagicStrength() const

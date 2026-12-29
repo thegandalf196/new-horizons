@@ -9,6 +9,7 @@
 #include "IBattleState.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsDiscipline.h"
+#include "NewHorizonsOffense.h"
 #include "Unit.h"
 #include "NewHorizonsWarcast.h"
 #include "../bonuses/BonusCustomTypes.h"
@@ -84,6 +85,8 @@ IssuedOrderGrants prepareIssuedOrderGrants(const CBattleInfoCallback & battle,
 	const auto * hero = battle.battleGetFightingHero(side);
 	if(order.command == HeroCommand::FEINT)
 		result.batches.push_back({{order.primaryTargetUnitId, unansweredBonuses(order)}});
+	if(order.command == HeroCommand::STAND_READY && hero && hero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE))
+		result.batches.push_back({{order.primaryTargetUnitId, {newHorizonsOffense::vengeanceRetaliationBonus()}}});
 	if(order.command == HeroCommand::SECOND_WIND)
 		result.batches.push_back({{order.primaryTargetUnitId, {secondWindMark()}}});
 	if(order.command == HeroCommand::HOLD_THE_LINE && newHorizonsDiscipline::hasHoldFast(hero))

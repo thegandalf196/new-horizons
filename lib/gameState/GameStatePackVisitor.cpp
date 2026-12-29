@@ -221,34 +221,14 @@ void validateHeroOrderStateMutation(const IBattleInfo & battle, BattleSide side,
 				&& (battle.getRound() <= after.issuedRound || battle.getActiveStackID() != static_cast<int32_t>(id)))
 				throw std::runtime_error("Divine Discipline completion is not the active carried recipient");
 		if(!preservesProgress(after.divineDisciplineCompletedUnitIds, before.divineDisciplineCompletedUnitIds)
-			|| !preservesProgress(after.consumedUnitIds, before.consumedUnitIds)
-			|| !preservesProgress(after.braceTriggeredUnitIds, before.braceTriggeredUnitIds)
-			|| !preservesProgress(after.holdBrokenUnitIds, before.holdBrokenUnitIds)
-			|| after.protectInterceptionsConsumed < before.protectInterceptionsConsumed
-			|| (before.protectBroken && !after.protectBroken)
-			|| after.flankTargets.size() != before.flankTargets.size())
+			|| !preservesProgress(after.holdBrokenUnitIds, before.holdBrokenUnitIds))
 			throw std::runtime_error("Canonical Hero Order state update reversed or discarded spent progress");
-		for(size_t targetIndex = 0; targetIndex < before.flankTargets.size(); ++targetIndex)
-		{
-			const auto & oldTarget = before.flankTargets[targetIndex];
-			const auto & newTarget = after.flankTargets[targetIndex];
-			if(oldTarget.unitId != newTarget.unitId
-				|| (newTarget.sideMask & oldTarget.sideMask) != oldTarget.sideMask)
-				throw std::runtime_error("Canonical Flank update changed its target or discarded side progress");
-		}
 
 		addReference(after.primaryTargetUnitId);
-		addReference(after.secondaryTargetUnitId);
-		for(const auto unitId : after.consumedUnitIds)
-			addReference(unitId);
-		for(const auto unitId : after.braceTriggeredUnitIds)
-			addReference(unitId);
 		for(const auto unitId : after.holdBrokenUnitIds)
 			addReference(unitId);
 		for(const auto & anchor : after.anchors)
 			addReference(anchor.unitId);
-		for(const auto & target : after.flankTargets)
-			addReference(target.unitId);
 	}
 
 	if(referencedUnitIds.empty())
@@ -2497,8 +2477,6 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 				}
 			}
 		}
-		if(expected)
-			heroCommands::finalizeRevisedOrderSnapshot(*expected, battleContext->getMagicRules());
 		if(!expected || expected != pack.orderState)
 			throw std::runtime_error("Invalid canonical Order StartAction snapshot");
 		const auto existingOrders = battleContext->getHeroOrderStates(pack.ba.side);

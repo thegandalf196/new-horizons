@@ -46,7 +46,6 @@ DLL_LINKAGE void completeDisciplineActivation(IBattleState & state, uint32_t uni
 DLL_LINKAGE bool hasCrownAndAltarPerk(const CGHeroInstance * hero);
 DLL_LINKAGE bool needsRecipientCapture(const CGHeroInstance * hero);
 DLL_LINKAGE JsonNode crownOrderFormula(const JsonNode & formula, bool eligible);
-DLL_LINKAGE int32_t crownSecondWindPercent(const CGHeroInstance & hero, const HeroOrderState & order, uint32_t unitId);
 DLL_LINKAGE bool hasSharedPurposePerk(const CGHeroInstance * hero);
 /// The original eligible recipients, independent of later Order consumption.
 DLL_LINKAGE std::vector<uint32_t> sharedPurposeOrderRecipients(

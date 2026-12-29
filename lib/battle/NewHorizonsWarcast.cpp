@@ -257,26 +257,10 @@ int32_t fieldEnchanterCost(const spells::Mechanics & mechanics, const battle::Un
 	{
 		if(!state.scheduledFor(target->unitId(), round))
 			continue;
-		bool recipient = true;
-		switch(state.command)
-		{
-		case HeroCommand::SECOND_WIND:
-			recipient = state.secondWindActive && state.primaryTargetUnitId == target->unitId();
-			break;
-		case HeroCommand::FOCUS_FIRE:
-			recipient = battle->battleIsFocusFireRecipient(target, side);
-			break;
-		case HeroCommand::HOLD_THE_LINE:
-			recipient = state.isHoldTheLineRecipient(target->unitId(),
-				static_cast<int16_t>(target->getPosition().toInt()), round);
-			break;
-		case HeroCommand::PROTECT:
-		case HeroCommand::FLANK:
-			recipient = false;
-			break;
-		default:
-			break;
-		}
+		const bool recipient = heroCommands::needsUnmovedStack(state.command)
+			? state.isHoldTheLineRecipient(target->unitId(), static_cast<int16_t>(target->getPosition().toInt()), round)
+			: state.command == HeroCommand::SECOND_WIND ? state.secondWindActive
+			: state.command != HeroCommand::FOCUS_FIRE || battle->battleIsFocusFireRecipient(target, side);
 		if(recipient)
 			return std::max(1, cost - FIELD_ENCHANTER_MANA);
 	}

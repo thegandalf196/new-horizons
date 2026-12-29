@@ -4,8 +4,6 @@
 #include "NewHorizonsCommandResources.h"
 #include "NewHorizonsWarfare.h"
 #include "IBattleState.h"
-#include "OrderFormation.h"
-#include "HeroCommandCoefficient.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 namespace
@@ -51,20 +49,4 @@ std::optional<HeroActionAllowanceState::Selection> CBattleInfoEssentials::battle
 int CBattleInfoCallback::battleWarfareStatBonus(const battle::Unit * unit) const
 {
 	return newHorizonsWarfare::statBonus(*this, unit);
-}
-
-int CBattleInfoCallback::battleSecondWindPercent(BattleSide side, const HeroOrderState & order,
-	uint32_t recipient, bool crown) const
-{
-	const auto * hero = battleGetFightingHero(side);
-	if(!hero) throw std::runtime_error("Second Wind requires a visible issuing hero");
-	const auto & rules = getBattle()->getHeroCommandRules();
-	if(!newHorizonsWarfare::usesRules(rules))
-		return heroCommands::secondWindPercent(*hero, order.divineMandateEfficiencyBonusPercent(),
-			crown && order.crownAndAltarAppliesTo(recipient));
-	const auto inputs = heroCommands::CoefficientInputs::projected(*hero,
-		visibleHeroBonuses(side, Selector::type()(BonusType::PRIMARY_SKILL), false));
-	return orderFormation::secondWindPercent(rules, inputs.primary(PrimarySkill::ATTACK), inputs.primary(PrimarySkill::DEFENSE),
-		orderFormation::command(*hero), heroCommands::leadershipEfficiencyPercent(*hero, order.divineMandateEfficiencyBonusPercent()),
-		crown && order.crownAndAltarAppliesTo(recipient));
 }

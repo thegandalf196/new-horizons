@@ -51,10 +51,6 @@ struct Offer
 	}
 };
 
-/// Every Order an older or current rule set can offer, for the debug record.
-constexpr std::array LISTED_ORDERS{HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::FOCUS_FIRE, HeroCommand::RIPOSTE,
-	HeroCommand::BRACE, HeroCommand::FEINT, HeroCommand::VANGUARD, HeroCommand::SECOND_WIND, HeroCommand::PROTECT, HeroCommand::FLANK};
-
 /// Built on first use: a hero with nothing to choose from costs no estimate.
 class LazyOutlook
 {
@@ -82,7 +78,7 @@ void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack &
 		return;
 	const auto side = battle.battleGetMySide();
 	bool any = false;
-	for(const auto command : LISTED_ORDERS)
+	for(const auto command : heroCommands::CANONICAL_COMMANDS)
 		if(battle.battleCanBeginHeroCommand(side, command))
 		{
 			any = true;

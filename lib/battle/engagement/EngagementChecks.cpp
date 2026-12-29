@@ -9,7 +9,6 @@
 #include "../CUnitState.h"
 #include "../ConsecratedArms.h"
 #include "../ConsecratedArmsCombat.h"
-#include "../HeroCommandRevision.h"
 #include "../PassiveDivineMandate.h"
 #include "../NewHorizonsAttackControllers.h"
 #include "../NewHorizonsPuppetMaster.h"
@@ -104,7 +103,6 @@ std::string reactions(const CBattleInfoCallback & battle, Engagement & engagemen
 	{
 		add(blow.actor);
 		add(blow.victim);
-		add(blow.ward);
 		const auto * actor = battle.battleGetUnitByID(blow.actor);
 		const auto * victim = battle.battleGetUnitByID(blow.victim);
 		if(actor && victim && arcaneInspiration::captureReprisal(battle, BattleAttackInfo(actor, victim, 0, blow.ranged), 1000))

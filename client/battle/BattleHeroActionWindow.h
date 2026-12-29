@@ -12,6 +12,7 @@ class CButton;
 class CGStatusBar;
 class CLabel;
 class CMultiLineLabel;
+class CPlayerBattleCallback;
 class CGHeroInstance;
 class JsonNode;
 
@@ -56,12 +57,12 @@ class BattleHeroActionWindow final : public CWindowObject
 
 	std::shared_ptr<BattleInterface> currentBattle() const;
 	void refresh();
-	bool refreshCommandButtons(const std::shared_ptr<BattleInterface> & owner, const CGHeroInstance * hero);
+	bool refreshCommandButtons(const std::shared_ptr<BattleInterface> & owner);
 	void createOrdersLayout();
 	void addOrderDetailsButton(HeroCommand command, Point position, const std::shared_ptr<CButton> & order,
 		const std::shared_ptr<CMultiLineLabel> & effect);
 	void cancelSelection();
-	void refreshEffects(const CGHeroInstance & hero, const JsonNode & rules, int divineMandateEfficiencyBonusPercent);
+	void refreshEffects(const CPlayerBattleCallback & callback, BattleSide side);
 	void setStateText(const std::string & text);
 	void chooseCommand(HeroCommand command);
 	void chooseSpell();

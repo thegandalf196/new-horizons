@@ -210,7 +210,7 @@ std::array<double, 25> factors(const DamageAttackInfo & info, const Facts & fact
 	std::array<double, 25> result{};
 	result[0] = attackDefenseFactor(info, facts);
 	result[1] = (facts.damageBoost + (info.shooting ? info.targetedRangedCommandPercent : 0)
-		+ info.executionerDamagePercent + info.heroOrderDamagePercent + info.combinedArmsDamagePercent
+		+ info.executionerDamagePercent + info.heroOrderDamagePercent
 		+ info.bloodrageDamagePercent + info.elementalAttunementDamagePercent + info.shroudFlankingDamagePercent + info.shroudDeepFlankDamagePercent
 		+ info.newHorizonsArcheryDamagePercent + info.battlecraftWaitDamagePercent
 		+ info.relentlessAssaultDamagePercent + info.archeryCrossfireDamagePercent) / 100;

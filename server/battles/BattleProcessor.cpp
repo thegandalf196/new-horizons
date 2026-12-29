@@ -33,6 +33,8 @@
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/BattleLayout.h"
+#include "../../lib/battle/HeroCommand.h"
+#include "../../lib/battle/OpeningStance.h"
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/entities/building/TownFortifications.h"
 #include "../../lib/gameState/CGameState.h"
@@ -334,6 +336,13 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 	//send info about battles
 	BattleStart bs;
 	bs.info = BattleInfo::setupBattle(&gameHandler->gameInfo(), tile, terrain, battlefieldType, armies, heroes, layout, town);
+	// A person sets the opening stance in the hero window; the computer chooses it for each battle.
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		const auto * player = heroes[side] ? gameHandler->gameState().getPlayerState(heroes[side]->tempOwner, false) : nullptr;
+		if(player && !player->isHuman())
+			bs.info->setOpeningStance(side, openingStance::choose(*bs.info, side));
+	}
 	const auto trainingCalendar = gameHandler->gameInfo().getCalendar();
 	if(preservedTraining && !preservedTraining->empty())
 	{

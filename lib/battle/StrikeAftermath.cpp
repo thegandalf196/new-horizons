@@ -185,26 +185,6 @@ std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCa
 		&& newHorizonsDiscipline::hasHoldFast(battle.battleGetOwnerHero(&unit));
 	return newHorizonsArmorer::buildDefendStance(&unit, holdFastApplies);
 }
-
-bool chargeConsumedByBlow(const battle::Unit & attacker, int travel, bool ranged, bool counter)
-{
-	return !ranged && !counter && travel >= 3 && !attacker.isGhost() && !attacker.isTurret()
-		&& !attacker.hasBonusOfType(BonusType::SIEGE_WEAPON)
-		&& attacker.unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
-}
-
-bool consumeCharge(const battle::Unit & attacker, int travel, bool ranged, bool counter,
-	std::vector<HeroOrderState> & orders)
-{
-	if(!chargeConsumedByBlow(attacker, travel, ranged, counter))
-		return false;
-	const auto charge = std::ranges::find(orders, HeroCommand::CHARGE, &HeroOrderState::command);
-	if(charge == orders.end() || charge->containsConsumed(attacker.unitId()))
-		return false;
-	auto & consumed = charge->consumedUnitIds;
-	consumed.insert(std::lower_bound(consumed.begin(), consumed.end(), attacker.unitId()), attacker.unitId());
-	return true;
-}
 }
 
 VCMI_LIB_NAMESPACE_END

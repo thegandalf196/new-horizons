@@ -176,26 +176,12 @@ BattleAction BattleAction::makeHeroCommand(BattleSide side, HeroCommand command)
 
 BattleAction BattleAction::makeTargetedHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId)
 {
-	if((!heroCommands::needsTarget(command) && command != HeroCommand::FLANK)
+	if(!heroCommands::needsTarget(command)
 		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		|| targetUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 		throw std::invalid_argument("Invalid targeted hero command identity");
 	auto action = makeHeroCommand(side, command);
 	action.target.push_back({static_cast<int32_t>(targetUnitId), BattleHex::INVALID});
-	return action;
-}
-
-BattleAction BattleAction::makePairedHeroCommand(BattleSide side, HeroCommand command,
-	uint32_t firstUnitId, uint32_t secondUnitId)
-{
-	if(command != HeroCommand::PROTECT
-		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| firstUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
-		|| secondUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
-		throw std::invalid_argument("Invalid paired hero command identity");
-	auto action = makeHeroCommand(side, command);
-	action.target.push_back({static_cast<int32_t>(firstUnitId), BattleHex::INVALID});
-	action.target.push_back({static_cast<int32_t>(secondUnitId), BattleHex::INVALID});
 	return action;
 }
 

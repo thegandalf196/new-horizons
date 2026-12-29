@@ -28,7 +28,6 @@ struct DLL_LINKAGE Policy
 	int masterCommanderEfficiencyBonusPercent;
 	int decisiveOrdersDamagePercent;
 	int unbrokenRanksReductionPercent;
-	int combinedArmsFocusFirePercent;
 	bool operator==(const Policy &) const = default;
 };
 DLL_LINKAGE bool usesRules(const JsonNode & combatRules);

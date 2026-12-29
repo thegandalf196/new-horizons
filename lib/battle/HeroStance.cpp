@@ -57,6 +57,17 @@ std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const 
 	result.pricePercent = pricePercent(rules, stance);
 	return result;
 }
+
+double stanceStrength(const JsonNode & rules, const CGHeroInstance & hero)
+{
+	// An army that deals d times the damage and takes 1/t of it is as good as one sqrt(d * t) times as large.
+	double best = 1.0;
+	if(const auto press = standingStanceValues(rules, hero, HeroCommand::PRESS_THE_ATTACK))
+		best = std::max(best, (1.0 + press->percent / 100.0) / (1.0 + press->pricePercent / 100.0));
+	if(const auto hold = standingStanceValues(rules, hero, HeroCommand::HOLD_THE_LINE))
+		best = std::max(best, (1.0 - hold->pricePercent / 100.0) / (1.0 - std::min(90, hold->percent) / 100.0));
+	return std::sqrt(best);
+}
 }
 
 HeroCommand BattleInfo::getStance(BattleSide side) const
@@ -147,4 +158,22 @@ std::optional<heroCommands::CommandValues> CBattleInfoCallback::battleGetCommand
 	result.cap = heroCommands::percentCap(rules, command) + heroCommands::addedPercent(rules, *hero, command);
 	result.pricePercent = heroCommands::pricePercent(rules, command);
 	return result;
+}
+
+int64_t CBattleInfoCallback::battleHeroSpellDamageAfterStance(const battle::Unit * target, int64_t damage) const
+{
+	if(damage <= 0 || !target)
+		return damage;
+	const auto side = playerToSide(battleGetOwner(target));
+	const auto stance = battleGetStance(side);
+	if(stance != HeroCommand::SPREAD_OUT && stance != HeroCommand::VOLLEY)
+		return damage;
+	const auto order = battleGetHeroOrderState(side, stance);
+	if(!order || !order->scheduledFor(target->unitId(), battleGetRound())
+		|| battleOwnOrderUnitRejection(side, target) != heroCommands::TargetRejection::NONE)
+		return damage;
+	const int percent = stance == HeroCommand::SPREAD_OUT
+		? 100 - battleHeroCommandPercent(battleGetOwnerHero(target), *order, target->unitId())
+		: 100 + heroCommands::pricePercent(getBattle()->getHeroCommandRules(), stance);
+	return damage / 100 * percent + damage % 100 * percent / 100;
 }
