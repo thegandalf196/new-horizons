@@ -244,6 +244,7 @@ protected:
 	void configureWorldInitialization(StartInfo & info, GameRandomizer &) const override
 	{
 		info.difficulty = static_cast<ui8>(piece());
+		info.savedBeforeChoices = false; // The fixture's worlds are of that kind.
 		info.startingResources = static_cast<EStartingResources>(human());
 		info.computerStartingResources = static_cast<EStartingResources>(computer());
 	}
