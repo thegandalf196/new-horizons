@@ -45,6 +45,7 @@ public:
 };
 
 /// Yellow title, value text on the right, a native blue slider and tiny help text.
+/// A right-click anywhere on the row can show a longer explanation.
 class NewHorizonsSliderRow final : public NewHorizonsOptionsRow
 {
 public:
@@ -57,11 +58,13 @@ public:
 		std::function<void(ExtraOptionsInfo &, int)> apply;
 		std::function<std::string(const StartInfo &, int)> valueText;
 		std::function<std::string(const StartInfo &, int, bool editable)> helpText;
+		std::string popupTextId; ///< optional: the longer explanation
 	};
 
 	NewHorizonsSliderRow(Point origin, Definition definition);
 	int height() const override;
 	void refresh(const StartInfo & start, bool editable) override;
+	void showPopupWindow(const Point & cursorPosition) override;
 
 private:
 	Definition definition;

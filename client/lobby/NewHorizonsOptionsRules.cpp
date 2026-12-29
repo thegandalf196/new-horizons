@@ -80,6 +80,7 @@ NewHorizonsSliderRow::Definition neutralArmies()
 	row.titleTextId = "vcmi.optionsTab.neutralArmySize.title";
 	row.positions = 100;
 	row.helpHeight = newHorizonsOptionsLayout::NEUTRAL_ARMY_HELP;
+	row.popupTextId = "vcmi.optionsTab.neutralArmySize.details";
 	row.position = [installedPercent](const StartInfo & start)
 	{
 		return start.extraOptionsInfo.neutralArmySizePercent.value_or(installedPercent()) - 1;

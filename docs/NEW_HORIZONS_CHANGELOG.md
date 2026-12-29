@@ -29,6 +29,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Frailty has the look and sound of a weakening curse.** It borrowed the effect of an unrelated spell.
 - **A perk lent by an item now looks different from a learned one.** It has a green frame and a green name,
   stands in the last free slot with the words "Slot free", and its right-click text names the item.
+- **Neutral army size is explained better.** A right-click on it in the NH Options says which armies it reduces
+  and how it differs from the Monster strength of a random map.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

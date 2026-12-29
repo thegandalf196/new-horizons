@@ -15,6 +15,7 @@
 #include "../widgets/Buttons.h"
 #include "../widgets/Slider.h"
 #include "../widgets/TextControls.h"
+#include "../windows/InfoWindows.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -63,6 +64,14 @@ NewHorizonsSliderRow::NewHorizonsSliderRow(Point origin, Definition rowDefinitio
 	slider->setScrollBounds(Rect(0, 0, WIDTH, 28));
 	help = std::make_shared<CMultiLineLabel>(Rect(0, newHorizonsOptionsLayout::SLIDER_HELP_Y, WIDTH, definition.helpHeight),
 		FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE);
+	if(!definition.popupTextId.empty())
+		addUsedEvents(SHOW_POPUP);
+}
+
+void NewHorizonsSliderRow::showPopupWindow(const Point &)
+{
+	CRClickPopup::createAndPush("{" + LIBRARY->generaltexth->translate(definition.titleTextId) + "}\n\n"
+		+ LIBRARY->generaltexth->translate(definition.popupTextId));
 }
 
 int NewHorizonsSliderRow::height() const
