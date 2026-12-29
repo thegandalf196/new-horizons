@@ -668,13 +668,14 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightPreservesExactTwentyAnd
 				return opportunity.skill == wisdom;
 			})));
 		ASSERT_LT(wisdomIndex, draws.size());
-		const auto fixedGrowth = view->profile.growth;
-		auto expectedWithKnowledge = fixedGrowth;
+		// The class point of the level is rolled; Wisdom may add a point beside it.
+		const auto ownPoint = newHorizonsHeroes::rolledPrimaryPoint(view->profile.growth, 1);
+		auto expectedWithKnowledge = ownPoint;
 		++expectedWithKnowledge[PrimarySkill(PrimarySkill::KNOWLEDGE).getNum()];
 		draws[wisdomIndex] = successfulDraw;
-		EXPECT_EQ(newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws), expectedWithKnowledge);
+		EXPECT_EQ(newHorizonsHeroes::withExtraPrimaryGrowth(ownPoint, opportunities, draws), expectedWithKnowledge);
 		draws[wisdomIndex] = failedDraw;
-		EXPECT_EQ(newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws), fixedGrowth);
+		EXPECT_EQ(newHorizonsHeroes::withExtraPrimaryGrowth(ownPoint, opportunities, draws), ownPoint);
 	};
 
 	verifyBoundary(20, 19, 20);

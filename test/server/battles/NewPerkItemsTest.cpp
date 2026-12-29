@@ -234,7 +234,7 @@ TEST_F(NewPerkItemsTest, TheFirstSpellOfTheWandIsCheaper)
 	const auto * slow = SpellID(SpellID::SLOW).toSpell();
 	const auto price = battle()->battleGetSpellCost(slow, attackerSideHero);
 	takeOff(ArtifactPosition::RIGHT_HAND);
-	EXPECT_EQ(battle()->battleGetSpellCost(slow, attackerSideHero), price + 2);
+	EXPECT_EQ(battle()->battleGetSpellCost(slow, attackerSideHero), price + 1);
 }
 
 TEST_F(NewPerkItemsTest, IronBandHelpsTheMachines)

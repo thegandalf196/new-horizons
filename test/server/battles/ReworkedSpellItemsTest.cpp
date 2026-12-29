@@ -2,8 +2,10 @@
 #include "StdInc.h"
 #include "ReworkedArtifactFixture.h"
 
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/Problem.h"
+#include "../../../lib/spells/SpellCostDiscount.h"
 
 /// Items that change how strong, how dear or how long the spells of a hero are, and items for one Order.
 class ReworkedSpellItemsTest : public ReworkedArtifactFixture
@@ -21,7 +23,8 @@ protected:
 
 	int gainedPower(const char * id) const
 	{
-		return power(id, attackerSideHero) - attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+		return power(id, attackerSideHero) / heroAttributes::RATING_PER_POINT
+			- attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
 	}
 
 	int cost(const char * id, const CGHeroInstance * hero) const { return battle()->battleGetSpellCost(spell(id), hero); }
@@ -43,8 +46,8 @@ protected:
 TEST_F(ReworkedSpellItemsTest, HelmetsRaiseTheSpellPowerOfOneSchool)
 {
 	struct Helmet { const char * artifact; const char * school; int points; };
-	const std::vector<Helmet> helmets{{"core:helmOfTheAlabasterUnicorn", LIGHT, 5}, {"core:skullHelmet", SHADOW, 5},
-		{"core:helmOfChaos", CHAOS, 10}, {"core:hellstormHelmet", HAVOC, 15}, {"core:helmOfHeavenlyEnlightenment", LIGHT, 20}};
+	const std::vector<Helmet> helmets{{"core:helmOfTheAlabasterUnicorn", LIGHT, 1}, {"core:skullHelmet", SHADOW, 1},
+		{"core:helmOfChaos", CHAOS, 2}, {"core:hellstormHelmet", HAVOC, 3}, {"core:helmOfHeavenlyEnlightenment", LIGHT, 3}};
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing(helmets.front().artifact, ArtifactPosition::HEAD));
 	for(const auto & helmet : helmets)
 	{
@@ -65,7 +68,7 @@ TEST_F(ReworkedSpellItemsTest, NecklaceMakesLightSpellsCheaper)
 	ASSERT_FALSE(breakdown.stages.empty());
 	EXPECT_EQ(breakdown.stages.back().kind, SpellCostStage::Kind::ITEMS);
 	takeOff(ArtifactPosition::NECK);
-	EXPECT_EQ(light, (cost(LIGHT, attackerSideHero) * 75 + 99) / 100);
+	EXPECT_EQ(light, spellCostDiscount::apply(cost(LIGHT, attackerSideHero), 75));
 	EXPECT_EQ(shadow, cost(SHADOW, attackerSideHero));
 }
 
@@ -78,7 +81,7 @@ TEST_F(ReworkedSpellItemsTest, SpeculumMakesOnlySmallEnemySpellsDearer)
 	const int large = cost(GREAT, defenderSideHero);
 	const int own = cost(LIGHT, attackerSideHero);
 	takeOff(ArtifactPosition::MISC1);
-	EXPECT_EQ(small, cost(LIGHT, defenderSideHero) + 2);
+	EXPECT_EQ(small, cost(LIGHT, defenderSideHero) + 1);
 	EXPECT_EQ(large, cost(GREAT, defenderSideHero));
 	EXPECT_EQ(own, cost(LIGHT, attackerSideHero));
 }
@@ -170,15 +173,15 @@ TEST_F(ReworkedSpellItemsTest, SwordOfJudgementHurtsUndeadAndInferno)
 	EXPECT_NEAR(against("core:boneDragon", 1), 20, 0.5);
 	EXPECT_NEAR(against("core:devil", 2), 20, 0.5);
 	EXPECT_NEAR(against("core:archangel", 3), 0, 0.5);
-	EXPECT_EQ(gainedPower(LIGHT), 10);
+	EXPECT_EQ(gainedPower(LIGHT), 2);
 	EXPECT_EQ(gainedPower(HAVOC), 0);
 }
 
 TEST_F(ReworkedSpellItemsTest, GladiusServesTheCharge)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:titansGladius", ArtifactPosition::RIGHT_HAND));
-	EXPECT_EQ(gainedAttack(), 15);
-	EXPECT_EQ(gainedDefense(), -10);
+	EXPECT_EQ(gainedAttack(), 2);
+	EXPECT_EQ(gainedDefense(), -1);
 	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::ORDER_DAMAGE, BonusSubtypeID(BonusCustomSubtype::orderCharge)), 10);
 }
 

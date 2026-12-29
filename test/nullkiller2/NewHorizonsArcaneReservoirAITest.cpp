@@ -172,15 +172,15 @@ TEST_F(NewHorizonsArcaneReservoirAITest, BuiltReservoirUsesValidatedVisitAndGran
 
 	ASSERT_EQ(client.requestedBuildings, std::vector<BuildingID>{BuildingID::SPECIAL_4});
 	EXPECT_EQ(hero->getNormalSpellPoints(), normalBefore);
-	EXPECT_EQ(hero->getBufferSpellPoints(), 50);
-	EXPECT_EQ(hero->getManaAvailable(), normalBefore + 50);
+	EXPECT_EQ(hero->getBufferSpellPoints(), 25);
+	EXPECT_EQ(hero->getManaAvailable(), normalBefore + 25);
 
 	interact(client);
 
 	EXPECT_EQ(client.requestedBuildings.size(), 1u);
 	EXPECT_EQ(hero->getNormalSpellPoints(), normalBefore);
-	EXPECT_EQ(hero->getBufferSpellPoints(), 50);
-	EXPECT_EQ(hero->getManaAvailable(), normalBefore + 50);
+	EXPECT_EQ(hero->getBufferSpellPoints(), 25);
+	EXPECT_EQ(hero->getManaAvailable(), normalBefore + 25);
 }
 
 TEST_F(NewHorizonsArcaneReservoirAITest, UnbuiltReservoirIsIgnoredAndInactiveVisitIsRejected)

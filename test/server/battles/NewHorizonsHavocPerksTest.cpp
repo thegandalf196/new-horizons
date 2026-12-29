@@ -390,7 +390,7 @@ TEST_F(NewHorizonsHavocPerksTest, CataclysmPositivePowerBoostsOnlySPOnceAndMatch
 	const auto mechanics = activeSpell->battleMechanics(&event);
 	const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(battle()->getMagicRules(), attackerSideHero, activeSpell->getId());
 	const auto expected = 150 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		1800, mechanics->getEffectPowerDivisor(), coefficient * 120 / 100);
+		1750, mechanics->getEffectPowerDivisor(), coefficient * 120 / 100);
 	EXPECT_EQ(mechanics->getEffectValue(), expected);
 	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(battle()->getMagicRules(), attackerSideHero, activeSpell), 20);
 	EXPECT_EQ(mechanics->getNewHorizonsHavocStructuralDamage(), expected * 150 / 100);

@@ -225,7 +225,7 @@ protected:
 
 TEST_F(NewHorizonsConsecratedCastingTest, AcceptedFollowupWithoutThePerkKeepsTheOrdinaryDuration)
 {
-	prepare(false);
+	prepare(false, MasteryLevel::BASIC, 220);
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk));
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	ASSERT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
@@ -235,9 +235,10 @@ TEST_F(NewHorizonsConsecratedCastingTest, AcceptedFollowupWithoutThePerkKeepsThe
 	ASSERT_NE(mechanics, nullptr);
 	EXPECT_EQ(mechanics->getCastSpellPowerComponentBonusPercent(), 0);
 	EXPECT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 10'000);
-	EXPECT_EQ(mechanics->getEffectDuration(), 2);
+	EXPECT_EQ(mechanics->getEffectDuration(), 4)
+		<< "two rounds and one more for every 4 points: 11 points make two more";
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), followupTarget));
-	EXPECT_EQ(appliedBlessDuration(followupTarget), 2);
+	EXPECT_EQ(appliedBlessDuration(followupTarget), 4);
 }
 
 TEST_F(NewHorizonsConsecratedCastingTest, NonLightMetamagicAndCreatureModesDoNotUseThePerk)
@@ -274,20 +275,20 @@ TEST_F(NewHorizonsConsecratedCastingTest, NonLightMetamagicAndCreatureModesDoNot
 
 TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowupScalesAndForecastsBless)
 {
-	prepare(true, MasteryLevel::ADVANCED);
+	prepare(true, MasteryLevel::ADVANCED, 220);
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk));
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 4);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 11);
 
 	spells::BattleCast initialCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
 	auto initialMechanics = bless->battleMechanics(&initialCast);
 	ASSERT_NE(initialMechanics, nullptr);
-	EXPECT_EQ(initialMechanics->getEffectPower(), 80);
+	EXPECT_EQ(initialMechanics->getEffectPower(), 220);
 	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
 		<< "The ordinary first Hero Action is not a Divine Mandate follow-up";
 	EXPECT_EQ(initialMechanics->getSpellPowerCoefficientBasisPoints(), 10'000);
-	EXPECT_EQ(initialMechanics->getEffectDuration(), 3);
+	EXPECT_EQ(initialMechanics->getEffectDuration(), 4);
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), initialTarget));
-	EXPECT_EQ(appliedBlessDuration(initialTarget), 3);
+	EXPECT_EQ(appliedBlessDuration(initialTarget), 4);
 	EXPECT_EQ(initialMechanics->getCastSpellPowerComponentBonusPercent(), 0)
 		<< "The already-created Mechanics snapshot is stable after its cast opens a follow-up";
 
@@ -305,11 +306,11 @@ TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowup
 	ASSERT_NE(followupMechanics, nullptr);
 	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10);
 	EXPECT_EQ(followupMechanics->getSpellPowerCoefficientBasisPoints(), 11'000);
-	EXPECT_EQ(followupMechanics->getEffectDuration(), 3)
-		<< "Bless keeps its fixed two-round base; floor(80 * 11000 / (80 * 10000)) adds one";
+	EXPECT_EQ(followupMechanics->getEffectDuration(), 5)
+		<< "Bless keeps its fixed two-round base; floor(220 * 11000 / (80 * 10000)) adds three";
 
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), followupTarget));
-	EXPECT_EQ(appliedBlessDuration(followupTarget), 3);
+	EXPECT_EQ(appliedBlessDuration(followupTarget), 5);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 2);
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
 	EXPECT_EQ(followupMechanics->getCastSpellPowerComponentBonusPercent(), 10)

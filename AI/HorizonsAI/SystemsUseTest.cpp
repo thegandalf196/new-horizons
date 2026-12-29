@@ -56,7 +56,7 @@ TEST_F(HorizonsSystemsUse, aHallThatTrainsHeroesIsWorthAVisitOnce)
 	town->addBuilding(BuildingID::SPECIAL_4);
 	auto & hall = *town->rewardableBuildings.at(BuildingID::SPECIAL_4);
 	const double worth = horizons::visitWorth(*town, *hero, strategy) - before;
-	EXPECT_NEAR(worth, horizons::adventureSettings().visits.primaryPoint * 5, 0.01) << "five points of Attack";
+	EXPECT_NEAR(worth, horizons::adventureSettings().visits.primaryPoint, 0.01) << "one point of Attack";
 	hall.setProperty(ObjProperty::VISITORS, ObjPropertyID(hero->id));
 	EXPECT_NEAR(horizons::visitWorth(*town, *hero, strategy), before, 0.01);
 }

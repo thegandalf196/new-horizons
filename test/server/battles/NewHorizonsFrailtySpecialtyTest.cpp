@@ -14,6 +14,7 @@
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/entities/hero/CHero.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkRules.h"
 #include "../../../lib/modding/CModHandler.h"
@@ -146,7 +147,7 @@ protected:
 			ASSERT_TRUE(loaded->getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS).isNull());
 		}
 	}
-	void prepare(const std::string & actor = "core:cuthbert", int spellPower = 100)
+	void prepare(const std::string & actor = "core:cuthbert", int spellPower = 5)
 	{
 		const CreatureID archer(CreatureID::decode("core:archer"));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -170,7 +171,7 @@ protected:
 	}
 	void setPower(int spellPower)
 	{
-		// Frailty uses getEffectPower's raw Attribute, not generic damage's divisor.
+		// Points of the hero: Frailty reads the rating of 20 a point, not generic damage's divisor.
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER,
 			spellPower, ChangeValueMode::ABSOLUTE);
 	}
@@ -236,7 +237,7 @@ protected:
 		const auto mana = attackerSideHero->getManaAvailable();
 		const auto before = target->getDefense(false);
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 4);
 		expectMarker(target, 1600);
 		EXPECT_EQ(target->getDefense(false), before - target->unitType()->getBaseDefense() * 1600 / 10000);
 	}
@@ -262,7 +263,7 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, MirlandaDefaultStartAndPaidDefenseLoss) 
 TEST_F(NewHorizonsFrailtySpecialtyTest, MirlandaApprovedDefaultWitheringTouchForecastAndPaidLoss)
 {
 	fortressDevelopment = true;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:mirlanda", 50));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:mirlanda", 3));
 	ASSERT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:bulwarkOfTheMire"), MasteryLevel::ADVANCED);
 	ASSERT_EQ(attackerSideHero->getPerkSkillRank("new-horizons:shadowMagic"), MasteryLevel::BASIC);
 	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.witheringTouch"));
@@ -272,12 +273,12 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, MirlandaApprovedDefaultWitheringTouchFor
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, frailty().toSpell());
 	const auto mechanics = frailty().toSpell()->battleMechanics(&cast);
 	EXPECT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11500);
-	// floor(50 * 5 * 1.15 * 1.20) + fixed1000 + Withering500.
-	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1845);
+	// floor(3 * 20 * 5 * 1.15 * 1.20) + fixed1000 + Withering500.
+	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1914);
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
-	expectMarker(target, 1845);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 4);
+	expectMarker(target, 1914);
 }
 TEST_F(NewHorizonsFrailtySpecialtyTest, XsiDefaultStartAndPaidDefenseLoss) { expectNamedStart("core:xsi", SpellID::STONE_SKIN); }
 
@@ -305,12 +306,12 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, AenainFixedTermFloorAndPaidCumulativeCap
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:aenain"));
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100, 2000})
+	for(const auto power : {0, 1, 5, 100})
 	{
 		setPower(power);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, frailty().toSpell());
 		EXPECT_EQ(frailty().toSpell()->battleMechanics(&cast)->getFrailtyDefenseLossBasisPoints(),
-			std::min(2000, 1000 + 5 * power * 120 / 100));
+			std::min(2000, 1000 + 5 * heroAttributes::RATING_PER_POINT * power * 120 / 100));
 	}
 	for(int number = 1; number <= 4; ++number)
 	{
@@ -441,17 +442,17 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, FixedTermRankRationalFloorAndCastCapAreU
 	{
 		attackerSideHero->setSecSkillLevel(shadow, rank, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(spellcraft, rank, ChangeValueMode::ABSOLUTE);
-		setPower(7);
+		setPower(1);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, frailty().toSpell());
 		const auto mechanics = frailty().toSpell()->battleMechanics(&cast);
 		EXPECT_EQ(mechanics->getEmpowerSpellBonusPercent(), 0);
 		EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(),
-			1000 + 5LL * 7 * mechanics->getSpellPowerCoefficientBasisPoints() * 120 / 1'000'000);
+			1000 + 5LL * heroAttributes::RATING_PER_POINT * mechanics->getSpellPowerCoefficientBasisPoints() * 120 / 1'000'000);
 		setPower(0);
 		spells::BattleCast zero(battle(), attackerSideHero, spells::Mode::HERO, frailty().toSpell());
 		EXPECT_EQ(frailty().toSpell()->battleMechanics(&zero)->getFrailtyDefenseLossBasisPoints(), 1000);
 	}
-	setPower(2000);
+	setPower(100);
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL),
 		std::string(newHorizonsMagic::SHADOW_WITHERING_TOUCH_PERK)});
 	spells::BattleCast capped(battle(), attackerSideHero, spells::Mode::HERO, frailty().toSpell());

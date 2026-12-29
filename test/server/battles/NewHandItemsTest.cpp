@@ -11,6 +11,7 @@
 #include "../../../lib/spells/ItemGrimoire.h"
 #include "../../../lib/spells/MirrorScales.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
+#include "../../../lib/spells/SpellCostDiscount.h"
 #include "../../../server/battles/ItemRoundEffects.h"
 
 /// The new artifacts for the right and the left hand. Effects that share a rule are tested once for the rule.
@@ -48,7 +49,7 @@ protected:
 TEST_F(NewHandItemsTest, SickleDiscountsNatureAndHealing)
 {
 	wear("new-horizons:goldenSickle", ArtifactPosition::RIGHT_HAND);
-	const auto less = [](int full) { return (full * 85 + 99) / 100; };
+	const auto less = [](int full) { return spellCostDiscount::apply(full, 85); };
 	for(const auto * id : {"new-horizons:regeneration", "core:resurrection", "core:cure"})
 		EXPECT_EQ(cost(id), less(attackerSideHero->getListedSpellCost(spell(id)))) << id;
 	EXPECT_EQ(cost("core:fireball"), attackerSideHero->getListedSpellCost(spell("core:fireball")));
@@ -151,7 +152,7 @@ TEST_F(NewHandItemsTest, CenserEndsTheLongestHarmEachRound)
 TEST_F(NewHandItemsTest, DaggerTakesItsPriceFromTheLargestLivingStack)
 {
 	wear("new-horizons:ritualWaveDagger", ArtifactPosition::RIGHT_HAND);
-	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::COMBAT_MANA_BONUS), 20);
+	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::COMBAT_MANA_BONUS), 10);
 	auto * men = own("core:swordsman");
 	auto * dead = own("core:skeleton", 1);
 	auto * theirs = enemy("core:naga");

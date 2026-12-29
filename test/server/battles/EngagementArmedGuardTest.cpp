@@ -157,7 +157,7 @@ TEST_F(EngagementArmedGuardTest, VicariousRedemptionShieldsTheStruckUnitAndAComm
 	ASSERT_TRUE(attacker);
 	calm(attacker, defender);
 	using consecratedArms::Perk;
-	const consecratedArms::Policy communion{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 50, 100};
+	const consecratedArms::Policy communion{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 3, 5};
 	for(const auto * unit : {defender, ally})
 	{
 		auto prayer = consecratedArms::orderEffects(*battle(), BattleSide::DEFENDER, {unit->unitId()},

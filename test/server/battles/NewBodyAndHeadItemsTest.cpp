@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "ReworkedArtifactFixture.h"
 
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
+
 #include "../../../lib/battle/HeroCommandCoefficient.h"
 #include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/battle/ShootingRange.h"
@@ -17,7 +19,8 @@ protected:
 
 	int gainedPower(const char * id) const
 	{
-		return attackerSideHero->getEffectPower(spell(id)) - attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+		return attackerSideHero->getEffectPower(spell(id)) / heroAttributes::RATING_PER_POINT
+			- attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
 	}
 
 	int cost(const char * id) const { return battle()->battleGetSpellCost(spell(id), attackerSideHero); }
@@ -77,26 +80,26 @@ TEST_F(NewBodyAndHeadItemsTest, PricesOfSpells)
 	wasCast("core:cure");
 	EXPECT_GT(cost("core:bless"), 0);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:cinderDiadem")), ArtifactPosition::HEAD);
-	EXPECT_EQ(cost("core:fireball"), fire - 2);
+	EXPECT_EQ(cost("core:fireball"), fire - 1);
 }
 
 TEST_F(NewBodyAndHeadItemsTest, SpellPowerOfGroups)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("new-horizons:mitreOfQuietHours", ArtifactPosition::HEAD));
-	EXPECT_EQ(gainedPower("core:cure"), 15);
+	EXPECT_EQ(gainedPower("core:cure"), 3);
 	EXPECT_EQ(gainedPower("core:bless"), 0);
 	takeOff(ArtifactPosition::HEAD);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:circletOfTheGlade")), ArtifactPosition::HEAD);
-	EXPECT_EQ(gainedPower("new-horizons:summonTrolls"), 15);
+	EXPECT_EQ(gainedPower("new-horizons:summonTrolls"), 3);
 	EXPECT_EQ(gainedPower("core:cure"), 0);
 	takeOff(ArtifactPosition::HEAD);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:astrologerTurban")), ArtifactPosition::HEAD);
 	gameState()->day = 1;
-	EXPECT_EQ(gainedPower("core:bless"), 10) << "Light on the first day";
+	EXPECT_EQ(gainedPower("core:bless"), 2) << "Light on the first day";
 	EXPECT_EQ(gainedPower("core:curse"), 0);
 	gameState()->day = 7;
-	EXPECT_EQ(gainedPower("core:bless"), 5) << "every School on the seventh day";
-	EXPECT_EQ(gainedPower("core:curse"), 5);
+	EXPECT_EQ(gainedPower("core:bless"), 1) << "every School on the seventh day";
+	EXPECT_EQ(gainedPower("core:curse"), 1);
 }
 
 TEST_F(NewBodyAndHeadItemsTest, PlumedHelmMakesOrdersMoreEfficient)

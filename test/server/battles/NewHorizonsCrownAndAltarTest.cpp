@@ -217,7 +217,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	const auto first = spell.toSpell()->battleMechanics(&firstQuery);
 	EXPECT_EQ(first->getCrownAndAltarBonusPercent(friendly), 0);
 	EXPECT_EQ(first->getGuardianSpiritHitPoints(friendly), 50
-		+ first->scaleSpellPowerComponentWithCoefficientBasisPoints(14, 1, first->getSpellPowerCoefficientBasisPoints()));
+		+ first->scaleSpellPowerComponentWithCoefficientBasisPoints(280, 1, first->getSpellPowerCoefficientBasisPoints()));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
 			friendly->unitId(), ward->unitId())));
@@ -238,10 +238,10 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	ASSERT_EQ(second->getSpellPowerCoefficientBasisPoints(), 15950);
 	EXPECT_EQ(second->getCrownAndAltarBonusPercent(shooter), 0);
 	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(spell), 0);
-	const auto expected = 50 + second->scaleRecipientSpellPowerComponent(14, 1, friendly);
+	const auto expected = 50 + second->scaleRecipientSpellPowerComponent(280, 1, friendly);
 	EXPECT_EQ(second->getGuardianSpiritHitPoints(friendly), expected);
 	EXPECT_EQ(second->getGuardianSpiritHitPoints(shooter), 50
-		+ second->scaleSpellPowerComponentWithCoefficientBasisPoints(14, 1, second->getSpellPowerCoefficientBasisPoints()));
+		+ second->scaleSpellPowerComponentWithCoefficientBasisPoints(280, 1, second->getSpellPowerCoefficientBasisPoints()));
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast("new-horizons:guardianSpirit", friendly));
 	EXPECT_EQ(friendly->guardianSpiritHitPoints, expected);

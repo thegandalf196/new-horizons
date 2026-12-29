@@ -138,17 +138,14 @@ protected:
 		handler->newObject(object, PLAYER);
 		return dynamic_cast<CRewardableObject *>(gameState()->getObjInstance(object->id));
 	}
-	// The generated primary rewards multiply the original site units by five.
-	// Check that input, then author the historical points on this local object.
-	void captureStudySite(CRewardableObject & object)
+	void expectStudyPoints(const CRewardableObject & object) const
 	{
-		const int expected = object.ID == Obj::LIBRARY_OF_ENLIGHTENMENT ? 10 : 5;
-		for(auto & entry : object.configuration.info)
-			for(auto & value : entry.reward.primary)
+		const int expected = object.ID == Obj::LIBRARY_OF_ENLIGHTENMENT ? 2 : 1;
+		for(const auto & entry : object.configuration.info)
+			for(const auto & value : entry.reward.primary)
 				if(value != 0)
 				{
 					ASSERT_EQ(value, expected);
-					value /= 5;
 				}
 	}
 
@@ -185,10 +182,7 @@ TEST_F(NewHorizonsSwampSeerTest, GardenAndStarAcceptedVisitsMatchProjectionAndEa
 	{
 		auto * object = site(type);
 		ASSERT_NE(object, nullptr);
-		const auto & installed = firstReward(*object);
-		EXPECT_EQ(newHorizonsHeroes::projectedStudyPrimaryPoints(*tiva, installed, type), 5);
-		EXPECT_EQ(installed.calculateHeroExperience(tiva, true, type), 1500);
-		ASSERT_NO_FATAL_FAILURE(captureStudySite(*object));
+		ASSERT_NO_FATAL_FAILURE(expectStudyPoints(*object));
 		const auto & reward = firstReward(*object);
 		EXPECT_EQ(newHorizonsHeroes::projectedStudyPrimaryPoints(*tiva, reward, type), 1);
 		EXPECT_EQ(reward.calculateHeroExperience(tiva, true, type), 300);
@@ -210,7 +204,7 @@ TEST_F(NewHorizonsSwampSeerTest, LibraryCountsOnlyFourMagicalPointsAndRespectsOr
 	ASSERT_NO_FATAL_FAILURE(prepare(1));
 	auto * library = site(Obj::LIBRARY_OF_ENLIGHTENMENT);
 	ASSERT_NE(library, nullptr);
-	ASSERT_NO_FATAL_FAILURE(captureStudySite(*library));
+	ASSERT_NO_FATAL_FAILURE(expectStudyPoints(*library));
 	EXPECT_TRUE(library->getAvailableRewards(tiva, Rewardable::EEventType::EVENT_FIRST_VISIT).empty());
 	NK2AI::RewardEvaluator evaluator(nullptr);
 	EXPECT_FLOAT_EQ(evaluator.getSkillReward(library, tiva, NK2AI::HeroRole::MAIN), 8.0f);
@@ -275,7 +269,7 @@ TEST_F(NewHorizonsSwampSeerTest, SchoolChoiceValuesActualLastKnowledgeOptionWith
 	tiva->setPrimarySkill(PrimarySkill::KNOWLEDGE, maximum, ChangeValueMode::ABSOLUTE);
 	auto * school = site(Obj::SCHOOL_OF_MAGIC);
 	ASSERT_NE(school, nullptr);
-	ASSERT_NO_FATAL_FAILURE(captureStudySite(*school));
+	ASSERT_NO_FATAL_FAILURE(expectStudyPoints(*school));
 	const auto available = school->getAvailableRewards(tiva, Rewardable::EEventType::EVENT_FIRST_VISIT);
 	ASSERT_EQ(available.size(), 2);
 	const auto & power = school->configuration.info.at(available.front()).reward;
@@ -299,7 +293,7 @@ TEST_F(NewHorizonsSwampSeerTest, PaidSchoolChoiceAndRefusalPreservePaymentAndVis
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * school = site(Obj::SCHOOL_OF_MAGIC);
 	ASSERT_NE(school, nullptr);
-	ASSERT_NO_FATAL_FAILURE(captureStudySite(*school));
+	ASSERT_NO_FATAL_FAILURE(expectStudyPoints(*school));
 	const auto before = tiva->exp;
 	const auto gold = gameState()->getPlayerState(PLAYER)->resources[GameResID(GameResID::GOLD)];
 	handler->objectVisited(school, tiva);
@@ -342,7 +336,7 @@ TEST_F(NewHorizonsSwampSeerTest, StudyAIPriorityUsesSameAvailableSingleRewardAnd
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * garden = site(Obj::GARDEN_OF_REVELATION);
 	ASSERT_NE(garden, nullptr);
-	ASSERT_NO_FATAL_FAILURE(captureStudySite(*garden));
+	ASSERT_NO_FATAL_FAILURE(expectStudyPoints(*garden));
 	NK2AI::RewardEvaluator evaluator(nullptr);
 	const auto before = tiva->exp;
 	const auto knowledge = tiva->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE);
@@ -359,7 +353,7 @@ TEST_F(NewHorizonsSwampSeerTest, HistorianCustomStudyComponentStaysSeparateFromO
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * garden = site(Obj::GARDEN_OF_REVELATION);
 	ASSERT_NE(garden, nullptr);
-	ASSERT_NO_FATAL_FAILURE(captureStudySite(*garden));
+	ASSERT_NO_FATAL_FAILURE(expectStudyPoints(*garden));
 	auto & reward = garden->configuration.info.front().reward;
 	reward.heroExperience = 1000;
 	reward.primaryExperienceReward = true;

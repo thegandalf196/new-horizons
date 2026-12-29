@@ -196,7 +196,7 @@ TEST_F(NewHorizonsFrailtyTest, RegistersLevelTwoSpellAndReplacesWeaknessOnlyForN
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(rules, frailty));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, frailty), 2);
-	EXPECT_EQ(newHorizonsMagic::spellCost(rules, frailty, MasteryLevel::NONE), 8);
+	EXPECT_EQ(newHorizonsMagic::spellCost(rules, frailty, MasteryLevel::NONE), 4);
 
 	const SpellID weakness(SpellID::WEAKNESS);
 	ASSERT_NE(weakness, SpellID::NONE);

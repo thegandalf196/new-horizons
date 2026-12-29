@@ -266,13 +266,13 @@ TEST_F(NewHorizonsWisdomRevisionTest, MysticismDoublesDayStartRecoveryUpToCapaci
 	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 100);
 }
 
-TEST_F(NewHorizonsWisdomRevisionTest, ConservationUsesActualGrossSpendFloorAndTwentyPointCap)
+TEST_F(NewHorizonsWisdomRevisionTest, ConservationUsesActualGrossSpendFloorAndTenPointCap)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.intelligence", "new-horizons:wisdom.manaConservation"));
 	setTestSpellPointTotal(attackerSideHero, 1);
 	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 4), 0);
 	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 9), 1);
-	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 101), 20);
+	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 101), 10);
 	setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit() - 1);
 	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 101), 1);
 }

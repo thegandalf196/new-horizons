@@ -29,14 +29,14 @@ TEST_F(ReworkedArmorAndAmmunitionTest, CrownOfTheSupremeMagiLendsManaForTheBattl
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:crownOfTheSupremeMagi", ArtifactPosition::HEAD));
 	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), 0);
-	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).additionalMana, battle()->getSide(BattleSide::DEFENDER).additionalMana + 20);
+	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).additionalMana, battle()->getSide(BattleSide::DEFENDER).additionalMana + 10);
 }
 
 TEST_F(ReworkedArmorAndAmmunitionTest, ThunderHelmetServesAirAndKnowledge)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:thunderHelmet", ArtifactPosition::HEAD));
 	const auto * target = enemy("core:marksman");
-	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), 10);
+	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), 1);
 	EXPECT_EQ(gained(PrimarySkill::SPELL_POWER), 0);
 	EXPECT_EQ(spellDamage("core:lightningBolt", attackerSideHero, target), 1150);
 	EXPECT_EQ(spellDamage("core:fireball", attackerSideHero, target), 1000);
@@ -103,8 +103,8 @@ TEST_F(ReworkedArmorAndAmmunitionTest, BrimstoneDampensFireOfBothHeroes)
 TEST_F(ReworkedArmorAndAmmunitionTest, TitansCuirassTradesKnowledgeForDefense)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:titansCuirass", ArtifactPosition::TORSO));
-	EXPECT_EQ(gained(PrimarySkill::DEFENSE), 15);
-	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), -10);
+	EXPECT_EQ(gained(PrimarySkill::DEFENSE), 2);
+	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), -1);
 	EXPECT_EQ(gained(PrimarySkill::SPELL_POWER), 0);
 	EXPECT_EQ(own("core:archangel", 1)->getMaxHealth() * 10, enemy("core:archangel", 1)->getMaxHealth() * 11);
 	EXPECT_EQ(own("core:cavalier")->getMaxHealth(), enemy("core:cavalier")->getMaxHealth());
@@ -180,8 +180,8 @@ TEST_F(ReworkedArmorAndAmmunitionTest, NecklaceOfDragonteethPiercesMagicResistan
 TEST_F(ReworkedArmorAndAmmunitionTest, CrownOfDragontoothMultipliesOwnMagic)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:crownOfDragontooth", ArtifactPosition::HEAD));
-	EXPECT_EQ(gained(PrimarySkill::SPELL_POWER), 15);
-	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), 15);
+	EXPECT_EQ(gained(PrimarySkill::SPELL_POWER), 2);
+	EXPECT_EQ(gained(PrimarySkill::KNOWLEDGE), 2);
 	EXPECT_EQ(gainedAttack(), 0);
 }
 
