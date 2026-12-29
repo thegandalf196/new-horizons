@@ -12,7 +12,9 @@
 #include "TownVisits.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/IGameSettings.h"
+#include "../../lib/entities/ResourceTypeHandler.h"
 #include "../../lib/entities/faction/CTown.h"
+#include "../../lib/GameLibrary.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
@@ -242,6 +244,33 @@ std::vector<BuildingID> missingFor(const CGTownInstance & town, BuildingID goal)
 		[&](const BuildingID & id){ return town.hasBuilt(id); });
 }
 
+/// The dwellings the town may still get, unless something they require is forbidden to it.
+std::vector<BuildOrder::Dwelling> readDwellings(const CGTownInstance & town, const BuildOrder & order)
+{
+	std::vector<BuildOrder::Dwelling> dwellings;
+	for(BuildingID id = BuildingID::DWELL_LVL_1; id <= BuildingID::DWELL_LVL_7; id.advance(1))
+	{
+		if(town.hasBuilt(id) || !town.getTown()->buildings.contains(id))
+			continue;
+		BuildOrder::Dwelling way{id, missingFor(town, id), {}, false};
+		if(!vstd::contains(way.steps, id))
+			way.steps.push_back(id);
+		const bool possible = std::ranges::all_of(way.steps, [&](const BuildingID & step)
+		{
+			const auto entry = std::ranges::find_if(order.entries, [&](const auto & each) { return each.wish.id == step; });
+			if(entry == order.entries.end() || (entry->state != EBuildingState::ALLOWED && entry->state != EBuildingState::PREREQUIRES
+				&& entry->state != EBuildingState::CANT_BUILD_TODAY))
+				return false;
+			way.price += entry->cost;
+			way.builtToday = way.builtToday || entry->state == EBuildingState::CANT_BUILD_TODAY;
+			return true;
+		});
+		if(possible)
+			dwellings.push_back(std::move(way));
+	}
+	return dwellings;
+}
+
 BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 {
 	BuildOrder order;
@@ -260,6 +289,8 @@ BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 		order.entries.push_back({{id, match ? match->buildingPriority(id, towardsHall, usual) : usual, towardsHall}, town.getBuildingCost(id), state,
 			building->mode == CBuilding::BUILD_GRAIL});
 	}
+	if(match)
+		order.dwellings = readDwellings(town, order);
 	if(order.hall == BuildingID::NONE)
 		return order;
 	if(steps.empty()) steps.push_back(order.hall);
@@ -274,6 +305,21 @@ BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 	return order;
 }
 
+/// Ranks of what a dwelling that is saved for requires: behind the steps towards a hall, and before them once it cannot wait.
+constexpr int dwellingStep = 115;
+constexpr int urgentStep = 140;
+
+/// Whether paying `cost` leaves the stock that is held for a dwelling, and the gold for a hall.
+bool leaves(const ResourceSet & cost, const ResourceSet & treasury, const ResourceSet & held, int reserve)
+{
+	auto kept = held;
+	kept[GameResID::GOLD] += reserve;
+	return std::ranges::all_of(LIBRARY->resourceTypeHandler->getAllObjects(), [&](const GameResID & resource)
+	{
+		return cost[resource] <= 0 || cost[resource] <= treasury[resource] - kept[resource];
+	});
+}
+
 /// Every structure of the build order the town may consider today, with its rank and state.
 template<typename Visitor>
 void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger, Visitor && visit)
@@ -285,7 +331,12 @@ void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, TownL
 		if(entry.grail && (!town.getVisitingHero() || !town.getVisitingHero()->hasArt(ArtifactID::GRAIL))) continue;
 		// While the next step towards a hall is being saved for, nothing else may spend its gold.
 		if(!entry.wish.towardsHall && reserve > 0 && entry.cost[GameResID::GOLD] > spare) continue;
-		visit(entry.wish, entry.state == EBuildingState::ALLOWED && !entry.cost.canBeAfforded(treasury)
+		auto wish = entry.wish;
+		if(const auto & goal = ledger.goal; goal && goal->includes(town, wish.id))
+			wish.priority = std::max(wish.priority, goal->urgent ? urgentStep : dwellingStep);
+		else if(goal && (!wish.towardsHall || goal->urgent) && !leaves(entry.cost, treasury, goal->held, wish.towardsHall ? 0 : reserve))
+			continue;
+		visit(wish, entry.state == EBuildingState::ALLOWED && !entry.cost.canBeAfforded(treasury)
 			? EBuildingState::NO_RESOURCES : entry.state);
 	}
 }
@@ -410,7 +461,8 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 {
 	const int savings = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb,ledger);
 	// Troops that open the way to more land pay sooner than the hall does.
-	const int kept = spending == Spending::POWER ? static_cast<int>(savings * adventureSettings().goals.shortHallShare) : savings;
+	const int kept = (spending == Spending::POWER ? static_cast<int>(savings * adventureSettings().goals.shortHallShare) : savings)
+		+ (ledger.goal ? ledger.goal->held[GameResID::GOLD] : 0);
 	for(const auto * town : cb.getTownsInfo())
 	{
 		// Troops hired today still stand on the walls when the enemy comes; a new building does not.
@@ -435,7 +487,7 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 		const auto construct = [&]
 		{
 			// A structure held up only by resources is traded for first, then built in the same turn.
-			return (!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger))
+			return (!attempts.contains({town->id,-3}) && (tradeForBuilding(cb,*town,reserve,attempts,ledger) || tradeForDwelling(cb,*town,savings,attempts,ledger)))
 				|| build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id));
 		};
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.

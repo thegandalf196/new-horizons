@@ -300,7 +300,12 @@ bool HorizonsAI::developTowns()
 		return false;
 	settledTowns.clear();
 	const int reserve = horizons::hallReserve(*cb, ledger);
-	strategy.saveForHall(reserve);
+	auto goal = horizons::dwellingGoal(*cb, ledger, reserve);
+	if(goal && (!ledger.goal || ledger.goal->town != goal->town || ledger.goal->dwelling != goal->dwelling))
+		logAi->debug("HorizonsAI town %d saves for dwelling %d: %d steps in %d days%s, holding %s", goal->town->id.getNum(), goal->dwelling.getNum(),
+			static_cast<int>(goal->steps.size()), goal->days, goal->urgent ? " at the latest" : "", goal->held.toString());
+	ledger.goal = std::move(goal);
+	strategy.saveForHall(reserve + (ledger.goal ? ledger.goal->held[GameResID::GOLD] : 0));
 	horizons::TownNeeds needs;
 	needs.troopsFirst = strategy.match() && strategy.match()->troopsFirst();
 	for(const auto & [town, invasion] : strategy.threats().invasions())

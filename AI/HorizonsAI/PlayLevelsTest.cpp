@@ -35,6 +35,8 @@ TEST(HorizonsPlayLevels, theKingPlaysAtFullAbility)
 	EXPECT_EQ(king.lossShare, 0.41);
 	EXPECT_EQ(king.tournamentGuardRatio, 0.6);
 	EXPECT_EQ(king.tournamentRivalRatio, 0.7);
+	EXPECT_EQ(king.dwellingDays, 14);
+	EXPECT_TRUE(king.tradesAhead);
 	EXPECT_EQ(king.urgentShare, 0.5);
 	EXPECT_EQ(king.exposure, 0.6);
 	EXPECT_TRUE(king.waits);
@@ -61,6 +63,8 @@ TEST(HorizonsPlayLevels, noPieceDoesMoreThanTheOneAboveIt)
 		EXPECT_LE(lower.attackDays, higher.attackDays);
 		EXPECT_LE(lower.tournamentGuardRatio, higher.tournamentGuardRatio);
 		EXPECT_LE(lower.tournamentRivalRatio, higher.tournamentRivalRatio);
+		EXPECT_LE(lower.dwellingDays, higher.dwellingDays);
+		EXPECT_LE(lower.tradesAhead, higher.tradesAhead);
 		EXPECT_GE(lower.urgentShare, higher.urgentShare);
 		EXPECT_LE(lower.exposure, higher.exposure);
 		EXPECT_LE(lower.waits, higher.waits);

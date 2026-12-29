@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "../../test/StdInc.h"
 #include "AdventurePlanner.h"
+#include "DwellingGoal.h"
 #include "Reinforcements.h"
 #include "GuardForecast.h"
 #include "Marketplace.h"
@@ -427,6 +428,33 @@ TEST_F(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
 	EXPECT_EQ(sold(plan,GameResID::ORE), 10) << "only the ore beyond both structures";
 	EXPECT_EQ(sold(plan,GameResID::GEMS), 35);
 	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the reserved gold stays";
+}
+
+TEST_F(HorizonsMarketplace, aPartIsTradedOnlyForWhatIsSavedFor)
+{
+	// Thirty spare ore buy three of the eight wood.
+	const auto treasury = stock(2,40,0,5000);
+	const auto cost = stock(10,10,0,5000);
+	EXPECT_TRUE(horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket).empty());
+	const auto plan = horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket, true);
+	EXPECT_EQ(bought(plan,GameResID::WOOD), 3);
+	EXPECT_EQ(sold(plan,GameResID::ORE), 30);
+	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the gold is part of the price";
+}
+
+TEST_F(HorizonsMarketplace, savingLeavesWhatIncomeBringsInTime)
+{
+	const auto income = stock(1,0,0,1000);
+	const auto bill = [&](int) { return stock(5,10,0,6000); };
+	const auto never = [](const ResourceSet &, const ResourceSet &) { return false; };
+	EXPECT_EQ(horizons::firstPayableDay(stock(2,10,0,2000), income, 1, 10, bill, never), 4) << "4000 gold are missing";
+	EXPECT_EQ(horizons::firstPayableDay(stock(2,10,0,9000), income, 0, 10, bill, never), 3) << "three wood are missing";
+	EXPECT_FALSE(horizons::firstPayableDay(stock(2,10,0,2000), income, 1, 3, bill, never));
+	EXPECT_FALSE(horizons::firstPayableDay(stock(2,9,0,2000), income, 1, 10, bill, never)) << "nothing brings ore";
+	const auto held = horizons::heldBack(stock(5,10,0,6000), income, 4);
+	EXPECT_EQ(held[GameResID::WOOD], 1);
+	EXPECT_EQ(held[GameResID::ORE], 10);
+	EXPECT_EQ(held[GameResID::GOLD], 2000);
 }
 
 TEST_F(HorizonsMarketplace, spareStockIsSoldForMissingGold)

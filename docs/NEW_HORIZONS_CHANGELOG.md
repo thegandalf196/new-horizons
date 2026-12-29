@@ -34,6 +34,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The Monster strength buttons of a random map say what each choice does.** A right-click tells which treasures
   are guarded and how strong the guards are compared with Normal.
 
+- **In a Tournament the computer saves for its next dwelling.** When one can stand before the fight, its towns no longer spend
+  that Gold and those resources on lesser buildings, and trade surplus towards it over several days. The higher the
+  chess piece, the further ahead it saves; the Pawn builds what it can pay today, as before.
+
 ## 0.97.0-beta.4 — Released 2026-12-29
 
 A Two-Step Lobby, Three Difficulty Choices and Tournaments on Random Maps

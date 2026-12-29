@@ -34,6 +34,8 @@
 				"lossShare" : { "type" : "number", "minimum" : 0 },
 				"tournamentGuardRatio" : { "type" : "number", "minimum" : 0.1, "maximum" : 1 },
 				"tournamentRivalRatio" : { "type" : "number", "minimum" : 0.1, "maximum" : 1 },
+				"dwellingDays" : { "type" : "integer", "minimum" : 0 },
+				"tradesAhead" : { "type" : "boolean" },
 				"urgentShare" : { "type" : "number", "minimum" : 0 },
 				"exposure" : { "type" : "number", "minimum" : 0 },
 				"waits" : { "type" : "boolean" },
@@ -45,7 +47,7 @@
 	"properties" : {
 		"king" : {
 			"allOf" : [ { "$ref" : "#/definitions/piece" } ],
-			"required" : [ "heroTargets", "heroesPerTown", "secondArmy", "routeDays", "followUps", "hallDays", "caravanDays", "acceptRatio", "playerRatio", "attackDays", "lossShare", "tournamentGuardRatio", "tournamentRivalRatio", "urgentShare", "exposure", "waits", "blocksShooters", "heroActionShare" ]
+			"required" : [ "heroTargets", "heroesPerTown", "secondArmy", "routeDays", "followUps", "hallDays", "caravanDays", "acceptRatio", "playerRatio", "attackDays", "lossShare", "tournamentGuardRatio", "tournamentRivalRatio", "dwellingDays", "tradesAhead", "urgentShare", "exposure", "waits", "blocksShooters", "heroActionShare" ]
 		},
 		"queen" : { "$ref" : "#/definitions/piece" },
 		"rook" : { "$ref" : "#/definitions/piece" },

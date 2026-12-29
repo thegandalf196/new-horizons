@@ -34,6 +34,11 @@
 		// hero's army from which on waiting troops are fetched at once.
 		"tournamentGuardRatio" : 0.6,
 		"tournamentRivalRatio" : 0.7,
+		// There the towns save for the next dwelling when it can stand, with its first creatures paid, within so many days and
+		// before the fight. Troops that wait already are paid first. 0: a town builds what it can pay today. "tradesAhead"
+		// says whether surplus is traded towards that dwelling before all of it can be had.
+		"dwellingDays" : 14,
+		"tradesAhead" : true,
 		"urgentShare" : 0.5,
 		// In battle: how much the enemy's answer counts against a move or an attack.
 		"exposure" : 0.6,
@@ -45,6 +50,7 @@
 	},
 	"queen" : {
 		"followUps" : 4,
+		"dwellingDays" : 10,
 		"playerRatio" : 0.9,
 		"attackDays" : 6
 	},
@@ -62,6 +68,8 @@
 		"attackDays" : 5,
 		"tournamentGuardRatio" : 0.55,
 		"tournamentRivalRatio" : 0.65,
+		"dwellingDays" : 7,
+		"tradesAhead" : false,
 		"urgentShare" : 0.7,
 		"exposure" : 0.4,
 		"heroActionShare" : 0.02
@@ -82,6 +90,8 @@
 		"attackDays" : 3,
 		"tournamentGuardRatio" : 0.5,
 		"tournamentRivalRatio" : 0.6,
+		"dwellingDays" : 4,
+		"tradesAhead" : false,
 		"urgentShare" : 1,
 		"exposure" : 0.2,
 		"waits" : false,
@@ -104,6 +114,8 @@
 		"attackDays" : 2,
 		"tournamentGuardRatio" : 0.4,
 		"tournamentRivalRatio" : 0.5,
+		"dwellingDays" : 0,
+		"tradesAhead" : false,
 		"urgentShare" : 1,
 		"exposure" : 0,
 		"waits" : false,

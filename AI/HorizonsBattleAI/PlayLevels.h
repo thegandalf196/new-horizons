@@ -24,6 +24,8 @@ struct DLL_LINKAGE PlayLevel
 	double attackDays = 0;         ///< an enemy town or hero further away is left alone
 	double lossShare = 0;          ///< scales the projected loss to the loss measured in headless games
 	double tournamentGuardRatio = 0, tournamentRivalRatio = 0; ///< in place of `acceptRatio` in Tournament mode
+	int dwellingDays = 0;          ///< there, how far ahead the towns save for a dwelling; 0 builds what can be paid today
+	bool tradesAhead = false;      ///< and trade part of the way towards it
 	double urgentShare = 0;        ///< there, troops worth this share of the hero's army are fetched at once
 
 	double exposure = 0;           ///< weight of the enemy's answer to a move or an attack in battle

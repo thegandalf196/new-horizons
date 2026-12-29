@@ -2,11 +2,14 @@
 #include "../../test/StdInc.h"
 #include "AdventurePlanner.h"
 #include "GuardForecast.h"
+#include "DwellingGoal.h"
 #include "MatchPlan.h"
+#include "TownPlan.h"
 #include "RewardRows.h"
 #include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "SystemsFixture.h"
+#include "../../lib/CPlayerState.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjects/CGCreature.h"
@@ -211,4 +214,34 @@ TEST_F(HorizonsMatchPlan, theHeroFetchesItsTroopsInTimeForTheFight)
 	EXPECT_TRUE(strategy.match()->muster(*cb, *hero, strategy, int3(12, 60, 0))) << "it would come back from there too late";
 	EXPECT_FALSE(days.contains(1)) << "there is time for other things";
 	EXPECT_FALSE(days.contains(11)) << "it would come too late";
+}
+
+/// A dwelling that can stand before the fight is saved for: nothing else may spend what it needs.
+TEST_F(HorizonsMatchPlan, theTownsSaveForADwellingInTimeForTheFight)
+{
+	schedule({14, 28, 42});
+	const auto cb = play(realm());
+	auto & treasury = gameState()->getPlayerState(owner)->resources;
+	for(const auto resource : {GameResID::WOOD, GameResID::ORE, GameResID::MERCURY, GameResID::SULFUR, GameResID::CRYSTAL, GameResID::GEMS})
+		treasury[resource] = 30;
+	treasury[GameResID::GOLD] = 30000;
+	const auto goalOn = [&](int day)
+	{
+		gameState()->day = day;
+		horizons::TownLedger ledger;
+		return horizons::dwellingGoal(*cb, ledger, 0);
+	};
+	const auto goal = goalOn(1);
+	ASSERT_TRUE(goal);
+	EXPECT_TRUE(goal->includes(*goal->town, goal->dwelling));
+	EXPECT_FALSE(goal->town->hasBuilt(goal->dwelling));
+	EXPECT_GE(goal->days + 1, static_cast<int>(goal->steps.size())) << "a town builds once a day";
+	EXPECT_LE(goal->days, 11) << "the hero still has to fetch the creatures";
+	EXPECT_FALSE(goalOn(13)) << "too late for this fight";
+	gameState()->getStartInfo()->savedBeforeChoices = false; // such a match plays at full ability
+	gameState()->getStartInfo()->difficulty = static_cast<ui8>(EComputerPlay::PAWN);
+	EXPECT_FALSE(goalOn(1)) << "the Pawn builds what it can pay today";
+	gameState()->getStartInfo()->difficulty = static_cast<ui8>(EComputerPlay::KING);
+	gameState()->tournamentMatch.reset();
+	EXPECT_FALSE(goalOn(1)) << "only a fight on a fixed day sets a date";
 }
