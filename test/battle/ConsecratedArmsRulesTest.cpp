@@ -10,9 +10,11 @@
 namespace
 {
 using namespace consecratedArms;
+constexpr std::array<int, 4> RANK_FAITH{0, 0, 3, 5};
+constexpr int FERVENT_FAITH = 5;
 Policy withPerk(Perk perk, int rank = 3)
 {
-	return {rank, static_cast<uint16_t>(perk), (rank - 1) * 50, 100};
+	return {rank, static_cast<uint16_t>(perk), RANK_FAITH.at(rank), FERVENT_FAITH};
 }
 }
 
@@ -20,27 +22,27 @@ TEST(ConsecratedArmsRules, FlatRankFaithDoesNotChangeDuration)
 {
 	for(int rank = 1; rank <= 3; ++rank)
 	{
-		EXPECT_EQ(potencyFaith(200, Policy{rank, 0, (rank - 1) * 50, 100}), 200 + (rank - 1) * 50);
-		EXPECT_EQ(duration(200, Policy{rank}), 3);
-		EXPECT_EQ(potencyFaith(200, withPerk(Perk::FERVENT_INVOCATION, rank)), 300 + (rank - 1) * 50);
-		EXPECT_EQ(duration(200, withPerk(Perk::FERVENT_INVOCATION, rank)), 3);
+		EXPECT_EQ(potencyFaith(10, Policy{rank, 0, RANK_FAITH.at(rank), FERVENT_FAITH}), 10 + RANK_FAITH.at(rank));
+		EXPECT_EQ(duration(10, Policy{rank}), 3);
+		EXPECT_EQ(potencyFaith(10, withPerk(Perk::FERVENT_INVOCATION, rank)), 10 + FERVENT_FAITH + RANK_FAITH.at(rank));
+		EXPECT_EQ(duration(10, withPerk(Perk::FERVENT_INVOCATION, rank)), 3);
 	}
 }
 
 TEST(ConsecratedArmsRules, InitialReferencesAndCaps)
 {
-	const std::array<int, 3> faith{100, 200, 400};
+	const std::array<int, 3> faith{5, 10, 20};
 	const std::array<int, 3> attributes{1, 2, 3};
 	for(size_t index = 0; index < faith.size(); ++index)
 	{
 		const auto result = values(faith[index], Policy{1}, 1);
 		EXPECT_EQ(result.attributes, attributes[index]);
-		EXPECT_EQ(result.retaliationReductionBP, 2000 + 10 * faith[index]);
-		// Steadfast Soul: Magic Resistance min(25, 10 + 0.05 x Faith).
-		EXPECT_EQ(result.resistanceBP, std::min(2500, 1000 + 5 * faith[index]));
-		EXPECT_EQ(result.redemptionConversionBP, 1000 + 10 * faith[index]);
-		EXPECT_EQ(result.casualtyCeilingBP, 7000 - 5 * faith[index]);
-		EXPECT_EQ(result.judgmentBP, 500 + 5 * faith[index]);
+		EXPECT_EQ(result.retaliationReductionBP, 2000 + 200 * faith[index]);
+		// Steadfast Soul: Magic Resistance min(25, 10 + Faith).
+		EXPECT_EQ(result.resistanceBP, std::min(2500, 1000 + 100 * faith[index]));
+		EXPECT_EQ(result.redemptionConversionBP, 1000 + 200 * faith[index]);
+		EXPECT_EQ(result.casualtyCeilingBP, 7000 - 100 * faith[index]);
+		EXPECT_EQ(result.judgmentBP, 500 + 100 * faith[index]);
 	}
 	const auto capped = values(std::numeric_limits<int>::max(), Policy{3}, 6);
 	EXPECT_EQ(capped.attributes, 3);
@@ -53,10 +55,10 @@ TEST(ConsecratedArmsRules, InitialReferencesAndCaps)
 
 TEST(ConsecratedArmsRules, DurationUsesThresholdsAndEnduringAfterCap)
 {
-	EXPECT_EQ(duration(149, Policy{1}), 2);
-	EXPECT_EQ(duration(150, Policy{1}), 3);
-	EXPECT_EQ(duration(299, Policy{1}), 3);
-	EXPECT_EQ(duration(300, Policy{1}), 4);
+	EXPECT_EQ(duration(7, Policy{1}), 2);
+	EXPECT_EQ(duration(8, Policy{1}), 3);
+	EXPECT_EQ(duration(15, Policy{1}), 3);
+	EXPECT_EQ(duration(16, Policy{1}), 4);
 	EXPECT_EQ(duration(10000, withPerk(Perk::ENDURING_PRAYER)), 5);
 	EXPECT_EQ(duration(0, withPerk(Perk::ENDURING_PRAYER)), 3);
 }

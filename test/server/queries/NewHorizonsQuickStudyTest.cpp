@@ -13,6 +13,7 @@
 #include "../../HeroLevelUpTestReplies.h"
 
 #include <gtest/gtest.h>
+#include <numeric>
 
 #include "../battles/FullGameSnapshotTypes.h"
 #include "../../../lib/GameConstants.h"

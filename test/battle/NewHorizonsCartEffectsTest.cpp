@@ -45,11 +45,11 @@ TEST(NewHorizonsCartEffects, PrismSuppressesOnlyTheVulnerabilityBonus)
 TEST(NewHorizonsCartEffects, ReliquarySoulsAreCappedByBattleStartSpellPower)
 {
 	using namespace newHorizonsCartEffects;
-	EXPECT_EQ(reliquarySpellPower(30, 140, 60), 60);
-	EXPECT_EQ(reliquarySpellPower(30, 140, 0), 30);
-	EXPECT_EQ(reliquarySpellPower(100, 140, 60), 140);
-	EXPECT_EQ(reliquarySpellPower(100, 140, 0), 70);
-	EXPECT_EQ(reliquarySpellPower(0, 140, 60), 0);
+	EXPECT_EQ(reliquarySpellPower(30, 7, 60), 3);
+	EXPECT_EQ(reliquarySpellPower(30, 7, 0), 1);
+	EXPECT_EQ(reliquarySpellPower(150, 7, 60), 7);
+	EXPECT_EQ(reliquarySpellPower(100, 7, 0), 4);
+	EXPECT_EQ(reliquarySpellPower(0, 7, 60), 0);
 	EXPECT_EQ(reliquarySpellPower(std::numeric_limits<int>::max(), std::numeric_limits<int>::max(), std::numeric_limits<int>::max()),
 		std::numeric_limits<int>::max());
 }

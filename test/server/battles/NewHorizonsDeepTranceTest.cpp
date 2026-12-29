@@ -68,7 +68,7 @@ protected:
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.mysticism"});
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		SetSecSkill rank;
 		rank.id = attackerSideHero->id;
 		rank.which = SecondarySkill(SecondarySkill::decode("new-horizons:wisdom"));

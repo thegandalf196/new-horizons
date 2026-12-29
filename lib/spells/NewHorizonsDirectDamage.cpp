@@ -42,6 +42,7 @@ int64_t DirectDamageFormula::evaluateBasisPoints(int32_t effectPower, int32_t di
 	// Also check directly constructed DTOs. Negative damage is not healing.
 	if(base < 0 || base > MAX_DIRECT_DAMAGE_PARAMETER || powerCoefficient < 0
 		|| powerCoefficient > MAX_DIRECT_DAMAGE_PARAMETER || effectPower < 0 || divisor <= 0
+		|| divisor > std::numeric_limits<int32_t>::max() / heroAttributes::POWER_STEPS_PER_POINT
 		|| coefficientBasisPoints < 0 || coefficientBasisPoints > 100000
 		|| empowerSpellBonusPercent < 0 || empowerSpellBonusPercent > 1000
 		|| (damageSpecialtyPercent != 0 && damageSpecialtyPercent != 15))
