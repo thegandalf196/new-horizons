@@ -23,6 +23,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Orcs under Jabarkas count as melee troops everywhere.** The creature window of the army no longer
   lists shots and item effects for ranged attacks for them, and the computer no longer buys or
   chooses things for shooters on their account.
+- **A creature under Berserk no longer loses its turn when parasites hatch.** It chose its attack before
+  the flies burst from the dead. When they took the hex it was going to, the attack was refused.
+  It now chooses once they are there.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

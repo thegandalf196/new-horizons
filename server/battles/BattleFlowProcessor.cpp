@@ -1056,6 +1056,13 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 		if(!currentBerserker)
 			return true;
 
+		// What happens at the start of an activation can change the battlefield, as when parasites hatch
+		// beside the dead. Begin first and choose from what is there then, as Confusion does.
+		if(!beginAutomaticActivation(battle, currentBerserker))
+		{
+			removeCompletedBerserkActivation();
+			return true;
+		}
 		const auto candidates = battle.getBerserkForcedActions(currentBerserker);
 		// Inspection and AI projection enumerate ties without consuming RNG.
 		// Only the authoritative activation chooses the actual target.
@@ -1065,7 +1072,7 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 		if(forcedAction.type == EActionType::NO_ACTION)
 		{
 			removeFrenziedCurseBonus();
-			if(makeStackDoNothing(battle, currentBerserker))
+			if(owner->makeAutomaticBattleAction(battle, BattleAction::makeNoAction(currentBerserker)))
 				removeCompletedBerserkActivation();
 			return true;
 		}
@@ -1086,7 +1093,7 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 			rangeAttack.side = unitSide;
 			rangeAttack.stackNumber = unitID;
 			rangeAttack.aimToUnit(forcedAction.target);
-			if(makeAutomaticAction(battle, currentBerserker, rangeAttack))
+			if(owner->makeAutomaticBattleAction(battle, rangeAttack))
 				removeCompletedBerserkActivation();
 		}
 		else if (forcedAction.type == EActionType::WALK_AND_ATTACK)
@@ -1097,7 +1104,7 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 			meleeAttack.stackNumber = unitID;
 			meleeAttack.aimToHex(forcedAction.position);
 			meleeAttack.aimToUnit(forcedAction.target);
-			if(makeAutomaticAction(battle, currentBerserker, meleeAttack))
+			if(owner->makeAutomaticBattleAction(battle, meleeAttack))
 				removeCompletedBerserkActivation();
 		} else if (forcedAction.type == EActionType::WALK)
 		{
@@ -1106,13 +1113,13 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 			movement.side = unitSide;
 			movement.stackNumber = unitID;
 			movement.aimToHex(forcedAction.position);
-			if(makeAutomaticAction(battle, currentBerserker, movement))
+			if(owner->makeAutomaticBattleAction(battle, movement))
 				removeCompletedBerserkActivation();
 		}
 		else
 		{
 			removeFrenziedCurseBonus();
-			if(makeStackDoNothing(battle, currentBerserker))
+			if(owner->makeAutomaticBattleAction(battle, BattleAction::makeNoAction(currentBerserker)))
 				removeCompletedBerserkActivation();
 		}
 		return true;
