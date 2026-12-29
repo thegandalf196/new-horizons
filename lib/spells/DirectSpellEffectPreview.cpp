@@ -9,6 +9,7 @@
 #include "NewHorizonsShadowMagnitudes.h"
 #include "NewHorizonsImplosion.h"
 #include "ConditionalSpellEffectPreview.h"
+#include "ISpellMechanics.h"
 #include "../mapObjects/CGHeroInstance.h"
 namespace newHorizonsMagic
 {

@@ -56,8 +56,8 @@ TEST(AcademySpecialtyRules, ShippedTableCapturesEveryRow)
 	EXPECT_FALSE(rules.practiceMakesPerfect) << "Retired for Spell Sculptor";
 	EXPECT_EQ(rules.stormLord->chainLightningLevel, 10);
 	EXPECT_EQ(rules.inexhaustibleKnowledge->minimumMana, 1);
-	EXPECT_EQ(rules.sageOfTheAges->spellPowerPerLevel, 2);
-	EXPECT_EQ(rules.sageOfTheAges->knowledgePerLevel, 2);
+	EXPECT_EQ(rules.sageOfTheAges->levelStep, 6);
+	EXPECT_EQ(rules.sageOfTheAges->perStep, (std::array<int, 4>{0, 0, 1, 1}));
 }
 
 TEST(AcademySpecialtyRules, LevelScalingFollowsTheTable)
@@ -143,7 +143,7 @@ TEST(AcademySpecialtyRules, MalformedRowsAreRejected)
 	rejects("inexhaustibleKnowledge", "manaPermille", 0);
 	rejects("inexhaustibleKnowledge", "minimumMana", -1);
 	rejects("focusMagicSpecialty", "rangedPermillePerLevel", -1);
-	rejects("sageOfTheAges", "spellPowerPerLevel", 11);
+	rejects("sageOfTheAges", "levelStep", 0);
 	auto extra = academyShippedHeroes();
 	extra["revisedSpecialties"]["stormLord"]["unknown"].Integer() = 1;
 	EXPECT_THROW(academySpecialtyRules(extra), std::runtime_error);
