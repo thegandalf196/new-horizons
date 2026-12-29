@@ -64,8 +64,8 @@ class WisdomDataTest(unittest.TestCase):
                 self.assertEqual(perk['effect']['description'], text)
                 self.assertTrue(perk['details'])
         expected = {
-            'intelligence': ('floor(1.30 × effective Knowledge)',),
-            'spellFamiliarity': ('Wisdom-discounted Mana cost', '5%; round up, minimum 1',
+            'intelligence': ('13 maximum Normal Spell Points instead of 10',),
+            'spellFamiliarity': ('Wisdom-discounted Mana cost', '5%; round to the nearest whole Mana, minimum 1',
                                  'Count each spell independently', 'start of combat'),
             'arcaneMomentum': ('subsequent casts', 'at most once per round',
                                'without a hero spell cast resets', '0% on the first cast'),
@@ -73,7 +73,7 @@ class WisdomDataTest(unittest.TestCase):
                              'Normal purchase and learning requirements'),
             'manaFasting': ('After victory', 'no completed hero spell casts',
                             'floor(10%', 'capped at maximum'),
-            'manaConservation': ('actually spent', 'floor(20%', '20 Mana', 'maximum'),
+            'manaConservation': ('actually spent', 'floor(20%', '10 Mana', 'maximum'),
             'arcaneInsight': ('each distinct combat spell', '25%', 'reset at the start'),
             'archmage': ('Every Level 4 or Level 5', '20%', '5 percentage points'),
             'sage': ('effective Knowledge once', 'Base Knowledge does not change'),

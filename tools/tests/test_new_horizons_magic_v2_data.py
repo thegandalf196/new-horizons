@@ -43,6 +43,8 @@ def magic_v2_rules(current):
     rules.pop('pointBlankPreservesAdjacentExemption')
     rules.pop('schoolRankPowerCoefficientPercent')
     rules.pop('spellcraftEfficiencyPercent')
+    # v2 knows one Spell Point a point of Knowledge and no recovery fields.
+    rules['spellPoints'] = {'rulesetVersion': 1, 'intelligenceMaximumPercent': 130}
     # v2 is an earlier captured profile, not current v3 with a new version.
     for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
         rules.pop(key, None)
@@ -175,7 +177,7 @@ class MagicV2DataTest(unittest.TestCase):
         row = self.v3_rules['spells']['core:resurrection']
         self.assertEqual(row['restoration'], {'version': 1})
         self.assertEqual(row['level'], 5)
-        self.assertEqual(row['costs'], [22] * 4)
+        self.assertEqual(row['costs'], [11] * 4)
         validator.validate(self.v3_rules)
         markerless = copy.deepcopy(self.v3_rules)
         markerless['spells']['core:resurrection'].pop('restoration')
@@ -241,24 +243,24 @@ class MagicV2DataTest(unittest.TestCase):
                 'heroAccess': False,
                 'schools': ['new-horizons:sorcery'],
                 'level': 1,
-                'costs': [4, 4, 3, 3],
+                'costs': [2, 2, 2, 2],
             },
             'core:cure': {
                 'schools': ['new-horizons:light'],
                 'level': 1,
-                'costs': [4, 4, 4, 4],
+                'costs': [2, 2, 2, 2],
                 'cureAfflictions': ['core:poison', 'core:disease'],
             },
             'core:bless': {
                 'schools': ['new-horizons:light'],
                 'level': 1,
-                'costs': [4, 4, 3, 3],
+                'costs': [2, 2, 2, 2],
             },
             'new-horizons:holyWrath': {
                 'schools': ['new-horizons:light'],
                 'level': 3,
-                'costs': [11, 11, 11, 11],
-                'directDamage': {'base': 40, 'powerCoefficient': 20},
+                'costs': [6, 6, 6, 6],
+                'directDamage': {'base': 40, 'powerCoefficient': 40},
             },
         }
         for identity, expected_row in expected.items():
@@ -379,8 +381,8 @@ class MagicV2DataTest(unittest.TestCase):
         self.assertEqual(mass_slow['targetCondition'], slow['targetCondition'])
 
         for rank, source_rank, cost in (
-                ('none', 'base', 33), ('basic', 'base', 33),
-                ('advanced', 'advanced', 33), ('expert', 'expert', 33)):
+                ('none', 'base', 18), ('basic', 'base', 18),
+                ('advanced', 'advanced', 18), ('expert', 'expert', 18)):
             with self.subTest(rank=rank):
                 level = mass_slow['levels'][rank]
                 expected_effects = copy.deepcopy(slow['levels']['base']['effects'])
@@ -672,17 +674,34 @@ class MagicV2DataTest(unittest.TestCase):
         self.assertEqual(self.rules['spellPoints'],
                          {'rulesetVersion': 1, 'intelligenceMaximumPercent': 130})
 
+    def test_current_spell_points_follow_knowledge(self):
+        validator = Draft4Validator(self.v3, registry=self.registry)
+        current = {'rulesetVersion': 2, 'manaPerKnowledge': 10, 'recoveryPerKnowledge': 1,
+                   'mysticismRecoveryPercent': 200, 'intelligenceMaximumPercent': 130}
+        self.assertEqual(self.v3_rules['spellPoints'], current)
+        for field in current:
+            with self.subTest(missing=field):
+                changed = copy.deepcopy(self.v3_rules)
+                changed['spellPoints'].pop(field)
+                self.assertFalse(validator.is_valid(changed))
+        for field, invalid in (('manaPerKnowledge', 0), ('recoveryPerKnowledge', -1),
+                               ('mysticismRecoveryPercent', 99), ('rulesetVersion', 1)):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(self.v3_rules)
+                changed['spellPoints'][field] = invalid
+                self.assertFalse(validator.is_valid(changed))
+
     def test_buffer_sources_do_not_multiply_normal_capacity(self):
         reservoir = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')[
             'core:tower']['town']['buildings']['special4']['configuration']
         self.assertEqual(reservoir['visitMode'], 'once')
         self.assertEqual(reservoir['resetParameters']['weeks'], 1)
-        self.assertEqual(reservoir['rewards'][0]['manaBuffer'], 50)
+        self.assertEqual(reservoir['rewards'][0]['manaBuffer'], 25)
         self.assertNotIn('manaPercentage', reservoir['rewards'][0])
         spring = load('Mods/new-horizons/Content/config/objects/magicSpring.json')[
             'core:magicSpring']['types']['magicSpring']['rewards'][0]
         self.assertEqual(spring['manaPercentage'], 100)
-        self.assertEqual(spring['manaBuffer'], 25)
+        self.assertEqual(spring['manaBuffer'], 15)
         self.assertNotIn('limiter', spring)
         base_spring = load('config/objects/magicSpring.json')['magicSpring']['types']['magicSpring']
         self.assertEqual(base_spring['visitMode'], 'once')
@@ -721,7 +740,7 @@ class MagicV2DataTest(unittest.TestCase):
 
     def test_quicksand_raw_step_is_optional_strict_and_confined_to_its_v3_row(self):
         validator = Draft4Validator(self.v3, registry=self.registry)
-        self.assertEqual(self.v3_rules['spells']['core:quicksand']['rawSpellPowerPerPatch'], 60)
+        self.assertEqual(self.v3_rules['spells']['core:quicksand']['rawSpellPowerPerPatch'], 3)
         validator.validate(self.v3_rules)
         historical = copy.deepcopy(self.v3_rules)
         historical['spells']['core:quicksand'].pop('rawSpellPowerPerPatch')

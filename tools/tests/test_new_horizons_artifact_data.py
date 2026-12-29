@@ -14,8 +14,8 @@ class ArtifactPoolDataTest(unittest.TestCase):
         self.assertIn(path, load('Mods/new-horizons/mod.json')['artifacts'])
         self.assertEqual(set(overlay), {'core:bootsOfLevitation', 'core:angelWings'})
         for artifact, spell, cost in (
-                ('core:bootsOfLevitation', 'Water Walk', 20),
-                ('core:angelWings', 'Fly', 40)):
+                ('core:bootsOfLevitation', 'Water Walk', 10),
+                ('core:angelWings', 'Fly', 20)):
             with self.subTest(artifact=artifact):
                 self.assertEqual(set(overlay[artifact]), {'text'})
                 text = overlay[artifact]['text']['description']

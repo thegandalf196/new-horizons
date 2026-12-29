@@ -2,8 +2,8 @@
 """Check that spell texts state the damage formula the rules use.
 
 config/newHorizonsMagic.json gives a damage spell `directDamage` with a base and a Spell
-Power coefficient in tenths. Every description of such a spell that names a formula
-("100 + 2 x scaled Spell Power") must name exactly that one. Descriptions generated at run
+Power coefficient, divided by the `powerDivisor` of config/newHorizonsHeroes.json. Every description of such a spell that names a formula
+("100 + 40 x scaled Spell Power") must name exactly that one. Descriptions generated at run
 time read the same rules, so the description table in lib/spells/CoreSpellPresentation.cpp
 must cover every original spell with such a formula, whose own text describes the
 original game's damage.
@@ -22,14 +22,14 @@ OWN_DESCRIPTION = {'core:chainLightning'}  # described by NewHorizonsMagicPresen
 FORMULA = re.compile(r'(\d+) \+ (\d+(?:\.\d+)?) x (?:[a-z\' ]*)Spell Power')
 
 
-def text_issues(rules, spells):
+def text_issues(rules, spells, divisor):
     issues = []
     for key, row in rules['spells'].items():
         damage = row.get('directDamage')
         levels = spells.get(key, {}).get('levels') or {}
         if not damage:
             continue
-        expected = (Decimal(damage['base']), Decimal(damage['powerCoefficient']) / 10)
+        expected = (Decimal(damage['base']), Decimal(damage['powerCoefficient']) / divisor)
         for level, definition in levels.items():
             for base, coefficient in FORMULA.findall((definition or {}).get('description') or ''):
                 if (Decimal(base), Decimal(coefficient)) != expected:
@@ -52,7 +52,8 @@ def main(argv=None):
     root = parser.parse_args(argv).root
     rules = load_jsonc(root / 'config/newHorizonsMagic.json')
     spells = {key.removeprefix('spells/'): value for key, value in merged_content(root).items() if key.startswith('spells/')}
-    issues = text_issues(rules, spells) + coverage_issues(rules, (root / PRESENTATION).read_text(encoding='utf-8'))
+    divisor = load_jsonc(root / 'config/newHorizonsHeroes.json')['powerDivisor']
+    issues = text_issues(rules, spells, divisor) + coverage_issues(rules, (root / PRESENTATION).read_text(encoding='utf-8'))
     for issue in issues:
         print(issue, file=sys.stderr)
     if issues:

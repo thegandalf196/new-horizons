@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 RANKS = ("basic", "advanced", "expert")
 FIXTURE = "test/testdata/vcmi-test/content/test/newHorizonsOverkillRandomPrayerRules.json"
 EXPECTED_PERKS = (
-    ('arcaneWard', 'Arcane Ward', 'basic', 'Spell Power × 5'),
-    ('manaSiphon', 'Mana Siphon', 'basic', 'drains 4 Mana'),
+    ('arcaneWard', 'Arcane Ward', 'basic', 'Spell Power × 100'),
+    ('manaSiphon', 'Mana Siphon', 'basic', 'drains 2 Mana'),
     ('deepReserves', 'Deep Reserves', 'basic', '+1 Metamagic use per combat'),
-    ('formulaRecovery', 'Formula Reserve', 'basic', 'Restore 3 Mana'),
+    ('formulaRecovery', 'Formula Reserve', 'basic', 'Restore 2 Mana'),
     ('arcaneCycle', 'Arcane Cycle', 'advanced', 'every third round'),
     ('afterglow', 'Afterglow', 'advanced', 'one additional round'),
-    ('crescendo', 'Crescendo', 'advanced', '+5 Spell Power'),
+    ('crescendo', 'Crescendo', 'advanced', '+1 Spell Power for the rest of the combat, up to +3'),
     ('cleansingWeave', 'Cleansing Weave', 'advanced', 'one negative magical effect'),
     ('grandWeaving', 'Grand Weaving', 'expert', '+2 Metamagic uses per combat'),
     ('spellstorm', 'Spellstorm', 'expert', '25% less Mana'),

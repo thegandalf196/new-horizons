@@ -89,7 +89,7 @@ CANONICAL_LEADERSHIP_REQUIREMENTS = {
 
 REWORK_CLASS_PROFILES = {
     'core:knight': {'base': 1625, 'perLevel': 95},
-    'core:cleric': {'base': 875, 'perLevel': 45},
+    'core:cleric': {'base': 1025, 'perLevel': 55},
     'core:ranger': {'base': 1550, 'perLevel': 90},
     'core:druid': {'base': 725, 'perLevel': 35},
     'core:alchemist': {'base': 1250, 'perLevel': 70},

@@ -22,17 +22,21 @@ class SpellTextsTest(unittest.TestCase):
         self.assertEqual(main([]), 0)
 
     def test_a_coefficient_written_in_tenths_is_rejected(self):
-        issues = text_issues(RULES, {"nh:lance": spell("Deal 100 + 20 x scaled Spell Power magical damage.")})
+        issues = text_issues(RULES, {"nh:lance": spell("Deal 100 + 20 x scaled Spell Power magical damage.")}, 10)
         self.assertEqual(len(issues), 1)
         self.assertIn("100 + 2 x", issues[0])
 
     def test_matching_texts_and_other_spells_pass(self):
         self.assertEqual(text_issues(RULES, {"nh:lance": spell("Deal 100 + 2 x scaled Spell Power magical damage."),
                                              "core:bolt": spell("20 + 1.5 x Spell Power"),
-                                             "nh:shield": spell("Give 50 + 9 x Spell Power protective HP.")}), [])
+                                             "nh:shield": spell("Give 50 + 9 x Spell Power protective HP.")}, 10), [])
+
+    def test_the_text_follows_the_divisor_of_the_hero_rules(self):
+        texts = {"nh:lance": spell("Deal 100 + 20 x scaled Spell Power magical damage.")}
+        self.assertEqual(text_issues(RULES, texts, 1), [])
 
     def test_a_wrong_base_is_rejected(self):
-        self.assertEqual(len(text_issues(RULES, {"core:bolt": spell("25 + 1.5 x Spell Power")})), 1)
+        self.assertEqual(len(text_issues(RULES, {"core:bolt": spell("25 + 1.5 x Spell Power")}, 10)), 1)
 
     def test_every_original_damage_spell_needs_a_generated_text(self):
         self.assertEqual(coverage_issues(RULES, '{"core:bolt", "Deals %DAMAGE%"}'), [])

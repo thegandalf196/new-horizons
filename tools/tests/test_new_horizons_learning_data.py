@@ -67,7 +67,7 @@ class LearningDataTest(unittest.TestCase):
         wisdom = self.rules['skills']['new-horizons:wisdom']['perks']
         sage = next(p for p in wisdom if p['id'] == 'new-horizons:wisdom.sage')
         self.assertEqual(sage['name'], 'Sage')
-        self.assertIn('50', sage['description'])
+        self.assertIn('Gain 2 ', sage['description'])
 
     def test_connoisseur_captured_policy_rejects_old_interval_and_unknown_fields(self):
         validator = Draft4Validator(load('config/schemas/newHorizonsPerks.json'))
@@ -116,9 +116,9 @@ class LearningDataTest(unittest.TestCase):
                        'recipient’s ordinary Experience modifiers', 'Oris'),
             'eagleEye': ('every distinct eligible unknown spell', 'highest spell level first',
                          'no separate Level 1–3 cap or one-spell count limit'),
-            'seasonedAdventurer': ('permanent primary Attribute rewards',
+            'seasonedAdventurer': ('raises permanently is raised by 1 more',
                                   'Temporary Attribute bonuses, resources and Experience',
-                                  'floor(amount × 125 / 100)'),
+                                  'a reward of 1 becomes 2'),
             'connoisseur': ('one offered secondary Skill once', 'all perk choices remain unchanged',
                             'every normal level-up', 'does not reroll the whole offer'),
             'fieldStudy': ('All combat Experience', 'no Army Value comparison'),

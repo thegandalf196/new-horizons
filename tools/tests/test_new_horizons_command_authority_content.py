@@ -189,7 +189,7 @@ class CommandAuthorityContentTest(unittest.TestCase):
     def test_authority_offers_follow_physical_growth_and_bind_all_twelve_packed_roles(self):
         self.assertEqual(self.skills["authority"]["gainChance"], {"might": 1, "magic": 1})
         self.assertNotIn("offerWeightsUnresolved", self.skills["authority"]["tags"])
-        expected = dict(zip(self.heroes["classProfiles"], (8, 3, 8, 2, 6, 1, 8, 3, 7, 3, 8, 2, 10, 6, 10, 2, 6, 1)))
+        expected = dict(zip(self.heroes["classProfiles"], (8, 4, 8, 2, 6, 1, 8, 3, 7, 3, 8, 2, 10, 6, 10, 2, 6, 1)))
         self.assertEqual({key: row[AUTHORITY] for key, row in self.heroes["skillOfferWeights"].items()}, expected)
         resources = {row["resource"] for row in load("assets/new-horizons/runtime-art-manifest.json")["entries"]}
         for rank in ("basic", "advanced", "expert"):
@@ -247,13 +247,13 @@ class CommandAuthorityContentTest(unittest.TestCase):
     def test_formation_policy_is_complete_strict_and_cannot_relabel_legacy_formulas(self):
         rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
         check = validator("newHorizonsCombatV4")
-        self.assertEqual(rules["formationRating"], {"version": 1, "attributeDivisor": 2, "commandMultiplier": 0})
+        self.assertEqual(rules["formationRating"], {"version": 1, "attributeDivisor": 1, "commandMultiplier": 0})
         self.assertEqual(rules["commands"]["secondWind"]["effects"]["additionalActivationDamagePercent"],
-                         {"base": 50, "formationRating": .10, "cap": 100})
+                         {"base": 50, "formationRating": 1, "cap": 100})
         self.assertEqual(rules["commands"]["feint"]["effects"]["retaliationDamageReductionPercent"],
-                         {"base": 15, "formationRating": .10, "cap": 60})
+                         {"base": 15, "formationRating": 1, "cap": 60})
         self.assertEqual(rules["commands"]["vanguard"]["duration"],
-                         {"formationRatingPerRound": 150, "minimum": 1, "maximum": 3})
+                         {"formationRatingPerRound": 15, "minimum": 1, "maximum": 3})
         for invalid in (None, {}, {"version": True, "attributeDivisor": 2, "commandMultiplier": 0},
                         {"version": 1, "attributeDivisor": 0, "commandMultiplier": 0},
                         {"version": 1, "attributeDivisor": 2, "commandMultiplier": -1},
@@ -303,14 +303,14 @@ class CommandAuthorityContentTest(unittest.TestCase):
     def test_formation_replacement_preserves_other_attribute_components(self):
         commands = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]["commands"]
         expected = {
-            "charge": {"meleeDamagePercent": {"base": 10, "attack": .20, "defense": 0}},
-            "holdTheLine": {"damageReductionPercent": {"base": 10, "attack": 0, "defense": .20}},
-            "focusFire": {"rangedDamagePercent": {"base": 5, "attack": .15, "defense": 0}},
-            "riposte": {"meleeDamageReductionPercent": {"base": 5, "attack": 0, "defense": .10},
-                        "retaliationDamagePercent": {"base": 5, "attack": .15, "defense": 0}},
-            "brace": {"preemptiveDamagePercent": {"base": 50, "attack": 0, "defense": .25}},
-            "vanguard": {"primaryAndMorale": {"base": 1, "ratingStep": 75, "cap": 3},
-                         "initiativePercent": {"base": 5, "minimumRating": .05, "cap": 18}},
+            "charge": {"meleeDamagePercent": {"base": 10, "attack": 4, "defense": 0}},
+            "holdTheLine": {"damageReductionPercent": {"base": 10, "attack": 0, "defense": 4}},
+            "focusFire": {"rangedDamagePercent": {"base": 5, "attack": 3, "defense": 0}},
+            "riposte": {"meleeDamageReductionPercent": {"base": 5, "attack": 0, "defense": 2},
+                        "retaliationDamagePercent": {"base": 5, "attack": 3, "defense": 0}},
+            "brace": {"preemptiveDamagePercent": {"base": 50, "attack": 0, "defense": 5}},
+            "vanguard": {"primaryAndMorale": {"base": 1, "ratingStep": 8, "cap": 3},
+                         "initiativePercent": {"base": 5, "minimumRating": .5, "cap": 18}},
         }
         for order, effects in expected.items():
             with self.subTest(order=order):

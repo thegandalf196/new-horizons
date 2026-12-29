@@ -45,7 +45,7 @@ class NewHorizonsRepairedArtifactTest(unittest.TestCase):
     def test_quiet_eye_follows_the_attribute_scale(self):
         ring = self.overlay['core:quietEyeOfTheDragon']
         for key, base in self.base['quietEyeOfTheDragon']['instanceBonuses'].items():
-            self.assertEqual(ring['instanceBonuses'][key]['val'], base['val'] * 5)
+            self.assertEqual(ring['instanceBonuses'][key]['val'], base['val'])
 
     def test_necromancy_descriptions_state_the_points(self):
         for key in ('amuletOfTheUndertaker', 'vampiresCowl', 'deadMansBoots'):

@@ -69,6 +69,22 @@ RESISTANCE_FORMULAS = (
 )
 
 
+# The small attribute scale halved the costs and rewrote the formulas in the texts. The
+# record names every changed value; restore the earlier one before the older revisions.
+SMALL_ATTRIBUTES = 'tools/tests/fixtures/new-horizons-small-attribute-spell-revision.json'
+
+
+def restore_large_attribute_values(config, path):
+    for row in json.loads((ROOT / SMALL_ATTRIBUTES).read_text(encoding='utf-8'))[path]:
+        levels = config.get(row['spell'], {}).get('levels', {})
+        nodes = [levels.get(rank, {}) for rank in row['ranks']]
+        values = [node.get(row['field']) for node in nodes]
+        # Configs older than the last change of a text hold neither value.
+        if values and all(value == row['current'] for value in values):
+            for node in nodes:
+                node[row['field']] = row['historical']
+
+
 def restore_resistance_formulas(config):
     for spell, path, current, historical in RESISTANCE_FORMULAS:
         levels = config.get(spell, {}).get('levels', {})
@@ -182,10 +198,12 @@ def before_sorcery(config, path=CONFIG):
     if path != CONFIG:
         result = copy.deepcopy(config)
         if path == MASS:
+            restore_large_attribute_values(result, path)
             restore_regeneration(result, 'massRegeneration')
         return result
     # The newest revision first: these texts were rewritten after the presentation revision.
     config = copy.deepcopy(config)
+    restore_large_attribute_values(config, path)
     restore_frailty_presentation(config)
     restore_resistance_texts(config)
     restore_specialty_names(config)

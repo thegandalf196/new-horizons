@@ -17,56 +17,74 @@ MOVEMENT_NAMES = {
     'heroMovementLand': 'land Movement',
     'heroMovementSea': 'sea Movement',
 }
-PRIMARY_SKILLS = set(PRIMARY_NAMES)
+OVERLAY = 'Mods/new-horizons/Content/config/artifacts/scaledAttributesAndMovement.json'
+ATTRIBUTE_BONUSES = {'PRIMARY_SKILL', 'SCHOOL_SPELL_POWER', 'SINGLE_SPELL_POWER',
+                     'WEEKDAY_SPELL_POWER', 'FIRST_SPELL_POWER'}
+MAXIMUM_GRANT = 3
 
 
-def converted_artifact_inventory(artifacts):
-    """Map artifact ID -> bonus ID -> (target value, source bonus)."""
+def movement_inventory(artifacts):
+    """Map artifact ID -> bonus ID -> (converted value, source bonus)."""
     inventory = {}
     for artifact_id, artifact in artifacts.items():
-        converted = {}
         for bonus_id, bonus in (artifact.get('bonuses') or {}).items():
-            if (bonus.get('type') == 'PRIMARY_SKILL'
-                    and 'DRAGON_NATURE' not in bonus.get('limiters', [])):
-                target = bonus['val'] * 5
-            elif (bonus.get('type') == 'MOVEMENT'
-                    and bonus.get('subtype') in MOVEMENT_NAMES):
-                value = bonus['val']
-                if value % 10:
-                    raise AssertionError(
-                        f'{artifact_id}.{bonus_id}: Movement value {value} is not divisible by ten')
-                target = value // 10
-            else:
+            if bonus.get('type') != 'MOVEMENT' or bonus.get('subtype') not in MOVEMENT_NAMES:
                 continue
-            converted[bonus_id] = (target, bonus)
-        if converted:
-            inventory['core:' + artifact_id] = converted
+            value = bonus['val']
+            if value % 10:
+                raise AssertionError(
+                    f'{artifact_id}.{bonus_id}: Movement value {value} is not divisible by ten')
+            inventory.setdefault('core:' + artifact_id, {})[bonus_id] = (value // 10, bonus)
     return inventory
 
 
+def merge(target, patch):
+    for key, value in patch.items():
+        if isinstance(value, dict) and isinstance(target.get(key), dict):
+            merge(target[key], value)
+        else:
+            target[key] = value
+
+
+def effective_artifacts():
+    """Artifacts as the game reads them: the core table with every module file merged on top."""
+    result = {'core:' + key: value for key, value in load('config/artifacts.json').items()}
+    for path in load('Mods/new-horizons/mod.json')['artifacts']:
+        merge(result, load('Mods/new-horizons/Content/' + path))
+    return result
+
+
 class NewHorizonsArtifactScaleDataTest(unittest.TestCase):
-    def test_overlay_covers_exact_primary_and_flat_movement_inventory(self):
-        base = load('config/artifacts.json')
-        overlay = load(
-            'Mods/new-horizons/Content/config/artifacts/scaledAttributesAndMovement.json')
-        inventory = converted_artifact_inventory(base)
-
-        self.assertEqual(sum(len(bonuses) for bonuses in inventory.values()), 78)
-        self.assertEqual(len(inventory), 43)
-        self.assertEqual(set(overlay), set(inventory))
-        self.assertNotIn('core:vialOfDragonBlood', overlay)
-
+    def test_overlay_converts_every_flat_movement_bonus(self):
+        overlay = load(OVERLAY)
+        inventory = movement_inventory(load('config/artifacts.json'))
+        self.assertEqual(set(overlay), set(inventory) | {'core:armageddonsBlade', 'core:armorOfWonder'})
         for artifact_id, records in inventory.items():
             with self.subTest(artifact=artifact_id):
-                entry = overlay[artifact_id]
-                bonus_overrides = entry.get('bonuses', {})
-                self.assertEqual(set(bonus_overrides), set(records))
-                for bonus_id, (expected, _source) in records.items():
-                    self.assertEqual(bonus_overrides[bonus_id], {'val': expected})
-                description = entry.get('text', {}).get('description')
-                self.assertIsInstance(description, str)
-                self.assertTrue(description.strip())
-                self._assert_description_matches_records(artifact_id, records, description)
+                self.assertEqual(overlay[artifact_id]['bonuses'],
+                                 {key: {'val': value} for key, (value, _source) in records.items()})
+                self._assert_description_matches_records(records, overlay[artifact_id]['text']['description'])
+
+    def test_one_item_gives_at_most_three_points_of_an_attribute(self):
+        found = 0
+        for artifact_id, artifact in effective_artifacts().items():
+            for table in ('bonuses', 'instanceBonuses'):
+                for bonus_id, bonus in (artifact.get(table) or {}).items():
+                    if (not bonus or bonus.get('type') not in ATTRIBUTE_BONUSES
+                            or any('CREATURE' in str(limit) or 'DRAGON_NATURE' in str(limit)
+                                   or 'HAS_ANOTHER' in str(limit) for limit in bonus.get('limiters', []))):
+                        continue
+                    found += 1
+                    with self.subTest(artifact=artifact_id, bonus=bonus_id):
+                        self.assertNotEqual(bonus.get('valueType'), 'PERCENT_TO_TARGET_TYPE')
+                        self.assertLessEqual(1, abs(bonus['val']))
+                        self.assertLessEqual(abs(bonus['val']), MAXIMUM_GRANT)
+        self.assertGreater(found, 40)
+
+    def test_armor_of_wonder_gives_one_point_of_each_attribute(self):
+        entry = load(OVERLAY)['core:armorOfWonder']
+        self.assertEqual(entry['bonuses'], {key: {'val': 1} for key in PRIMARY_NAMES})
+        self.assertIn('four Primary Attributes by 1', entry['text']['description'])
 
     def test_vial_keeps_its_dragon_limited_primary_bonuses_out_of_the_overlay(self):
         vial = load('config/artifacts.json')['vialOfDragonBlood']['bonuses']
@@ -76,44 +94,10 @@ class NewHorizonsArtifactScaleDataTest(unittest.TestCase):
             self.assertIn('DRAGON_NATURE', bonus['limiters'])
             self.assertEqual(bonus['val'], 5)
 
-    def _assert_description_matches_records(self, artifact_id, records, description):
-        if artifact_id == 'core:powerOfTheDragonFather':
-            for phrase in (
-                    'Attack and Defense by 75 each',
-                    'Spell Power and Knowledge by 80 each',
-                    'Morale and Luck by 1 each',
-                    'immunity to spells of levels 1 through 4'):
-                self.assertIn(phrase, description)
-            return
-
-        if artifact_id == 'core:seaCaptainsHat':
-            for phrase in (
-                    'sea Movement by 50', 'protects the hero from whirlpools',
-                    'grants access to Summon Boat',
-                    'Other legacy spell grants do not bypass New Horizons spell-availability and daily-use rules'):
-                self.assertIn(phrase, description)
-
-        if artifact_id == 'core:armageddonsBlade':
-            self.assertIn('grants expert armageddon', description.lower())
-            self.assertIn('immunity to armageddon', description.lower())
-
-        names = {record[1].get('subtype') for record in records.values()}
-        values = {record[0] for record in records.values()}
-        if names == PRIMARY_SKILLS and len(values) == 1:
-            value = next(iter(values))
-            self.assertIn(f'four Primary Attributes by {value}', description)
-            return
-
-        for _bonus_id, (value, source) in records.items():
-            if source['type'] == 'PRIMARY_SKILL':
-                name = PRIMARY_NAMES[source['subtype']]
-            else:
-                name = MOVEMENT_NAMES[source['subtype']]
-            verb = 'increases' if value >= 0 else 'decreases'
-            phrase = re.compile(
-                rf'\b{verb}\b[^.]*\b{re.escape(name)}\b[^.]*\bby {abs(value)}\b',
-                re.IGNORECASE)
-            self.assertRegex(description, phrase.pattern)
+    def _assert_description_matches_records(self, records, description):
+        for value, source in records.values():
+            name = MOVEMENT_NAMES[source['subtype']]
+            self.assertRegex(description, rf'(?i)\bincreases\b[^.]*\b{re.escape(name)}\b[^.]*\bby {value}\b')
 
 
 if __name__ == '__main__':
