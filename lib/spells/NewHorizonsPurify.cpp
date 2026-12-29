@@ -80,16 +80,7 @@ bool enabled(const JsonNode & magicRules, const SpellID spell)
 
 	const SpellSchool light(SpellSchool::decode("new-horizons:light"));
 	const auto schools = newHorizonsMagic::spellSchools(magicRules, spell);
-	if(!vstd::contains(schools, light))
-		return false;
-
-	for(int mastery = 0; mastery <= 3; ++mastery)
-	{
-		if(newHorizonsMagic::spellCost(magicRules, spell, mastery) != 15)
-			return false;
-	}
-
-	return true;
+	return vstd::contains(schools, light);
 }
 
 bool hasPurifierPerk(const CGHeroInstance * hero)
