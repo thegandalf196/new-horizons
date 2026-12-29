@@ -245,7 +245,7 @@ TEST_F(NewHorizonsSorrowTest, V3ExpertCastAppliesTheRankedPenaltyForThreeRoundsT
 
 TEST_F(NewHorizonsSorrowTest, StrongerRecastReplacesPenaltyWithoutStackingAndRefreshesThreeRoundDuration)
 {
-	prepare(10, MasteryLevel::EXPERT);
+	prepare(20, MasteryLevel::EXPERT);
 	ASSERT_TRUE(castSorrow(target));
 	ASSERT_NE(sorrowMorale(target), nullptr);
 	EXPECT_EQ(sorrowMorale(target)->val, -1);
@@ -286,7 +286,7 @@ TEST_F(NewHorizonsSorrowTest, StrongerRecastReplacesPenaltyWithoutStackingAndRef
 
 TEST_F(NewHorizonsSorrowTest, MaledictionExtendsSorrowAndRefreshesOneNonstackingMoraleEffect)
 {
-	prepare(10, MasteryLevel::BASIC);
+	prepare(20, MasteryLevel::BASIC);
 	selectMalediction();
 	const auto & rules = battle()->getBattle()->getMagicRules();
 	const auto duration = newHorizonsMagic::sorrowDurationRounds(rules, attackerSideHero, SpellID::SORROW);

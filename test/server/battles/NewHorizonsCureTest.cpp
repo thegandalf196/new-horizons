@@ -1211,23 +1211,23 @@ TEST_F(NewHorizonsCureTest, BattleActionSelectionRoundTripsAndCannotBeDiscardedB
 
 TEST_F(NewHorizonsCureTest, HealsByTwentyFivePlusFloorOnePointFiveSpellPower)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(21, "core:archangel", 10));
+	ASSERT_NO_FATAL_FAILURE(prepare(20, "core:archangel", 10));
 	ASSERT_NO_FATAL_FAILURE(injure(100));
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto * spell = SpellID(SpellID::CURE).toSpell();
 	spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	EXPECT_EQ(spell->battleMechanics(&parameters)->getEffectValue(), 56);
+	EXPECT_EQ(spell->battleMechanics(&parameters)->getEffectValue(), 55);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
-	EXPECT_EQ(target->getAvailableHealth() - before, 56);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(target->getAvailableHealth() - before, 55);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 	EXPECT_EQ(target->getCount(), 10);
 }
 
 TEST_F(NewHorizonsCureTest, BasicSchoolAndSpellcraftScaleOnlyCuresSpellPowerTerm)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(23, "core:archangel", 10));
+	ASSERT_NO_FATAL_FAILURE(prepare(20, "core:archangel", 10));
 	const SecondarySkill light(SecondarySkill::decode("new-horizons:lightMagic"));
 	const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
 	attackerSideHero->setSecSkillLevel(light, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -1239,12 +1239,12 @@ TEST_F(NewHorizonsCureTest, BasicSchoolAndSpellcraftScaleOnlyCuresSpellPowerTerm
 	const auto * spell = SpellID(SpellID::CURE).toSpell();
 	ASSERT_NE(spell, nullptr);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	EXPECT_EQ(spell->battleMechanics(&cast)->getEffectValue(), 68)
+	EXPECT_EQ(spell->battleMechanics(&cast)->getEffectValue(), 62)
 		<< "The fixed 25 HP remains unchanged while the 1.5 × Spell Power term uses 126.5%";
 
 	const auto before = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
-	EXPECT_EQ(target->getAvailableHealth() - before, 68);
+	EXPECT_EQ(target->getAvailableHealth() - before, 62);
 }
 
 TEST_F(NewHorizonsCureTest, HealerPerkRaisesOnlyCuresSpellPowerHealing)
@@ -1280,7 +1280,7 @@ TEST_F(NewHorizonsCureTest, FullHealthTargetCleansesSolePoison)
 		cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 }
 
 TEST_F(NewHorizonsCureTest, CureRemovesSolePhysicalPoison)
@@ -1305,7 +1305,7 @@ TEST_F(NewHorizonsCureTest, CureRemovesSolePhysicalPoison)
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
 	EXPECT_EQ(target->physicalPoisonSourceStackId, -1);
 	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 }
 
 TEST_F(NewHorizonsCureTest, CureRemovesEveryPartOfTheSolePoisonAffliction)
@@ -1321,7 +1321,7 @@ TEST_F(NewHorizonsCureTest, CureRemovesEveryPartOfTheSolePoisonAffliction)
 	EXPECT_EQ(target->physicalPoisonBaseDamage, 0);
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
 	EXPECT_EQ(target->physicalPoisonSourceStackId, -1);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 }
 
 TEST_F(NewHorizonsCureTest, FullHealthSurvivorCanRestoreOriginalCasualties)
@@ -1332,7 +1332,7 @@ TEST_F(NewHorizonsCureTest, FullHealthSurvivorCanRestoreOriginalCasualties)
 	ASSERT_EQ(target->getFirstHPleft(), target->getMaxHealth());
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 	EXPECT_EQ(target->getCount(), 2);
 	EXPECT_EQ(target->getFirstHPleft(), target->getMaxHealth());
 }
@@ -1422,7 +1422,7 @@ TEST_F(NewHorizonsCureTest, SuccessfulCurePreservesStoneGazeAndOtherMagicalCondi
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	for(const auto spell : {SpellID::STONE_GAZE, SpellID::CURSE, SpellID::SLOW, SpellID::BERSERK})
 		EXPECT_TRUE(hasSource(spell));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 }
 
 TEST_F(NewHorizonsCureTest, StaleSelectorIsRejectedBeforeManaAndHeroActionAreSpent)
@@ -1450,7 +1450,7 @@ TEST_F(NewHorizonsCureTest, StackOnlyActionCleansesAndHealsWithoutASelection)
 	ASSERT_NO_FATAL_FAILURE(injure(2));
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 }
 

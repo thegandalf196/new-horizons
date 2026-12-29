@@ -31,7 +31,7 @@ protected:
 		captureLegacyPerkOfferPolicy(*map);
 	}
 
-	void prepareLandMine(int32_t spellPower = 43)
+	void prepareLandMine(int32_t spellPower = 40)
 	{
 		prepareCommands(true);
 		setSpellPowerRating(attackerSideHero, spellPower);
@@ -193,7 +193,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHo
 	{
 		const auto * mine = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
 		ASSERT_NE(mine, nullptr);
-		EXPECT_EQ(mine->minimalDamage, 107); // 60 + floor(1.1 * 43)
+		EXPECT_EQ(mine->minimalDamage, 100); // 60 + 20 for each of 2 points
 		EXPECT_TRUE(mine->damageSnapshot);
 		EXPECT_TRUE(mine->hidden);
 		EXPECT_FALSE(mine->nativeVisible);

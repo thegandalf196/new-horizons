@@ -174,7 +174,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, ZubinStartsAsHavocShamanWithFireballAndPa
 	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(spell("new-horizons:focusMagic")), 0);
 	EXPECT_TRUE(attackerSideHero->getHeroType()->nonDamageSpellSpecialtyProducers.empty());
 
-	prepareSpell(SpellID::FIREBALL, 10);
+	prepareSpell(SpellID::FIREBALL, 20);
 	startBattleAndBeginCombat();
 	auto * target = addStack(BattleSide::DEFENDER, creature("core:pikeman"), BattleHex(12, 4), 1000);
 	ASSERT_NE(target, nullptr);
@@ -236,7 +236,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, CieleMagicArrowForecastAndAcceptedCastUse
 	ASSERT_NE(prototypeBonus, attackerSideHero->getHeroType()->specialty.end());
 	ASSERT_EQ((*prototypeBonus)->val, 50);
 
-	prepareSpell(SpellID::MAGIC_ARROW, 10);
+	prepareSpell(SpellID::MAGIC_ARROW, 20);
 	// An unrelated authored bonus must continue to scale the complete damage
 	// result after Ciele's old whole-result bonus is suppressed.
 	auto unrelatedBonus = std::make_shared<Bonus>(BonusDuration::PERMANENT,
@@ -304,7 +304,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, DeemerMeteorShowerIsIndependentOfHeroLeve
 	startSpecialistMap("core:deemer");
 	ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:deemer");
 	EXPECT_EQ(attackerSideHero->getDamageSpellSpecialtyBonusPercent(SpellID::METEOR_SHOWER), 15);
-	prepareSpell(SpellID::METEOR_SHOWER, 10);
+	prepareSpell(SpellID::METEOR_SHOWER, 20);
 
 	const auto spell = SpellID(SpellID::METEOR_SHOWER).toSpell();
 	ASSERT_NE(spell, nullptr);
@@ -362,7 +362,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, LunaFireWallBoostIsLatchedOnceAndNotRepea
 	EXPECT_EQ(attackerSideHero->getDamageSpellSpecialtyBonusPercent(triggerSpell), 0)
 		<< "The trigger is not an independent spell-power bonus producer";
 
-	prepareSpell(SpellID::FIRE_WALL, 43);
+	prepareSpell(SpellID::FIRE_WALL, 40);
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(),
 		BonusSubtypeID(SpellSchool::ANY)));

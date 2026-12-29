@@ -187,15 +187,15 @@ protected:
 TEST_F(NewHorizonsHexOfPainTest, V3SnapshotsSchoolAndSpellcraftScalingOnThePowerTerm)
 {
 	startGame();
-	ASSERT_TRUE(configureCaster(attackerSideHero, 10, MasteryLevel::BASIC, MasteryLevel::BASIC));
+	ASSERT_TRUE(configureCaster(attackerSideHero, 20, MasteryLevel::BASIC, MasteryLevel::BASIC));
 	startBattle();
 	auto * cursed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
 	ASSERT_NE(cursed, nullptr);
 	battle()->nextRound();
 
 	ASSERT_TRUE(castOn(attackerSideHero, spell, cursed));
-	// floor(0.7 * 10 * 115% * 110%) = 8; the fixed 15-point base is unscaled.
-	expectHex(cursed, 23, BattleSide::ATTACKER);
+	// floor(0.7 * 20 * 115% * 110%) = 17; the fixed 15-point base is unscaled.
+	expectHex(cursed, 32, BattleSide::ATTACKER);
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
 		newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION);
 
@@ -208,7 +208,7 @@ TEST_F(NewHorizonsHexOfPainTest, V3SnapshotsSchoolAndSpellcraftScalingOnThePower
 TEST_F(NewHorizonsHexOfPainTest, UnselectedPainweaverLeavesTheV3PowerTermUnchanged)
 {
 	startGame();
-	ASSERT_TRUE(configureCaster(attackerSideHero, 10, MasteryLevel::BASIC));
+	ASSERT_TRUE(configureCaster(attackerSideHero, 20, MasteryLevel::BASIC));
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(shadowMagicSkillKey, painweaverPerkKey));
 	startBattle();
 	auto * cursed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
@@ -216,13 +216,13 @@ TEST_F(NewHorizonsHexOfPainTest, UnselectedPainweaverLeavesTheV3PowerTermUnchang
 	battle()->nextRound();
 
 	ASSERT_TRUE(castOn(attackerSideHero, spell, cursed));
-	expectHex(cursed, 23, BattleSide::ATTACKER);
+	expectHex(cursed, 31, BattleSide::ATTACKER);
 }
 
 TEST_F(NewHorizonsHexOfPainTest, AcceptedBasicOfferScalesTheV3PowerTermOnceAndKeepsTheTenPercentShare)
 {
 	startGame();
-	ASSERT_TRUE(configureCaster(defenderSideHero, 10, MasteryLevel::BASIC));
+	ASSERT_TRUE(configureCaster(defenderSideHero, 20, MasteryLevel::BASIC));
 	acceptPainweaverFromBasicOffer(defenderSideHero);
 	startBattle();
 	auto * cursed = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex), 100);
@@ -234,10 +234,10 @@ TEST_F(NewHorizonsHexOfPainTest, AcceptedBasicOfferScalesTheV3PowerTermOnceAndKe
 
 	ASSERT_TRUE(castOn(defenderSideHero, spell, cursed));
 	// Basic Shadow Magic contributes 115%; Painweaver adds 20% to that component:
-	// floor(0.7 * 10 * 115% * 120%) = 9, added to the fixed 15-point base.
-	expectHex(cursed, 24, BattleSide::DEFENDER);
+	// floor(0.7 * 20 * 115% * 120%) = 19, added to the fixed 15-point base.
+	expectHex(cursed, 34, BattleSide::DEFENDER);
 	const int64_t storedSnapshot = hexBonuses(cursed).front()->val;
-	ASSERT_EQ(storedSnapshot, 24);
+	ASSERT_EQ(storedSnapshot, 34);
 
 	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto targetBefore = target->getAvailableHealth();
@@ -290,7 +290,7 @@ TEST_F(NewHorizonsHexOfPainTest, SavedV2UsesTheUnrankedSpellPowerCoefficient)
 {
 	useV2MagicRules = true;
 	startGame();
-	ASSERT_TRUE(configureCaster(attackerSideHero, 10, MasteryLevel::EXPERT, MasteryLevel::EXPERT));
+	ASSERT_TRUE(configureCaster(attackerSideHero, 20, MasteryLevel::EXPERT, MasteryLevel::EXPERT));
 	startBattle();
 	auto * cursed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
 	ASSERT_NE(cursed, nullptr);
@@ -300,14 +300,14 @@ TEST_F(NewHorizonsHexOfPainTest, SavedV2UsesTheUnrankedSpellPowerCoefficient)
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
 		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	EXPECT_FALSE(battle()->getMagicRules().Struct().contains("schoolRankPowerCoefficientPercent"));
-	expectHex(cursed, 22, BattleSide::ATTACKER);
+	expectHex(cursed, 29, BattleSide::ATTACKER);
 }
 
 TEST_F(NewHorizonsHexOfPainTest, SelectedPainweaverIsIgnoredBySavedV2Rules)
 {
 	useV2MagicRules = true;
 	startGame();
-	ASSERT_TRUE(configureCaster(attackerSideHero, 10, MasteryLevel::BASIC));
+	ASSERT_TRUE(configureCaster(attackerSideHero, 20, MasteryLevel::BASIC));
 	acceptPainweaverFromBasicOffer(attackerSideHero);
 	startBattle();
 	auto * cursed = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 100);
@@ -317,7 +317,7 @@ TEST_F(NewHorizonsHexOfPainTest, SelectedPainweaverIsIgnoredBySavedV2Rules)
 	ASSERT_TRUE(castOn(attackerSideHero, spell, cursed));
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(),
 		newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
-	expectHex(cursed, 22, BattleSide::ATTACKER);
+	expectHex(cursed, 29, BattleSide::ATTACKER);
 }
 
 TEST_F(NewHorizonsHexOfPainTest, AttackUsesActualDamageClippedToTheTargetHealth)

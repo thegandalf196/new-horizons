@@ -221,7 +221,7 @@ TEST_F(NewHorizonsChaosBlinkTest, PreviewChecksDoubleWideLandingFootprint)
 
 TEST_F(NewHorizonsChaosBlinkTest, BasicChaosSkillLegitimatelyActivatesBlinkmasterAndChangesSharedPreview)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(87, true));
+	ASSERT_NO_FATAL_FAILURE(prepare(100, true));
 	const auto blinkPreview = preview(friendly);
 	ASSERT_TRUE(blinkPreview);
 	EXPECT_EQ(blinkPreview->radius, 3);

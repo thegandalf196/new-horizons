@@ -41,7 +41,7 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
-	void prepare(const int spellPower = 54)
+	void prepare(const int spellPower = 140)
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -99,8 +99,8 @@ TEST_F(NewHorizonsArcaneFocusTest, FirstSorrowScalesOnlyItsPowerTermAndHistorySu
 		<< "Basic Spellcraft's 110% factor is multiplied by Arcane Focus's 120% factor";
 
 	const auto & rules = battle()->getBattle()->getMagicRules();
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 54), 1);
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 54, 0, newHorizonsMagic::SPELLCRAFT_ARCANE_FOCUS_BONUS_PERCENT), 2)
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 140), 2);
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 140, 0, newHorizonsMagic::SPELLCRAFT_ARCANE_FOCUS_BONUS_PERCENT), 3)
 		<< "The fixed base Morale penalty remains one; only the Spell Power term crosses its threshold";
 
 	const auto magicArrow = newHorizonsMagic::spellDirectDamage(rules, "core:magicArrow");
@@ -112,7 +112,7 @@ TEST_F(NewHorizonsArcaneFocusTest, FirstSorrowScalesOnlyItsPowerTermAndHistorySu
 	ASSERT_TRUE(castSorrow(enemyTarget));
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	ASSERT_NE(sorrowMorale(enemyTarget), nullptr);
-	EXPECT_EQ(sorrowMorale(enemyTarget)->val, -2)
+	EXPECT_EQ(sorrowMorale(enemyTarget)->val, -3)
 		<< "The effect uses the coefficient captured before BattleSpellCast records completion";
 	EXPECT_EQ(sorrowMorale(enemyTarget)->turnsRemain, newHorizonsMagic::SORROW_BASE_DURATION_ROUNDS);
 	EXPECT_EQ(firstMechanics->getArcaneFocusBonusPercent(), 20)
@@ -166,19 +166,19 @@ TEST_F(NewHorizonsArcaneFocusTest, RejectedHeroAndCreatureCastsDoNotConsumeTheFi
 	ASSERT_TRUE(castSorrow(enemyTarget));
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	ASSERT_NE(sorrowMorale(enemyTarget), nullptr);
-	EXPECT_EQ(sorrowMorale(enemyTarget)->val, -2);
+	EXPECT_EQ(sorrowMorale(enemyTarget)->val, -3);
 }
 
 TEST_F(NewHorizonsArcaneFocusTest, LandMineCountScalesOnlyTheSpellPowerTerm)
 {
-	prepare(84);
+	prepare(80);
 	const auto * landMine = SpellID(SpellID::LAND_MINE).toSpell();
 	ASSERT_NE(landMine, nullptr);
 
 	spells::BattleCast firstCast(battle(), attackerSideHero, spells::Mode::HERO, landMine);
 	const auto mechanics = landMine->battleMechanics(&firstCast);
 	ASSERT_NE(mechanics, nullptr);
-	EXPECT_EQ(mechanics->getEffectPower(), 84);
+	EXPECT_EQ(mechanics->getEffectPower(), 80);
 	EXPECT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 13'200);
 	EXPECT_EQ(newHorizonsMagic::landMineHexCount(84, 11'000), 2)
 		<< "Basic Spellcraft without the first-cast bonus leaves effective Spell Power below 100";

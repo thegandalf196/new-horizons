@@ -151,18 +151,18 @@ TEST_F(NewHorizonsMagicArrowChargeMechanics, OldCheapChargeAffordabilityCannotSp
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, StaleRawPowerCapacityIsRevalidated)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(150));
+	ASSERT_NO_FATAL_FAILURE(prepare(160));
 	spells::BattleCast original(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	original.setOvercharge(5);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(spell->battleMechanics(&original)->canBeCast(problem));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 149, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
 	rejectWithoutSpending(action(5));
 }
 
 TEST_F(NewHorizonsMagicArrowChargeMechanics, ContextualEffectPowerCannotRaiseTheRawCapacity)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(49));
+	ASSERT_NO_FATAL_FAILURE(prepare(40));
 	spells::BattleCast boosted(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	boosted.setEffectPower(100);
 	boosted.setOvercharge(3);

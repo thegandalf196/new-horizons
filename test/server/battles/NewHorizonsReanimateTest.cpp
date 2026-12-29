@@ -120,14 +120,14 @@ protected:
 
 TEST_F(NewHorizonsReanimateTest, SavedV3IdentityAndRawSpellPowerUseOneSchoolSpellcraftFloor)
 {
-	prepare(1);
+	prepare(20);
 	const auto spell = reanimateSpell();
 	const auto rules = battle()->getBattle()->getMagicRules();
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 	ASSERT_TRUE(newHorizonsMagic::reanimateEnabled(rules, spell));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 4);
 	for(int mastery = 0; mastery < 4; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 16);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 8);
 
 	JsonNode savedV2 = rules;
 	savedV2["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;

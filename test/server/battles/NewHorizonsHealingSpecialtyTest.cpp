@@ -48,7 +48,7 @@ constexpr std::string_view BLESS_SPECIALTY_SPELL = "core:bless";
 constexpr std::string_view CURE_SKILL_ID = "new-horizons:lightMagic";
 constexpr std::string_view SPELLCRAFT_SKILL_ID = "new-horizons:spellcraft";
 constexpr std::string_view HEALER_PERK_ID = "new-horizons:lightMagic.healer";
-constexpr int TEST_SPELL_POWER = 43;
+constexpr int TEST_SPELL_POWER = 40;
 
 HeroTypeID heroType(std::string_view identifier)
 {
@@ -804,8 +804,8 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 		<< "The fixed two-round duration is unchanged at zero Spell Power";
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_BASE_DURATION + 1)
 		<< "Adela's 20% applies to the SP/80 term before its floor";
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION)
@@ -817,8 +817,8 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_MAX_DURATION)
 		<< "The normal four-round cap remains authoritative";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 	const auto * bless = SpellID(SpellID::BLESS).toSpell();
 	ASSERT_NE(bless, nullptr);
 	spells::BattleCast specialistCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
@@ -903,7 +903,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, HistoricalCureAndResurrectionListRetains
 	ASSERT_NE(loadedPrototype, nullptr);
 	EXPECT_TRUE(hasAdelaBlessDamageProducer(loadedAdela, loadedPrototype, prototypeValue));
 
-	prepareBlessDamageBattle(67);
+	prepareBlessDamageBattle(60);
 	const auto * bless = SpellID(SpellID::BLESS).toSpell();
 	ASSERT_NE(bless, nullptr);
 	spells::BattleCast specialistCast(battle(), attackerSideHero, spells::Mode::HERO, bless);

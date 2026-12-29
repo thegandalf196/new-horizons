@@ -219,7 +219,7 @@ TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsFourAndOnlyRootsAnEnemyGro
 
 TEST_F(NewHorizonsEntangleTest, SchoolRankScalesOnlyTheCappedSpellPowerTerm)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(75));
+	ASSERT_NO_FATAL_FAILURE(prepare(80));
 	const auto nature = SecondarySkill(SecondarySkill::decode(natureMagicSkill));
 	ASSERT_TRUE(nature.hasValue());
 	attackerSideHero->setSecSkillLevel(nature, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -227,7 +227,7 @@ TEST_F(NewHorizonsEntangleTest, SchoolRankScalesOnlyTheCappedSpellPowerTerm)
 	ASSERT_TRUE(castEntangle());
 	ASSERT_EQ(entangleBonuses(rooted)->size(), 1u);
 	EXPECT_EQ(entangleBonuses(rooted)->front()->turnsRemain, 2)
-		<< "Expert Nature's 145% coefficient raises only the 75 / 100 Spell Power term across its floor";
+		<< "Expert Nature's 145% coefficient raises only the 80 / 100 Spell Power term across its floor";
 }
 
 TEST_F(NewHorizonsEntangleTest, RootcallerAddsOneAfterTheBaseCap)

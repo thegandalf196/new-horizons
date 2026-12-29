@@ -103,7 +103,7 @@ protected:
 		EXPECT_EQ(decoded.getFullConfig(), before);
 		EXPECT_TRUE(newHorizonsHeroes::hasHasteSpecialtyRules(gameState()->getHeroDevelopmentRules()));
 	}
-	void prepare(const std::string & specialist = "core:cyra", int rawSpellPower = 67)
+	void prepare(const std::string & specialist = "core:cyra", int rawSpellPower = 60)
 	{
 		const CreatureID pikeman(CreatureID::decode(currentRoster ? "core:archer" : "core:pikeman"));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);

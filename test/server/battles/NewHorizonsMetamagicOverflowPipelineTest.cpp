@@ -430,7 +430,7 @@ class MetamagicShippedNeutralOverflow : public MetamagicOverflowPipeline,
 	public testing::WithParamInterface<std::pair<SpellID, int>>
 {
 protected:
-	void prepareShipped(int rawPower = 5)
+	void prepareShipped(int rawPower = 20)
 	{
 		currentPolicy = GetParam().second == 6;
 		startGame();
@@ -473,8 +473,8 @@ protected:
 	}
 	void exercisePlayerAction(bool unitAim)
 	{
-		ASSERT_NO_FATAL_FAILURE(prepareShipped(45));
-		ASSERT_EQ(attackerSideHero->getRawBasePrimarySkillValue(PrimarySkill::SPELL_POWER), 45);
+		ASSERT_NO_FATAL_FAILURE(prepareShipped(40));
+		ASSERT_EQ(attackerSideHero->getRawBasePrimarySkillValue(PrimarySkill::SPELL_POWER), 2);
 		ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 		ASSERT_GE(battle()->getRound(), 0);
 		const auto spell = GetParam().first;

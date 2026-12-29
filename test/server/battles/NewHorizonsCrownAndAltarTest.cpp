@@ -10,6 +10,7 @@
 #include "HistoricalOrderFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/entities/hero/NewHorizonsAdditionalSpecialties.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -100,7 +101,7 @@ protected:
 		FAIL() << "Missing attacker in the loaded fixture map";
 	}
 
-	void prepare(bool selected = true, const char * hero = nullptr, int power = 50)
+	void prepare(bool selected = true, const char * hero = nullptr, int power = 60)
 	{
 		fixtureHero = hero;
 		startGame();
@@ -452,7 +453,7 @@ TEST_P(NewHorizonsCureCrownControlsTest, PaidCureKeepsFixedPoolAndExistingSpecia
 {
 	const auto & [hero, rawPower, preOrderBudget, postOrderBudget, crownBudget] = GetParam();
 	ASSERT_NO_FATAL_FAILURE(prepare(true, hero, rawPower));
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), rawPower);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), rawPower / heroAttributes::RATING_PER_POINT);
 	ASSERT_EQ(newHorizonsHeroes::fieldPhysicianHealingPercent(attackerSideHero),
 		std::string(hero) == "core:rion" ? 100 : 0);
 	const SpellID spell(SpellID::CURE);
@@ -499,7 +500,7 @@ INSTANTIATE_TEST_SUITE_P(FixedSpecialtyAndOrdinaryControls, NewHorizonsCureCrown
 	// Crown then adds its independent1.2 SP multiplier before the same floor;
 	// Rion doubles the floored SP component and retains his separate fixed50.
 	// Tuple budgets: pre-Order / post-Order ordinary / post-Order Crown.
-	CureCrownControl{"core:rion", 1, 54, 54, 54},
-	CureCrownControl{"core:rion", 7, 80, 82, 90},
+	CureCrownControl{"core:rion", 0, 50, 50, 50},
+	CureCrownControl{"core:rion", 20, 136, 144, 164},
 	CureCrownControl{"core:orrin", 0, 25, 25, 25},
-	CureCrownControl{"core:orrin", 7, 40, 41, 45}));
+	CureCrownControl{"core:orrin", 20, 68, 72, 82}));

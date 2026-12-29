@@ -65,7 +65,7 @@ protected:
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, perkRules);
 	}
 
-	void prepareSpellcraft(int32_t spellPower = 150)
+	void prepareSpellcraft(int32_t spellPower = 160)
 	{
 		startGame();
 		const auto spellcraft = SecondarySkill(SecondarySkill::decode(SPELLCRAFT_SKILL));
@@ -194,7 +194,7 @@ TEST_F(NewHorizonsGrandFormulaTest, FirstLevelFourFormulaStacksWithArcaneFocusAn
 	ASSERT_EQ(battle()->battleGetSpellLevel(chainLightning->getId()), 4);
 	auto firstHighMechanics = mechanics(SpellID(SpellID::CHAIN_LIGHTNING));
 	ASSERT_NE(firstHighMechanics, nullptr);
-	EXPECT_EQ(firstHighMechanics->getEffectPower(), 150);
+	EXPECT_EQ(firstHighMechanics->getEffectPower(), 160);
 	EXPECT_EQ(firstHighMechanics->getArcaneFocusBonusPercent(),
 		newHorizonsMagic::SPELLCRAFT_ARCANE_FOCUS_BONUS_PERCENT);
 	EXPECT_EQ(firstHighMechanics->getCastSpellPowerComponentBonusPercent(), 80)
@@ -213,7 +213,7 @@ TEST_F(NewHorizonsGrandFormulaTest, FirstLevelFourFormulaStacksWithArcaneFocusAn
 		firstHighMechanics->getEffectPowerDivisor(), firstHighMechanics->getSpellPowerCoefficientBasisPoints(),
 		firstHighMechanics->getEmpowerSpellBonusPercent());
 	EXPECT_EQ(firstHighMechanics->getEffectValue(), formulaDamage)
-		<< "The 150 raw Spell Power term is scaled before School × Spellcraft × Focus/Formula and Empower";
+		<< "The 160 raw Spell Power term is scaled before School × Spellcraft × Focus/Formula and Empower";
 	EXPECT_EQ(damageFormula->evaluateBasisPoints(0, firstHighMechanics->getEffectPowerDivisor(),
 		firstHighMechanics->getSpellPowerCoefficientBasisPoints(),
 		firstHighMechanics->getEmpowerSpellBonusPercent()), damageFormula->base)

@@ -64,7 +64,7 @@ protected:
 		captureLegacyPerkOfferPolicy(*map);
 	}
 
-	void prepareFireWall(int32_t spellPower = 43, bool selectPyromancer = false)
+	void prepareFireWall(int32_t spellPower = 40, bool selectPyromancer = false)
 	{
 		prepareCommands(true);
 		setSpellPowerRating(attackerSideHero, spellPower);
@@ -193,13 +193,13 @@ TEST_F(NewHorizonsFireWallRuntimeTest, ServerBuildsThreeHexLineAndRejectsInvalid
 
 TEST_F(NewHorizonsFireWallRuntimeTest, PyromancerDamageIsLatchedForLaterFireWallTriggers)
 {
-	prepareFireWall(43, true);
+	prepareFireWall(40, true);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		fireWallAction(BattleHex(70), BattleHex::RIGHT)));
 	ASSERT_EQ(battle()->obstacles.size(), 1u);
 	const auto * wall = dynamic_cast<const SpellCreatedObstacle *>(battle()->obstacles.front().get());
 	ASSERT_NE(wall, nullptr);
-	EXPECT_EQ(wall->minimalDamage, 96); // 40 + floor(43 * 1.15 Havoc * 1.15 Pyromancer)
+	EXPECT_EQ(wall->minimalDamage, 92); // 40 + floor(40 * 1.15 Havoc * 1.15 Pyromancer)
 	EXPECT_TRUE(wall->damageSnapshot);
 
 	auto * foe = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);

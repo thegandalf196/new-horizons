@@ -145,7 +145,7 @@ protected:
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(NATURE_MAGIC), std::string(GEOMANCER)));
 	}
 
-	void prepareField(const int spellPower = 10, const bool geomancer = false)
+	void prepareField(const int spellPower = 20, const bool geomancer = false)
 	{
 		allowGeomancer = geomancer;
 		startGame();
@@ -430,7 +430,7 @@ TEST_F(NewHorizonsEarthquakeTest, GeomancerDealsTwentyFivePercentMoreDamageToThe
 TEST_F(NewHorizonsEarthquakeTest, SavedV3WithoutEarthquakeRowFallsBackToLegacyNoTargetSiegeMode)
 {
 	removeEarthquakeRow = true;
-	prepareSiege(10, false);
+	prepareSiege(20, false);
 	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), newHorizonsMagic::CURRENT_RULESET_VERSION);
 	ASSERT_FALSE(newHorizonsMagic::earthquakeRulesEnabled(battle()->getMagicRules(), SpellID::EARTHQUAKE));
 	leaveOnlyGateWithOneStructuralHP();
@@ -445,7 +445,7 @@ TEST_F(NewHorizonsEarthquakeTest, SavedV3WithoutEarthquakeRowFallsBackToLegacyNo
 TEST_F(NewHorizonsEarthquakeTest, SavedV2EarthquakeAlsoRetainsLegacyNoTargetSiegeMode)
 {
 	useSavedV2 = true;
-	prepareSiege(10, false);
+	prepareSiege(20, false);
 	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	ASSERT_FALSE(newHorizonsMagic::earthquakeRulesEnabled(battle()->getMagicRules(), SpellID::EARTHQUAKE));
 	leaveOnlyGateWithOneStructuralHP();

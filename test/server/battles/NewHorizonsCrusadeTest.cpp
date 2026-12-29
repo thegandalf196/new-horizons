@@ -105,7 +105,7 @@ class NewHorizonsCrusadeTest : public HeroCommandFixture
 {
 protected:
 	int magicRulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
-	int spellPower = 50;
+	int spellPower = 60;
 	int lightRank = MasteryLevel::NONE;
 	CStack * friendly = nullptr;
 	CStack * otherFriendly = nullptr;
@@ -149,7 +149,7 @@ protected:
 		gameHandler->sendAndApply(remove);
 	}
 
-	void prepare(int power = 50, int lightMagicRank = MasteryLevel::NONE)
+	void prepare(int power = 60, int lightMagicRank = MasteryLevel::NONE)
 	{
 		spellPower = power;
 		lightRank = lightMagicRank;
@@ -246,7 +246,7 @@ TEST_F(NewHorizonsCrusadeTest, AuthoritativeCastEmpowersAlliesAndUsesOneHeroActi
 	ASSERT_LT(friendly->moraleVal(), 0);
 
 	ASSERT_TRUE(castCrusade());
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 24);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 12);
 	EXPECT_EQ(friendly->moraleVal(), 0);
 	EXPECT_EQ(friendly->getInitiative(), initiativeBefore + 1)
 		<< "Crusade contributes flat Initiative without changing movement Speed";
@@ -261,7 +261,7 @@ TEST_F(NewHorizonsCrusadeTest, AuthoritativeCastEmpowersAlliesAndUsesOneHeroActi
 	// Magic Resistance min(20, 10 + 0.05 x Spell Power).
 	const auto expectedMDR = std::min<int64_t>(2000, 1000
 		+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(5 * spellPower, 1, coefficient, 0));
-	EXPECT_EQ(expectedMDR, 1250) << "The unranked SP 50 profile gives 12.5%";
+	EXPECT_EQ(expectedMDR, 1300) << "The unranked rating of 60 gives 13%";
 
 	for(const auto * unit : {friendly, otherFriendly})
 	{
@@ -322,20 +322,20 @@ TEST_F(NewHorizonsCrusadeTest, AuthoredAttackDefenseInitiativeAndReductionCapsAr
 
 TEST_F(NewHorizonsCrusadeTest, BasicLightScalesOnlyTheSpellPowerReductionTerm)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(50, MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(prepare(60, MasteryLevel::BASIC));
 	ASSERT_TRUE(castCrusade());
 	EXPECT_EQ(bonusOfType(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSubtypeID(SpellSchool::ANY))->val, 1287)
+		BonusSubtypeID(SpellSchool::ANY))->val, 1345)
 		<< "Basic Light's 115% coefficient scales only 0.05% x Spell Power; the 10% base is fixed";
 }
 
 TEST_F(NewHorizonsCrusadeTest, ExpertLightScalesOnlyTheSpellPowerReductionTerm)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(50, MasteryLevel::EXPERT));
+	ASSERT_NO_FATAL_FAILURE(prepare(60, MasteryLevel::EXPERT));
 	ASSERT_TRUE(castCrusade());
 	EXPECT_EQ(bonusOfType(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
-		BonusSubtypeID(SpellSchool::ANY))->val, 1362)
-		<< "Expert Light's 145% coefficient retains the fractional 362.5-basis-point term until its final floor";
+		BonusSubtypeID(SpellSchool::ANY))->val, 1435)
+		<< "Expert Light's 145% coefficient scales the 300-basis-point term to 435";
 }
 
 TEST_F(NewHorizonsCrusadeTest, CrusaderExtendsEveryAppliedBonusToFourRounds)
