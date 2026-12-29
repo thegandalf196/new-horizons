@@ -11,6 +11,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 **Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that began them.
 
+- **Your hero now gives stances and Orders.** A stance is for the whole army and stays in force until you choose
+  another: Hold the Line, Spread Out, Press the Attack or Volley. Each has a gain and a price. An Order is for one stack
+  and one round: Second Wind, Focus Fire, Feint or Stand Ready. The Orders window shows both rows with your hero's
+  own numbers. The stance of both armies stands under the hero portraits in battle and in the creature window. In
+  the hero window you choose the stance in which each hero begins battles.
 - **Hero Attributes are small numbers again.** A hero starts with 6 points in all and gains 1 point at each level.
   The class decides how likely each Attribute is. Click the class name in the hero window to see the class's chances
   for Attributes and Skills. The point of a level is settled when the game begins, so loading a save does not change it.
