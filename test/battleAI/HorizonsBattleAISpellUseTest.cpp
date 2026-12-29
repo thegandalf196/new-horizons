@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "../StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HiddenObstacleTestUtils.h"
 #include "../PerkStateFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/HorizonsBattleAI/RoundOutlook.h"
@@ -345,7 +346,7 @@ TEST_P(HorizonsBattleAIPlacedSpell, EveryAimBesideAMoatIsOneTheServerTakes)
 	const auto places = horizonsCombat::trapHexes(*seen, outlook);
 	ASSERT_FALSE(places.empty());
 	for(const auto & place : places)
-		EXPECT_TRUE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), place.hex)) << place.hex.toInt();
+		EXPECT_TRUE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), place.hex, BattleSide::ATTACKER)) << place.hex.toInt();
 	spells::BattleCast cast(seen.get(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);
 	// Quicksand takes neither fewer nor more places than the hero lays patches.
@@ -356,7 +357,7 @@ TEST_P(HorizonsBattleAIPlacedSpell, EveryAimBesideAMoatIsOneTheServerTakes)
 	{
 		const bool lawful = std::ranges::all_of(aim, [&](const auto & place)
 		{
-			return newHorizonsMagic::placedSpellHexIsLegal(*battle(), place.hexValue);
+			return newHorizonsMagic::placedSpellHexIsLegal(*battle(), place.hexValue, BattleSide::ATTACKER);
 		});
 		EXPECT_EQ(mechanics->canBeCastAt(aim), lawful);
 	}
@@ -364,6 +365,17 @@ TEST_P(HorizonsBattleAIPlacedSpell, EveryAimBesideAMoatIsOneTheServerTakes)
 	for(const auto & obstacle : battle()->obstacles)
 		if(obstacle->ID == SpellID::FIRE_WALL && obstacle->obstacleType == CObstacleInstance::SPELL_CREATED)
 			EXPECT_EQ(obstacle->getRenderTiles(), obstacle->getAffectedTiles());
+}
+
+TEST_P(HorizonsBattleAIPlacedSpell, AnAimOverMinesTheHeroCannotSeeIsTaken)
+{
+	ASSERT_NO_FATAL_FAILURE(besiege());
+	const auto id = learn(GetParam());
+	for(int tile = 0; tile < GameConstants::BFIELD_SIZE; ++tile)
+		if(const BattleHex hex(tile); hex.isAvailable() && !battle()->battleGetUnitByPos(hex, true))
+			hiddenObstacles::place(*battle(), SpellID::LAND_MINE, BattleSide::DEFENDER, hex);
+	decide(infantry);
+	expectCast(id);
 }
 
 INSTANTIATE_TEST_SUITE_P(OnTheGround, HorizonsBattleAIPlacedSpell,

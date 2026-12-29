@@ -59,7 +59,7 @@ bool ObstaclePlacement::selectedValid(const Mechanics & mechanics, const Target 
 	for(const auto & destination : target)
 	{
 		const auto hex = destination.hexValue;
-		if(destination.unitValue || !hex.isAvailable() || seen[hex.toInt()] || !newHorizonsMagic::placedSpellHexIsLegal(*mechanics.battle(), accessibility, hex)) return false;
+		if(destination.unitValue || !hex.isAvailable() || seen[hex.toInt()] || !newHorizonsMagic::placedSpellHexIsLegal(*mechanics.battle(), accessibility, hex, mechanics.getCasterSide())) return false;
 		seen.set(hex.toInt());
 	}
 	return true;
@@ -88,7 +88,7 @@ bool ObstaclePlacement::applicableTarget(Problem & problem, const Mechanics * me
 	if(target.empty()) return status::reject(mechanics, &problem);
 	for(const auto & destination : target)
 		for(const auto & path : paths(options(mechanics->getCasterSide())["shape"]))
-			if(!structure::hexAvailable(*mechanics->battle(), shape(destination.hexValue, path), true)) return status::reject(mechanics, &problem);
+			if(!structure::hexAvailable(*mechanics->battle(), shape(destination.hexValue, path), true, mechanics->getCasterSide())) return status::reject(mechanics, &problem);
 	return true;
 }
 

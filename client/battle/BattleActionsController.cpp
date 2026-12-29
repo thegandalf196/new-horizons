@@ -740,7 +740,7 @@ bool BattleActionsController::repeatedPlacementHexIsLegal(const BattleHex & hex)
 	if(!repeatedPlacementModeActive() || !owner.getBattle())
 		return false;
 
-	return newHorizonsMagic::placedSpellHexIsLegal(*owner.getBattle(), hex);
+	return newHorizonsMagic::placedSpellHexIsLegal(*owner.getBattle(), hex, owner.getBattle()->battleGetMySide());
 }
 
 bool BattleActionsController::repeatedPlacementHexIsSelected(const BattleHex & hex) const
@@ -1486,7 +1486,7 @@ bool BattleActionsController::fireWallPlacementLineIsLegal(const BattleHex & sta
 	const auto & battle = *owner.getBattle();
 	for(int index = 0; index < 3; ++index)
 	{
-		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, current))
+		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, current, battle.battleGetMySide()))
 			return false;
 		if(index != 2)
 			current = current.cloneInDirection(direction, false);

@@ -1237,6 +1237,7 @@ set(test_SRCS
 		server/battles/NewHorizonsMineLayerTest.cpp
 		server/battles/NewHorizonsQuicksandTest.cpp
 		server/battles/NewHorizonsFireWallTest.cpp
+		server/battles/NewHorizonsHiddenObstaclePlacementTest.cpp
 		server/battles/NewHorizonsFrozenTest.cpp
 		server/battles/FrozenAttackCommitCharacterizationTest.cpp
 		server/battles/FrozenAttackResolutionTest.cpp

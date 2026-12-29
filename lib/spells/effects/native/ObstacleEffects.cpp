@@ -5,6 +5,7 @@
 #include "../../NewHorizonsDivineRetribution.h"
 #include "../../../combatScripts/NativeJsonParameters.h"
 #include "../../../GameLibrary.h"
+#include "../../../battle/KnownObstacles.h"
 #include "../../../json/JsonBonus.h"
 #include "../../../networkPacks/PacksForClient.h"
 #include "../../../scripting/ScriptTypeDescription.h"
@@ -26,6 +27,7 @@ class RemoveObstacle final : public SpellEffect
 				if(nativeEvents::spell(spell.String()) == SpellID(obstacle.ID).toSpell()) return true;
 		return false;
 	}
+	/// Every obstacle the spell removes there, concealed ones included.
 	structure::Obstacles targets(const Mechanics * mechanics, const Target & target, bool alwaysMassive) const
 	{
 		structure::Obstacles result;
@@ -42,14 +44,21 @@ class RemoveObstacle final : public SpellEffect
 				for(const auto & obstacle : mechanics->battle()->battleGetAllObstaclesOnPos(destination.hexValue, false)) add(obstacle);
 		return result;
 	}
+	/// Whether the caster sees anything there to remove; a concealed trap alone does not make the cast legal.
+	bool seesTarget(const Mechanics * mechanics, const Target & target, bool alwaysMassive) const
+	{
+		const auto known = knownObstacles::all(*mechanics->battle(), mechanics->getCasterSide());
+		return std::ranges::any_of(targets(mechanics, target, alwaysMassive), [&](const auto & obstacle)
+		{ return vstd::contains(known, obstacle); });
+	}
 public:
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
 	{
-		return !targets(mechanics, {}, true).empty() || status::reject(mechanics, &problem);
+		return seesTarget(mechanics, {}, true) || status::reject(mechanics, &problem);
 	}
 	bool applicableTarget(Problem &, const Mechanics * mechanics, const Target & target) const override
 	{
-		return !targets(mechanics, target, false).empty();
+		return seesTarget(mechanics, target, false);
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{

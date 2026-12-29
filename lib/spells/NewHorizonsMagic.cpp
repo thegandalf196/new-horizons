@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsMagic.h"
+#include "../battle/KnownObstacles.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
 #include "NewHorizonsShadowMagnitudes.h"
 #include "NewHorizonsMagicInternal.h"
@@ -1436,19 +1437,19 @@ bool quicksandSelectedPlacementEnabled(const JsonNode & rules, const SpellID spe
 		&& found->second["selectedPlacement"].Bool();
 }
 
-bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex)
+bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex, BattleSide casterSide)
 {
-	return hex.isAvailable() && placedSpellHexIsLegal(battle, battle.getAccessibility(), hex);
+	return hex.isAvailable() && placedSpellHexIsLegal(battle, battle.getAccessibility(), hex, casterSide);
 }
 
-bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex)
+bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex, BattleSide casterSide)
 {
 	if(!hex.isAvailable())
 		return false;
 
 	if(accessibility[hex.toInt()] != EAccessibility::ACCESSIBLE
 		|| battle.battleGetUnitByPos(hex, true)
-		|| !battle.battleGetAllObstaclesOnPos(hex, false).empty())
+		|| !knownObstacles::on(battle, hex, casterSide).empty())
 		return false;
 
 	if(!battle.hasFortifications())

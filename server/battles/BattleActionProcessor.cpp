@@ -467,7 +467,7 @@ static bool validateCanonicalLandMineTargets(const CBattleInfoCallback & battle,
 	{
 		if(destination.unitValue != nullptr || !destination.hexValue.isValid()
 			|| !selected.insert(destination.hexValue.toInt()).second
-			|| !newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, destination.hexValue))
+			|| !newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, destination.hexValue, mechanics.getCasterSide()))
 			return false;
 	}
 	return true;
@@ -485,7 +485,7 @@ static bool validateCanonicalQuicksandTargets(const CBattleInfoCallback & battle
 	{
 		if(destination.unitValue != nullptr
 			|| !selected.insert(destination.hexValue.toInt()).second
-			|| !newHorizonsMagic::placedSpellHexIsLegal(battle, destination.hexValue))
+			|| !newHorizonsMagic::placedSpellHexIsLegal(battle, destination.hexValue, mechanics.getCasterSide()))
 			return false;
 	}
 	return true;
@@ -595,7 +595,7 @@ static bool validateCanonicalFireWallAction(const CBattleInfoCallback & battle,
 	BattleHex current = start;
 	for(int index = 0; index < 3; ++index)
 	{
-		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, current))
+		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, current, action.side))
 			return false;
 		expandedTarget.emplace_back(current);
 		if(index != 2)

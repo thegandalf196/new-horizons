@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "SummonHelpers.h"
 #include "StructureCommon.h"
+#include "../../../battle/KnownObstacles.h"
 #include "../../NewHorizonsPlacementPower.h"
 #include <cmath>
 
@@ -32,7 +33,7 @@ class TransfigureMatter final : public SummonEffect
 	{
 		const auto & battle = *mechanics->battle();
 		if(!hex.isAvailable() || battle.battleGetUnitByPos(hex, true)) return false;
-		for(const auto & other : battle.battleGetAllObstacles())
+		for(const auto & other : knownObstacles::all(battle, mechanics->getCasterSide()))
 		{
 			if(other->obstacleType == CObstacleInstance::MOAT)
 			{ if(other->pos == hex) return false; }

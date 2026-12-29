@@ -16,6 +16,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **A hero stopped on the way no longer tries to walk on from the wrong place.** When something hidden
   by the Fog of War stood in the way and the fight was over at once, the rest of the route was
   still tried and refused. The computer then gave up that goal for the day. Now it plans a new route.
+- **A hidden enemy trap no longer refuses your Demonic Gate or placed spell.** A Gate, Land Mine, Quicksand or
+  Fire Wall aimed at a hex with an enemy trap you could not see was refused, which gave the trap away and cost the
+  computer its action. Now the spell is laid on the same hex, and the Gate opens: the creatures that
+  arrive set the trap off as if they had walked onto it. Traps you can see still block the hex.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

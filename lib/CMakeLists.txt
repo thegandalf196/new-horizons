@@ -1781,6 +1781,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsOpportunityAttack.h
 	battle/NewHorizonsShroud.h
 	battle/NewHorizonsSecretTunnel.h
+	battle/KnownObstacles.h
 	battle/ObstacleTriggerQueries.h
 	battle/NewHorizonsFactionSpellDamage.h
 	battle/BattleLayout.h

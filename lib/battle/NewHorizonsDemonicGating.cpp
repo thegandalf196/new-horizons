@@ -4,6 +4,7 @@
 #include "BattleAction.h"
 #include "BattleInfo.h"
 #include "CBattleInfoCallback.h"
+#include "KnownObstacles.h"
 #include "Unit.h"
 #include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../entities/hero/HomelandRegalia.h"
@@ -109,10 +110,10 @@ int placementRange(const CGHeroInstance & hero)
 	return perk(hero, "wideGate") ? 5 : 3;
 }
 
-bool footprintHasObstacle(const CBattleInfoCallback & battle, BattleHex position, bool doubleWide, BattleSide side)
+bool footprintHasKnownObstacle(const CBattleInfoCallback & battle, BattleHex position, bool doubleWide, BattleSide side)
 {
 	for(const auto & hex : battle::Unit::getHexes(position, doubleWide, side))
-		if(hex.isAvailable() && !battle.battleGetAllObstaclesOnPos(hex, false).empty())
+		if(hex.isAvailable() && !knownObstacles::on(battle, hex, side).empty())
 			return true;
 	return false;
 }
@@ -170,7 +171,7 @@ std::optional<GatePlan> plan(const CBattleInfoCallback & battle, const BattleAct
 		|| (gatedTail.isValid() && (gatedTail == sourcePosition || gatedTail == tail))
 		|| BattleHex::getDistance(sourcePosition, target) > placementRange(*hero)
 		|| battle.battleGetUnitByPos(target, true)
-		|| footprintHasObstacle(battle, target, creature->isDoubleWide(), action.side)
+		|| footprintHasKnownObstacle(battle, target, creature->isDoubleWide(), action.side)
 		|| !battle.getAccessibility().accessible(target, creature->isDoubleWide(), action.side))
 		return std::nullopt;
 	GatePlan result;

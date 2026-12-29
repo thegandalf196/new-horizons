@@ -304,7 +304,7 @@ std::vector<TrapHex> trapHexes(const CPlayerBattleCallback & battle, const Round
 			const auto goal = walker->prey->getPosition();
 			BattleHex best = BattleHex::INVALID;
 			for(const auto hex : walker->unit->getSurroundingHexes())
-				if(hex.isAvailable() && !taken.contains(hex.toInt()) && newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, hex)
+				if(hex.isAvailable() && !taken.contains(hex.toInt()) && newHorizonsMagic::placedSpellHexIsLegal(battle, accessibility, hex, battle.battleGetMySide())
 					&& (!best.isAvailable() || BattleHex::getDistance(hex, goal) < BattleHex::getDistance(best, goal)))
 					best = hex;
 			if(!best.isAvailable())

@@ -174,12 +174,12 @@ TEST_F(NewHorizonsLandMineRuntimeTest, TheSpellTheServerAndTheInterfaceRefuseThe
 		const BattleHex hex(index);
 		if(hex == clear)
 			continue;
-		const bool rule = newHorizonsMagic::placedSpellHexIsLegal(*battle(), hex);
+		const bool rule = newHorizonsMagic::placedSpellHexIsLegal(*battle(), hex, BattleSide::ATTACKER);
 		legal += rule;
 		EXPECT_EQ(mechanics->canBeCastAt({battle::Destination(clear), battle::Destination(hex)}), rule) << index;
 	}
 	EXPECT_GT(legal, 100);
-	EXPECT_FALSE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(77)));
+	EXPECT_FALSE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(77), BattleSide::ATTACKER));
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), landMineAction({77, 76})));
 	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), landMineAction({75, 76})));
 }

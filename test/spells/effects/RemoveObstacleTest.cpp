@@ -295,6 +295,39 @@ TEST_F(RemoveObstacleApplyTest, RemovesNamedSpellsOnly)
 	EXPECT_EQ(capturedChanges[0].operation, BattleChanges::EOperation::REMOVE);
 }
 
+TEST_F(RemoveObstacleApplyTest, ASharedHexLosesBothObstaclesButOnlyASeenOneAllowsTheCast)
+{
+	JsonNode config;
+	config["removeAllSpells"].Bool() = true;
+	setupEffect(config);
+
+	const BattleHex shared(5, 5);
+	const BattleHex concealed(7, 5);
+	auto fireWall = makeSpellObstacle(1, shared, SpellID(SpellID::FIRE_WALL));
+	auto mineUnderIt = makeSpellObstacle(2, shared, SpellID(SpellID::LAND_MINE));
+	auto mineAlone = makeSpellObstacle(3, concealed, SpellID(SpellID::LAND_MINE));
+	for(const auto & mine : {mineUnderIt, mineAlone})
+	{
+		mine->hidden = true;
+		mine->nativeVisible = false;
+		mine->casterSide = BattleSide::DEFENDER;
+	}
+	IBattleInfo::ObstacleCList obstacles = { mineUnderIt, fireWall, mineAlone };
+
+	EXPECT_CALL(mechanicsMock, isMassive()).WillRepeatedly(Return(false));
+	EXPECT_CALL(*battleFake, getAllObstacles()).WillRepeatedly(Return(obstacles));
+	captureObstaclePack();
+
+	EXPECT_FALSE(subject->applicableTarget(problemMock, &mechanicsMock, Target{Destination(concealed)}));
+	ASSERT_TRUE(subject->applicableTarget(problemMock, &mechanicsMock, Target{Destination(shared)}));
+	subject->apply(&serverMock, &mechanicsMock, Target{Destination(shared)});
+
+	std::set<uint32_t> removedIds;
+	for(const auto & change : capturedChanges)
+		removedIds.insert(change.id);
+	EXPECT_EQ(removedIds, (std::set<uint32_t>{1, 2}));
+}
+
 TEST_F(RemoveObstacleApplyTest, NonMassiveRemovesOnlyAtTargetHex)
 {
 	JsonNode config;

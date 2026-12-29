@@ -6,6 +6,7 @@
 #include "StdInc.h"
 
 #include "HeroCommandFixture.h"
+#include "HiddenObstacleTestUtils.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 
@@ -235,6 +236,22 @@ TEST_F(TransfigureMatterPerkTest, ConvertsPhysicalFootprintIntoExactTemporaryGol
 	EXPECT_EQ(golems.front()->getPosition(), obstacle->pos);
 	EXPECT_TRUE(battle()->obstacles.empty());
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 8);
+}
+
+TEST_F(TransfigureMatterPerkTest, OnlyMinesTheCasterSeesTakeTheRoomOfTheGolems)
+{
+	prepare(false, 40);
+	const auto obstacle = addPhysicalObstacle(20, BattleHex(8, 5));
+	std::vector<std::shared_ptr<SpellCreatedObstacle>> mines;
+	for(const auto hex : obstacle->getAffectedTiles())
+		mines.push_back(hiddenObstacles::place(*battle(), SpellID::LAND_MINE, BattleSide::DEFENDER, hex));
+	for(const auto & mine : mines)
+		mine->revealed = true;
+	EXPECT_FALSE(castAt(obstacle->pos));
+	for(const auto & mine : mines)
+		mine->revealed = false;
+	EXPECT_TRUE(castAt(obstacle->pos));
+	EXPECT_EQ(diamondGolems().size(), 1u);
 }
 
 TEST_F(TransfigureMatterPerkTest, SchoolRankScalesOnlySpellPowerTermAndPreviewMatchesCast)

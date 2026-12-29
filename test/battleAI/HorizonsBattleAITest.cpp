@@ -1,5 +1,6 @@
 #include "../StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HiddenObstacleTestUtils.h"
 #include "../PerkStateFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../lib/callback/AIFactory.h"
@@ -309,42 +310,67 @@ class HorizonsBattleAIGateTest : public HorizonsBattleAITest
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:calh")));
 	}
+
+protected:
+	void openInfernoBattle()
+	{
+		startGame();
+		const CreatureID imp(CreatureID::decode("core:imp"));
+		const StackLocation origin(attackerSideHero->id, SlotID(0));
+		ASSERT_TRUE(gameHandler->changeStackType(origin, imp.toCreature()));
+		ASSERT_TRUE(gameHandler->changeStackCount(origin, 12, ChangeValueMode::ABSOLUTE));
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:demonicGating")),
+			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		auto & perks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
+		perkStateFixture::editRules(perks, [](JsonNode & rules) { rules["demonicGatingPolicy"]["version"].Integer() = 2; });
+		perks.replaceSelected({});
+		attackerSideHero->setDemonicReserve({});
+		startBattle();
+		beginCombat();
+		connect();
+	}
+
+	/// Answers the hero's prompts until the active stack itself acts.
+	void decideStackAction()
+	{
+		const auto * active = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
+		ASSERT_EQ(active->creatureId(), CreatureID(CreatureID::decode("core:imp")));
+		for(int prompt = 0; prompt < 3; ++prompt)
+		{
+			controller->activeStack(BattleID(0), active);
+			ASSERT_TRUE(callback->sent);
+			if(callback->sent->actionType != EActionType::HERO_COMMAND)
+				break;
+			ASSERT_TRUE(submitCaptured());
+		}
+		ASSERT_EQ(callback->sent->actionType, EActionType::DEMONIC_GATING);
+	}
 };
 
 TEST_F(HorizonsBattleAIGateTest, DistantOriginalInfernoStackOpensATemporaryGate)
 {
 	if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 		GTEST_SKIP() << "Requires New Horizons content";
-	startGame();
-	const CreatureID imp(CreatureID::decode("core:imp"));
-	const StackLocation origin(attackerSideHero->id, SlotID(0));
-	ASSERT_TRUE(gameHandler->changeStackType(origin, imp.toCreature()));
-	ASSERT_TRUE(gameHandler->changeStackCount(origin, 12, ChangeValueMode::ABSOLUTE));
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:demonicGating")),
-		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	auto & perks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	perkStateFixture::editRules(perks, [](JsonNode & rules) { rules["demonicGatingPolicy"]["version"].Integer() = 2; });
-	perks.replaceSelected({});
-	attackerSideHero->setDemonicReserve({});
-	startBattle();
-	beginCombat();
-	connect();
-	const auto * active = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
-	ASSERT_EQ(active->creatureId(), imp);
-	for(int prompt = 0; prompt < 3; ++prompt)
-	{
-		controller->activeStack(BattleID(0), active);
-		ASSERT_TRUE(callback->sent);
-		if(callback->sent->actionType != EActionType::HERO_COMMAND)
-			break;
-		ASSERT_TRUE(submitCaptured());
-	}
-	ASSERT_EQ(callback->sent->actionType, EActionType::DEMONIC_GATING);
+	ASSERT_NO_FATAL_FAILURE(openInfernoBattle());
+	ASSERT_NO_FATAL_FAILURE(decideStackAction());
 	ASSERT_TRUE(submitCaptured());
 	const auto & arrivals = battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates;
 	ASSERT_EQ(arrivals.size(), 1u);
 	EXPECT_TRUE(arrivals.front().temporary);
 	EXPECT_EQ(arrivals.front().count, 3);
+}
+
+TEST_F(HorizonsBattleAIGateTest, AGateOverAMineTheStackCannotSeeIsTaken)
+{
+	if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+		GTEST_SKIP() << "Requires New Horizons content";
+	ASSERT_NO_FATAL_FAILURE(openInfernoBattle());
+	for(int tile = 0; tile < GameConstants::BFIELD_SIZE; ++tile)
+		if(const BattleHex hex(tile); hex.isAvailable() && !battle()->battleGetUnitByPos(hex, true))
+			hiddenObstacles::place(*battle(), SpellID::LAND_MINE, BattleSide::DEFENDER, hex);
+	ASSERT_NO_FATAL_FAILURE(decideStackAction());
+	EXPECT_TRUE(submitCaptured());
+	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.size(), 1u);
 }
 
 class HorizonsSupportMachineTest : public HorizonsBattleAITest

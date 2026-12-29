@@ -345,9 +345,10 @@ DLL_LINKAGE bool quicksandSelectedPlacementEnabled(const JsonNode & rules, Spell
 /// May a spell that is laid on chosen hexes (Land Mine, Fire Wall, placed Quicksand) be laid here?
 /// The hex must be empty, accessible ground; a moat or any other obstacle is not. The one rule for
 /// the server, the player's interface, the spells' own check and the computer's aims.
+/// Only obstacles the caster's side can see count: over a concealed enemy trap the spell is laid as well.
 /// Give the accessibility of the battle when asking about several hexes.
-DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex);
-DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex);
+DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex, BattleSide casterSide);
+DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex, BattleSide casterSide);
 /// Empower Spell's additive multiplier for this saved ordinary hero cast. The
 /// threshold uses only listed cost × the explicit variant × Wisdom, before
 /// battle creature auras, Metamagic reductions, or Overcharge are applied.
