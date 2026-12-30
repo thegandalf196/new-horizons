@@ -11,6 +11,7 @@
 #include "../../../lib/entities/hero/ChampionClasses.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/mapObjects/EstatesRecruitmentQuote.h"
 #include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
 
@@ -161,13 +162,14 @@ protected:
 		return {};
 	}
 
-	void loseCreatures(const CStack * stack, int count)
+	void loseHealth(const CStack * stack, int64_t lost)
 	{
 		auto state = stack->acquireState();
-		int64_t lost = int64_t{count} * stack->getMaxHealth();
 		state->damage(lost);
 		battle()->updateUnit(stack->unitId(), state->save(), -lost);
 	}
+
+	void loseCreatures(const CStack * stack, int count) { loseHealth(stack, int64_t{count} * stack->getMaxHealth()); }
 
 	void takesLess(const std::string & id, const CStack * victim, double melee, double ranged, double magic)
 	{
@@ -373,21 +375,14 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 		{"fenwalker", [](auto & t, const auto & id)
 		{
 			t.beginCombat();
-			// Four living stacks of 1 creature with 1000 Health, one undead: only the first creature of a stack heals.
-			std::vector<const CStack *> living;
-			for(int place = 3; place < 7; ++place)
-				living.push_back(t.own("core:swordsman", place));
-			std::vector<const CStack *> all(living);
-			all.push_back(t.skeleton);
-			for(const auto * stack : all)
+			// Single creatures, so that a twentieth of the full Health of the stack fits into the wound.
+			std::vector<const CStack *> all;
+			for(int place = 0; place < 5; ++place)
 			{
-				t.battle()->getStack(stack->unitId())->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH,
-					BonusSource::OTHER, 100000 - stack->getMaxHealth(), BonusSourceID()));
-				t.loseHealth(stack, stack->getAvailableHealth() - int64_t{99} * stack->getMaxHealth() - 1000);
+				all.push_back(t.addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode(place < 4 ? "core:azureDragon" : "core:boneDragon")),
+					BattleHex((2 * place + 1) * GameConstants::BFIELD_WIDTH + 6), 1));
+				t.loseHealth(all.back(), int64_t{all.back()->getMaxHealth()} * (20 + 10 * place) / 100);
 			}
-			t.loseHealth(living[1], 300);
-			t.loseHealth(living[2], 200);
-			t.loseHealth(living[3], 100);
 			const auto left = [&all]
 			{
 				std::vector<int64_t> result;
@@ -404,8 +399,24 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			const auto after = left();
 			EXPECT_EQ(after[0], before[0]) << "the fourth in order";
 			for(int healed : {1, 2, 3})
-				EXPECT_GT(after[healed], before[healed]) << healed;
+				EXPECT_EQ(after[healed] - before[healed], all[healed]->getMaxHealth() * 5 / 100) << healed;
 			EXPECT_EQ(after[4], before[4]) << "undead";
+		}},
+		{"vizier", [](auto & t, const auto & id)
+		{
+			for(const char * creature : {"core:mage", "core:archMage", "core:masterGremlin"})
+			{
+				const CreatureID recruit(CreatureID::decode(creature));
+				const auto price = recruit.toCreature()->getFullRecruitCost();
+				const auto pays = [&](const CGHeroInstance * hero, EGameResID resource)
+				{
+					return newHorizonsEstates::quoteFor(price, 4, {}, hero, recruit).cost[resource];
+				};
+				const bool magi = creature != std::string("core:masterGremlin");
+				t.expectPercent(id, [&] { return pays(t.attackerSideHero, EGameResID::GOLD); }, magi ? -50 : 0, creature);
+				t.expectAdded(id, [&] { return pays(t.attackerSideHero, EGameResID::GEMS); }, 0, "other resources");
+				t.expectAdded(id, [&] { return pays(t.defenderSideHero, EGameResID::GOLD); }, 0, "the price for the enemy");
+			}
 		}},
 	};
 	return result;
@@ -420,7 +431,8 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
-	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker"),
+	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
+	"vizier"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

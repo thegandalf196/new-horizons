@@ -148,8 +148,12 @@ RecruitmentSpecialtyDiscount recruitmentSpecialtyDiscount(const CGHeroInstance *
 	}
 	RecruitmentSpecialtyDiscount result;
 	result.domestication = domesticates(buyer, creature);
-	result.goldPercent = buyer && buyer->hasBonusOfType(BonusType::RECRUITMENT_COST)
-		? std::clamp(-newHorizonsItemDay::mapEffect(*buyer, BonusType::RECRUITMENT_COST), 0, 100) : 0;
+	int gold = 0;
+	if(buyer && buyer->hasBonusOfType(BonusType::RECRUITMENT_COST))
+		gold -= newHorizonsItemDay::mapEffect(*buyer, BonusType::RECRUITMENT_COST);
+	if(buyer && creature != CreatureID::NONE && buyer->hasBonusOfType(BonusType::CREATURE_RECRUITMENT_COST))
+		gold -= buyer->valOfBonuses(BonusType::CREATURE_RECRUITMENT_COST, BonusSubtypeID(creature));
+	result.goldPercent = std::clamp(gold, 0, 100);
 	const int ancient = creature == CreatureID(CreatureID::decode("new-horizons:royalMummy"))
 		? newHorizonsHeroes::ancientOathsDiscountPercent(buyer) : 0;
 	const int permille = ancient > 0 ? ancient * 10 : newHorizonsHeroes::wellConnectedDiscountPermille(buyer);

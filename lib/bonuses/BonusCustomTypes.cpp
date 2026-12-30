@@ -180,6 +180,8 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::MANUAL_CONTROL:
 		case BonusType::SKELETON_TRANSFORMER_TARGET:
 		case BonusType::DEITYOFFIRE:
+		case BonusType::CREATURE_WEEKLY_GROWTH:
+		case BonusType::CREATURE_RECRUITMENT_COST:
 			return EntityTypeEnum::CREATURE;
 
 		case BonusType::SPELL_IMMUNITY:

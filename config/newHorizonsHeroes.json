@@ -802,7 +802,6 @@
 			"new-horizons:grovekeeper",
 			"new-horizons:swordmage",
 			"new-horizons:archmage",
-			"new-horizons:vizier",
 			"new-horizons:gravecaller",
 			"new-horizons:warlord",
 			"new-horizons:warsinger",
@@ -984,9 +983,27 @@
 					"nameTextId": "new-horizons.championClass.vizier.name",
 					"descriptionTextId": "new-horizons.championClass.vizier.description",
 					"icon": "NH_champion_vizier",
-					"values": {
-						"gold": 50,
-						"growth": 50
+					"bonuses": {
+						"gold": {
+							"type": "CREATURE_RECRUITMENT_COST",
+							"subtype": "mage",
+							"val": -50
+						},
+						"growth": {
+							"type": "CREATURE_WEEKLY_GROWTH",
+							"subtype": "mage",
+							"val": 50
+						},
+						"goldArchMagi": {
+							"type": "CREATURE_RECRUITMENT_COST",
+							"subtype": "archMage",
+							"val": -50
+						},
+						"growthArchMagi": {
+							"type": "CREATURE_WEEKLY_GROWTH",
+							"subtype": "archMage",
+							"val": 50
+						}
 					}
 				}
 			],

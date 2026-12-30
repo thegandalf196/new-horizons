@@ -952,6 +952,20 @@ At the start of each round the most wounded living stacks of the affected hero r
 - val: share of the full Health of the stack, in percent
 - addInfo: number of stacks
 
+### CREATURE_WEEKLY_GROWTH
+
+Towns of the player who owns the affected hero grow more of a creature each week. The largest value among the heroes of the player counts
+
+- subtype: creature identifier
+- val: additional growth in percent
+
+### CREATURE_RECRUITMENT_COST
+
+Changes the Gold that the affected hero pays for one kind of creature. It adds to RECRUITMENT_COST
+
+- subtype: creature identifier
+- val: change in percent, negative for a lower price
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero
