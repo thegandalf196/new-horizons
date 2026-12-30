@@ -9,6 +9,8 @@
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/HeroCommand.h"
 #include "../../../lib/battle/NewHorizonsFrostMantle.h"
+#include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/battle/ObstacleTriggerQueries.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
@@ -128,6 +130,35 @@ protected:
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
 			BattleAction::makeTargetedHeroCommand(BattleSide::DEFENDER, HeroCommand::FEINT, target->unitId())));
 		ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), target));
+	}
+
+	/// The next round begins and the target's hero takes the stance in it.
+	void defenderTakes(HeroCommand stance)
+	{
+		advanceRound();
+		BattleSetActiveStack active;
+		active.battleID = BattleID(0);
+		active.stack = target->unitId();
+		active.reason = BattleUnitTurnReason::TURN_QUEUE;
+		gameHandler->sendAndApply(active);
+		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
+			BattleAction::makeHeroCommand(BattleSide::DEFENDER, stance)));
+	}
+
+	/// The damage of an obstacle of the attacker's side to the target that enters it.
+	int64_t obstacleDamage(SpellID left, const char * trigger, CObstacleInstance::EObstacleType type, const JsonNode & captured) const
+	{
+		SpellCreatedObstacle obstacle;
+		obstacle.obstacleType = type;
+		obstacle.ID = left.getNum();
+		obstacle.trigger = SpellID(SpellID::decode(trigger));
+		obstacle.casterSide = BattleSide::ATTACKER;
+		obstacle.minimalDamage = 1000;
+		obstacle.damageSnapshot = true;
+		obstacle.hidden = false;
+		obstacle.capturedMdrPenetration = captured;
+		const auto state = target->acquireState();
+		return obstacleTriggers::strike(*battle(), *state, obstacle);
 	}
 
 	void ground()
@@ -393,4 +424,72 @@ TEST_F(ResistanceProducersTest, TheFrostMantleCloakRecordsTheHeroWhoseCastLeftIt
 	ASSERT_NE(cloak->parameters, nullptr);
 	const auto recorded = cloak->parameters->toCustom<JsonNode>();
 	EXPECT_TRUE(resistance::leftByHeroCast(&recorded["mdrPenetration"]));
+}
+
+/// Spread Out promises less damage from hero spells and Volley more. That holds for each way a hero's
+/// spell deals damage, at once or later, and for nothing else.
+TEST_F(ResistanceProducersTest, EveryWayAHeroSpellDealsDamageMeetsTheStanceAndNothingElseDoes)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const JsonNode nobody;
+	const auto plague = leftByTheHero(spell(newHorizonsPlague::SPELL_ID));
+	const auto chain = leftByTheHero(spell(newHorizonsSoulChain::SPELL_ID));
+	const auto retribution = leftByTheHero(spell("new-horizons:divineRetribution"));
+	const auto wall = leftByTheHero(spell("core:fireWall"));
+	const auto mine = leftByTheHero(spell("core:landMine"));
+	const auto * hex = spell("new-horizons:hexOfPain");
+	JsonNode stored;
+	stored["mdrPenetration"] = leftByTheHero(hex);
+	const CombatEventPayload payload;
+	const nativeEvents::Context byHero{*gameHandler->spellEnv, *battle(), target, ours, stored, payload};
+	const nativeEvents::Context byCreature{*gameHandler->spellEnv, *battle(), ours, target, nobody, payload};
+	const auto wrath = heroCast(spell(newHorizonsNaturesWrath::SPELL_KEY));
+	const auto pandemonium = heroCast(spell(newHorizonsPandemonium::SPELL_KEY));
+	const auto lance = heroCast(spell(newHorizonsSorcerySpells::FORCE_LANCE));
+	const auto arrow = heroCast(spell("core:magicArrow"));
+
+	struct Way { std::string name; bool heroSpell; std::function<int64_t()> damage; };
+	std::vector<Way> ways{
+		{"a direct hit", true, [&] { return arrow->adjustEffectValue(target); }},
+		{"a share of a cast", true, [&] { return arrow->adjustRecipientDamage(target, 1000); }},
+		{"Nature's Wrath", true, [&] { return wrath->getNaturesWrathDamage(target, 0); }},
+		{"Pandemonium", true, [&] { return pandemonium->getPandemoniumDamage(target, 2); }},
+		{"Force Lance", true, [&] { return newHorizonsSorcerySpells::forceLanceDamage(*lance, target); }},
+		{"a Metamagic discharge", true, [&] { return newHorizonsMetamagic::dischargeDamage(*battle(), *spell("core:magicArrow"), *target, 1000); }},
+		{"a Plague tick", true, [&] { return newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, 1000, &plague); }},
+		{"Divine Retribution", true, [&] { return newHorizonsDivineRetribution::recipientDamage(*battle(), target, 1000, PlayerColor(0), &retribution); }},
+		{"a stored effect", true, [&] { return nativeEvents::adjustDamage(byHero, *hex, *ours, *target, 1000); }},
+		{"Fire Wall", true, [&] { return obstacleDamage(SpellID::FIRE_WALL, "core:fireWallTrigger", CObstacleInstance::SPELL_CREATED, wall); }},
+		{"Land Mine", true, [&] { return obstacleDamage(SpellID::LAND_MINE, "core:landMineTrigger", CObstacleInstance::SPELL_CREATED, mine); }},
+		{"a Plague no hero left", false, [&] { return newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, 1000, &nobody); }},
+		{"a creature's fire shield", false, [&] { return nativeEvents::adjustDamage(byCreature, *spell("core:fireShield"), *ours, *target, 1000); }},
+		{"the Soul Chain share", false, [&] { return newHorizonsSoulChain::adjustedEchoDamage(*battle(), BattleSide::ATTACKER, target, 500, 4000, &chain); }},
+		{"a mine no hero left", false, [&] { return obstacleDamage(SpellID::LAND_MINE, "core:landMineTrigger", CObstacleInstance::SPELL_CREATED, nobody); }},
+		{"a moat", false, [&] { return obstacleDamage(SpellID::NONE, "core:castleMoatTrigger", CObstacleInstance::MOAT, nobody); }}};
+	// And every damage spell of the game, so that a new one with a way of its own shows up here.
+	std::vector<std::unique_ptr<spells::Mechanics>> casts;
+	for(const auto & object : LIBRARY->spellh->objects)
+	{
+		if(!object || !object->isCombat() || !object->isDamage() || object->isSpecial() || object->isCreatureAbility())
+			continue;
+		casts.push_back(heroCast(object.get()));
+		const auto * cast = casts.back().get();
+		if(cast->adjustEffectValue(target) > 0)
+			ways.push_back({object->getJsonKey(), true, [&, cast] { return cast->adjustEffectValue(target); }});
+	}
+	EXPECT_GT(casts.size(), 5u);
+
+	std::vector<int64_t> open;
+	for(const auto & way : ways)
+	{
+		open.push_back(way.damage());
+		EXPECT_GT(open.back(), 0) << way.name;
+	}
+	for(const auto & [stance, percent] : {std::pair{HeroCommand::SPREAD_OUT, 85}, std::pair{HeroCommand::VOLLEY, 110}})
+	{
+		ASSERT_NO_FATAL_FAILURE(defenderTakes(stance));
+		for(size_t i = 0; i < ways.size(); ++i)
+			EXPECT_EQ(ways[i].damage(), ways[i].heroSpell ? open[i] / 100 * percent + open[i] % 100 * percent / 100 : open[i])
+				<< ways[i].name << " under " << heroCommands::key(stance);
+	}
 }

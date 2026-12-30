@@ -94,7 +94,7 @@ int64_t delayedSpellDamage(const CBattleInfoCallback & battle, const CSpell & sp
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction, {}, hit ? &*hit : nullptr);
 	return newHorizonsMetamagic::deferredSpellDamage(ordinary, &penetration,
-		battle, &target, caster->getCasterOwner(), hit.has_value());
+		newHorizonsMetamagic::storedDamageAuthor(&penetration), battle, &target, caster->getCasterOwner(), hit.has_value());
 }
 
 std::string deathStareSituation(const CBattleInfoCallback & battle, const battle::Unit & self, const battle::Unit & other,

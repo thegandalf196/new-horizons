@@ -17,6 +17,14 @@ namespace battle { class Unit; }
 
 namespace newHorizonsMetamagic
 {
+/// Whose damage a hit is. A hero's spell meets the stance of the army it hits (Spread Out, Volley),
+/// also when it lands later: a tick, a judgment, an obstacle that the cast left. Creatures' spells and
+/// abilities, a moat, and a share of damage that another stack already took do not.
+enum class DamageAuthor : int8_t { HERO_SPELL, OTHER };
+DLL_LINKAGE DamageAuthor damageAuthor(const spells::Caster * caster);
+/// The same for damage that a stored effect deals, from the record that its cast left.
+DLL_LINKAGE DamageAuthor storedDamageAuthor(const JsonNode * captured);
+
 DLL_LINKAGE bool isNumericalSpellBonus(const Bonus & bonus, SpellID acceptedSpell, SpellID effectSpell);
 DLL_LINKAGE CastProfile captureHeroCastProfile(const CGHeroInstance * hero,
 	const IBattleInfo * battle, bool genuineHeroCast, SpellID spell = SpellID());
@@ -31,12 +39,13 @@ DLL_LINKAGE int64_t outgoingDamageMagnitude(int64_t ordinary, const CastProfile 
 	const battle::Unit * recipient);
 /// Deferred damage never re-reads current hero perks or repeats cast-time scaling.
 DLL_LINKAGE CastProfile capturedOffensiveProfile(const JsonNode * captured);
-DLL_LINKAGE int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured,
+DLL_LINKAGE int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured, DamageAuthor author,
 	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner,
 	bool resolvedByMagicResistance = false);
 DLL_LINKAGE int64_t factionSpellDamagePreview(int64_t ordinary,
 	const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules);
-DLL_LINKAGE int64_t spellDamage(int64_t ordinary, const CastProfile * cast,
+/// The last step of all spell damage on a stack. The author has no default: every new caller must decide.
+DLL_LINKAGE int64_t spellDamage(int64_t ordinary, const CastProfile * cast, DamageAuthor author,
 	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage = true,
 	bool resolvedByMagicResistance = false);
 /// Only this cast's new/updated spell bonuses are transformed. Removed bonuses,

@@ -35,7 +35,8 @@ int64_t forceLanceDamage(const spells::Mechanics & mechanics, const battle::Unit
 	// a named full bypass: no Magic Resistance and no Spell Grounding.
 	const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
 	auto met = target && spell && mechanics.battle() ? resistance::magicHitForFullBypass(*mechanics.battle(), *spell, *target) : std::nullopt;
-	return met ? resistance::applyResolvedMagicHit(*met, damage) : damage;
+	const auto landed = met ? resistance::applyResolvedMagicHit(*met, damage) : damage;
+	return target && mechanics.battle() ? mechanics.battle()->battleHeroSpellDamageAfterStance(target, landed) : landed;
 }
 
 Bonus forceLancePin(SpellID spell)

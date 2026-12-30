@@ -159,6 +159,6 @@ int64_t damage(const spells::Mechanics & mechanics, const battle::Unit * recipie
 		callback->battleGetPerkMagicalReductionBasisPoints(recipient),
 		independent ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
 	return newHorizonsMetamagic::spellDamage(ordinary, mechanics.getMetamagicCastProfile(),
-		*callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value());
+		newHorizonsMetamagic::damageAuthor(mechanics.caster), *callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value());
 }
 }

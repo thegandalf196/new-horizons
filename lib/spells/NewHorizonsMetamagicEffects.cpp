@@ -4,6 +4,8 @@
 #include "../battle/NewHorizonsPassiveSpecialties.h"
 #include "../battle/NewHorizonsCommandResources.h"
 #include "NewHorizonsMetamagicEffects.h"
+#include "MagicHitForCast.h"
+#include "ObstacleCasterProxy.h"
 #include "NewHorizonsMetamagicEnchantments.h"
 #include "NewHorizonsMetamagicTimedStatus.h"
 #include "ISpellMechanics.h"
@@ -123,7 +125,20 @@ int64_t outgoingMagnitude(int64_t ordinary, const CastProfile * cast, const batt
 	return cast ? scaleMagnitude(ordinary, cast->perks) : ordinary;
 }
 
-int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const CBattleInfoCallback & callback,
+DamageAuthor damageAuthor(const spells::Caster * caster)
+{
+	// An obstacle strikes in the name of its side's hero, whoever left it: a hero, a creature, or nobody (a moat).
+	if(const auto * obstacle = dynamic_cast<const spells::ObstacleCasterProxy *>(caster))
+		return storedDamageAuthor(&obstacle->getCapturedMdrPenetration());
+	return caster && caster->getHeroCaster() ? DamageAuthor::HERO_SPELL : DamageAuthor::OTHER;
+}
+
+DamageAuthor storedDamageAuthor(const JsonNode * captured)
+{
+	return resistance::leftByHeroCast(captured) ? DamageAuthor::HERO_SPELL : DamageAuthor::OTHER;
+}
+
+int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const DamageAuthor author, const CBattleInfoCallback & callback,
 	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage, bool resolvedByMagicResistance)
 {
 	if(!recipient)
@@ -136,7 +151,9 @@ int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const CBattleInf
 	// A hit that Magic Resistance resolved already holds the Order's protection as one of its sources.
 	const auto mitigated = [&](int64_t damage)
 	{
-		return resolvedByMagicResistance ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, recipient, damage);
+		if(!resolvedByMagicResistance)
+			damage = newHorizonsCommand::mitigateIncomingDamage(callback, recipient, damage);
+		return author == DamageAuthor::HERO_SPELL ? callback.battleHeroSpellDamageAfterStance(recipient, damage) : damage;
 	};
 	if(offensiveBonus == 0)
 		return mitigated(ordinary);

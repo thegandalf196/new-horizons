@@ -132,7 +132,8 @@ void applyPhysicalPoison(CGameHandler * gameHandler, const CBattleInfoCallback &
 	int64_t poisonTick = rawPoisonTick;
 	if(state && (state->physicalPoisonSpellOrigin() == BattleSide::ATTACKER
 		|| state->physicalPoisonSpellOrigin() == BattleSide::DEFENDER))
-		poisonTick = newHorizonsMetamagic::spellDamage(poisonTick, nullptr, battle, creatureStack,
+		poisonTick = newHorizonsMetamagic::spellDamage(poisonTick, nullptr,
+			newHorizonsMetamagic::DamageAuthor::HERO_SPELL, battle, creatureStack,
 			battle.sideToPlayer(state->physicalPoisonSpellOrigin()), false);
 	if(state && rawPoisonTick > 0)
 		poisonTick = newHorizonsElementalAttunement::stoneboundPhysicalDamage(poisonTick,

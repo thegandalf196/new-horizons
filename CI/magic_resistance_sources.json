@@ -1210,7 +1210,8 @@
 			"status": "migrated",
 			"files": {
 				"lib/spells/MagicHitForCast.cpp": 2,
-				"lib/spells/MagicHitForCast.h": 2
+				"lib/spells/MagicHitForCast.h": 2,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1
 			}
 		},
 		"shownMagicResistance": {

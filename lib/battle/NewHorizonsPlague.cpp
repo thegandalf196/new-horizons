@@ -435,6 +435,7 @@ int64_t adjustedTickDamage(const CBattleInfoCallback & battle, BattleSide caster
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
 		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations, hit ? &*hit : nullptr);
-	return afflictionDamage::received(*target, newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, target, caster->getCasterOwner(), hit.has_value()));
+	return afflictionDamage::received(*target, newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration,
+		newHorizonsMetamagic::storedDamageAuthor(capturedPenetration), battle, target, caster->getCasterOwner(), hit.has_value()));
 }
 }

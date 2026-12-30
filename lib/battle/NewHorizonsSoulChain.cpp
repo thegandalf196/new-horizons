@@ -237,6 +237,7 @@ int64_t adjustedEchoDamage(const CBattleInfoCallback & battle, const BattleSide 
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
 		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations, hit ? &*hit : nullptr);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, primary, caster->getCasterOwner(), hit.has_value());
+	// Nor does the stance count again: the share comes from damage that already met one.
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, newHorizonsMetamagic::DamageAuthor::OTHER, battle, primary, caster->getCasterOwner(), hit.has_value());
 }
 }
