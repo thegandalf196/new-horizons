@@ -59,6 +59,7 @@ set(vcmiclientcommon_SRCS
 	battle/BattleHero.cpp
 	battle/BattleHeroActionWindow.cpp
 	battle/BattleHeroStatus.cpp
+	battle/BattleHeroTitle.cpp
 	battle/BattleSpellPresentation.cpp
 	battle/OverflowSpellPresentation.cpp
 	battle/LivingArmorSpawnPresentation.cpp
@@ -560,6 +561,7 @@ set(vcmiclientcommon_HEADERS
 	battle/NewHorizonsRealityWarpPreview.h
 	battle/CreatureAnimation.h
 	battle/CreatureAnimationGroups.h
+	battle/BattleHeroTitle.h
 	battle/HeroInfoWindow.h
 	battle/QuickSpellPanel.h
 	battle/StackInfoBasicPanel.h

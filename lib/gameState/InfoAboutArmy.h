@@ -55,6 +55,10 @@ public:
 		int64_t mana = 0; // buffer-inclusive total; retained for the existing UI contract
 		si32 bufferMana = 0;
 		si32 manaLimit = 0, luck = 0, morale = 0;
+		/// Known in battle only, as the largest Mana is.
+		si32 level = 0;
+		std::string classNameTextID;
+		MetaString championPassive; ///< what the hero's champion class gives, empty without one
 
 		bool operator==(const Details & other) const = default;
 	};

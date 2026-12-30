@@ -17690,6 +17690,8 @@
 		"new-horizons.championClass.title": "Champion Class",
 		"new-horizons.championClass.prompt": "%HERO% has reached level %LEVEL%. Choose a champion class. The choice is permanent.",
 		"new-horizons.championClass.atLevel": "At level %LEVEL%",
+		"new-horizons.championClass.battle.level": "Level %LEVEL%",
+		"new-horizons.championClass.battle.title": "Level %LEVEL% %CLASS%",
 		"new-horizons.championClass.chosen": "Chosen",
 		"new-horizons.championClass.notChosen": "Not chosen",
 		"new-horizons.championClass.notImplemented": "This effect is not in the game yet.",

@@ -13,6 +13,7 @@
 
 #include "BattleSidePanel.h"
 
+class BattleHeroTitle;
 class CLabel;
 class CAnimImage;
 class CPicture;
@@ -98,6 +99,7 @@ private:
 	std::shared_ptr<LRClickableAreaWText> spellPointsArea;
 	std::vector<std::shared_ptr<CLabel>> labels;
 	std::vector<std::shared_ptr<CAnimImage>> icons;
+	std::shared_ptr<BattleHeroTitle> title;
 	bool showBattleStatus = false;
 
 public:

@@ -130,7 +130,13 @@ void InfoAboutHero::initFromHero(const CGHeroInstance *h, InfoAboutHero::EInfoLe
 			details->primskills[i] = h->getPrimSkillLevel(static_cast<PrimarySkill>(i));
 		}
 		if (infoLevel == EInfoLevel::INBATTLE)
+		{
 			details->manaLimit = h->manaLimit();
+			details->level = h->level;
+			details->classNameTextID = h->getClassNameTextID();
+			if(const auto * champion = h->getChampionClass())
+				details->championPassive = champion->description();
+		}
 		else
 			details->manaLimit = -1; //we do not want to leak max mana info outside battle so set to meaningless value
 	}

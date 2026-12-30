@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "../windows/SpellPointPresentation.h"
+#include "BattleHeroTitle.h"
 #include "HeroInfoWindow.h"
 #include "../GameEngine.h"
 #include "../gui/WindowHandler.h"
@@ -290,6 +291,7 @@ void HeroInfoBasicPanel::initializeData(const InfoAboutHero & hero)
 	auto maxSpellPoints = hero.details->manaLimit;
 
 	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PortraitsLarge"), hero.getIconIndex(), 0, 10, 6));
+	title = std::make_shared<BattleHeroTitle>(hero);
 
 	//primary stats
 	labels.push_back(std::make_shared<CLabel>(9, 75, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[380] + ":"));

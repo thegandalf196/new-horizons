@@ -12,6 +12,7 @@
 #include "../../../lib/entities/hero/CHeroHandler.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkOperation.h"
+#include "../../../lib/gameState/InfoAboutArmy.h"
 #include "../../../lib/gameState/TavernHeroesPool.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
@@ -618,6 +619,24 @@ TEST_F(ChampionClassChoiceTest, IsCarriedToTheNextScenarioWithItsPassive)
 	ASSERT_TRUE(transferred->getChampionClass());
 	EXPECT_EQ(transferred->getChampionClass()->id, PALADIN);
 	EXPECT_EQ(transferred->getBonuses(Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS))->size(), 1u);
+}
+
+TEST_F(ChampionClassChoiceTest, OnlyABattleShowsAnotherHerosLevelClassAndPassive)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto baseName = hero->getClassNameTextID();
+	EXPECT_TRUE(InfoAboutHero(hero, InfoAboutHero::INBATTLE).details->championPassive.empty());
+	gainLevels(*gameHandler, hero, 14);
+	ASSERT_TRUE(answerChoice(*gameHandler, nextChampionChoice(*gameHandler, hero), 1));
+	const InfoAboutHero inBattle(hero, InfoAboutHero::INBATTLE);
+	EXPECT_EQ(inBattle.details->level, 15);
+	EXPECT_EQ(inBattle.details->classNameTextID, hero->getChampionClass()->nameTextID);
+	EXPECT_NE(inBattle.details->classNameTextID, baseName);
+	EXPECT_EQ(inBattle.details->championPassive, hero->getChampionClass()->description());
+	const InfoAboutHero onTheMap(hero, InfoAboutHero::DETAILED);
+	EXPECT_EQ(onTheMap.details->level, 0);
+	EXPECT_TRUE(onTheMap.details->classNameTextID.empty());
+	EXPECT_TRUE(onTheMap.details->championPassive.empty());
 }
 
 TEST_F(ChampionClassChoiceTest, AHeroPlacedAboveTheLevelChoosesOnTheFirstTurn)
