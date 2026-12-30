@@ -238,7 +238,7 @@ VerifiedPack::VerifiedPack(const boost::filesystem::path & source)
 	: lastWriteTime(boost::filesystem::last_write_time(source))
 {
 	const auto archiveName = source.filename().string();
-	bytes = readWholePack(source, archiveName);
+	bytes = readWholePack(source, archiveName); // lifetime-checked: bytes is the owning member, the vector is moved in
 	records = readIndex(bytes, archiveName);
 	for(const auto & record : records)
 		require(sha256(payload(record)) == record.digest, "checksum mismatch in " + record.name, archiveName);
