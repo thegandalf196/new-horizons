@@ -69,7 +69,7 @@
 	"new-horizons.championClass.spiritwalker.name": "Spiritwalker",
 	"new-horizons.championClass.spiritwalker.description": "All spells of the hero cost %mana%% less Mana.",
 	"new-horizons.championClass.warsinger.name": "Warsinger",
-	"new-horizons.championClass.warsinger.description": "In a round in which the hero casts a spell, creatures in the army deal +%damage%% damage.",
+	"new-horizons.championClass.warsinger.description": "When the hero casts a spell, creatures in the army deal +%damage%% damage until the round ends.",
 	"new-horizons.championClass.ironhide.name": "Ironhide",
 	"new-horizons.championClass.ironhide.description": "All creatures in the army have +%melee% Melee and Ranged Resistance.",
 	"new-horizons.championClass.scalelord.name": "Scalelord",

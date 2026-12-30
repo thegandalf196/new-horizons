@@ -800,7 +800,6 @@
 			"new-horizons:marshal",
 			"new-horizons:grovekeeper",
 			"new-horizons:swordmage",
-			"new-horizons:warsinger",
 			"new-horizons:primalist"
 		],
 		"classes": {
@@ -1288,8 +1287,11 @@
 					"nameTextId": "new-horizons.championClass.warsinger.name",
 					"descriptionTextId": "new-horizons.championClass.warsinger.description",
 					"icon": "NH_champion_warsinger",
-					"values": {
-						"damage": 15
+					"bonuses": {
+						"damage": {
+							"type": "CAST_ROUND_DAMAGE",
+							"val": 15
+						}
 					}
 				}
 			],

@@ -520,6 +520,19 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 				EXPECT_NEAR(100 * afterAttack() / plain, 100 + std::min(25, 5 * kills), 0.6) << kills;
 			EXPECT_FALSE(t.swordsman->hasBonusOfType(BonusType::GENERAL_DAMAGE_PREMY)) << "other stacks";
 		}},
+		{"warsinger", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			const auto spell = [&](const CGHeroInstance * hero, const CStack * target) { t.castFreely("core:haste", hero, target); };
+			spell(t.defenderSideHero, t.enemySwordsman);
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "before the hero casts");
+			spell(t.attackerSideHero, t.archer);
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 15, "melee after the cast");
+			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 15, "ranged after the cast");
+			t.expectPercent(id, t.dealt(t.enemySwordsman, t.swordsman), 0, "the enemy");
+			t.endRound();
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "the next round");
+		}},
 	};
 	return result;
 }
@@ -534,7 +547,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord", "warlord"),
+	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord", "warlord", "warsinger"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

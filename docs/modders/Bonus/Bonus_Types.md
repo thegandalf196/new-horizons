@@ -1003,6 +1003,12 @@ Each attack or retaliation of the affected stack that kills at least one enemy c
 - val: additional damage for each such attack, in percent
 - addInfo: the most that all attacks together add, in percent
 
+### CAST_ROUND_DAMAGE
+
+The affected creature deals more damage from the moment its hero casts a spell until the end of that round
+
+- val: additional damage in percent
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

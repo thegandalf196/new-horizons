@@ -49,6 +49,8 @@ inline double worthToStack(const Bonus & bonus, const CStackInstance & stack)
 			|| stack.hasBonusOfType(BonusType::DOUBLE_DAMAGE_CHANCE) ? amount / 3 : 0;
 	case BonusType::KILL_DAMAGE: // two kills on average
 		return amount * 2;
+	case BonusType::CAST_ROUND_DAMAGE: // most rounds with Mana left
+		return amount * 0.6;
 	case BonusType::HATES_DEPLETED: // about one attack of three
 		return amount / 3;
 	default:

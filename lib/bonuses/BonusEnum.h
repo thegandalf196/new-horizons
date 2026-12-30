@@ -351,6 +351,7 @@ class JsonNode;
 	BONUS_NAME(SPELL_STREAK_EFFECTIVENESS) /*hero: additional effectiveness of the spells of the hero for each spell already cast in the battle, percent; parameter - the most together*/ \
 	BONUS_NAME(ABILITY_CHANCE_PERCENT) /*creature: abilities that trigger by chance on a hit do so more often, percent of their chance*/ \
 	BONUS_NAME(KILL_DAMAGE) /*creature: additional damage for the rest of the battle after each attack that kills, percent; parameter - the most together*/ \
+	BONUS_NAME(CAST_ROUND_DAMAGE) /*creature: additional damage in a round in which the hero of its side has cast a spell, percent*/ \
 
 	/* end of list */
 

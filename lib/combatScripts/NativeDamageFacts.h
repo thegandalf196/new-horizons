@@ -59,6 +59,7 @@ struct Facts
 	double defenderAttackReduction = 0, attackerAttackReduction = 0;
 	double damageBoost = 0, doubleDamageBonus = 0, hatedCreature = 0;
 	double petrification = 0, hatedTraits = 0, hatedFaction = 0, hatedLevel = 0, hatedDepleted = 0, fortification = 0;
+	double heroSpells = 0; ///< what the spells of the attacker's hero in this round add
 	double heroArtifactAttack = 0, heroBaseAttack = 0;
 	bool hasSlayer = false;
 	double slayerMastery = 0, slayerValue = 0;

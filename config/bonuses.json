@@ -1039,6 +1039,7 @@
 	"SPELL_STREAK_EFFECTIVENESS" : {},
 	"ABILITY_CHANCE_PERCENT" : {},
 	"KILL_DAMAGE" : {},
+	"CAST_ROUND_DAMAGE" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {
