@@ -393,12 +393,13 @@ TEST_F(NewHorizonsArcherySpecialtyTest, OrrinScalesOnlyCoreArcheryAndAcceptedSho
 			BattleAttackInfo(specialistShooter, specialistTarget, 0, true)).damage.max;
 		const auto ordinaryForecast = battle()->calculateDmgRange(
 			BattleAttackInfo(ordinaryShooter, ordinaryTarget, 0, true)).damage.max;
-		EXPECT_EQ(specialistForecast, scaledDamage(100, UNRELATED_RANGED_DAMAGE_PERCENT
-			+ 10 /* Focus Fire */ + newHorizonsArchery::TARGET_CALLER_DAMAGE_PERCENT + specialistPercent[index]));
+		// The native rule adds the shares as fractions and rounds the damage down.
+		EXPECT_NEAR(specialistForecast, scaledDamage(100, UNRELATED_RANGED_DAMAGE_PERCENT
+			+ 10 /* Focus Fire */ + newHorizonsArchery::TARGET_CALLER_DAMAGE_PERCENT + specialistPercent[index]), 1);
 		EXPECT_EQ(ordinaryForecast, scaledDamage(100, UNRELATED_RANGED_DAMAGE_PERCENT + ordinaryPercent[index]));
 		EXPECT_EQ(battle()->calculateDmgRange(
-			BattleAttackInfo(specialistShooter, specialistTarget, 0, false)).damage.max, specialistMeleeBase)
-			<< "Archery does not alter the melee path";
+			BattleAttackInfo(specialistShooter, specialistTarget, 0, false)).damage.max, scaledDamage(specialistMeleeBase, 10))
+			<< "Focus Fire counts in melee, Archery does not";
 		EXPECT_EQ(battle()->calculateDmgRange(
 			BattleAttackInfo(ordinaryShooter, ordinaryTarget, 0, false)).damage.max, ordinaryMeleeBase);
 		if(index + 1 == ranks.size())

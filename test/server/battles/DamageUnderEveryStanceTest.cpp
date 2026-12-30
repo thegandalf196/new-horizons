@@ -66,8 +66,8 @@ protected:
 		startBattle();
 		ours = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 1000);
 		theirs = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 1000);
-		ourArchers = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(5, 2), 1000);
-		theirArchers = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(9, 8), 1000);
+		ourArchers = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(5, 2), 10000);
+		theirArchers = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(9, 8), 10000);
 		for(auto * stack : {ours, theirs, ourArchers, theirArchers})
 			forceMaximumDamage(stack);
 		beginCombat();
@@ -175,6 +175,7 @@ TEST_P(DamageUnderEveryStanceTest, ACastSpellDealsItsForecastWithTheStancesShare
 		const auto before = ours->getAvailableHealth();
 		ASSERT_TRUE(castOn(attackerSideHero, id, ours)) << spell->getJsonKey();
 		EXPECT_EQ(before - ours->getAvailableHealth(), expected) << spell->getJsonKey();
+		advanceRound(); // One spell a round.
 	}
 }
 

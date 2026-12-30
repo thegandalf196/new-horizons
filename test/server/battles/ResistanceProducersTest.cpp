@@ -156,11 +156,19 @@ protected:
 		obstacle.ID = left.getNum();
 		obstacle.trigger = SpellID(SpellID::decode(trigger));
 		obstacle.casterSide = BattleSide::ATTACKER;
+		obstacle.uniqueID = 1000;
+		obstacle.pos = target->getPosition();
+		obstacle.turnsRemaining = 3;
+		obstacle.spellLevel = 1;
+		obstacle.casterSpellPower = 1;
+		obstacle.passable = true;
+		obstacle.customSize.insert(target->getPosition());
 		obstacle.minimalDamage = 1000;
 		obstacle.damageSnapshot = true;
 		obstacle.hidden = false;
 		obstacle.capturedMdrPenetration = captured;
 		const auto state = target->acquireState();
+		EXPECT_TRUE(obstacleTriggers::withCast(*battle(), *state, obstacle, [](spells::BattleCast &, const battle::Target &) {})) << trigger;
 		return obstacleTriggers::strike(*battle(), *state, obstacle);
 	}
 
