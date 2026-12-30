@@ -126,7 +126,7 @@ class CommandAuthorityContentTest(unittest.TestCase):
         skill = self.perks["skills"][AUTHORITY]
         self.assertEqual(skill["availability"], "All heroes")
         self.assertEqual([skill["ranks"][rank]["effect"]["parameters"] for rank in
-                          ("basic", "advanced", "expert")], [{"leadershipPercent": value} for value in (15, 30, 45)])
+                          ("basic", "advanced", "expert")], [{"leadershipPercent": value} for value in (10, 20, 30)])
         expected = [
             ("massedRanks", "basic", {"coreLeadershipPercent": 25}),
             ("veteranCadre", "basic", {"eliteChampionLeadershipPercent": 25}),

@@ -7997,9 +7997,9 @@
 						"version": 1,
 						"authorityRankBonusPercent": [
 							0,
-							15,
-							30,
-							45
+							10,
+							20,
+							30
 						],
 						"authorityPerkBonusPercent": {
 							"massedRanks": 25,
@@ -9445,32 +9445,32 @@
 						"details": "Available to Might and Magic heroes. The rank bonus and the bonuses of the perks that apply to a stack add up. Authority only increases Leadership; it grants no damage bonus of its own. In battle, perks that depend on the army use the army at battle start, without temporary summons.",
 						"ranks": {
 							"basic": {
-								"description": "Increases Leadership by +15%.",
+								"description": "Increases Leadership by +10%.",
 								"effect": {
 									"status": "active",
-									"description": "Increases Leadership by +15%.",
+									"description": "Increases Leadership by +10%.",
 									"parameters": {
-										"leadershipPercent": 15
+										"leadershipPercent": 10
 									}
 								}
 							},
 							"advanced": {
+								"description": "Increases Leadership by +20% total.",
+								"effect": {
+									"status": "active",
+									"description": "Increases Leadership by +20% total.",
+									"parameters": {
+										"leadershipPercent": 20
+									}
+								}
+							},
+							"expert": {
 								"description": "Increases Leadership by +30% total.",
 								"effect": {
 									"status": "active",
 									"description": "Increases Leadership by +30% total.",
 									"parameters": {
 										"leadershipPercent": 30
-									}
-								}
-							},
-							"expert": {
-								"description": "Increases Leadership by +45% total.",
-								"effect": {
-									"status": "active",
-									"description": "Increases Leadership by +45% total.",
-									"parameters": {
-										"leadershipPercent": 45
 									}
 								}
 							}
@@ -14805,7 +14805,7 @@
 				"magic": 1
 			},
 			"basic": {
-				"description": "Increases Leadership by +15%.",
+				"description": "Increases Leadership by +10%.",
 				"images": {
 					"small": "NH_authority_rankart_v2_basic_small.png",
 					"medium": "NH_authority_rankart_v2_basic_medium.png",
@@ -14815,7 +14815,7 @@
 				"effects": {}
 			},
 			"advanced": {
-				"description": "Increases Leadership by +30% total.",
+				"description": "Increases Leadership by +20% total.",
 				"images": {
 					"small": "NH_authority_rankart_v2_advanced_small.png",
 					"medium": "NH_authority_rankart_v2_advanced_medium.png",
@@ -14825,7 +14825,7 @@
 				"effects": {}
 			},
 			"expert": {
-				"description": "Increases Leadership by +45% total.",
+				"description": "Increases Leadership by +30% total.",
 				"images": {
 					"small": "NH_authority_rankart_v2_expert_small.png",
 					"medium": "NH_authority_rankart_v2_expert_medium.png",

@@ -16,6 +16,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and one round: Second Wind, Focus Fire, Feint or Stand Ready. The Orders window shows both rows with your hero's
   own numbers. The stance of both armies stands under the hero portraits in battle and in the creature window. In
   the hero window you choose the stance in which each hero begins battles.
+- **Authority raises Leadership less.** Its ranks give +10%, +20% and +30% Leadership, instead of +15%, +30% and
+  +45%. Its perks give what they gave before.
 - **Heroes choose a champion class at level 15.** Every class has two, for example Marshal or Paladin for a
   Knight. The choice is final. The champion class gives one passive and replaces the class name; the chances for
   Attributes and Skills stay those of the base class. Click or right-click the class name in the hero window to

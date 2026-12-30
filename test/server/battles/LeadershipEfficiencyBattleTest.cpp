@@ -48,7 +48,7 @@ TEST_F(LeadershipEfficiencyBattleTest, AuthorityPerksUseActualCategoryFactionAnd
 		projected.flatLeadership = 0;
 		projected.authorityPerks[example.tier] = example.perk;
 		const auto value = leadershipStackReadout(attackerSideHero, id(example.creature), 1, &composition, nullptr, &projected);
-		EXPECT_EQ(value.effectiveLeadership, leadershipWithBonusPercent(value.baseLeadership, 45 + example.percent));
+		EXPECT_EQ(value.effectiveLeadership, leadershipWithBonusPercent(value.baseLeadership, 30 + example.percent));
 		EXPECT_DOUBLE_EQ(value.efficiency, 1.0); // Extra capacity is not an independent damage bonus.
 	}
 	LeadershipModifiers rank;
@@ -57,7 +57,7 @@ TEST_F(LeadershipEfficiencyBattleTest, AuthorityPerksUseActualCategoryFactionAnd
 	{
 		rank.authorityRank = value;
 		const auto view = leadershipStackReadout(attackerSideHero, id("core:pikeman"), 1, &composition, nullptr, &rank);
-		EXPECT_EQ(view.effectiveLeadership, leadershipWithBonusPercent(view.baseLeadership, value * 15));
+		EXPECT_EQ(view.effectiveLeadership, leadershipWithBonusPercent(view.baseLeadership, value * 10));
 	}
 }
 

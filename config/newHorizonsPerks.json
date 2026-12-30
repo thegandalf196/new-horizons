@@ -1283,32 +1283,32 @@
 			"details": "Available to Might and Magic heroes. The rank bonus and the bonuses of the perks that apply to a stack add up. Authority only increases Leadership; it grants no damage bonus of its own. In battle, perks that depend on the army use the army at battle start, without temporary summons.",
 			"ranks": {
 				"basic": {
-					"description": "Increases Leadership by +15%.",
+					"description": "Increases Leadership by +10%.",
 					"effect": {
 						"status": "active",
-						"description": "Increases Leadership by +15%.",
+						"description": "Increases Leadership by +10%.",
 						"parameters": {
-							"leadershipPercent": 15
+							"leadershipPercent": 10
 						}
 					}
 				},
 				"advanced": {
+					"description": "Increases Leadership by +20% total.",
+					"effect": {
+						"status": "active",
+						"description": "Increases Leadership by +20% total.",
+						"parameters": {
+							"leadershipPercent": 20
+						}
+					}
+				},
+				"expert": {
 					"description": "Increases Leadership by +30% total.",
 					"effect": {
 						"status": "active",
 						"description": "Increases Leadership by +30% total.",
 						"parameters": {
 							"leadershipPercent": 30
-						}
-					}
-				},
-				"expert": {
-					"description": "Increases Leadership by +45% total.",
-					"effect": {
-						"status": "active",
-						"description": "Increases Leadership by +45% total.",
-						"parameters": {
-							"leadershipPercent": 45
 						}
 					}
 				}

@@ -162,9 +162,9 @@
 			"version": 1,
 			"authorityRankBonusPercent": [
 				0,
-				15,
-				30,
-				45
+				10,
+				20,
+				30
 			],
 			"authorityPerkBonusPercent": {
 				"massedRanks": 25,

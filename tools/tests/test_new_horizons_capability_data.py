@@ -126,7 +126,7 @@ class CapabilityDataTest(unittest.TestCase):
         schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
         validator = Draft4Validator(schema)
         policy = self.rules['leadership']['efficiencyPolicy']
-        self.assertEqual(policy['authorityRankBonusPercent'], [0, 15, 30, 45])
+        self.assertEqual(policy['authorityRankBonusPercent'], [0, 10, 20, 30])
         self.assertEqual(policy['authorityPerkBonusPercent'], {
             'massedRanks': 25, 'veteranCadre': 25, 'familiarStandards': 20,
             'foreignLegion': 30, 'officerCorps': 25, 'missileCommand': 25,
