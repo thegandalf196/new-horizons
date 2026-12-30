@@ -56,9 +56,6 @@ target_compile_features(nhAssetCacheReclaimTest PRIVATE cxx_std_20)
 add_test(NAME nhAssetCacheReclaimTest COMMAND nhAssetCacheReclaimTest)
 set_tests_properties(nhAssetCacheReclaimTest PROPERTIES TIMEOUT 60 LABELS "nh-pure;client;render")
 
-# Pure saved-view navigation state; no renderer or gameplay fixture implied.
-add_executable(nhHeroDevelopmentNavigationTest ../client/tests/HeroDevelopmentNavigationTest.cpp)
-add_test(NAME nhHeroDevelopmentNavigationTest COMMAND nhHeroDevelopmentNavigationTest)
 add_executable(nhHeroMasteryDialogStateTest ../client/tests/HeroMasteryDialogStateTest.cpp)
 add_test(NAME nhHeroMasteryDialogStateTest COMMAND nhHeroMasteryDialogStateTest)
 add_executable(nhCommandEnhancementDialogStateTest ../client/tests/CommandEnhancementDialogStateTest.cpp)
@@ -585,7 +582,6 @@ set(test_SRCS
 		hero/NewHorizonsPerkStateTest.cpp
 		hero/SerializedPerkAdmissionTest.cpp
 		hero/NewHorizonsPerkAvailabilityTest.cpp
-		hero/HeroGrowthPerkPresentationTest.cpp
 		hero/HeroClassLeanTest.cpp
 		hero/NewHorizonsPerkIconPresentationTest.cpp
 		hero/NewHorizonsPerkOfferWireTest.cpp
@@ -1804,7 +1800,7 @@ add_test(NAME nhSupportTentArtTest COMMAND nhSupportTentArtTest "${CMAKE_SOURCE_
 
 # Asset-free state checks only; native authority tests retain their TEST profile.
 set_tests_properties(
-	nhHeroDevelopmentNavigationTest nhHeroMasteryDialogStateTest
+	nhHeroMasteryDialogStateTest
 	nhExchangeSecondarySkillSlotsTest nhStackInfoPanelHoverStateTest nhFrozenApplicationFeedbackTest
 	nhBattleStackColorPresentationTest nhBattleTacticalIndicatorsTest nhCreatureRangeTextTest
 	nhProjectileFlightLifecycleTest nhWindowSceneRedrawTest nhMapTransitionSnapshotTest

@@ -294,7 +294,6 @@ set(vcmiclientcommon_SRCS
 	windows/ExchangeHeroPanel.cpp
 	windows/SpellSchoolBadge.cpp
 	windows/CHeroDemonicReserve.cpp
-	windows/HeroGrowthWindow.cpp
 	windows/HeroTemporaryEffectsWindow.cpp
 	windows/NewHorizonsPerkBrowser.cpp
 	windows/HeroMasteryWindow.cpp
@@ -771,8 +770,6 @@ set(vcmiclientcommon_HEADERS
 	windows/HeroClassOddsWindow.h
 	windows/HeroExperienceBar.h
 	windows/CHeroWindow.h
-	windows/HeroGrowthWindow.h
-	windows/HeroGrowthPerkPresentation.h
 	windows/HeroTemporaryEffects.h
 	windows/HeroTemporaryEffectsWindow.h
 	windows/NewHorizonsPerkBrowser.h

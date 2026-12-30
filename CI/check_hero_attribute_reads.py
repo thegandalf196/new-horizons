@@ -47,7 +47,6 @@ REVIEWED: dict[str, tuple[int, str]] = {
     "client/windows/CExchangeWindow.cpp": (1, "shows the hero's points to the player"),
     "client/windows/ExchangeHeroPanel.cpp": (1, "shows the hero's points to the player"),
     "client/windows/GUIClasses.cpp": (1, "shows the hero's points to the player"),
-    "client/windows/HeroGrowthWindow.cpp": (2, "shows the hero's points to the player with their growth"),
     "client/windows/HeroClassOddsWindow.cpp": (1, "asks for the class profile, not the hero's points"),
     "client/windows/HeroReadouts.cpp": (3, "shows the hero's points to the player with their growth"),
     "client/windows/HeroWindowStatRow.cpp": (2, "shows the hero's points to the player with their growth"),

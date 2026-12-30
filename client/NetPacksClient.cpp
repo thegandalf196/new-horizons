@@ -17,7 +17,6 @@
 #include "Client.h"
 #include "CPlayerInterface.h"
 #include "windows/GUIClasses.h"
-#include "windows/HeroGrowthWindow.h"
 #include "windows/CCastleInterface.h"
 #include "windows/CaravanWindow.h"
 #include "mapView/mapHandler.h"

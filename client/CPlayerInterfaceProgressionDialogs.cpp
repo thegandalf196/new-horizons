@@ -14,7 +14,6 @@
 #include "gui/WindowHandler.h"
 #include "windows/CommandEnhancementWindow.h"
 #include "windows/CHeroWindow.h"
-#include "windows/HeroGrowthWindow.h"
 #include "windows/HeroMasteryWindow.h"
 #include "windows/CCreatureWindow.h"
 #include "media/ISoundPlayer.h"
@@ -109,8 +108,6 @@ void CPlayerInterface::commandProgressionChanged(ObjectInstanceID heroID)
 	for(const auto & holder : ENGINE->windows().findWindows<IGarrisonHolder>())
 		if(holder->holdsGarrison(hero))
 			holder->updateGarrisons();
-	for(const auto & window : ENGINE->windows().findWindows<HeroGrowthWindow>())
-		window->refresh(*hero);
 	for(const auto & window : ENGINE->windows().findWindows<CHeroWindow>())
 		if(window->curHero && window->curHero->id == heroID)
 			window->refreshCommandPresentation();

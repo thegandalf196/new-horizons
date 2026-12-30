@@ -14,7 +14,7 @@ WAVE_SHA256 = '1cf14dfe3d8bf00e3718eb733a016acf4872b89f32f04877c5cf76893cc50bf4'
 RESOURCES = tuple(sorted('SPRITES/NH_%s_%s' % (button, suffix) for button in ('cancel', 'spells')
                          for suffix in ('button.json', 'normal.png', 'pressed.png', 'disabled.png', 'highlighted.png')))
 CONSUMERS = ('client/battle/BattleHeroActionWindow.cpp', 'client/windows/CBlacksmithDialog.cpp',
-             'client/windows/CCastleInterface.cpp', 'client/windows/HeroGrowthWindow.cpp',
+             'client/windows/CCastleInterface.cpp',
              'client/windows/NewHorizonsPerkBrowser.cpp')
 
 

@@ -12,7 +12,6 @@
 #include "ClientNetPackVisitors.h"
 #include "GameEngine.h"
 #include "gui/WindowHandler.h"
-#include "windows/HeroGrowthWindow.h"
 #include "../lib/callback/CGameInterface.h"
 #include "../lib/networkPacks/PacksForClient.h"
 #include "../lib/gameState/CGameState.h"
@@ -80,22 +79,7 @@ void ApplyClientNetPackVisitor::visitHeroCommandEnhancementChosen(HeroCommandEnh
 	notifyCommandProgression(cl, pack.offer.hero);
 }
 
-void ApplyClientNetPackVisitor::visitHeroMasteryOffer(HeroMasteryOffer & pack)
-{
-	if(const auto * hero = cl.gameInfo().getHero(pack.offer.hero))
-		for(const auto & window : ENGINE->windows().findWindows<HeroGrowthWindow>())
-			window->refresh(*hero);
-}
-
 void ApplyClientNetPackVisitor::visitHeroMasteryDialog(HeroMasteryDialog & pack)
 {
 	notifyHeroChoice(cl, pack.offer.hero, true);
-}
-
-void ApplyClientNetPackVisitor::visitHeroMasteryChosen(HeroMasteryChosen & pack)
-{
-	// State is already applied; only QueryResolved completes the mandatory dialog.
-	if(const auto * hero = cl.gameInfo().getHero(pack.hero))
-		for(const auto & window : ENGINE->windows().findWindows<HeroGrowthWindow>())
-			window->refresh(*hero);
 }
