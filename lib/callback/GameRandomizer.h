@@ -184,7 +184,7 @@ public:
 			heroLuckSeed.clear();
 			heroMoraleSeed.clear();
 		}
-		if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_LEVEL_DRAWS))
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SMALL_ATTRIBUTES))
 			h & heroSeed;
 	}
 };

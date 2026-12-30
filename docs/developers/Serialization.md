@@ -2,12 +2,12 @@
 
 ## Current save boundary
 
-The current writer uses format **1227**, `NEW_HORIZONS_SMALL_ATTRIBUTES`, which is also
+The current writer uses format **1226**, `NEW_HORIZONS_SMALL_ATTRIBUTES`, which is also
 the minimum accepted format. The loader refuses every earlier save and asks for a new game.
 
 ### Hero attributes on the small scale
 
-Format 1227 removes one number from the hero, the Spell Power counted by the former
+Format 1226 removes one number from the hero, the Spell Power counted by the former
 Battle-Tested specialty. Specialties that raise an attribute are computed from the hero's
 level (`PrimaryByLevel.h`) and nothing of them is saved. The captured hero rules hold version 4
 class profiles, whose attributes are about one twentieth of the earlier ones. An older save has
@@ -15,7 +15,7 @@ heroes on the earlier scale and is refused.
 
 ### The hero seed of a match
 
-Format 1226 appends one number to `GameRandomizer`: the hero seed, fixed when the match begins.
+Format 1226 also appends one number to `GameRandomizer`: the hero seed, fixed when the match begins.
 What a hero's level decides at random follows from that seed, the kind of draw, the hero and the
 level, and from nothing else (`heroLevelDraws::seed`,
 [HeroLevelDraws.h](../../lib/callback/HeroLevelDraws.h)). Before it, a hero's random stream was
@@ -480,9 +480,9 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support format 1227 only. Format 1175 identified the separate
+Public readers support format 1226 only. Format 1175 identified the separate
 equipment preview layout and is rejected before save, replay-payload or
-connection decoding. The version checks for formats older than 1227 remain in
+connection decoding. The version checks for formats older than 1226 remain in
 the code until the post-release cleanup and are no longer reachable from a save.
 
 Historical notes on earlier formats follow. Format

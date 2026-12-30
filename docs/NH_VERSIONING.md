@@ -5,7 +5,7 @@ The single product/module authoring value is [config/newHorizonsVersion.json](..
 Current source metadata targets **0.97.0-beta.4**. Each release tag
 identifies its own source revision.
 
-The current writer is **1227**, which is also the minimum accepted save format: saves of
+The current writer is **1226**, which is also the minimum accepted save format: saves of
 0.97.0-beta.4 (format 1225) and of every earlier version are rejected without conversion
 or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
