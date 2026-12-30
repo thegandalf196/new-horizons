@@ -5,11 +5,13 @@
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
 
+#include "../../lib/GameConstants.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/mapObjects/CGDwelling.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CRewardableObject.h"
+#include "../../lib/modding/CModHandler.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -46,6 +48,13 @@ protected:
 	CGHeroInstance * other = nullptr;
 
 	Services * gameServices() override { return LIBRARY; }
+
+	void SetUp() override
+	{
+		TinyMapGameTest::SetUp();
+		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+			GTEST_SKIP() << "Requires New Horizons";
+	}
 
 	/// The map names its objects by the number of the original game, as every older map does.
 	void begin()
@@ -141,8 +150,17 @@ TEST_F(SiegeWorkshopTest, ASavedHeroKeepsTheTrainingAndTheVisit)
 	const auto before = ratings(*hero);
 	handler->objectVisited(places[0], hero);
 	const auto restored = CMemorySerializer::deepCopy(*hero, gameState().get());
-	EXPECT_EQ(restored->valOfBonuses(BonusType::SIEGE_RATING), 20);
-	EXPECT_EQ(restored->valOfBonuses(BonusType::SUPPLY_RATING), 20);
+	// A copy outside the world has its bonuses only in the list that the save holds.
+	const auto kept = [&](BonusType type)
+	{
+		int total = 0;
+		for(const auto & bonus : restored->getExportedBonusList())
+			if(bonus->type == type && bonus->duration == BonusDuration::PERMANENT)
+				total += bonus->val;
+		return total;
+	};
+	EXPECT_EQ(kept(BonusType::SIEGE_RATING), 20);
+	EXPECT_EQ(kept(BonusType::SUPPLY_RATING), 20);
 	EXPECT_TRUE(places[0]->wasVisited(restored.get()));
 	EXPECT_FALSE(places[1]->wasVisited(restored.get()));
 	EXPECT_EQ(ratings(*hero), trained(before, 1));

@@ -1115,6 +1115,7 @@ void TinyH3MBuilder::writeObjects(TinyH3MWriter & w) const
 			case Obj::WINDMILL:
 			case Obj::WATER_WHEEL:
 			case Obj::MYSTICAL_GARDEN:
+			case Obj::WAR_MACHINE_FACTORY:
 				// readGeneric — no body bytes.
 				break;
 
