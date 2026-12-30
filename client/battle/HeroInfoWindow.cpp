@@ -51,9 +51,9 @@ static_assert(
 	HeroInfoPanelLayout::effectAreaWidth >= 23 + 42 + 5,
 	"Icon-backed status text and value must fit without overlapping the frame");
 
-constexpr int panelGap = 4;
-constexpr int panelFrame = 4;
-constexpr int panelLine = 11;
+constexpr int stancePanelGap = 4;
+constexpr int stancePanelFrame = 4;
+constexpr int stancePanelLine = 11;
 
 std::string fitStatusRowText(const std::string & text, int maxWidth)
 {
@@ -120,16 +120,16 @@ void HeroBattleStatusArea::addFramedBackground(const Rect & bounds)
 void HeroBattleStatusArea::addPanel(const std::string & title, const std::string & value, const ColorRGBA & valueColor)
 {
 	using namespace HeroInfoPanelLayout;
-	const int top = pos.h == 0 ? 0 : pos.h + panelGap;
+	const int top = pos.h == 0 ? 0 : pos.h + stancePanelGap;
 	// A longer name of a stance takes a second line rather than an ellipsis.
-	const auto lines = CMessage::breakText(value, effectAreaWidth - 2 * panelFrame, EFonts::FONT_TINY);
-	const int height = heroActionStatePanelHeight + panelLine * std::max(0, static_cast<int>(lines.size()) - 1);
+	const auto lines = CMessage::breakText(value, effectAreaWidth - 2 * stancePanelFrame, EFonts::FONT_TINY);
+	const int height = heroActionStatePanelHeight + stancePanelLine * std::max(0, static_cast<int>(lines.size()) - 1);
 	addFramedBackground(Rect(0, top, effectAreaWidth, height));
 	labels.push_back(std::make_shared<CLabel>(effectAreaWidth / 2, top + 11,
 		EFonts::FONT_TINY, ETextAlignment::CENTER, Colors::YELLOW, title));
 	for(size_t line = 0; line < lines.size(); ++line)
 		labels.push_back(std::make_shared<CLabel>(effectAreaWidth / 2,
-			top + heroActionStateHeaderHeight + heroActionStateLineHeight / 2 + panelLine * static_cast<int>(line),
+			top + heroActionStateHeaderHeight + heroActionStateLineHeight / 2 + stancePanelLine * static_cast<int>(line),
 			EFonts::FONT_TINY, ETextAlignment::CENTER, valueColor, lines[line]));
 	pos.h = top + height;
 }

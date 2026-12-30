@@ -30,19 +30,19 @@ std::string HeroCommandUI::name(HeroCommand command)
 namespace
 {
 // Bevel colours shared with the generated New Horizons hero window panels.
-const ColorRGBA panelShade(45, 31, 20);
-const ColorRGBA panelLight(174, 139, 82);
-const ColorRGBA panelInner(99, 72, 43);
-const ColorRGBA unavailableTitle(150, 140, 120);
+const ColorRGBA ordersPanelShade(45, 31, 20);
+const ColorRGBA ordersPanelLight(174, 139, 82);
+const ColorRGBA ordersPanelInner(99, 72, 43);
+const ColorRGBA unavailableOrderTitle(150, 140, 120);
 
-constexpr Point tileSize(154, 132);
-constexpr int tileStride = 162;
-constexpr int tilesLeft = 22;
-constexpr int stancesTop = 94;
-constexpr int ordersTop = 250;
-constexpr int titleBand = 20;
-constexpr int iconSize = 64;
-constexpr int statusBarHeight = 26;
+constexpr Point orderTileSize(154, 132);
+constexpr int orderTileStride = 162;
+constexpr int orderTilesLeft = 22;
+constexpr int stanceTilesTop = 94;
+constexpr int orderTilesTop = 250;
+constexpr int orderTitleBand = 20;
+constexpr int orderIconSize = 64;
+constexpr int ordersStatusBarHeight = 26;
 }
 
 BattleOrderPanel::BattleOrderPanel(const Rect & area, const std::string & title)
@@ -53,7 +53,7 @@ BattleOrderPanel::BattleOrderPanel(const Rect & area, const std::string & title)
 	setRedrawParent(true);
 	OBJECT_CONSTRUCTION;
 	if(!title.empty())
-		titleLabel = std::make_shared<CLabel>(pos.w / 2, titleBand / 2 + 1, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, title);
+		titleLabel = std::make_shared<CLabel>(pos.w / 2, orderTitleBand / 2 + 1, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, title);
 }
 
 void BattleOrderPanel::setState(State next)
@@ -62,7 +62,7 @@ void BattleOrderPanel::setState(State next)
 		return;
 	state = next;
 	if(titleLabel)
-		titleLabel->setColor(state == State::UNAVAILABLE ? unavailableTitle : Colors::YELLOW);
+		titleLabel->setColor(state == State::UNAVAILABLE ? unavailableOrderTitle : Colors::YELLOW);
 	// The frame sits beneath the icon and the texts, so repaint the whole window.
 	redraw();
 }
@@ -74,14 +74,14 @@ void BattleOrderPanel::showAll(Canvas & to)
 	to.drawColorBlended(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(0, 0, 0, state == State::UNAVAILABLE ? 150 : state == State::ACTIVE ? 40 : 96));
 	if(titleLabel)
 	{
-		to.drawColorBlended(Rect(r.x + 2, r.y + 2, r.w - 4, titleBand - 2), ColorRGBA(0, 0, 0, 72));
-		to.drawLine(Point(r.x + 2, r.y + titleBand), Point(r.x + r.w - 3, r.y + titleBand), panelInner, panelInner);
+		to.drawColorBlended(Rect(r.x + 2, r.y + 2, r.w - 4, orderTitleBand - 2), ColorRGBA(0, 0, 0, 72));
+		to.drawLine(Point(r.x + 2, r.y + orderTitleBand), Point(r.x + r.w - 3, r.y + orderTitleBand), ordersPanelInner, ordersPanelInner);
 	}
-	to.drawLine(Point(r.x, r.y), Point(r.x + r.w - 1, r.y), panelShade, panelShade);
-	to.drawLine(Point(r.x, r.y), Point(r.x, r.y + r.h - 1), panelShade, panelShade);
-	to.drawLine(Point(r.x, r.y + r.h - 1), Point(r.x + r.w - 1, r.y + r.h - 1), panelLight, panelLight);
-	to.drawLine(Point(r.x + r.w - 1, r.y), Point(r.x + r.w - 1, r.y + r.h - 1), panelLight, panelLight);
-	to.drawBorder(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), state == State::ACTIVE ? Colors::METALLIC_GOLD : panelInner);
+	to.drawLine(Point(r.x, r.y), Point(r.x + r.w - 1, r.y), ordersPanelShade, ordersPanelShade);
+	to.drawLine(Point(r.x, r.y), Point(r.x, r.y + r.h - 1), ordersPanelShade, ordersPanelShade);
+	to.drawLine(Point(r.x, r.y + r.h - 1), Point(r.x + r.w - 1, r.y + r.h - 1), ordersPanelLight, ordersPanelLight);
+	to.drawLine(Point(r.x + r.w - 1, r.y), Point(r.x + r.w - 1, r.y + r.h - 1), ordersPanelLight, ordersPanelLight);
+	to.drawBorder(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), state == State::ACTIVE ? Colors::METALLIC_GOLD : ordersPanelInner);
 	if(state == State::ACTIVE)
 		to.drawBorder(Rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4), Colors::YELLOW);
 	CIntObject::showAll(to);
@@ -96,23 +96,23 @@ BattleHeroActionWindow::BattleHeroActionWindow(const std::shared_ptr<BattleInter
 	decoration.push_back(std::make_shared<CLabel>(middle, 32, FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW, text("title")));
 	state = std::make_shared<CLabel>(middle, 55, FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, "");
 
-	decoration.push_back(std::make_shared<CLabel>(tilesLeft + 4, 75, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, text("stancesCaption")));
+	decoration.push_back(std::make_shared<CLabel>(orderTilesLeft + 4, 75, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, text("stancesCaption")));
 	for(size_t i = 0; i < shownStances.size(); ++i)
-		addTile(shownStances[i], Point(tilesLeft + tileStride * static_cast<int>(i), stancesTop));
-	decoration.push_back(std::make_shared<CLabel>(tilesLeft + 4, 231, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, text("ordersCaption")));
+		addTile(shownStances[i], Point(orderTilesLeft + orderTileStride * static_cast<int>(i), stanceTilesTop));
+	decoration.push_back(std::make_shared<CLabel>(orderTilesLeft + 4, 231, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, text("ordersCaption")));
 	for(size_t i = 0; i < shownOrders.size(); ++i)
-		addTile(shownOrders[i], Point(tilesLeft + tileStride * static_cast<int>(i), ordersTop));
+		addTile(shownOrders[i], Point(orderTilesLeft + orderTileStride * static_cast<int>(i), orderTilesTop));
 
-	const Rect box(tilesLeft, 390, 3 * tileStride + tileSize.x, 72);
+	const Rect box(orderTilesLeft, 390, 3 * orderTileStride + orderTileSize.x, 72);
 	decoration.push_back(std::make_shared<BattleOrderPanel>(box, ""));
 	inForce = std::make_shared<CMultiLineLabel>(Rect(box.x + 8, box.y + 3, box.w - 16, 34), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "");
 	cost = std::make_shared<CMultiLineLabel>(Rect(box.x + 8, box.y + 37, box.w - 16, 34), FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, text("cost"));
 
-	decoration.push_back(std::make_shared<CLabel>(tilesLeft + 4, 481, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW, text("footer")));
-	cancel = std::make_shared<CButton>(Point(pos.w - tilesLeft - 64, 466), AnimationPath::builtin("ICANCEL"),
+	decoration.push_back(std::make_shared<CLabel>(orderTilesLeft + 4, 481, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW, text("footer")));
+	cancel = std::make_shared<CButton>(Point(pos.w - orderTilesLeft - 64, 466), AnimationPath::builtin("ICANCEL"),
 		CButton::tooltip(text("cancel"), text("cancel.help")), [this] { close(); }, EShortcut::GLOBAL_CANCEL);
 	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(),
-		Rect(8, pos.h - statusBarHeight, pos.w - 16, 19), 8, pos.h - statusBarHeight));
+		Rect(8, pos.h - ordersStatusBarHeight, pos.w - 16, 19), 8, pos.h - ordersStatusBarHeight));
 	refresh();
 }
 
@@ -121,17 +121,17 @@ void BattleHeroActionWindow::addTile(HeroCommand command, const Point & position
 	OBJECT_CONSTRUCTION;
 	Tile tile;
 	tile.command = command;
-	tile.panel = std::make_shared<BattleOrderPanel>(Rect(position, tileSize), name(command));
-	tile.button = std::make_shared<CButton>(position + Point((tileSize.x - iconSize) / 2, titleBand + 4), icon(command),
+	tile.panel = std::make_shared<BattleOrderPanel>(Rect(position, orderTileSize), name(command));
+	tile.button = std::make_shared<CButton>(position + Point((orderTileSize.x - orderIconSize) / 2, orderTitleBand + 4), icon(command),
 		CButton::tooltip(), [this, command] { choose(command); });
 	tile.button->setHoverable(true);
 	// Two lines of the small font fit below the icon.
-	tile.effect = std::make_shared<CMultiLineLabel>(Rect(position.x + 3, position.y + titleBand + 72, tileSize.x - 6, 34),
+	tile.effect = std::make_shared<CMultiLineLabel>(Rect(position.x + 3, position.y + orderTitleBand + 72, orderTileSize.x - 6, 34),
 		FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, "");
 
 	// The same text as a right-click, for players who look for a button. It chooses nothing.
 	const std::weak_ptr<CButton> described = tile.button;
-	auto details = std::make_shared<CButton>(position + Point(tileSize.x - 20, 3), AnimationPath::builtin("NH_info_button_small"),
+	auto details = std::make_shared<CButton>(position + Point(orderTileSize.x - 20, 3), AnimationPath::builtin("NH_info_button_small"),
 		CButton::tooltip(text("details"), text("details.help")), [this, described]
 		{
 			const auto owner = currentBattle();

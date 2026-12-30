@@ -11,7 +11,7 @@ namespace newHorizonsOrderPresentation
 {
 namespace
 {
-const std::string priceColour = "#D69668";
+const std::string orderPriceColour = "#D69668";
 
 std::string commandText(HeroCommand command, const std::string & part)
 {
@@ -20,7 +20,7 @@ std::string commandText(HeroCommand command, const std::string & part)
 
 std::string price(const std::string & what)
 {
-	return "{" + priceColour + "|" + what + "}";
+	return "{" + orderPriceColour + "|" + what + "}";
 }
 }
 

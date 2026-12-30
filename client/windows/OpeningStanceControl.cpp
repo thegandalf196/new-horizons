@@ -21,25 +21,25 @@
 
 namespace
 {
-constexpr int cellSize = 30;
-constexpr int cellStride = 32;
-constexpr int rowStride = 31;
-constexpr int pictureSize = 26;
-constexpr Point captionSize(60, 32);
-const ColorRGBA cellShade(45, 31, 20);
-const ColorRGBA cellLight(174, 139, 82);
+constexpr int stanceCellSize = 30;
+constexpr int stanceCellStride = 32;
+constexpr int stanceRowStride = 31;
+constexpr int stancePictureSize = 26;
+constexpr Point stanceCaptionSize(60, 32);
+const ColorRGBA stanceCellShade(45, 31, 20);
+const ColorRGBA stanceCellLight(174, 139, 82);
 }
 
 OpeningStanceControl::Cell::Cell(OpeningStanceControl & owner_, HeroCommand stance_, const Point & position)
 	: CIntObject(LCLICK | SHOW_POPUP | HOVER, position), owner(owner_), stance(stance_)
 {
-	pos.w = cellSize;
-	pos.h = cellSize;
+	pos.w = stanceCellSize;
+	pos.h = stanceCellSize;
 	setRedrawParent(true);
 	OBJECT_CONSTRUCTION;
-	constexpr int inset = (cellSize - pictureSize) / 2;
+	constexpr int inset = (stanceCellSize - stancePictureSize) / 2;
 	picture = std::make_shared<CAnimImage>(newHorizonsOrderPresentation::icon(stance), 0, 0, inset, inset);
-	picture->setScale(Point(pictureSize, pictureSize));
+	picture->setScale(Point(stancePictureSize, stancePictureSize));
 }
 
 void OpeningStanceControl::Cell::refresh()
@@ -85,9 +85,9 @@ void OpeningStanceControl::Cell::showAll(Canvas & to)
 	const bool selected = owner.chosen == stance;
 	const Rect r = pos;
 	to.drawColorBlended(Rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2), ColorRGBA(0, 0, 0, selected ? 40 : 96));
-	to.drawBorder(r, cellShade);
-	to.drawLine(Point(r.x, r.y + r.h - 1), Point(r.x + r.w - 1, r.y + r.h - 1), cellLight, cellLight);
-	to.drawLine(Point(r.x + r.w - 1, r.y), Point(r.x + r.w - 1, r.y + r.h - 1), cellLight, cellLight);
+	to.drawBorder(r, stanceCellShade);
+	to.drawLine(Point(r.x, r.y + r.h - 1), Point(r.x + r.w - 1, r.y + r.h - 1), stanceCellLight, stanceCellLight);
+	to.drawLine(Point(r.x + r.w - 1, r.y), Point(r.x + r.w - 1, r.y + r.h - 1), stanceCellLight, stanceCellLight);
 	CIntObject::showAll(to);
 	if(selected)
 	{
@@ -101,17 +101,17 @@ void OpeningStanceControl::Cell::showAll(Canvas & to)
 OpeningStanceControl::OpeningStanceControl(const Point & position, bool withCaption)
 	: CIntObject(0, position)
 {
-	pos.w = cellStride + cellSize;
-	pos.h = cellStride + cellSize;
+	pos.w = stanceCellStride + stanceCellSize;
+	pos.h = stanceCellStride + stanceCellSize;
 	setRedrawParent(true);
 	OBJECT_CONSTRUCTION;
 	if(withCaption)
-		caption = std::make_shared<CMultiLineLabel>(Rect(Point(-captionSize.x - 4, (pos.h - captionSize.y) / 2), captionSize),
+		caption = std::make_shared<CMultiLineLabel>(Rect(Point(-stanceCaptionSize.x - 4, (pos.h - stanceCaptionSize.y) / 2), stanceCaptionSize),
 			FONT_SMALL, ETextAlignment::CENTER, Colors::YELLOW, newHorizonsOrderPresentation::text("opening.caption"));
 	const auto & stances = newHorizonsOrderPresentation::shownStances;
 	for(size_t i = 0; i < stances.size(); ++i)
 		cells.push_back(std::make_shared<Cell>(*this, stances[i],
-			Point(cellStride * static_cast<int>(i % 2), cellStride * static_cast<int>(i / 2))));
+			Point(stanceCellStride * static_cast<int>(i % 2), stanceCellStride * static_cast<int>(i / 2))));
 	if(!withCaption)
 		showAsOneRow();
 }
@@ -119,10 +119,10 @@ OpeningStanceControl::OpeningStanceControl(const Point & position, bool withCapt
 void OpeningStanceControl::showAsOneRow()
 {
 	caption.reset();
-	pos.w = rowStride * (static_cast<int>(cells.size()) - 1) + cellSize;
-	pos.h = cellSize;
+	pos.w = stanceRowStride * (static_cast<int>(cells.size()) - 1) + stanceCellSize;
+	pos.h = stanceCellSize;
 	for(size_t i = 0; i < cells.size(); ++i)
-		cells[i]->moveTo(pos.topLeft() + Point(rowStride * static_cast<int>(i), 0));
+		cells[i]->moveTo(pos.topLeft() + Point(stanceRowStride * static_cast<int>(i), 0));
 }
 
 void OpeningStanceControl::setHero(const CGHeroInstance * newHero)

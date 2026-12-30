@@ -46,7 +46,7 @@ constexpr int CELL_TEXT_LEFT = CELL_ICON + 5;
 constexpr int ROW_GAP = 6;
 constexpr int TEXT_LINE = 16;
 constexpr int CONTENT_WIDTH = COLUMNS * SKILL_CELL_WIDTH + (COLUMNS - 1) * CELL_GAP;
-constexpr int WIDTH = 2 * MARGIN + CONTENT_WIDTH;
+constexpr int ODDS_WINDOW_WIDTH = 2 * MARGIN + CONTENT_WIDTH;
 
 /// The class the hero has and the two advanced classes there is room for.
 constexpr int CLASS_SLOTS = 3;
@@ -207,8 +207,8 @@ HeroClassOddsWindow::HeroClassOddsWindow(const CGHeroInstance & hero)
 	, hero(hero)
 {
 	OBJECT_CONSTRUCTION;
-	pos.w = WIDTH;
-	const auto background = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, WIDTH, 1));
+	pos.w = ODDS_WINDOW_WIDTH;
+	const auto background = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, ODDS_WINDOW_WIDTH, 1));
 	elements.push_back(background);
 
 	// Advanced classes join this list once the game has them.
@@ -218,7 +218,7 @@ HeroClassOddsWindow::HeroClassOddsWindow(const CGHeroInstance & hero)
 	const int skillsTop = addAttributes(classes[shown], SLOT_TOP + SLOT_HEIGHT + 8);
 	const int footerTop = addSkills(classes[shown], skillsTop);
 
-	elements.push_back(std::make_shared<CButton>(Point(WIDTH / 2 - 32, footerTop + 4), AnimationPath::builtin("IOKAY"),
+	elements.push_back(std::make_shared<CButton>(Point(ODDS_WINDOW_WIDTH / 2 - 32, footerTop + 4), AnimationPath::builtin("IOKAY"),
 		CButton::tooltip(), [this]() { close(); }, EShortcut::GLOBAL_RETURN));
 	pos.h = footerTop + 46;
 	background->pos.h = pos.h;
@@ -228,7 +228,7 @@ HeroClassOddsWindow::HeroClassOddsWindow(const CGHeroInstance & hero)
 
 void HeroClassOddsWindow::addText(int y, const std::string & text)
 {
-	elements.push_back(std::make_shared<CLabel>(WIDTH / 2, y, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, text, CONTENT_WIDTH));
+	elements.push_back(std::make_shared<CLabel>(ODDS_WINDOW_WIDTH / 2, y, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, text, CONTENT_WIDTH));
 }
 
 void HeroClassOddsWindow::addClassSlots(const std::vector<HeroClassOdds> & classes, size_t shown)
