@@ -41,25 +41,12 @@ int16_t resistanceFactValue(double value)
 	return static_cast<int16_t>(std::clamp(std::lround(value), 0L, 10000L));
 }
 
-/// Orders: the payload lists one reduction per Order in the order of the
-/// recorded causes, after the Shield of Faith rider when there is one.
 void resistanceOrderFacts(const DamagePayloadPreparation & p, AttackFacts & facts)
 {
-	const auto & percents = p.payload.heroOrderDamageReductionPercents;
-	const auto & causes = p.causes.defenderOrderCauses;
-	if(percents.size() < causes.size())
-		return;
-	const size_t riders = percents.size() - causes.size();
-	for(size_t index = 0; index < riders; ++index)
-		facts.shieldOfFaithPercent = std::max(facts.shieldOfFaithPercent, resistanceFactValue(percents[index]));
-	for(size_t index = 0; index < causes.size(); ++index)
+	for(const auto & reduction : p.orderReductions)
 	{
-		const auto value = resistanceFactValue(percents[riders + index]);
-		switch(causes[index])
-		{
-		case HeroCommand::HOLD_THE_LINE: facts.holdTheLinePercent = std::max(facts.holdTheLinePercent, value); break;
-		default: break;
-		}
+		auto & fact = reduction.order == HeroCommand::HOLD_THE_LINE ? facts.holdTheLinePercent : facts.shieldOfFaithPercent;
+		fact = std::max(fact, resistanceFactValue(reduction.percent));
 	}
 }
 

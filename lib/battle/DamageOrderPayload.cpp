@@ -71,7 +71,7 @@ void CBattleInfoCallback::prepareDamageOrders(const BattleAttackInfo & info,
 			{
 				p.payload.heroOrderDamageReductionPercent = defenderRiders.enemyAttackReductionPercent;
 				if(info.physicalDamage)
-					p.payload.heroOrderDamageReductionPercents.push_back(defenderRiders.enemyAttackReductionPercent);
+					p.addOrderReduction(HeroCommand::NONE, defenderRiders.enemyAttackReductionPercent);
 			}
 		}
 		prepareAttackerDamageOrders(info, p, attack, attackerSide, attackerStates);
@@ -173,7 +173,7 @@ void CBattleInfoCallback::prepareDefenderDamageOrders(const BattleAttackInfo & i
 					break;
 				if(p.payload.heroOrderDamageReductionPercent == 0)
 					p.payload.heroOrderDamageReductionPercent = percent;
-				p.payload.heroOrderDamageReductionPercents.push_back(percent);
+				p.addOrderReduction(order.command, percent);
 				recordDefenderCause(order.command);
 			}
 			break;

@@ -24,6 +24,7 @@
 		"heroOrderDamageReductionPercents": {
 			"status": "migrated",
 			"source": "order.holdTheLine",
+			"token": "orderReductions",
 			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp"
 		},
 		"heroOrderDamageReductionPercent": {

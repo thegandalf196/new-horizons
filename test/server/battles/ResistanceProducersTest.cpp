@@ -11,6 +11,8 @@
 #include "../../../lib/battle/NewHorizonsFrostMantle.h"
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/battle/ObstacleTriggerQueries.h"
+#include "../../../lib/battle/BattleAttackInfo.h"
+#include "../../../lib/battle/PassiveDivineMandate.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsPlague.h"
@@ -491,5 +493,36 @@ TEST_F(ResistanceProducersTest, EveryWayAHeroSpellDealsDamageMeetsTheStanceAndNo
 		for(size_t i = 0; i < ways.size(); ++i)
 			EXPECT_EQ(ways[i].damage(), ways[i].heroSpell ? open[i] / 100 * percent + open[i] % 100 * percent / 100 : open[i])
 				<< ways[i].name << " under " << heroCommands::key(stance);
+	}
+}
+
+/// Spread Out lowers a shot as a factor of its own; the Resistance that a rider gives still counts beside it.
+TEST_F(ResistanceProducersTest, ShieldOfFaithCountsUnderEveryStance)
+{
+	ASSERT_NO_FATAL_FAILURE(arena());
+	const auto strikeUnder = [&](bool shooting, uint16_t perks)
+	{
+		auto states = battle()->getHeroOrderStates(BattleSide::DEFENDER);
+		HeroOrderState feint;
+		feint.command = HeroCommand::FEINT;
+		feint.issuedRound = battle()->getRound();
+		feint.primaryTargetUnitId = target->unitId();
+		if(perks)
+			feint.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1, perks};
+		auto with = states;
+		with.push_back(feint);
+		battle()->setHeroOrderStates(BattleSide::DEFENDER, with);
+		const auto damage = battle()->calculateDmgRange(BattleAttackInfo(ours, target, 0, shooting)).damage.max;
+		battle()->setHeroOrderStates(BattleSide::DEFENDER, states);
+		return static_cast<double>(damage);
+	};
+	for(const auto stance : {HeroCommand::NONE, HeroCommand::PRESS_THE_ATTACK, HeroCommand::SPREAD_OUT})
+	{
+		if(stance != HeroCommand::NONE)
+			ASSERT_NO_FATAL_FAILURE(defenderTakes(stance));
+		// Unbroken Ranks gives 10 beside any Order, so Shield of Faith raises 10 to 20.
+		for(const bool shooting : {false, true})
+			EXPECT_NEAR(strikeUnder(shooting, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::SHIELD_OF_FAITH))
+				/ strikeUnder(shooting, 0), 80.0 / 90.0, 0.005) << heroCommands::key(stance) << (shooting ? " shot" : " blow");
 	}
 }
