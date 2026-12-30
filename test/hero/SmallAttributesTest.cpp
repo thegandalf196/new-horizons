@@ -63,9 +63,9 @@ protected:
 	{
 		JsonNode written;
 		JsonSerializer writer(nullptr, written);
-		hero.serializeJson(writer);
+		hero.CGObjectInstance::serializeJson(writer);
 		JsonDeserializer reader(nullptr, written);
-		hero.serializeJson(reader);
+		hero.CGObjectInstance::serializeJson(reader);
 	}
 	static std::array<int, GameConstants::PRIMARY_SKILLS> own(const CGHeroInstance & hero)
 	{
