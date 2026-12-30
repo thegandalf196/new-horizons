@@ -6,6 +6,7 @@
     "builtin-skills-perks-orders-and-ui",
     "cabir-and-master",
     "casting-glows",
+    "champion-class-artwork",
     "conflux-faerie-and-elemental-nexus",
     "conflux-hero-portraits",
     "conflux-water-ice-runtime",
@@ -80,7 +81,8 @@
     "sylvan-alliance-perk-icons": 42,
     "weekly-structure-flags": 37,
     "wisps-and-projectiles": 208,
-    "stance-order-icons": 10
+    "stance-order-icons": 10,
+    "champion-class-artwork": 76
   },
   "entries": [
     {
@@ -7882,6 +7884,726 @@
       "sha256": "7b3427442a5179d2456be23784ce30efd3303e9dadfdf84b0fcb4aa61caef7ac",
       "size": 4384,
       "source": "Mods/new-horizons/Images/NH_capability_supply_pressed.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_archdruid_32.png",
+      "selection": "Champion class Archdruid, 32x32",
+      "sha256": "79c5d2df5f02e442b605c50a8278a5dcac44f21e579693976f1dde0860ba7329",
+      "size": 2813,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_archdruid_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_archdruid_44.png",
+      "selection": "Champion class Archdruid, 44x44",
+      "sha256": "a96a0a5f0efe2ce8c1a50857579735dc5815b8ea18b584bd8b5a3a9c26c89e8c",
+      "size": 5083,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_archdruid_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_archmage_32.png",
+      "selection": "Champion class Archmage, 32x32",
+      "sha256": "b333589bc6ad73fbefb1b785cfe76de4dd203e065bda59d8646bd526bfe2c8eb",
+      "size": 2593,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_archmage_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_archmage_44.png",
+      "selection": "Champion class Archmage, 44x44",
+      "sha256": "77eb0b33321aa1af905c798907a7bf401e36bc63cf476c6ce9dffe3e229d97c5",
+      "size": 4765,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_archmage_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_artificer_32.png",
+      "selection": "Champion class Artificer, 32x32",
+      "sha256": "15d85182410e1c72b2ce02bdb9bf6474e3147918b80a06fa0e902275d72583a6",
+      "size": 2633,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_artificer_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_artificer_44.png",
+      "selection": "Champion class Artificer, 44x44",
+      "sha256": "ad823438440cbee273987a332dd5dcbf2ef0e35a6e22954f2359f31887d4eeec",
+      "size": 4847,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_artificer_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_bowmaster_32.png",
+      "selection": "Champion class Bowmaster, 32x32",
+      "sha256": "867102363680798ce719b8793f37b49a914cd483b9510c4ef5714366a719a74a",
+      "size": 2526,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_bowmaster_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_bowmaster_44.png",
+      "selection": "Champion class Bowmaster, 44x44",
+      "sha256": "52bcc112c640034fa95c93aba29bb3550d891358dd7115e885a5e3aaa099bd2d",
+      "size": 4688,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_bowmaster_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_conqueror_32.png",
+      "selection": "Champion class Conqueror, 32x32",
+      "sha256": "8c6e701b1df9286b9e817f71b430517b7cb7cf880ed0460cda12bfd22a641cce",
+      "size": 2598,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_conqueror_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_conqueror_44.png",
+      "selection": "Champion class Conqueror, 44x44",
+      "sha256": "e0068447011f6e0418444b0565a8e3bc5dc8a495050e2da65481f36f9d7b5190",
+      "size": 4735,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_conqueror_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_deathweaver_32.png",
+      "selection": "Champion class Deathweaver, 32x32",
+      "sha256": "1870b98eac5b2321deecce7c7cb3ca0d2cc7c65a1c01cf672f657d17e795ac43",
+      "size": 2526,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_deathweaver_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_deathweaver_44.png",
+      "selection": "Champion class Deathweaver, 44x44",
+      "sha256": "556a8c28a3d98c296635d2d415fab2b750186880f7d33dd7f726c4df80d895b5",
+      "size": 4655,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_deathweaver_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_dreadlord_32.png",
+      "selection": "Champion class Dreadlord, 32x32",
+      "sha256": "55606318f9dde0b98282c84ab016d5ca96bf8a2a4e71833d0225c9c17a8c6b8f",
+      "size": 2551,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_dreadlord_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_dreadlord_44.png",
+      "selection": "Champion class Dreadlord, 44x44",
+      "sha256": "dfcba7e79e7f33b9b6d18157c8e02c55568b9fd8a192e60164ea6c758c195ff0",
+      "size": 4609,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_dreadlord_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_elementalLord_32.png",
+      "selection": "Champion class Elemental Lord, 32x32",
+      "sha256": "31202fa281c4a33087eb0d357a97ac5e787131cb5206deb047b794f8d8623281",
+      "size": 2524,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_elementalLord_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_elementalLord_44.png",
+      "selection": "Champion class Elemental Lord, 44x44",
+      "sha256": "b4b933979bdb2eaf1950d249471d799e610bf988505b1a638f6465a1e58c6610",
+      "size": 4665,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_elementalLord_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_fenwalker_32.png",
+      "selection": "Champion class Fenwalker, 32x32",
+      "sha256": "0be5ae948aef1120865a00988b5adc84e0a3f9c5b6e55b008b6dd0180212fc2f",
+      "size": 2628,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_fenwalker_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_fenwalker_44.png",
+      "selection": "Champion class Fenwalker, 44x44",
+      "sha256": "e24f0b2599e31522c2fed029b34b9c38031a35b61f2b0d09e56bdbae5689d93f",
+      "size": 4784,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_fenwalker_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_fireLord_32.png",
+      "selection": "Champion class Fire Lord, 32x32",
+      "sha256": "fcf51f38adcb16c2d85abae16e2d645a59b2c24114d619f8c12a87fe07f6e5da",
+      "size": 2517,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_fireLord_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_fireLord_44.png",
+      "selection": "Champion class Fire Lord, 44x44",
+      "sha256": "38bc8f1c499433e1017c3f94f8bff8f644deea4dc8456881fd9b0b37f1c5773c",
+      "size": 4560,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_fireLord_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_gravecaller_32.png",
+      "selection": "Champion class Gravecaller, 32x32",
+      "sha256": "7bfaf7e32891ed77059e0c25428f7a62e14207595f985f8167df354860058e70",
+      "size": 2628,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_gravecaller_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_gravecaller_44.png",
+      "selection": "Champion class Gravecaller, 44x44",
+      "sha256": "cbc04b5a48356e0a84fb94bffd91929ccc0db301a0c57197d48e512db7177733",
+      "size": 4788,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_gravecaller_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_grovekeeper_32.png",
+      "selection": "Champion class Grovekeeper, 32x32",
+      "sha256": "5ed6cdac5e571b7934e0adedbfd28e1561bdbfc252bdadc062206496a724b0b6",
+      "size": 2752,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_grovekeeper_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_grovekeeper_44.png",
+      "selection": "Champion class Grovekeeper, 44x44",
+      "sha256": "64b4581de464a5c0f555030902e39799fb57a3b6ff2f9e4bac424f0d401b9c4e",
+      "size": 5001,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_grovekeeper_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_hellBaron_32.png",
+      "selection": "Champion class Hell Baron, 32x32",
+      "sha256": "74391dabef3824fc128afd9fe5509a2353abffffcffd63d0b717b6df8c17a87f",
+      "size": 2529,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_hellBaron_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_hellBaron_44.png",
+      "selection": "Champion class Hell Baron, 44x44",
+      "sha256": "1a74ddc60e16cf48eeb39b4e54006d59872b27fef9bb7ec333c725dcb18b9739",
+      "size": 4585,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_hellBaron_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_hexweaver_32.png",
+      "selection": "Champion class Hexweaver, 32x32",
+      "sha256": "e07de829abc136b713adec66b2ec056d5653eaa8f8a926b504b6f8f5137656d9",
+      "size": 2748,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_hexweaver_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_hexweaver_44.png",
+      "selection": "Champion class Hexweaver, 44x44",
+      "sha256": "249731dfd44defcd654879f049985cbd3faf2a0c99db30bbc6914da03f9e44ba",
+      "size": 5041,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_hexweaver_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_hierophant_32.png",
+      "selection": "Champion class Hierophant, 32x32",
+      "sha256": "c69be6b85e80535ea73d3855c4d6a54b18a23f53fa3cc3252e69b71c85e8a58b",
+      "size": 2728,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_hierophant_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_hierophant_44.png",
+      "selection": "Champion class Hierophant, 44x44",
+      "sha256": "aa1be12801596a30ed00368d3cfd12f838a8b10f6cd80e41fa3fe6bc9374734f",
+      "size": 4962,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_hierophant_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_inquisitor_32.png",
+      "selection": "Champion class Inquisitor, 32x32",
+      "sha256": "a9fc66b809e322549a79d9452cbb56b976145b12d84928a5868decbdd0dc625e",
+      "size": 2657,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_inquisitor_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_inquisitor_44.png",
+      "selection": "Champion class Inquisitor, 44x44",
+      "sha256": "5986afc79ee1e1fd297fa4c160bcf8fbd5c4683848992d3c70f49b70b090426b",
+      "size": 4817,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_inquisitor_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_ironhide_32.png",
+      "selection": "Champion class Ironhide, 32x32",
+      "sha256": "3237eddba998d07aa8aa4b90deef0b1f338a440464c3c255d27e61d911aba9d3",
+      "size": 2718,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_ironhide_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_ironhide_44.png",
+      "selection": "Champion class Ironhide, 44x44",
+      "sha256": "a8935c11585a4adff2dc9c8f41220d57ed1b1e3d3fb8af6b4f14700c211d9214",
+      "size": 4911,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_ironhide_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_khan_32.png",
+      "selection": "Champion class Khan, 32x32",
+      "sha256": "dc5bacdc8fdb9b867905218fd74b0cc826e087f41f6a1609c863d8e97ec8d627",
+      "size": 2575,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_khan_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_khan_44.png",
+      "selection": "Champion class Khan, 44x44",
+      "sha256": "75bf712a086a64dff727f4ed9be8bc36ad446582dafce6eabc1bc18e65cc0dc7",
+      "size": 4685,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_khan_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_marshal_32.png",
+      "selection": "Champion class Marshal, 32x32",
+      "sha256": "78f9f4ebe9b62a9d5f916e55d88eb372ffc5d5c2343d5af5379bdf2002ec1472",
+      "size": 2455,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_marshal_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_marshal_44.png",
+      "selection": "Champion class Marshal, 44x44",
+      "sha256": "7843d24af8bc3e1f5939c475eb8ba6d02705e4ede238d1a77cb25563e0e8b06e",
+      "size": 4584,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_marshal_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_occultist_32.png",
+      "selection": "Champion class Occultist, 32x32",
+      "sha256": "5cd08be87747b0b86c457c2a867eb073d0ad3765cfc4cf019c27ff2423e55ba7",
+      "size": 2666,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_occultist_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_occultist_44.png",
+      "selection": "Champion class Occultist, 44x44",
+      "sha256": "4009466721629a7acdf7a6c317f0a54894889725fd095841e748ec490516ea3e",
+      "size": 4885,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_occultist_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_paladin_32.png",
+      "selection": "Champion class Paladin, 32x32",
+      "sha256": "44275348ad7f7e4a3aba19f042bc21061c51a5846bfbb5b060b11c0b2d2432f8",
+      "size": 2566,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_paladin_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_paladin_44.png",
+      "selection": "Champion class Paladin, 44x44",
+      "sha256": "6cdf313bc840c8590fc8d0ccc09f24dd3f03a27a069b52844ba5d55e8209c653",
+      "size": 4684,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_paladin_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_primalist_32.png",
+      "selection": "Champion class Primalist, 32x32",
+      "sha256": "a2ff763a8b580d6444b0f5920521de101bfe5b553bc8e5c40c9501abe72bd092",
+      "size": 2653,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_primalist_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_primalist_44.png",
+      "selection": "Champion class Primalist, 44x44",
+      "sha256": "dfddd8aa107fc135e15e9be1b143f6b2a1249527fce41c017df7b4e374cd10e4",
+      "size": 4775,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_primalist_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_revenant_32.png",
+      "selection": "Champion class Revenant, 32x32",
+      "sha256": "9849bcb0351cb0fa6d200227bdf402bf6ef19f5a2b258f2267ca989ffd0af015",
+      "size": 2662,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_revenant_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_revenant_44.png",
+      "selection": "Champion class Revenant, 44x44",
+      "sha256": "f09fa8ea0d48a43ca590ef5b86382c209712f0e4f641fff4eb4a755a5e735e59",
+      "size": 4781,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_revenant_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_riftwalker_32.png",
+      "selection": "Champion class Riftwalker, 32x32",
+      "sha256": "87d3a808d8d0bf12d6a7a06d7598ca76805e1a544bba32530c3d00269ea8cae6",
+      "size": 2652,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_riftwalker_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_riftwalker_44.png",
+      "selection": "Champion class Riftwalker, 44x44",
+      "sha256": "b122f7606a8c52666675c67bb713591817f544561cecb7574ba5d5bbf32067c5",
+      "size": 4824,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_riftwalker_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_scalelord_32.png",
+      "selection": "Champion class Scalelord, 32x32",
+      "sha256": "ef22775f9356c78a3b240f256b6a6ea3a12a05862c3bbfc649e0ecdf0b59cd23",
+      "size": 2696,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_scalelord_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_scalelord_44.png",
+      "selection": "Champion class Scalelord, 44x44",
+      "sha256": "776bc37ff62286ac61f2174c4ad0e9c9e89d95d5489ff763ca34d8f552cdd202",
+      "size": 4955,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_scalelord_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_sorcerer_32.png",
+      "selection": "Champion class Sorcerer, 32x32",
+      "sha256": "f59eed9d65e2105faec10a75effa494ee9da8833082507c67d5e610f187f0a67",
+      "size": 2504,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_sorcerer_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_sorcerer_44.png",
+      "selection": "Champion class Sorcerer, 44x44",
+      "sha256": "fdae20d17139f0ce6fa1475c2f539f8727eceeb27cf2cef8b6f01e53044ded5c",
+      "size": 4507,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_sorcerer_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_spellbreaker_32.png",
+      "selection": "Champion class Spellbreaker, 32x32",
+      "sha256": "7b529bd8cdadaa662c26a7e3e55ea8b822e1e04ae02ce84015060ebad38aa1c6",
+      "size": 2832,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_spellbreaker_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_spellbreaker_44.png",
+      "selection": "Champion class Spellbreaker, 44x44",
+      "sha256": "c1dbc052b11a93a6a1a6816f30d989cb8b8bde136e58315095d395be92157b9f",
+      "size": 5091,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_spellbreaker_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_spiritwalker_32.png",
+      "selection": "Champion class Spiritwalker, 32x32",
+      "sha256": "890bb5a67a4f428a60a4ee77882ffcfeaf8f099dd11119c99517a1995ad25172",
+      "size": 2655,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_spiritwalker_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_spiritwalker_44.png",
+      "selection": "Champion class Spiritwalker, 44x44",
+      "sha256": "3dcd4aadbbb90fa6899d36fecba1278065eee289c0a63c0a87d8c2b17e7ba0aa",
+      "size": 4719,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_spiritwalker_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_summoner_32.png",
+      "selection": "Champion class Summoner, 32x32",
+      "sha256": "dfa7d02b6b9ffbee8df3874dabd4105f879d88209deaa90ec39670293581f1b1",
+      "size": 2694,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_summoner_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_summoner_44.png",
+      "selection": "Champion class Summoner, 44x44",
+      "sha256": "6cd9ddb97649e97bcd763541ffc82435cbae502bec92f7ed9102fc6d816a1601",
+      "size": 4867,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_summoner_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_swordmage_32.png",
+      "selection": "Champion class Swordmage, 32x32",
+      "sha256": "1a738f87f5ce465ccc8678424c237e529414351878e2d20f76ed4eb847a2c118",
+      "size": 2557,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_swordmage_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_swordmage_44.png",
+      "selection": "Champion class Swordmage, 44x44",
+      "sha256": "70b47b53f0da2bcbfe1037871eafb3e2c2bf8c4dad9b4bc414525dcb8379b3b9",
+      "size": 4616,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_swordmage_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_taskmaster_32.png",
+      "selection": "Champion class Taskmaster, 32x32",
+      "sha256": "69333ade46c93fdca252f9bfce4759da3e21147619dd446934ba334782c61e3e",
+      "size": 2649,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_taskmaster_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_taskmaster_44.png",
+      "selection": "Champion class Taskmaster, 44x44",
+      "sha256": "9768c29f95a7497d1680b004ad46925b940d3f179f25f82ad6b69ad7a190b6cc",
+      "size": 4820,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_taskmaster_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_vizier_32.png",
+      "selection": "Champion class Vizier, 32x32",
+      "sha256": "d4661c6e0fad53dd87eec55195ab091d7e03f711114f608a4d397ff794462b05",
+      "size": 2672,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_vizier_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_vizier_44.png",
+      "selection": "Champion class Vizier, 44x44",
+      "sha256": "ea1480e9221a9f8b1b85c3696db68b63ae2998d9c9ce4ec73652292afb1ce4f4",
+      "size": 4842,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_vizier_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_warlord_32.png",
+      "selection": "Champion class Warlord, 32x32",
+      "sha256": "2091f0543b64cd0f64c00270c210f7b1281dd3a68eed96e6230b2ceaf5b99e21",
+      "size": 2758,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_warlord_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_warlord_44.png",
+      "selection": "Champion class Warlord, 44x44",
+      "sha256": "e7c8f6d01b967cad15a985c567767f983a578f91ff9bbc290911578344f23e2a",
+      "size": 4924,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_warlord_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_warmonger_32.png",
+      "selection": "Champion class Warmonger, 32x32",
+      "sha256": "1f7d78c7db4f4840fb1e99c604bce48571d14258d5e5c8aebb8a115cfd1ef9f7",
+      "size": 2580,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_warmonger_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_warmonger_44.png",
+      "selection": "Champion class Warmonger, 44x44",
+      "sha256": "bd01d71963d1da6d3a328ebcd7983b868b1f979dba4af46ea28b33a21a235c67",
+      "size": 4642,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_warmonger_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_warsinger_32.png",
+      "selection": "Champion class Warsinger, 32x32",
+      "sha256": "6bd088bdad6943f83d45257137c33713bbbc8e027c7ed87b9ab4cd9727516365",
+      "size": 2711,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_warsinger_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_warsinger_44.png",
+      "selection": "Champion class Warsinger, 44x44",
+      "sha256": "89a9b8ef86fcfede5fcdbbd28aaee5a912cd8fc27fab912f2660aa77985dd77a",
+      "size": 4915,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_warsinger_44.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_wayfinder_32.png",
+      "selection": "Champion class Wayfinder, 32x32",
+      "sha256": "4f95b02b09e948fd0781231de3d7472367856ec06eede2f40834f852ca552524",
+      "size": 2373,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_wayfinder_32.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "New Horizons emblem painted with image generation, cut out, reduced and tone-matched, composed over the original empty Skill leather background.",
+      "resource": "SPRITES/NH_champion_wayfinder_44.png",
+      "selection": "Champion class Wayfinder, 44x44",
+      "sha256": "31bd0eb2a5ac1e182fcfaf3c835c8619cb853cf676cb15df43d2c2bd1c7b227f",
+      "size": 4396,
+      "source": "Mods/new-horizons/ChampionClassArtwork/NH_champion_wayfinder_44.png"
     },
     {
       "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
@@ -56344,6 +57066,26 @@
       "source": "Mods/new-horizons/Images/avwnrg.json"
     },
     {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "The engine's battle action glyph with an added New Horizons glow and sparks; no original-game pixels.",
+      "resource": "SPRITES/battle/NH_actionEnchantedAttack.png",
+      "selection": "Battle button, enchanted melee attack",
+      "sha256": "a6567dd09cb7198ed3558d872ab5cb5a6d28cd9af9ebfd45a3e57a4df4114524",
+      "size": 3032,
+      "source": "Mods/new-horizons/ChampionClassArtwork/battle/NH_actionEnchantedAttack.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "The engine's battle action glyph with an added New Horizons glow and sparks; no original-game pixels.",
+      "resource": "SPRITES/battle/NH_actionEnchantedShoot.png",
+      "selection": "Battle button, enchanted ranged attack",
+      "sha256": "819335e3990dbcc3a2cd8811db541958dc5ded978fd57740e7f7759a33868dd7",
+      "size": 3740,
+      "source": "Mods/new-horizons/ChampionClassArtwork/battle/NH_actionEnchantedShoot.png"
+    },
+    {
       "approval": "Owner-selected for Beta 26 Holding visuals (2026-12-14 / 2026-12-18).",
       "family": "holding-stance-icons",
       "origin": "Derived from VCMI queueDefend.png with hand-pixelled parapet crenellations.",
@@ -82192,6 +82934,26 @@
       "sha256": "ce4304c9a573542c2cccbbdefd996bcfabccfc48a5e53380e62cfa6869cebd45",
       "size": 327,
       "source": "Mods/new-horizons/Images/ConfluxElementals/SPRITES/twcrport.json"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "The engine's battle action glyph with an added New Horizons glow and sparks; no original-game pixels.",
+      "resource": "SPRITES2X/battle/NH_actionEnchantedAttack.png",
+      "selection": "Battle button, enchanted melee attack, double size",
+      "sha256": "7f5f6aa283718c64e01e825604992f54768a1c48ff9a339580e4d87f77978ef2",
+      "size": 5712,
+      "source": "Mods/new-horizons/ChampionClassArtwork/SPRITES2X/battle/NH_actionEnchantedAttack.png"
+    },
+    {
+      "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build.",
+      "family": "champion-class-artwork",
+      "origin": "The engine's battle action glyph with an added New Horizons glow and sparks; no original-game pixels.",
+      "resource": "SPRITES2X/battle/NH_actionEnchantedShoot.png",
+      "selection": "Battle button, enchanted ranged attack, double size",
+      "sha256": "51b81ce439a2374b7b6465aaabe745f84706f258d15d4472202333872d185b84",
+      "size": 8228,
+      "source": "Mods/new-horizons/ChampionClassArtwork/SPRITES2X/battle/NH_actionEnchantedShoot.png"
     },
     {
       "approval": "Coordinator-accepted 2026-12-16 (attempt 2 of the monochrome gold set); provisional, owner approval pending; rendered check recorded separately",

@@ -51,6 +51,9 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> title;
 	std::shared_ptr<HeroClassNameArea> className;
+	/// Shown left of the class once the hero has chosen a champion class; the level then has its own line.
+	std::shared_ptr<CIntObject> championIcon;
+	std::shared_ptr<CLabel> championLevel;
 
 	std::shared_ptr<CAnimImage> banner;
 
@@ -152,6 +155,8 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	void alignAttributeReadouts();
 	void configureNewHorizonsLayout();
 	void restoreLegacyLayout();
+	/// Shows the level and the class; returns whether the class had to be shortened.
+	bool refreshClassLine(const std::string & fullTitle);
 	void createHeroControls(const CGHeroInstance * hero);
 	void createHeroSkillSlots(const CGHeroInstance * hero);
 	void createHeroAttributes();

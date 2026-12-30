@@ -174,8 +174,7 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 	titleText.replaceNumber(curHero->level);
 	titleText.replaceTextID(curHero->getClassNameTextID());
 	const auto fullTitle = titleText.toString(&GAME->translator());
-	const bool titleElided = heroWindowLabelText::setTitle(*title, fullTitle, newHorizonsLayout);
-	className->setHero(*curHero, *title);
+	const bool titleElided = refreshClassLine(fullTitle);
 
 	const auto specialty = heroSpecialtyPresentation(*curHero);
 	specArea->text = specialty.description;

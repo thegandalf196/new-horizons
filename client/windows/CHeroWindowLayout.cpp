@@ -9,6 +9,8 @@
  */
 #include "StdInc.h"
 #include "CHeroWindow.h"
+#include "ChampionClassPresentation.h"
+#include "HeroClassOddsWindow.h"
 #include "HeroExperienceBar.h"
 #include "HeroPerkSlotPresentation.h"
 #include "HeroWindowLabelText.h"
@@ -38,8 +40,17 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
+#include "../../lib/entities/hero/ChampionClasses.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
+
+namespace
+{
+/// The centre and the width of the line with the level and the class, right of the portrait.
+constexpr Point CLASS_LINE(152, 57);
+constexpr int CLASS_LINE_WIDTH = 140;
+}
 
 void CHeroWindow::configureNewHorizonsLayout()
 {
@@ -50,8 +61,8 @@ void CHeroWindow::configureNewHorizonsLayout()
 	banner->disable();
 	move(name, Point(139, 32));
 	name->setMaxWidth(heroWindowLabelText::HERO_NAME_WIDTH);
-	move(title, Point(152, 57));
-	title->setMaxWidth(140);
+	move(title, CLASS_LINE);
+	title->setMaxWidth(CLASS_LINE_WIDTH);
 	move(portraitImage, Point(16, 18));
 	move(portraitArea, Point(16, 18));
 	move(portraitWikiArea, Point(16, 18));
@@ -194,6 +205,44 @@ void CHeroWindow::configureNewHorizonsLayout()
 			}
 		}
 	}
+}
+
+bool CHeroWindow::refreshClassLine(const std::string & fullTitle)
+{
+	championIcon.reset();
+	championLevel.reset();
+	const auto * champion = curHero->getChampionClass();
+	if(!newHorizonsLayout || !champion)
+	{
+		if(newHorizonsLayout)
+			title->moveTo(pos.topLeft() + CLASS_LINE);
+		const bool elided = heroWindowLabelText::setTitle(*title, fullTitle, newHorizonsLayout);
+		className->setHero(*curHero, *title);
+		return elided;
+	}
+
+	// The picture, and to its right the level above the class; together centred in the name panel.
+	OBJECT_CONSTRUCTION;
+	constexpr int ICON = static_cast<int>(championClassPresentation::IconSize::SMALL);
+	constexpr int TEXT_OFFSET = ICON + 7;
+	constexpr int LINE_DISTANCE = 17;
+	const bool elided = heroWindowLabelText::setFittingText(*title, championClassPresentation::name(*champion),
+		CLASS_LINE_WIDTH - TEXT_OFFSET, {FONT_MEDIUM, FONT_SMALL});
+	MetaString levelText;
+	levelText.appendTextID("new-horizons.championClass.battle.level");
+	levelText.replaceTokenNumber("%LEVEL%", curHero->level);
+	const std::string level = levelText.toString(&GAME->translator());
+
+	const int classWidth = static_cast<int>(ENGINE->renderHandler().loadFont(title->font)->getStringWidth(title->getText()));
+	const int levelWidth = static_cast<int>(ENGINE->renderHandler().loadFont(FONT_MEDIUM)->getStringWidth(level));
+	const int left = CLASS_LINE.x - (TEXT_OFFSET + std::max(classWidth, levelWidth)) / 2;
+	const Point levelCentre(left + TEXT_OFFSET + levelWidth / 2, CLASS_LINE.y - 2);
+	championIcon = championClassPresentation::icon(*champion, Point(left, CLASS_LINE.y - 10), championClassPresentation::IconSize::SMALL);
+	championLevel = std::make_shared<CLabel>(levelCentre.x, levelCentre.y, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, level);
+	title->moveTo(pos.topLeft() + Point(left + TEXT_OFFSET + classWidth / 2, levelCentre.y + LINE_DISTANCE));
+	className->setHero(*curHero, *title);
+	className->pos = className->pos.include(championIcon->pos);
+	return elided;
 }
 
 void CHeroWindow::restoreLegacyLayout()

@@ -45,6 +45,7 @@ LATER_ADDITIONS = {
     'heroChoiceMarkerArtwork': (1,), 'hortenillaPortraitArtwork': (2,),
     'reworkedArtifactArtwork': (544,), 'weeklyStructureArtwork': (37,),
     'cabirBreathingArtwork': (14,), 'gameModeMenuArtwork': (12,), 'stanceOrderIconArtwork': (10,),
+    'championClassArtwork': (76,),
 }
 
 
