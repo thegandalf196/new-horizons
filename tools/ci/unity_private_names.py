@@ -9,8 +9,8 @@ one batch become one translation unit, so these become redefinitions there:
 
 * functions with the same name and parameter types defined in the same
   anonymous namespace, or `static`/`inline`/`constexpr` at the same scope;
-* same-named variables, aliases or class/enum definitions at the same
-  namespace scope;
+* same-named variables, class/enum definitions or different aliases,
+  namespace aliases or using-declarations at the same namespace scope;
 * the same macro defined in two sources without a matching `#undef`;
 * a namespace-scope `using namespace X;` whose namespace (found in the quoted
   headers the source includes) declares a name that another source of the
@@ -36,6 +36,7 @@ QUOTED_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)
 LAMBDA_CAPTURES = re.compile(r'(?<![\w\])>])\[([^\[\]]*)\]\s*\(')
 EXPORT_MACRO = re.compile(r'[A-Z][A-Z0-9]*_(?:LINKAGE|EXPORT|API)')
 IDENT = re.compile(r'[A-Za-z_]\w*')
+VARIABLE_OF_CLASS_KEY = re.compile(r'(?:struct|class|union|enum)\s+[\w:]+\s*[*&]?\s*[A-Za-z_]\w*\s*(?:=|\[)')
 NOT_NAMES = {'static_assert', 'operator', 'decltype', 'sizeof', 'alignas', 'noexcept', 'requires',
              'if', 'for', 'while', 'switch', 'return', 'template', 'typename', 'extern'}
 SPECIFIERS = {'static', 'inline', 'constexpr', 'consteval', 'constinit', 'thread_local',
@@ -127,20 +128,28 @@ def classify(head, has_body, declarations=False):
     Only definitions are returned unless `declarations` is set."""
     head = re.sub(r'\[\[.*?\]\]', ' ', head).strip()
     head = re.sub(r'^template\s*<.*?>\s*', '', head, flags=re.S) if head.startswith('template') else head
+    alias = re.match(r'(?:inline\s+)?namespace\s+([A-Za-z_]\w*)\s*=(.*)$', head)
+    if alias:  # repeating a namespace alias of the same namespace is legal
+        return ('alias', alias.group(1), 'namespace ' + ''.join(alias.group(2).split()).removeprefix('::'))
     if not head or head.startswith(('using namespace', 'namespace', 'friend', 'extern ')):
         return None
     words = head.split()
-    if words[0] in ('struct', 'class', 'union', 'enum'):
+    if words[0] in ('struct', 'class', 'union', 'enum') and not VARIABLE_OF_CLASS_KEY.match(head):
         if not has_body and not declarations:
             return None
-        names = [w for w in IDENT.findall(head)
-                 if w not in ('struct', 'class', 'union', 'enum', 'alignas') and not EXPORT_MACRO.fullmatch(w)]
-        return ('type', names[0], None) if names else None
+        # Attributes and base classes aside; `struct Owner::State {` defines a member of Owner.
+        declared = re.split(r'(?<!:):(?!:)', re.sub(r'\balignas\s*\([^)]*\)', ' ', head))[0]
+        names = [w for w in re.findall(r'[A-Za-z_]\w*(?:\s*<[^>]*>)?(?:\s*::\s*[A-Za-z_]\w*)*', declared)
+                 if w not in ('struct', 'class', 'union', 'enum') and not EXPORT_MACRO.fullmatch(w)]
+        return ('type', names[0], None) if names and IDENT.fullmatch(names[0]) else None
     alias = re.match(r'using\s+([A-Za-z_]\w*)\s*=(.*)$', head)
     if alias:  # repeating an alias of the same type is legal
         return ('alias', alias.group(1), ' '.join(alias.group(2).split()))
     if words[0] == 'using':
-        return None  # a using-declaration may be repeated
+        imported = re.match(r'using\s+(?:typename\s+)?(?:::)?\s*((?:\w+\s*::\s*)+)([A-Za-z_]\w*)$', head)
+        if not imported:
+            return None
+        return ('import', imported.group(2), ''.join(imported.group(1).split()) + imported.group(2))
     if words[0] == 'typedef':
         names = IDENT.findall(head)
         return ('alias', names[-1], ' '.join(head[len('typedef'):].replace(names[-1], '').split()))
@@ -148,7 +157,7 @@ def classify(head, has_body, declarations=False):
     if paren >= 0 and (equals < 0 or paren < equals):
         before = head[:paren].rstrip()
         match = re.search(r'(~?[A-Za-z_]\w*)$', before)
-        if not match or match.group(1) in NOT_NAMES or '::' in before[-len(match.group(1)) - 2:]:
+        if not match or match.group(1) in NOT_NAMES | SPECIFIERS or '::' in before[-len(match.group(1)) - 2:]:
             return None
         depth, end = 0, paren
         for end in range(paren, len(head)):
@@ -172,6 +181,18 @@ def classify(head, has_body, declarations=False):
 @functools.lru_cache(maxsize=None)
 def stripped_text(path):
     return strip_code(Path(path).read_text(encoding='utf-8', errors='replace'))
+
+
+def statement_end(code, start):
+    """The position after the `;` that ends the statement, not one inside a nested lambda body."""
+    depth = 0
+    for i in range(start, len(code)):
+        depth += {'{': 1, '}': -1}.get(code[i], 0)
+        if depth < 0:
+            return i  # the enclosing namespace ends here
+        if code[i] == ';' and depth == 0:
+            return i + 1
+    return len(code)
 
 
 @functools.lru_cache(maxsize=None)
@@ -206,9 +227,10 @@ def scan_source(path, everything=False):
             i = j + 1
             # `struct X {...} x;` or `= {...};` continue the same statement
             rest = code[i:i + 80].lstrip()
+            if rest.startswith(',') and re.search(r'\)[\w\s]*:(?!:)', head):
+                continue  # a braced member initializer; the constructor's body is still to come
             if rest.startswith((';', ',')) or re.match(r'[A-Za-z_]\w*\s*[;=,\[]', rest):
-                j = code.find(';', i)
-                i = len(code) if j < 0 else j + 1
+                i = statement_end(code, i)
             head_start = i
             continue
         if c == '}':
@@ -243,7 +265,7 @@ def record(results, scopes, head, has_body, line, everything=False):
     # a namespace-scope const variable. Class and alias names clash in any scope.
     declarator = head.split('=')[0] if kind == 'variable' else head
     specifiers = r'\b(static|inline|constexpr|const)\b' if kind == 'variable' else r'^(template\s*<.*?>\s*)?(static|inline|constexpr)\b'
-    private = anonymous or kind in ('type', 'alias') or re.search(specifiers, re.sub(r'\[\[.*?\]\]\s*', '', declarator)) is not None
+    private = anonymous or kind in ('type', 'alias', 'import') or re.search(specifiers, re.sub(r'\[\[.*?\]\]\s*', '', declarator)) is not None
     if private or everything:
         results.append(('::'.join(flat), kind, name, signature, line))
 
@@ -253,7 +275,7 @@ def conflict(first, second):
     (_, _, kind_a, sig_a), (_, _, kind_b, sig_b) = first, second
     if kind_a == 'function' and kind_b == 'function':
         return sig_a == sig_b  # different parameter types are overloads
-    if kind_a == kind_b and kind_a in ('alias', 'macro'):
+    if kind_a == kind_b and kind_a in ('alias', 'macro', 'import'):
         return sig_a != sig_b
     return True
 
@@ -330,7 +352,9 @@ def directive_collisions(batch_sources, root):
         clashes = defaultdict(dict)
         for member in members:
             for rival in rivals:
-                if member[4] == rival[4] and conflict(member[:4], rival[:4]):
+                # `using X::name;` beside `using namespace X;` finds one entity twice.
+                same_entity = rival[2] == 'import' and tuple(rival[3].split('::'))[-len(namespace) - 1:] == namespace + (rival[4],)
+                if member[4] == rival[4] and not same_entity and conflict(member[:4], rival[:4]):
                     clashes[member[4]][member[:2]] = member[:4]
                     clashes[member[4]][rival[:2]] = rival[:4]
         for name, places in sorted(clashes.items()):
