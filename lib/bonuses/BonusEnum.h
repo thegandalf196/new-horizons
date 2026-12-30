@@ -345,6 +345,8 @@ class JsonNode;
 	BONUS_NAME(WOUNDED_STACKS_MENDING) /*hero: share of its full Health that each of the most wounded living stacks recovers at the start of each round, percent; parameter - how many stacks*/ \
 	BONUS_NAME(CREATURE_WEEKLY_GROWTH) /*hero: additional weekly growth of a creature in the towns of the hero's player, percent; subtype - the creature*/ \
 	BONUS_NAME(CREATURE_RECRUITMENT_COST) /*hero: change of the Gold for one kind of creature that the hero recruits, percent; subtype - the creature*/ \
+	BONUS_NAME(SPELL_EFFECTIVENESS) /*hero: additional effectiveness of the spells of the hero in battle, percent; subtype - helpful or harmful spells*/ \
+	BONUS_NAME(HELPFUL_SPELLS_STAY) /*hero: helpful spells cast by the side of the hero cannot be dispelled*/ \
 
 	/* end of list */
 

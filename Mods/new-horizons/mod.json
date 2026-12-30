@@ -7165,7 +7165,6 @@
 					"level": 15,
 					"notImplemented": [
 						"new-horizons:marshal",
-						"new-horizons:archdruid",
 						"new-horizons:grovekeeper",
 						"new-horizons:swordmage",
 						"new-horizons:archmage",
@@ -7173,7 +7172,6 @@
 						"new-horizons:warlord",
 						"new-horizons:warsinger",
 						"new-horizons:scalelord",
-						"new-horizons:hexweaver",
 						"new-horizons:primalist"
 					],
 					"classes": {
@@ -7290,8 +7288,16 @@
 								"nameTextId": "new-horizons.championClass.archdruid.name",
 								"descriptionTextId": "new-horizons.championClass.archdruid.description",
 								"icon": "NH_champion_archdruid",
-								"values": {
-									"effect": 25
+								"bonuses": {
+									"effect": {
+										"type": "SPELL_EFFECTIVENESS",
+										"subtype": "spellsHelpful",
+										"val": 25
+									},
+									"stay": {
+										"type": "HELPFUL_SPELLS_STAY",
+										"val": 1
+									}
 								}
 							},
 							{
@@ -7699,8 +7705,12 @@
 								"nameTextId": "new-horizons.championClass.hexweaver.name",
 								"descriptionTextId": "new-horizons.championClass.hexweaver.description",
 								"icon": "NH_champion_hexweaver",
-								"values": {
-									"effect": 20
+								"bonuses": {
+									"effect": {
+										"type": "SPELL_EFFECTIVENESS",
+										"subtype": "spellsHarmful",
+										"val": 20
+									}
 								}
 							}
 						],

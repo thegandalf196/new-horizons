@@ -38,7 +38,8 @@ public:
 			if(bonus->source != BonusSource::SPELL_EFFECT || bonus->sid.toString() == key) continue;
 			const auto * spell = nativeEvents::spell(bonus->sid.toString());
 			if(!spell || spell->isPersistent() || spell->isAdventure()
-				|| newHorizonsSylvanTacticsV2::preservesBuffFromDispel(*mechanics, unit, *bonus)) continue;
+				|| newHorizonsSylvanTacticsV2::preservesBuffFromDispel(*mechanics, unit, *bonus)
+				|| (mechanics->battle() && newHorizonsSpecialtyProcs::staysWhenDispelled(*mechanics->battle()->getBattle(), *bonus))) continue;
 			if(mechanics->usesNewHorizonsTemporaryMagicDispel() && (!spell->isMagical() || !status::isTemporary(*bonus))) continue;
 			if(nullifyingShot && !newHorizonsSpecialtyProcs::isPositiveTemporaryMagic(*bonus)) continue;
 			if(selective)

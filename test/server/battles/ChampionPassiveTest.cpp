@@ -110,6 +110,16 @@ protected:
 		return [this, spell, target] { return spellDamage(spell, attackerSideHero, target); };
 	}
 
+	/// Damage of a spell of the hero as the cast itself applies it, effectiveness included.
+	auto castDamage(const char * spell, const CStack * target)
+	{
+		return [this, spell, target]
+		{
+			spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::decode(spell)).toSpell());
+			return parameters.mechanicsForTarget({spells::Destination(target)})->adjustEffectValue(target);
+		};
+	}
+
 	auto cost(const char * spell, const CGHeroInstance * hero)
 	{
 		return [this, spell, hero] { return battle()->battleGetSpellCost(SpellID(SpellID::decode(spell)).toSpell(), hero); };
@@ -418,6 +428,27 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 				t.expectAdded(id, [&] { return pays(t.defenderSideHero, EGameResID::GOLD); }, 0, "the price for the enemy");
 			}
 		}},
+		{"archdruid", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			t.expectPercent(id, t.healed("core:resurrection"), 25, "a helpful spell");
+			t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), 0, "a harmful spell");
+			const auto afterDispel = [&]
+			{
+				t.castFreely("core:bless", t.attackerSideHero, t.swordsman);
+				EXPECT_TRUE(t.swordsman->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::BLESS))));
+				t.castFreely("core:dispel", t.defenderSideHero, t.swordsman);
+				return t.swordsman->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::BLESS)));
+			};
+			const auto [before, after] = t.compare(id, afterDispel);
+			EXPECT_FALSE(before);
+			EXPECT_TRUE(after);
+		}},
+		{"hexweaver", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), 20, "damage of a spell");
+			t.expectPercent(id, t.healed("core:resurrection"), 0, "a helpful spell");
+		}},
 	};
 	return result;
 }
@@ -432,7 +463,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier"),
+	"vizier", "archdruid", "hexweaver"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

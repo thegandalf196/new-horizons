@@ -2,6 +2,8 @@
 #include "StdInc.h"
 #include "NewHorizonsWisdom.h"
 #include "NewHorizonsMagic.h"
+#include "CSpell.h"
+#include "HeroSpellCastContext.h"
 #include "SpellCostDiscount.h"
 #include "../battle/IBattleState.h"
 #include "../mapObjects/CGHeroInstance.h"
@@ -34,7 +36,14 @@ int32_t effectivenessBonusPercent(const CGHeroInstance * hero, const IBattleInfo
 		bonus += 25;
 	if(archmagePenetrationPercent(hero, battle.getMagicRules(), spell))
 		bonus += 20;
-	return bonus;
+	return bonus + constantEffectivenessPercent(*hero, spell);
+}
+int32_t constantEffectivenessPercent(const CGHeroInstance & hero, SpellID spell)
+{
+	if(!spell.hasValue() || !hero.hasBonusOfType(BonusType::SPELL_EFFECTIVENESS))
+		return 0;
+	const auto kind = newHorizonsMagic::helpfulOrHarmful(*spell.toSpell());
+	return kind ? std::max(0, hero.valOfBonuses(BonusType::SPELL_EFFECTIVENESS, *kind)) : 0;
 }
 int32_t archmagePenetrationPercent(const CGHeroInstance * hero, const JsonNode & rules, SpellID spell)
 {

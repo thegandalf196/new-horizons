@@ -74,8 +74,9 @@ void adjustTargetFreePreview(SpellEffectPreview & result, const CGHeroInstance &
 	const auto * battle = callback ? callback->getBattle() : nullptr;
 	auto cast = newHorizonsMetamagic::captureHeroCastProfile(&hero, battle, true, spell.getId());
 	if(!battle)
-		cast.perks.wisdomEffectivenessBonus = newHorizonsWisdom::archmagePenetrationPercent(
-			&hero, hero.getMagicRules(), spell.getId()) ? 20 : 0;
+		cast.perks.wisdomEffectivenessBonus = (newHorizonsWisdom::archmagePenetrationPercent(
+			&hero, hero.getMagicRules(), spell.getId()) ? 20 : 0)
+			+ newHorizonsWisdom::constantEffectivenessPercent(hero, spell.getId());
 	const auto & key = spell.getJsonKey();
 	const bool summon = key == "new-horizons:summonTrolls" || key == "new-horizons:elementalConvergence"
 		|| key == "new-horizons:summonLivingArmor";

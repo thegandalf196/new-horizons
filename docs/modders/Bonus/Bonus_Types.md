@@ -966,6 +966,17 @@ Changes the Gold that the affected hero pays for one kind of creature. It adds t
 - subtype: creature identifier
 - val: change in percent, negative for a lower price
 
+### SPELL_EFFECTIVENESS
+
+Combat spells of the affected hero have a stronger effect: damage, healing, bonuses and penalties
+
+- subtype: `spellsHelpful` or `spellsHarmful`. Damaging spells are harmful
+- val: additional effectiveness in percent
+
+### HELPFUL_SPELLS_STAY
+
+Temporary effects of helpful spells that the side of the affected hero cast cannot be dispelled or burned away. They still end with their duration
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

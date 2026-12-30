@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 class CBattleInfoCallback;
+class IBattleInfo;
 struct BattleAttackInfo;
 namespace battle { class Unit; }
 namespace spells { class Mechanics; }
@@ -26,6 +27,8 @@ struct DLL_LINKAGE PoisonRefresh
 };
 DLL_LINKAGE PoisonRefresh poisonRefreshPlan(const battle::Unit &, std::vector<Bonus> incoming);
 DLL_LINKAGE bool isPositiveTemporaryMagic(const Bonus &);
+/// The hero of the side that cast this helpful spell keeps it from being dispelled.
+DLL_LINKAGE bool staysWhenDispelled(const IBattleInfo & battle, const Bonus & effect);
 DLL_LINKAGE std::vector<Bonus> dispelRemovalPlan(const battle::Unit &);
 DLL_LINKAGE bool isNullifyingShotCast(const spells::Mechanics &);
 DLL_LINKAGE int stunChance(const CBattleInfoCallback &, const BattleAttackInfo &);

@@ -4,6 +4,7 @@
  */
 #pragma once
 #include "../../Global.h"
+#include "../bonuses/BonusCustomTypes.h"
 #include <cstdint>
 #include <optional>
 class CGHeroInstance;
@@ -29,6 +30,8 @@ DLL_LINKAGE HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & her
 DLL_LINKAGE bool heroCastExtendAvailable(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback & callback, int32_t effectLevel);
 /// Rounds that items add to the helpful or to the harmful spells of the hero, for spells that last a number of rounds.
+/// The subtype of bonuses for helpful or for harmful spells that fits the spell; none for a neutral spell.
+DLL_LINKAGE std::optional<BonusSubtypeID> helpfulOrHarmful(const CSpell & spell);
 DLL_LINKAGE int32_t itemDurationRounds(const CGHeroInstance & hero, const CSpell & spell, int32_t effectLevel);
 /// Rounds that this cast lasts longer: the Extend Spell perk and items. Without a battle, items only.
 DLL_LINKAGE int32_t heroCastExtraRounds(const CGHeroInstance & hero, const CSpell & spell,

@@ -228,7 +228,7 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 
 EntityTypeEnum bonusSubtypeEntityType(BonusType type, const std::string & identifier)
 {
-	if(type == BonusType::SPELL_DURATION && (identifier == "spellsHelpful" || identifier == "spellsHarmful"))
+	if((type == BonusType::SPELL_DURATION || type == BonusType::SPELL_EFFECTIVENESS) && (identifier == "spellsHelpful" || identifier == "spellsHarmful"))
 		return EntityTypeEnum::CUSTOM;
 	return bonusSubtypeEntityType(type);
 }

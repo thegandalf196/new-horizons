@@ -1033,6 +1033,8 @@
 	"WOUNDED_STACKS_MENDING" : {},
 	"CREATURE_WEEKLY_GROWTH" : {},
 	"CREATURE_RECRUITMENT_COST" : {},
+	"SPELL_EFFECTIVENESS" : {},
+	"HELPFUL_SPELLS_STAY" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

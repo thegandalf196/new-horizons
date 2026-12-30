@@ -8,6 +8,7 @@
 #include "SpecialtyEventPolicy.h"
 #include "BattleAttackInfo.h"
 #include "CBattleInfoCallback.h"
+#include "IBattleState.h"
 #include "Unit.h"
 #include "../CCreatureHandler.h"
 #include "../bonuses/BonusList.h"
@@ -188,6 +189,16 @@ bool isPositiveTemporaryMagic(const Bonus & bonus)
 	const auto * spell = bonus.sid.as<SpellID>().toSpell();
 	return spell && spell->isPositive() && spell->isMagical() && !spell->isAdventure()
 		&& !spell->isPersistent() && spells::effects::native::status::isTemporary(bonus);
+}
+bool staysWhenDispelled(const IBattleInfo & battle, const Bonus & effect)
+{
+	if(!effect.spellCasterOwner.isValidPlayer() || !isPositiveTemporaryMagic(effect))
+		return false;
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+		if(battle.getSidePlayer(side) == effect.spellCasterOwner)
+			if(const auto * hero = battle.getSideHero(side))
+				return hero->hasBonusOfType(BonusType::HELPFUL_SPELLS_STAY);
+	return false;
 }
 std::vector<Bonus> dispelRemovalPlan(const battle::Unit & unit)
 {

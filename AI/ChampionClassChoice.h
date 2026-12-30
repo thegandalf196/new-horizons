@@ -11,6 +11,7 @@
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/mapObjects/army/CStackInstance.h"
 #include "../lib/spells/CSpell.h"
+#include "../lib/spells/HeroSpellCastContext.h"
 #include <algorithm>
 #include <cstdlib>
 
@@ -77,6 +78,10 @@ inline double worthToHero(const Bonus & bonus, const CGHeroInstance & hero)
 		return knows([](const CSpell &) { return true; }) ? -bonus.val * 0.5 : 0;
 	case BonusType::SPELL_DURATION:
 		return knows([](const CSpell & spell) { return spell.isNegative() && !spell.isDamage(); }) ? bonus.val * 5 : 0;
+	case BonusType::SPELL_EFFECTIVENESS:
+		return knows([&](const CSpell & spell) { return newHorizonsMagic::helpfulOrHarmful(spell) == bonus.subtype; }) ? bonus.val * 0.5 : 0;
+	case BonusType::HELPFUL_SPELLS_STAY:
+		return knows([](const CSpell & spell) { return spell.isPositive(); }) ? 2 : 0;
 	default:
 		return 0;
 	}
