@@ -173,9 +173,9 @@ TEST_F(NewHorizonsWarfareTest, MasterAndBattlePlanScaleAttributesWithoutChanging
 TEST_F(NewHorizonsWarfareTest, CombinedArmsStrengthensFocusFireAndLiftsItsCap)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.combinedArms", nullptr, "new-horizons:command.ironWill"));
-	const auto * melee = addStack(BattleSide::ATTACKER, CreatureID::PIKEMAN, BattleHex(70), 100);
+	const auto * melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	const auto * shooter = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(104), 100);
-	const auto * target = addStack(BattleSide::DEFENDER, CreatureID::ANGEL, BattleHex(74), 100);
+	const auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(74), 100);
 	const auto values = [&](int attack)
 	{
 		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, attack, ChangeValueMode::ABSOLUTE);
@@ -268,7 +268,7 @@ TEST_F(NewHorizonsWarfareTest, AKeptFeintOrStandReadyLastsTheWholeNextRoundInAll
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
 	const auto * recipient = battle()->battleActiveUnit();
-	const auto * enemy = addStack(BattleSide::DEFENDER, CreatureID::ANGEL, BattleHex(74), 100);
+	const auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(74), 100);
 	for(const auto command : {HeroCommand::FEINT, HeroCommand::STAND_READY})
 	{
 		const auto expectInForce = [&](bool expected, const char * when)
@@ -296,7 +296,7 @@ TEST_F(NewHorizonsWarfareTest, AKeptFeintGivenToAnotherStackLeavesTheFirstEntire
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
 	const auto * former = battle()->battleActiveUnit();
-	const auto * next = addStack(BattleSide::ATTACKER, CreatureID::ANGEL, BattleHex(104), 100);
+	const auto * next = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(104), 100);
 	ASSERT_TRUE(issue(HeroCommand::FEINT, former));
 	advanceRound();
 	ASSERT_TRUE(issue(HeroCommand::FEINT, next));
@@ -310,7 +310,7 @@ TEST_F(NewHorizonsWarfareTest, AKeptFocusFireEndsWithTheNextActivation)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
 	const auto * recipient = battle()->battleActiveUnit();
-	const auto * enemy = addStack(BattleSide::DEFENDER, CreatureID::ANGEL, BattleHex(74), 100);
+	const auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(74), 100);
 	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);

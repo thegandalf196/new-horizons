@@ -25,6 +25,7 @@
 #include "../../../lib/mapping/CMap.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../lib/spells/MagicalDamageReduction.h"
