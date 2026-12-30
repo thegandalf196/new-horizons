@@ -540,6 +540,22 @@ TEST_F(CounterchargeTest, CounterchargeAddsTwentyFivePointsOnlyToTheFirstStrike)
 		<< "A normal attack does not inherit Countercharge";
 }
 
+TEST_F(CounterchargeTest, AnItemLiftsTheCapForCounterchargeToo)
+{
+	prepareCountercharge(true);
+	const auto * braced = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::ORDER_DAMAGE, BonusSource::OTHER,
+		10, BonusSourceID(), BonusSubtypeID(BonusCustomSubtype(static_cast<int32_t>(HeroCommand::STAND_READY)))));
+	for(const auto & [defense, expected] : std::map<int, int>{{0, 95}, {8, 110}, {90, 110}})
+	{
+		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, defense, ChangeValueMode::ABSOLUTE);
+		const auto values = battle()->battleGetCommandValues(BattleSide::ATTACKER, HeroCommand::STAND_READY, braced->unitId());
+		ASSERT_TRUE(values);
+		EXPECT_EQ(values->percent, expected) << "Defense " << defense;
+		EXPECT_EQ(values->cap, 110);
+	}
+}
+
 TEST_F(CounterchargeTest, TheServersFirstStrikeUsesCounterchargeDamage)
 {
 	prepareCountercharge(true);
@@ -616,7 +632,7 @@ TEST_F(CounterchargeTest, PerkSelectionSurvivesGameSaveAndLoad)
 	const auto * restoredHero = restored->getHero(attackerSideHero->id);
 	ASSERT_NE(restoredHero, nullptr);
 	EXPECT_TRUE(restoredHero->hasActivePerk("new-horizons:armorer", "new-horizons:armorer.countercharge"));
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(60, restoredHero), 85)
+	EXPECT_EQ(newHorizonsCombatSkills::standReadyPercent(60, 100, restoredHero), 85)
 		<< "A restored Countercharge hero keeps the same shared first-strike result";
 }
 

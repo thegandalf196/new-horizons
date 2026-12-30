@@ -32,6 +32,8 @@ struct DLL_LINKAGE CommandValues
 	bool operator==(const CommandValues &) const = default;
 };
 
+/// The most a command can give to this hero's army, with what perks and items add.
+DLL_LINKAGE int finalCap(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand command);
 /// What a command gives after everything that adds to its formula's value `own`, and with its cap.
 DLL_LINKAGE int finalPercent(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand command,
 	int own, int warcastPercent = 0);

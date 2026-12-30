@@ -36,11 +36,16 @@ void validate(const SideInBattle & side, bool commandsEnabled)
 
 namespace heroCommands
 {
+int finalCap(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand command)
+{
+	return percentCap(rules, command) + addedPercent(rules, hero, command);
+}
+
 int finalPercent(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand command, int own, int warcastPercent)
 {
-	const int added = addedPercent(rules, hero, command);
-	const int percent = std::clamp(newHorizonsWarcast::scaled(own + added, warcastPercent), 0, percentCap(rules, command) + added);
-	return command == HeroCommand::STAND_READY ? newHorizonsCombatSkills::bracePreemptivePercent(percent, &hero) : percent;
+	const int cap = finalCap(rules, hero, command);
+	const int percent = std::clamp(newHorizonsWarcast::scaled(own + addedPercent(rules, hero, command), warcastPercent), 0, cap);
+	return command == HeroCommand::STAND_READY ? newHorizonsCombatSkills::standReadyPercent(percent, cap, &hero) : percent;
 }
 
 std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const CGHeroInstance & hero, HeroCommand stance)
@@ -53,7 +58,7 @@ std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const 
 	CommandValues result;
 	result.percent = finalPercent(rules, hero, stance,
 		coefficient(percentFormula(rules, stance), hero, order.divineMandateEfficiencyBonusPercent()));
-	result.cap = percentCap(rules, stance) + addedPercent(rules, hero, stance);
+	result.cap = finalCap(rules, hero, stance);
 	result.pricePercent = pricePercent(rules, stance);
 	return result;
 }
@@ -155,7 +160,7 @@ std::optional<heroCommands::CommandValues> CBattleInfoCallback::battleGetCommand
 	heroCommands::CommandValues result;
 	result.percent = battleHeroCommandPercent(hero, *order,
 		command == HeroCommand::FOCUS_FIRE ? HeroOrderState::INVALID_UNIT_ID : target);
-	result.cap = heroCommands::percentCap(rules, command) + heroCommands::addedPercent(rules, *hero, command);
+	result.cap = heroCommands::finalCap(rules, *hero, command);
 	result.pricePercent = heroCommands::pricePercent(rules, command);
 	return result;
 }

@@ -178,17 +178,17 @@ int archeryDamagePercent(const CGHeroInstance * hero)
 	return coreDamagePercent * (100 + specialtyPercent) / 100;
 }
 
-int bracePreemptivePercent(int basePercent, bool hasCountercharge)
+int standReadyPercent(int percent, int cap, bool hasCountercharge)
 {
-	if(!hasCountercharge || basePercent <= 0)
-		return basePercent;
-	return std::min(basePercent, 75) + 25;
+	if(!hasCountercharge || percent <= 0)
+		return percent;
+	return std::max(percent, std::min(percent + 25, cap));
 }
 
-int bracePreemptivePercent(int basePercent, const CGHeroInstance * hero)
+int standReadyPercent(int percent, int cap, const CGHeroInstance * hero)
 {
 	const bool hasCountercharge = hero && hero->hasActivePerk(
 		std::string(ARMORER_SKILL_ID), std::string(COUNTERCHARGE_PERK_ID));
-	return bracePreemptivePercent(basePercent, hasCountercharge);
+	return standReadyPercent(percent, cap, hasCountercharge);
 }
 }
