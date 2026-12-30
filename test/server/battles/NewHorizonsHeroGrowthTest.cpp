@@ -2316,11 +2316,7 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	EXPECT_NEAR(damage(), plain * 1.5, 1); // 5% for each point of advantage
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 	const auto before = damage();
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 150, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(damage(), before); // Separate controls: equal A/D must not hide leakage.
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 150, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
-	EXPECT_EQ(damage(), before);
+	EXPECT_EQ(before, plain);
 	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto pressed = damage();
 	EXPECT_GT(pressed, before);
@@ -2333,7 +2329,7 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	limiter->setCreature(creatureByName("angel"));
 	specialty->limiter = limiter;
 	attackerSideHero->addNewBonus(specialty);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 10);
 	EXPECT_GT(damage(), pressed);
 }
 

@@ -1290,26 +1290,12 @@ double CGHeroInstance::getOrderStrength() const
 	// rules. Do not dereference a missing callback or invent an Order.
 	if(!cb)
 		return 1.0;
-	const auto & commands = cb->getHeroCommandRules()["commands"];
-	const auto damage = heroCommands::coefficient(commands["charge"]["effects"]["meleeDamagePercent"], *this);
-	const auto reduction = std::min(90, heroCommands::coefficient(commands["holdTheLine"]["effects"]["damageReductionPercent"], *this));
-	// Adventure estimate of one available action, not simultaneous Charge + Hold.
-	// Battle AI evaluates actual affected armies and the shared budget through its normal path.
-	return std::max(1.0 + damage / 100.0, 1.0 / (1.0 - reduction / 100.0));
+	return heroCommands::stanceStrength(cb->getHeroCommandRules(), *this);
 }
 
 double CGHeroInstance::getFightingStrength() const
 {
-	if(usesPrimaryGrowth())
-	{
-		// Detached campaign previews have saved ratings but no world's command
-		// rules. Do not dereference a missing callback or invent a troop bonus.
-		if(!cb)
-			return 1.0;
-		return heroCommands::stanceStrength(cb->getHeroCommandRules(), *this);
-	}
-	const auto & skillValues = primarySkills.getSkills();
-	return sqrt((1.0 + 0.05*skillValues[PrimarySkill::ATTACK.getNum()]) * (1.0 + 0.05*skillValues[PrimarySkill::DEFENSE.getNum()]));
+	return usesPrimaryGrowth() ? getArmyAttributeStrength() * getOrderStrength() : getArmyAttributeStrength();
 }
 
 double CGHeroInstance::getMagicStrength() const

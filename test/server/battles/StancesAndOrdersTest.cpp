@@ -87,10 +87,14 @@ protected:
 		return values ? values->percent : -1;
 	}
 
+	/// The hero's Attack and Defense count for its creatures too, so the enemy hero gets the same points
+	/// against them. What is left is the work of the commands.
 	void setHero(int attack, int defense)
 	{
 		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, attack, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, defense, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::ATTACK, attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), ChangeValueMode::ABSOLUTE);
 	}
 
 	/// The state that every load and packet demands.
@@ -498,14 +502,15 @@ INSTANTIATE_TEST_SUITE_P(Armies, OpeningStanceTest, ::testing::Values(
 	OpeningCase{"core:halberdier", "core:champion", false, HeroCommand::HOLD_THE_LINE}, // theirs do the harm
 	OpeningCase{"core:titan", "core:skeleton", true, HeroCommand::HOLD_THE_LINE}));
 
-TEST_F(StancesAndOrdersTest, TheStrengthOnTheMapCountsTheStanceAndNoOrder)
+TEST_F(StancesAndOrdersTest, TheStrengthOnTheMapCountsTheStanceAndNoOrderBesideTheAttributes)
 {
 	startGame();
-	const auto strengthOf = [&](int attack, int defense) { setHero(attack, defense); return attackerSideHero->getFightingStrength(); };
+	const auto strengthOf = [&](int attack, int defense) { setHero(attack, defense); return attackerSideHero->getOrderStrength(); };
 	EXPECT_NEAR(strengthOf(0, 0), 1.0, 1e-9);
 	EXPECT_NEAR(strengthOf(20, 0), std::sqrt(1.3 / 1.1), 1e-9);
 	EXPECT_NEAR(strengthOf(0, 20), std::sqrt(0.9 / 0.7), 1e-9);
 	EXPECT_NEAR(strengthOf(90, 90), std::sqrt(0.9 / 0.6), 1e-9) << "the caps bound it";
+	EXPECT_NEAR(attackerSideHero->getFightingStrength(), attackerSideHero->getArmyAttributeStrength() * std::sqrt(0.9 / 0.6), 1e-9);
 }
 
 /// Core data is not checked for "required" fields, so the empty default block must not also pass as ruleset 5.

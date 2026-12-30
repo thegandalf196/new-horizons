@@ -602,8 +602,8 @@ public:
 
 	/// How much stronger the hero's army is for the Attack and Defense it receives from the hero.
 	double getArmyAttributeStrength() const;
-	double getOrderStrength() const; // the better of two Orders, for a hero with New Horizons growth
-	double getFightingStrength() const; // Attack and Defense on the army and, with New Horizons growth, Orders
+	double getOrderStrength() const; // the better of two stances, for a hero with New Horizons growth
+	double getFightingStrength() const; // Attack and Defense on the army and, with New Horizons growth, the stance
 	double getMagicStrength() const; // takes knowledge / spell power skill but also current mana, whether the hero owns a spell-book and whether that books contains anything into account
 	double getHeroStrength() const; // includes fighting and magic strength
 
