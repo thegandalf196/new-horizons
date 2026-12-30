@@ -14,14 +14,22 @@ namespace newHorizonsMagic
 {
 namespace
 {
-constexpr int32_t ORDINARY_COST = 2;
-constexpr int32_t POWER_COEFFICIENT = 20;
 constexpr int32_t SPELL_POWER_PER_OVERCHARGE = 3;
 constexpr std::array<int32_t, 7> SURCHARGES{0, 4, 13, 23, 36, 51, 68};
 
 const JsonNode & arrowRow(const JsonNode & rules)
 {
 	return rules["spells"]["core:magicArrow"];
+}
+
+/// One Mana price for every rank: the surcharges of the charges are added to it.
+bool singlePrice(const JsonNode & costs)
+{
+	if(!costs.isVector() || costs.Vector().size() != 4)
+		return false;
+	const auto & first = costs.Vector().front();
+	return first.getType() == JsonNode::JsonType::DATA_INTEGER && first.Integer() > 0
+		&& std::ranges::all_of(costs.Vector(), [&first](const JsonNode & cost) { return cost == first; });
 }
 
 bool integer(const JsonNode & value, int32_t expected)
@@ -61,10 +69,7 @@ void validateMagicArrowSpellRow(const JsonNode & rules, std::string_view identit
 	const auto formula = directDamageFormula(row, SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION);
 	if(identity != "core:magicArrow" || !integer(rules["rulesetVersion"], SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 		|| !marker.isStruct() || marker.Struct().size() != 1 || !integer(marker["version"], 1)
-		|| !sorcery(row) || !integer(row["level"], 1) || !formula || formula->base != 20
-		|| formula->powerCoefficient != POWER_COEFFICIENT || !row["costs"].isVector() || row["costs"].Vector().size() != 4
-		|| !std::all_of(row["costs"].Vector().begin(), row["costs"].Vector().end(),
-			[](const JsonNode & cost) { return integer(cost, ORDINARY_COST); }))
+		|| !sorcery(row) || !integer(row["level"], 1) || !formula || !singlePrice(row["costs"]))
 		throw std::runtime_error("Unsupported New Horizons Magic Arrow charge profile");
 }
 
@@ -162,10 +167,13 @@ std::optional<int64_t> magicArrowDamageBasisPoints(const JsonNode & rules, Spell
 	const int maximum = magicArrowMaxOvercharge(rules, spell, capPower < 0 ? spellPower : capPower, modifiers);
 	if(overcharge < 0 || overcharge > maximum)
 		return std::nullopt;
+	const auto formula = spellDirectDamage(rules, "core:magicArrow");
+	if(!formula)
+		return std::nullopt;
 	// School/Spellcraft and accepted component bonuses scale the Spell Power term
-	// once, while the fixed twenty never enters a multiplier. The caster's divisor is
+	// once, while the fixed base never enters a multiplier. The caster's divisor is
 	// not used: a creature's spell power counts as a rating here.
-	return DirectDamageFormula{20, POWER_COEFFICIENT * (1 + overcharge)}.evaluateBasisPoints(spellPower,
+	return DirectDamageFormula{formula->base, formula->powerCoefficient * (1 + overcharge)}.evaluateBasisPoints(spellPower,
 		heroAttributes::RATING_PER_POINT / heroAttributes::POWER_STEPS_PER_POINT,
 		coefficientBasisPoints, empowerPercent, damageSpecialtyPercent);
 }

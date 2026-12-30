@@ -4,6 +4,7 @@
 import copy
 import json
 from pathlib import Path
+import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -67,7 +68,11 @@ class LearningDataTest(unittest.TestCase):
         wisdom = self.rules['skills']['new-horizons:wisdom']['perks']
         sage = next(p for p in wisdom if p['id'] == 'new-horizons:wisdom.sage')
         self.assertEqual(sage['name'], 'Sage')
-        self.assertIn('Gain 2 ', sage['description'])
+        source = (ROOT / 'lib/mapObjects/HeroPrimarySkillQueries.cpp').read_text(encoding='utf-8')
+        knowledge = re.search(r'constexpr int SAGE_KNOWLEDGE = (\d+);', source)[1]
+        self.assertIn(f'Gain {knowledge} ', sage['description'])
+        self.assertIn(f'Gain {knowledge} ', sage['effect']['description'])
+        self.assertIn(f'Add {knowledge} to', sage['details'])
 
     def test_connoisseur_captured_policy_rejects_old_interval_and_unknown_fields(self):
         validator = Draft4Validator(load('config/schemas/newHorizonsPerks.json'))

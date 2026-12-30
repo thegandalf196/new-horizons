@@ -108,6 +108,22 @@ TEST(NewHorizonsMagicArrowCharge, CurrentProfileRoundTripsAndRejectsUnsupportedS
 		unsupported["spells"]["core:magicArrow"]), std::runtime_error);
 }
 
+TEST(NewHorizonsMagicArrowCharge, CostAndDamageComeFromTheData)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	auto rules = chargeRules();
+	auto & arrow = rules["spells"]["core:magicArrow"];
+	arrow["directDamage"]["base"].Integer() = 30;
+	arrow["directDamage"]["powerCoefficient"].Integer() = 10;
+	for(auto & cost : arrow["costs"].Vector())
+		cost.Integer() = 3;
+	EXPECT_NO_THROW(newHorizonsMagic::validateMagicArrowChargeSerialization(rules, true));
+	EXPECT_EQ(newHorizonsMagic::magicArrowDamage(rules, ARROW, 200, 10, 0), 130);
+	EXPECT_EQ(newHorizonsMagic::magicArrowDamage(rules, ARROW, 200, 10, 1), 230);
+	arrow["costs"].Vector().back().Integer() = 4;
+	EXPECT_THROW(newHorizonsMagic::validateMagicArrowChargeSerialization(rules, true), std::runtime_error);
+}
+
 TEST(NewHorizonsMagicArrowCharge, UnknownVersionNullFractionalAndWrongIdentityProfilesReject)
 {
 	const auto valid = chargeRules();

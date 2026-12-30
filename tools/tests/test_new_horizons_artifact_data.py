@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Artifact pool data contract; native tests cover random selection and saves."""
+import re
 import unittest
 
 from jsonschema import Draft4Validator, ValidationError
-from test_new_horizons_content import load
+from test_new_horizons_content import ROOT, load
 
 
 class ArtifactPoolDataTest(unittest.TestCase):
@@ -13,9 +14,12 @@ class ArtifactPoolDataTest(unittest.TestCase):
         overlay = load('Mods/new-horizons/Content/' + path)
         self.assertIn(path, load('Mods/new-horizons/mod.json')['artifacts'])
         self.assertEqual(set(overlay), {'core:bootsOfLevitation', 'core:angelWings'})
-        for artifact, spell, cost in (
-                ('core:bootsOfLevitation', 'Water Walk', 10),
-                ('core:angelWings', 'Fly', 20)):
+        # The prices are constants of the game code; the texts must name the same numbers.
+        source = (ROOT / 'lib/mapObjects/CGHeroInstance.cpp').read_text(encoding='utf-8')
+        for artifact, spell, constant in (
+                ('core:bootsOfLevitation', 'Water Walk', 'bootsOfLevitationWaterWalkCost'),
+                ('core:angelWings', 'Fly', 'angelWingsFlyCost')):
+            cost = re.search(r'constexpr int32_t %s = (\d+);' % constant, source)[1]
             with self.subTest(artifact=artifact):
                 self.assertEqual(set(overlay[artifact]), {'text'})
                 text = overlay[artifact]['text']['description']

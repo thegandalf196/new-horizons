@@ -1069,10 +1069,11 @@ void validateRules(const JsonNode & rules)
 			require(integer(terrain["radius"], 2, 2) && integer(terrain["duration"], 3, 3)
 				&& integer(terrain["movementCost"], 1, 1), "Earthquake terrain geometry/lifetime/cost");
 			require(integer(terrain["structuralDamage"], 1, 10000), "Earthquake prototype structural damage");
-			require(integer(terrain["baseSections"], 2, 2) && integer(terrain["maxSections"], 4, 4)
-				&& integer(terrain["powerPerSection"], 4, 4), "Earthquake section-count formula");
-			require(integer(terrain["baseDamage"], 30, 30) && integer(terrain["powerNumerator"], 15, 15)
-				&& integer(terrain["powerDivisor"], 1, 1), "Earthquake field damage formula");
+			require(integer(terrain["baseSections"], 1, 8) && integer(terrain["maxSections"], 1, 8)
+				&& terrain["baseSections"].Integer() <= terrain["maxSections"].Integer()
+				&& integer(terrain["powerPerSection"], 1, 100), "Earthquake section-count formula");
+			require(integer(terrain["baseDamage"], 0, 1000) && integer(terrain["powerNumerator"], 0, 1000)
+				&& integer(terrain["powerDivisor"], 1, 1000), "Earthquake field damage formula");
 		}
 		if(data.Struct().contains("variant"))
 		{
