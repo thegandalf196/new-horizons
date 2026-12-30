@@ -16,14 +16,12 @@ class Summon final : public SummonEffect
 		return mechanics->applySpecificSpellBonus(mechanics->scaleSpellPowerComponentWithCoefficientBasisPoints(raw,
 			mechanics->getEffectPowerDivisor(), mechanics->getSpellPowerCoefficientBasisPoints()));
 	}
-	int64_t health(const Mechanics * mechanics) const
+	int64_t healthOf(double value) const
 	{
-		const double value = effect(mechanics);
 		return static_cast<int64_t>(parameters["summonByHealth"].Bool() ? value : value * type()->getMaxHealth());
 	}
-	int64_t count(const Mechanics * mechanics) const
+	int64_t countOf(double value) const
 	{
-		const double value = effect(mechanics);
 		return static_cast<int64_t>(parameters["summonByHealth"].Bool() ? std::floor(value / type()->getMaxHealth()) : value);
 	}
 	bool matching(const Mechanics * mechanics, const battle::Unit * unit, bool sameType) const
@@ -34,7 +32,7 @@ class Summon final : public SummonEffect
 public:
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
 	{
-		if(summon::phantomCaster(mechanics) || count(mechanics) == 0)
+		if(summon::phantomCaster(mechanics) || countOf(effect(mechanics)) == 0)
 		{ mechanics->adaptGenericProblem(problem); return false; }
 		if(!parameters["exclusive"].Bool()) return true;
 		const auto others = mechanics->battle()->battleGetUnitsIf([&](const battle::Unit * unit) { return matching(mechanics, unit, false); });
@@ -74,12 +72,15 @@ public:
 		for(const auto & destination : target)
 		{
 			if(destination.unitValue)
-				nativeEvents::heal(context, *destination.unitValue, summon::raisedHealth(mechanics, health(mechanics), count(mechanics), type()->getMaxHealth()), EHealLevel::OVERHEAL,
-					permanent ? EHealPower::PERMANENT : EHealPower::ONE_BATTLE);
+			{
+				const double value = effect(mechanics);
+				nativeEvents::heal(context, *destination.unitValue, summon::raisedHealth(mechanics, healthOf(value), countOf(value), type()->getMaxHealth()),
+					EHealLevel::OVERHEAL, permanent ? EHealPower::PERMANENT : EHealPower::ONE_BATTLE);
+			}
 			else
 			{
 				battle::UnitInfo info;
-				info.count = count(mechanics); info.type = type()->getId(); info.side = mechanics->getCasterSide();
+				info.count = countOf(effect(mechanics)); info.type = type()->getId(); info.side = mechanics->getCasterSide();
 				info.position = destination.hexValue; info.summoned = !permanent;
 				if(!permanent)
 					for(const auto & school : context.battle.battleGetSpellSchools(mechanics->getSpellId()))
