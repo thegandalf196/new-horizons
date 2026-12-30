@@ -977,6 +977,12 @@ Combat spells of the affected hero have a stronger effect: damage, healing, bonu
 
 Temporary effects of helpful spells that the side of the affected hero cast cannot be dispelled or burned away. They still end with their duration
 
+### SPELL_DAMAGE_MENDS_UNDEAD
+
+A share of the damage that the spells of the affected hero deal to enemies returns as Health to the undead stack of the hero that lost the most Health. Fallen creatures of the stack rise again; a destroyed stack does not
+
+- val: share of the damage in percent
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

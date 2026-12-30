@@ -31,9 +31,12 @@ void publishCompletedSpell(ServerCallback & server, const CBattleInfoCallback & 
 		return;
 	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		return;
+	std::vector<BattleStackAttacked> direct;
+	for(const auto & injury : originalInjuries)
+		if(!(injury.flags & BattleStackAttacked::SECONDARY)) direct.push_back(injury);
 	const auto policy = profile(battle.battleGetFightingHero(side));
 	if(policy.corePercent == 0)
-		return;
+		return publishSpellDamage(server, battle, side, direct);
 	const auto owner = battle.sideToPlayer(side);
 	const auto round = battle.battleGetRound();
 	SetStackEffect packet;
@@ -64,9 +67,6 @@ void publishCompletedSpell(ServerCallback & server, const CBattleInfoCallback & 
 		server.apply(packet);
 		server.recordArcaneInspirationEffects(packet);
 	}
-	std::vector<BattleStackAttacked> direct;
-	for(const auto & injury : originalInjuries)
-		if(!(injury.flags & BattleStackAttacked::SECONDARY)) direct.push_back(injury);
 	publishSpellDamage(server, battle, side, direct);
 }
 }

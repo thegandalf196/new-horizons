@@ -801,7 +801,6 @@
 			"new-horizons:grovekeeper",
 			"new-horizons:swordmage",
 			"new-horizons:archmage",
-			"new-horizons:gravecaller",
 			"new-horizons:warlord",
 			"new-horizons:warsinger",
 			"new-horizons:scalelord",
@@ -1129,8 +1128,11 @@
 					"nameTextId": "new-horizons.championClass.gravecaller.name",
 					"descriptionTextId": "new-horizons.championClass.gravecaller.description",
 					"icon": "NH_champion_gravecaller",
-					"values": {
-						"share": 15
+					"bonuses": {
+						"share": {
+							"type": "SPELL_DAMAGE_MENDS_UNDEAD",
+							"val": 15
+						}
 					}
 				},
 				{

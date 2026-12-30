@@ -449,6 +449,28 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), 20, "damage of a spell");
 			t.expectPercent(id, t.healed("core:resurrection"), 0, "a helpful spell");
 		}},
+		{"gravecaller", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			t.setSpellPowerRating(t.attackerSideHero, 400);
+			const auto * zombie = t.own("core:walkingDead", 3);
+			const auto full = [&] { return int64_t{t.skeleton->unitBaseAmount()} * t.skeleton->getMaxHealth(); };
+			t.loseCreatures(t.skeleton, t.skeleton->getCount() / 2);
+			t.loseHealth(zombie, 1);
+			t.loseHealth(t.swordsman, t.swordsman->getAvailableHealth() / 2);
+			for(const char * chosen : {"", id.c_str()})
+			{
+				t.choose(chosen);
+				const auto enemyBefore = t.enemySwordsman->getAvailableHealth();
+				const auto before = t.skeleton->getAvailableHealth();
+				const auto others = zombie->getAvailableHealth() + t.swordsman->getAvailableHealth();
+				t.castFreely("core:lightningBolt", t.attackerSideHero, t.enemySwordsman);
+				const auto dealt = enemyBefore - t.enemySwordsman->getAvailableHealth();
+				ASSERT_GT(dealt, 100);
+				EXPECT_EQ(t.skeleton->getAvailableHealth() - before, *chosen ? std::min(dealt * 15 / 100, full() - before) : 0) << chosen;
+				EXPECT_EQ(zombie->getAvailableHealth() + t.swordsman->getAvailableHealth(), others);
+			}
+		}},
 	};
 	return result;
 }
@@ -463,7 +485,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier", "archdruid", "hexweaver"),
+	"vizier", "archdruid", "hexweaver", "gravecaller"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "ArcaneInspirationCompletion.h"
+#include "HeroSpellDamageFollowUp.h"
 #include "ISpellMechanics.h"
 #include "NewHorizonsMagic.h"
 #include "ObstacleCasterProxy.h"
@@ -21,8 +22,10 @@ void publishSpellDamage(ServerCallback & server, const CBattleInfoCallback & bat
 	BattleSide side, std::span<const BattleStackAttacked> injuries)
 {
 	if(!battle.getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
-		|| !profile(battle.battleGetFightingHero(side)).spellshock)
+		|| !newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules()))
+		return;
+	heroSpellDamage::followUp(server, battle, side, injuries);
+	if(!profile(battle.battleGetFightingHero(side)).spellshock)
 		return;
 	SetStackEffect packet;
 	packet.battleID = battle.getBattle()->getBattleID();

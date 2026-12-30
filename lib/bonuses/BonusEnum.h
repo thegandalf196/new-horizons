@@ -347,6 +347,7 @@ class JsonNode;
 	BONUS_NAME(CREATURE_RECRUITMENT_COST) /*hero: change of the Gold for one kind of creature that the hero recruits, percent; subtype - the creature*/ \
 	BONUS_NAME(SPELL_EFFECTIVENESS) /*hero: additional effectiveness of the spells of the hero in battle, percent; subtype - helpful or harmful spells*/ \
 	BONUS_NAME(HELPFUL_SPELLS_STAY) /*hero: helpful spells cast by the side of the hero cannot be dispelled*/ \
+	BONUS_NAME(SPELL_DAMAGE_MENDS_UNDEAD) /*hero: share of the damage of the hero's spells that heals the most wounded undead stack, percent*/ \
 
 	/* end of list */
 

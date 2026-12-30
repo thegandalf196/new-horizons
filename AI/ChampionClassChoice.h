@@ -82,6 +82,9 @@ inline double worthToHero(const Bonus & bonus, const CGHeroInstance & hero)
 		return knows([&](const CSpell & spell) { return newHorizonsMagic::helpfulOrHarmful(spell) == bonus.subtype; }) ? bonus.val * 0.5 : 0;
 	case BonusType::HELPFUL_SPELLS_STAY:
 		return knows([](const CSpell & spell) { return spell.isPositive(); }) ? 2 : 0;
+	case BonusType::SPELL_DAMAGE_MENDS_UNDEAD:
+		return knows(damages) && std::ranges::any_of(hero.Slots(), [](const auto & slot) { return slot.second->hasBonusOfType(BonusType::UNDEAD); })
+			? bonus.val * 0.4 : 0;
 	default:
 		return 0;
 	}

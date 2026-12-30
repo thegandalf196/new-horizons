@@ -49,6 +49,8 @@
 	"new-horizons.homelandRegalia.elementalRebirth": "Elemental Tides: the Fire and Air Tides are 12% stronger, the Water Tide 4% and the Earth Tide 8%. The first tide of each battle lasts one round longer, beside the next one.",
 	"new-horizons.artifact.dread": "The execution horrifies the enemy.",
 	"new-horizons.artifact.mending": "The shepherd's crook heals the %s for %d Health.",
+	"new-horizons.championClass.gravecaller.mending": "The Gravecaller's spell heals the %s for %d Health.",
+	"new-horizons.championClass.gravecaller.raising": "The Gravecaller's spell heals the %s for %d Health and raises %d of them.",
 	"new-horizons.championClass.fenwalker.mending": "The Fenwalker heals the %s for %d Health.",
 	"new-horizons.artifact.scytheMana": "The harvest gives %d Mana.",
 	"new-horizons.artifact.sweep": "The greatsword sweeps on: %d damage to the %s.",

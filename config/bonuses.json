@@ -1035,6 +1035,7 @@
 	"CREATURE_RECRUITMENT_COST" : {},
 	"SPELL_EFFECTIVENESS" : {},
 	"HELPFUL_SPELLS_STAY" : {},
+	"SPELL_DAMAGE_MENDS_UNDEAD" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {
