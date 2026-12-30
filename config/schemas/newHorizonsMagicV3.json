@@ -327,6 +327,7 @@
 				"elementalTag": {"type": "string", "enum": ["fire", "water", "air", "earth"], "description": "Captured elemental association independent of Magic School and Orb damageElement. Omission is untagged."},
 				"elementalAreaDamage": {"type": "boolean", "enum": [true], "description": "Explicit elemental area-damage eligibility; chain and other multi-target spells are not automatically areas."},
 				"directDamage": {"$ref": "#/definitions/directDamage"},
+				"creatureDirectDamage": {"$ref": "#/definitions/directDamage", "description": "Replaces directDamage when the caster is not a hero. Absence gives every caster directDamage."},
 				"ignoreInterveningBarriers": {
 					"type": "boolean",
 					"not": {"type": "null"},

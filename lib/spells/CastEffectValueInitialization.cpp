@@ -98,7 +98,7 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 			if(battle)
 			{
 				if(const auto formula = newHorizonsMagic::spellDirectDamage(
-					battle->getMagicRules(), owner->getJsonKey()))
+					battle->getMagicRules(), owner->getJsonKey(), heroCaster != nullptr))
 				{
 					savedValue = formula->evaluateBasisPoints(
 						effectPower, getEffectPowerDivisor(), damageCoefficientBasisPoints, empowerBonusPercent,

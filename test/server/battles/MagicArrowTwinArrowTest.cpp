@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CastleSpecialtyFixture.h"
+#include "../../../AI/HorizonsBattleAI/HeroActions.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/battle/resistance/ResistanceMath.h"
@@ -252,6 +254,58 @@ TEST_F(MagicArrowTwinArrowTest, ASecondArrowThatKillsDoesNotSpillAndTheSpillGoes
 	EXPECT_FALSE(target->alive());
 	EXPECT_FALSE(nearest->alive());
 	EXPECT_EQ(away - distant->getAvailableHealth(), spill->damageIfLands) << "only the spill of the first arrow";
+}
+
+TEST_F(MagicArrowTwinArrowTest, FaerieDragonsKeepTheirOwnMagicArrowAndNeverStrikeASecondTarget)
+{
+	ASSERT_NO_FATAL_FAILURE(caster(true)); // The hero's Twin Arrow is not the dragons'.
+	ASSERT_NO_FATAL_FAILURE(board());
+	resistant(target, 5000);
+	for(const auto & [count, arrow, lightning] : {std::tuple{1, 25, 95}, std::tuple{10, 70, 770}, std::tuple{50, 270, 3770}})
+	{
+		auto * dragons = place(ARROW_SIDE, "core:fairieDragon", BattleHex(4, 1), count, 900);
+		ASSERT_NE(dragons, nullptr);
+		ASSERT_NO_FATAL_FAILURE(activate(dragons));
+		spells::BattleCast bolt(battle(), dragons, spells::Mode::CREATURE_ACTIVE, SpellID(SpellID::LIGHTNING_BOLT).toSpell());
+		EXPECT_EQ(bolt.getSpell()->battleMechanics(&bolt)->getEffectValue(), lightning) << count;
+		spells::BattleCast cast(battle(), dragons, spells::Mode::CREATURE_ACTIVE, ARROW_SPELL.toSpell());
+		const auto native = ARROW_SPELL.toSpell()->battleMechanics(&cast);
+		EXPECT_EQ(native->getEffectValue(), arrow) << count;
+		EXPECT_EQ(native->adjustEffectValue(target), arrow) << count;
+		EXPECT_FALSE(secondarySpellHits::forecast(*native, {spells::Destination(target)}));
+
+		const auto targetHealth = target->getAvailableHealth();
+		const auto nearestHealth = nearest->getAvailableHealth();
+		ASSERT_TRUE(submit(BattleAction::makeCreatureSpellcast(dragons, {battle::Destination(target)}, ARROW_SPELL)));
+		EXPECT_EQ(targetHealth - target->getAvailableHealth(), arrow) << count;
+		EXPECT_EQ(nearest->getAvailableHealth(), nearestHealth) << count;
+		BattleUnitsChanged remove;
+		remove.battleID = BattleID(0);
+		remove.changedStacks.emplace_back(dragons->unitId(), UnitChanges::EOperation::REMOVE);
+		gameHandler->sendAndApply(remove);
+	}
+}
+
+TEST_F(MagicArrowTwinArrowTest, TheBattleAIValuesACreaturesArrowAtTheDamageItDeals)
+{
+	ASSERT_NO_FATAL_FAILURE(caster(true));
+	ASSERT_NO_FATAL_FAILURE(emptyField());
+	// Any creature that is given the spell casts the creatures' arrow.
+	auto * archer = place(ARROW_SIDE, "core:pikeman", BattleHex(2, 5), 10, 1000);
+	target = place(ARROW_ENEMY, "core:pikeman", BattleHex(10, 5), 1000, 300);
+	ASSERT_TRUE(archer && target);
+	effect(archer, Bonus(BonusDuration::ONE_BATTLE, BonusType::CREATURE_SPELL_POWER, BonusSource::OTHER, 500, BonusSourceID()));
+	effect(archer, Bonus(BonusDuration::ONE_BATTLE, BonusType::CASTS, BonusSource::OTHER, 1, BonusSourceID()));
+	effect(archer, Bonus(BonusDuration::ONE_BATTLE, BonusType::SPELLCASTER, BonusSource::OTHER, 2, BonusSourceID(), BonusSubtypeID(ARROW_SPELL)));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_NO_FATAL_FAILURE(activate(archer));
+
+	const CPlayerBattleCallback view(battle(), PlayerColor(0));
+	EXPECT_TRUE(horizonsCombat::creatureAction(view, *archer, horizonsCombat::healthValue(*target, 69)));
+	EXPECT_FALSE(horizonsCombat::creatureAction(view, *archer, horizonsCombat::healthValue(*target, 71)));
+	const auto health = target->getAvailableHealth();
+	ASSERT_TRUE(submit(BattleAction::makeCreatureSpellcast(archer, {battle::Destination(target)}, ARROW_SPELL)));
+	EXPECT_EQ(health - target->getAvailableHealth(), 70);
 }
 
 TEST(ListedSpellCostTest, ThePercentageScalesTheWrittenCostRoundedUp)

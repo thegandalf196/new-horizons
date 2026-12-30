@@ -37,5 +37,7 @@ struct DLL_LINKAGE DirectDamageFormula
 /// Validate only the optional directDamage field within a spell record. Outer
 /// roster/schema validation remains separate. Present-null is malformed, not
 /// absence. V1 rejects the field; v2/v3 may omit it for legacy-effect spells.
-DLL_LINKAGE std::optional<DirectDamageFormula> directDamageFormula(const JsonNode & spellRecord, int rulesetVersion);
+/// `field` may name creatureDirectDamage, the formula of casters that are not heroes.
+DLL_LINKAGE std::optional<DirectDamageFormula> directDamageFormula(const JsonNode & spellRecord, int rulesetVersion,
+	const std::string & field = "directDamage");
 }

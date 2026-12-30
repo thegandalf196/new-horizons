@@ -967,6 +967,10 @@
 			"directDamage": {
 				"base": 27,
 				"powerCoefficient": 12
+			},
+			"creatureDirectDamage": {
+				"base": 20,
+				"powerCoefficient": 2
 			}
 		},
 		"core:magicMirror": {

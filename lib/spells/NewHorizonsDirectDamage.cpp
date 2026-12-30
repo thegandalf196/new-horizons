@@ -55,13 +55,14 @@ int64_t DirectDamageFormula::evaluateBasisPoints(int32_t effectPower, int32_t di
 	return base + scaledPower;
 }
 
-std::optional<DirectDamageFormula> directDamageFormula(const JsonNode & spellRecord, int rulesetVersion)
+std::optional<DirectDamageFormula> directDamageFormula(const JsonNode & spellRecord, int rulesetVersion,
+	const std::string & field)
 {
 	if(rulesetVersion < 1 || rulesetVersion > 3)
 		throw std::runtime_error("Unsupported New Horizons direct damage ruleset version");
 	if(!spellRecord.isStruct())
 		throw std::runtime_error("New Horizons direct damage requires a spell record");
-	const auto found = spellRecord.Struct().find("directDamage");
+	const auto found = spellRecord.Struct().find(field);
 	if(found == spellRecord.Struct().end())
 		return std::nullopt;
 	if(rulesetVersion < 2)

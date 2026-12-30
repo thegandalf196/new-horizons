@@ -1030,7 +1030,7 @@ void validateRules(const JsonNode & rules)
 		else if(version < SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "ordinaryAcquisition"});
 		else
-			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "selectedPlacement", "rawSpellPowerPerPatch", "ordinaryAcquisition", "heroAccess", "variant", "earthquake", "structures", "restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers", "theChosen", "focusMagic", "slow", "livingArmor", "elementalTag", "elementalAreaDamage"});
+			fields(data, {"schools", "level", "costs", "directDamage", "creatureDirectDamage", "active", "cureAfflictions", "selectedPlacement", "rawSpellPowerPerPatch", "ordinaryAcquisition", "heroAccess", "variant", "earthquake", "structures", "restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers", "theChosen", "focusMagic", "slow", "livingArmor", "elementalTag", "elementalAreaDamage"});
 		newHorizonsTheChosen::validateSpellRow(rules, name, data);
 		newHorizonsSorceryRevision::validateSpellRow(rules, name, data);
 		if(data.Struct().contains("implosion"))
@@ -1143,6 +1143,7 @@ void validateRules(const JsonNode & rules)
 		}
 		// Strict field/type/bounds checks, including rejection of present-null.
 		(void)directDamageFormula(data, version);
+		(void)directDamageFormula(data, version, "creatureDirectDamage");
 		const auto id = resolve("spell", name);
 		require(id >= 0 && mapped.insert(id).second, "duplicate/invalid spell");
 		require(adventureMapped.count(id) == 0, "adventure spell cannot be an ordinary school spell");
@@ -1263,7 +1264,8 @@ int32_t spellPointsMysticismRecoveryPercent(const JsonNode & rules)
 	return spellPointsValue(rules, "mysticismRecoveryPercent", SPELL_POINTS_MYSTICISM_RECOVERY_PERCENT);
 }
 
-std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity)
+std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity,
+	const bool heroCast)
 {
 	if(legacy(rules))
 		return std::nullopt;
@@ -1282,6 +1284,9 @@ std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, con
 	const auto found = rules["spells"].Struct().find(scopedIdentity);
 	if(found == rules["spells"].Struct().end())
 		return std::nullopt;
+	if(!heroCast)
+		if(const auto formula = directDamageFormula(found->second, version, "creatureDirectDamage"))
+			return formula;
 	return directDamageFormula(found->second, version);
 }
 

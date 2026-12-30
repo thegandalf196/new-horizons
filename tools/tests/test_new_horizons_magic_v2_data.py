@@ -60,7 +60,7 @@ def magic_v2_rules(current):
         for key in ('propagationLimit', 'implosion', 'ignoreInterveningBarriers',
                     'temporaryMagicalEffectsOnly', 'schoolRankDurations',
                     'burnGroundedFlyers', 'theChosen', 'focusMagic', 'slow', 'livingArmor',
-                    'magicArrow', 'elementalTag', 'elementalAreaDamage'):
+                    'creatureDirectDamage', 'elementalTag', 'elementalAreaDamage'):
             row.pop(key, None)
     rules['spells'] = {key: row for key, row in rules['spells'].items()
                             if 'variant' not in row}

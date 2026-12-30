@@ -292,7 +292,9 @@ DLL_LINKAGE std::string spellDescriptionForHero(const CGHeroInstance * hero,
 DLL_LINKAGE int64_t hexOfPainFlatDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, int32_t specialtyPercent, bool painweaver);
 DLL_LINKAGE int64_t plagueTickDamage(int32_t spellPower, int32_t coefficientBasisPoints,
 	int32_t specialtyPercent);
-DLL_LINKAGE std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity);
+/// `heroCast` is false for creatures and other casters without a hero: a spell may give them their own formula.
+DLL_LINKAGE std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity,
+	bool heroCast = true);
 /// Explicit saved-v3 opt-in to selected-section and field Earthquake behavior.
 DLL_LINKAGE bool earthquakeRulesEnabled(const JsonNode & rules, SpellID spell);
 /// Saved-v3 opt-in to the canonical Meteor Shower / Armageddon structural effects.

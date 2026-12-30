@@ -163,7 +163,9 @@ The Sorcery perk Twin Arrow is the bonus `SPELL_SECOND_TARGET` in the perk data.
 the spill land through `lib/spells/SecondarySpellHits` after the cast has resolved, first the
 second arrow and then the spill, so neither counts as a cast. A spell with
 `ignoresMagicResistance` (Magic Arrow) ignores it for its own hits and the second arrow; the
-spill meets it (`resistance::magicHitForSpill`).
+spill meets it (`resistance::magicHitForSpill`). `creatureDirectDamage` in a spell's row of
+`config/newHorizonsMagic.json` replaces `directDamage` for casters that are not heroes; Magic Arrow
+uses it, so Faerie Dragons deal 20 damage and 1 more for each point of their spell power.
 The `costs` in `config/newHorizonsMagic.json` are the written Mana costs. `listedCostPercent`
 scales those of combat spells, rounded up, before Wisdom and every other modifier; displays, the
 server and the AI all read the scaled number. `listedCostAppliesToAdventureSpells` extends it to

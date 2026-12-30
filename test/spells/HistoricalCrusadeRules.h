@@ -49,7 +49,7 @@ inline JsonNode historicalCrusadeRules(JsonNode rules, int version = 3)
 			for(const auto * key : {"heroAccess", "restoration", "propagationLimit", "implosion",
 				"ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers",
 				"selectedPlacement", "rawSpellPowerPerPatch", "earthquake", "structures", "variant",
-				"magicArrow", "elementalTag", "elementalAreaDamage"})
+				"creatureDirectDamage", "elementalTag", "elementalAreaDamage"})
 				row.Struct().erase(key);
 			if(laterVariant)
 				row["active"].Bool() = false;

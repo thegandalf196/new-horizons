@@ -178,7 +178,7 @@ def legacy_rules(rules):
             spell.pop('restoration', None)
             for key in ('variant', 'propagationLimit', 'implosion', 'ignoreInterveningBarriers',
                         'temporaryMagicalEffectsOnly', 'schoolRankDurations', 'burnGroundedFlyers', 'focusMagic', 'slow', 'livingArmor',
-                        'elementalTag', 'elementalAreaDamage'):
+                        'elementalTag', 'creatureDirectDamage', 'elementalAreaDamage'):
                 spell.pop(key, None)
     return result
 
@@ -986,6 +986,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(arrow['schools'], ['new-horizons:sorcery'])
         self.assertEqual(arrow['level'], 1)
         self.assertEqual(arrow['directDamage'], {'base': 27, 'powerCoefficient': 12})
+        self.assertEqual(arrow['creatureDirectDamage'], {'base': 20, 'powerCoefficient': 2})
         self.assertEqual({name for name, spell in self.rules['spells'].items()
                           if 'directDamage' in spell}, {
                               'core:armageddon',
