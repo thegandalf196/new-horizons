@@ -496,6 +496,30 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.expectAdded(id, [&] { return newHorizonsFrozen::chancePercent(t.battle()->getMagicRules(), *ice); },
 				newHorizonsFrozen::chancePercent(t.battle()->getMagicRules()) * 20 / 100, "Freezing Touch");
 		}},
+		{"warlord", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			const BattleHex place = t.enemySwordsman->getPosition();
+			auto * victim = t.addStack(BattleSide::DEFENDER, t.enemySwordsman->creatureId(), BattleHex(place.toInt() + 4 * GameConstants::BFIELD_WIDTH), 1000);
+			const auto * fighter = t.addStack(BattleSide::ATTACKER, t.swordsman->creatureId(), BattleHex(victim->getPosition().toInt() - 1), t.swordsman->getCount());
+			t.blockRetaliation(victim);
+			t.choose("");
+			const auto afterAttack = [&]
+			{
+				const int before = victim->getCount();
+				EXPECT_TRUE(t.attack(fighter, victim->getPosition()));
+				EXPECT_LT(victim->getCount(), before);
+				// Against an equal stack that has killed nobody.
+				return 100.0 * t.damage(fighter, t.enemySwordsman) / t.damage(t.swordsman, t.enemySwordsman);
+			};
+			// An attack changes the damage of any stack a little; that is the measure for the next ones.
+			const double plain = afterAttack();
+			EXPECT_FALSE(fighter->hasBonusOfType(BonusType::GENERAL_DAMAGE_PREMY)) << "without the class";
+			t.choose(id);
+			for(int kills = 1; kills <= 6; ++kills)
+				EXPECT_NEAR(100 * afterAttack() / plain, 100 + std::min(25, 5 * kills), 0.6) << kills;
+			EXPECT_FALSE(t.swordsman->hasBonusOfType(BonusType::GENERAL_DAMAGE_PREMY)) << "other stacks";
+		}},
 	};
 	return result;
 }
@@ -510,7 +534,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord"),
+	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord", "warlord"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

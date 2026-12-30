@@ -996,6 +996,13 @@ Abilities of the affected creature that trigger by chance when it hits do so mor
 
 - val: percent that is added to the chance; 20 makes a chance of 10% one of 12%. No chance exceeds 100%
 
+### KILL_DAMAGE
+
+Each attack or retaliation of the affected stack that kills at least one enemy creature gives it more damage for the rest of the battle
+
+- val: additional damage for each such attack, in percent
+- addInfo: the most that all attacks together add, in percent
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

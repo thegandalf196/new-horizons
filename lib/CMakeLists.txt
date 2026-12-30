@@ -1375,6 +1375,7 @@ set(lib_MAIN_SRCS
 	battle/DoubleDamageChance.cpp
 	battle/ItemBattleRounds.cpp
 	battle/ItemStrikes.cpp
+	battle/KillDamage.cpp
 	battle/AfflictionDamage.cpp
 	bonuses/ItemEffects.cpp
 	spells/ItemGrimoire.cpp
@@ -1643,6 +1644,7 @@ set(lib_MAIN_HEADERS
 	battle/BattleInfo.h
 	battle/ItemBattleRounds.h
 	battle/ItemStrikes.h
+	battle/KillDamage.h
 	battle/AfflictionDamage.h
 	battle/DamageInteger.h
 	battle/ArcaneInspiration.h

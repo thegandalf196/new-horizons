@@ -47,6 +47,8 @@ inline double worthToStack(const Bonus & bonus, const CStackInstance & stack)
 	case BonusType::ABILITY_CHANCE_PERCENT:
 		return stack.hasBonusOfType(BonusType::SPELL_AFTER_ATTACK) || stack.hasBonusOfType(BonusType::COMBAT_EVENT_TRIGGER)
 			|| stack.hasBonusOfType(BonusType::DOUBLE_DAMAGE_CHANCE) ? amount / 3 : 0;
+	case BonusType::KILL_DAMAGE: // two kills on average
+		return amount * 2;
 	case BonusType::HATES_DEPLETED: // about one attack of three
 		return amount / 3;
 	default:

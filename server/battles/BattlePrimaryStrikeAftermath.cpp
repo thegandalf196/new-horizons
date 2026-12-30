@@ -55,6 +55,9 @@ Prepared prepare(const CBattleInfoCallback & battle, const BattleAttackInfo & at
 	}
 	if(const auto * before = dynamic_cast<const battle::CUnitState *>(attack.defender))
 		primaryHit.temporaryBefore = before->getHealth().getTemporaryHitPoints();
+	for(const auto & hit : hits)
+		if(const auto * struck = battle.battleGetUnitByID(hit.stackAttacked); struck && battle.battleMatchOwner(attack.attacker, struck))
+			primaryHit.enemiesKilled += hit.killedAmount;
 	result.plans = strikeAftermath::primaryPlans(battle, attack, primaryHit);
 	return result;
 }

@@ -13,6 +13,7 @@
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/engagement/EngagementAfterHit.h"
 #include "../../../lib/battle/engagement/EngagementCache.h"
+#include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/spells/CSpell.h"
 
 /// Attacks the description must either follow exactly or report, with the reason, as not described.
@@ -145,6 +146,22 @@ TEST_F(EngagementCasesTest, StateTheFirstHitEndsIsFollowed)
 			grantUntil(defender, BonusType::PRIMARY_SKILL, BonusDuration::UNTIL_BEING_ATTACKED, 20, BonusSubtypeID(PrimarySkill::DEFENSE));
 		});
 	}
+}
+
+TEST_F(EngagementCasesTest, AKillStrengthensTheNextBlowOfTheStack)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	verifyRows(Striker::DOUBLE, Target::PLAIN, [](CStack * attacker, CStack * defender)
+	{
+		for(auto * stack : {attacker, defender})
+		{
+			auto gain = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::KILL_DAMAGE, BonusSource::OTHER, 25, BonusSourceID());
+			gain->parameters = std::make_shared<BonusParameters>(50);
+			stack->addNewBonus(gain);
+		}
+	});
 }
 
 TEST_F(EngagementCasesTest, BastionSoftensOnlyTheFirstBlow)

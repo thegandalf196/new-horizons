@@ -128,6 +128,9 @@ void engagementPrimaryPlans(const CBattleInfoCallback & battle, EngagementParty 
 		hit.unmasked = true;
 		hit.gone = !victim->alive();
 	}
+	for(const auto & target : spent.targets)
+		if(auto * struck = party.get(target.unit); struck && battle.battleMatchOwner(attack.attacker, &struck->state()))
+			hit.enemiesKilled += target.kills;
 	// The Cart's lasting results of a landed shot: Ignition, Venom Poison and the Capacitor's shred.
 	if(hit.landed)
 	{

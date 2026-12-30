@@ -800,7 +800,6 @@
 			"new-horizons:marshal",
 			"new-horizons:grovekeeper",
 			"new-horizons:swordmage",
-			"new-horizons:warlord",
 			"new-horizons:warsinger",
 			"new-horizons:primalist"
 		],
@@ -1250,9 +1249,12 @@
 					"nameTextId": "new-horizons.championClass.warlord.name",
 					"descriptionTextId": "new-horizons.championClass.warlord.description",
 					"icon": "NH_champion_warlord",
-					"values": {
-						"step": 5,
-						"limit": 25
+					"bonuses": {
+						"step": {
+							"type": "KILL_DAMAGE",
+							"val": 5,
+							"addInfo": 25
+						}
 					}
 				},
 				{

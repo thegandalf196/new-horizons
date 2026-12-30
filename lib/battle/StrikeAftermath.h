@@ -124,10 +124,12 @@ struct PrimaryHit
 	int64_t unmaskedDamage = 0;
 	bool gone = false; ///< that hit killed the target, its clone, or leaves it to rebirth
 	int64_t temporaryBefore = 0; ///< the target's temporary Health before the blow
+	int64_t enemiesKilled = 0; ///< creatures that the whole packet killed among enemies of the attacker
 };
 /// The effect plans a primary strike leaves, in the order the server sends them: the specialty
 /// events (Undertow, Goblin Frenzy, Vendetta and the like), the ordinary strike, Lance Formation,
-/// Grave Dust, Exposed Weakness, Opening, Quick Redeployment, Crippling Bolt and Parasitism.
+/// Grave Dust, Exposed Weakness, Opening, Quick Redeployment, Crippling Bolt, Parasitism and the
+/// damage a stack gains from a kill.
 DLL_LINKAGE std::vector<newHorizonsOrdinaryStrike::EffectPlan> primaryPlans(const CBattleInfoCallback & battle,
 	const BattleAttackInfo & attack, const PrimaryHit & hit);
 /// What of `plan` reaches `recipient`: all of it while the unit stands, else its receipts and marks.

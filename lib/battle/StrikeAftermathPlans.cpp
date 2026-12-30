@@ -8,6 +8,7 @@
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
 #include "ItemStrikes.h"
+#include "KillDamage.h"
 #include "NewHorizonsAcademySpecialties.h"
 #include "NewHorizonsAttackControllers.h"
 #include "NewHorizonsChargeSpecialties.h"
@@ -98,6 +99,8 @@ std::vector<EffectPlan> primaryPlans(const CBattleInfoCallback & battle, const B
 		result.push_back(newHorizonsAttackControllers::captureStrike(battle, attack, hit.damage).cripple);
 		result.push_back(hazardousBeasts::infestation(attack, hit.damage));
 	}
+	if(hit.enemiesKilled > 0)
+		result.push_back(killDamage::gain(*attack.attacker));
 	return result;
 }
 

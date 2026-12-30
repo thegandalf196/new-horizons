@@ -7167,7 +7167,6 @@
 						"new-horizons:marshal",
 						"new-horizons:grovekeeper",
 						"new-horizons:swordmage",
-						"new-horizons:warlord",
 						"new-horizons:warsinger",
 						"new-horizons:primalist"
 					],
@@ -7617,9 +7616,12 @@
 								"nameTextId": "new-horizons.championClass.warlord.name",
 								"descriptionTextId": "new-horizons.championClass.warlord.description",
 								"icon": "NH_champion_warlord",
-								"values": {
-									"step": 5,
-									"limit": 25
+								"bonuses": {
+									"step": {
+										"type": "KILL_DAMAGE",
+										"val": 5,
+										"addInfo": 25
+									}
 								}
 							},
 							{
@@ -16684,6 +16686,7 @@
 		"new-horizons.artifact.mending": "The shepherd's crook heals the %s for %d Health.",
 		"new-horizons.championClass.gravecaller.mending": "The Gravecaller's spell heals the %s for %d Health.",
 		"new-horizons.championClass.gravecaller.raising": "The Gravecaller's spell heals the %s for %d Health and raises %d of them.",
+		"new-horizons.championClass.warlord.gained": "Warlord: +%d%% damage for the rest of the battle.",
 		"new-horizons.championClass.fenwalker.mending": "The Fenwalker heals the %s for %d Health.",
 		"new-horizons.artifact.scytheMana": "The harvest gives %d Mana.",
 		"new-horizons.artifact.sweep": "The greatsword sweeps on: %d damage to the %s.",
