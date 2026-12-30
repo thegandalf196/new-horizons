@@ -38,6 +38,9 @@ JsonNode BaseMechanics::getCapturedMdrPenetration() const
 	// of penetration eligibility, before the existing hostile-only guard below.
 	if(metamagic && (newHorizonsMagic::isLandMine(owner->getId()) || newHorizonsMagic::isFireWall(owner->getId())))
 		result["effectivenessBonusPercent"].Integer() = newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(metamagic);
+	if(newHorizonsMagic::isLandMine(owner->getId()) || newHorizonsMagic::isFireWall(owner->getId()))
+		if(const auto counted = scaleHeroLuckDamage(effectValueBonusPart()); counted > 0)
+			result[newHorizonsSpellDamage::CAPTURED_COUNTED].Integer() = counted;
 	if(!isNegativeSpell() && !newHorizonsNaturesWrath::enabled(*this))
 		return result;
 	const auto add = [&result](int percent)

@@ -89,8 +89,10 @@ int64_t BaseMechanics::getStormOfDaggersDamagePerTarget(int32_t selectedTargetCo
 		battleState->getMagicRules(), owner->getJsonKey());
 	if(!formula)
 		return 0;
+	const auto power = newHorizonsSpellDamage::powerBonuses(battleState->getMagicRules(),
+		getDirectDamageSpellPowerCoefficientBasisPoints(), 0, getEmpowerSpellBonusPercent(), 0);
 	return stormOfDaggersRoundedDamage(formula->base, formula->powerCoefficient,
-		getEffectPower(), getEffectPowerDivisor(), getDirectDamageSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(), selectedTargetCount, false);
+		getEffectPower(), getEffectPowerDivisor(), power.coefficientBasisPoints, power.empowerPercent, selectedTargetCount, false);
 }
 
 int64_t BaseMechanics::getStormOfDaggersTotalDamage(int32_t selectedTargetCount) const
@@ -103,8 +105,10 @@ int64_t BaseMechanics::getStormOfDaggersTotalDamage(int32_t selectedTargetCount)
 		battleState->getMagicRules(), owner->getJsonKey());
 	if(!formula)
 		return 0;
+	const auto power = newHorizonsSpellDamage::powerBonuses(battleState->getMagicRules(),
+		getDirectDamageSpellPowerCoefficientBasisPoints(), 0, getEmpowerSpellBonusPercent(), 0);
 	return stormOfDaggersRoundedDamage(formula->base, formula->powerCoefficient,
-		getEffectPower(), getEffectPowerDivisor(), getDirectDamageSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(), selectedTargetCount, true);
+		getEffectPower(), getEffectPowerDivisor(), power.coefficientBasisPoints, power.empowerPercent, selectedTargetCount, true);
 }
 
 
@@ -117,6 +121,32 @@ int32_t BaseMechanics::spellcraftCoefficient(newHorizonsHeroes::SpellcraftCompon
 	return static_cast<int32_t>(static_cast<int64_t>(coefficient) * (10000 + kindlingBonusBasisPoints) / 10000);
 }
 
+int32_t BaseMechanics::damageCoefficient(newHorizonsHeroes::SpellcraftComponent component) const
+{
+	const auto * state = cb ? cb->getBattle() : nullptr;
+	if(!state || !newHorizonsSpellDamage::bonusesAdd(state->getMagicRules()))
+		return spellcraftCoefficient(component);
+	return newHorizonsMagic::addedDamageCoefficientBasisPoints(state->getMagicRules(), getHeroCaster(), getSpellId(),
+		spellcraftContext.factors, component, castContext().addedBasisPoints());
+}
+
+int64_t BaseMechanics::effectValueBonusPart() const
+{
+	const auto * state = cb ? cb->getBattle() : nullptr;
+	if(!state || !newHorizonsSpellDamage::bonusesAdd(state->getMagicRules()))
+		return 0;
+	if(!isNewHorizonsStormOfDaggers())
+		return effectValueCounted;
+	const auto formula = newHorizonsMagic::spellDirectDamage(state->getMagicRules(), owner->getJsonKey());
+	return formula ? getEffectValue() - stormOfDaggersRoundedDamage(formula->base, formula->powerCoefficient, getEffectPower(),
+		getEffectPowerDivisor(), newHorizonsSpellDamage::BASIS_POINTS, 0, std::max(1, stormOfDaggersTargetCount), false) : 0;
+}
+
+int32_t BaseMechanics::getStatusDamageSpellPowerCoefficientBasisPoints() const
+{
+	return damageCoefficient(newHorizonsHeroes::SpellcraftComponent::NUMERICAL);
+}
+
 int32_t BaseMechanics::getSpellPowerCoefficientBasisPoints() const
 {
 	return spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent::NUMERICAL);
@@ -124,18 +154,22 @@ int32_t BaseMechanics::getSpellPowerCoefficientBasisPoints() const
 
 int32_t BaseMechanics::getDamageSpellPowerCoefficientBasisPoints() const
 {
-	return spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent::DAMAGE);
+	return damageCoefficient(newHorizonsHeroes::SpellcraftComponent::DAMAGE);
 }
 
 int32_t BaseMechanics::getDirectDamageSpellPowerCoefficientBasisPoints() const
 {
-	return spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE);
+	return damageCoefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE);
 }
+newHorizonsMagic::HeroSpellCastContext BaseMechanics::castContext() const
+{
+	return {arcaneFocusBonusPercent, consecratedCastingBonusPercent, counterpressureBonusPercent,
+		crossSchoolFormulaBonusPercent, grandFormulaMultiplierPercent, concentrationBonusPercent, kindlingBonusBasisPoints};
+}
+
 int32_t BaseMechanics::getCastSpellPowerComponentBonusPercent() const
 {
-	return newHorizonsMagic::HeroSpellCastContext{arcaneFocusBonusPercent,
-		consecratedCastingBonusPercent, counterpressureBonusPercent, crossSchoolFormulaBonusPercent,
-		grandFormulaMultiplierPercent, concentrationBonusPercent}.componentBonusPercent();
+	return castContext().componentBonusPercent();
 }
 
 }

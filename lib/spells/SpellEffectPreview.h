@@ -15,6 +15,12 @@ class CBattleInfoCallback;
 
 namespace newHorizonsMagic
 {
+/// Coefficients of the few spells that take neither that of direct damage nor that of numerical effects.
+struct PreviewDamageCoefficients
+{
+	int32_t statusDamage = 10000; ///< Poison and Pandemonium
+	int32_t healingByDamageSpell = 10000; ///< the allies of Nature's Wrath
+};
 /// Target-independent, read-only current-caster effect. No probabilities are rolled.
 struct DLL_LINKAGE SpellEffectPreview
 {

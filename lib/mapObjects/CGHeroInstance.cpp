@@ -1431,46 +1431,56 @@ int32_t CGHeroInstance::getSpellSchoolLevel(const spells::Spell * spell, SpellSc
 	return skill;
 }
 
-int64_t CGHeroInstance::getSpellBonus(const spells::Spell * spell, int64_t base, const battle::Unit * affectedStack) const
+namespace
 {
+/// The increases of a hero's spells in the order in which getSpellBonus applies them, in percent.
+std::array<int32_t, 4> spellBonusStages(const CGHeroInstance & hero, const spells::Spell & spell, const battle::Unit * affectedStack)
+{
+	std::array<int32_t, 4> result{};
 	//applying sorcery secondary skill
+	if(spell.isMagical())
+		result[0] = hero.valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(SpellSchool::ANY)) - 100;
 
-	if(spell->isMagical())
-		base = static_cast<int64_t>(base * (valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(SpellSchool::ANY))) / 100.0);
+	result[1] = hero.valOfBonuses(BonusType::SPECIFIC_SPELL_DAMAGE, BonusSubtypeID(spell.getId()));
 
-	base = static_cast<int64_t>(base * (100 + valOfBonuses(BonusType::SPECIFIC_SPELL_DAMAGE, BonusSubtypeID(spell->getId()))) / 100.0);
-
-	int maxSchoolBonus = 0;
-
-	auto damageSchools = getSpellSchools(spell);
+	auto damageSchools = hero.getSpellSchools(&spell);
 	// Existing elemental artifacts retain their legacy affinity; new school
 	// bonuses can also apply, without stacking the two school multipliers.
-	spell->forEachSchool([&](const SpellSchool & school, bool & stop)
+	spell.forEachSchool([&](const SpellSchool & school, bool & stop)
 	{
 		if(!vstd::contains(damageSchools, school))
 			damageSchools.push_back(school);
 	});
 	for(const auto & cnf : damageSchools)
-		vstd::amax(maxSchoolBonus, valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(cnf)));
-
-	base = static_cast<int64_t>(base * (100 + maxSchoolBonus) / 100.0);
+		vstd::amax(result[2], hero.valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(cnf)));
 
 	if(affectedStack) //Hero specials like Solmyr, Deemer
 	{
 		const int targetLevel = affectedStack->creatureLevel();
 		const int assumedLevel = std::max(targetLevel, 1);
-		int spellLevPercent = 0;
 
 		// legacy: value is pre-multiplied by hero level (TIMES_HERO_LEVEL), so rounding is multiply-first; kept unchanged for compatibility
-		spellLevPercent += valOfBonuses(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(spell->getId())) / assumedLevel;
+		result[3] += hero.valOfBonuses(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(spell.getId())) / assumedLevel;
 
 		// scaling specialty: raw percent per step with H3-correct divide-first rounding; treat level-0 units (war machines) as level 1
-		spellLevPercent += valOfBonuses(BonusType::SPECIAL_SPELL_SCALING, BonusSubtypeID(spell->getId())) * (level / assumedLevel);
-
-		base = static_cast<int64_t>(base * static_cast<double>(100 + spellLevPercent) / 100.0);
+		result[3] += hero.valOfBonuses(BonusType::SPECIAL_SPELL_SCALING, BonusSubtypeID(spell.getId())) * (hero.level / assumedLevel);
 	}
+	return result;
+}
+}
 
+int64_t CGHeroInstance::getSpellBonus(const spells::Spell * spell, int64_t base, const battle::Unit * affectedStack) const
+{
+	for(const int32_t percent : spellBonusStages(*this, *spell, affectedStack))
+		if(percent != 0)
+			base = static_cast<int64_t>(base * static_cast<double>(100 + percent) / 100.0);
 	return base;
+}
+
+int32_t CGHeroInstance::getSpellBonusPercent(const spells::Spell * spell, const battle::Unit * affectedStack) const
+{
+	const auto stages = spellBonusStages(*this, *spell, affectedStack);
+	return std::accumulate(stages.begin(), stages.end(), 0);
 }
 
 int32_t CGHeroInstance::getElementalSpellDamageBonus(SpellDamageElement element) const

@@ -8,6 +8,8 @@
  *
  */
 #include "StdInc.h"
+#include "SpellDamageBonuses.h"
+#include "../entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include "NewHorizonsMagicPresentation.h"
 #include "NewHorizonsMagicInternal.h"
 #include "NewHorizonsMagic.h"
@@ -167,7 +169,11 @@ void describeSpellcraft(std::string & result, const CGHeroInstance * hero, const
 		const int efficiencyPercent = spellcraftEfficiencyPercent(hero->getMagicRules(), registeredSpellcraftRank(hero));
 		result += "\n\nSpellcraft: " + std::to_string(efficiencyPercent)
 			+ "% of normal strength from Spell Power, applied after School rank.";
-		const int ordinary = spellPowerCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId());
+		const int ordinary = newHorizonsSpellDamage::bonusesAdd(hero->getMagicRules())
+			? addedDamageCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId(),
+				newHorizonsHeroes::captureSpellcraftContext(hero->getMagicRules(), hero, spell->getId(), true).factors,
+				newHorizonsHeroes::SpellcraftComponent::NUMERICAL)
+			: spellPowerCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId());
 		const int direct = directDamageSpellPowerCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId());
 		if(direct != ordinary)
 			result += " Your specialty changes damage from Spell Power to "
@@ -188,18 +194,28 @@ void appendCapturedReadouts(std::string & result, const CGHeroInstance * hero, c
 				coefficientBasisPoints, empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()),
 				hero->getNonDamageSpellSpecialtyBonusPercent(spell->getId())))
 			+ " (real HP floors only after the capped fraction and Illusionist).";
+	const auto damageBonuses = [&](int32_t perkPercent, int32_t empowerPercent)
+	{
+		return newHorizonsSpellDamage::powerBonuses(savedMagicRules, damageSpellPowerCoefficientBasisPoints(savedMagicRules, hero, spell->getId()),
+			perkPercent, empowerPercent, hero->getDamageSpellSpecialtyBonusPercent(spell->getId()));
+	};
 	if(spell->getJsonKey() == "new-horizons:hexOfPain")
+	{
+		const bool painweaver = hasSavedSchoolRankCoefficient
+			&& hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver");
+		const auto bonuses = damageBonuses(painweaver ? PAINWEAVER_POWER_PERCENT : 0, empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()));
 		result += "\nCurrent ordinary captured flat damage: "
-			+ std::to_string(hexOfPainFlatDamage(rawPower, damageSpellPowerCoefficientBasisPoints(savedMagicRules, hero, spell->getId()),
-				empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()),
-				hero->getDamageSpellSpecialtyBonusPercent(spell->getId()),
-				hasSavedSchoolRankCoefficient && hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver")))
+			+ std::to_string(hexOfPainFlatDamage(rawPower, bonuses.coefficientBasisPoints,
+				bonuses.empowerPercent, bonuses.specialtyPercent, false))
 			+ ". Each trigger adds the unchanged 10% damage share.";
+	}
 	if(spell->getJsonKey() == "new-horizons:plague")
+	{
+		const auto bonuses = damageBonuses(0, 0);
 		result += "\nCurrent captured raw tick damage: "
-			+ std::to_string(plagueTickDamage(rawPower, damageSpellPowerCoefficientBasisPoints(savedMagicRules, hero, spell->getId()),
-				hero->getDamageSpellSpecialtyBonusPercent(spell->getId())))
+			+ std::to_string(plagueTickDamage(rawPower, bonuses.coefficientBasisPoints, bonuses.specialtyPercent))
 			+ ". Later ticks and child infections reuse this snapshot.";
+	}
 	if(phantomCoefficient && hero->getNonDamageSpellSpecialtyBonusPercent(spell->getId()) > 0)
 		result += "\nAstral specialty: +20% to the Spell Power-derived Integrity fraction before its cap and the doubling; "
 			"the fixed 20%, Illusionist multiplier and duration are unchanged.";

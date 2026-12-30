@@ -29,6 +29,10 @@ int32_t HeroSpellCastContext::componentBonusPercent() const
 		* (100 + counterpressure) * (100 + concentration) * (100 + crossSchool) / 10000000000LL);
 	return combined - 100;
 }
+int32_t HeroSpellCastContext::addedBasisPoints() const
+{
+	return 100 * (arcaneFocus + (grandFormula - 100) + consecrated + counterpressure + concentration + crossSchool) + kindling;
+}
 HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback & callback, bool concentrated, bool automaticHeroCast)
 {

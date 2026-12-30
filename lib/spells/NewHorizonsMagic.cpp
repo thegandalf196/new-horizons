@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "SpellDamageBonuses.h"
 #include "NewHorizonsMagic.h"
 #include "../battle/KnownObstacles.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
@@ -568,7 +569,7 @@ int64_t soulReaperDamageAfterExecution(const int64_t effectiveMaximumHP,
 
 int64_t hexOfPainFlatDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, int32_t specialtyPercent, bool painweaver)
 {
-	const int coefficient = painweaver ? coefficientBasisPoints * 120 / 100 : coefficientBasisPoints;
+	const int coefficient = painweaver ? coefficientBasisPoints * (100 + PAINWEAVER_POWER_PERCENT) / 100 : coefficientBasisPoints;
 	return 15 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
 		3LL * std::max(0, spellPower), 4, coefficient, empowerPercent, specialtyPercent);
 }
@@ -876,7 +877,10 @@ void validateRules(const JsonNode & rules)
 {
 	if(legacy(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale", "listedCostPercent", "listedCostAppliesToAdventureSpells"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale", "listedCostPercent", "listedCostAppliesToAdventureSpells", "spellDamageBonusesCombine"});
+	if(rules.Struct().contains("spellDamageBonusesCombine"))
+		require(rules["spellDamageBonusesCombine"].isString() && (rules["spellDamageBonusesCombine"].String() == "add"
+			|| rules["spellDamageBonusesCombine"].String() == "multiply"), "spellDamageBonusesCombine");
 	if(rules.Struct().contains("listedCostAppliesToAdventureSpells"))
 		require(rules["listedCostAppliesToAdventureSpells"].getType() == JsonNode::JsonType::DATA_BOOL, "listedCostAppliesToAdventureSpells");
 	if(rules.Struct().contains("listedCostPercent"))
@@ -1566,6 +1570,16 @@ int64_t poisonBaseDamageBasisPoints(const int32_t spellPower, const int coeffici
 	const int64_t baseDamage = 20 + static_cast<int64_t>(spellPower) * coefficientBasisPoints
 		* (100 + empowerSpellBonusPercent) / 2'000'000;
 	return baseDamage * (100 + wholeBaseBonusPercent) / 100;
+}
+
+int64_t poisonDamage(const JsonNode & rules, const int32_t spellPower, const int coefficientBasisPoints,
+	const int empowerSpellBonusPercent, const int wholeBaseBonusPercent, const int castBonusPercent)
+{
+	if(!newHorizonsSpellDamage::bonusesAdd(rules))
+		return poisonBaseDamageBasisPoints(spellPower, coefficientBasisPoints, empowerSpellBonusPercent, wholeBaseBonusPercent);
+	const auto raw = poisonBaseDamageBasisPoints(spellPower, coefficientBasisPoints + 100 * empowerSpellBonusPercent);
+	return newHorizonsSpellDamage::increased(raw, {raw - poisonBaseDamageBasisPoints(spellPower, newHorizonsSpellDamage::BASIS_POINTS),
+		100 * (wholeBaseBonusPercent + castBonusPercent)});
 }
 
 std::vector<SpellID> cureAfflictions(const JsonNode & rules, const battle::Unit * unit)

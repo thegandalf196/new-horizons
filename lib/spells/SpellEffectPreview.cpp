@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
+#include "SpellDamageBonuses.h"
 #include "../battle/NewHorizonsCartEffects.h"
 #include "SpellEffectPreview.h"
 #include "HeroSpellCastContext.h"
@@ -48,6 +49,13 @@ void adjustFactionDamagePreview(SpellEffectPreview & result, const CGHeroInstanc
 	const auto label = std::string_view(result.labelKey).substr(prefix.size());
 	// These are numeric damage readouts, not certification of a native effect.
 	// Do not multiply status strength, duration, secondary counts or healing.
+	if(newHorizonsSpellDamage::bonusesAdd(rules))
+	{
+		// The damage already holds this bonus as one of a sum; the healing of Nature's Wrath still takes it here.
+		if(label == "naturesWrath" && result.secondary)
+			result.secondary->value = newHorizonsMetamagic::factionSpellDamagePreview(result.secondary->value, hero, spell, rules);
+		return;
+	}
 	static const std::set<std::string_view> primaryDamage{"damage", "lifeDrain", "poison", "plague", "hex",
 		"storm", "naturesWrath", "pandemonium", "implosion", "vines", "holyWrath", "handOfFate",
 		"soulReaper", "earthquakeField", "mines"};
@@ -121,21 +129,29 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 	if(!v3 && hasStormcallerPerk(&hero, &spell))
 		power = power * 115 / 100;
 	const auto captured = newHorizonsHeroes::captureSpellcraftContext(rules, &hero, spell.getId(), true);
-	const auto coefficient = [&](newHorizonsHeroes::SpellcraftComponent component)
+	const auto multiplied = [&](newHorizonsHeroes::SpellcraftComponent component)
 	{
 		const int ordinary = captured.factors
 			? newHorizonsHeroes::composeSpellcraftCoefficient(*captured.factors, component, context.componentBonusPercent())
 			: ordinarySpellPowerCoefficientBasisPoints(rules, &hero, spell.getId(), context.componentBonusPercent());
 		return static_cast<int>(static_cast<int64_t>(ordinary) * (10000 + context.kindling) / 10000);
 	};
-	const int numerical = coefficient(newHorizonsHeroes::SpellcraftComponent::NUMERICAL);
+	const bool bonusesAdd = newHorizonsSpellDamage::bonusesAdd(rules);
+	const auto coefficient = [&](newHorizonsHeroes::SpellcraftComponent component)
+	{
+		return bonusesAdd ? addedDamageCoefficientBasisPoints(rules, &hero, spell.getId(), captured.factors, component,
+			context.addedBasisPoints()) : multiplied(component);
+	};
+	const int numerical = multiplied(newHorizonsHeroes::SpellcraftComponent::NUMERICAL);
+	const PreviewDamageCoefficients other{coefficient(newHorizonsHeroes::SpellcraftComponent::NUMERICAL),
+		multiplied(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE)};
 	const int empower = empowerSpellBonusPercent(rules, &hero, spell.getId());
 	if(v3 && hasTimedSpellEffectPreview(spell, rules))
 		return timedSpellEffectPreview(hero, spell, callback,
 			spellVariantBase(rules, spell.getId()) == SpellID::BLESS ? durationPower : power,
 			numerical, empower);
 	if(v3 && (spell.getJsonKey() == "new-horizons:hexOfPain" || spell.getJsonKey() == "new-horizons:plague"))
-		return afflictionSpellEffectPreview(hero, spell, power,
+		return afflictionSpellEffectPreview(hero, spell, rules, power,
 			coefficient(newHorizonsHeroes::SpellcraftComponent::DAMAGE), empower);
 	if(v3 && spell.getJsonKey() == STORM_OF_DAGGERS_SPELL)
 		return stormSpellEffectPreview(hero, spell, rules, power,
@@ -143,7 +159,7 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 	if(v3 && isLandMine(spell.getId()))
 	{
 		auto result = directSpellEffectPreview(hero, spell, rules, power,
-			coefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE), empower, numerical, callback);
+			coefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE), empower, numerical, other, callback);
 		result.secondary = SpellEffectPreview::Quantity{landMineCountForHero(power, numerical, &hero), 1, UNIT};
 		result.labelKey = "new-horizons.spellbook.effect.mines";
 		result.compactLabelKey = "new-horizons.spellbook.effect.mines.short";
@@ -158,7 +174,8 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 			cureHealingBudget(&hero, power, numerical, empower), nullptr));
 	if(physicalPoisonEnabled(rules, spell.getId()))
 	{
-		auto result = quantity("poison", poisonBaseDamageBasisPoints(power, numerical, empower, poisonBaseBonusPercent(&hero)));
+		auto result = quantity("poison", poisonDamage(rules, power, other.statusDamage, empower,
+			poisonBaseBonusPercent(&hero), newHorizonsMetamagic::factionSpellDamagePreviewPercent(hero, spell, rules)));
 		result.qualificationKey = "new-horizons.spellbook.poisonTicks";
 		return result;
 	}
@@ -183,7 +200,7 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 	if(const auto utility = utilityActionSpellEffectPreview(hero, spell, callback, rules, power, numerical, empower))
 		return *utility;
 	return directSpellEffectPreview(hero, spell, rules, power,
-		coefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE), empower, numerical, callback);
+		coefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE), empower, numerical, other, callback);
 }
 SpellEffectPreview spellEffectPreview(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback * callback)
@@ -191,7 +208,8 @@ SpellEffectPreview spellEffectPreview(const CGHeroInstance & hero, const CSpell 
 	auto result = resolveSpellEffectPreview(hero, spell, callback);
 	adjustTargetFreePreview(result, hero, spell, callback);
 	adjustFactionDamagePreview(result, hero, spell, callback && callback->getBattle() ? callback->getBattle()->getMagicRules() : hero.getMagicRules());
-	if(result.primary && spell.getJsonKey() == SHADOW_LIFE_DRAIN_SPELL)
+	if(result.primary && spell.getJsonKey() == SHADOW_LIFE_DRAIN_SPELL
+		&& !newHorizonsSpellDamage::bonusesAdd(callback && callback->getBattle() ? callback->getBattle()->getMagicRules() : hero.getMagicRules()))
 		result.primary->value = lifeDrainDamageWithSpecialty(&hero, result.primary->value);
 	if(!result.compactLabelKey.empty())
 		result.narrowLabelKey = result.compactLabelKey + ".narrow";

@@ -35,6 +35,9 @@ DLL_LINKAGE double attackDamageMultiplier(const CBattleInfoCallback & battle, co
 /// Coronius's Holy Wrath against `target`: +per-step damage for each rank above Core.
 DLL_LINKAGE int64_t holyWrathDamage(const CBattleInfoCallback & battle, const CGHeroInstance * caster,
 	const spells::Spell & spell, const battle::Unit & target, int64_t damage);
+/// The increase that holyWrathDamage applies.
+DLL_LINKAGE int64_t holyWrathBonusPermille(const CBattleInfoCallback & battle, const CGHeroInstance * caster,
+	const spells::Spell & spell, const battle::Unit & target);
 
 /// Alagar's ice spells: Ice Bolt and Frost Ring.
 DLL_LINKAGE bool isIceSpell(SpellID spell);

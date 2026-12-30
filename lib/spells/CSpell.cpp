@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "CSpell.h"
+#include "SpellDamageBonuses.h"
 #include "ItemSpellRules.h"
 #include "../battle/NewHorizonsPassiveSpecialties.h"
 
@@ -95,6 +96,7 @@ int64_t CSpell::calculateDamage(const spells::Caster * caster) const
 	const int effectPower = caster->getEffectPower(this);
 	const int divisor = caster->getEffectPowerDivisor(this);
 	auto rawDamage = calculateRawEffectValue(effectLevel, effectPower, 1, divisor);
+	auto listedDamage = rawDamage;
 	const auto * hero = caster->getHeroCaster();
 	if(hero && newHorizonsMagic::rulesActive(hero->getMagicRules())
 		&& hero->getMagicRules()["rulesetVersion"].Integer() >= newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
@@ -103,22 +105,28 @@ int64_t CSpell::calculateDamage(const spells::Caster * caster) const
 			hero->getMagicRules(), hero, id);
 		const int damagePerkBonusPercent = newHorizonsMagic::spellPowerDamagePerkBonusPercent(
 			hero->getMagicRules(), hero, this);
-		const int coefficientBasisPoints = spellPowerCoefficientBasisPoints
-			* (100 + damagePerkBonusPercent) / 100;
 		const int damageSpecialtyPercent = hero->getDamageSpellSpecialtyBonusPercent(id);
 		const int empowerBonusPercent = newHorizonsMagic::empowerSpellBonusPercent(
 			hero->getMagicRules(), hero, id);
+		const auto power = newHorizonsSpellDamage::powerBonuses(hero->getMagicRules(), spellPowerCoefficientBasisPoints,
+			damagePerkBonusPercent, empowerBonusPercent, damageSpecialtyPercent);
 		if(const auto formula = newHorizonsMagic::spellDirectDamage(hero->getMagicRules(), getJsonKey()))
-			rawDamage = formula->evaluateBasisPoints(effectPower, divisor, coefficientBasisPoints,
-				empowerBonusPercent, damageSpecialtyPercent);
-		else if(coefficientBasisPoints != 10000 || empowerBonusPercent > 0 || damageSpecialtyPercent > 0)
+		{
+			rawDamage = formula->evaluateBasisPoints(effectPower, divisor, power.coefficientBasisPoints,
+				power.empowerPercent, power.specialtyPercent);
+			listedDamage = formula->evaluateBasisPoints(effectPower, divisor);
+		}
+		else if(power.coefficientBasisPoints != 10000 || power.empowerPercent > 0 || power.specialtyPercent > 0)
 		{
 			const int64_t powerNumerator = static_cast<int64_t>(getBasePower()) * effectPower;
 			rawDamage = getLevelPower(effectLevel)
 				+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-					powerNumerator, divisor, coefficientBasisPoints, empowerBonusPercent,
-					damageSpecialtyPercent);
+					powerNumerator, divisor, power.coefficientBasisPoints, power.empowerPercent,
+					power.specialtyPercent);
 		}
+		if(const auto added = newHorizonsSpellDamage::hitBonuses(hero->getMagicRules(), caster, rawDamage - listedDamage,
+			100 * newHorizonsSpellDamage::wholeDamagePercent(*this, *caster, nullptr)))
+			return newHorizonsSpellDamage::increased(rawDamage, *added);
 	}
 
 	return applyElementalDamageBonus(caster, caster->getSpellBonus(this, rawDamage, nullptr));
@@ -468,12 +476,21 @@ int64_t CSpell::adjustRawDamage(const spells::Caster * caster, const battle::Uni
 	int finalDamageMultiplierPercent, bool useIndependentMagicalDamageReduction,
 	bool useFractionalMagicalDamageReduction, bool applyCasterBonuses,
 	int perkMagicalDamageReductionBasisPoints,
-	const std::vector<int> & independentPenetrationsPercent, resistance::MagicHitRecord * hit) const
+	const std::vector<int> & independentPenetrationsPercent, resistance::MagicHitRecord * hit,
+	const newHorizonsSpellDamage::HitBonuses * addedBonuses) const
 {
 	if(isMagical() && isDamage() && affectedCreature
 		&& newHorizonsPassiveSpecialties::magicalDamageImmune(*affectedCreature))
 		return 0;
 	auto ret = rawDamage;
+	if(addedBonuses)
+	{
+		auto bonuses = *addedBonuses;
+		if(applyCasterBonuses)
+			bonuses.basisPoints += 100 * newHorizonsSpellDamage::wholeDamagePercent(*this, *caster, affectedCreature);
+		ret = newHorizonsSpellDamage::increased(ret, bonuses);
+		applyCasterBonuses = false;
+	}
 	ignoreSpellDamageReductionPercent = std::clamp(ignoreSpellDamageReductionPercent, 0, 100);
 	//affected creature-specific part
 	if(nullptr != affectedCreature)

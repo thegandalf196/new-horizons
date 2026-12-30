@@ -73,6 +73,10 @@
 			"type": "boolean",
 			"description": "Whether listedCostPercent also counts for adventure spells and for the prices of the Boots of Levitation and the Angel Wings. Omission means no."
 		},
+		"spellDamageBonusesCombine": {
+			"type": "string", "enum": ["add", "multiply"],
+			"description": "How the bonuses of a hero to the damage of a spell combine. add: all percentages are added up; a bonus to the Spell Power part counts for that part, a bonus to the whole damage for the listed damage. multiply: each multiplies the result of the one before. What the target does to the damage multiplies in both. Omission means multiply."
+		},
 		"spellcraftEfficiencyPercent": {
 			"type": "array",
 			"minItems": 4,

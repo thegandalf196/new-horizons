@@ -1,5 +1,6 @@
 /* PlacementSpellEffectPreview.cpp, part of VCMI / New Horizons; GPL v2.0 or later. */
 #include "StdInc.h"
+#include "SpellDamageBonuses.h"
 #include "PlacementSpellEffectPreview.h"
 #include "NewHorizonsPlacementPower.h"
 #include "NewHorizonsMagic.h"
@@ -43,10 +44,13 @@ std::optional<SpellEffectPreview> placementSpellEffectPreview(const CGHeroInstan
 		return quantity("earthquakeSiege", earthquakeStructuralDamage(profile["structuralDamage"].Integer(),
 			hero.hasActivePerk("new-horizons:natureMagic", "new-horizons:natureMagic.geomancer")),
 			"new-horizons.spellbook.earthquakeSiege", sections);
-	const int coefficient = directCoefficient * (100 + spellPowerDamagePerkBonusPercent(rules, &hero, &spell)) / 100;
+	const auto bonuses = newHorizonsSpellDamage::powerBonuses(rules, directCoefficient,
+		spellPowerDamagePerkBonusPercent(rules, &hero, &spell), empower, 0);
 	const auto overrideValue = hero.getEffectValue(&spell);
-	const auto raw = overrideValue != 0 ? overrideValue : earthquakeRawDamage(profile, power, coefficient, empower);
-	return quantity("earthquakeField", spell.adjustRawDamage(&hero, nullptr, raw),
+	const auto raw = overrideValue != 0 ? overrideValue : earthquakeRawDamage(profile, power, bonuses.coefficientBasisPoints, bonuses.empowerPercent);
+	const auto listed = overrideValue != 0 ? overrideValue : earthquakeRawDamage(profile, power, newHorizonsSpellDamage::BASIS_POINTS, 0);
+	return quantity("earthquakeField", newHorizonsSpellDamage::previewDamage(hero, spell, raw,
+		newHorizonsSpellDamage::previewBonuses(rules, hero, spell, raw - listed)),
 		"new-horizons.spellbook.earthquakeMode", sections);
 }
 }

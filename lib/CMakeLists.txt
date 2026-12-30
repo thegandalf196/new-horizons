@@ -62,6 +62,7 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsMetamagicEnchantments.cpp
 	spells/NewHorizonsMetamagicAmmunition.cpp
 	spells/BattleSpellReceptivity.cpp
+	spells/SpellDamageBonuses.cpp
 	spells/SpellDamageContext.cpp
 	spells/SpellCreatureAbility.cpp
 	spells/NewHorizonsMetamagicOverflow.cpp
@@ -1482,6 +1483,7 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsMetamagicOverflow.h
 	spells/SecondarySpellHits.h
 	spells/NewHorizonsMetamagicCore.h
+	spells/SpellDamageBonuses.h
 	spells/SpellDamageContext.h
 	spells/NewHorizonsMetamagicEnchantments.h
 	spells/NewHorizonsMetamagicAmmunition.h

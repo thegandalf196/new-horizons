@@ -31,6 +31,8 @@
 #include "NewHorizonsVengefulVines.h"
 #include "NewHorizonsLifeDrainProjection.h"
 #include "SpellEffectScalingProfile.h"
+#include "SpellDamageBonuses.h"
+#include "HeroSpellCastContext.h"
 #include "../entities/hero/NewHorizonsSchoolSpellcraft.h"
 
 struct Query;
@@ -407,6 +409,13 @@ public:
 	/// Direct damage only: does not strengthen a mixed spell's control/duration terms.
 	virtual int32_t getDirectDamageSpellPowerCoefficientBasisPoints() const
 	{ return getSpellPowerCoefficientBasisPoints(); }
+	/// The coefficient of direct damage as a product, whatever the rules say of the bonuses to spell damage.
+	/// Healing by a damage spell keeps it.
+	virtual int32_t multipliedDirectDamageCoefficientBasisPoints() const
+	{ return getDirectDamageSpellPowerCoefficientBasisPoints(); }
+	/// Damage whose Spell Power part takes the coefficient of statuses: Poison and Pandemonium.
+	virtual int32_t getStatusDamageSpellPowerCoefficientBasisPoints() const
+	{ return getSpellPowerCoefficientBasisPoints(); }
 	/// Recipient-specific second-action Crown multiplier, captured before payment.
 	virtual int32_t getCrownAndAltarBonusPercent(const battle::Unit * target) const { return 0; }
 	int64_t scaleRecipientSpellPowerComponent(int64_t numerator, int64_t divisor, const battle::Unit * target) const;
@@ -548,6 +557,8 @@ public:
 	}
 	virtual int64_t applySpellBonus(int64_t value, const battle::Unit * target) const = 0;
 	virtual int64_t applySpecificSpellBonus(int64_t value) const = 0;
+	/// getEffectValue() of a damage spell with applySpellBonus(), by the rule for the bonuses to spell damage.
+	virtual int64_t spellBonusedEffectValue() const { return applySpellBonus(getEffectValue(), nullptr); }
 	virtual int64_t calculateRawEffectValue(int32_t basePowerMultiplier, int32_t levelPowerMultiplier) const = 0;
 	/// Scales an explicitly Spell-Power-derived numerator before applying its divisor.
 	/// Fixed base terms must be added by the caller after this calculation.
@@ -562,6 +573,8 @@ public:
 	int32_t getFrailtyDefenseLossBasisPoints() const;
 	virtual int32_t getFrailtyRecipientMultiplierBasisPoints(const battle::Unit *) const { return 10000; }
 	int64_t getHexOfPainFlatDamage() const;
+	/// Hex of Pain and Plague: the damage that the status keeps, with the bonuses that count when it is cast.
+	newHorizonsSpellDamage::StatusDamage getStatusDamage() const;
 	int64_t getDivineRetributionCap(const battle::Unit * recipient) const;
 	int64_t getRecipientDivineRetributionCap(const battle::Unit * recipient) const;
 	std::optional<int32_t> getRecipientDivineRetributionPayoutBasisPoints(const battle::Unit * recipient) const;
@@ -614,6 +627,9 @@ public:
 	int32_t getHerbalSurgeonRegenerationPercent() const override { return herbalSurgeonRegenerationPercent; }
 	int32_t getDamageSpellPowerCoefficientBasisPoints() const override;
 	int32_t getDirectDamageSpellPowerCoefficientBasisPoints() const override;
+	int32_t getStatusDamageSpellPowerCoefficientBasisPoints() const override;
+	int32_t multipliedDirectDamageCoefficientBasisPoints() const override
+	{ return spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE); }
 	int32_t getHeroLuckDamageMultiplierPercent() const override;
 	virtual ~BaseMechanics();
 
@@ -685,6 +701,7 @@ public:
 	IBattleCast::Value64 getRecipientEffectValue(const battle::Unit * target) const override;
 	int64_t applySpellBonus(int64_t value, const battle::Unit * target) const override;
 	int64_t applySpecificSpellBonus(int64_t value) const override;
+	int64_t spellBonusedEffectValue() const override;
 	int64_t calculateRawEffectValue(int32_t basePowerMultiplier, int32_t levelPowerMultiplier) const override;
 	Target canonicalizeTarget(const Target & aim) const override;
 
@@ -726,6 +743,10 @@ private:
 	void initializeCastPower(const IBattleCast * event);
 	void initializeEffectValue(const IBattleCast * event);
 	int32_t spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent component) const;
+	int32_t damageCoefficient(newHorizonsHeroes::SpellcraftComponent component) const;
+	newHorizonsMagic::HeroSpellCastContext castContext() const;
+	/// The part of getEffectValue() that bonuses of the caster added, for rules where they add.
+	int64_t effectValueBonusPart() const;
     IBattleCast::Value rangeLevel;
 	IBattleCast::Value effectLevel;
 
@@ -751,6 +772,7 @@ private:
 	IBattleCast::Value64 effectValue;
 	/// The value without the perk percentage, the part that a perk against a kind of target adds to.
 	std::optional<int64_t> effectValueWithoutPerks;
+	int64_t effectValueCounted = 0;
 	bool effectValueWasOverridden = false;
 	int32_t stormOfDaggersTargetCount = 0;
 	SpellID cureAffliction = SpellID::NONE;

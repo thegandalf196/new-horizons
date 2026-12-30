@@ -23,6 +23,8 @@ struct DLL_LINKAGE HeroSpellCastContext
 	int32_t concentration = 0;
 	int32_t kindling = 0; // basis points, preserves the 2.5% per-level cap
 	int32_t componentBonusPercent() const;
+	/// The same bonuses and Kindling as one sum, for rules where the bonuses to spell damage add.
+	int32_t addedBasisPoints() const;
 };
 DLL_LINKAGE HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & hero,
 	const CSpell & spell, const CBattleInfoCallback & callback, bool concentrated = false,

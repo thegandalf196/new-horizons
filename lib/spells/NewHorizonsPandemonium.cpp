@@ -76,7 +76,7 @@ int64_t rawPower(int32_t spellPower, int32_t coefficientBasisPoints,
 		* (cpp_int(20) * 4 * 10000 * 100
 			+ cpp_int(std::max(0, spellPower)) * coefficientBasisPoints
 				* (100 + empowerPercent))
-		* (master ? 125 : 100);
+		* (100 + (master ? MASTER_DAMAGE_PERCENT : 0));
 	const cpp_int value = numerator / denominator;
 	if(value > std::numeric_limits<int64_t>::max())
 		throw std::overflow_error("Pandemonium power exceeds the effect packet range");
@@ -105,14 +105,29 @@ int64_t damage(const spells::Mechanics & mechanics, const battle::Unit * recipie
 	const bool independent = mechanics.usesNewHorizonsMultiplicativeMDR();
 	const int legacyPenetration = penetrations.empty() ? 0 : *std::max_element(penetrations.begin(), penetrations.end());
 	auto hit = resistance::magicHitFor(*callback, *spell, mechanics, *recipient);
-	const auto ordinary = spell->adjustRawDamage(mechanics.caster, recipient, newHorizonsMetamagic::retainedFriendlyDamage(
-		rawPower(mechanics, debuffCount), newHorizonsMetamagic::recipientDamagePercent(mechanics, recipient)),
+	const auto landing = [&](int64_t damage)
+	{
+		return newHorizonsMetamagic::retainedFriendlyDamage(damage, newHorizonsMetamagic::recipientDamagePercent(mechanics, recipient));
+	};
+	auto added = newHorizonsSpellDamage::hitBonuses(callback->getBattle()->getMagicRules(), mechanics.caster, 0,
+		100 * (newHorizonsMetamagic::offensiveBonusPercent(mechanics.getMetamagicCastProfile(), *callback, recipient)
+			+ (hasMaster(mechanics.getHeroCaster()) ? MASTER_DAMAGE_PERCENT : 0)));
+	int64_t power;
+	if(added)
+	{
+		const auto coefficient = mechanics.getStatusDamageSpellPowerCoefficientBasisPoints() + 100 * mechanics.getEmpowerSpellBonusPercent();
+		power = rawPower(mechanics.getEffectPower(), coefficient, 0, false, debuffCount);
+		added->counted = landing(power - rawPower(mechanics.getEffectPower(), newHorizonsSpellDamage::BASIS_POINTS, 0, false, debuffCount));
+	}
+	else
+		power = rawPower(mechanics, debuffCount);
+	const auto ordinary = spell->adjustRawDamage(mechanics.caster, recipient, landing(power),
 		independent ? 0 : legacyPenetration,
 		callback->battleGetHoldTheLineMagicalReductionBasisPoints(recipient), 100,
 		independent, mechanics.usesNewHorizonsMagicV3(), true,
 		callback->battleGetPerkMagicalReductionBasisPoints(recipient),
-		independent ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
+		independent ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr, added ? &*added : nullptr);
 	return newHorizonsMetamagic::spellDamage(ordinary, mechanics.getMetamagicCastProfile(),
-		newHorizonsMetamagic::damageAuthor(mechanics.caster), *callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value());
+		newHorizonsMetamagic::damageAuthor(mechanics.caster), *callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value(), added.has_value());
 }
 }

@@ -133,10 +133,7 @@ STANCE = {
     "lib/spells/NewHorizonsMetamagicOverflow.cpp": (1, HERO, "Metamagic overflow"),
     "lib/spells/NewHorizonsMetamagicCompletion.cpp": (1, HERO, "Metamagic discharge"),
     "lib/spells/RunicReturn.cpp": (1, NO_STANCE, "a return of damage by the bearer's own Magic Resistance, not a hero's spell"),
-    "lib/spells/DirectSpellEffectPreview.cpp": (1, PREVIEW, "the spellbook's number without a target"),
-    "lib/spells/PlacementSpellEffectPreview.cpp": (1, PREVIEW, "the spellbook's number without a target"),
-    "lib/spells/StormSpellEffectPreview.cpp": (1, PREVIEW, "the spellbook's number without a target"),
-    "lib/spells/ConditionalSpellEffectPreview.cpp": (6, PREVIEW, "the spellbook's numbers without a target"),
+    "lib/spells/SpellDamageBonuses.cpp": (1, PREVIEW, "previewDamage(): the spellbook's numbers without a target"),
 }
 RAW_DAMAGE = re.compile(r"(?:\.|->)\s*adjustRawDamage\s*\(")
 

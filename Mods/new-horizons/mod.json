@@ -449,6 +449,7 @@
 				"rulesetVersion": 3,
 				"listedCostPercent": 300,
 				"listedCostAppliesToAdventureSpells": false,
+				"spellDamageBonusesCombine": "add",
 				"pointBlankPreservesAdjacentExemption": true,
 				"heroLuck": {
 					"luckyDayChanceScalePercent": 100,

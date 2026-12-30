@@ -41,13 +41,17 @@ DLL_LINKAGE int64_t outgoingDamageMagnitude(int64_t ordinary, const CastProfile 
 DLL_LINKAGE CastProfile capturedOffensiveProfile(const JsonNode * captured);
 DLL_LINKAGE int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured, DamageAuthor author,
 	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner,
-	bool resolvedByMagicResistance = false);
+	bool resolvedByMagicResistance = false, bool bonusesCounted = false);
+DLL_LINKAGE int32_t factionSpellDamagePreviewPercent(const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules);
 DLL_LINKAGE int64_t factionSpellDamagePreview(int64_t ordinary,
 	const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules);
+/// The bonuses that spellDamage() applies: of the cast, of the faction, and the hero's marks on the recipient.
+DLL_LINKAGE int32_t offensiveBonusPercent(const CastProfile * cast, const CBattleInfoCallback & battle, const battle::Unit * recipient);
 /// The last step of all spell damage on a stack. The author has no default: every new caller must decide.
+/// bonusesCounted: the damage already holds offensiveBonusPercent(), as where the bonuses to spell damage add.
 DLL_LINKAGE int64_t spellDamage(int64_t ordinary, const CastProfile * cast, DamageAuthor author,
 	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage = true,
-	bool resolvedByMagicResistance = false);
+	bool resolvedByMagicResistance = false, bool bonusesCounted = false);
 /// Only this cast's new/updated spell bonuses are transformed. Removed bonuses,
 /// categorical abilities and non-round lifetime markers remain ordinary.
 DLL_LINKAGE void adjustAppliedBonuses(const CastProfile * cast, const CBattleInfoCallback & battle,

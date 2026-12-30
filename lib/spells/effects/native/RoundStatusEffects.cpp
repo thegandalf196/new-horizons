@@ -115,21 +115,26 @@ void RoundStatus::apply(ServerCallback * server, const Mechanics * mechanics, co
 		if(kind != Kind::ATTACH && !isReceptive(mechanics, unit)) continue;
 		if(kind == Kind::FRAILTY) { frailty(context, mechanics, *unit, key); continue; }
 		if(kind != Kind::ATTACH) status::refresh(context, *unit, BonusType::COMBAT_EVENT_TRIGGER, key, prepared.event);
-		const auto magnitude = kind == Kind::ATTACH ? prepared.magnitude : kind == Kind::PLAGUE
-			? newHorizonsMetamagic::outgoingDamageMagnitude(prepared.magnitude, mechanics->getMetamagicCastProfile(), unit)
-			: mechanics->adjustMetamagicMagnitude(prepared.magnitude, unit);
+		const auto stored = kind == Kind::PLAGUE || kind == Kind::HEX
+			? mechanics->getStatusDamage() : newHorizonsSpellDamage::StatusDamage{};
+		const auto magnitude = kind == Kind::ATTACH ? prepared.magnitude : kind == Kind::PLAGUE || kind == Kind::HEX
+			? stored.damage : mechanics->adjustMetamagicMagnitude(prepared.magnitude, unit);
 		const int duration = kind == Kind::ATTACH
 			? mechanics->getEffectDuration() : prepared.duration;
 		auto record = status::bonus("COMBAT_EVENT_TRIGGER", magnitude, key, duration, prepared.event, prepared.debuff);
 		record["addInfo"] = prepared.extra;
 		if(kind == Kind::HEX || kind == Kind::SHADOW)
 			record["addInfo"]["mdrPenetration"] = mechanics->getCapturedMdrPenetration();
+		if(kind == Kind::HEX && stored.counted > 0)
+			record["addInfo"]["mdrPenetration"][newHorizonsSpellDamage::CAPTURED_COUNTED].Integer() = stored.counted;
 		if(kind == Kind::HEX) record["addInfo"]["damageSharePercent"].Integer() = mechanics->getRecipientHexOfPainDamageSharePercent(unit);
 		if(kind == Kind::PLAGUE)
 		{
 			record["addInfo"]["mdrPenetration"] = mechanics->getCapturedMdrPenetration();
 			if(const auto * cast = mechanics->getMetamagicCastProfile(); cast && cast->factionSpellDamageBonus > 0)
 				record["addInfo"]["mdrPenetration"]["factionSpellDamageCapturedInMagnitude"].Bool() = true;
+			if(stored.counted > 0)
+				record["addInfo"]["mdrPenetration"][newHorizonsSpellDamage::CAPTURED_COUNTED].Integer() = stored.counted;
 			record["addInfo"]["casterSide"].Integer() = static_cast<int>(mechanics->getCasterSide());
 			record["addInfo"]["spreadAttempts"].Integer() = 0;
 			record["addInfo"]["propagationLimit"].Integer() = mechanics->getPlaguePropagationLimit();

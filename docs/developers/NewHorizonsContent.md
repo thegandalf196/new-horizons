@@ -171,6 +171,11 @@ scales those of combat spells, rounded up, before Wisdom and every other modifie
 server and the AI all read the scaled number. `listedCostAppliesToAdventureSpells` extends it to
 adventure spells, the Boots of Levitation and the Angel Wings. Rules without `listedCostPercent`
 keep the written costs.
+`spellDamageBonusesCombine` says how a hero's bonuses to spell damage combine
+(`lib/spells/SpellDamageBonuses.h`). With `add` all percentages are added up: a bonus to the Spell
+Power part counts for that part, a bonus to the whole damage for the listed damage. With `multiply`,
+and in rules without the setting, each multiplies the result of the one before. What the target does
+to the damage, Hero Luck, healing and the spells of creatures multiply in both.
 Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
 (Castle) and 22-row tables of earlier captures stay valid.
 

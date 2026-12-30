@@ -55,6 +55,7 @@ SpellcraftCastContext capturePariahContext(const JsonNode & magic, const CGHeroI
 	factors.ordinaryEfficiencyPercent = newHorizonsMagic::spellcraftEfficiencyPercent(
 		magic, newHorizonsMagic::detail::registeredSpellcraftRank(hero));
 	factors.enhancedEfficiencyBasisPoints = factors.ordinaryEfficiencyPercent * (100 + bonus);
+	factors.specialtyBonusBasisPoints = 100 * bonus;
 	factors.scope = SpellcraftSpecialtyScope::NUMERICAL;
 	result.factors = factors;
 	return result;
@@ -72,6 +73,7 @@ SpellcraftCastContext captureScaledSpellcraftContext(const JsonNode & magic, con
 	factors.ordinaryEfficiencyPercent = newHorizonsMagic::spellcraftEfficiencyPercent(
 		magic, newHorizonsMagic::detail::registeredSpellcraftRank(hero));
 	factors.enhancedEfficiencyBasisPoints = factors.ordinaryEfficiencyPercent * (100 + bonus);
+	factors.specialtyBonusBasisPoints = 100 * bonus;
 	factors.scope = damageOnly ? SpellcraftSpecialtyScope::DAMAGE : SpellcraftSpecialtyScope::NUMERICAL;
 	result.factors = factors;
 	return result;
@@ -180,16 +182,33 @@ SpellcraftCastContext captureSpellcraftContext(const JsonNode & magic, const CGH
 	return result;
 }
 
+namespace
+{
+bool specialtyCounts(const SpellcraftSpecialtyFactors & captured, SpellcraftComponent component)
+{
+	return captured.scope == SpellcraftSpecialtyScope::NUMERICAL
+		|| (captured.scope == SpellcraftSpecialtyScope::DAMAGE && component != SpellcraftComponent::NUMERICAL)
+		|| (captured.scope == SpellcraftSpecialtyScope::DIRECT_DAMAGE && component == SpellcraftComponent::DIRECT_DAMAGE);
+}
+}
+
 int composeSpellcraftCoefficient(const SpellcraftSpecialtyFactors & captured, SpellcraftComponent component,
 	int additionalSpellPowerComponentPercent)
 {
 	if(additionalSpellPowerComponentPercent < 0 || additionalSpellPowerComponentPercent > 200)
 		throw std::invalid_argument("Invalid additional Spell Power component percentage");
-	const bool enhance = captured.scope == SpellcraftSpecialtyScope::NUMERICAL
-		|| (captured.scope == SpellcraftSpecialtyScope::DAMAGE && component != SpellcraftComponent::NUMERICAL)
-		|| (captured.scope == SpellcraftSpecialtyScope::DIRECT_DAMAGE && component == SpellcraftComponent::DIRECT_DAMAGE);
-	const int64_t efficiency = enhance ? captured.enhancedEfficiencyBasisPoints : captured.ordinaryEfficiencyPercent * 100;
+	const int64_t efficiency = specialtyCounts(captured, component) ? captured.enhancedEfficiencyBasisPoints : captured.ordinaryEfficiencyPercent * 100;
 	return static_cast<int>(captured.schoolPercent * efficiency * (100 + additionalSpellPowerComponentPercent) / 10000);
+}
+
+int addedSpellcraftBasisPoints(const SpellcraftSpecialtyFactors & captured, SpellcraftComponent component)
+{
+	const int ordinary = 100 * captured.ordinaryEfficiencyPercent;
+	int spellcraft = ordinary;
+	if(specialtyCounts(captured, component))
+		spellcraft = captured.specialtyBonusBasisPoints != 0 ? ordinary + captured.specialtyBonusBasisPoints
+			: captured.enhancedEfficiencyBasisPoints;
+	return 100 * (captured.schoolPercent - 100) + spellcraft - 10000;
 }
 
 

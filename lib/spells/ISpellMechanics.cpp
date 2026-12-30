@@ -204,10 +204,15 @@ int64_t Mechanics::getHexOfPainFlatDamage() const
 	if(getSpellId().toSpell()->getJsonKey() != "new-horizons:hexOfPain")
 		return 0;
 	const auto * hero = getHeroCaster();
-	return scaleHeroLuckDamage(newHorizonsMagic::hexOfPainFlatDamage(getEffectPower(), getDamageSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
-		hero ? hero->getDamageSpellSpecialtyBonusPercent(getSpellId()) : 0,
-		usesNewHorizonsMagicV3() && hero
-			&& hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver")));
+	static const JsonNode withoutRules;
+	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	const bool painweaver = usesNewHorizonsMagicV3() && hero
+		&& hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver");
+	const auto power = newHorizonsSpellDamage::powerBonuses(state ? state->getMagicRules() : withoutRules,
+		getDamageSpellPowerCoefficientBasisPoints(), painweaver ? newHorizonsMagic::PAINWEAVER_POWER_PERCENT : 0,
+		getEmpowerSpellBonusPercent(), hero ? hero->getDamageSpellSpecialtyBonusPercent(getSpellId()) : 0);
+	return scaleHeroLuckDamage(newHorizonsMagic::hexOfPainFlatDamage(getEffectPower(), power.coefficientBasisPoints,
+		power.empowerPercent, power.specialtyPercent, false));
 }
 
 int32_t Mechanics::getSchoolRankPowerCoefficientPercent() const
@@ -1163,6 +1168,15 @@ int64_t BaseMechanics::applySpellBonus(int64_t value, const battle::Unit * targe
 {
 	const auto ordinary = caster->getSpellBonus(owner, value, target);
 	return newHorizonsMetamagic::outgoingMagnitude(ordinary, getMetamagicCastProfile(), target);
+}
+
+int64_t BaseMechanics::spellBonusedEffectValue() const
+{
+	const auto * hero = getHeroCaster();
+	if(!hero || !newHorizonsSpellDamage::bonusesAdd(cb->getBattle()->getMagicRules()))
+		return applySpellBonus(getEffectValue(), nullptr);
+	return newHorizonsSpellDamage::increased(getEffectValue(), {effectValueBonusPart(), 100 * (hero->getSpellBonusPercent(owner, nullptr)
+		+ newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(getMetamagicCastProfile()))});
 }
 
 int64_t BaseMechanics::applySpecificSpellBonus(int64_t value) const

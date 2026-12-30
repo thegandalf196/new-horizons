@@ -717,6 +717,8 @@ public:
 	int32_t getCasterUnitId() const override;
 	int32_t getSpellSchoolLevel(const spells::Spell * spell, SpellSchool * outSelectedSchool = nullptr) const override;
 	int64_t getSpellBonus(const spells::Spell * spell, int64_t base, const battle::Unit * affectedStack) const override;
+	/// The bonuses of getSpellBonus added up, for rules where the bonuses to spell damage add.
+	int32_t getSpellBonusPercent(const spells::Spell * spell, const battle::Unit * affectedStack) const;
 	int32_t getElementalSpellDamageBonus(SpellDamageElement element) const override;
 	int64_t getSpecificSpellBonus(const spells::Spell * spell, int64_t base) const override;
 

@@ -42,8 +42,10 @@ CastProfile capturedOffensiveProfile(const JsonNode * captured)
 }
 
 int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured, const DamageAuthor author,
-	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool resolvedByMagicResistance)
+	const CBattleInfoCallback & battle, const battle::Unit * recipient, PlayerColor spellOwner, bool resolvedByMagicResistance, bool bonusesCounted)
 {
+	if(bonusesCounted)
+		return spellDamage(ordinary, nullptr, author, battle, recipient, spellOwner, true, resolvedByMagicResistance, true);
 	auto profile = capturedOffensiveProfile(captured);
 	if(profile.factionSpellDamageBonus == 0)
 		return spellDamage(ordinary, nullptr, author, battle, recipient, spellOwner, true, resolvedByMagicResistance);
@@ -53,12 +55,17 @@ int64_t deferredSpellDamage(int64_t ordinary, const JsonNode * captured, const D
 	return spellDamage(ordinary, &profile, author, battle, recipient, spellOwner, true, resolvedByMagicResistance);
 }
 
+int32_t factionSpellDamagePreviewPercent(const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules)
+{
+	return newHorizonsElementalAttunement::spellDamageBonusPercent(
+		newHorizonsElementalAttunement::captureProfile(&hero), rules, spell.getId());
+}
+
 int64_t factionSpellDamagePreview(int64_t ordinary,
 	const CGHeroInstance & hero, const CSpell & spell, const JsonNode & rules)
 {
 	CastProfile cast;
-	cast.factionSpellDamageBonus = newHorizonsElementalAttunement::spellDamageBonusPercent(
-		newHorizonsElementalAttunement::captureProfile(&hero), rules, spell.getId());
+	cast.factionSpellDamageBonus = factionSpellDamagePreviewPercent(hero, spell, rules);
 	return outgoingDamageMagnitude(ordinary, &cast, nullptr);
 }
 }

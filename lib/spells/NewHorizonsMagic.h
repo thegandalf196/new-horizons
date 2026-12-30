@@ -289,6 +289,7 @@ DLL_LINKAGE std::string spellDescriptionForHero(const CGHeroInstance * hero,
 	const spells::Spell * spell, int schoolLevel);
 /// Read only the supplied saved roster using the spell's canonical scoped key.
 /// Absent snapshots/rows/formulas return null; no installed definition fallback.
+constexpr int PAINWEAVER_POWER_PERCENT = 20;
 DLL_LINKAGE int64_t hexOfPainFlatDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, int32_t specialtyPercent, bool painweaver);
 DLL_LINKAGE int64_t plagueTickDamage(int32_t spellPower, int32_t coefficientBasisPoints,
 	int32_t specialtyPercent);
@@ -397,6 +398,10 @@ DLL_LINKAGE int poisonBaseBonusPercent(const CGHeroInstance * hero);
 DLL_LINKAGE int64_t poisonBaseDamage(int32_t spellPower, int schoolRankCoefficientPercent);
 /// Basis-point counterpart preserving fractional School × Spellcraft products
 /// until Poison's normal integer Base floor, then applying any whole-Base bonus.
+/// The base damage of a hero's Poison. Where the bonuses to spell damage add, castBonusPercent is counted here;
+/// where they multiply, it is left to the caller.
+DLL_LINKAGE int64_t poisonDamage(const JsonNode & rules, int32_t spellPower, int coefficientBasisPoints,
+	int empowerSpellBonusPercent, int wholeBaseBonusPercent, int castBonusPercent);
 DLL_LINKAGE int64_t poisonBaseDamageBasisPoints(int32_t spellPower, int coefficientBasisPoints,
 	int empowerSpellBonusPercent = 0, int wholeBaseBonusPercent = 0);
 /// Saved Cure source identities whose complete SPELL_EFFECT source groups are

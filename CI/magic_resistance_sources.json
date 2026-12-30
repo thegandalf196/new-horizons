@@ -831,22 +831,19 @@
 				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
 				"lib/spells/CSpell.cpp": 1,
 				"lib/spells/CSpell.h": 1,
-				"lib/spells/ConditionalSpellEffectPreview.cpp": 6,
-				"lib/spells/DirectSpellEffectPreview.cpp": 1,
 				"lib/spells/NewHorizonsDivineRetribution.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/ObstacleCasterProxy.cpp": 1,
-				"lib/spells/PlacementSpellEffectPreview.cpp": 1,
 				"lib/spells/RunicReturn.cpp": {
 					"count": 1,
 					"status": "migrated",
 					"note": "The return passes its resolved REFLECTED record, so the older fold does not run beside it."
 				},
-				"lib/spells/SpellRecipientDamage.cpp": 2,
-				"lib/spells/StormSpellEffectPreview.cpp": 1
+				"lib/spells/SpellDamageBonuses.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
 		},
 		"applyLegacyMagicalDamageReduction": {

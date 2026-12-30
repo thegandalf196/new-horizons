@@ -138,16 +138,29 @@ DamageAuthor storedDamageAuthor(const JsonNode * captured)
 	return resistance::leftByHeroCast(captured) ? DamageAuthor::HERO_SPELL : DamageAuthor::OTHER;
 }
 
+namespace
+{
+int32_t factionBonusPercent(const CastProfile * cast, const CBattleInfoCallback & callback, const battle::Unit * recipient)
+{
+	return newHorizonsFactionSpellDamage::bonusPercent(callback, cast ? cast->hero : nullptr, recipient)
+		+ (cast ? cast->factionSpellDamageBonus : 0);
+}
+}
+
+int32_t offensiveBonusPercent(const CastProfile * cast, const CBattleInfoCallback & callback, const battle::Unit * recipient)
+{
+	return targetFreeEffectivenessBonusPercent(cast) + factionBonusPercent(cast, callback, recipient);
+}
+
 int64_t spellDamage(int64_t ordinary, const CastProfile * cast, const DamageAuthor author, const CBattleInfoCallback & callback,
-	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage, bool resolvedByMagicResistance)
+	const battle::Unit * recipient, PlayerColor spellOwner, bool magicalDamage, bool resolvedByMagicResistance, bool bonusesCounted)
 {
 	if(!recipient)
 		return ordinary;
 	if(magicalDamage && newHorizonsPassiveSpecialties::magicalDamageImmune(*recipient))
 		return 0;
-	const int32_t factionBonus = newHorizonsFactionSpellDamage::bonusPercent(callback, cast ? cast->hero : nullptr, recipient)
-		+ (cast ? cast->factionSpellDamageBonus : 0);
-	const int32_t offensiveBonus = targetFreeEffectivenessBonusPercent(cast) + factionBonus;
+	const int32_t factionBonus = bonusesCounted ? 0 : factionBonusPercent(cast, callback, recipient);
+	const int32_t offensiveBonus = bonusesCounted ? 0 : targetFreeEffectivenessBonusPercent(cast) + factionBonus;
 	// A hit that Magic Resistance resolved already holds the Order's protection as one of its sources.
 	const auto mitigated = [&](int64_t damage)
 	{
@@ -328,8 +341,29 @@ int64_t Mechanics::getPlagueTickDamage() const
 	const auto * hero = getHeroCaster();
 	// Preserve Plague's authored initial snapshot: coefficient, not an extra
 	// Empower application. Children reuse this exact captured value.
-	return scaleHeroLuckDamage(newHorizonsMagic::plagueTickDamage(getEffectPower(), getDamageSpellPowerCoefficientBasisPoints(),
-		hero ? hero->getDamageSpellSpecialtyBonusPercent(getSpellId()) : 0));
+	static const JsonNode withoutRules;
+	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	const auto power = newHorizonsSpellDamage::powerBonuses(state ? state->getMagicRules() : withoutRules,
+		getDamageSpellPowerCoefficientBasisPoints(), 0, 0, hero ? hero->getDamageSpellSpecialtyBonusPercent(getSpellId()) : 0);
+	return scaleHeroLuckDamage(newHorizonsMagic::plagueTickDamage(getEffectPower(), power.coefficientBasisPoints, power.specialtyPercent));
+}
+
+newHorizonsSpellDamage::StatusDamage Mechanics::getStatusDamage() const
+{
+	const bool plague = getSpellId().toSpell()->getJsonKey() == "new-horizons:plague";
+	const auto raw = plague ? getPlagueTickDamage() : getHexOfPainFlatDamage();
+	const auto * cast = getMetamagicCastProfile();
+	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	if(raw <= 0 || !getHeroCaster() || !state || !newHorizonsSpellDamage::bonusesAdd(state->getMagicRules()))
+		return {plague ? newHorizonsMetamagic::outgoingDamageMagnitude(raw, cast, nullptr) : adjustMetamagicMagnitude(raw, nullptr), 0};
+	const auto listed = scaleHeroLuckDamage(plague
+		? newHorizonsMagic::plagueTickDamage(getEffectPower(), newHorizonsSpellDamage::BASIS_POINTS, 0)
+		: newHorizonsMagic::hexOfPainFlatDamage(getEffectPower(), newHorizonsSpellDamage::BASIS_POINTS, 0, 0, false));
+	// The faction bonus of Hex of Pain stays apart: each trigger adds it, also to the shared damage.
+	const int percent = newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(cast)
+		+ (plague && cast ? cast->factionSpellDamageBonus : 0);
+	const auto damage = newHorizonsSpellDamage::increased(raw, {raw - listed, 100 * percent});
+	return {damage, damage - listed};
 }
 
 int32_t Mechanics::getFrailtyDefenseLossBasisPoints() const
