@@ -1036,6 +1036,7 @@
 	"SPELL_EFFECTIVENESS" : {},
 	"HELPFUL_SPELLS_STAY" : {},
 	"SPELL_DAMAGE_MENDS_UNDEAD" : {},
+	"SPELL_STREAK_EFFECTIVENESS" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

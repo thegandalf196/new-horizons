@@ -471,6 +471,17 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 				EXPECT_EQ(zombie->getAvailableHealth() + t.swordsman->getAvailableHealth(), others);
 			}
 		}},
+		{"archmage", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), 0, "the first spell");
+			for(int casts = 1; casts <= 11; ++casts)
+			{
+				t.castFreely(casts % 2 ? "core:bless" : "core:haste", t.attackerSideHero, t.swordsman);
+				t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), std::min(50, 5 * casts), "after earlier spells");
+			}
+			t.expectPercent(id, t.healed("core:resurrection"), 50, "healing");
+		}},
 	};
 	return result;
 }
@@ -485,7 +496,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier", "archdruid", "hexweaver", "gravecaller"),
+	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

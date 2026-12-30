@@ -800,7 +800,6 @@
 			"new-horizons:marshal",
 			"new-horizons:grovekeeper",
 			"new-horizons:swordmage",
-			"new-horizons:archmage",
 			"new-horizons:warlord",
 			"new-horizons:warsinger",
 			"new-horizons:scalelord",
@@ -978,9 +977,12 @@
 					"nameTextId": "new-horizons.championClass.archmage.name",
 					"descriptionTextId": "new-horizons.championClass.archmage.description",
 					"icon": "NH_champion_archmage",
-					"values": {
-						"step": 5,
-						"limit": 50
+					"bonuses": {
+						"step": {
+							"type": "SPELL_STREAK_EFFECTIVENESS",
+							"val": 5,
+							"addInfo": 50
+						}
 					}
 				},
 				{

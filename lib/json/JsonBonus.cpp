@@ -186,6 +186,7 @@ static TBonusParametersPtr loadBonusAddInfo(BonusType type, const JsonNode & val
 		case BonusType::FIRST_SPELL_POWER:
 		case BonusType::EXECUTION_DREAD:
 		case BonusType::WOUNDED_STACKS_MENDING:
+		case BonusType::SPELL_STREAK_EFFECTIVENESS:
 		case BonusType::LENT_PERK:
 		case BonusType::SMALL_LOSSES_RETURN:
 			// 1 number

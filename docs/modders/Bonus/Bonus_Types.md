@@ -983,6 +983,13 @@ A share of the damage that the spells of the affected hero deal to enemies retur
 
 - val: share of the damage in percent
 
+### SPELL_STREAK_EFFECTIVENESS
+
+Each spell that the affected hero casts makes the later spells of the same battle more effective
+
+- val: additional effectiveness for each spell cast before, in percent
+- addInfo: the most that all spells together add, in percent
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

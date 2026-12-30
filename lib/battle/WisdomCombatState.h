@@ -20,6 +20,13 @@ struct DLL_LINKAGE WisdomCombatState
 		const auto found = completedCasts.find(spell);
 		return found == completedCasts.end() ? 0 : found->second;
 	}
+	uint64_t castsTogether() const
+	{
+		uint64_t result = 0;
+		for(const auto & [spell, count] : completedCasts)
+			result += count;
+		return result;
+	}
 	int32_t momentumBonusPercent(int32_t round) const
 	{
 		return lastCastRound >= 0 && (round == lastCastRound || static_cast<int64_t>(round) == static_cast<int64_t>(lastCastRound) + 1)

@@ -48,6 +48,7 @@ TEST_F(MetamagicDoubleCastTest, FollowUpIsAcceptedCountedAndOffersNoThirdSpell)
 	EXPECT_EQ(state().usesSpent, 1);
 	EXPECT_EQ(state().completedDoubleCasts, 1);
 	EXPECT_EQ(metamagicDoubleCast::remainingUses(attackerSideHero, state()), 2);
+	EXPECT_EQ(battle()->getWisdomCombatState(ATTACKER).castsTogether(), 2) << "the Archmage counts both";
 	EXPECT_FALSE(cast(SpellID::SLOW));
 	EXPECT_EQ(state().usesSpent, 1);
 }

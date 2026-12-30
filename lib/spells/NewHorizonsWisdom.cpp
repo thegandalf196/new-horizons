@@ -6,6 +6,9 @@
 #include "HeroSpellCastContext.h"
 #include "SpellCostDiscount.h"
 #include "../battle/IBattleState.h"
+#include "../bonuses/BonusList.h"
+#include "../bonuses/BonusParameters.h"
+#include "../bonuses/BonusSelector.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../ResourceSet.h"
@@ -15,6 +18,15 @@ namespace newHorizonsWisdom
 namespace
 {
 constexpr int64_t MANA_CONSERVATION_MAXIMUM = 10;
+
+int32_t streakPercent(const CGHeroInstance & hero, const WisdomCombatState & state)
+{
+	const auto streak = hero.getFirstBonus(Selector::type()(BonusType::SPELL_STREAK_EFFECTIVENESS));
+	if(!streak || !streak->parameters || streak->val <= 0)
+		return 0;
+	const auto most = static_cast<uint64_t>(std::max(0, streak->parameters->toNumber()));
+	return static_cast<int32_t>(std::min(most, std::min<uint64_t>(state.castsTogether(), most) * streak->val));
+}
 }
 
 int32_t familiarityCost(int32_t ordinary, uint32_t prior)
@@ -36,7 +48,7 @@ int32_t effectivenessBonusPercent(const CGHeroInstance * hero, const IBattleInfo
 		bonus += 25;
 	if(archmagePenetrationPercent(hero, battle.getMagicRules(), spell))
 		bonus += 20;
-	return bonus + constantEffectivenessPercent(*hero, spell);
+	return bonus + streakPercent(*hero, state) + constantEffectivenessPercent(*hero, spell);
 }
 int32_t constantEffectivenessPercent(const CGHeroInstance & hero, SpellID spell)
 {

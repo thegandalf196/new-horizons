@@ -85,6 +85,8 @@ inline double worthToHero(const Bonus & bonus, const CGHeroInstance & hero)
 	case BonusType::SPELL_DAMAGE_MENDS_UNDEAD:
 		return knows(damages) && std::ranges::any_of(hero.Slots(), [](const auto & slot) { return slot.second->hasBonusOfType(BonusType::UNDEAD); })
 			? bonus.val * 0.4 : 0;
+	case BonusType::SPELL_STREAK_EFFECTIVENESS: // the third spell of a battle is a usual one
+		return knows([](const CSpell &) { return true; }) ? bonus.val : 0;
 	default:
 		return 0;
 	}
