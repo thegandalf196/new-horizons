@@ -533,7 +533,7 @@ TEST_F(HorizonsThreats, beatingAHeroThatCouldTakeATownIsAGoalOfItsOwn)
 	scenario.size(72, false).playerActive(red).playerActive(blue)
 		.town({20, 20, 0}, FactionID::CASTLE, red).townGarrison({})
 		.hero({14, 26, 0}, HeroTypeID(2), red).heroGarrison({{CreatureID::ARCHER, 300}})
-		.hero({28, 20, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 60}})
+		.hero({28, 20, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 40}})
 		.hero({60, 60, 0}, HeroTypeID(3), blue).heroGarrison({{CreatureID::ARCHER, 60}});
 	startWithMap(std::move(scenario));
 	revealMap(red);

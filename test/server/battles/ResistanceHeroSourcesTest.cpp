@@ -75,7 +75,7 @@ TEST_F(ResistanceHeroSourcesTest, HoldTheLineAndArmorerOfARealHeroAreSourcesUnde
 	startGame();
 	strip(attackerSideHero);
 	strip(defenderSideHero);
-	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 1, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	beginCombat();
 	auto * held = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(leftHex), 100);
