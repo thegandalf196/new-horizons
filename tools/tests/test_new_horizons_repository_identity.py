@@ -15,6 +15,7 @@ GATES = {
     'new-horizons-windows-notices.yml': REPOSITORY + BETA,
     'new-horizons-windows-tests.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/heads/ci/'))",
     'new-horizons-windows.yml': REPOSITORY + "(" + BETA + " || startsWith(github.ref, 'refs/tags/v') || "
+        "(github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/ci/')) || "
         "(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/performance/quick-combat-and-ci'))",
 }
 
