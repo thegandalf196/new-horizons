@@ -341,9 +341,10 @@ TEST_F(SmallAttributesTest, WithoutKnowledgeThereIsNoManaAndWithoutSpellPowerNoP
 }
 
 /// The points of a specialty by levels are no bonus of the hero, and its creatures receive them all the same.
-TEST_F(SmallAttributesTest, ASpecialtyByLevelsReachesTheCreatures)
+TEST_F(PlacedExperienceTest, ASpecialtyByLevelsReachesTheCreatures)
 {
-	auto * hero = prepare("core:terek", std::array<uint8_t, 4>{3, 2, 1, 1}, PlayerColor(0), 20);
+	asJsonMap = true;
+	auto * hero = prepare("core:terek", std::array<uint8_t, 4>{3, 2, 1, 1}, PlayerColor::NEUTRAL, 20);
 	ASSERT_NE(hero, nullptr);
 	ASSERT_EQ(hero->level, 20);
 	hero->clearSlots();

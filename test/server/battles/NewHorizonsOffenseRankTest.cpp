@@ -148,17 +148,17 @@ TEST_F(NewHorizonsOffenseRankTest, RetaliationEstimateUsesDefendersOffenseRank)
 	EXPECT_EQ(retaliationExpert.damage.max, retaliationBase.damage.max * 130 / 100);
 }
 
-TEST_F(NewHorizonsOffenseRankTest, ExpandedPrimaryAttackDoesNotLeakIntoOrdinaryCreatureDamage)
+TEST_F(NewHorizonsOffenseRankTest, AHeroAttackPointGivesCreaturesFivePercentDamage)
 {
 	prepare();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 100);
 	attackerSideHero->setSecSkillLevel(offense(), 0, ChangeValueMode::ABSOLUTE);
 	const auto before = battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, 0, false)).damage;
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 500, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
 	const auto after = battle()->calculateDmgRange(BattleAttackInfo(attacker, defender, 0, false)).damage;
-	EXPECT_EQ(after.min, before.min);
-	EXPECT_EQ(after.max, before.max);
+	EXPECT_NEAR(after.min, before.min * 1.5, 1);
+	EXPECT_NEAR(after.max, before.max * 1.5, 1);
 }
 
 

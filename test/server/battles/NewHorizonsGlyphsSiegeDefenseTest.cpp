@@ -215,9 +215,10 @@ TEST_F(NewHorizonsGlyphsSiegeDefenseTest, BuiltGlyphsGrantTwentyDefenseOnlyToDef
 	});
 	ASSERT_FALSE(defenderPikemen.empty());
 	ASSERT_FALSE(attackerPikemen.empty());
-	EXPECT_EQ(defenderPikemen.front()->getDefense(false), attackerPikemen.front()->getDefense(false))
-		<< "Glyphs modifies the defending hero, not the ordinary creature Defense stat";
-	EXPECT_TRUE(defenderPikemen.front()->getBonuses(Selector::source(BonusSource::TOWN_STRUCTURE, source))->empty());
+	EXPECT_EQ(defenderPikemen.front()->getDefense(false) - defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE),
+		attackerPikemen.front()->getDefense(false) - attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE))
+		<< "Creatures receive the Glyphs' points once, as part of the hero's Defense";
+	EXPECT_EQ(defenderPikemen.front()->getBonuses(Selector::source(BonusSource::TOWN_STRUCTURE, source))->size(), 1u);
 
 	ASSERT_NO_FATAL_FAILURE(acceptBattleResult());
 	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), defenderDefense);

@@ -1842,7 +1842,7 @@ TEST_F(NewHorizonsCapabilityStateTest, HypotheticalExchangeBudgetUsesProjectedAr
 	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), remaining);
 }
 
-TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotExpandedAttackOrHeroLevel)
+TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotHeroAttackOrLevel)
 {
 	prepareCommands();
 	auto * ours = addStack(BattleSide::ATTACKER, CreatureID::BALLISTA, BattleHex(70), 1);
@@ -1851,7 +1851,9 @@ TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotExpandedAt
 	attackerSideHero->setSecSkillLevel(SecondarySkill::ARTILLERY, 0, ChangeValueMode::ABSOLUTE);
 	const auto untrained = damage();
 	ASSERT_GT(untrained.min, 0);
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 500, ChangeValueMode::ABSOLUTE);
+	// The machine has its hero's Attack like every creature; against as much Defense nothing else of it may show.
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 20, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->level = 20;
 	EXPECT_EQ(damage().min, untrained.min);
 	EXPECT_EQ(damage().max, untrained.max);
@@ -2331,7 +2333,7 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
 	const auto plain = damage();
 	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(damage(), plain * 3 / 2); // 5% for each point of advantage
+	EXPECT_NEAR(damage(), plain * 1.5, 1); // 5% for each point of advantage
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 	const auto before = damage();
 	EXPECT_EQ(before, plain);

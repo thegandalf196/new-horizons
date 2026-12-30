@@ -45,8 +45,8 @@ TEST_F(HeroAttributesOfCreaturesTest, AMagicHeroWithoutAttackAndDefenseChangesNo
 	prepareCommands();
 	ASSERT_TRUE(attackerSideHero->usesPrimaryGrowth());
 	setAttributes(attackerSideHero, 0, 0, 12, 15);
-	auto * archers = addStack(BattleSide::ATTACKER, creatureByName("archer"), BattleHex(70), 100);
-	expectAdded(*archers, 0, 0);
+	auto * shooters = addStack(BattleSide::ATTACKER, creatureByName("masterGremlin"), BattleHex(70), 100);
+	expectAdded(*shooters, 0, 0);
 	EXPECT_DOUBLE_EQ(attackerSideHero->getArmyAttributeStrength(), 1.0);
 }
 
@@ -54,9 +54,9 @@ TEST_F(HeroAttributesOfCreaturesTest, AMightHeroAddsItsPointsToEveryCreatureOfTh
 {
 	prepareCommands();
 	setAttributes(attackerSideHero, 6, 4);
-	auto * archers = addStack(BattleSide::ATTACKER, creatureByName("archer"), BattleHex(70), 100);
-	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("archer"), BattleHex(71), 100);
-	expectAdded(*archers, 6, 4);
+	auto * shooters = addStack(BattleSide::ATTACKER, creatureByName("masterGremlin"), BattleHex(70), 100);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("masterGremlin"), BattleHex(71), 100);
+	expectAdded(*shooters, 6, 4);
 	expectAdded(*enemy, 0, 0);
 	for(const auto * placed : battle()->battleGetStacksIf([](const CStack * unit) { return unit->unitSlot() == SlotID(0); }))
 		expectAdded(*placed, placed->unitSide() == BattleSide::ATTACKER ? 6 : 0, placed->unitSide() == BattleSide::ATTACKER ? 4 : 0);
@@ -64,32 +64,33 @@ TEST_F(HeroAttributesOfCreaturesTest, AMightHeroAddsItsPointsToEveryCreatureOfTh
 
 	// The hero's points work live, in the damage as in the shown numbers.
 	setAttributes(attackerSideHero, 0, 0);
-	const auto plainDealt = damage(archers, enemy);
-	const auto plainTaken = damage(enemy, archers);
+	const auto plainDealt = damage(shooters, enemy);
+	const auto plainTaken = damage(enemy, shooters);
 	setAttributes(attackerSideHero, 10, 10);
-	EXPECT_GT(damage(archers, enemy), plainDealt);
-	EXPECT_LT(damage(enemy, archers), plainTaken);
+	EXPECT_GT(damage(shooters, enemy), plainDealt);
+	EXPECT_LT(damage(enemy, shooters), plainTaken);
 	setAttributes(defenderSideHero, 10, 10);
-	EXPECT_EQ(damage(archers, enemy), plainDealt) << "Equal heroes cancel out";
-	EXPECT_EQ(damage(enemy, archers), plainTaken);
+	EXPECT_EQ(damage(shooters, enemy), plainDealt) << "Equal heroes cancel out";
+	EXPECT_EQ(damage(enemy, shooters), plainTaken);
 }
 
 TEST_F(HeroAttributesOfCreaturesTest, AnArtifactAndACreatureSpecialtyCountOnce)
 {
 	startGame();
 	setAttributes(attackerSideHero, 3, 2);
-	const int attack = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
-	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:centaurAxe")), ArtifactPosition::RIGHT_HAND);
-	const int withAxe = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
-	ASSERT_GT(withAxe, attack);
-	expectAdded(*attackerSideHero->getStackPtr(SlotID(0)), withAxe, 2);
+	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:titansGladius")), ArtifactPosition::RIGHT_HAND);
+	const int withBlade = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
+	const int defense = attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
+	ASSERT_GT(withBlade, 3);
+	ASSERT_LT(defense, 2);
+	expectAdded(*attackerSideHero->getStackPtr(SlotID(0)), withBlade, defense);
 
 	auto specialty = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL, BonusSource::HERO_SPECIAL,
 		5, BonusSourceID(attackerSideHero->getHeroTypeID()), BonusSubtypeID(PrimarySkill::ATTACK));
 	specialty->limiter = std::make_shared<CCreatureTypeLimiter>(*CreatureID(0).toCreature(), true);
 	attackerSideHero->addNewBonus(specialty);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), withAxe);
-	expectAdded(*attackerSideHero->getStackPtr(SlotID(0)), withAxe + 5, 2);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), withBlade);
+	expectAdded(*attackerSideHero->getStackPtr(SlotID(0)), withBlade + 5, defense);
 }
 
 TEST_F(HeroAttributesOfCreaturesTest, TheStrengthEstimateFollowsTheSamePoints)

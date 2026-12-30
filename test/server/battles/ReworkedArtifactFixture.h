@@ -40,7 +40,8 @@ protected:
 	{
 		startGame();
 		for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
-			attackerSideHero->setPrimarySkill(skill, 100, ChangeValueMode::ABSOLUTE);
+			for(auto * hero : {attackerSideHero, defenderSideHero}) // creatures receive these, so both sides get the same
+				hero->setPrimarySkill(skill, 100, ChangeValueMode::ABSOLUTE);
 		for(const auto skill : {PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE})
 			attackerSideHero->setPrimarySkill(skill, 100, ChangeValueMode::ABSOLUTE);
 		attackBefore = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);

@@ -94,7 +94,9 @@ TEST_F(ReworkedArtifactsTest, SwordOfHellfireBurnsHotter)
 	EXPECT_EQ(spellDamage("core:fireball", attackerSideHero, theirs), 1150);
 	EXPECT_EQ(spellDamage("core:iceBolt", attackerSideHero, theirs), 1000);
 	EXPECT_EQ(spellDamage("core:fireball", defenderSideHero, theirs), 1000);
-	EXPECT_EQ(damage(ours, theirs), damage(theirs, ours));
+	EXPECT_EQ(ours->getAttack(false), theirs->getAttack(false) + 2);
+	defenderSideHero->setPrimarySkill(PrimarySkill::ATTACK, 102, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(damage(ours, theirs), damage(theirs, ours)) << "The sword gives creatures nothing but the hero's Attack";
 }
 
 TEST_F(ReworkedArtifactsTest, DwarvenShieldProtectsWhoDefends)
@@ -161,6 +163,8 @@ TEST_F(ReworkedArtifactsTest, SentinelsShieldTakesAPointOfAttack)
 	EXPECT_EQ(attackBefore, 100);
 	EXPECT_EQ(gainedAttack(), -1);
 	EXPECT_EQ(gainedDefense(), 0);
+	EXPECT_EQ(ours->getAttack(false), theirs->getAttack(false) - 1);
+	defenderSideHero->setPrimarySkill(PrimarySkill::ATTACK, 99, ChangeValueMode::ABSOLUTE);
 	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -10, 0.5);
 	EXPECT_NEAR(percentMore(damage(theirs, ours, true), damage(ours, theirs, true)), -10, 0.5);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:swordOfHellfire")), ArtifactPosition::RIGHT_HAND);

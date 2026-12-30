@@ -54,6 +54,9 @@ protected:
 		gameHandler = std::make_shared<CGameHandler>(server, gameState());
 		attackerSideHero = findHeroByOwner(PlayerColor(0));
 		defenderSideHero = findHeroByOwner(PlayerColor(1));
+		for(auto * side : {attackerSideHero, defenderSideHero}) // only the specialty may change a creature here
+			for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
+				side->setPrimarySkill(skill, 0, ChangeValueMode::ABSOLUTE);
 		startBattle();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
@@ -392,7 +395,7 @@ TEST_F(PassiveSpecialtyTest, OrdinaryGalthranWorldLoadPreservesSkeletonDefenseAn
 			EXPECT_EQ(stack->getCount(), 60);
 			EXPECT_EQ(stack->getCreatureID(), creatureByName(slot == SlotID(0) ? "core:skeleton" : "core:skeletonWarrior"));
 			const auto initial = creatureDefensePresentation::query(*stack, false);
-			EXPECT_EQ(initial.general, slot == SlotID(0) ? 4 : 6);
+			EXPECT_EQ(initial.general, (slot == SlotID(0) ? 4 : 6) + hero->getPrimSkillLevel(PrimarySkill::DEFENSE));
 			EXPECT_EQ(initial.physical, initial.general + 6);
 			hero->setStackCount(slot, 59);
 			EXPECT_EQ(stack->valOfBonuses(BonusType::PHYSICAL_DEFENSE), 5);
