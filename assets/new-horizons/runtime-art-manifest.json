@@ -64546,13 +64546,13 @@
       "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/archmagi-portrait-foreground-58x64.png"
     },
     {
-      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
+      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; 32px crop corrected 2026-12-30 at the owner's request",
       "family": "magi-and-archmagi",
       "origin": "selected-supplied-or-modified-composite",
       "resource": "SPRITES/magi-vcmi-complete/icons/archmagi-small-32.png",
-      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e",
-      "sha256": "0f8aeb18fb8da72387fc9bcf3b9520f0aad3b4a72b60171fe34b8f90b24afe6f",
-      "size": 1638,
+      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; whole-head-crop-2026-12-30",
+      "sha256": "4ac4bbbe9e1397ba7d47d2e8a4812f993f04fe072072023443ac092443a783f7",
+      "size": 2571,
       "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/archmagi-small-32.png"
     },
     {
@@ -64596,13 +64596,13 @@
       "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/magi-portrait-foreground-58x64.png"
     },
     {
-      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
+      "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; 32px crop corrected 2026-12-30 at the owner's request",
       "family": "magi-and-archmagi",
       "origin": "selected-supplied-or-modified-composite",
       "resource": "SPRITES/magi-vcmi-complete/icons/magi-small-32.png",
-      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e",
-      "sha256": "c797dda20793ab990a3aee49e31c58801915140228985611a9f535402bc908b9",
-      "size": 1542,
+      "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; whole-head-crop-2026-12-30",
+      "sha256": "d6adab059c7f421ead5d78a2154808443e97ec184fea7169c04ade49cbea0d0c",
+      "size": 2456,
       "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/magi-small-32.png"
     },
     {

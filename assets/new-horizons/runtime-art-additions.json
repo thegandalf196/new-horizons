@@ -30098,6 +30098,74 @@
         "selectionRecordSha256": "42dc91438ff3b5c0aabaa836b2639dd089d74e1aae564ff5bfbdfae35aeffb5f"
       },
       "approval": "Selected provisional 2026-12-30 by the orchestrator under the owner's delegation; not final: the owner judges it in the playable build."
+    },
+    {
+      "baselineArchiveSha256": "3189e9c3eb9276ad3cb3e5e8fa38134f083ad3aba0ff34ae220cacda9ea4c2c5",
+      "baselineManifestSha256": "36226e29de90e04784b5d8ebc140779dfe95a518502bd59d4c8b8a3a1f6c6cb6",
+      "baselineEntriesSha256": "0864284c84d4f954f3dd34b89a13679bdd26a78478172d7ac4c8f298325745fa",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 8338,
+      "entryCount": 8338,
+      "newArchiveSha256": "d8023fa01cb3cff1e7fe2dcddbb68456e3ecbe8dc5e87d0f63a471cc03be8b3e",
+      "resources": [],
+      "replacedEntries": [
+        {
+          "previous": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
+            "family": "magi-and-archmagi",
+            "origin": "selected-supplied-or-modified-composite",
+            "resource": "SPRITES/magi-vcmi-complete/icons/archmagi-small-32.png",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e",
+            "sha256": "0f8aeb18fb8da72387fc9bcf3b9520f0aad3b4a72b60171fe34b8f90b24afe6f",
+            "size": 1638,
+            "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/archmagi-small-32.png"
+          },
+          "current": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; 32px crop corrected 2026-12-30 at the owner's request",
+            "family": "magi-and-archmagi",
+            "origin": "selected-supplied-or-modified-composite",
+            "resource": "SPRITES/magi-vcmi-complete/icons/archmagi-small-32.png",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; whole-head-crop-2026-12-30",
+            "sha256": "4ac4bbbe9e1397ba7d47d2e8a4812f993f04fe072072023443ac092443a783f7",
+            "size": 2571,
+            "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/archmagi-small-32.png"
+          },
+          "previousPng": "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"
+        },
+        {
+          "previous": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization",
+            "family": "magi-and-archmagi",
+            "origin": "selected-supplied-or-modified-composite",
+            "resource": "SPRITES/magi-vcmi-complete/icons/magi-small-32.png",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e",
+            "sha256": "c797dda20793ab990a3aee49e31c58801915140228985611a9f535402bc908b9",
+            "size": 1542,
+            "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/magi-small-32.png"
+          },
+          "current": {
+            "approval": "user-selected-runtime-art-bundle-2026-10-08; not blanket-original-archive-authorization; 32px crop corrected 2026-12-30 at the owner's request",
+            "family": "magi-and-archmagi",
+            "origin": "selected-supplied-or-modified-composite",
+            "resource": "SPRITES/magi-vcmi-complete/icons/magi-small-32.png",
+            "selection": "pinned-current-runtime-1c720ae7826b8819b6e776d9af2652c79e8f72eb311806189e83ec07eeb3526e; whole-head-crop-2026-12-30",
+            "sha256": "d6adab059c7f421ead5d78a2154808443e97ec184fea7169c04ade49cbea0d0c",
+            "size": 2456,
+            "source": "Mods/new-horizons/Images/magi-vcmi-complete/icons/magi-small-32.png"
+          },
+          "previousPng": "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"
+        }
+      ],
+      "perks": [],
+      "statuses": [],
+      "magiSmallIconCrop": {
+        "family": "magi-and-archmagi",
+        "resources": [
+          "SPRITES/magi-vcmi-complete/icons/archmagi-small-32.png",
+          "SPRITES/magi-vcmi-complete/icons/magi-small-32.png"
+        ],
+        "method": "The approved 58x64 portrait foreground, reduced to show the whole head and turban; no repainting."
+      }
     }
   ]
 }
