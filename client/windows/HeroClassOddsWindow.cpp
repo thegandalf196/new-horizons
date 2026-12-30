@@ -271,7 +271,7 @@ int HeroClassOddsWindow::addAttributes(const HeroClassOdds & odds, int top)
 		// PSKIL42 keeps Knowledge in frame 5; frame 3 is the spell-point orb.
 		elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("PSKIL42"), i == PrimarySkill::KNOWLEDGE ? 5 : i, 0, left + 6, top + 5));
 		elements.push_back(std::make_shared<CLabel>(textLeft, top + 3, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW,
-			GAME->translator().translate("core.priskill", i), textWidth));
+			GAME->translator().translate("new-horizons.hero.classOdds.attribute", i), textWidth));
 		elements.push_back(std::make_shared<CLabel>(textLeft, top + 17, FONT_MEDIUM, ETextAlignment::TOPLEFT, Colors::WHITE, value, textWidth));
 		elements.push_back(std::make_shared<CLabel>(textLeft, top + 34, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
 			start.toString(&GAME->translator()), textWidth));
