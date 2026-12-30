@@ -2,8 +2,15 @@
 
 ## Current save boundary
 
-The current writer uses format **1228**, `NEW_HORIZONS_CHAMPION_CLASSES`, which is also
-the minimum accepted format. The loader refuses every earlier save and asks for a new game.
+The current writer uses format **1229**, `NEW_HORIZONS_MAP_RICHNESS`. The minimum accepted format is
+**1228**, `NEW_HORIZONS_CHAMPION_CLASSES`. The loader refuses every earlier save and asks for a new game.
+
+### Richness of random maps
+
+Format 1229 appends the player's richness choices to `CMapGenOptions`
+([Tournament.md](Tournament.md#richness-of-random-maps)). They are written as names, option to level,
+so a new option or level needs no new format; a name the reader does not know counts as Normal. A save of
+format 1228 reads every option as Normal, and a writer of that format refuses any other level.
 
 ### Champion classes
 

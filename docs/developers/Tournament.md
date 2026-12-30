@@ -67,6 +67,30 @@ The AI does so before it explores toward a town it sees over a border.
 
 The survey `SealedLandsGeneratorTest.DISABLED_Survey` counts refused maps and measures the time.
 
+## Richness of random maps
+
+`rmg::MapRichness` (`lib/rmg/MapRichness.h`) holds what the player wants more or less of. It serves every
+random map; a Tournament setup only starts from other levels (`MapRichness::forTournament()`: many mines,
+near the towns). The table `MapRichness::rows()` lists the options with their levels. The window
+(`client/lobby/MapRichnessWindow.h`), the settings and the saves all read that table, so a new option needs a
+row, its texts under `vcmi.mapRichness` and one place in the generator that asks for it.
+
+- **Mines** multiplies the mines of each zone. Gold grows only at the highest level.
+- **Mines near the town** moves one mine of each rare resource from the neighbouring zones into the start zone
+  and the nearest Gold mine into a neighbour, then places the mines of the start zone around the town. A mine
+  that several start zones could claim stays, and each of them gets one.
+- **Creature dwellings** and **Creature banks** change the chance of their kind when treasures are chosen.
+  An object the template bans stays banned.
+
+`zonesOf()` works out the zones once, before anything is placed. `SealedLands` checks the finished map against
+the same zones, so a map that lacks a promised mine is made again at every level.
+
+Maps are made on one thread (`singleThread` in `config/randomMap.json`). With several threads the order in
+which zones draw from the random generator varied, and the same seed made another map each time.
+
+The surveys `SealedLandsGeneratorTest.DISABLED_Survey` and `DISABLED_OrdinarySurvey` read the levels from
+`NH_SEALED_LANDS_RICHNESS`, a JSON object such as `{"mines":"many"}`.
+
 ## A hero beaten by neutral troops
 
 With `Match::heroesReturn()`, the default, such a hero reappears in the nearest own town that

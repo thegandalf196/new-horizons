@@ -287,6 +287,7 @@ set(test_SRCS
 		../client/replay/PreparedClientWorldReplay.cpp
 		../client/replay/PreparedConsumedBattleReply.cpp
 		rmg/NewHorizonsRandomScrollTest.cpp
+		rmg/MapRichnessTest.cpp
 		rmg/SealedLandsTest.cpp
  		StdInc.cpp
  		main.cpp

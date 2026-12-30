@@ -10,6 +10,8 @@
 #include "../../lib/callback/EditorCallback.h"
 #include "../../lib/callback/GameRandomizer.h"
 #include "../../lib/filesystem/CMemoryBuffer.h"
+#include "../../lib/filesystem/CZipLoader.h"
+#include "../../lib/filesystem/MinizipExtensions.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjectConstructors/AObjectTypeHandler.h"
@@ -56,13 +58,14 @@ const CRmgTemplate * templateNamed(const std::string & name)
 	return nullptr;
 }
 
-void setUp(CMapGenOptions & options, const std::string & name, int size)
+void setUp(CMapGenOptions & options, const std::string & name, int size, const rmg::MapRichness & richness = rmg::MapRichness::forTournament())
 {
 	options.setWidth(size);
 	options.setHeight(size);
 	options.setHumanOrCpuPlayerCount(2);
 	options.setCompOnlyPlayerCount(0);
 	options.setSealedLands(true);
+	options.setRichness(richness);
 	options.setMapTemplate(templateNamed(name));
 }
 
@@ -73,15 +76,35 @@ struct Generated
 	int attempts = 0;
 };
 
-Generated generate(const std::string & name, int size, int seed)
+Generated generate(const std::string & name, int size, int seed, const rmg::MapRichness & richness = rmg::MapRichness::forTournament())
 {
 	CMapGenOptions options;
-	setUp(options, name, size);
+	setUp(options, name, size, richness);
 	Generated result;
 	CMapGenerator generator(options, result.callback.get(), seed);
 	result.map = generator.generate();
 	result.callback->setMap(result.map.get());
 	result.attempts = generator.getAttempts();
+	return result;
+}
+
+/// Everything a saved map holds, file by file: its terrain and each object with all its contents.
+std::map<std::string, std::string> savedParts(Generated & made)
+{
+	CMemoryBuffer bytes;
+	{
+		CMapSaverJson saver(&bytes);
+		saver.saveMap(made.map);
+	}
+	bytes.seek(0);
+	const CZipLoader archive("", "_", std::make_shared<CProxyROIOApi>(&bytes));
+	std::map<std::string, std::string> result;
+	for(const auto & file : archive.getFilteredFiles([](const ResourcePath &) { return true; }))
+	{
+		const auto content = archive.load(file)->readAll();
+		result[file.getName()] = std::string(reinterpret_cast<const char *>(content.first.get()), content.second);
+	}
+	result.erase("HEADER"); // names the time at which the map was made
 	return result;
 }
 
@@ -155,6 +178,21 @@ void expectSealed(const CMap & map)
 	for(const auto * object : map.getObjects())
 		EXPECT_TRUE(object->ID != Obj::OBELISK && object->ID != Obj::PRISON && object->ID != Obj::CARTOGRAPHER)
 			<< object->getObjectNameTextID();
+}
+
+/// The choices of a survey that is run by hand.
+rmg::MapRichness surveyedRichness()
+{
+	const char * chosen = std::getenv("NH_SEALED_LANDS_RICHNESS");
+	if(!chosen)
+		return rmg::MapRichness::forTournament();
+	const std::string text(chosen);
+	JsonNode stored;
+	stored["richness"] = JsonNode(text.data(), text.size(), "NH_SEALED_LANDS_RICHNESS");
+	rmg::MapRichness result;
+	JsonDeserializer reader(nullptr, stored);
+	reader.serializeStruct("richness", result);
+	return result;
 }
 
 class SealedLandsGeneratorTest : public vcmiTestData::OriginalDataTest {};
@@ -326,9 +364,15 @@ TEST_F(SealedLandsGeneratorTest, EveryTemplateMakesTwoLandsThatNothingJoins)
 
 TEST_F(SealedLandsGeneratorTest, TheSameSeedMakesTheSameMap)
 {
-	const auto first = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 99);
-	const auto second = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 99);
+	auto first = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 99);
+	auto second = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 99);
 	EXPECT_EQ(first.attempts, second.attempts);
+	const auto parts = savedParts(first);
+	ASSERT_TRUE(parts.contains("OBJECTS"));
+	EXPECT_GT(parts.at("OBJECTS").size(), 1000);
+	EXPECT_TRUE(parts == savedParts(second)) << "an object or a tile differs";
+	auto other = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 100);
+	EXPECT_FALSE(parts == savedParts(other));
 	EXPECT_EQ(first.map->getProtectedAdventureMobilityTiles(), second.map->getProtectedAdventureMobilityTiles());
 }
 
@@ -485,12 +529,14 @@ TEST_F(SealedLandsGeneratorTest, FlyAndDimensionDoorStopAtTheBorder)
 }
 
 /// Run by hand: how often a map is refused, and how long one takes.
+/// NH_SEALED_LANDS_RICHNESS is a JSON object like {"mines":"many"}, without it the Tournament default counts.
 /// NH_SEALED_LANDS_SEEDS sets the maps per template and size, NH_SEALED_LANDS_OUTPUT a folder that keeps them.
 TEST_F(SealedLandsGeneratorTest, DISABLED_Survey)
 {
 	const char * wanted = std::getenv("NH_SEALED_LANDS_SEEDS");
 	const char * folder = std::getenv("NH_SEALED_LANDS_OUTPUT");
 	const int seeds = wanted ? std::atoi(wanted) : 40;
+	const auto richness = surveyedRichness();
 	for(const auto & [name, size] : OFFERED)
 	{
 		int again = 0, attempts = 0, most = 0, failed = 0;
@@ -500,7 +546,7 @@ TEST_F(SealedLandsGeneratorTest, DISABLED_Survey)
 			const auto begin = std::chrono::steady_clock::now();
 			try
 			{
-				auto made = generate(name, size, seed * 7919 + size);
+				auto made = generate(name, size, seed * 7919 + size, richness);
 				seconds.push_back(std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count());
 				again += made.attempts > 1;
 				attempts += made.attempts;
@@ -521,6 +567,55 @@ TEST_F(SealedLandsGeneratorTest, DISABLED_Survey)
 		std::cout << "SURVEY " << name << " " << size << ": maps " << seconds.size() << ", failed " << failed << ", made again " << again
 			<< ", attempts " << attempts << ", most " << most << ", seconds median " << seconds[seconds.size() / 2] << ", longest " << seconds.back() << std::endl;
 	}
+}
+
+/// Run by hand like the survey above, on the ordinary templates that make a map of 108 x 108 for two to four players.
+TEST_F(SealedLandsGeneratorTest, DISABLED_OrdinarySurvey)
+{
+	const char * wanted = std::getenv("NH_SEALED_LANDS_SEEDS");
+	const char * folder = std::getenv("NH_SEALED_LANDS_OUTPUT");
+	const int seeds = wanted ? std::atoi(wanted) : 3;
+	const auto richness = surveyedRichness();
+	int made = 0;
+	for(const auto * candidate : LIBRARY->tplh->getTemplates())
+	{
+		const int3 size(CMapHeader::MAP_SIZE_LARGE, CMapHeader::MAP_SIZE_LARGE, 1);
+		if(candidate->hasSealedLands() || !candidate->matchesSize(size))
+			continue;
+		CMapGenOptions options;
+		options.setWidth(size.x);
+		options.setHeight(size.y);
+		options.setLevels(1);
+		options.setHumanOrCpuPlayerCount(*candidate->getPlayers().getNumbers().begin());
+		options.setCompOnlyPlayerCount(0);
+		options.setRichness(richness);
+		options.setMapTemplate(candidate);
+		size_t promised = 0;
+		for(const auto & [id, zone] : richness.zonesOf(*candidate))
+			for(const auto & [resource, count] : zone.getMinesInfo())
+				promised += count;
+		for(int seed = 1; seed <= seeds; ++seed)
+		{
+			const auto begin = std::chrono::steady_clock::now();
+			try
+			{
+				EditorCallback callback(nullptr);
+				CMapGenerator generator(options, &callback, seed * 7919);
+				auto map = generator.generate();
+				callback.setMap(map.get());
+				++made;
+				std::cout << "ORDINARY " << candidate->getName() << " seed " << seed << ": mines " << map->getObjects<CGMine>().size() << " of " << promised
+					<< ", seconds " << std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count() << std::endl;
+				if(folder)
+					CMapService().saveMap(map, boost::filesystem::path(folder) / ("ordinary-" + std::to_string(made) + ".vmap"));
+			}
+			catch(const std::exception & e)
+			{
+				std::cout << "ORDINARY failed " << candidate->getName() << " seed " << seed << ": " << e.what() << std::endl;
+			}
+		}
+	}
+	EXPECT_GT(made, 0);
 }
 
 TEST_F(SealedLandsCheckTest, AWalledBorderWithItsBarrierPasses)
