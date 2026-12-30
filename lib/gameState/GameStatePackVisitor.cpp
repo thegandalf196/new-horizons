@@ -2455,7 +2455,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 					throw std::runtime_error("Order Luck proc differs from accepted draw");
 				expected->heroLuck = luck;
 			}
-			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			HeroActionAllowanceState projected;
 			if(newHorizonsHeroLuck::projectOrderAllowance(*battleContext, pack.ba.side, *expected,
 				pack.doubleCommandState ? &*pack.doubleCommandState : nullptr, projected))
@@ -2496,7 +2496,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		if(previousDoubleCommand.orderPending())
 		{
 			const auto firstOrder = battleContext->getHeroOrderState(pack.ba.side, previousDoubleCommand.firstOrder);
-			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			if(!battleContext->battleHasPendingDoubleCommand(pack.ba.side) || !firstOrder
 				|| firstOrder->issuedRound != previousDoubleCommand.issuedRound
 				|| pack.ba.command == previousDoubleCommand.firstOrder
@@ -2506,7 +2506,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		}
 		else if(pack.doubleCommandState)
 		{
-			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			const auto * anchor = battleContext->battleActiveUnit();
 			if(!selected || selected->allowance != HeroActionAllowanceState::AllowanceKind::HERO
 				|| !anchor || !pack.orderState)
@@ -2558,7 +2558,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		auto nextAllowances = side.heroActionAllowances;
 		if(sharedActionBudget)
 		{
-			const auto selected = commandBattle->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = commandBattle->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			if(!selected)
 				throw std::runtime_error("Accepted Order has no eligible action allowance");
 			if(acceptedPreCombatOrderState

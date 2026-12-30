@@ -412,7 +412,7 @@ bool CBattleInfoCallback::battleHeroCommandCommonAvailable(BattleSide side, Hero
 		return false;
 	if(battleUsesHeroCommands())
 	{
-		const auto selected = battleGetOrderActionAllowance(side);
+		const auto selected = battleGetOrderActionAllowance(side, command);
 		if(!selected || (preCombatOrder.orderPending()
 			&& selected->source != HeroActionAllowanceState::GrantSource::BATTLE_PLAN))
 			return false;
@@ -2312,7 +2312,7 @@ SpellEffectValUptr CBattleInfoCallback::getSpellEffectValue(
 
 DamageEstimation CBattleInfoCallback::estimateSpellLikeAttackDamage(const battle::Unit * shooter,
 																	const CSpell * spell,
-																	const BattleHex & aimHex) const
+																	const BattleHex & aimHex, int enchantedPercent) const
 {
 	RETURN_IF_NOT_BATTLE({});
 	if(!spell || !shooter || !aimHex.isValid())
@@ -2337,6 +2337,7 @@ DamageEstimation CBattleInfoCallback::estimateSpellLikeAttackDamage(const battle
 	{
 		BattleAttackInfo bai(shooter, u, 0, true);
 		bai.physicalDamage = false;
+		bai.enchantedDamagePercent = enchantedPercent;
 		bai.secondaryAttack = !primary || primary->unitId() != u->unitId();
 		DamageEstimation de = calculateDmgRange(bai);
 

@@ -49,7 +49,9 @@ void HeroActionAllowanceState::Grant::validateShape() const
 			&& ((allowance != AllowanceKind::SPELL && allowance != AllowanceKind::ORDER)
 				|| expiryRound != grantedRound))
 		|| (source == GrantSource::METAMAGIC_DOUBLE_CAST
-			&& (allowance != AllowanceKind::SPELL || expiryRound != grantedRound)))
+			&& (allowance != AllowanceKind::SPELL || expiryRound != grantedRound))
+		|| (source == GrantSource::CHAMPION_CLASS
+			&& (allowance != AllowanceKind::ORDER || expiryRound != grantedRound)))
 		throw std::runtime_error("Invalid Hero Action allowance grant shape");
 }
 

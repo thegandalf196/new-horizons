@@ -61,6 +61,7 @@ struct DLL_LINKAGE BattleAttackInfo
 	int cleaveDamagePercent = 0; // Independent final multiplier for an automatic Cleave strike.
 	/// Accepted ordinary Dread Cavalry action output; ephemeral, not a save field.
 	int dreadCavalryDamagePercent = 100;
+	int enchantedDamagePercent = 0; ///< What an enchanted attack adds (EnchantedAttack.h); never set on an answer.
 	int relentlessAssaultDamagePercent = 0; // Side-chain additive bonus for this physical attack action.
 	/// Separate damage coefficient for an explicitly reduced-strength ranged
 	/// attack (Skirmisher, Counterfire or Battlecraft Overwatch).

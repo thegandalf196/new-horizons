@@ -1313,7 +1313,14 @@ void BattleInfo::nextRound()
 		if(spellResponse.hasState() && !spellResponse.isReadyAt(round))
 			spellResponse = {};
 		if(heroCommands::enabled(heroCommandRules))
-			sides.at(side).heroActionAllowances.resetForRound(round);
+		{
+			auto & allowances = sides.at(side).heroActionAllowances;
+			allowances.resetForRound(round);
+			if(const auto * hero = getSideHero(side))
+				for(int free = hero->valOfBonuses(BonusType::FREE_ORDERS); free > 0; --free)
+					allowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::ORDER,
+						HeroActionAllowanceState::GrantSource::CHAMPION_CLASS, round);
+		}
 	}
 	metamagicDoubleCast::startRound(*this, round);
 

@@ -796,11 +796,7 @@
 	"championClasses": {
 		"version": 1,
 		"level": 15,
-		"notImplemented": [
-			"new-horizons:marshal",
-			"new-horizons:grovekeeper",
-			"new-horizons:swordmage"
-		],
+		"notImplemented": [],
 		"classes": {
 			"core:knight": [
 				{
@@ -808,8 +804,11 @@
 					"nameTextId": "new-horizons.championClass.marshal.name",
 					"descriptionTextId": "new-horizons.championClass.marshal.description",
 					"icon": "NH_champion_marshal",
-					"values": {
-						"orders": 1
+					"bonuses": {
+						"orders": {
+							"type": "FREE_ORDERS",
+							"val": 1
+						}
 					}
 				},
 				{
@@ -932,8 +931,11 @@
 					"nameTextId": "new-horizons.championClass.grovekeeper.name",
 					"descriptionTextId": "new-horizons.championClass.grovekeeper.description",
 					"icon": "NH_champion_grovekeeper",
-					"values": {
-						"rounds": 1
+					"bonuses": {
+						"rounds": {
+							"type": "ROUND_ENTANGLE",
+							"val": 1
+						}
 					}
 				}
 			],
@@ -943,8 +945,11 @@
 					"nameTextId": "new-horizons.championClass.swordmage.name",
 					"descriptionTextId": "new-horizons.championClass.swordmage.description",
 					"icon": "NH_champion_swordmage",
-					"values": {
-						"damage": 20
+					"bonuses": {
+						"damage": {
+							"type": "ENCHANTED_ATTACK",
+							"val": 20
+						}
 					}
 				},
 				{

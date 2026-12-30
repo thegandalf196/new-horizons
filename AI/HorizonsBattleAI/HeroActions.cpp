@@ -37,6 +37,10 @@ struct Offer
 	double score = 0;
 	const std::set<HeroCommand> * refusedOrders = nullptr;
 	horizonsCombat::DecisionCensus * census = nullptr;
+	/// Orders that cost nothing compete only with each other, and any gain is enough.
+	bool ordersAreFree = false;
+	std::optional<BattleAction> bestFreeOrder;
+	double freeOrderScore = 0;
 
 	void consider(BattleAction action, double value)
 	{
@@ -44,6 +48,15 @@ struct Offer
 			return;
 		if(census)
 			census->scored(action, value);
+		if(ordersAreFree && action.actionType == EActionType::HERO_COMMAND && !heroCommands::isStance(action.command))
+		{
+			if(value > freeOrderScore)
+			{
+				freeOrderScore = value;
+				bestFreeOrder = std::move(action);
+			}
+			return;
+		}
 		if(value > score)
 		{
 			score = value;
@@ -219,12 +232,17 @@ double sacrificeValue(const CPlayerBattleCallback & battle, const CStack & actor
 /// The value of one Mana beside the value a cast wins. Keeping a small pool has campaign value even without an Order.
 constexpr double MANA_POINT_VALUE = 2.0;
 constexpr double LARGE_CAST_FACTOR = 3.0;
+}
 
 /// The price of a cast. It is higher for a cast that takes more than half of the hero's Mana.
-double manaPrice(const CGHeroInstance & hero, int cost)
+double horizonsCombat::manaPrice(const CGHeroInstance & hero, int cost)
 {
 	return cost * MANA_POINT_VALUE * (2LL * cost > hero.getManaAvailable() ? LARGE_CAST_FACTOR : 1.0);
 }
+
+namespace
+{
+using horizonsCombat::manaPrice;
 
 void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero,
 	const CStack & actor, const CSpell & spell, LazyOutlook & outlook, int sacrifice, bool massSlow)
@@ -479,6 +497,14 @@ bool horizonsCombat::orderRequired(const CPlayerBattleCallback & battle)
 		|| battle.getBattle()->getCrisisCommandState().chooser() == side;
 }
 
+bool horizonsCombat::isFreeOrder(const CPlayerBattleCallback & battle, const BattleAction & action)
+{
+	if(action.actionType != EActionType::HERO_COMMAND)
+		return false;
+	const auto paying = battle.battleGetOrderActionAllowance(battle.battleGetMySide(), action.command);
+	return paying && paying->source == HeroActionAllowanceState::GrantSource::CHAMPION_CLASS;
+}
+
 std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallback & battle, const CStack & actor,
 	const BattleAction & stackAction, bool useSpells, double leastShare, DecisionCensus * census)
 {
@@ -494,9 +520,14 @@ std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallba
 	else if(leastShare > 0)
 		for(const auto * unit : battle.battleAliveUnits(battle.battleGetMySide()))
 			choices.score += leastShare * armyValue(*unit);
+	const auto paying = battle.battleGetOrderActionAllowance(battle.battleGetMySide());
+	choices.ordersAreFree = paying && paying->source == HeroActionAllowanceState::GrantSource::CHAMPION_CLASS;
 	LazyOutlook outlook(battle, actor);
 	orders(choices, battle, actor, stackAction, outlook);
-	if(useSpells && !orderRequired(battle))
+	// A free Order comes first; the hero is asked again for its action.
+	if(choices.bestFreeOrder)
+		choices.best = std::move(choices.bestFreeOrder);
+	else if(useSpells && !orderRequired(battle))
 		spellsForHero(choices, battle, *hero, actor, outlook);
 	if(census)
 		census->closeHeroPrompt(choices.best ? &*choices.best : nullptr);

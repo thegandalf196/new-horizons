@@ -621,6 +621,7 @@ void BattleActionsController::actionRealize(PossiblePlayerBattleAction action, c
 			if(!attackFromHex.isValid() || (attacker->hasMovedThisActivation() && attackFromHex != attacker->getPosition()))
 				return;
 			BattleAction command = BattleAction::makeMeleeAttack(attacker, targetHex, attackFromHex, returnAfterAttack);
+			command.enchantedAttack = chosenEnchantment() > 0;
 			owner.sendCommand(command, attacker);
 			return;
 		}

@@ -514,6 +514,7 @@ void BattleInterface::giveCommand(EActionType action, const std::vector<BattleHe
 	for(auto & tile : tiles)
 		ba.aimToHex(tile);
 	ba.spell = spell;
+	ba.enchantedAttack = action == EActionType::SHOOT && actionsController && actionsController->chosenEnchantment() > 0;
 
 	if(action == EActionType::HERO_SPELL)
 	{

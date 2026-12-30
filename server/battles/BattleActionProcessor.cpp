@@ -45,6 +45,8 @@
 #include "../../lib/battle/NewHorizonsHeroicSpirit.h"
 #include "../../lib/battle/OrderActionTransition.h"
 #include "BattleActionProcessor.h"
+#include "BattleEnchantedAttack.h"
+#include "../../lib/battle/EnchantedAttack.h"
 #include "ItemRoundEffects.h"
 #include "ItemFallenEnemies.h"
 #include "HeroOrderLog.h"
@@ -1120,6 +1122,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 	}
 	// Drop Sanctuary before any first strike or counterattack can be resolved.
 	breakSanctuary(battle, stack);
+	const int enchantedPercent = battleEnchantedAttack::pay(*gameHandler, battle, ba);
 	if(skirmisherShot)
 	{
 		const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
@@ -1132,7 +1135,8 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 		const bool firstStrike = destinationStack->hasBonus(firstStrikeSelector)
 			&& !destinationStack->hasBonusOfType(BonusType::NOT_ACTIVE) && !featheredDenial;
 		walkVolley(battle, stack, destinationStack, {{.targetHex = destinationTile, .first = true, .ranged = true,
-			.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, .perfectMomentSide = perfectMomentSide},
+			.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT, .perfectMomentSide = perfectMomentSide,
+			.enchantedDamagePercent = enchantedPercent},
 			battle::engagement::blowCount(battle, *stack, ba.side, true), ba.side, firstStrike, !featheredDenial},
 			nullptr, rainOfArrows, [] { return true; }, [] {});
 
@@ -1206,7 +1210,7 @@ bool BattleActionProcessor::doAttackAction(const CBattleInfoCallback & battle, c
 			&& !newHorizonsFrozen::isFrozen(*stack) && attackTarget->alive())
 		{
 			// No distance on later blows.
-			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .distance = (i ? 0 : movementResult.distance), .voluntaryFlightDistance = (i ? 0 : movementResult.voluntaryFlightDistance), .attackIndex = i, .first = i == 0, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .manaLeechSequenceSpent = &manaLeechSequenceSpent, .dreadCavalryDamagePercent = dreadCavalry.percent, .struck = &blowCame}, &destroyedEnemy, &relentlessAssault, nullptr, &dreadCavalry, &completedPrimaryTarget);
+			makeAttack(battle, stack, destinationStack, {.targetHex = destinationTile, .distance = (i ? 0 : movementResult.distance), .voluntaryFlightDistance = (i ? 0 : movementResult.voluntaryFlightDistance), .attackIndex = i, .first = i == 0, .perfectMomentSide = i == 0 ? perfectMomentSide : BattleSide::NONE, .manaLeechSequenceSpent = &manaLeechSequenceSpent, .dreadCavalryDamagePercent = dreadCavalry.percent, .enchantedDamagePercent = enchantedPercent, .struck = &blowCame}, &destroyedEnemy, &relentlessAssault, nullptr, &dreadCavalry, &completedPrimaryTarget);
 			if(armorerLastStandEndedActivation(stack))
 				break;
 
@@ -1977,6 +1981,11 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 			return false;
 		}
 	}
+	if(!enchantedAttack::permits(battle, ba))
+	{
+		gameHandler->complain("This creature cannot make an enchanted attack now");
+		return false;
+	}
 	if(ba.perfectMoment)
 	{
 		const auto * unit = battle.battleGetStackByID(ba.stackNumber, false);
@@ -2068,7 +2077,7 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 			const auto & preCombatOrder = battle.getBattle()->getPreCombatOrderState(ba.side);
 			const auto & currentDoubleCommand = battle.getBattle()->getDoubleCommandState(ba.side);
 			const auto & allowances = battle.getBattle()->getHeroActionAllowances(ba.side);
-			const auto selected = battle.battleGetOrderActionAllowance(ba.side);
+			const auto selected = battle.battleGetOrderActionAllowance(ba.side, ba.command);
 			if(preCombatOrder.orderPending())
 			{
 				if(!battle.battleHasPendingPreCombatOrder(ba.side) || !selected
@@ -2184,7 +2193,7 @@ bool BattleActionProcessor::makeBattleActionImpl(const CBattleInfoCallback & bat
 	if(preparedOrderState)
 	{
 		const auto * hero = battle.battleGetFightingHero(ba.side);
-		const auto selected = battle.battleGetOrderActionAllowance(ba.side);
+		const auto selected = battle.battleGetOrderActionAllowance(ba.side, ba.command);
 		HeroActionAllowanceState projected;
 		bool resolveMorale = false;
 		try
@@ -3565,7 +3574,8 @@ void BattleActionProcessor::makeAttack(const CBattleInfoCallback & battle, const
 				makeAttack(battle, resolvedAttacker, cleaveTarget,
 					{.targetHex = cleaveTarget->getPosition(), .cleaveFollowup = true,
 						.cleaveDamagePercent = newHorizonsOffense::CLEAVE_DAMAGE_PERCENT,
-						.dreadCavalryDamagePercent = attack.dreadCavalryDamagePercent},
+						.dreadCavalryDamagePercent = attack.dreadCavalryDamagePercent,
+						.enchantedDamagePercent = attack.enchantedDamagePercent},
 					nullptr, nullptr, nullptr, dreadCavalry);
 				break;
 			}
@@ -3596,7 +3606,8 @@ DamageEstimation BattleActionProcessor::applyBattleEffects(const CBattleInfoCall
 		.ranged = bat.shot(), .secondary = secondary, .index = attackerState->rangedFollowUpDamagePercent > 0 ? 0 : payload.attackIndex,
 		.travel = role == BlowRole::RETALIATION ? attack.defenderVoluntaryTravelDistance : attack.distance,
 		.voluntaryFlight = attack.voluntaryFlightDistance,
-		.preempt = bracePreemptive ? battle::engagement::Preempt::BRACE : battle::engagement::Preempt::NONE}, *attackerState, *def);
+		.preempt = bracePreemptive ? battle::engagement::Preempt::BRACE : battle::engagement::Preempt::NONE,
+		.enchantedPercent = attack.enchantedDamagePercent}, *attackerState, *def);
 	bai.dreadCavalryDamagePercent = dreadCavalryDamagePercent;
 	bai.bracePreemptive = bracePreemptive;
 	bai.preemptiveDamagePercent = preemptiveDamagePercent;

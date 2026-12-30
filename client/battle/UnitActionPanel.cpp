@@ -28,7 +28,9 @@
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/EnchantedAttack.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/battle/NewHorizonsArchery.h"
 #include "../../lib/json/JsonUtils.h"
@@ -53,6 +55,7 @@ void UnitActionPanel::clearSelection()
 {
 	for(const auto & button : buttons)
 		button->setSelectedSilent(false);
+	markChosenEnchantment();
 }
 
 void UnitActionPanel::restoreAllActions()
@@ -65,6 +68,15 @@ void UnitActionPanel::setActions(int buttonIndex, const std::vector<PossiblePlay
 	for (const auto & button : buttons)
 		if (button != buttons.at(buttonIndex))
 			button->setSelectedSilent(false);
+
+	const auto & pressed = buttons.at(buttonIndex);
+	const auto kind = filteredActions.front().get();
+	if(pressed == enchantedAttackButton || pressed == enchantedShotButton)
+		owner.actionsController->setEnchantedAttacks(true);
+	else if(kind == PossiblePlayerBattleAction::SHOOT || kind == PossiblePlayerBattleAction::ATTACK
+		|| kind == PossiblePlayerBattleAction::WALK_AND_ATTACK || kind == PossiblePlayerBattleAction::ATTACK_AND_RETURN
+		|| kind == PossiblePlayerBattleAction::LONG_WEAPON_ATTACK)
+		owner.actionsController->setEnchantedAttacks(false);
 
 	if(filteredActions.front().get() == PossiblePlayerBattleAction::DEMONIC_GATE)
 	{
@@ -135,6 +147,47 @@ void UnitActionPanel::testAndAddAction(const std::vector<PossiblePlayerBattleAct
 	buttons.push_back(button);
 }
 
+void UnitActionPanel::markChosenEnchantment()
+{
+	if(!owner.actionsController || owner.actionsController->chosenEnchantment() == 0)
+		return;
+	if(const auto & button = enchantedShotButton ? enchantedShotButton : enchantedAttackButton)
+		button->setSelectedSilent(true);
+}
+
+void UnitActionPanel::addEnchantedAction(const std::vector<PossiblePlayerBattleAction> & allActions, const std::vector<PossiblePlayerBattleAction::Actions> & actionFilter,
+	const ImagePath & iconPath, const ImagePath & plainIconPath, const std::string & descriptionTextID, std::shared_ptr<CToggleButton> & button)
+{
+	button.reset();
+	const auto * active = owner.stacksController->getActiveStack();
+	const int percent = active && !owner.isInTacticsMode() ? enchantedAttack::damagePercent(*owner.getBattle(), active) : 0;
+	std::vector<PossiblePlayerBattleAction> filteredActions;
+	for(const auto & action : allActions)
+		if(vstd::contains(actionFilter, action.get()))
+			filteredActions.push_back(action);
+	if(percent == 0 || filteredActions.empty())
+		return;
+
+	const int index = buttons.size();
+	const auto & callback = [this, filteredActions, index](bool isSelected)
+	{
+		if(isSelected)
+			return setActions(index, filteredActions);
+		owner.actionsController->setEnchantedAttacks(false);
+		restoreAllActions();
+	};
+	std::string hover = GAME->translator().translate(descriptionTextID);
+	boost::replace_all(hover, "%damage%", std::to_string(percent));
+	boost::replace_all(hover, "%mana%", std::to_string(enchantedAttack::manaCost(*active)));
+
+	const bool painted = CResourceHandler::get()->existsResource(iconPath.addPrefix("SPRITES/")) || CResourceHandler::get()->existsResource(iconPath.addPrefix("DATA/"));
+	button = std::make_shared<CToggleButton>(Point(2, 7 + 50 * index), AnimationPath::builtin("battleUnitAction"), CButton::tooltip(hover), callback);
+	button->setOverlay(std::make_shared<CPicture>(painted ? iconPath : plainIconPath));
+	button->setHighlightedBorderColor(Colors::WHITE);
+	button->setAllowDeselection(true);
+	buttons.push_back(button);
+}
+
 void UnitActionPanel::testAndAddSpell(const std::vector<PossiblePlayerBattleAction> & allActions, const SpellID & spellFilter)
 {
 	std::vector<PossiblePlayerBattleAction> filteredActions;
@@ -174,6 +227,8 @@ void UnitActionPanel::setPossibleActions(const std::vector<PossiblePlayerBattleA
 	static const std::vector actionsShoot = { PossiblePlayerBattleAction::SHOOT };
 	static const std::vector actionsGenie = { PossiblePlayerBattleAction::RANDOM_GENIE_SPELL };
 	static const std::vector actionsAttack = { PossiblePlayerBattleAction::ATTACK, PossiblePlayerBattleAction::WALK_AND_ATTACK };
+	static const std::vector actionsEnchantedAttack = { PossiblePlayerBattleAction::ATTACK, PossiblePlayerBattleAction::WALK_AND_ATTACK,
+		PossiblePlayerBattleAction::ATTACK_AND_RETURN, PossiblePlayerBattleAction::LONG_WEAPON_ATTACK };
 	static const std::vector actionsReturn = { PossiblePlayerBattleAction::ATTACK_AND_RETURN };
 	static const std::vector actionsAttackLongWeapon = { PossiblePlayerBattleAction::LONG_WEAPON_ATTACK };
 	static const std::vector actionsGate = { PossiblePlayerBattleAction::DEMONIC_GATE };
@@ -181,7 +236,11 @@ void UnitActionPanel::setPossibleActions(const std::vector<PossiblePlayerBattleA
 	testAndAddAction(newActions, actionsMove, ImagePath::builtin("battle/actionMove"), "vcmi.battle.action.move");
 	testAndAddAction(newActions, actionsReturn, ImagePath::builtin("battle/actionReturn"), "vcmi.battle.action.return");
 	testAndAddAction(newActions, actionsAttack, ImagePath::builtin("battle/actionAttack"), "vcmi.battle.action.attack");
+	addEnchantedAction(newActions, actionsEnchantedAttack, ImagePath::builtin("battle/NH_actionEnchantedAttack"), ImagePath::builtin("battle/actionAttack"),
+		"new-horizons.battle.action.enchantedAttack", enchantedAttackButton);
 	testAndAddAction(newActions, actionsShoot, ImagePath::builtin("battle/actionShoot"), "vcmi.battle.action.shoot");
+	addEnchantedAction(newActions, actionsShoot, ImagePath::builtin("battle/NH_actionEnchantedShoot"), ImagePath::builtin("battle/actionShoot"),
+		"new-horizons.battle.action.enchantedShoot", enchantedShotButton);
 	testAndAddAction(newActions, actionsGenie, ImagePath::builtin("battle/actionGenie"), "vcmi.battle.action.genie");
 	testAndAddAction(newActions, actionsAttackLongWeapon, ImagePath::builtin("battle/actionLongWeapon"), "vcmi.battle.action.attackLongWeapon");
 	testAndAddAction(newActions, actionsGate, ImagePath::builtin("NH_demonicGating_basic_small"), "skill.new-horizons.demonicGating.name");
@@ -198,6 +257,7 @@ void UnitActionPanel::setPossibleActions(const std::vector<PossiblePlayerBattleA
 
 	// Not really a unit action, so place it at the end
 	testAndAddAction(newActions, actionsInfo, ImagePath::builtin("battle/actionInfo"), "vcmi.battle.action.info");
+	markChosenEnchantment();
 
 	redraw();
 }

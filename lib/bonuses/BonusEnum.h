@@ -355,6 +355,9 @@ class JsonNode;
 	BONUS_NAME(SPELL_OPENS_WOUNDS) /*hero: an enemy that a damaging spell of the hero hit takes more damage from the hero's creatures until the round ends, percent*/ \
 	BONUS_NAME(SPELL_WOUND) /*creature: takes more damage from the creatures of the player who hurt it with a spell, percent*/ \
 	BONUS_NAME(SPELL_SECOND_TARGET) /*hero: share of a spell's damage that also hits the enemy nearest to the target, percent; subtype - the spell*/ \
+	BONUS_NAME(FREE_ORDERS) /*hero: Orders in each round of a battle that do not use the Hero Action*/ \
+	BONUS_NAME(ROUND_ENTANGLE) /*hero: at the start of each round Entangle holds the fastest walking enemy stack without Mana or an action, for this many rounds*/ \
+	BONUS_NAME(ENCHANTED_ATTACK) /*hero: creatures may make enchanted attacks that deal this many percent more damage and cost Mana*/ \
 
 	/* end of list */
 

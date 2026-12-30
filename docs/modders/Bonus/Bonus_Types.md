@@ -1029,6 +1029,24 @@ The mark that SPELL_OPENS_WOUNDS leaves on a stack. Only creatures of the player
 
 - val: additional damage in percent
 
+### FREE_ORDERS
+
+In each round of a battle the affected hero gives Orders that do not use the Hero Action. They never pay for a stance
+
+- val: number of these Orders
+
+### ROUND_ENTANGLE
+
+At the start of each round the Entangle spell of the affected hero holds the fastest enemy stack that walks. It costs neither Mana nor the Hero Action and does not count as a spell that the hero has cast
+
+- val: how many rounds the stack is held
+
+### ENCHANTED_ATTACK
+
+Creatures of the affected hero can make an enchanted attack or shot when the player chooses it. It costs the hero Mana equal to half the level of the creature, rounded up. Retaliations are never enchanted, and war machines cannot make one
+
+- val: damage bonus of the attack, percentage
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

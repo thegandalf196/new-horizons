@@ -109,7 +109,9 @@ public:
 	std::optional<HeroActionAllowanceState::Selection> battleGetSpellActionAllowance(
 		BattleSide side, SpellID spell) const;
 	/// Selected Order-paying grant after validating any Divine Mandate entitlement.
-	std::optional<HeroActionAllowanceState::Selection> battleGetOrderActionAllowance(BattleSide side) const;
+	/// What pays for the command. Without a command: for one of the four Orders.
+	std::optional<HeroActionAllowanceState::Selection> battleGetOrderActionAllowance(BattleSide side,
+		HeroCommand command = HeroCommand::NONE) const;
 	/// Current saved-rank Divine Mandate view and its unexpired round-limited opportunity.
 	DivineMandateStatus battleGetDivineMandateStatus(BattleSide side) const;
 	/// Returns whether a spell is legal in the current Metamagic window.  The

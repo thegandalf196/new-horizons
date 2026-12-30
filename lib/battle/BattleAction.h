@@ -61,6 +61,9 @@ public:
 	/// Marks a Skirmisher move-and-shoot command, distinct from ordinary melee
 	/// WALK_AND_ATTACK so the server can validate the selected firing hex.
 	bool archerySkirmisherAttack = false;
+	/// Asks for an enchanted attack or shot, paid with the hero's Mana (EnchantedAttack.h); the server
+	/// validates class, Mana and kind of action.
+	bool enchantedAttack = false;
 	/// Consecrated Arms 4: chosen prayer ordinals (one, or two with Antiphonal
 	/// Prayer) and their single recipient among the Order's recipients.
 	static constexpr uint32_t NO_PRAYER_RECIPIENT = std::numeric_limits<uint32_t>::max();
@@ -137,6 +140,7 @@ public:
 		h & command;
 		h & gatingCreature;
 		h & archerySkirmisherAttack;
+		h & enchantedAttack;
 		h & spellShadowGiftSacrificePercent;
 		h & spellPurifyChoices;
 		h & spellCurePhysicalAffliction;

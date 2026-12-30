@@ -466,7 +466,8 @@ public:
 	SpellEffectValUptr getSpellEffectValue(const CSpell * spell, const spells::Caster * caster, const spells::Mode spellMode, const BattleHex & targetHex) const;
 
 	/// damage estimation for spell-like-attack case, eg. Death Cloud
-	DamageEstimation estimateSpellLikeAttackDamage(const battle::Unit * shooter, const CSpell * spell,const BattleHex & aimHex) const;
+	DamageEstimation estimateSpellLikeAttackDamage(const battle::Unit * shooter, const CSpell * spell,const BattleHex & aimHex,
+		int enchantedPercent = 0) const;
 
 	int64_t getFirstAidHealValue(const CGHeroInstance * owner, const battle::Unit * target) const;
 

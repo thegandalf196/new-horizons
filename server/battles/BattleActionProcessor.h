@@ -169,6 +169,7 @@ class BattleActionProcessor : boost::noncopyable
 		bool * equipmentPoisonSpent = nullptr;
 		std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 		int dreadCavalryDamagePercent = 100;
+		int enchantedDamagePercent = 0; ///< every blow of an enchanted attack; answers leave it at zero
 		int defenderVoluntaryTravelDistance = 0; // Matching ordinary retaliation only.
 		int64_t * hostileCreatureKills = nullptr; // Action-local normal-sequence receipt, never passed to Barrage.
 		bool * struck = nullptr; // Set once the blow is struck; a blow lost to a pre-emptive strike leaves it alone.

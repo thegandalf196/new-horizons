@@ -78,7 +78,7 @@ bool projectOrderAllowance(const CBattleInfoCallback & battle, BattleSide side,
 	const HeroOrderState & order, const DoubleCommandState * doubleCommand, HeroActionAllowanceState & projected)
 {
 	projected = battle.getBattle()->getHeroActionAllowances(side);
-	const auto selected = battle.battleGetOrderActionAllowance(side);
+	const auto selected = battle.battleGetOrderActionAllowance(side, order.command);
 	if(!selected)
 		throw std::runtime_error("Order has no accepted action allowance");
 	const auto mandate = battle.battleGetDivineMandateStatus(side);

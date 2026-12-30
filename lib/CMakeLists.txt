@@ -493,6 +493,8 @@ set(lib_MAIN_SRCS
 	battle/FocusFireQueries.cpp
 	battle/CBattleInfoEssentials.cpp
 	battle/BattleHeroPolicyQueries.cpp
+	battle/EnchantedAttack.cpp
+	battle/EnchantedAttack.h
 	battle/CObstacleInstance.cpp
 	battle/CPlayerBattleCallback.cpp
 	battle/CHealthValueContext.cpp

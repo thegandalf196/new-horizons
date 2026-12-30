@@ -54,6 +54,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/EnchantedAttack.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -2760,6 +2761,7 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	int distance = sortie ? *sortie : attacker->getPosition().isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
+	attackInfo.enchantedDamagePercent = owner.actionsController->chosenEnchantment();
 	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
 	const auto shown = battleForecastCache::melee(*owner.getBattle(), attackInfo, targetHex);
 	DamageEstimation estimation = shown.dealt, retaliation = shown.taken;
@@ -2794,12 +2796,12 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		assert(spellLikeAttackBonus != nullptr);
 		const CSpell * spell = spellLikeAttackBonus->subtype.as<SpellID>().toSpell();
 
-		DamageEstimation est = owner.getBattle()->estimateSpellLikeAttackDamage(shooter, spell, targetHex);
+		DamageEstimation est = owner.getBattle()->estimateSpellLikeAttackDamage(shooter, spell, targetHex, chosenEnchantment());
 		return formatRangedAttack(est, spell->getNameTranslated(), shooter->shots.available());
 	}
 
 	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
-	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack);
+	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack, chosenEnchantment());
 	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
 		return forecastBadges.attack = {}, skipped;
 	const auto & estimation = shown.dealt, & retaliation = shown.taken;
@@ -2812,7 +2814,9 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount(), battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect));
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
-	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), retaliation.damage.max > 0 ? 1 : shots);
+	BattleAttackInfo oneShot(shooter, targetStack, 0, true);
+	oneShot.enchantedDamagePercent = chosenEnchantment();
+	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(oneShot), retaliation.damage.max > 0 ? 1 : shots);
 	if(battle.battleHasPendingRangedFollowUp(shooter))
 		result += "\nMaster Gunner follow-up: "
 			+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))
@@ -2965,6 +2969,7 @@ void BattleActionsController::realizeSkirmisher(const BattleHex & targetHex)
 		return;
 	BattleAction command = BattleAction::makeMeleeAttack(attacker, skirmisherTargetHex, targetHex, false);
 	command.archerySkirmisherAttack = true;
+	command.enchantedAttack = chosenEnchantment() > 0;
 	skirmisherTargetHex = BattleHex::INVALID;
 	invalidateSkirmisherTargetCache();
 	owner.sendCommand(command, attacker);
@@ -3501,6 +3506,9 @@ void BattleActionsController::activateStack()
 	if(s)
 	{
 		tryActivateStackSpellcasting(s);
+		// The hero cannot pay for this stack: back to plain attacks.
+		if(enchantedAttack::payingHero(*owner.getBattle(), s) && chosenEnchantment() == 0)
+			enchantedAttacks = false;
 
 		possibleActions = getPossibleActionsForStack(s);
 		owner.windowObject->setPossibleActions(possibleActions);
@@ -3636,6 +3644,12 @@ bool BattleActionsController::currentActionUsesLongWeapon(const BattleHex & hove
 const std::vector<PossiblePlayerBattleAction> & BattleActionsController::getPossibleActions() const
 {
 	return possibleActions;
+}
+
+int BattleActionsController::chosenEnchantment() const
+{
+	return enchantedAttacks && owner.getBattle()
+		? enchantedAttack::damagePercent(*owner.getBattle(), owner.stacksController->getActiveStack()) : 0;
 }
 
 void BattleActionsController::setPriorityActions(const std::vector<PossiblePlayerBattleAction> & actions)

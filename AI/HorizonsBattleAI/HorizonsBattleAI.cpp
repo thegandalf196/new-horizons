@@ -1,5 +1,6 @@
 #include "StdInc.h"
 #include "HorizonsBattleAI.h"
+#include "EnchantedAttackChoice.h"
 #include "HeroActions.h"
 #include "PlayLevels.h"
 #include "SupportMachines.h"
@@ -487,7 +488,8 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 		if(auto hero = horizonsCombat::heroAction(*battle, *stack, selected, preferences.enableSpellsUsage, level.heroActionShare, &census))
 		{
 			census.submitted();
-			lastHeroOffer = prompt;
+			if(!horizonsCombat::isFreeOrder(*battle, *hero))
+				lastHeroOffer = prompt;
 			if(hero->actionType == EActionType::HERO_COMMAND)
 				lastOrder = hero->command;
 			cb->battleMakeSpellAction(battleID, *hero);
@@ -504,5 +506,7 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 	}
 	if(required)
 		logAi->error("HorizonsBattleAI battle=%d: the prompt requires an Order and none is available", battleID.getNum());
-	cb->battleMakeUnitAction(battleID, selected);
+	// Autocombat that may not cast spells keeps the hero's Mana here too.
+	cb->battleMakeUnitAction(battleID, preferences.enableSpellsUsage
+		? horizonsCombat::withEnchantment(*battle, *stack, selected) : selected);
 }

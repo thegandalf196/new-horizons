@@ -247,7 +247,7 @@ void engagementCleave(const CBattleInfoCallback & battle, EngagementParty & part
 		// A whole makeAttack of its own: its victim's pre-emptive strikes, then the blow with what
 		// follows it. The answer still to come follows the blow that provoked it, not this one.
 		const Blow cleave{.actor = blow.actor, .victim = selected->unitId(), .actorPos = blow.actorPos,
-			.cleavePercent = newHorizonsOffense::CLEAVE_DAMAGE_PERCENT};
+			.enchantedPercent = blow.enchantedPercent, .cleavePercent = newHorizonsOffense::CLEAVE_DAMAGE_PERCENT};
 		const auto provoked = std::pair{spent.provokerFrozen, spent.previousDamage};
 		EngagementPreempts preempts;
 		for(const auto & preempt : reactions::preempts(battle, attacker, victimUnit->state(), cleave))

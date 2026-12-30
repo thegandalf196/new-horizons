@@ -59,7 +59,9 @@ struct DLL_LINKAGE HeroActionAllowanceState
 		CRISIS_COMMAND,
 		HEROIC_SPIRIT,
 		/// Metamagic 6 follow-up spell, granted only by an accepted Hero Action spell.
-		METAMAGIC_DOUBLE_CAST
+		METAMAGIC_DOUBLE_CAST,
+		/// The free Order that the champion class of the hero gives each round. It never pays for a stance.
+		CHAMPION_CLASS
 	};
 
 	struct DLL_LINKAGE Grant
@@ -357,7 +359,8 @@ private:
 			|| value == GrantSource::ARTIFACT || value == GrantSource::OTHER
 			|| value == GrantSource::DOUBLE_COMMAND || value == GrantSource::BATTLE_PLAN
 			|| value == GrantSource::DIVINE_MANDATE || value == GrantSource::CRISIS_COMMAND
-			|| value == GrantSource::HEROIC_SPIRIT || value == GrantSource::METAMAGIC_DOUBLE_CAST;
+			|| value == GrantSource::HEROIC_SPIRIT || value == GrantSource::METAMAGIC_DOUBLE_CAST
+			|| value == GrantSource::CHAMPION_CLASS;
 	}
 
 	static bool canPay(AllowanceKind allowance, ActionKind action)
@@ -372,7 +375,9 @@ private:
 		const bool immediateOrder = action == ActionKind::ORDER
 			&& (grant.source == GrantSource::DOUBLE_COMMAND || grant.source == GrantSource::BATTLE_PLAN);
 		const bool specialized = grant.allowance != AllowanceKind::HERO;
-		return std::tuple(immediateOrder ? uint8_t{0} : specialized ? uint8_t{1} : uint8_t{2},
+		// The Order of Divine Mandate is spent before the free one of a champion class: only its own Order carries its perks.
+		const bool free = grant.source == GrantSource::CHAMPION_CLASS;
+		return std::tuple(immediateOrder ? uint8_t{0} : free ? uint8_t{2} : specialized ? uint8_t{1} : uint8_t{3},
 			grant.expiryRound, grant.id);
 	}
 

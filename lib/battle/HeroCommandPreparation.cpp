@@ -25,7 +25,7 @@ std::optional<HeroOrderState> CBattleInfoCallback::battleFinalizeHeroOrderState(
 	using Reason = heroCommands::TargetRejection;
 	const auto command = result.command;
 	const auto * hero = battleGetFightingHero(side);
-	const auto allowance = battleGetOrderActionAllowance(side);
+	const auto allowance = battleGetOrderActionAllowance(side, command);
 	const auto & formula = heroCommands::percentFormula(getBattle()->getHeroCommandRules(), command);
 	if(allowance && allowance->allowance == HeroActionAllowanceState::AllowanceKind::ORDER
 		&& allowance->source == HeroActionAllowanceState::GrantSource::DIVINE_MANDATE
@@ -85,7 +85,7 @@ void CBattleInfoCallback::battleCaptureHeroOrderModifiers(BattleSide side, HeroO
 {
 	const auto command = result.command;
 	const auto * hero = battleGetFightingHero(side);
-	const auto allowance = battleGetOrderActionAllowance(side);
+	const auto allowance = battleGetOrderActionAllowance(side, command);
 	heroStance::captureLastingModifiers(result, *hero, battleGetHeroMorale(side));
 	if(chosenNow)
 	{

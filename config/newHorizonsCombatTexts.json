@@ -1,4 +1,6 @@
 {
+	"new-horizons.battle.action.enchantedAttack": "Enchanted attack: +%damage%% damage for %mana% Mana",
+	"new-horizons.battle.action.enchantedShoot": "Enchanted shot: +%damage%% damage for %mana% Mana",
 	"new-horizons.conflux.goldNose.pickup": "Gold Nose adds %d Gold.",
 	"new-horizons.command.name": "Command",
 	"new-horizons.command.value": "Command %COMMAND%",
@@ -270,6 +272,8 @@
 	"new-horizons.combat.orders.state": "Stance: %s | %s",
 	"new-horizons.combat.orders.state.none": "none",
 	"new-horizons.combat.orders.state.available": "Hero Action available",
+	"new-horizons.combat.orders.state.availableAndFree": "Hero Action and one free Order available",
+	"new-horizons.combat.orders.state.freeOrder": "One free Order available",
 	"new-horizons.combat.orders.reason.notEnabled": "There are no Orders in this battle.",
 	"new-horizons.combat.orders.reason.noHero": "There is no hero to command the army.",
 	"new-horizons.combat.orders.reason.autofight": "Auto-combat is on.",

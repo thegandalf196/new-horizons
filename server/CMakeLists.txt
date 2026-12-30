@@ -105,6 +105,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleOpportunityAttack.cpp
 	battles/NewHorizonsParalyzingGaze.cpp
 	battles/NewHorizonsAerialSupremacy.cpp
+		battles/BattleEnchantedAttack.cpp
 		battles/DefiantDenial.cpp
 		battles/NoQuarterAftermath.cpp
 		battles/NewHorizonsLivingInferno.cpp
@@ -196,6 +197,7 @@ set(vcmiservercommon_SRCS
 		TurnTimerHandler.cpp
 		TurnStartVisitScheduler.cpp
 	battles/ItemRoundEffects.cpp
+	battles/BattleRoundEntangle.cpp
 	battles/ItemOpenings.cpp
 	battles/ItemVictoryRewards.cpp
 		ItemVisits.cpp
@@ -237,6 +239,7 @@ set(vcmiservercommon_HEADERS
 	battles/BattleRangedFollowup.h
 	battles/BattleBallistaPerks.h
 	battles/NewHorizonsParalyzingGaze.h
+		battles/BattleEnchantedAttack.h
 		battles/DefiantDenial.h
 		battles/NoQuarterAftermath.h
 		battles/NewHorizonsLivingInferno.h
@@ -246,6 +249,7 @@ set(vcmiservercommon_HEADERS
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h
 	battles/ItemRoundEffects.h
+	battles/BattleRoundEntangle.h
 	battles/ItemFallenEnemies.h
 	battles/ItemOpenings.h
 	battles/ItemVictoryRewards.h

@@ -28,6 +28,7 @@
 #include "BattleStunActivation.h"
 #include "BattleRoundHealing.h"
 #include "ItemRoundEffects.h"
+#include "BattleRoundEntangle.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
 #include "../../lib/spells/IncomingMagicalDamage.h"
 #ifdef NH_CURE_SIMULATION_FIXTURE
@@ -475,6 +476,7 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 		battleAcademySpecialties::regenerateMana(*gameHandler, battle);
 	battleFortressSpecialties::healHydras(*gameHandler, battle);
 	itemRoundEffects::beginRound(*gameHandler, battle, isFirstRound);
+	battleRoundEntangle::beginRound(*gameHandler, battle);
 	resolveDemonicGates(battle, false);
 	battleElementalTides::beginRound(*gameHandler, battle);
 

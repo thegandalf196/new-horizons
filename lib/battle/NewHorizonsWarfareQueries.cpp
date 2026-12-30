@@ -20,7 +20,7 @@ const HeroActionAllowanceState & allowanceLedger(const CBattleInfoEssentials & c
 }
 
 std::optional<HeroActionAllowanceState::Selection> CBattleInfoEssentials::battleGetOrderActionAllowance(
-	BattleSide side) const
+	BattleSide side, HeroCommand command) const
 {
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		|| !newHorizonsCommand::usesRules(getBattle()->getHeroCommandRules())) return {};
@@ -34,10 +34,12 @@ std::optional<HeroActionAllowanceState::Selection> CBattleInfoEssentials::battle
 	}
 	using Ledger = HeroActionAllowanceState;
 	return allowances.eligibleAllowance(Ledger::ActionKind::ORDER, round,
-		[this, side](const Ledger::Grant & grant)
+		[this, side, command](const Ledger::Grant & grant)
 		{
 			if(grant.allowance == Ledger::AllowanceKind::HERO)
 				return grant.source == Ledger::GrantSource::ROUND;
+			if(grant.source == Ledger::GrantSource::CHAMPION_CLASS)
+				return !heroCommands::isStance(command);
 			if(grant.allowance != Ledger::AllowanceKind::ORDER || grant.source != Ledger::GrantSource::DIVINE_MANDATE)
 				return false;
 			// Captured paired Mandate may spend only its own active follow-up.

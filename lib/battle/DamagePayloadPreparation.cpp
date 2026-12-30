@@ -93,6 +93,7 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	p.payload.archeryRangedDamageMultiplierPercent = info.archeryRangedDamageMultiplierPercent;
 	if(info.shooting && info.physicalDamage && info.attacker && info.attacker->isBallista())
 		p.payload.rangedFollowUpDamagePercent = battleGetRangedFollowUpDamagePercent(info.attacker);
+	p.payload.enchantedDamagePercent = info.retaliation ? 0 : info.enchantedDamagePercent;
 	p.payload.relentlessAssaultDamagePercent = info.relentlessAssaultDamagePercent;
 	p.currentBattle = getBattle();
 	if(p.currentBattle)

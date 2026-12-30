@@ -8,6 +8,13 @@ VCMI_LIB_NAMESPACE_BEGIN
 
 namespace battle::engagement
 {
+void enchant(Engagement & engagement, int percent)
+{
+	for(auto & blow : engagement.blows)
+		if(blow.actor == engagement.attacker && blow.role == BlowRole::PRIMARY)
+			blow.enchantedPercent = percent;
+}
+
 BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim)
 {
 	// A counter-path blow never charges; only the mover's own blow carries its travel.
@@ -27,6 +34,7 @@ BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & vi
 	info.bracePreemptive = brace;
 	info.preemptiveDamagePercent = blow.preemptivePercent;
 	info.cleaveDamagePercent = blow.cleavePercent;
+	info.enchantedDamagePercent = answer ? 0 : blow.enchantedPercent;
 	info.archeryRangedDamageMultiplierPercent = blow.role == BlowRole::COUNTERFIRE
 		? newHorizonsArchery::COUNTERFIRE_DAMAGE_PERCENT : blow.damagePercent;
 	return info;

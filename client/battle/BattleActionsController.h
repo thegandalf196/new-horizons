@@ -107,6 +107,10 @@ class BattleActionsController
 	/// that also write the status bar.
 	battleForecastBadges::State forecastBadges;
 
+	/// The player makes enchanted attacks: kept for the following stacks of this battle until switched off
+	/// or the hero cannot pay. Only what is asked for; the server judges each attack.
+	bool enchantedAttacks = false;
+
 	/// if true, active stack could possibly cast some target spell
 	std::vector<const CSpell *> creatureSpells;
 
@@ -479,6 +483,9 @@ public:
 		const CSpell * spell, const BattleHex & targetHex);
 
 	const std::vector<PossiblePlayerBattleAction> & getPossibleActions() const;
+	void setEnchantedAttacks(bool chosen) { enchantedAttacks = chosen; }
+	/// What the enchantment the player chose adds to an attack of the active stack; 0 for a plain attack.
+	int chosenEnchantment() const;
 	void setPriorityActions(const std::vector<PossiblePlayerBattleAction> &);
 	void selectDemonicGatingCreature(CreatureID creature);
 	bool skirmisherActionModeActive() const;

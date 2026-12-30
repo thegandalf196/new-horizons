@@ -18,7 +18,7 @@ using namespace newHorizonsOrderPresentation;
 
 namespace
 {
-/// Why the hero can choose nothing at the moment; empty when the Hero Action is free.
+/// Why the hero can choose nothing at the moment, whatever it has left to pay with.
 std::string unavailableReason(BattleInterface & owner)
 {
 	const auto callback = owner.getBattle();
@@ -32,8 +32,6 @@ std::string unavailableReason(BattleInterface & owner)
 		return text("reason.tactics");
 	if(owner.actionsController->heroSpellcastingModeActive())
 		return text("reason.targeting");
-	if(callback->battleHeroActionAllowanceCounts(callback->battleGetMySide()).heroActions == 0)
-		return text("reason.spent");
 	if(!owner.makingTurn())
 		return text("reason.notYourTurn");
 	return {};
@@ -87,7 +85,10 @@ void BattleHeroActionWindow::refreshTile(Tile & tile, BattleInterface & owner, c
 	const auto given = stance ? std::nullopt : callback->battleGetHeroOrderState(side, tile.command);
 	const bool active = stanceInForce || (given && given->issuedRound == callback->battleGetRound());
 
+	// The free Order of a champion class pays for an Order, never for a stance.
 	auto reason = stanceInForce ? text("reason.inForce") : commonReason;
+	if(reason.empty() && !callback->battleGetOrderActionAllowance(side, tile.command))
+		reason = text("reason.spent");
 	if(reason.empty() && stance && !callback->battleCanUseHeroCommand(side, tile.command))
 		reason = text("reason.unavailable");
 	if(reason.empty() && !stance && !callback->battleCanBeginHeroCommand(side, tile.command))
@@ -133,6 +134,9 @@ void BattleHeroActionWindow::refresh()
 	const auto side = callback->battleGetMySide();
 	const auto stance = callback->battleGetStance(side);
 	const auto reason = unavailableReason(*owner);
+	const bool heroActionSpent = callback->battleHeroActionAllowanceCounts(side).heroActions == 0;
+	const auto paying = callback->battleGetOrderActionAllowance(side);
+	const bool freeOrder = paying && paying->source == HeroActionAllowanceState::GrantSource::CHAMPION_CLASS;
 	for(auto & tile : tiles)
 		refreshTile(tile, *owner, reason);
 
@@ -140,5 +144,6 @@ void BattleHeroActionWindow::refresh()
 	setText(*inForce, values ? newHorizonsOrderPresentation::inForce(stance, *values) : std::string{});
 	setText(*cost, orderOfThisRound(*callback, side));
 	setText(*state, filled("state", {stance == HeroCommand::NONE ? text("state.none") : name(stance),
-		reason.empty() ? text("state.available") : reason}));
+		heroActionSpent && !freeOrder ? text("reason.spent") : !reason.empty() ? reason
+			: heroActionSpent ? text("state.freeOrder") : freeOrder ? text("state.availableAndFree") : text("state.available")}));
 }

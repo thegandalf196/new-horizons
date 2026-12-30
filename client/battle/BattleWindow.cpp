@@ -264,7 +264,7 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 				reason = "Finish or cancel spell targeting first.";
 			else if(!owner.makingTurn())
 				reason = "It is not your turn.";
-			else if(owner.getBattle()->battleHeroActionAllowanceCounts(owner.getBattle()->battleGetMySide()).heroActions == 0)
+			else if(!owner.getBattle()->battleGetOrderActionAllowance(owner.getBattle()->battleGetMySide()))
 				reason = "The shared Hero Action has already been spent this round.";
 			else if(ordersButton->isBlocked())
 				reason = "Battle input is temporarily unavailable.";

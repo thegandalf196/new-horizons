@@ -4,6 +4,7 @@
 #include "../../lib/battle/BattleAttackInfo.h"
 #include "BattleActionProcessor.h"
 #include "BattleCartIgnition.h"
+#include "BattleEnchantedAttack.h"
 #include "BattleRangedFollowup.h"
 #include "../CGameHandler.h"
 #include "../../lib/CStack.h"
@@ -197,6 +198,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	const bool featheredDenial = newHorizonsCoordinatedMarks::deniesRetaliation(battle, BattleAttackInfo(stack, destinationStack, 0, true));
 	// A ranged attack, including a valid area shot, is an offensive action.
 	breakSanctuary(battle, stack);
+	const int enchantedPercent = battleEnchantedAttack::pay(*gameHandler, battle, ba);
 	auto rainOfArrows = beginRainOfArrows(battle, stack, destinationStack);
 	RelentlessAssaultActionContext relentlessAssault;
 
@@ -221,7 +223,7 @@ bool BattleActionProcessor::doShootActionCore(const CBattleInfoCallback & battle
 	};
 	const int totalRangedAttacks = battle::engagement::blowCount(battle, *stack, ba.side, true);
 	const VolleyPlan plan{{.targetHex = destination, .first = true, .ranged = true, .perfectMomentSide = perfectMomentSide,
-		.equipmentPoisonSpent = &equipmentPoisonSpent, .hostileCreatureKills = &sequenceKills},
+		.equipmentPoisonSpent = &equipmentPoisonSpent, .enchantedDamagePercent = enchantedPercent, .hostileCreatureKills = &sequenceKills},
 		totalRangedAttacks, ba.side, firstStrike, !featheredDenial && !emptyTileAreaAttack, emptyTileAreaAttack};
 	if(!walkVolley(battle, stack, destinationStack, plan, &relentlessAssault, rainOfArrows, reacquire, gather))
 		return true;
