@@ -416,6 +416,7 @@ public:
 		return heroCommands::isActive(command) ? command : HeroCommand::NONE;
 	}
 	HeroCommand getStance(BattleSide side) const override;
+	bool changedPlaceThisRound(uint32_t unitId) const override { return std::ranges::binary_search(unitsMovedThisRound, unitId); }
 	/// Before the first round only.
 	void setOpeningStance(BattleSide side, HeroCommand stance);
 	std::optional<bool> heroOrderDamageStatePresence() const override;
@@ -467,6 +468,8 @@ public:
 	bool replayAllowed;
 	std::vector<std::unique_ptr<CStack>> stacks;
 	std::vector<std::shared_ptr<CObstacleInstance> > obstacles;
+	/// Sorted ids of the stacks whose place has changed since the round began.
+	std::vector<uint32_t> unitsMovedThisRound;
 	SiegeInfo si;
 
 	BattleField battlefieldType; //like !!BA:B
@@ -917,6 +920,9 @@ public:
 			tournamentFight = false;
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 			h & sides.at(side).stance;
+		h & unitsMovedThisRound;
+		if(std::ranges::adjacent_find(unitsMovedThisRound, std::greater_equal<>()) != unitsMovedThisRound.end())
+			throw std::runtime_error("Invalid list of the stacks that moved this round");
 		if(!h.saving)
 		{
 			validateSeizeInitiativeSerialization(h);

@@ -141,7 +141,14 @@ std::optional<HeroOrderState> CBattleInfoCallback::battlePrepareHeroOrderStateIm
 		if(positions.empty())
 			return reject(Reason::NO_RECIPIENT);
 		if(heroCommands::needsUnmovedStack(command))
+		{
+			// In the middle of a round the stance is too late for the stacks that have moved; the next round covers them.
+			for(const auto & position : positions)
+				if(getBattle()->changedPlaceThisRound(position.unitId))
+					result.holdBrokenUnitIds.push_back(position.unitId);
+			std::ranges::sort(result.holdBrokenUnitIds);
 			result.anchors = std::move(positions);
+		}
 		return battleFinalizeHeroOrderState(side, result);
 	}
 	if(targetUnitIds.size() != 1)

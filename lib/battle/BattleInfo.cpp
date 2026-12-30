@@ -1303,6 +1303,7 @@ void BattleInfo::nextRound()
 	// are applied, so skip the decrement here to grant them their full configured duration
 	bool isFirstRound = round == 0;
 	round += 1;
+	unitsMovedThisRound.clear();
 	arcaneInspiration::advanceRound(*this, round);
 	seizeInitiative.nextRound(round);
 	itemBattleRounds::advance(*this);
@@ -1506,6 +1507,8 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 	}
 	if(sta->getPosition() != destination)
 	{
+		if(!changedPlaceThisRound(id))
+			unitsMovedThisRound.insert(std::ranges::lower_bound(unitsMovedThisRound, id), id);
 		sta->sylvanAmbush.reveal(); // Being moved by any effect ends Sylvan Concealment.
 		// Entangle is a position effect: an accepted forced move or teleport
 		// removes only Entangle's own root marker. Unrelated BIND_EFFECT sources

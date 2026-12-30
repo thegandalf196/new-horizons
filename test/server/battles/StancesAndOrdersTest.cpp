@@ -158,6 +158,22 @@ TEST_F(StancesAndOrdersTest, HoldTheLineTakesTheNewPlacesEveryRound)
 	expectValid();
 }
 
+TEST_F(StancesAndOrdersTest, AStanceChosenLateInTheRoundLeavesOutTheStacksThatHaveMoved)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * archer = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(36), 10);
+	for(const auto stance : {HeroCommand::HOLD_THE_LINE, HeroCommand::VOLLEY})
+	{
+		battle()->moveUnit(archer->unitId(), archer->getPosition() == BattleHex(36) ? BattleHex(38) : BattleHex(36));
+		ASSERT_TRUE(issue(stance));
+		EXPECT_FALSE(benefits(stance, archer)) << heroCommands::key(stance);
+		EXPECT_EQ(benefits(stance, second), stance == HeroCommand::HOLD_THE_LINE) << "it stands where it stood";
+		expectValid();
+		advanceRound();
+		EXPECT_TRUE(benefits(stance, archer)) << heroCommands::key(stance) << " takes the new place";
+	}
+}
+
 TEST_F(StancesAndOrdersTest, EveryStanceHasItsGainAndItsPrice)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
