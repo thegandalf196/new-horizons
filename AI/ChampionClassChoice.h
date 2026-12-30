@@ -43,6 +43,8 @@ inline double worthToStack(const Bonus & bonus, const CStackInstance & stack)
 		return amount * (shoots ? 1 : 3);
 	case BonusType::STACKS_INITIATIVE_FLAT:
 		return amount * 3;
+	case BonusType::HATES_DEPLETED: // about one attack of three
+		return amount / 3;
 	default:
 		return 0;
 	}

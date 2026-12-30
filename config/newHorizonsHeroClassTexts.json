@@ -39,7 +39,7 @@
 	"new-horizons.championClass.vizier.name": "Vizier",
 	"new-horizons.championClass.vizier.description": "Magi and Arch Magi cost %gold%% less Gold. Their weekly growth is %growth%% higher in Academy towns of the hero.",
 	"new-horizons.championClass.hellBaron.name": "Hell Baron",
-	"new-horizons.championClass.hellBaron.description": "Creatures in the army deal +%damage%% damage to stacks that have lost at least half of their creatures.",
+	"new-horizons.championClass.hellBaron.description": "Creatures in the army deal +%damage%% damage to stacks with fewer than half of their creatures left.",
 	"new-horizons.championClass.warmonger.name": "Warmonger",
 	"new-horizons.championClass.warmonger.description": "All creatures in the army have +%damage% minimum and maximum damage.",
 	"new-horizons.championClass.fireLord.name": "Fire Lord",

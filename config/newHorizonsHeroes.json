@@ -804,7 +804,6 @@
 			"new-horizons:artificer",
 			"new-horizons:archmage",
 			"new-horizons:vizier",
-			"new-horizons:hellBaron",
 			"new-horizons:gravecaller",
 			"new-horizons:warlord",
 			"new-horizons:warsinger",
@@ -992,8 +991,11 @@
 					"nameTextId": "new-horizons.championClass.hellBaron.name",
 					"descriptionTextId": "new-horizons.championClass.hellBaron.description",
 					"icon": "NH_champion_hellBaron",
-					"values": {
-						"damage": 25
+					"bonuses": {
+						"damage": {
+							"type": "HATES_DEPLETED",
+							"val": 25
+						}
 					}
 				},
 				{

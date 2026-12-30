@@ -144,6 +144,14 @@ protected:
 		};
 	}
 
+	void loseCreatures(const CStack * stack, int count)
+	{
+		auto state = stack->acquireState();
+		int64_t lost = int64_t{count} * stack->getMaxHealth();
+		state->damage(lost);
+		battle()->updateUnit(stack->unitId(), state->save(), -lost);
+	}
+
 	void takesLess(const std::string & id, const CStack * victim, double melee, double ranged, double magic)
 	{
 		const auto * shooter = enemy("core:archer", 1);
@@ -291,6 +299,16 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			}
 			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "damage of other creatures");
 		}},
+		{"hellBaron", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "damage to a full stack");
+			t.loseCreatures(t.enemySwordsman, t.enemySwordsman->getCount() / 2);
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "damage to half a stack");
+			t.loseCreatures(t.enemySwordsman, 1);
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 25, "melee damage to a depleted stack");
+			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 25, "ranged damage to a depleted stack");
+			t.expectPercent(id, t.dealt(t.enemySwordsman, t.swordsman), 0, "damage of the enemy");
+		}},
 	};
 	return result;
 }
@@ -304,7 +322,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
-	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord"),
+	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.
