@@ -12,6 +12,7 @@
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/CUnitState.h"
 #include "../battle/IBattleState.h"
+#include "../battle/RedemptionEvent.h"
 #include "../battle/resistance/DamageClassification.h"
 #include "../combatScripts/nativeEvents/NativeEventCommon.h"
 #include "../entities/hero/LentPerks.h"
