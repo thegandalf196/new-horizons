@@ -72,6 +72,13 @@ class UnityNameClashesTest(unittest.TestCase):
         self.assertEqual(self.found(first=private("int limit() { return 2; }", "rules"),
             second=user.replace("return limit()", "return Other::limit()")), [])
 
+    def test_a_private_name_that_is_a_namespace_elsewhere_is_found(self):
+        header = "#pragma once\nnamespace rules::status\n{\nint read();\n}\n"
+        self.assertEqual(self.found(first=private("int status() { return 1; }", "rules"), Status_h=header,
+            second='#include "Status.h"\n'), ["rules::status"])
+        self.assertEqual(self.found(first=private("int status() { return 1; }", "other"), Status_h=header,
+            second='#include "Status.h"\n'), [])
+
     def test_a_directive_inside_a_function_is_found(self):
         layout = "#pragma once\nnamespace layout\n{\nconstexpr int CELL = 3;\nconstexpr int ROW = 4;\n}\n"
         user = '#include "Layout.h"\nint use()\n{\n\tusing namespace layout;\n\treturn CELL;\n}\n'

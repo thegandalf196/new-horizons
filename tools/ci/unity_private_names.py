@@ -200,7 +200,7 @@ def scan_source(path, everything=False):
     """Return (scope, kind, name, signature, line) for file-private namespace-scope definitions.
 
     Namespace-scope `using namespace X;` directives are returned as kind `using`
-    with name X. With `everything`, public names and declarations are included."""
+    with name X. With `everything`, public names, declarations and named namespaces are included."""
     text = stripped_text(path)
     lines = text.split('\n')
     code = '\n'.join('' if line.lstrip().startswith('#') else line for line in lines)
@@ -213,7 +213,12 @@ def scan_source(path, everything=False):
             head = code[head_start:i]
             match = re.search(r'(?:^|[;{}\s])(inline\s+)?namespace\s*([\w:]*)\s*$', head)
             if match:
-                scopes.append(match.group(2).split('::') if match.group(2) else ['(anonymous)'])
+                opened = match.group(2).split('::') if match.group(2) else ['(anonymous)']
+                if everything and match.group(2):
+                    outer = [part for scope in scopes for part in scope]
+                    results += [('::'.join(outer + opened[:k]), 'namespace', name, None, code.count('\n', 0, i) + 1)
+                                for k, name in enumerate(opened)]
+                scopes.append(opened)
                 head_start = i = i + 1
                 continue
             record(results, scopes, head, True, code.count('\n', 0, i) + 1, everything)
@@ -319,7 +324,7 @@ def nominated_members(source, scope, nominated, root):
     here, wanted = named(scope), tuple(nominated.lstrip(':').split('::'))
     pattern = re.compile(r'\bnamespace\b[^;{]*\b' + re.escape(wanted[-1]) + r'\b')
     entries = [(path, entry) for path in visible_files(source, root) if pattern.search(raw_text(path))
-               for entry in scan_source(path, True) if entry[1] not in ('using', 'macro')]
+               for entry in scan_source(path, True) if entry[1] not in ('using', 'macro', 'namespace')]
     candidates = [wanted] if nominated.startswith('::') else [here[:k] + wanted for k in range(len(here), -1, -1)]
     for candidate in candidates:
         members = [(path, line, kind, signature, name) for path, (inner, kind, name, signature, line) in entries

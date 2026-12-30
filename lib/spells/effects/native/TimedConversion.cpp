@@ -17,7 +17,7 @@ namespace spells::effects::native
 {
 namespace
 {
-JsonNode status(const std::string & type, int value, int turns, const std::string & valueType, const std::string & key)
+JsonNode conversionStatus(const std::string & type, int value, int turns, const std::string & valueType, const std::string & key)
 {
 	JsonNode result;
 	result["type"].String() = type;
@@ -93,7 +93,7 @@ JsonMap Timed::convert(const Mechanics * mechanics) const
 		bonus["sourceID"].String() = key;
 	}
 	if(duration && key == "core:misfortune")
-		result["favorableCreatureChanceMultiplier"] = status("FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS",
+		result["favorableCreatureChanceMultiplier"] = conversionStatus("FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS",
 			newHorizonsMagic::misfortuneChanceForCast(*mechanics), *duration, "INDEPENDENT_MIN", key);
 	if(key == "core:slow" && mechanics->battle()->getBattle()
 		&& newHorizonsSorceryRevision::slowAffectsSpeed(mechanics->battle()->getBattle()->getMagicRules()))

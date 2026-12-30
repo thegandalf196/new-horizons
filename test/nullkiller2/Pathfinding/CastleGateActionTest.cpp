@@ -32,6 +32,9 @@
 #include "server/CGameHandler.h"
 #include <atomic>
 
+namespace castleGateActionTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -304,4 +307,5 @@ TEST_F(CastleGateActionTest, EnemyThreatForecastDoesNotReadPrivateGateTownRoster
 	EXPECT_FALSE(paths.empty()) << "ordinary enemy movement must remain forecastable";
 	EXPECT_FALSE(std::ranges::any_of(paths, hasCastleGateAction))
 		<< "an enemy town roster is private, so its Castle Gate exits are not inferred";
+}
 }

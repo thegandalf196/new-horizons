@@ -24,6 +24,8 @@ check reports:
 * the same macro defined differently in two files without an `#undef`;
 * a file-private function beside a public function of the same name and
   namespace in another file, for the same reason;
+* a file-private name that is also the name of a namespace beside it in a header
+  or source that its own file does not include;
 * a file-private name that hides an outer name which another source uses from
   inside the same namespace;
 * a `using namespace X;`, also inside a function, when X and another file's
@@ -261,15 +263,19 @@ def hidden_names(private, public, sources):
                 and other[2] == entry[2] == "function"]
             if beside and not is_header(entry):
                 yield "a private overload of a public function", [entry] + beside
+            spaces = [other for other in outer[name] if other[1] == scope and other[2] == "namespace"
+                and other[0] not in scan.visible_files(entry[0], ROOT[0])]
+            if spaces:
+                yield "also the name of a namespace", [entry] + spaces[:1]
             if not scope:
                 continue
             for source in sources:
                 if source == entry[0] or not any(within(used, scope) for used in usage(source)[0].get(name, ())):
                     continue
                 visible = seen_names(source).get(name, ())
-                if any(within(other[1], scope) for other in visible):
+                if any(within(other[1], scope) and other[2] != "namespace" for other in visible):
                     continue
-                hidden = [other for other in visible if within(scope, other[1])]
+                hidden = [other for other in visible if within(scope, other[1]) and other[2] != "namespace"]
                 if hidden:
                     yield f"hides the outer name that {Path(source).name} uses", [entry] + hidden
 
