@@ -346,6 +346,8 @@ void CSlider::updateSlider()
 
 	slider = std::make_shared<CButton>(Point(), AnimationPath::builtin(sliderName), CButton::tooltip());
 	slider->setSoundDisabled(true);
+	if(barLength == 0) // The arrows fill the whole slider. Its thumb would be an empty picture, which cannot be drawn.
+		slider->disable();
 }
 
 void CSlider::setAmount( int to )
