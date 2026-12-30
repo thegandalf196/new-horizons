@@ -24,6 +24,9 @@
 #include "server/CGameHandler.h"
 #include "mock/GameHandlerTestServer.h"
 
+namespace newHorizonsRecruitersContactsAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -191,4 +194,5 @@ TEST_F(NewHorizonsRecruitersContactsAITest, MissingPerkAndUnaffordableGeneratedR
 	EXPECT_FALSE(NK2AI::shouldVisit(ai, hero, dwelling));
 	EXPECT_TRUE(candidates().empty());
 	EXPECT_EQ(hero->getNewHorizonsRecruitersContactsLastWeek(), -1);
+}
 }

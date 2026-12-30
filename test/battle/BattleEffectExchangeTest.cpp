@@ -12,6 +12,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/modding/CModHandler.h"
 
+namespace battleEffectExchangeTest
+{
+
 namespace
 {
 
@@ -299,4 +302,5 @@ TEST_F(BattleEffectExchangeTest, ConfusionReplacementRequiresCoherenceAndCannotT
 	EXPECT_EQ(first->confusionState.pendingCaster, PlayerColor(0));
 	EXPECT_TRUE(first->confusionState.pendingConfounder);
 	EXPECT_FALSE(second->confusionState.pending);
+}
 }

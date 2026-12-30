@@ -31,6 +31,9 @@
 #include <memory>
 #include <string>
 
+namespace newHorizonsConsecratedCastingTest
+{
+
 namespace
 {
 constexpr auto divineMandateSkill = "new-horizons:divineMandate";
@@ -317,4 +320,5 @@ TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowup
 		<< "The cast Mechanics object retains the captured allowance snapshot after resolution";
 	EXPECT_TRUE(attackerSideHero->hasActivePerk(divineMandateSkill, consecratedCastingPerk))
 		<< "The saved selected perk remains after the temporary action allowance is consumed";
+}
 }

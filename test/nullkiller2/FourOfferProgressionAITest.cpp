@@ -16,6 +16,9 @@
 #include <chrono>
 #include <future>
 
+namespace fourOfferProgressionAITest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -150,4 +153,5 @@ TEST_F(FourOfferProgressionAITest, AllStaleChoicesCompleteWithoutWaitingForAnoth
 	EXPECT_TRUE(legalFourOfferReplies(offer, hero->getPerkState(), fourOfferCandidates(*gameState(), *hero)).empty());
 	EXPECT_EQ(answer(offer), 0);
 	EXPECT_TRUE(hero->getPerkState().getSelected().empty());
+}
 }

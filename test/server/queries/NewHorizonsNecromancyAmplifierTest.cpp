@@ -39,6 +39,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsNecromancyAmplifierTest
+{
+
 namespace
 {
 CreatureID creature(const char * id)
@@ -392,4 +395,5 @@ TEST_F(NewHorizonsNecromancyArtifactTest, ALooseArtifactBesideTheCloakAddsNothin
 TEST_F(NewHorizonsNecromancyArtifactTest, CloakOfTheUndeadKingRaisesForAnyHeroAsBasicNecromancy)
 {
 	EXPECT_EQ(raised(MasteryLevel::NONE, {cloak}), 10 + 10);
+}
 }

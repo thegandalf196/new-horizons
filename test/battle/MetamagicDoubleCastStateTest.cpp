@@ -6,6 +6,9 @@
 #include "../../lib/battle/MetamagicDoubleCastState.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace metamagicDoubleCastStateTest
+{
+
 namespace
 {
 using Ledger = HeroActionAllowanceState;
@@ -91,4 +94,5 @@ TEST(MetamagicDoubleCastState, FollowUpGrantSerializesOnlyInItsFormat)
 	current.iser & decoded;
 	EXPECT_EQ(decoded, ledger);
 
+}
 }

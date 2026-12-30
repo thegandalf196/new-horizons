@@ -15,6 +15,9 @@
 #include "../../lib/rmg/CMapGenOptions.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace difficultyChoicesTest
+{
+
 namespace
 {
 constexpr int LEVELS = 5;
@@ -327,3 +330,4 @@ TEST_P(DifficultyWorldTest, ASavedMatchKeepsEveryChoice)
 
 INSTANTIATE_TEST_SUITE_P(Choices, DifficultyWorldTest, ::testing::Values(
 	std::tuple(4, 1, 3), std::tuple(0, 0, 4), std::tuple(1, 2, 1), std::tuple(2, 3, 2), std::tuple(3, 4, 0), std::tuple(4, 4, 0)));
+}

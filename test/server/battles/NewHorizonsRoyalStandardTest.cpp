@@ -21,6 +21,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
 
+namespace newHorizonsRoyalStandardTest
+{
+
 namespace
 {
 constexpr auto skillId = "new-horizons:divineMandate";
@@ -265,4 +268,5 @@ TEST_F(NewHorizonsRoyalStandardPacketsTest, CurrentRoundTripLegacyDefaultsAndOut
 		EXPECT_THROW(wire.oser & order, std::runtime_error);
 		EXPECT_TRUE(wire.extractBuffer().empty());
 	}
+}
 }

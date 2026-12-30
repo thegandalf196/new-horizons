@@ -18,7 +18,7 @@
 #include "../../../lib/battle/Unit.h"
 #include "../../../lib/json/JsonNode.h"
 
-namespace test
+namespace test::summonTest
 {
 using namespace ::spells;
 using namespace ::spells::effects;

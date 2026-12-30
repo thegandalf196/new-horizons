@@ -34,6 +34,9 @@
 
 #include <vstd/RNG.h>
 
+namespace battleFormTest
+{
+
 using namespace ::testing;
 
 namespace
@@ -396,4 +399,5 @@ TEST(BattleFormEffectConfigTest, RejectsUnknownParametersAndInvalidDurations)
 	auto validDuration = battleFormEffectConfig(true);
 	EXPECT_NO_THROW(effect.init(validDuration));
 	EXPECT_EQ(effect.getDuration(), 3);
+}
 }

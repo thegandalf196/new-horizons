@@ -9,6 +9,9 @@
 #include "../server/LegacyEstatesCapture.h"
 #include <numeric>
 
+namespace fourOfferProgressionTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -325,4 +328,5 @@ TEST(FourOfferProgression, Released1159DevelopedStateRemainsReadableWithoutChang
 	EXPECT_EQ(restored.getSelected(), state.getSelected());
 	EXPECT_TRUE(usesUnifiedSkillProgression(restored.getRules()));
 	EXPECT_FALSE(usesFourOfferProgression(restored.getRules()));
+}
 }

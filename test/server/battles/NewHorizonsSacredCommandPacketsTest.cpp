@@ -14,6 +14,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
 
+namespace newHorizonsSacredCommandPacketsTest
+{
+
 namespace
 {
 HeroOrderState chargeOrder(int32_t sacredCommandPercent)
@@ -102,4 +105,5 @@ TEST(NewHorizonsSacredCommandPacketsTest, OnlyZeroAndTenAreValidSnapshots)
 		EXPECT_TRUE(wire.extractBuffer().empty())
 			<< "Invalid Sacred Command snapshots are rejected before output bytes";
 	}
+}
 }

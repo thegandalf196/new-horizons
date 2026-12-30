@@ -42,6 +42,9 @@
 #include "../mock/TinyH3MBuilder.h"
 #include "../mock/TinyMapGameTest.h"
 
+namespace randomArtifactPoolExclusionsTest
+{
+
 namespace
 {
 using ArtifactSet = std::set<ArtifactID>;
@@ -364,4 +367,5 @@ TEST_F(RandomArtifactPoolExclusionsTest, OldSaveDefaultsCapturedPolicyToEmpty)
 	reader.iser.cb = &restored;
 	reader.iser & restored;
 	EXPECT_TRUE(restored.getRandomArtifactPoolExclusions().empty());
+}
 }

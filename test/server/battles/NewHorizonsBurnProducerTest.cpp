@@ -7,6 +7,10 @@
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include <tuple>
+
+namespace newHorizonsBurnProducerTest
+{
+
 namespace
 {
 namespace burn = newHorizonsCreatureBurn;
@@ -173,5 +177,6 @@ TEST_F(BurnProducerCompositionTest, BurnCreationPreservesAlkinSpentAndConsumesEx
 	EXPECT_TRUE(recipient->hasBonus(CSelector(burn::isBurn)));
 	EXPECT_TRUE(recipient->hasBonus(CSelector(newHorizonsReactiveDefense::isIronHideSpent)));
 	EXPECT_FALSE(recipient->hasBonus(CSelector(newHorizonsCoordinatedMarks::isMark)));
+}
 }
 }

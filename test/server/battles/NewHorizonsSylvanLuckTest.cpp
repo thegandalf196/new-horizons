@@ -28,6 +28,9 @@
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include <limits>
 
+namespace newHorizonsSylvanLuckTest
+{
+
 namespace
 {
 JsonNode certainLuck()
@@ -844,4 +847,5 @@ TEST_F(NewHorizonsSylvanLuckTest, OpaqueOwnedAcceptanceKeepsLegacyPolicyAfterSou
 	EXPECT_THROW(battle::acceptsBattleBonus(bonus, newFacts.acceptance->metadata, wrong), std::invalid_argument);
 	wrong = newFacts.acceptance->state; wrong.capturedSubject.reset();
 	EXPECT_THROW(battle::acceptsBattleBonus(bonus, newFacts.acceptance->metadata, wrong), std::invalid_argument);
+}
 }

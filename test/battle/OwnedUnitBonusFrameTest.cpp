@@ -16,6 +16,10 @@
 #include "../../lib/bonuses/CBonusSystemNode.h"
 #include "../../lib/GameLibrary.h"
 #include <stdexcept>
+
+namespace ownedUnitBonusFrameTest
+{
+
 namespace
 {
 using Frame = battle::OwnedUnitBonusFrame;
@@ -859,4 +863,5 @@ TEST_F(OwnedUnitBonusFrameTest, MechanicsPresenceIncludesAlternateFormAndInherit
 	frame->removeRecords({0}); // The conditional inherited marker becomes inactive.
 	EXPECT_FALSE(frame->unit().isHypnotized());
 	EXPECT_TRUE(frame->unit().mayHaveBonusType(BonusType::HYPNOTIZED));
+}
 }

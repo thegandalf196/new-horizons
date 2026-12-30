@@ -18,6 +18,9 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 
+namespace horizonsBattleAITest
+{
+
 namespace
 {
 // Keep the AI's normal submission boundary. The test then hands that exact wire
@@ -619,4 +622,5 @@ TEST_F(HorizonsBattleAITest, WalksIntoContactToDenyAVolleyWhenRetaliationWouldKi
 	EXPECT_TRUE(blocker->alive());
 	EXPECT_TRUE(battle()->isMeleeAttackPossible(blocker, shooter));
 	EXPECT_FALSE(battle()->battleCanShootAction(shooter, archers->getPosition()));
+}
 }

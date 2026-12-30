@@ -17,6 +17,9 @@
 #include <iostream>
 #include <numeric>
 
+namespace internalConnectionBenchmark
+{
+
 namespace
 {
 using Clock = nhperf::Clock;
@@ -485,4 +488,5 @@ TEST(InternalConnectionBenchmark, ProductionQueuedCloseDropsPendingPacket)
 	network->getContext().poll();
 	EXPECT_EQ(listener.packets, 0u);
 	network->stop(); network->stop();
+}
 }

@@ -3,6 +3,9 @@
 #include "CastleSpecialtyFixture.h"
 #include "../../../lib/battle/CastleSpecialtyPrayers.h"
 
+namespace castlePrayerSpecialtyTest
+{
+
 namespace
 {
 using namespace consecratedArms;
@@ -109,4 +112,5 @@ TEST_F(CastlePrayerSpecialtyTest, SermonIgnoresNonLightSpellsAndHistoricalLoynis
 	withChoice.prayerRecipient = waiter->unitId();
 	EXPECT_FALSE(submit(withChoice)) << "Without Sermon the spell carries no prayer";
 	EXPECT_TRUE(submit(bless));
+}
 }

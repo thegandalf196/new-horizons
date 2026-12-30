@@ -38,6 +38,9 @@
 #include <string>
 #include <utility>
 
+namespace newHorizonsMandateOfHeavenTest
+{
+
 namespace
 {
 constexpr auto divineMandateSkill = "new-horizons:divineMandate";
@@ -544,4 +547,5 @@ TEST_F(NewHorizonsMandateOfHeavenTest, DeserializedInactiveSelectedHistoricalPer
 	const auto snapshot = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(snapshot, nullptr);
 	EXPECT_EQ(snapshot->battleGetDivineMandateStatus(BattleSide::ATTACKER).maximumPairs, 3);
+}
 }

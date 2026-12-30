@@ -24,6 +24,9 @@
 #include "../../../lib/serializer/JsonSerializer.h"
 #include "../../../lib/serializer/JsonDeserializer.h"
 
+namespace newHorizonsMercenaryCombatTest
+{
+
 namespace
 {
 using newHorizonsTraining::Receipt;
@@ -363,4 +366,5 @@ TEST_F(NewHorizonsMercenaryCombatTest, MalformedCurrentJsonRejectsBeforeStrategi
 	EXPECT_THROW(restored.serializeJson(reader), std::runtime_error);
 	EXPECT_EQ(restored.getCount(), 7);
 	EXPECT_TRUE(restored.getTrainingReceipt().empty());
+}
 }

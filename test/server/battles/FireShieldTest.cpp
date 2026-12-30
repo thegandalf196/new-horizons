@@ -21,6 +21,9 @@
 
 #include "BattleTestFixture.h"
 
+namespace fireShieldTest
+{
+
 namespace
 {
 
@@ -266,4 +269,5 @@ TEST_F(FireShieldRollTest, reflectsTheBlowThatLandedRatherThanTheBestPossibleRol
 	// from the range rather than from the roll
 	ASSERT_LT(dealt, 9000);
 	EXPECT_EQ(reflected, dealt * 20 / 100);
+}
 }

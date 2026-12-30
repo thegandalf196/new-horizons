@@ -24,6 +24,9 @@
 #include <numeric>
 #include <boost/filesystem/operations.hpp>
 
+namespace unifiedHeroProgressionTest
+{
+
 namespace
 {
 constexpr PlayerColor HUMAN(0);
@@ -711,4 +714,5 @@ TEST_F(UnifiedHeroProgressionTest, TransferToNeutralKeepsPendingChoiceWithoutRep
 	EXPECT_NE(current()->queryID, previous->queryID);
 	EXPECT_EQ(current()->hlu.skills, previous->hlu.skills);
 	EXPECT_EQ(hero->level, level);
+}
 }

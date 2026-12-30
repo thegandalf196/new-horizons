@@ -34,6 +34,9 @@
 #include <string_view>
 #include <vector>
 
+namespace newHorizonsPuppetMasterTest
+{
+
 namespace
 {
 constexpr auto puppetMasterKey = "new-horizons:puppetMaster";
@@ -453,4 +456,4 @@ TEST_F(NewHorizonsPuppetMasterTest, ControlledCreatureActiveSpellUsesControllerT
 	EXPECT_TRUE(newHorizonsPuppetMaster::hasLucidity(controlled));
 	EXPECT_FALSE(newHorizonsPuppetMaster::hasControlMarker(controlled));
 }
-
+}

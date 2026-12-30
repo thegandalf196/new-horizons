@@ -28,6 +28,9 @@
 #include "../../../lib/spells/SpellEffectPreview.h"
 #include "../../../lib/spells/effects/Effect.h"
 
+namespace newHorizonsPhantomArmyTest
+{
+
 namespace
 {
 SpellID phantomArmySpell()
@@ -810,4 +813,5 @@ TEST_F(NewHorizonsPhantomArmyTest, ExtendedPositiveTimersAreAdmittedAndRoundTrip
 		EXPECT_NO_THROW(restored->load(saved));
 		EXPECT_EQ(restored->save()["state"]["phantomRoundsRemaining"].Integer(), duration);
 	}
+}
 }

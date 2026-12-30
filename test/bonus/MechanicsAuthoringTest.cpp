@@ -12,6 +12,10 @@
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <cstring>
+
+namespace mechanicsAuthoringTest
+{
+
 namespace
 {
 using namespace nativeRules;
@@ -254,4 +258,5 @@ TEST(MechanicsAuthoring, AuthoredBonusOrderIsRetainedAndNumericRepresentationIsS
 	EXPECT_EQ(output[1]->type, BonusType::LUCK);
 	definition["version"].Float() = 1.0;
 	EXPECT_THROW(prepareMechanics(definition, skillSource(), {}), std::invalid_argument);
+}
 }

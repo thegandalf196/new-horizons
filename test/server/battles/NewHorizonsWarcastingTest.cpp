@@ -26,6 +26,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
+namespace newHorizonsWarcastingTest
+{
+
 namespace
 {
 constexpr auto warcastingSkill = "new-horizons:warcasting";
@@ -395,4 +398,5 @@ TEST_F(NewHorizonsWarcastingTest, GenericTypedSpellAndHeroActionsRemainSeparate)
 		(std::vector<SpellID>{SpellID::BLESS, SpellID::SLOW}));
 	EXPECT_EQ(battle()->getWisdomCombatState(side).priorCasts(SpellID::BLESS), 1u);
 	EXPECT_EQ(battle()->getWisdomCombatState(side).priorCasts(SpellID::SLOW), 1u);
+}
 }

@@ -21,6 +21,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 
+namespace newHorizonsCrusadeTest
+{
+
 namespace
 {
 constexpr auto crusadeKey = "new-horizons:crusade";
@@ -440,4 +443,4 @@ TEST_F(NewHorizonsCrusadeTest, VersionTwoSavedRulesDoNotGainCrusade)
 }
 
 using NewHorizonsCrusadeSerializationTest = vcmiTestData::OriginalDataTest;
-
+}

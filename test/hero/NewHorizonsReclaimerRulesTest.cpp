@@ -9,6 +9,10 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include <limits>
+
+namespace newHorizonsReclaimerRulesTest
+{
+
 namespace
 {
 JsonNode configured()
@@ -200,4 +204,5 @@ TEST(NewHorizonsReclaimerRules, MalformedOrdinaryBatchCannotOverflowOrInventConv
 	EXPECT_EQ(enhanced.manaRecovered, 0);
 	EXPECT_EQ(enhanced.raisedCreature, CreatureID::NONE);
 	EXPECT_FALSE(enhanced.applied);
+}
 }

@@ -23,6 +23,9 @@
 #include "../../mock/mock_ServerCallback.h"
 #include "../../mock/mock_vstd_RNG.h"
 
+namespace newHorizonsWarMachinesPerksTest
+{
+
 namespace
 {
 constexpr auto SKILL = "new-horizons:warMachines";
@@ -324,4 +327,4 @@ TEST_F(NewHorizonsWarMachinesPerksTest, RegisteredPrecisionDestroyedTargetStopsB
 		if(other != part)
 			EXPECT_EQ(battle()->getWallStructuralHP(other), hp);
 }
-
+}

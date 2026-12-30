@@ -5,6 +5,10 @@
 #include "../../lib/bonuses/OwnedRecipientBonusGraph.h"
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/battle/OwnedUnitCreatureResolver.h"
+
+namespace bonusDependencyQueryFrameTest
+{
+
 namespace
 {
 using namespace bonusDependencies;
@@ -445,4 +449,5 @@ TEST(BonusDependencyQueryFrameTest, CountDependentRefreshStillRebuildsCurrentSca
 	ASSERT_EQ(oldRows->size(), 1u);
 	ASSERT_EQ(newRows->size(), 1u);
 	EXPECT_NE((*oldRows)[0].get(), (*newRows)[0].get());
+}
 }

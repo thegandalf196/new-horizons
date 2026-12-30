@@ -39,6 +39,9 @@
 #include <numeric>
 #include <string>
 
+namespace newHorizonsChainLightningFalloffTest
+{
+
 namespace
 {
 constexpr auto chainLightningKey = "core:chainLightning";
@@ -406,4 +409,5 @@ TEST_F(NewHorizonsChainLightningFalloffTest, HopForecastCountsEachRecipientsResi
 			<< "recipient " << index << " takes what its hop forecast says";
 	}
 	EXPECT_EQ(healthBefore[3], recipients[3]->getAvailableHealth()) << "the immune stack takes nothing";
+}
 }

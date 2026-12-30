@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "AI/Nullkiller2/Helpers/LevelUpOfferState.h"
 
+namespace quickStudyOfferStateTest
+{
+
 namespace
 {
 using State = NK2AI::LevelUpOfferState;
@@ -99,4 +102,5 @@ TEST(QuickStudyOfferStateTest, HeroQueriesRemainIndependentAndInvalidIdsAreIgnor
 	EXPECT_TRUE(state.select(OTHER, SECOND));
 	EXPECT_EQ(state.observe(HERO, FIRST, FIRST, true), Event::CONFIRMED_REJECTION);
 	EXPECT_TRUE(state.select(HERO, FIRST));
+}
 }

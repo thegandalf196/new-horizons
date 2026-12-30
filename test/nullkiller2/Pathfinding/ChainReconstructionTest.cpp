@@ -13,6 +13,9 @@
 #include "mock/TinyH3MBuilder.h"
 #include "nullkiller2/NullkillerTest.h"
 
+namespace chainReconstructionTest
+{
+
 namespace
 {
 
@@ -447,4 +450,5 @@ TEST_F(Nullkiller2_Pathfinding_ChainReconstruction, deduplicatesCommitmentsAcros
 	EXPECT_EQ(heroCommitments->second.front().mask, 0b001);
 }
 
+}
 }

@@ -20,6 +20,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 
+namespace newHorizonsGrandFormulaTest
+{
+
 namespace
 {
 constexpr auto SPELLCRAFT_SKILL = "new-horizons:spellcraft";
@@ -332,4 +335,5 @@ TEST_F(NewHorizonsGrandFormulaTest, PlannedFormulaCannotBeSelectedOrAffectMechan
 	ASSERT_NE(planned, nullptr);
 	EXPECT_EQ(planned->getCastSpellPowerComponentBonusPercent(), 20)
 		<< "A planned configuration row cannot enable the production multiplier";
+}
 }

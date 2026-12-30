@@ -3,6 +3,9 @@
 #include "../../client/lobby/SaveReading.h"
 #include "../../lib/serializer/CLoadFile.h"
 
+namespace saveReadingTest
+{
+
 namespace
 {
 using saveReading::Outcome;
@@ -54,4 +57,5 @@ TEST(SaveReading, TheCaseDoesNotDependOnTheMessage)
 {
 	const auto misleading = saveReading::attempt([]() { throw std::runtime_error("this save predates the current New Horizons rules"); });
 	EXPECT_EQ(misleading.outcome, Outcome::UNREADABLE);
+}
 }

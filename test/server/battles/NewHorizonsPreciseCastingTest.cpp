@@ -48,6 +48,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsPreciseCastingTest
+{
+
 namespace
 {
 constexpr auto spellcraftSkillId = "new-horizons:spellcraft";
@@ -655,4 +658,5 @@ TEST_F(NewHorizonsPreciseCastingTest, PurifyPickerAIAndPaidValidationExcludeCent
 	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
 	EXPECT_TRUE(newHorizonsPurify::spellEffectGroupBonuses(ally, SpellID(SpellID::SLOW)).empty());
 	EXPECT_EQ(newHorizonsPurify::spellEffectGroupBonuses(center, SpellID(SpellID::SLOW)).size(), 1u);
+}
 }

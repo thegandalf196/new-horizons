@@ -12,6 +12,9 @@
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsMultipleOrderPacketsTest
+{
+
 namespace
 {
 HeroOrderState makeOrder(HeroCommand command, int32_t issuedRound = 3)
@@ -206,4 +209,5 @@ TEST_F(NewHorizonsMultipleOrderVisitorTest, ClientVisitorRejectsMissingReference
 	regressedProgress.battleID = battle()->getBattleID();
 	EXPECT_THROW(battleVisitor.visitBattleHeroOrderStateChanged(regressedProgress), std::runtime_error);
 	EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER), *validProgress.states);
+}
 }

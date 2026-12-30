@@ -18,6 +18,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/effects/Effect.h"
 
+namespace transfigureMatterPerkTest
+{
+
 namespace
 {
 constexpr auto spellKey = "new-horizons:transfigureMatter";
@@ -406,4 +409,5 @@ TEST_F(TransfigureMatterPerkTest, InvalidObstacleCategoriesAreRejectedAtomically
 		EXPECT_EQ(battle()->battleGetAllUnits(false).size(), unitCountBefore);
 	}
 	EXPECT_TRUE(diamondGolems().empty());
+}
 }

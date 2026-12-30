@@ -15,6 +15,9 @@
 
 #include <limits>
 
+namespace heroActionAllowanceStateTest
+{
+
 namespace
 {
 using Ledger = HeroActionAllowanceState;
@@ -301,4 +304,5 @@ TEST(HeroActionAllowanceStateRetirement, OrdinaryArtifactSpellGrantPreservesTheH
 	const auto before = ledger;
 	EXPECT_THROW(ledger.grantAllowance(Allowance::SPELL, Source::RESERVED_METAMAGIC, 2), std::invalid_argument);
 	EXPECT_EQ(ledger, before);
+}
 }

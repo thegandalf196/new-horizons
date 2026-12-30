@@ -33,6 +33,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsTwistRuntimeTest
+{
+
 namespace
 {
 constexpr auto luckSkillId = "new-horizons:luck";
@@ -418,4 +421,5 @@ protected:
 		return action;
 	}
 };
+}
 }

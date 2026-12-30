@@ -25,6 +25,9 @@
 #include "../../server/GovernorProjectService.h"
 #include "../../server/processors/TurnOrderProcessor.h"
 
+namespace governorsMatchOptionTest
+{
+
 namespace
 {
 const PlayerColor matchOwner(0);
@@ -306,4 +309,5 @@ TEST(GovernorsOptionSerialization, RequestRoundTripsAndUnknownValuesAreRejected)
 	forged.oser & governors;
 	ExtraOptionsInfo rejected;
 	EXPECT_THROW(rejected.serialize(forged.iser), std::runtime_error);
+}
 }

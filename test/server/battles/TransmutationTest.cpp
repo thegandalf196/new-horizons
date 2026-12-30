@@ -16,6 +16,9 @@
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 
+namespace transmutationTest
+{
+
 namespace
 {
 
@@ -165,4 +168,5 @@ TEST_F(TransmutationTest, PhantomAttackerCannotCreatePermanentReplacement)
 	ASSERT_NE(survivor, nullptr);
 	EXPECT_EQ(survivor, victim);
 	EXPECT_EQ(survivor->unitType()->getId(), creatureByName("core:blackDragon"));
+}
 }

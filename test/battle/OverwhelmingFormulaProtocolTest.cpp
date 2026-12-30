@@ -10,6 +10,9 @@
 #include "../../lib/gameState/GameStatePackVisitor.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace overwhelmingFormulaProtocolTest
+{
+
 namespace
 {
 SetOverwhelmingFormulaState updateFor(const OverwhelmingFormulaState & state)
@@ -171,4 +174,4 @@ TEST(OverwhelmingFormulaProtocol, SideStateRoundTripsAndLegacyLoadClearsReusedSt
 }
 
 class OverwhelmingFormulaProtocolBattle : public HeroCommandFixture {};
-
+}

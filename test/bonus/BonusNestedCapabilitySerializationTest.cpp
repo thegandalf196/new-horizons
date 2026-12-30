@@ -13,6 +13,9 @@
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace bonusNestedCapabilitySerializationTest
+{
+
 namespace
 {
 constexpr auto previous = ESerializationVersion::NEW_HORIZONS_ORDINARY_CREATURE_SPECIALTIES;
@@ -136,4 +139,5 @@ TEST(BonusNestedCapabilitySerialization, SharedAliasesAndCyclesTerminateAndRetai
 }
 
 
+}
 }

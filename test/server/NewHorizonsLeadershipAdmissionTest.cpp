@@ -35,6 +35,9 @@
 #include "../mock/TinyH3MBuilder.h"
 #include "../mock/TinyMapGameTest.h"
 
+namespace newHorizonsLeadershipAdmissionTest
+{
+
 
 using armyAdmissionTest::LeadershipRecordingServer;
 using armyAdmissionTest::NewHorizonsLeadershipAdmissionTest;
@@ -1614,4 +1617,5 @@ TEST_F(NewHorizonsLeadershipSaveTransferTest, RestoredWizardMageTransferAndGarri
 	EXPECT_EQ(reloadedHero->getStackCount(SlotID(0)) + reloadedHero->getStackCount(SlotID(1)), 3);
 	EXPECT_TRUE(reloadedServer.playerEndsGamePacks.empty());
 	EXPECT_EQ(reloadedServer.garrisonDialogs, 0);
+}
 }

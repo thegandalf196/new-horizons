@@ -36,6 +36,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsPassingLinesTest
+{
+
 namespace
 {
 constexpr std::string_view battlecraftSkill = "new-horizons:battlecraft";
@@ -320,4 +323,5 @@ TEST_F(NewHorizonsPassingLinesTest, HiddenQuicksandAtAFriendlyFootprintStopsBefo
 	});
 	ASSERT_NE(revealed, obstacles.end());
 	EXPECT_TRUE(dynamic_cast<const SpellCreatedObstacle *>(revealed->get())->revealed);
+}
 }

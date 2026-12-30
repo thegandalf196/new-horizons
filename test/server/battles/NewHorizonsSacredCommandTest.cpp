@@ -37,6 +37,9 @@
 #include <string>
 #include <utility>
 
+namespace newHorizonsSacredCommandTest
+{
+
 namespace
 {
 constexpr auto divineMandateSkill = "new-horizons:divineMandate";
@@ -319,4 +322,5 @@ TEST_F(NewHorizonsSacredCommandTest, UnselectedPerkLeavesTheAcceptedLightFirstFo
 		heroCommands::coefficient(chargeFormula(), *attackerSideHero, 0));
 	EXPECT_GT(chargeDamage(), ordinaryDamage)
 		<< "The ordinary Charge still applies; the unselected perk adds no extra efficiency";
+}
 }

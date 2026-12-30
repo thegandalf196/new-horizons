@@ -29,6 +29,9 @@
 #include <boost/filesystem/operations.hpp>
 #include <fstream>
 
+namespace completedMapEventSaveTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -271,4 +274,5 @@ TEST_F(RandomCompletedMapEventSaveTest, RandomVariableLoopDiskRoundTripContinues
 	EXPECT_EQ(afterEvent.contents(), completedBytes);
 }
 
+}
 }

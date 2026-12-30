@@ -15,6 +15,9 @@
 #include "../../lib/networkPacks/PacksForServer.h"
 #include "../../server/CGameHandler.h"
 
+namespace heroPathStopTest
+{
+
 namespace
 {
 const PlayerColor WALKER(0);
@@ -140,4 +143,5 @@ TEST_F(HeroPathStopTest, AFightThatIsOverAtOnceEndsTheWalkWithoutARefusal)
 	EXPECT_EQ(server->accepted, std::optional(true));
 	EXPECT_EQ(server->steps, 2);
 	EXPECT_EQ(hero->anchorPos(), from + int3(0, 1, 0));
+}
 }

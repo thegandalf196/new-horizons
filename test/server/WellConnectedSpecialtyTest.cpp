@@ -4,6 +4,9 @@
 #include "CastleAdventureSpecialtyFixture.h"
 #include "../../lib/mapObjects/EstatesRecruitmentQuote.h"
 
+namespace wellConnectedSpecialtyTest
+{
+
 namespace
 {
 using namespace castleSpecialtyTest;
@@ -162,4 +165,5 @@ TEST(WellConnectedSpecialtyRules, ShippedRowIsStrict)
 	auto invalid = heroes;
 	invalid["revisedSpecialties"]["wellConnected"]["combinedDiscountCapPercent"].Integer() = 0;
 	EXPECT_THROW(newHorizonsHeroes::validateRevisedSpecialtiesSerialization(invalid), std::runtime_error);
+}
 }

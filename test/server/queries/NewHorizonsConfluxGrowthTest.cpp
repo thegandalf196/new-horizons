@@ -37,6 +37,9 @@
 #include <stdexcept>
 #include <vector>
 
+namespace newHorizonsConfluxGrowthTest
+{
+
 namespace
 {
 FactionID faction(const char * id)
@@ -586,4 +589,5 @@ TEST_F(NewHorizonsConfluxGrowthTest, RemovedSecondHordeCannotBeBuiltAndFireGrowt
 	EXPECT_EQ(restoredTown->creatureGrowth(fireRow), 4);
 	EXPECT_EQ(restoredTown->creatures.at(waterRow).first, waterStock + waterGrowth);
 	EXPECT_EQ(restoredTown->creatureGrowth(waterRow), waterGrowth);
+}
 }

@@ -14,6 +14,9 @@
 #include "../../server/queries/BattleQueries.h"
 #include "../../server/queries/QueriesProcessor.h"
 
+namespace newHorizonsBattleFormResultTest
+{
+
 namespace
 {
 CreatureID creature(const char * id)
@@ -146,4 +149,5 @@ TEST_F(NewHorizonsBattleFormResultTest, EarlyResultUsesOriginalCasualtyAndNecrom
 
 	acceptBattleResult();
 	EXPECT_EQ(attackerSideHero->getDemonicReserveCount(imp), 10);
+}
 }

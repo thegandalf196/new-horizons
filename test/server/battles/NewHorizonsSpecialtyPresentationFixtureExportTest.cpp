@@ -23,6 +23,9 @@
 #include <cstdlib>
 #include <zlib.h>
 
+namespace newHorizonsSpecialtyPresentationFixtureExportTest
+{
+
 namespace
 {
 struct SpecialtyCase
@@ -215,4 +218,5 @@ TEST_F(NewHorizonsSpecialtyPresentationFixtureExportTest, ExportOrdinarySpecialt
 		ASSERT_NO_FATAL_FAILURE(expectOrdinaryStart(row, development, perks, magic));
 	ASSERT_EQ(builder.buildAndDump(name), expected);
 	ASSERT_NO_FATAL_FAILURE(expectExportBytes(name, expected));
+}
 }

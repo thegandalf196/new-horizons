@@ -21,6 +21,9 @@
 #include "../../server/GovernorFactionProjectService.h"
 #include "../../server/processors/TurnOrderProcessor.h"
 
+namespace governorFactionProjectsTest
+{
+
 namespace
 {
 using namespace newHorizonsGovernors;
@@ -333,4 +336,5 @@ TEST_F(GovernorFactionProjectsTest, LibraryFocusChangesOnlyMatchingSchoolResearc
 	EXPECT_FALSE(vstd::contains(retune->focusChoices, ProjectFocus::LIGHT));
 	ASSERT_NO_FATAL_FAILURE(depart(handler));
 	EXPECT_EQ(factionResearchWorkBonusPercent(*town, matching), 0);
+}
 }

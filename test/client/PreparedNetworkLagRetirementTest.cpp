@@ -13,6 +13,9 @@
 #include "../../lib/bonuses/Propagators.h"
 #include <type_traits>
 
+namespace preparedNetworkLagRetirementTest
+{
+
 namespace
 {
 static_assert(!std::is_copy_constructible_v<PreparedNetworkLagRetirement>);
@@ -310,4 +313,5 @@ TEST(PreparedNetworkLagRetirementTest, AcceptedOriginalPacketsOutliveSourceUntil
 	plan.reset();
 	EXPECT_EQ(destroyed, 1);
 	EXPECT_FALSE(destroyedDuringAcceptance);
+}
 }

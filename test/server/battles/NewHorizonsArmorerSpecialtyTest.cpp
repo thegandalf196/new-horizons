@@ -39,6 +39,9 @@
 #include <tuple>
 #include <utility>
 
+namespace newHorizonsArmorerSpecialtyTest
+{
+
 namespace
 {
 constexpr std::string_view SPECIALTY_MARKER_PREFIX = "new-horizons:skill-specialty:";
@@ -545,4 +548,5 @@ TEST_F(NewHorizonsArmorerSpecialtyTest, MalformedCapturedSupportRejectsReplaceme
 	EXPECT_EQ(attackerSideHero->getPrimaryGrowthRules(), unmarkedOriginal);
 	EXPECT_EQ(attackerSideHero->getSkillSpecialtyCoreBonusPercent(armorer), 0);
 	EXPECT_EQ(defenderSideHero->getSkillSpecialtyCoreBonusPercent(armorer), 20);
+}
 }

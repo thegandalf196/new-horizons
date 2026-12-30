@@ -10,6 +10,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace castlePariahTest
+{
+
 namespace
 {
 constexpr auto ATTACKER = BattleSide::ATTACKER;
@@ -121,4 +124,5 @@ TEST_F(CastlePariahTest, HistoricalCuthbertLearnsOnlyWhatHeIsTaught)
 	EXPECT_EQ(attackerSideHero->getSpellsInSpellbook(), std::set<SpellID>{spell("new-horizons:holyArmor")});
 	EXPECT_FALSE(newHorizonsHeroes::captureSpellcraftContext(attackerSideHero->getMagicRules(), attackerSideHero,
 		spell("new-horizons:lifeDrain"), true).factors);
+}
 }

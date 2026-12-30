@@ -36,6 +36,9 @@
 
 #include <chrono>
 
+namespace sealedLandsTest
+{
+
 namespace
 {
 using rmg::LandContents;
@@ -593,4 +596,5 @@ TEST_F(SealedLandsCheckTest, AMineItsOwnSideCannotReachIsAFault)
 	for(int x = 0; x < WIDTH / 2; ++x)
 		map->getTile(int3(x, 6, 0)).terrainType = TerrainId::ROCK;
 	EXPECT_EQ(fault(), LandFault::Kind::CUT_OFF);
+}
 }

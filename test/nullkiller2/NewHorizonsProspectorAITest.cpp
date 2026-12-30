@@ -24,6 +24,9 @@
 #include "server/CGameHandler.h"
 #include "mock/GameHandlerTestServer.h"
 
+namespace newHorizonsProspectorAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -271,4 +274,5 @@ TEST_F(NewHorizonsProspectorAITest, PendingCompanyDebtWithoutDeliveredGuardsHasN
  common->clearSlots();
  EXPECT_EQ(NK2AI::ownedMineArmyReward(gateway->nullkiller.get(), hero, common), 0u);
  EXPECT_FALSE(NK2AI::shouldVisit(gateway->nullkiller.get(), hero, common));
+}
 }

@@ -15,6 +15,10 @@
 #include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../server/battles/BattleCreatureBurn.h"
 #include <limits>
+
+namespace newHorizonsCreatureBurnTest
+{
+
 namespace
 {
 namespace burn = newHorizonsCreatureBurn;
@@ -327,4 +331,5 @@ TEST_F(NewHorizonsCreatureBurnTest, SharedHoldBasisKeepsCurrentRoundLazyAndCrown
 	EXPECT_EQ(fire::holdTheLineReductionBasisPoints(&hold, victim, recipient), 0); EXPECT_EQ(queries, 1);
 	queries = 0; round = 1;
 	EXPECT_EQ(fire::holdTheLineReductionBasisPoints(&hold, actor, recipient), 0); EXPECT_EQ(queries, 1);
+}
 }

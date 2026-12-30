@@ -25,6 +25,9 @@
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsMultipleOrdersTest
+{
+
 namespace
 {
 constexpr auto commandSkill = "new-horizons:command";
@@ -411,4 +414,5 @@ TEST_F(NewHorizonsMultipleOrdersTest, PresencePersistsAcrossIndependentOrderExpi
 	EXPECT_TRUE(finalOrders[1].containsHoldBroken(held->unitId()));
 	EXPECT_EQ(battle()->battleGetMorale(held), expectedNegativeMorale())
 		<< "After both independent benefits end, the negative Morale is visible again";
+}
 }

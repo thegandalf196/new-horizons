@@ -43,6 +43,9 @@
 #include <memory>
 #include <string_view>
 
+namespace newHorizonsLegendaryReputationTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -739,5 +742,6 @@ TEST(NewHorizonsLegendaryReputationRules, ArmyValueMalformedWireHalvesRejectBefo
 		EXPECT_THROW(forged.iser & receipt, std::runtime_error);
 		EXPECT_EQ(receipt.originalArmyValue, 42u);
 	}
+}
 }
 }

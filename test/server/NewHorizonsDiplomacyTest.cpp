@@ -49,6 +49,9 @@
 #include "../../lib/StartInfo.h"
 #include "../../lib/LeadershipMode.h"
 
+namespace newHorizonsDiplomacyTest
+{
+
 namespace
 {
 using newHorizonsDiplomacy::ForecastInput;
@@ -1402,4 +1405,5 @@ TEST_F(NewHorizonsDiplomacyTest, RecruitmentPactStateRoundTripsAndDefaultsInTheP
 	invalidPactWire.oser.version = ESerializationVersion::CURRENT;
 	EXPECT_THROW(invalidPactWire.oser & invalidPactPacket, std::runtime_error);
 	EXPECT_TRUE(invalidPactWire.extractBuffer().empty());
+}
 }

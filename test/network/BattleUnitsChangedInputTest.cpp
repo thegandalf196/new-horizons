@@ -10,6 +10,9 @@
 #include <cstdint>
 #include <functional>
 
+namespace battleUnitsChangedInputTest
+{
+
 namespace
 {
 BattleUnitsChanged input()
@@ -86,4 +89,5 @@ TEST(BattleUnitsChangedInputTest, FloatingPayloadBitsAreExactIncludingSignedZero
 	EXPECT_TRUE(sameBattleUnitsChangedInput(first, second));
 	second.changedStacks[0].data["value"] = JsonNode(std::bit_cast<double>(uint64_t{0x7ff8000000000002}));
 	EXPECT_FALSE(sameBattleUnitsChangedInput(first, second));
+}
 }

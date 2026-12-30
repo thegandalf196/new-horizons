@@ -23,6 +23,9 @@
 #include "../../server/CGameHandler.h"
 #include "../mock/TinyH3MBuilder.h"
 
+namespace daysMarchOptionTest
+{
+
 namespace dm = newHorizonsMarchLeft;
 
 namespace
@@ -235,4 +238,5 @@ TEST(DaysMarchOptionSerialization, InvalidBooleanRequestIsRejected)
 	wire.oser & corrupt;
 	ExtraOptionsInfo target;
 	EXPECT_THROW(target.serialize(wire.iser), std::runtime_error);
+}
 }

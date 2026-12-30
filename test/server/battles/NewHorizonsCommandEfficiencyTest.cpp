@@ -14,6 +14,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
 
+namespace newHorizonsCommandEfficiencyTest
+{
+
 namespace
 {
 constexpr char COMMAND_SKILL[] = "new-horizons:command";
@@ -222,4 +225,5 @@ TEST_F(NewHorizonsCommandEfficiencyTest, LegacyRulesDoNotGainCanonicalCommanderP
 	// The v1 saved formula's base 20 and 0.5 * Attack term retain the historical
 	// rank-only result (25.5 rounds to 26), even with the new perk active.
 	EXPECT_EQ(effects.front().val, 26);
+}
 }

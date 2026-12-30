@@ -22,6 +22,9 @@
 #include "server/CGameHandler.h"
 #include "mock/GameHandlerTestServer.h"
 
+namespace newHorizonsSageAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -249,4 +252,5 @@ TEST_F(NewHorizonsSageAITest, ForeignSelectedHeroCannotEnableOwnHerosVisitedTown
 	ASSERT_FALSE(newHorizonsSage::hasVisitReward(*foreign, *town));
 	EXPECT_FALSE(NK2AI::shouldVisit(gateway->nullkiller.get(), hero, town));
 	EXPECT_TRUE(candidates().empty());
+}
 }

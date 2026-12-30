@@ -15,6 +15,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
 
+namespace strongholdRetainedGrowthTest
+{
+
 namespace
 {
 enum class Capture { Current, Historical, Mixed };
@@ -212,3 +215,4 @@ TEST_P(StrongholdRetainedGrowthTest, HistoricalYogStunKeepsItsCoefficientWithout
 
 INSTANTIATE_TEST_SUITE_P(CurrentHistoricalMixed, StrongholdRetainedGrowthTest,
 	::testing::Values(Capture::Current, Capture::Historical, Capture::Mixed));
+}

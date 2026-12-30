@@ -25,6 +25,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <vcmi/Environment.h>
 
+namespace newHorizonsIronWillTest
+{
+
 namespace
 {
 constexpr auto skillId = "new-horizons:command";
@@ -353,4 +356,5 @@ TEST_F(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefault
 	restored.ironWillLifetime = true;
 	ASSERT_NO_THROW(old.iser & restored);
 	EXPECT_FALSE(restored.ironWillLifetime);
+}
 }

@@ -32,6 +32,9 @@
 #include <memory>
 #include <string>
 
+namespace newHorizonsHoldFastTest
+{
+
 namespace
 {
 constexpr auto disciplineSkill = "new-horizons:discipline";
@@ -465,4 +468,5 @@ TEST_F(NewHorizonsHoldFastTest, DurationRoundTripsAndHypotheticalExpiryIsBranchL
 	Bonus restored;
 	current.iser & restored;
 	EXPECT_TRUE(newHorizonsDiscipline::isHoldFastMoraleFloorBonus(&restored));
+}
 }

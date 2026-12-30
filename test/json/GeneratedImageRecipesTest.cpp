@@ -12,6 +12,9 @@
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/json/JsonValidator.h"
 
+namespace generatedImageRecipesTest
+{
+
 namespace
 {
 constexpr std::string_view mage = "NH_academy_mageHolding_icon_large.png";
@@ -186,4 +189,5 @@ TEST(GeneratedImageRecipesTest, ArtifactMapAcceptsNoObjectButNotAMissingDef)
 			const auto path = generatedImageRecipes::supportTentIconPath(faction, icon.file);
 			EXPECT_TRUE(validateImage(path, GameConstants::NEW_HORIZONS_MOD_SCOPE).empty()) << path;
 		}
+}
 }

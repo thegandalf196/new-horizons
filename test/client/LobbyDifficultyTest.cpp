@@ -8,6 +8,9 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
+namespace lobbyDifficultyTest
+{
+
 namespace
 {
 using difficultyChoices::Choices;
@@ -133,4 +136,5 @@ TEST(DifficultyCardLayout, EachBoxOfResourcesHoldsItsRowsAndNoneOverlap)
 	EXPECT_LT(NEXT_LEFT + ARROW_SIZE, WIDTH);
 	EXPECT_GT(ARROW_TOP, 0);
 	EXPECT_LT(ARROW_TOP + ARROW_SIZE, RESOURCES_HEIGHT);
+}
 }

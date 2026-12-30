@@ -2,6 +2,10 @@
 #include "StdInc.h"
 #include "CurrentOrdinaryOwnerFixture.h"
 #include "../../lib/entities/hero/NewHorizonsSpecialtySerialization.h"
+
+namespace ordinaryMaintenancePolicySerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -87,4 +91,5 @@ TEST_P(OrdinaryMaintenancePolicySerializationTest, CurrentAuthoredOmissionDoesNo
 	ASSERT_NO_FATAL_FAILURE(currentAuthoredOmissionSurvivesRoundtrip());
 }
 INSTANTIATE_TEST_SUITE_P(CurrentNativeProfiles, OrdinaryMaintenancePolicySerializationTest, ::testing::Range(0, 3));
+}
 }

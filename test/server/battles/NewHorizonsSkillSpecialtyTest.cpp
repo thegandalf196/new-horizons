@@ -24,6 +24,9 @@
 
 #include <sstream>
 
+namespace newHorizonsSkillSpecialtyTest
+{
+
 namespace
 {
 constexpr auto LOGISTICS_SKILL = "new-horizons:logistics";
@@ -390,4 +393,5 @@ TEST_F(NewHorizonsSkillSpecialtyTest, MissingSavedRulesPreserveTheLegacyAliasAnd
 	EXPECT_EQ(restoredKyrre->getSkillSpecialtyCoreBonusPercent(coreLogistics), 0);
 	EXPECT_EQ(countSkillSpecialtyMarkers(restoredKyrre, coreLogistics), 0);
 	EXPECT_EQ(restoredKyrre->movementPointsLimit(), 220);
+}
 }

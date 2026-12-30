@@ -6,6 +6,10 @@
 #include "../../lib/bonuses/PreparedBonusGraphStorage.h"
 #include "../../lib/GameLibrary.h"
 #include <stdexcept>
+
+namespace ownedTypedBonusFactsTest
+{
+
 namespace
 {
 using Input = OwnedRecipientBonusGraph::NodeInput;
@@ -281,4 +285,5 @@ TEST(OwnedTypedBonusFactsTest, InheritedLimiterUsesRecipientFactsWithoutRequirin
 	auto owned = OwnedRecipientBonusGraph::fromOwnedInputs({input, source}, 0);
 	WithoutLibrary absent;
 	EXPECT_EQ(owned->query(all()).valOfBonuses(all()), 5);
+}
 }

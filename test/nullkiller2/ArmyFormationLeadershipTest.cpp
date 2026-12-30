@@ -22,6 +22,9 @@
 #include <limits>
 #include <sstream>
 
+namespace armyFormationLeadershipTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -776,4 +779,5 @@ TEST_F(NewHorizonsArmyFormationLeadershipTest, CurrentV7ProjectionValuesHugeLega
 		EXPECT_EQ(source->getStackCount(SlotID(0)), 500000);
 		EXPECT_EQ(source->getStackCount(SlotID(1)), 1);
 	}
+}
 }

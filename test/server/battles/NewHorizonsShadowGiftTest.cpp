@@ -13,6 +13,9 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace newHorizonsShadowGiftTest
+{
+
 namespace
 {
 constexpr std::string_view SHADOW_GIFT_KEY = "new-horizons:shadowGift";
@@ -174,4 +177,5 @@ TEST_F(NewHorizonsShadowGiftTest, SelectedTierPaysCurrentAndMaximumHpAndAddsARea
 	ASSERT_NE(shadowHit, nullptr);
 	EXPECT_EQ(shadowHit->attackerID, giftBearer->unitId());
 	EXPECT_EQ(shadowHit->damageAmount, expectedShadowDamage);
+}
 }

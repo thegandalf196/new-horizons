@@ -10,6 +10,9 @@
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsSwampSeerSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -117,4 +120,5 @@ TEST(NewHorizonsSwampSeerSerialization, MapAndLegacyWrapperUseTheSamePolicyGuard
 	EXPECT_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::NEW_HORIZONS_RECOVERY_SPECIALTIES)), std::runtime_error);
 	EXPECT_THROW(map.validateNewHorizonsIndividualSpecialtiesSerialization(true, true, true, true, true), std::runtime_error);
 	EXPECT_NO_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::CURRENT)));
+}
 }

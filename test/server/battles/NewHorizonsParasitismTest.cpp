@@ -17,6 +17,9 @@
 #include "../../../server/battles/BattleActivationEffects.h"
 #include "../../../client/windows/BeastStatusPresentation.h"
 
+namespace newHorizonsParasitismTest
+{
+
 namespace
 {
 const std::string BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -323,4 +326,5 @@ TEST_F(NewHorizonsParasitismTest, DevouringAnInfestedCorpseKeepsItsBrood)
 	ASSERT_NE(hatched, nullptr) << "the flies still burst where the corpse lay";
 	EXPECT_EQ(hatched->getCount(), expected);
 	EXPECT_TRUE(ogres->coversPos(hatched->getPosition()) || BattleHex::getDistance(ogres->getPosition(), hatched->getPosition()) == 1);
+}
 }

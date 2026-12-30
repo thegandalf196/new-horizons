@@ -10,6 +10,9 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/CCreatureHandler.h"
 
+namespace compiledLeadershipRulesTest
+{
+
 using CompiledLeadershipRules = vcmiTestData::OriginalDataTest;
 
 TEST_F(CompiledLeadershipRules, HistoricalAndCurrentRatingAndEveryCreatureRequirementMatchRaw)
@@ -108,4 +111,5 @@ TEST_F(CompiledLeadershipRules, V1AggregateAndV2V3V6SlotProfilesRetainHistorical
 		for(int level : {1, 2, 50}) EXPECT_EQ(compiled.leadership()->rating(level), newHorizonsHeroes::capabilityLeadershipRating(raw, level));
 		EXPECT_EQ(compiled.leadership()->requirement(CreatureID::SKELETON), newHorizonsHeroes::capabilityCreatureLeadershipRequirement(raw, CreatureID::SKELETON));
 	}
+}
 }

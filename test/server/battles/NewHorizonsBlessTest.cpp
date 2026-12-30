@@ -20,6 +20,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace newHorizonsBlessTest
+{
+
 namespace
 {
 constexpr auto lightMagicSkill = "new-horizons:lightMagic";
@@ -396,4 +399,5 @@ TEST_F(NewHorizonsBlessTest, V2KeepsLegacyEnchantDuration)
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, bless);
 	const auto mechanics = bless->battleMechanics(&cast);
 	EXPECT_EQ(mechanics->getEffectDuration(), attackerSideHero->getEnchantPower(bless));
+}
 }

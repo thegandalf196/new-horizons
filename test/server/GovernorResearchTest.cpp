@@ -21,6 +21,9 @@
 #include "../../server/processors/NewTurnProcessor.h"
 #include "../../server/processors/TurnOrderProcessor.h"
 
+namespace governorResearchTest
+{
+
 namespace
 {
 const PlayerColor OWNER(0);
@@ -573,4 +576,5 @@ TEST_F(GovernorResearchTest, MapAndWorldAdmissionRejectInvalidSpellIdsAdventureS
 	town->governorResearch.daysCompleted = newHorizonsGovernors::quote(gameState()->getSpellLevel(candidate)).days;
 	EXPECT_THROW(gameState()->validateGovernorResearchSerialization(true), std::runtime_error);
 	town->governorResearch = {};
+}
 }

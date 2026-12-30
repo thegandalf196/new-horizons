@@ -14,6 +14,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/spells/NewHorizonsDivineRetribution.h"
 
+namespace divinePayoutSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -117,4 +120,5 @@ TEST_F(DivinePayoutSerializationTest, ReservedReceiptRequiresSpellEffectButUnrel
 	wire.oser.version = wire.iser.version = historical;
 	ASSERT_NO_THROW(wire.oser & source);
 	Bonus restored; EXPECT_NO_THROW(wire.iser & restored);
+}
 }

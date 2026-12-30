@@ -9,7 +9,7 @@
 #include "../../lib/bonuses/BonusGraphQuery.h"
 #include <type_traits>
 
-namespace test
+namespace test::readOnlyBonusGraphParticipantTest
 {
 namespace
 {

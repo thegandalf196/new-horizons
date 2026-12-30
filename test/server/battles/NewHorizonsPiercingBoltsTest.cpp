@@ -39,6 +39,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsPiercingBoltsTest
+{
+
 namespace
 {
 constexpr auto warMachinesSkillId = "new-horizons:warMachines";
@@ -307,4 +310,5 @@ TEST_F(NewHorizonsPiercingBoltsTest, BallistaPerkDoesNotAffectNonPhysicalOrMelee
 	const auto noPerkMeleeRange = battle()->calculateDmgRange(BattleAttackInfo(noPerkBallista, noPerkTarget, 0, false));
 	expectSameDamage(activeMeleeRange.damage, noPerkMeleeRange.damage);
 	expectSameDamage(activeMeleeRange.damageBeforeDefense, noPerkMeleeRange.damageBeforeDefense);
+}
 }

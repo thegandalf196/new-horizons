@@ -30,6 +30,9 @@
 #include <algorithm>
 #include <memory>
 
+namespace newHorizonsChainOfFortuneTest
+{
+
 namespace
 {
 constexpr auto luckSkillId = "new-horizons:luck";
@@ -459,4 +462,4 @@ TEST_F(NewHorizonsChainOfFortuneTest, HypnotizedReactionUsesItsCurrentController
 	EXPECT_FALSE(battle()->getSylvanLuckState(BattleSide::ATTACKER).chainTriggeredThisRound)
 		<< "The other army's round allowance remains independent";
 }
-
+}

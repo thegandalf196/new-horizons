@@ -17,6 +17,9 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 
+namespace newHorizonsStartingSkillMigrationTest
+{
+
 namespace
 {
 SecondarySkill scopedSkill(const char * identifier)
@@ -180,4 +183,5 @@ TEST_F(NewHorizonsStartingSkillMigrationTest, OldResolvedSnapshotWithoutMigratio
 	EXPECT_EQ(restored->secSkills, beforeReinitialization);
 	EXPECT_EQ(restored->getSecSkillLevel(scopedSkill("new-horizons:discipline")), MasteryLevel::BASIC);
 	EXPECT_EQ(restored->getSecSkillLevel(scopedSkill("new-horizons:divineMandate")), MasteryLevel::BASIC);
+}
 }

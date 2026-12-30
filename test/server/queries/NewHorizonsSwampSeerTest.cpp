@@ -32,6 +32,10 @@
 #include "../../../server/queries/QueriesProcessor.h"
 #include <cmath>
 #include <limits>
+
+namespace newHorizonsSwampSeerTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -448,4 +452,5 @@ TEST_F(NewHorizonsSwampSeerTest, CoefficientExtremeAndSignedCompositionSaturateW
 	EXPECT_EQ(newHorizonsHeroes::addStudyExperience(std::numeric_limits<int64_t>::max() - 1, 2), std::numeric_limits<int64_t>::max());
 	EXPECT_EQ(newHorizonsHeroes::addStudyExperience(std::numeric_limits<int64_t>::min() + 1, -2), std::numeric_limits<int64_t>::min());
 	EXPECT_THROW(newHorizonsHeroes::swampSeerStudyExperience(tiva, Obj::STAR_AXIS, -1), std::invalid_argument);
+}
 }

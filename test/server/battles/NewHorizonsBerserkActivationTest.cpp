@@ -27,6 +27,9 @@
 
 #include <vstd/RNG.h>
 
+namespace newHorizonsBerserkActivationTest
+{
+
 namespace
 {
 JsonNode magicRulesForVersion(const int version)
@@ -493,4 +496,5 @@ TEST_F(NewHorizonsBerserkActivationTest, V1AcceptedForcedWalkKeepsUntilOwnAttack
 TEST_F(NewHorizonsBerserkActivationTest, V2AcceptedForcedWalkKeepsUntilOwnAttackBehavior)
 {
 	ASSERT_NO_FATAL_FAILURE(expectLegacyForcedWalkKeepsUntilOwnAttack(newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION));
+}
 }

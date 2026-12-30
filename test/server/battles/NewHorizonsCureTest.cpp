@@ -39,6 +39,9 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/CRandomGenerator.h"
 
+namespace newHorizonsCureTest
+{
+
 namespace
 {
 constexpr auto cureKey = "core:cure";
@@ -1662,4 +1665,5 @@ TEST_F(NewHorizonsCureTest, NoRecoveryAndNoCleanseIsRejectedWithoutRandomDraw)
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 	EXPECT_EQ(gameHandler->getRandomGenerator().nextInt(), expected.nextInt());
+}
 }

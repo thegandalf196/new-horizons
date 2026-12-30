@@ -16,6 +16,9 @@
 #include <cmath>
 #include <boost/multiprecision/cpp_int.hpp>
 
+namespace newHorizonsPerkStateTest
+{
+
 namespace
 {
 newHorizonsHeroes::PerkState state()
@@ -1742,4 +1745,5 @@ TEST(NewHorizonsPerkState, R2StillEnforcesThreeTotalUniquePerksAndEarlierTierPre
 	EXPECT_THROW(saved.select("new-horizons:luck", basic[3], 1), std::runtime_error);
 	EXPECT_THROW(saved.select("new-horizons:luck", basic[0], 1), std::runtime_error);
 	EXPECT_EQ(newHorizonsHeroes::PerkState::fromJson(saved.toJson()).getSelected(), saved.getSelected());
+}
 }

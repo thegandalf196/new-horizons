@@ -21,6 +21,9 @@
 
 #include <algorithm>
 
+namespace newHorizonsSecondChanceTest
+{
+
 namespace
 {
 constexpr auto luckSkillId = "new-horizons:luck";
@@ -216,6 +219,4 @@ TEST(SylvanLuckRulesTest, SecondChanceAndStrikePacketRoundTripWithLegacyDefaults
 	SylvanLuckState decodedInvalid;
 	EXPECT_THROW(invalidWire.iser & decodedInvalid, std::runtime_error);
 }
-
-
-
+}

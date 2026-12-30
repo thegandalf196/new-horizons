@@ -39,6 +39,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsHavocStructuresTest
+{
+
 namespace
 {
 constexpr std::string_view meteorShowerKey = "core:meteorShower";
@@ -430,4 +433,4 @@ TEST_F(NewHorizonsHavocStructuresTest, SavedV3WithoutStructuresRetainsArmageddon
 	for(const auto & [part, hpBefore] : before)
 		EXPECT_EQ(battle()->getWallStructuralHP(part), hpBefore) << "Fort part " << static_cast<int>(part);
 }
-
+}

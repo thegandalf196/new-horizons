@@ -20,6 +20,9 @@
 #include "lib/mapObjects/CGHeroInstance.h"
 #include "lib/mapObjects/Quest.h"
 
+namespace aIUtilityTest
+{
+
 namespace
 {
 const PlayerColor PLAYER = PlayerColor(0);
@@ -60,4 +63,5 @@ TEST_F(Nullkiller2_AIUtility, trackedSeerWithoutActiveQuestIsNotVisitable)
 	gateway->initGameInterface(std::shared_ptr<Environment>(), callback);
 
 	EXPECT_FALSE(NK2AI::shouldVisit(gateway->nullkiller.get(), hero, seer));
+}
 }

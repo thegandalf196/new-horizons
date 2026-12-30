@@ -21,6 +21,9 @@
 #include <limits>
 #include <stdexcept>
 
+namespace orderTransitionCharacterizationTest
+{
+
 namespace
 {
 using Ledger = HeroActionAllowanceState;
@@ -365,9 +368,4 @@ TEST(OrderTransitionCharacterizationTest, ContinuationBeginValidatesBeforeInacti
 			}
 	ASSERT_EQ(rows.Vector().size(), 8u); publish(rows);
 }
-
-
-
-
-
-
+}

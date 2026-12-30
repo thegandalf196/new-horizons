@@ -21,6 +21,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../server/CGameHandler.h"
 
+namespace newHorizonsBloodragePerksTest
+{
+
 namespace
 {
 constexpr std::string_view BLOODRAGE_SKILL = "new-horizons:bloodrage";
@@ -251,5 +254,4 @@ TEST_F(NewHorizonsBloodragePerksLegacySerializationTest, LegacyRankOnlySnapshotR
 		<< "The older format has rank and counter, so the missing cap falls back to the rank cap";
 	EXPECT_EQ(restored.getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
 }
-
-
+}

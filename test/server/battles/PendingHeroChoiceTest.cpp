@@ -18,6 +18,9 @@
 #include "../../../server/processors/TurnOrderProcessor.h"
 #include "../../../server/queries/BattleQueries.h"
 
+namespace pendingHeroChoiceTest
+{
+
 // The choices of gained levels wait on the hero: docs/developers/Serialization.md, format 1214.
 
 namespace
@@ -514,4 +517,5 @@ TEST_F(PendingHeroChoiceTest, AnOfferOfAnEarlierFormatBecomesTheHerosChoice)
 	EXPECT_EQ(hero->getChoices().count(), 1u);
 	EXPECT_TRUE(answerChoice(*gameHandler, choice, *ordinaryLevelUpReply(*choice, *gameState())));
 	EXPECT_TRUE(hero->getChoices().empty());
+}
 }

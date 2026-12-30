@@ -6,6 +6,9 @@
 #include <array>
 #include <limits>
 
+namespace newHorizonsMagicArrowChargeTest
+{
+
 namespace
 {
 JsonNode chargeRules()
@@ -179,4 +182,5 @@ TEST(NewHorizonsMagicArrowCharge, UnchangedDisintegrateHasTheActualCrossingAndEf
 					EXPECT_LT(*arrow * 13, comparison * *price);
 			}
 		}
+}
 }

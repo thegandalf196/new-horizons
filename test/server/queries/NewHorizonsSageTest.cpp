@@ -22,6 +22,9 @@
 #include "../../../server/CGameHandler.h"
 #include "../battles/FullGameSnapshotTypes.h"
 
+namespace newHorizonsSageTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -366,4 +369,5 @@ TEST_F(NewHorizonsSageTest, CurrentMalformedVisitAndOffMapStateRejectBeforeOwnin
 	EXPECT_THROW(malformedMap.oser & *map(), std::runtime_error);
 	EXPECT_TRUE(malformedMap.extractBuffer().empty());
 	town->newHorizonsSageRevealedSpells = {};
+}
 }

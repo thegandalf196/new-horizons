@@ -50,6 +50,9 @@
 #include "../../lib/StartInfo.h"
 #include "../../lib/LeadershipMode.h"
 
+namespace newHorizonsMercenaryAdmissionTest
+{
+
 namespace
 {
 using newHorizonsDiplomacy::ForecastInput;
@@ -522,4 +525,5 @@ TEST_F(NewHorizonsMercenaryAdmissionTest, PublicOfferedStackRelocationStillTagsA
 	EXPECT_EQ(neutral->getStackCount(SlotID(2)), 17);
 	EXPECT_TRUE(hero->getStackPtr(SlotID(1))->getTrainingReceipt().recruitedBy(hero->id));
 	EXPECT_TRUE(neutral->getStackPtr(SlotID(2))->getTrainingReceipt().mercenaryOrigins.empty());
+}
 }

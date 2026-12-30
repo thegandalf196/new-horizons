@@ -34,6 +34,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../server/CGameHandler.h"
 
+namespace damageCalculatorTestFile
+{
+
 namespace
 {
 
@@ -1489,4 +1492,5 @@ TEST_F(DamageCalculatorTest, ABoostTurnedNegativeMitigatesInsteadOfCancellingOth
 
 	EXPECT_EQ(result.damage.min, 1050);
 	EXPECT_EQ(result.damage.max, 1350);
+}
 }

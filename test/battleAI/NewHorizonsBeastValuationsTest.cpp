@@ -15,6 +15,9 @@
 #include "../../lib/networkPacks/SetStackEffect.h"
 #include "../../server/battles/BattleProcessor.h"
 
+namespace newHorizonsBeastValuationsTest
+{
+
 namespace
 {
 const std::string BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -156,4 +159,5 @@ TEST_F(NewHorizonsBeastValuationsTest, WoundedGnollsDevourTheCorpseThatRestoresT
 	const auto target = chosen->getTarget(battle());
 	ASSERT_EQ(target.size(), 2u);
 	EXPECT_EQ(target.at(1).hexValue, large->getPosition()) << "the larger corpse restores more";
+}
 }

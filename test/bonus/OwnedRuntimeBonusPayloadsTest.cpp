@@ -7,6 +7,10 @@
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/bonuses/OwnedBonusEvaluationFacts.h"
 #include "../../lib/GameLibrary.h"
+
+namespace ownedRuntimeBonusPayloadsTest
+{
+
 namespace
 {
 struct WithoutLibrary
@@ -128,4 +132,5 @@ TEST(OwnedRuntimeBonusPayloadsTest, ExistingTypeAndModifierDagAdmissionRemainsRe
 	EXPECT_THROW(ownedBonusPayloads::copyOwnedValues({original}), std::invalid_argument);
 	EXPECT_EQ(limiter->limiters.front(), limiter);
 	limiter->limiters.clear();
+}
 }

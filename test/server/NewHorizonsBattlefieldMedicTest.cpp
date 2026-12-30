@@ -33,6 +33,9 @@
 #include <utility>
 #include <vcmi/Environment.h>
 
+namespace newHorizonsBattlefieldMedicTest
+{
+
 namespace
 {
 constexpr auto skillId = "new-horizons:quartermaster";
@@ -234,4 +237,5 @@ TEST_F(NewHorizonsBattlefieldMedicTest, RetiredMedicSlotAddsNoRestorationBudget)
 	const auto hp = target->getMaxHealth();
 	ASSERT_NO_FATAL_FAILURE(injure(40 * hp + 3));
 	EXPECT_EQ(battle()->battleGetBattlefieldMedicRestorationBudget(tent, target), 0);
+}
 }

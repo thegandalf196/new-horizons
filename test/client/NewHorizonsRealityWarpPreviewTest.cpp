@@ -6,6 +6,9 @@
 #include "../OriginalDataRequirement.h"
 #include "../../client/battle/NewHorizonsRealityWarpPreview.h"
 
+namespace newHorizonsRealityWarpPreviewTest
+{
+
 namespace
 {
 newHorizonsRealityWarp::PreparedExchange prepared()
@@ -109,4 +112,5 @@ TEST(NewHorizonsRealityWarpPreviewTest, EmptyExchangeIsExplicitAndFormattingDoes
 	EXPECT_NE(text(exchange).find("no effect"), std::string::npos);
 	EXPECT_TRUE(newHorizonsRealityWarpPreview::sameExchange(before, exchange));
 	EXPECT_TRUE(exchange.previews.empty());
+}
 }

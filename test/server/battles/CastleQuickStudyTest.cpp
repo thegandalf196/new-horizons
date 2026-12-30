@@ -8,6 +8,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace castleQuickStudyTest
+{
+
 namespace
 {
 constexpr auto ATTACKER = BattleSide::ATTACKER;
@@ -75,4 +78,5 @@ TEST_F(CastleQuickStudyTest, HistoricalSanyaCannotCopySpells)
 	ASSERT_NO_FATAL_FAILURE(activate(active));
 	EXPECT_FALSE(quickStudySpecialty::canCopy(*battle(), *attackerSideHero, SpellID(SpellID::BLESS)));
 	EXPECT_FALSE(submit(spellAt(ATTACKER, SpellID::BLESS, actor)));
+}
 }

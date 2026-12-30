@@ -15,6 +15,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <array>
 
+namespace preparedNativeBonusRuleTest
+{
+
 namespace
 {
 std::vector<std::byte> wire(const Bonus & bonus)
@@ -246,4 +249,5 @@ TEST(PreparedNativeBonusRule, CurrentDisciplineUsesItsActualPreparedMoraleRankTe
 		EXPECT_EQ((*found)->sid, BonusSourceID(SecondarySkill(id)));
 		EXPECT_EQ((*found)->duration, BonusDuration::PERMANENT);
 	}
+}
 }

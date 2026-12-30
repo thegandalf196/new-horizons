@@ -27,6 +27,9 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 
+namespace newHorizonsDoubleCommandTest
+{
+
 namespace
 {
 constexpr auto commandSkill = "new-horizons:command";
@@ -294,4 +297,5 @@ TEST_F(NewHorizonsDoubleCommandTest, IntrinsicSecondWindStartsWithoutAnAdditiona
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), BattleAction::makeDefend(target)));
 	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND)->secondWindActive);
 	EXPECT_FALSE(battle()->getDoubleCommandState(BattleSide::ATTACKER).used);
+}
 }

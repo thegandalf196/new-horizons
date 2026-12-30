@@ -17,6 +17,9 @@
 #include "../../../lib/modding/IdentifierStorage.h"
 #include "../../../lib/modding/ModScope.h"
 
+namespace deathStareTest
+{
+
 namespace
 {
 
@@ -179,4 +182,5 @@ TEST_F(DeathStareCommanderTest, KillsScaleWithTheLevelRatio)
 
 	// nothing is rolled here - the patch kills a flat number, worth less against bigger creatures
 	EXPECT_EQ(casts.front().killed, static_cast<uint32_t>(killsBeforeRatio * bearer->unitLevel() / victim->unitLevel()));
+}
 }

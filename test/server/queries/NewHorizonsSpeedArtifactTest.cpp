@@ -25,6 +25,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsSpeedArtifactTest
+{
+
 namespace
 {
 struct EquippedSpeedArtifact
@@ -152,4 +155,5 @@ TEST_F(NewHorizonsSpeedArtifactTest, EquippedSpeedArtifactsAlsoGrantInitiativeOn
 	}
 
 	expectDeltas(0);
+}
 }

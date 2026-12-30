@@ -41,6 +41,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsHavocPerksTest
+{
+
 namespace
 {
 constexpr std::string_view meteorShowerKey = "core:meteorShower";
@@ -509,4 +512,5 @@ TEST(NewHorizonsHavocPerkMathTest, SingleFloorAdditiveCategoryAndSaturationAreEx
 	EXPECT_EQ(newHorizonsMagic::scaleHavocStructuralDamage(0, 50, 75), 0);
 	EXPECT_EQ(newHorizonsMagic::scaleHavocStructuralDamage(-1, 50, 75), 0);
 	EXPECT_THROW(newHorizonsMagic::scaleHavocStructuralDamage(10, 50, 100), std::invalid_argument);
+}
 }

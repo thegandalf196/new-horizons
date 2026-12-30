@@ -37,6 +37,9 @@
 #include <set>
 #include <tuple>
 
+namespace garrisonPreparationTest
+{
+
 namespace
 {
 constexpr PlayerColor OWNER(0);
@@ -888,4 +891,5 @@ TEST_F(GarrisonPreparationTest, ArrivingForecastUsesExplicitArmyAndRealHeroSaved
 	EXPECT_EQ(client->moves + client->arrangements + client->swaps + client->disbands, 0);
 	EXPECT_FALSE(gateway->nullkiller->isHeroLocked(hero));
 	checkAccepted();
+}
 }

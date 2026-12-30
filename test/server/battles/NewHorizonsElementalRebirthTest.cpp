@@ -28,6 +28,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsElementalRebirthTest
+{
+
 namespace
 {
 constexpr std::string_view REBIRTH_SKILL = "new-horizons:elementalRebirth";
@@ -450,4 +453,5 @@ TEST_F(NewHorizonsElementalRebirthTest, IndependentSpellReductionLeavesUnbonused
 	EXPECT_EQ(mechanics->adjustEffectValue(control), rawDamage);
 	EXPECT_EQ(mechanics->adjustEffectValue(protectedUnit), rawDamage * 80 / 100)
 		<< "The existing spell receiver path must consume Ward as an independent 20% magical reduction";
+}
 }

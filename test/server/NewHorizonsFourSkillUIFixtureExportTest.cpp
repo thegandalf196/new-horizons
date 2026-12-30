@@ -19,6 +19,9 @@
 #include <filesystem>
 #include <fstream>
 
+namespace newHorizonsFourSkillUIFixtureExportTest
+{
+
 namespace
 {
 namespace fs = std::filesystem;
@@ -277,4 +280,5 @@ TEST_F(NewHorizonsFourSkillUIFixtureExportTest, ExportCurrentPrequeryWorld)
     const auto root = outputDirectory();
     ASSERT_NO_FATAL_FAILURE(createWorld());
     ASSERT_NO_FATAL_FAILURE(exportAndLoad(root));
+}
 }

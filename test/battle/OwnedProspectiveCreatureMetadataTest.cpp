@@ -6,6 +6,10 @@
 #include "../../lib/bonuses/PreparedBonusGraphStorage.h"
 #include "../../lib/GameLibrary.h"
 #include <stdexcept>
+
+namespace ownedProspectiveCreatureMetadataTest
+{
+
 namespace
 {
 using Resolver = battle::OwnedUnitCreatureResolver;
@@ -74,4 +78,5 @@ TEST_F(OwnedProspectiveCreatureMetadataTest, CapturedZeroAndSignedPrototypeValue
 	EXPECT_EQ(resolver.creature(CreatureID(5))->getAIValue(), -7);
 	// Canonical form eligibility/ranking owns <=0 HP exclusion and max(0,AIValue).
 	// The descriptor must preserve facts, not invent a gameplay correction here.
+}
 }

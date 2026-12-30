@@ -26,6 +26,9 @@
 #include "../../../lib/pathfinder/TurnInfo.h"
 #include "../../../server/CGameHandler.h"
 
+namespace newHorizonsArtifactScaleTest
+{
+
 namespace
 {
 ArtifactID coreArtifact(const char * id)
@@ -219,4 +222,5 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 		- controlDragon->valOfBonuses(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)), 0);
 	EXPECT_EQ(vialDragon->valOfBonuses(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::DEFENSE))
 		- controlDragon->valOfBonuses(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::DEFENSE)), 0);
+}
 }

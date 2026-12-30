@@ -15,6 +15,10 @@
 #include <array>
 #include <tuple>
 #include <string_view>
+
+namespace ordinarySpecialtyVisibilityTest
+{
+
 namespace
 {
 enum class Kind { DAMAGE, PROTECTION, STRIKE, SPEED, POLICY };
@@ -262,5 +266,6 @@ TEST_F(OrdinarySpecialtyVisibilityFixture, ActualNativeDamagePreviewKeepsAuthori
 	EXPECT_LT(concealed.damage.min, authoritative.damage.min);
 	EXPECT_LT(concealed.damage.max, authoritative.damage.max);
 	EXPECT_EQ(worldAndRng(), before);
+}
 }
 }

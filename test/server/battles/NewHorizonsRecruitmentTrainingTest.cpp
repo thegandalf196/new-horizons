@@ -34,6 +34,9 @@
 #include "../../../server/queries/VisitQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
+namespace newHorizonsRecruitmentTrainingTest
+{
+
 namespace
 {
 using newHorizonsTraining::Receipt;
@@ -746,4 +749,5 @@ TEST_F(NewHorizonsRecruitmentTrainingTest, ClassifierMatchesOriginalPredicateFor
 		EXPECT_TRUE(newHorizonsTraining::isTrainingBonus(&ungated));
 		EXPECT_EQ(newHorizonsTraining::isMercenaryBonus(&ungated), originalMercenaryPredicate(&ungated));
 	}
+}
 }

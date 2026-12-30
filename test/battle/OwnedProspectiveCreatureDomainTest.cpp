@@ -4,6 +4,10 @@
 #include "../../lib/battle/OwnedProspectiveCreatureDomain.h"
 #include "../../lib/GameLibrary.h"
 #include <stdexcept>
+
+namespace ownedProspectiveCreatureDomainTest
+{
+
 namespace
 {
 using Domain = battle::OwnedProspectiveCreatureDomain;
@@ -67,4 +71,5 @@ TEST_F(OwnedProspectiveCreatureDomainTest, BlueprintZeroIsCapturedAndSideBoundWh
 	EXPECT_FALSE(domain.blueprintFor(CreatureID(99), BattleSide::ATTACKER).has_value());
 	EXPECT_EQ(domain.getByName("owned:form4")->getId(), CreatureID(4));
 	EXPECT_THROW(domain.getByIndex(99), std::logic_error);
+}
 }

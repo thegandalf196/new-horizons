@@ -5,6 +5,10 @@
 #include "../../lib/bonuses/BonusList.h"
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/battle/OwnedUnitCreatureResolver.h"
+
+namespace ownedFrozenScoringSourceTest
+{
+
 namespace
 {
 bonusDependencies::QueryFrameBinding profile()
@@ -63,4 +67,5 @@ TEST_F(OwnedFrozenScoringSourceTest, UnknownRuleAndCyclicMetadataRefuseWithoutCa
 	const auto source=frozenScoring::OwnedSource::capture(profile(),{},std::nullopt,false); ASSERT_TRUE(source);
 	EXPECT_TRUE(source->mayHaveBonusType(BonusType::HATE)); EXPECT_FALSE(source->isBonusCacheable());
 	EXPECT_TRUE(source->matchesProfile(31,CreatureID(7))); EXPECT_FALSE(source->matchesProfile(32,CreatureID(7)));
+}
 }

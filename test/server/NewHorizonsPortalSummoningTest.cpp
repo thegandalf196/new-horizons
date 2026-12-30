@@ -30,6 +30,9 @@
 #include "../mock/TinyH3MBuilder.h"
 #include "../mock/TinyMapGameTest.h"
 
+namespace newHorizonsPortalSummoningTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -395,4 +398,5 @@ TEST_F(NewHorizonsGovernedDwellingRecruitmentTest, OrdinaryPriceAndEmptyStockChe
 	EXPECT_FALSE(handler.recruitCreatures(source->id, town->id, griffin, 1, 0, PLAYER, town->id));
 	EXPECT_EQ(player->resources, price);
 	EXPECT_EQ(source->creatures.front().first, 0u);
+}
 }

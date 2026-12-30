@@ -21,6 +21,9 @@
 #include "../../server/queries/QueriesProcessor.h"
 #include "../mock/TinyH3MBuilder.h"
 
+namespace tournamentModeTest
+{
+
 using tournament::Attempt;
 using tournament::Match;
 using tournament::Request;
@@ -443,4 +446,5 @@ TEST_F(TournamentModeTest, AnOrdinaryMatchHasNoneOfIt)
 	EXPECT_EQ(gameState()->getPlayerState(RED)->getHeroes().size(), 2u);
 	EXPECT_TRUE(gameState()->areGovernorsEnabled());
 	EXPECT_EQ(gameState()->getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP), 8);
+}
 }

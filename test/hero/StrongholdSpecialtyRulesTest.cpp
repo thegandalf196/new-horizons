@@ -5,6 +5,9 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/filesystem/ResourcePath.h"
 
+namespace strongholdSpecialtyRulesTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -91,4 +94,5 @@ TEST(StrongholdSpecialtyRules, RecognizesNewCapturesAndPreservesHistoricalSpirit
 	JsonNode perkOverlay;
 	perkOverlay["heroes"]["newHorizonsPerks"] = bookOnly;
 	EXPECT_TRUE(requiresStrongholdSpecialtyFormat(perkOverlay));
+}
 }

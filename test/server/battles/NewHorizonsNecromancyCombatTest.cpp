@@ -31,6 +31,9 @@
 #include "../../../lib/spells/MagicHitForCast.h"
 #include "../../../lib/spells/CSpell.h"
 
+namespace newHorizonsNecromancyCombatTest
+{
+
 namespace
 {
 template<typename Value>
@@ -364,4 +367,4 @@ TEST_F(NewHorizonsNecromancyCombatTest, GraveplateNativePhysicalHitMatchesDetach
 		BattleAction::makeMeleeAttack(physicalSource, target->getPosition(), physicalSource->getPosition())));
 	EXPECT_EQ(health - target->getAvailableHealth(), native.damage.min);
 }
-
+}

@@ -22,6 +22,9 @@
 #include <shared_mutex>
 #include <stdexcept>
 
+namespace routeMovementRefusalTest
+{
+
 // A route is a chain of single-tile MoveHero commands. When the authority refuses one,
 // the hero stays put and every later step of the same path no longer neighbours it.
 // In AI-only games a battle's deferred level-up reaches the AI just after it sent the
@@ -239,4 +242,5 @@ TEST_F(RouteMovementRefusalTest, DialogDeliveredBehindFirstStepIsAnsweredThenThe
 	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false, true, true, true, true}));
 	EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
 	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
+}
 }

@@ -9,6 +9,9 @@
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsLuckSerendipityTest
+{
+
 namespace
 {
 constexpr auto LUCK_SKILL = "new-horizons:luck";
@@ -203,4 +206,4 @@ TEST_F(NewHorizonsLuckSerendipityTest, NativeSavedSideAndBattlePreserveRoundHist
 	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	EXPECT_EQ(restored->getLuckSerendipityState(BattleSide::ATTACKER), expected);
 }
-
+}

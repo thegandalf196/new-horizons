@@ -20,6 +20,10 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <array>
+
+namespace extendedOrdinaryBonusSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -228,5 +232,6 @@ TEST_F(ExtendedOrdinaryBonusSerializationTest, NamedHalfNamedAndMalformedMarkers
 			SCOPED_TRACE(original.stacking + " edit=" + std::to_string(edit));
 			EXPECT_EQ(classificationOutcome(record, false), classificationOutcome(record, true));
 		}
+}
 }
 }

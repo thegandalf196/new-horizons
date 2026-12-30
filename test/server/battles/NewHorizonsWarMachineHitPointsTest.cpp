@@ -18,6 +18,9 @@
 #include <algorithm>
 #include <array>
 
+namespace newHorizonsWarMachineHitPointsTest
+{
+
 namespace
 {
 CreatureID creature(const char * identifier)
@@ -73,4 +76,5 @@ TEST_F(NewHorizonsWarMachineHitPointsTest, LoadedMachineDefinitionsUseCanonicalH
 		ASSERT_NE(definition, nullptr) << row.identifier;
 		EXPECT_EQ(definition->getBaseHitPoints(), row.hitPoints) << row.identifier;
 	}
+}
 }

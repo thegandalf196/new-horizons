@@ -22,6 +22,9 @@
 #include <algorithm>
 #include <tuple>
 
+namespace ordinaryMeleeEffectSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -179,4 +182,5 @@ class OrdinaryMeleeOwnedWorldSerializationTest : public OrdinaryMeleeEffectSeria
 		historicalWorldTest::preparePlainWorld(*loaded);
 	}
 };
+}
 }

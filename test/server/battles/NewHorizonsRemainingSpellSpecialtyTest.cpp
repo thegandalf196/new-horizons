@@ -21,6 +21,9 @@
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 #include "../../../lib/StartInfo.h"
 
+namespace newHorizonsRemainingSpellSpecialtyTest
+{
+
 namespace
 {
 class SpecialtyFixtureHeroHandler : public CHeroHandler
@@ -591,5 +594,6 @@ TEST(NewHorizonsRemainingSpecialtyFormulaTest, PhantomFractionBeforeCapAndFinalF
 	EXPECT_EQ(newHorizonsSorcery::phantomArmyIntegrityWithModifiers(923, 1, false, 10000, 0, 20), 186);
 	EXPECT_EQ(newHorizonsSorcery::phantomArmyIntegrityWithModifiers(10000, 100, false, 10000, 0, 0),
 		newHorizonsSorcery::phantomArmyIntegrity(10000, 100, false));
+}
 }
 }

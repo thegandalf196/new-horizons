@@ -13,6 +13,9 @@
 #include "../../lib/networkPacks/PacksForLobby.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace leadershipModeStartOptionTest
+{
+
 
 namespace
 {
@@ -138,4 +141,5 @@ TEST(LeadershipModeSerialization, OutOfRangeRequestIsRejected)
 	wire.oser & mode;
 	ExtraOptionsInfo target;
 	EXPECT_THROW(target.serialize(wire.iser), std::runtime_error);
+}
 }

@@ -11,6 +11,10 @@
 #include <array>
 #include <string_view>
 #include <type_traits>
+
+namespace curePhysicalSelectorSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -295,4 +299,5 @@ TEST(CurePhysicalSelectorSerialization, ReplayAnnouncementUsesDeclaredCodecWitho
 	explicitWire.oser & pointer;
 	ReplayPayload historical(explicitWire.extractBuffer(), oldCurrent);
 	EXPECT_THROW(ReplayPackSerializer::read(historical, nullptr), std::runtime_error);
+}
 }

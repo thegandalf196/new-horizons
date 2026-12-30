@@ -21,6 +21,9 @@
 #include "../../../lib/ResourceSet.h"
 #include <array>
 
+namespace newHorizonsSelectedSpecialtyArtTest
+{
+
 namespace
 {
 struct SelectedArtCase
@@ -269,3 +272,4 @@ TEST_P(NewHorizonsSelectedSpecialtyArtTest, WrongIdentityOrResolvedSkillCannotCl
 
 INSTANTIATE_TEST_SUITE_P(SelectedIndividualAndSkillMechanics, NewHorizonsSelectedSpecialtyArtTest,
 	testing::Range(size_t{0}, selectedArtCases.size()));
+}

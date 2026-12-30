@@ -9,6 +9,9 @@
 #include <array>
 #include <string_view>
 
+namespace exclusivePerkProgressionTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -353,4 +356,5 @@ TEST_F(ExclusivePerkProgression, CapturedMetamagicV6RequiresItsCompleteProfile)
 	wrong = current.getRules();
 	wrong["metamagicPolicy"]["adeptAdditionalPoints"].Integer() = 1;
 	EXPECT_THROW(validatePassiveFactionPolicies(wrong), std::runtime_error);
+}
 }

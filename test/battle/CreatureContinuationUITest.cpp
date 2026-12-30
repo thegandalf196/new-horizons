@@ -5,6 +5,9 @@
 #include "StdInc.h"
 #include "../../client/battle/CreatureContinuationUI.h"
 
+namespace creatureContinuationUITest
+{
+
 namespace
 {
 using creatureContinuationUI::Kind;
@@ -77,5 +80,6 @@ TEST(CreatureContinuationUI, MasterGunnerPolicyRetainsShootInformationAndNoActio
 	EXPECT_EQ(command, EActionType::NO_ACTION);
 	command = EActionType::WAIT;
 	EXPECT_FALSE(state.normalizeCommand(command));
+}
 }
 }

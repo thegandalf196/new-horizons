@@ -33,6 +33,9 @@
 
 #include <vector>
 
+namespace newHorizonsGlyphsSiegeDefenseTest
+{
+
 namespace
 {
 constexpr int3 ATTACKER_HERO_POS{5, 5, 0};
@@ -258,4 +261,5 @@ TEST_F(NewHorizonsGlyphsSiegeDefenseTest, BuiltGlyphsDoNotRaiseHeroDefenseInAFie
 	EXPECT_TRUE(defendingHeroDefenseBonuses(*attackerSideHero, source).empty());
 
 	ASSERT_NO_FATAL_FAILURE(cancelBattle());
+}
 }

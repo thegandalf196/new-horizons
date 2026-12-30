@@ -23,6 +23,9 @@
 #include <array>
 #include <string>
 
+namespace newHorizonsCastleCreatureStatsTest
+{
+
 namespace
 {
 CreatureID creature(const char * identifier)
@@ -130,4 +133,5 @@ TEST_F(NewHorizonsCastleCreatureStatsTest, LoadedCastleFormsUseCanonicalStatsEco
 	EXPECT_EQ(crusader->getBonusBearer()->valOfBonuses(BonusType::ADDITIONAL_ATTACK), 1);
 	EXPECT_EQ(griffin->getBonusBearer()->valOfBonuses(BonusType::ADDITIONAL_RETALIATION), 1);
 	EXPECT_TRUE(royalGriffin->getBonusBearer()->hasBonus(Selector::type()(BonusType::UNLIMITED_RETALIATIONS)));
+}
 }

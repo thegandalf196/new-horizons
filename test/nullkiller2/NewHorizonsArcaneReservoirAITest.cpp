@@ -26,6 +26,9 @@
 #include "nullkiller2/NullkillerTest.h"
 #include "server/CGameHandler.h"
 
+namespace newHorizonsArcaneReservoirAITest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -236,4 +239,5 @@ TEST_F(NewHorizonsArcaneReservoirAITest, GatesOfHellGrantDevilishPresenceThrough
 	interact(client);
 	EXPECT_EQ(client.requestedBuildings.size(), 1u);
 	EXPECT_EQ(presence(), 1);
+}
 }

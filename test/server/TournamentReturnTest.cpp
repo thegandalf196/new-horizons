@@ -19,6 +19,9 @@
 #include "../../server/queries/QueriesProcessor.h"
 #include "../mock/TinyH3MBuilder.h"
 
+namespace tournamentReturnTest
+{
+
 using tournament::Match;
 using tournament::Request;
 
@@ -331,4 +334,5 @@ TEST_F(TournamentReturnTest, AReturnedHeroSurvivesASave)
 	ASSERT_EQ(heroes.size(), 1u);
 	EXPECT_EQ(heroes.front()->stacksCount(), 0);
 	EXPECT_NE(heroes.front()->getVisitedTown(), nullptr);
+}
 }

@@ -37,6 +37,9 @@
 #include "mock/TinyH3MBuilder.h"
 #include "nullkiller2/NullkillerTest.h"
 
+namespace newHorizonsLearningMasterTeacherAITest
+{
+
 namespace
 {
 const PlayerColor HUMAN_PLAYER(0);
@@ -325,4 +328,5 @@ TEST_F(NewHorizonsLearningMasterTeacherAITest, NullkillerChoosesCurrentPhilosoph
 	const auto after = recipient->exp;
 	handler.heroExchange(mentor->id, recipient->id);
 	EXPECT_EQ(recipient->exp, after);
+}
 }

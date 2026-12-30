@@ -13,6 +13,10 @@
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <limits>
+
+namespace newHorizonsReclaimerSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -190,4 +194,5 @@ TEST(NewHorizonsReclaimerSerialization, HistoricalBattleResultsAppliedReadClears
 	ASSERT_NO_THROW(reused.serialize(old.iser));
 	EXPECT_EQ(reused.necromancy.reclaimerZombiesRaised, 0);
 	EXPECT_EQ(encode(reused.necromancy), encode(source.necromancy));
+}
 }

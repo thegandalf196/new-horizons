@@ -32,6 +32,9 @@
 #include <string_view>
 #include <boost/filesystem/operations.hpp>
 
+namespace fourOfferHeroProgressionTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -663,4 +666,5 @@ TEST_F(FourOfferHeroProgressionTest, ConnoisseurRerollPreservesOtherThreeFixedOf
 	after.oser & *handler->randomizer;
 	EXPECT_EQ(before.extractBuffer(), after.extractBuffer());
 	EXPECT_EQ(hero->level, 2);
+}
 }

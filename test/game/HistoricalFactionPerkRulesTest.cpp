@@ -4,6 +4,9 @@
 #include "../../lib/GameSettings.h"
 #include <gtest/gtest.h>
 
+namespace historicalFactionPerkRulesTest
+{
+
 namespace
 {
 bool factionSkill(const std::string & id)
@@ -47,4 +50,5 @@ TEST(HistoricalFactionPerkRules, NoArgumentOverloadUsesSameCompleteHistoricalReg
 	EXPECT_TRUE(result.getOverrideFlag());
 	expectHistoricalRegistry(result, installed);
 	EXPECT_EQ(result, historicalFactionPerkRules(installed));
+}
 }

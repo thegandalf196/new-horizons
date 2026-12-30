@@ -4,6 +4,10 @@
 #include "../../lib/battle/HeroCommand.h"
 #include "../../lib/GameLibrary.h"
 #include "../mock/mock_battle_Unit.h"
+
+namespace ownedUnitOrderWindowsTest
+{
+
 namespace
 {
 struct WithoutLibrary
@@ -50,4 +54,5 @@ TEST(OwnedUnitOrderWindowsTest, CurrentAcceptedWindowChangesKeepParentAndSourceI
 	auto malformed = std::vector{secondWind(true), secondWind(true)};
 	EXPECT_THROW(child->withOrders(BattleSide::ATTACKER, malformed), std::runtime_error);
 	EXPECT_TRUE(child->secondWindApplies(BattleSide::ATTACKER, unit));
+}
 }

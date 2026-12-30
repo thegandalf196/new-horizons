@@ -38,6 +38,9 @@
 #include <string>
 #include <utility>
 
+namespace newHorizonsKnightlySequenceTest
+{
+
 namespace
 {
 constexpr auto divineMandateSkill = "new-horizons:divineMandate";
@@ -367,4 +370,5 @@ TEST_F(NewHorizonsKnightlySequenceTest, UnselectedKnightlySequenceLeavesTheDivin
 	const auto order = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
 	ASSERT_TRUE(order);
 	EXPECT_EQ(order->knightlySequenceEfficiencyBonusPercent, 0);
+}
 }

@@ -45,6 +45,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsOffenseSpecialtyTest
+{
+
 namespace
 {
 constexpr std::string_view SPECIALTY_MARKER_PREFIX = "new-horizons:skill-specialty:";
@@ -597,4 +600,5 @@ TEST_F(NewHorizonsOffenseSpecialtyRulesTest, CurrentAndOlderSupportedListsRemain
 	auto unsupported = rules;
 	setSpecialtyList(unsupported, {"core:eagleEye"});
 	EXPECT_THROW(newHorizonsHeroes::validateHeroRules(unsupported, true), std::runtime_error);
+}
 }

@@ -14,6 +14,9 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace ownedWorldBonusSerializationTest
+{
+
 namespace
 {
 constexpr auto previous = static_cast<ESerializationVersion>(1144);
@@ -135,4 +138,5 @@ TEST(OwnedWorldBonusSerialization, RemoveBonusLocalCopyIsNotSerializedOrRejected
 	EXPECT_EQ(first.extractBuffer(), second.extractBuffer());
 }
 
+}
 }

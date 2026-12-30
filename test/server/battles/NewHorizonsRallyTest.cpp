@@ -33,6 +33,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsRallyTest
+{
+
 namespace
 {
 constexpr auto disciplineSkillId = "new-horizons:discipline";
@@ -324,4 +327,4 @@ TEST_F(NewHorizonsRallyTest, MoraleImmunityAndAnUnselectedPerkDoNotConsumeRally)
 	EXPECT_GE(activationCount(server.stackActivations, unselectedSide->unitId(), BattleUnitTurnReason::AUTOMATIC_ACTION), 1u)
 		<< "A side without the perk retains the ordinary negative-Morale failure";
 }
-
+}

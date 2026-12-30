@@ -26,6 +26,9 @@
 #include <array>
 #include <set>
 
+namespace newHorizonsVengefulVinesTest
+{
+
 namespace
 {
 constexpr auto natureMagicSkill = "new-horizons:natureMagic";
@@ -419,4 +422,5 @@ TEST_F(NewHorizonsVengefulVinesTest, SavedV2RosterCannotUseTheV3EffectAndDoesNot
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
 	EXPECT_EQ(server.startedActions.size(), actionsBefore);
 	EXPECT_TRUE(castHaste()) << "A stale Vengeful Vines request must leave the shared Hero Action available.";
+}
 }

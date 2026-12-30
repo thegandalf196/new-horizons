@@ -12,6 +12,9 @@
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
 
+namespace newHorizonsRegenerationTest
+{
+
 using namespace newHorizonsMagic;
 
 namespace
@@ -108,4 +111,5 @@ TEST(NewHorizonsRegenerationTest, HerbalSurgeonScalesOnlyPowerWithOneFinalFloorA
 	EXPECT_EQ(regenerationRateMillionthsBasisPointsWithSpecialty(std::numeric_limits<int32_t>::max(), 100000, true, 1000, 200), 500000);
 	EXPECT_THROW(regenerationRateMillionthsBasisPointsWithSpecialty(10, 10000, false, 0, 201), std::invalid_argument);
 	EXPECT_THROW(regenerationRateMillionthsBasisPointsWithSpecialty(10, 10000, false, 0, -1), std::invalid_argument);
+}
 }

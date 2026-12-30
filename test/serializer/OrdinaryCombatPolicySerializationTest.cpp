@@ -18,6 +18,9 @@
 #include <tuple>
 #include <string_view>
 
+namespace ordinaryCombatPolicySerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -243,4 +246,5 @@ TEST_P(OrdinaryCombatPolicySerializationTest, CurrentAuthoredOmissionDoesNotInve
 	ASSERT_NO_FATAL_FAILURE(currentAuthoredOmissionSurvivesRoundtrip());
 }
 INSTANTIATE_TEST_SUITE_P(CurrentNativeProfiles, OrdinaryCombatPolicySerializationTest, ::testing::Range(0, 4));
+}
 }

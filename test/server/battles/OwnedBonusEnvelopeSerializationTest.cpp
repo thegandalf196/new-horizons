@@ -14,6 +14,9 @@
 #include "../../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../../lib/mapObjects/army/CCommanderInstance.h"
 
+namespace ownedBonusEnvelopeSerializationTest
+{
+
 namespace
 {
 constexpr auto previous = static_cast<ESerializationVersion>(1144);
@@ -99,4 +102,5 @@ std::shared_ptr<Bonus> nestedCapability(int kind)
 
 
 
+}
 }

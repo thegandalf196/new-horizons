@@ -14,6 +14,9 @@
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/Propagators.h"
 
+namespace preparedClientBattleReplayTest
+{
+
 namespace
 {
 std::vector<std::byte> replayBytes(const ReplayLog & log)
@@ -265,4 +268,5 @@ TEST(PreparedClientBattleReplayTest, SavedOptOutStillInspectsMatchingLagPredicti
 	EXPECT_EQ(entry->rollbackCount(), 0);
 	ASSERT_TRUE(entry->commitReplayOnly());
 	EXPECT_TRUE(state->replayLog.empty());
+}
 }

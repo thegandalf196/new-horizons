@@ -4,6 +4,9 @@
 #include "../../lib/nativeRules/CapturedRuleRef.h"
 #include "../../lib/filesystem/ResourcePath.h"
 
+namespace compiledMasteryRulesTest
+{
+
 using CompiledMasteryRules = vcmiTestData::OriginalDataTest;
 
 TEST_F(CompiledMasteryRules, EverySupportedPolicyMatchesRawOptionsAndRetainsAbsence)
@@ -35,4 +38,5 @@ TEST_F(CompiledMasteryRules, IndependentOwnersKeepOldMagnitudesAndRejectMalforme
 	EXPECT_THROW(old.replace(raw), std::runtime_error);
 	EXPECT_EQ(old.owner(), owner);
 	EXPECT_EQ(old.masteryOptions(SecondarySkill::ARTILLERY), before);
+}
 }

@@ -16,6 +16,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 
+namespace newHorizonsHeavenlyGaleTest
+{
+
 namespace
 {
 constexpr auto heavenlyGaleKey = "new-horizons:heavenlyGale";
@@ -340,4 +343,5 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesHolyArmorBeforeItsFractionalPower
 	ASSERT_EQ(armor->size(), 1u);
 	EXPECT_EQ(armor->front()->val, 29)
 		<< "Advanced Light and Aegis scale Holy Armor's 3-point Spell Power term together before flooring; its fixed 25% base is unchanged";
+}
 }

@@ -43,6 +43,9 @@
 #include <vstd/ContainerUtils.h>
 #include <vcmi/Environment.h>
 
+namespace newHorizonsTacticsDeploymentTest
+{
+
 namespace
 {
 constexpr std::string_view battlecraftSkill = "new-horizons:battlecraft";
@@ -471,4 +474,4 @@ TEST_F(NewHorizonsTacticsDeploymentTest, DeploymentRejectsWrongSideOutOfZoneOccu
 	EXPECT_EQ(battle()->getDeploymentState().activeSide(), BattleSide::NONE)
 		<< "An accepted Tactics move must still finish through the authoritative END request";
 }
-
+}

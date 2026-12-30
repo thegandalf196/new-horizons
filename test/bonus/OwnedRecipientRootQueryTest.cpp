@@ -7,6 +7,10 @@
 #include "../../lib/bonuses/PreparedBonusGraphStorage.h"
 #include "../../lib/GameLibrary.h"
 #include <stdexcept>
+
+namespace ownedRecipientRootQueryTest
+{
+
 namespace
 {
 using Graph = OwnedRecipientBonusGraph;
@@ -159,4 +163,5 @@ TEST(OwnedRecipientRootQueryTest, ExtraAliasOfParentOnlyRecordCannotBypassItsUpd
 	WithoutLibrary absent;
 	EXPECT_EQ(graph->queryRoot(all(), true, inherited).valOfBonuses(all()), 6);
 	EXPECT_THROW(graph->queryRoot(all(), true, promoted), std::invalid_argument);
+}
 }

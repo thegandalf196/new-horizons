@@ -29,6 +29,9 @@
 #include "../../../lib/serializer/ESerializationVersion.h"
 #include "../../../server/CGameHandler.h"
 
+namespace newHorizonsRageThroughPainTest
+{
+
 namespace
 {
 constexpr std::string_view BLOODRAGE_SKILL = "new-horizons:bloodrage";
@@ -573,4 +576,5 @@ TEST_F(NewHorizonsRageThroughPainTest, HistoricalPolicyRetainsOriginalRankDomain
 	side.bloodragePainIncrement = side.bloodrageLowHealthIncrement = 0;
 	EXPECT_TRUE(newHorizonsBloodrage::validSnapshot(side));
 	EXPECT_NO_THROW(newHorizonsBloodrage::validateBattleStart(*battle(), *gameState()));
+}
 }

@@ -12,6 +12,9 @@
 #include "../../../server/battles/BattleBeastEffects.h"
 #include "../../../client/windows/BeastStatusPresentation.h"
 
+namespace newHorizonsOvipositionTest
+{
+
 namespace
 {
 const std::string BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -154,4 +157,5 @@ TEST_F(NewHorizonsOvipositionTest, ALoneWyvernCannotBreedAndItsCardSaysSo)
 	ASSERT_NO_FATAL_FAILURE(selectPerk(attackerSideHero, BEASTS, BEASTS + ".prolificBrood", MasteryLevel::ADVANCED));
 	EXPECT_EQ(hazardousBeasts::hatchLimit(*lone), 0);
 	EXPECT_EQ(state(lone), tooFew);
+}
 }

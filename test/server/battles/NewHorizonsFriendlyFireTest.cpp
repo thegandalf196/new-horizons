@@ -30,6 +30,9 @@
 #include <string_view>
 #include <vector>
 
+namespace newHorizonsFriendlyFireTest
+{
+
 namespace
 {
 constexpr std::string_view armageddonKey = "core:armageddon";
@@ -252,4 +255,5 @@ TEST(NewHorizonsFriendlyFireConfirmationGateTest, RejectsStaleSnapshotsAndAllows
 	EXPECT_TRUE(stale.cancel());
 	EXPECT_FALSE(stale.confirm(snapshot));
 	EXPECT_FALSE(stale.cancel());
+}
 }

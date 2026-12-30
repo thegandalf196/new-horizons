@@ -7,6 +7,9 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsPerkIconPresentationTest
+{
+
 namespace
 {
 constexpr auto skillId = "new-horizons:sorceryMagic";
@@ -309,4 +312,5 @@ TEST(NewHorizonsPerkIconPresentation, HistoricalEstatesArtworkSurvivesRetiredIde
 	EXPECT_EQ(newHorizonsHybridCapturedPerkIcon("new-horizons:estates.landSurveyor", "Land Surveyor", captured), "NH_perk_land_surveyor");
 	EXPECT_EQ(newHorizonsHybridCapturedPerkIcon("new-horizons:estates.prosperity", "Prosperity", captured), "NH_perk_prospector");
 	EXPECT_EQ(newHorizonsHybridCapturedPerkIcon("new-horizons:estates.banking", "Banking", captured), "NH_perk_financier");
+}
 }

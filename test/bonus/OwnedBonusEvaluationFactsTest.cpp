@@ -8,6 +8,10 @@
 #include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/GameLibrary.h"
 #include <stdexcept>
+
+namespace ownedBonusEvaluationFactsTest
+{
+
 namespace
 {
 OwnedBonusEvaluationFacts heroFacts(int level = 11)
@@ -187,4 +191,5 @@ TEST(OwnedBonusEvaluationFactsTest, CapturedPlaceholderLevelIsRequiredOnlyAfterE
 	EXPECT_EQ(context.filteredArmySize(CreatureID(), FactionID(2), -1), 7); // No level filter never reads unknown level.
 	facts.armySlots->front().level = 0;
 	EXPECT_EQ(context.filteredArmySize(CreatureID(), FactionID(2), 0), 7); // Captured zero is concrete, not unknown.
+}
 }

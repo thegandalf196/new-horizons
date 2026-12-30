@@ -7,6 +7,10 @@
 #include "../../lib/entities/hero/NewHorizonsLivingInferno.h"
 #include "../../lib/entities/hero/NewHorizonsSpecialtySerialization.h"
 #include "../../lib/serializer/CMemorySerializer.h"
+
+namespace newHorizonsLivingInfernoSerializationTest
+{
+
 namespace
 {
 JsonNode livingInfernoRules()
@@ -61,4 +65,5 @@ TEST(NewHorizonsLivingInfernoSerialization, MalformedPolicyAndUnknownFieldsRejec
 	unknown["livingInfernoSpecialty"]["spellPower"].Integer() = 1;
 	EXPECT_THROW(newHorizonsHeroes::validateLivingInfernoSerialization(unknown, true), std::runtime_error);
 	EXPECT_THROW(newHorizonsHeroes::validateLivingInfernoSerialization(livingInfernoRules(), false), std::runtime_error);
+}
 }

@@ -10,6 +10,9 @@
 #include "../../lib/texts/ITranslator.h"
 #include <map>
 
+namespace spellbookEntryPresentationTest
+{
+
 namespace
 {
 class BookTranslator final : public ITranslator
@@ -129,4 +132,5 @@ TEST(SpellbookEntryPresentationTest, ElementLineNamesTaggedElementsAndStaysEmpty
 	EXPECT_EQ(spellbookPresentation::elementLine(SpellDamageElement::AIR, translator), "Element: Air");
 	EXPECT_EQ(spellbookPresentation::elementLine(SpellDamageElement::EARTH, translator), "Element: Earth");
 	EXPECT_TRUE(spellbookPresentation::elementLine(SpellDamageElement::NONE, translator).empty());
+}
 }

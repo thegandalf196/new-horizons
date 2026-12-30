@@ -15,6 +15,9 @@
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/modding/CModHandler.h"
 
+namespace newHorizonsAvatarOfRageTest
+{
+
 namespace
 {
 constexpr std::string_view SKILL = "new-horizons:bloodrage";
@@ -147,5 +150,4 @@ TEST_F(NewHorizonsAvatarOfRageTest, BloodScentQualifiesOnlyThisAttackAtMaximum)
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 48);
 	EXPECT_EQ(source->getPersonalBloodrageIncrement(), 0);
 }
-
-
+}

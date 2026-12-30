@@ -12,6 +12,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <limits>
 
+namespace newHorizonsNeutralCalibrationTest
+{
+
 namespace
 {
 using namespace newHorizonsNeutralArmies::calibration;
@@ -336,4 +339,5 @@ TEST(NewHorizonsNeutralCalibration, ShippedDisabledDefaultNeverReadsHeroGoldOrRe
 	EXPECT_FALSE(stock.enabled());
 	EXPECT_EQ(stock.budget(std::numeric_limits<int64_t>::max()), std::numeric_limits<int64_t>::max());
 	EXPECT_EQ(stock.counts({{4001, 0}, {1000000, 0}}), (std::vector<TQuantity>{4001, 1000000}));
+}
 }

@@ -33,6 +33,9 @@
 #include "../mock/TinyH3MBuilder.h"
 #include "../mock/TinyMapGameTest.h"
 
+namespace newHorizonsLearningMentorTest
+{
+
 namespace
 {
 constexpr auto LEARNING_SKILL = "new-horizons:learning";
@@ -470,4 +473,5 @@ TEST(NewHorizonsLearningMentorWire, CurrentMentorPacketRoundtripsHeroWeekAndReci
 	EXPECT_EQ(incoming.lastUseWeek, outgoing.lastUseWeek);
 
 	EXPECT_EQ(incoming.recipientIds, outgoing.recipientIds);
+}
 }

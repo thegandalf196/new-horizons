@@ -35,6 +35,9 @@
 #include "../../../lib/bonuses/Updaters.h"
 #include <limits>
 
+namespace newHorizonsSpellRosterConsumerTest
+{
+
 namespace
 {
 SpellID spellNamed(const std::string & name) { return SpellID(SpellID::decode(name)); }
@@ -831,4 +834,5 @@ TEST_F(ComponentHelpReasonSerialization, CurrentRoundTripAndOlderReadKeepCompone
 	EXPECT_EQ(legacyRestored.type, original.type);
 	EXPECT_EQ(legacyRestored.subType.as<SpellID>(), spell);
 	EXPECT_EQ(legacyRestored.value, std::optional<int32_t>(-1));
+}
 }

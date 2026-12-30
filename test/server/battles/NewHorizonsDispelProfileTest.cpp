@@ -19,6 +19,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace newHorizonsDispelProfileTest
+{
+
 namespace
 {
 JsonNode magicRulesForVersion(int version)
@@ -277,4 +280,5 @@ TEST_F(NewHorizonsDispelProfileTest, V3RejectsUnrequestedExpertMassCastWithoutSp
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 	EXPECT_TRUE(hasEffect(friendly, SpellID::BLESS));
 	EXPECT_TRUE(hasEffect(friendly, SpellID::CURSE));
+}
 }

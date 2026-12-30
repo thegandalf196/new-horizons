@@ -41,6 +41,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 
+namespace newHorizonsStormOfDaggersTest
+{
+
 namespace
 {
 constexpr auto stormOfDaggersKey = "new-horizons:stormOfDaggers";
@@ -601,4 +604,5 @@ TEST_F(NewHorizonsStormOfDaggersTest, PuppetTargetKeepsItsMagicResistance)
 TEST_F(NewHorizonsStormOfDaggersTest, SharesInheritOneTriggeredLuckReceiptAndOneRefund)
 {
 	ASSERT_NO_FATAL_FAILURE(verifyStormCase({.mirrorScales = true, .triggeredHeroLuck = true}));
+}
 }

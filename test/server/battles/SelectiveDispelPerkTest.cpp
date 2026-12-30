@@ -11,6 +11,9 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/SetStackEffect.h"
 
+namespace selectiveDispelPerkTest
+{
+
 namespace
 {
 constexpr auto sorcerySkill = "new-horizons:sorceryMagic";
@@ -158,4 +161,5 @@ TEST_F(SelectiveDispelPerkTest, ExpertRankDoesNotGrantMassDispelInTheSavedV3Prof
 	EXPECT_TRUE(hasEffect(friendly, SpellID::CURSE));
 	EXPECT_TRUE(hasEffect(enemy, SpellID::BLESS));
 	EXPECT_TRUE(hasEffect(enemy, SpellID::CURSE));
+}
 }

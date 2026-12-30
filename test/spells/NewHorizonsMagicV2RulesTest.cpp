@@ -19,6 +19,9 @@
 #include <stdexcept>
 #include <limits>
 
+namespace newHorizonsMagicV2RulesTest
+{
+
 namespace
 {
 constexpr auto arrowKey = "core:magicArrow";
@@ -774,4 +777,5 @@ TEST(NewHorizonsMagicV2RulesTest, HolyWrathCurrentAndCapturedEarlierCoefficients
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(restored, key, 0, 10), 40);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(restored, key, 100, 10), 60);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(current, key, 100, 10), 240);
+}
 }

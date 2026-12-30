@@ -40,6 +40,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsTravelLandingAITest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -797,4 +800,5 @@ TEST_F(NewHorizonsTravelLandingAITest, LevelUpDeliveredAfterTurnDecisionNeverRef
 	EXPECT_FALSE(gateway->status.haveTurn());
 	EXPECT_FALSE(handler->turnOrder->isPlayerMakingTurn(PLAYER));
 	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{true, true}));
+}
 }

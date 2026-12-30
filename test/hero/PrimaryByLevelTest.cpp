@@ -7,6 +7,9 @@
 #include "../../lib/spells/SpellCostDiscount.h"
 #include <numeric>
 
+namespace primaryByLevelTest
+{
+
 using newHorizonsHeroes::PrimaryByLevel;
 using newHorizonsHeroes::rolledPrimaryPoint;
 using Points = std::array<int, GameConstants::PRIMARY_SKILLS>;
@@ -90,4 +93,5 @@ TEST(SpellCostDiscount, RoundsToTheNearestButAlwaysTakesOnePointOffACostOfThreeO
 	EXPECT_EQ(apply(0, 50), 0);
 	EXPECT_EQ(apply(5, 100), 5);
 	EXPECT_EQ(apply(4, 125), 5);
+}
 }

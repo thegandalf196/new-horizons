@@ -24,6 +24,9 @@
 #include "nullkiller2/NullkillerTest.h"
 #include "server/CGameHandler.h"
 
+namespace newHorizonsPeacemakerDangerAITest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -224,4 +227,5 @@ TEST_F(NewHorizonsPeacemakerDangerAITest, ActualNeighbourSelectorAndMovementRequ
 	EXPECT_EQ(gameState()->getBattle(PLAYER), nullptr);
 	EXPECT_EQ(neutral->getArmyStrength(), neutralStrength);
 	EXPECT_TRUE(neutral->passableFor(hero));
+}
 }

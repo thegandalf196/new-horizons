@@ -20,6 +20,9 @@
 #include "../../server/processors/TurnOrderProcessor.h"
 #include "../../server/queries/QueriesProcessor.h"
 
+namespace leadershipModeContentTest
+{
+
 namespace
 {
 constexpr PlayerColor HUMAN(0);
@@ -191,3 +194,4 @@ TEST_P(LeadershipModeContentTest, ClassSkillOddsListAuthorityAndCountItsWeightOn
 
 INSTANTIATE_TEST_SUITE_P(AllModes, LeadershipModeContentTest,
 	::testing::Values(LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD), modeName);
+}

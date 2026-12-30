@@ -12,6 +12,9 @@
 #include "../../../lib/battle/PhysicalPoison.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 
+namespace newHorizonsNaturalVenomTest
+{
+
 namespace
 {
 const std::string BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -76,4 +79,5 @@ TEST_F(NewHorizonsNaturalVenomTest, AStoredPoisonOfTheHerosCreaturesCarriesAQuar
 	EXPECT_EQ(ours->baseDamage, physicalPoison::baseFromHealthLoss(400) * 125 / 100);
 	EXPECT_EQ(hazardousBeasts::withNaturalVenom(*enemyManticores, 100), 100) << "the enemy's poison is unchanged";
 	EXPECT_EQ(hazardousBeasts::withNaturalVenom(*manticores, 100), 125);
+}
 }

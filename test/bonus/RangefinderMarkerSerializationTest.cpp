@@ -16,6 +16,9 @@
 #include <array>
 #include <algorithm>
 
+namespace rangefinderMarkerSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -155,4 +158,5 @@ TEST_F(RangefinderMarkerSerializationTest, CurrentReplayRoundTripsAndHistoricalO
 enum class OwnedLocation { HERO, SLOT, PLAYER, PLAYER_BATTLE, TEAM, GLOBAL, POOL, ARTIFACT };
 class RangefinderOwnedWorldSerializationTest : public RangefinderMarkerSerializationTest,
 	public ::testing::WithParamInterface<OwnedLocation> {};
+}
 }

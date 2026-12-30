@@ -7,6 +7,9 @@
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsOrdinaryPolicyExtensionsSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -204,4 +207,5 @@ TEST(OrdinaryPolicyExtensionsSerialization, MapSettingsOnlyPreflightUsesTheNamed
 		EXPECT_NO_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::CURRENT)));
 		EXPECT_THROW(map.validateNewHorizonsSpecialtySerialization(context(Version::NEW_HORIZONS_ADJACENCY_FILTERS)), std::runtime_error);
 	}
+}
 }

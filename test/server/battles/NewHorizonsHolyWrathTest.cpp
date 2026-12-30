@@ -15,6 +15,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 
+namespace newHorizonsHolyWrathTest
+{
+
 namespace
 {
 constexpr auto holyWrathKey = "new-horizons:holyWrath";
@@ -283,4 +286,5 @@ TEST_F(NewHorizonsHolyWrathTest, V2SavedRosterDoesNotGainTheInstalledSpell)
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), beforeMana);
 	EXPECT_EQ(target->getAvailableHealth(), beforeHealth);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
+}
 }

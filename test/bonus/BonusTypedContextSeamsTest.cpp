@@ -8,6 +8,10 @@
 #include "../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
+
+namespace bonusTypedContextSeamsTest
+{
+
 namespace
 {
 struct WithoutLibrary
@@ -139,4 +143,5 @@ TEST(BonusTypedContextSeamsTest, CopiedAcceptanceUsesNumericSkillAndLazyFormSour
 	EXPECT_FALSE(battle::acceptsBattleBonus(bonus, metadata, state));
 	bonus.sid = BonusSourceID(CreatureID(2));
 	EXPECT_TRUE(battle::acceptsBattleBonus(bonus, metadata, state));
+}
 }

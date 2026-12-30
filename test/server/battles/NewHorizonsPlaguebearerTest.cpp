@@ -28,6 +28,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include <limits>
 
+namespace newHorizonsPlaguebearerTest
+{
+
 namespace
 {
 constexpr std::string_view PLAGUE_KEY = "new-horizons:plague";
@@ -530,4 +533,5 @@ TEST_F(PlagueUnderResistanceRulesTest, TheTickOfARealHeroCastIsAHeroSpellForSpel
 	first = server.injuries.size();
 	ASSERT_TRUE(finishTargetTurn(afflicted));
 	EXPECT_EQ(damageTo(afflicted->unitId(), first), 0);
+}
 }

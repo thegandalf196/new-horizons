@@ -34,6 +34,9 @@
 
 #include <vstd/ContainerUtils.h>
 
+namespace newHorizonsDeploymentOrderRuntimeTest
+{
+
 namespace
 {
 constexpr std::string_view battlecraftSkill = "new-horizons:battlecraft";
@@ -342,4 +345,5 @@ TEST_F(NewHorizonsDeploymentOrderRuntimeTest, GrandTacticsLeavesRedeploymentAfte
 	ASSERT_TRUE(issueEnd(BattleSide::DEFENDER));
 	EXPECT_EQ(battle()->getDeploymentState().activeSide(), BattleSide::NONE);
 	EXPECT_GT(server.stackActivations.size(), activationsBefore);
+}
 }

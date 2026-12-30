@@ -30,6 +30,9 @@
 #include "nullkiller2/NullkillerTest.h"
 #include "server/CGameHandler.h"
 
+namespace newHorizonsForcedMarchAITest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -256,4 +259,5 @@ TEST_F(NewHorizonsForcedMarchAITest, GatewayUsesFreshPathsToSpendMovementAwarded
 	ASSERT_EQ(client.submittedDestinations.size(), 2u);
 	EXPECT_EQ(client.submittedDestinations[0], hero->convertFromVisitablePos(firstTile));
 	EXPECT_EQ(client.submittedDestinations[1], hero->convertFromVisitablePos(extraOnlyTile));
+}
 }

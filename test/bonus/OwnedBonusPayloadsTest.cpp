@@ -7,6 +7,10 @@
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/bonuses/Updaters.h"
 #include <stdexcept>
+
+namespace ownedBonusPayloadsTest
+{
+
 namespace
 {
 std::shared_ptr<Bonus> value(int n = 2)
@@ -259,4 +263,5 @@ TEST(OwnedBonusPayloadsTest, RejectsModifierCyclesBeforeCodecOrCanonicalEvaluati
 	source->limiter = limiter;
 	EXPECT_THROW(ownedBonusPayloads::copy({source}), std::invalid_argument);
 	limiter->limiters.clear();
+}
 }

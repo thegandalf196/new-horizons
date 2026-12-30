@@ -29,6 +29,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsHeroSpellAccessTest
+{
+
 namespace
 {
 constexpr std::array<std::string_view, 35> HERO_RESTRICTED_SPELLS = {
@@ -384,4 +387,5 @@ TEST_F(NewHorizonsHeroSpellAccessTest, CurrentV3ParserRejectsNonBooleanHeroAcces
 		invalid["spells"]["core:stoneSkin"]["heroAccess"] = invalidMarker;
 		EXPECT_THROW(newHorizonsMagic::validateRules(invalid), std::runtime_error);
 	}
+}
 }

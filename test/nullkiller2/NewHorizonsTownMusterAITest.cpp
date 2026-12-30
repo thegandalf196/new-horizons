@@ -27,6 +27,9 @@
 #include "server/CGameHandler.h"
 #include <shared_mutex>
 
+namespace newHorizonsTownMusterAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -316,4 +319,5 @@ TEST_F(NewHorizonsTownMusterAITest, CurrentV7BroadMusterKeepsBestOrdinaryTargetA
 	EXPECT_EQ(town->creatures[1].first, 4u);
 	EXPECT_EQ(hero->getNewHorizonsMusterUsesThisWeek(week()), 1);
 	EXPECT_EQ(town->getNewHorizonsMusterLastWeek(), week());
+}
 }

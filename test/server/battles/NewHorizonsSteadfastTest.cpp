@@ -27,6 +27,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsSteadfastTest
+{
+
 namespace
 {
 constexpr auto disciplineSkillId = "new-horizons:discipline";
@@ -440,5 +443,4 @@ TEST_F(NewHorizonsSteadfastTest, FriendlyShieldOfChaosPenaltyIsNotAttenuated)
 	})) << "Every Shield of Chaos effect bonus, not only its Morale penalty, records caster ownership";
 	EXPECT_EQ(battle()->battleGetMorale(target), minimumMorale());
 }
-
-
+}

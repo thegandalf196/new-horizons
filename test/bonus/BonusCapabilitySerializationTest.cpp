@@ -17,6 +17,9 @@
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace bonusCapabilitySerializationTest
+{
+
 namespace
 {
 constexpr auto previous = static_cast<ESerializationVersion>(1144);
@@ -180,4 +183,5 @@ TEST(BonusCapabilitySerialization, CommanderPacketRejectsBeforeHeroId)
 	packet.accumulatedBonus = marker();
 }
 
+}
 }

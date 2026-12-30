@@ -11,6 +11,10 @@
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/serializer/CMemorySerializer.h"
+
+namespace dreadCavalryStateTest
+{
+
 namespace
 {
 battle::DreadCavalryState grant(int remaining = 6, int shared = 6, int vanish = 0)
@@ -156,4 +160,5 @@ TEST(DreadCavalryState, BattleStartDefaultAndNullInfoRemainWritableAt1139)
 		ASSERT_NO_THROW(entry.serialize(old.oser));
 		EXPECT_FALSE(old.extractBuffer().empty());
 	}
+}
 }

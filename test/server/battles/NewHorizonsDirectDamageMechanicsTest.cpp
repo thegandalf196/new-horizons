@@ -45,6 +45,9 @@
 #include <iostream>
 #include <limits>
 
+namespace newHorizonsDirectDamageMechanicsTest
+{
+
 namespace
 {
 constexpr auto arrowKey = "core:magicArrow";
@@ -2666,4 +2669,5 @@ TEST_F(HeroLuckSpellTest, PaidCriticalHexEffectCodecReplaysAfterAttackWithoutBra
 	ASSERT_EQ(decoded.toAdd.size(), 1u);
 	ASSERT_EQ(decoded.toAdd.front().second.size(), 1u);
 	EXPECT_EQ(decoded.toAdd.front().second.front().toJsonNode(), marker->toJsonNode());
+}
 }

@@ -40,6 +40,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsResurrectionFoundationTest
+{
+
 namespace
 {
 constexpr std::string_view RESURRECTION_KEY = "core:resurrection";
@@ -659,4 +662,4 @@ TEST_F(NewHorizonsResurrectionFoundationTest, MiracleWorkerStillRejectsSummonsCl
 	for(const auto * temporary : {summoned, cloneCandidate, phantomCandidate})
 		expectRejected(temporary);
 }
-
+}

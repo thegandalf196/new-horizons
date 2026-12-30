@@ -22,6 +22,9 @@
 #include <optional>
 #include <vstd/ContainerUtils.h>
 
+namespace newHorizonsEstatesStewardTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -250,4 +253,5 @@ TEST_F(NewHorizonsEstatesStewardTest, TownHandicapAppliesToCombinedIncomeAndMatc
 	// when the existing town subtotal is odd and handicap rounds upward.
 	EXPECT_EQ(townWithSteward - townBase, 125);
 	ASSERT_NO_FATAL_FAILURE(verifyNextDay(ordinary + townWithSteward - townBase));
+}
 }

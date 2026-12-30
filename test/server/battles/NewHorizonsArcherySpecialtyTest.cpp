@@ -34,6 +34,9 @@
 #include <string_view>
 #include <vector>
 
+namespace newHorizonsArcherySpecialtyTest
+{
+
 namespace
 {
 constexpr std::string_view NH_ARCHERY_ID = "new-horizons:archery";
@@ -544,4 +547,5 @@ TEST_F(NewHorizonsArcherySpecialtyTest, NonAdjacentFocusFireCharacterizesExistin
 	RecordProperty("NonAdjacentAcceptedShotDamage", std::to_string(hit->damageAmount));
 	EXPECT_GE(hit->damageAmount, marked.min);
 	EXPECT_LE(hit->damageAmount, marked.max);
+}
 }

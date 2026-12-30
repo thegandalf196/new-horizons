@@ -42,6 +42,9 @@
 #include "../mock/GameHandlerTestServer.h"
 #include "../mock/TinyMapGameTest.h"
 
+namespace newHorizonsMerchantPrinceTest
+{
+
 namespace
 {
 
@@ -330,4 +333,5 @@ TEST_F(NewHorizonsMerchantPrinceTest, ResourceTraderAndAuthoritativeTradeUseImpr
 	const auto after = gameState()->getPlayerState(PLAYER)->resources;
 	EXPECT_EQ(after[EGameResID::WOOD], before[EGameResID::WOOD] - quoted.first);
 	EXPECT_EQ(after[EGameResID::CRYSTAL], before[EGameResID::CRYSTAL] + quoted.second);
+}
 }

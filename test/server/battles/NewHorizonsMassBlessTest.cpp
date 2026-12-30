@@ -30,6 +30,9 @@
 #include <string>
 #include <utility>
 
+namespace newHorizonsMassBlessTest
+{
+
 namespace
 {
 constexpr auto massBlessKey = "new-horizons:massBless";
@@ -443,4 +446,5 @@ TEST_F(NewHorizonsMassBlessTest, MassBlessUsesBlessPowerCapBenedictionWisdomCost
 	EXPECT_EQ(blessEffect(enemy), nullptr);
 	EXPECT_EQ(curseEffect(secondFriendly), nullptr)
 		<< "The accepted Mass Bless removes the same Curse as the detached forecast";
+}
 }

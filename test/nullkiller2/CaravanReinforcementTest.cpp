@@ -20,6 +20,9 @@
 #include "server/CGameHandler.h"
 #include <limits>
 
+namespace caravanReinforcementTest
+{
+
 namespace
 {
 const PlayerColor player(0);
@@ -501,5 +504,6 @@ TEST_F(CaravanReinforcementTest, DwellingOrdersCannotSpendGoldReservedForOtherGo
 	EXPECT_FALSE(plan(threat()));
 	EXPECT_TRUE(client->orders.empty());
 	EXPECT_EQ(source->creatures.front().first, 80u);
+}
 }
 }

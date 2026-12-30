@@ -8,7 +8,7 @@
 #include "../../lib/serializer/CSaveFile.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
-namespace estatesTest
+namespace estatesTest::weeklyStructuresTest
 {
 namespace
 {

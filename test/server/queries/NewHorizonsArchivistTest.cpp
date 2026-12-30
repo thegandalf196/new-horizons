@@ -21,6 +21,9 @@
 #include "../../../server/queries/BattleQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
 
+namespace newHorizonsArchivistTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -289,4 +292,5 @@ TEST_F(NewHorizonsArchivistBattleLootTest, ActualVictoryLootReceiptKeepsScrollId
 TEST_F(NewHorizonsArchivistBattleLootTest, ActualVictoryWithoutScrollLootDoesNotLearn)
 {
 	verifyResult(false);
+}
 }

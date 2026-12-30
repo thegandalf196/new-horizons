@@ -47,6 +47,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsSpellwardTest
+{
+
 namespace
 {
 constexpr std::string_view warcastingSkillId = "new-horizons:warcasting";
@@ -773,4 +776,5 @@ TEST_F(MasterSpellwardTest, MagicalOrdinaryAttackUsesOnePassiveThorgrimSourceAnd
 	gameHandler->sendAndApply(inspiration);
 	// Arcane Supremacy takes 10 points off the 15.
 	expectResistance(500);
+}
 }

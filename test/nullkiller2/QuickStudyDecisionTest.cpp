@@ -14,6 +14,9 @@
 #include "lib/modding/CModHandler.h"
 #include "lib/serializer/CMemorySerializer.h"
 
+namespace quickStudyDecisionTest
+{
+
 namespace
 {
 const PlayerColor OWNER(0);
@@ -176,4 +179,5 @@ TEST_F(QuickStudyDecisionTest, EmptyOrMalformedSkillOfferIsKept)
  ASSERT_NO_FATAL_FAILURE(prepare());
  EXPECT_FALSE(decide({}));
  EXPECT_FALSE(decide({SecondarySkill::NONE}));
+}
 }

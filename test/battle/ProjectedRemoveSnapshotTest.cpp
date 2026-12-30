@@ -17,6 +17,9 @@
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include <stdexcept>
 
+namespace projectedRemoveSnapshotTest
+{
+
 namespace
 {
 using Arena = battle::ProjectedBattleWorldArena;
@@ -317,5 +320,6 @@ TEST_F(ProjectedRemoveSnapshotTest, WireCaptureAcquiresBeforeInvalidConsumptionS
 	ASSERT_FALSE(probe->observations.empty());
 	EXPECT_EQ(probe->observations.front().provider, provider);
 	EXPECT_THROW(arena->size(), std::logic_error);
+}
 }
 }

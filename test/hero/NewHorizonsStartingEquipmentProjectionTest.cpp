@@ -11,6 +11,10 @@
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
 #include "../../lib/filesystem/ResourcePath.h"
+
+namespace newHorizonsStartingEquipmentProjectionTest
+{
+
 using namespace newHorizonsHeroes;
 namespace
 {
@@ -191,4 +195,5 @@ TEST(NewHorizonsStartingEquipmentProjection, HistoricalFactionAbsenceKeepsGeneri
 		EXPECT_FALSE(view.firstAidTentChance);
 		EXPECT_FALSE(view.firstAidTentArtifact);
 	}
+}
 }

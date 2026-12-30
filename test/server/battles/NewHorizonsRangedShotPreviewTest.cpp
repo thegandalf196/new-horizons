@@ -18,6 +18,9 @@
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/modding/CModHandler.h"
 
+namespace newHorizonsRangedShotPreviewTest
+{
+
 namespace
 {
 using Preview = battle::RangedShotPreview;
@@ -197,4 +200,5 @@ TEST_F(NewHorizonsRangedShotPreviewTest, ShootingRangeStatisticFollowsTheUnit)
 	grant(shooter, BonusType::NO_DISTANCE_PENALTY, 0);
 	EXPECT_EQ(battle()->battleShootingRange(shooter), (battle::ShootingRange{8, 8}));
 	EXPECT_EQ(preview(shooter, shooter->getPosition(), hex(SHOOTER_COLUMN + 8)), Preview::FULL);
+}
 }

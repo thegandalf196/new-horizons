@@ -38,6 +38,9 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace newHorizonsHistorianRewardTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -511,4 +514,5 @@ TEST_F(NewHorizonsHistorianRewardTest, PrimaryRewardClassificationHasJSONAndVers
 	legacyWriter.iser & restoredSentinel;
 	EXPECT_FALSE(legacyRestored.primaryExperienceReward);
 	EXPECT_EQ(restoredSentinel, sentinel);
+}
 }

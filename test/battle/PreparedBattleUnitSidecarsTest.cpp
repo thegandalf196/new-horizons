@@ -17,6 +17,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <type_traits>
 
+namespace preparedBattleUnitSidecarsTest
+{
+
 namespace
 {
 using Plan = battle::PreparedBattleUnitSidecars;
@@ -412,5 +415,6 @@ TEST_F(PreparedBattleElementalSidecarsTest, IndependentSummonDoesNotPublishPriva
 	EXPECT_EQ(battle()->battleGetUnitByID(packet.changedStacks.front().id), nullptr);
 	EXPECT_FALSE(battle()->getRebirthChainUsed(DEF));
 	EXPECT_FALSE(battle()->getPhoenixSparkUsed(DEF));
+}
 }
 }

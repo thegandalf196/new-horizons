@@ -27,6 +27,9 @@
 #include <stdexcept>
 #include <vector>
 
+namespace adventureSpellExecutionTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -326,4 +329,5 @@ TEST_F(AdventureSpellExecutionTest, HistoricalRulesRetainTheirExistingRepeatCast
 	EXPECT_EQ(server->accepted, std::vector<bool>({true, true}));
 	EXPECT_FALSE(hero->hasNewHorizonsAdventureSpellCastToday());
 	EXPECT_EQ(hero->getManaAvailable(), mana - 2 * cost);
+}
 }

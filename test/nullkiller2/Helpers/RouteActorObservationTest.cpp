@@ -11,6 +11,9 @@
 #include "server/CGameHandler.h"
 #include <thread>
 
+namespace routeActorObservationTest
+{
+
 namespace
 {
 const PlayerColor OWNER(0);
@@ -169,4 +172,5 @@ TEST_F(RouteActorObservationTest, PrematureOrWrongCallbackCompletionIsExceptiona
 	const auto result = next->complete(*wrongOwner);
 	ASSERT_TRUE(result);
 	EXPECT_FALSE(result->observedRemoval);
+}
 }

@@ -11,6 +11,9 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 
+namespace newHorizonsHazardousBeastsTest
+{
+
 namespace
 {
 constexpr auto BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -214,4 +217,5 @@ TEST_F(NewHorizonsHazardousBeastsTest, HealthySpecimensAndAnimalInstinctReachOnl
 	ASSERT_NE(defenderPikeman, nullptr);
 	EXPECT_EQ(wyvern->valOfBonuses(BonusType::STACKS_INITIATIVE_FLAT), 2);
 	EXPECT_EQ(defenderPikeman->valOfBonuses(BonusType::STACKS_INITIATIVE_FLAT), 0);
+}
 }

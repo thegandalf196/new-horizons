@@ -12,6 +12,9 @@
 #include <stdexcept>
 #include <type_traits>
 
+namespace preparedBattleUnitRootsTest
+{
+
 namespace
 {
 using Plan = battle::PreparedBattleUnitRoots;
@@ -367,5 +370,6 @@ TEST_F(LegacyPreparedBattleUnitRootsTest, DuplicatePacketIdsKeepOrderedPhysicalO
 	EXPECT_EQ(battle()->stacks[index].get(), second);
 	EXPECT_EQ(first->unitId(), second->unitId());
 	EXPECT_EQ(battle()->getStack(id, false), first);
+}
 }
 }

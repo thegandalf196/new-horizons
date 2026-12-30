@@ -4,6 +4,9 @@
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/CUnitState.h"
 
+namespace castleCommandSpecialtyTest
+{
+
 namespace
 {
 using namespace consecratedArms;
@@ -164,4 +167,5 @@ TEST_F(CastleCommandSpecialtyTest, HistoricalAerialSupremacyKeepsItsMovementRang
 	ASSERT_NO_FATAL_FAILURE(aerialArena());
 	EXPECT_FALSE(newHorizonsHeroes::revisedAerialSupremacyRule(attackerSideHero));
 	EXPECT_EQ(shootGriffins(secondShooter), 0) << "Out of movement range under the historical rule";
+}
 }

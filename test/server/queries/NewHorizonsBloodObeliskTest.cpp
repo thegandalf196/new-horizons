@@ -44,6 +44,9 @@
 #include <algorithm>
 #include <vector>
 
+namespace newHorizonsBloodObeliskTest
+{
+
 namespace
 {
 constexpr int3 VISITOR_TOWN_POS{18, 18, 0};
@@ -404,4 +407,5 @@ TEST_F(NewHorizonsBloodObeliskTest, SiegeAttackIsDefenderOnlyAndScopedCleanupPre
 	BattleCancelled noHeroCancelled;
 	noHeroCancelled.battleID = battle()->battleID;
 	gameHandler->sendAndApply(noHeroCancelled);
+}
 }

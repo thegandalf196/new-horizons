@@ -35,6 +35,9 @@
 #include <vector>
 #include <vcmi/Environment.h>
 
+namespace newHorizonsBastionTest
+{
+
 namespace
 {
 constexpr auto armorerSkillId = "new-horizons:armorer";
@@ -441,4 +444,5 @@ TEST_F(NewHorizonsBastionTest, UnitStateCopyAndLegacyJsonPreserveCompatibleRound
 	auto invalid = saved;
 	invalid["state"][bastionRoundKey] = JsonNode(-2);
 	EXPECT_THROW(restored->load(invalid), std::runtime_error);
+}
 }

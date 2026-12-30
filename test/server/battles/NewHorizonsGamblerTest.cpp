@@ -29,6 +29,9 @@
 #include <algorithm>
 #include <memory>
 
+namespace newHorizonsGamblerTest
+{
+
 namespace
 {
 constexpr auto luckSkillId = "new-horizons:luck";
@@ -606,4 +609,4 @@ TEST_F(NewHorizonsGamblerTest, NoLuckAndControlChangesNeverCreateRetiredHistoryO
 	attacker->removeBonus(hypnotize);
 	EXPECT_EQ(battle()->battleGetAttackLuck(attacker, defender, false), 0);
 }
-
+}

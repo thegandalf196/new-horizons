@@ -25,6 +25,9 @@
 #include "../../lib/serializer/JsonDeserializer.h"
 #include "../../lib/json/JsonNode.h"
 
+namespace cQuestLoaderTest
+{
+
 // What survives the .h3m → Quest mapping pipeline. Each test loads a SOD
 // scenario and asserts the resulting Quest::mission matches the limiter the
 // scenario asked for.
@@ -252,4 +255,5 @@ TEST_F(QuestLimiterJsonTest, AllowedDifficultiesDefaultOmitted)
 	src.serializeJson(ser);
 
 	EXPECT_TRUE(node["allowedDifficulties"].isNull());
+}
 }

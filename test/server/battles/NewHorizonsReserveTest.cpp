@@ -30,6 +30,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsReserveTest
+{
+
 namespace
 {
 constexpr auto battlecraftSkill = "new-horizons:battlecraft";
@@ -354,4 +357,4 @@ TEST_F(NewHorizonsReserveTest, ImmobilizationStillSuppressesReserveMovement)
 
 	EXPECT_EQ(stack->getMovementRange(0), normalRange + 2);
 }
-
+}

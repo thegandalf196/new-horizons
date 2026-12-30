@@ -19,6 +19,10 @@
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+
+namespace newHorizonsSerpentsEmbraceTest
+{
+
 namespace
 {
 class NewHorizonsSerpentsEmbraceTest : public testing::Test
@@ -224,4 +228,5 @@ TEST_F(NewHorizonsSerpentsEmbraceMarker, LibraryFreeMalformedBoundariesRejectWit
 	CMemorySerializer malformed(bytes);
 	Bonus loaded;
 	EXPECT_THROW(loaded.serialize(malformed.iser), std::runtime_error);
+}
 }

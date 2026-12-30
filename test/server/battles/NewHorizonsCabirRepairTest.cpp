@@ -28,6 +28,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsCabirRepairTest
+{
+
 namespace
 {
 constexpr std::string_view REPAIR_SPELL_KEY = "new-horizons:cabirRepair";
@@ -345,4 +348,5 @@ TEST_F(NewHorizonsCabirRepairTest, PhantomCasterHealsWoundsButCannotRestoreGolem
 	EXPECT_EQ(stoneGolem->getCount(), countBefore)
 		<< "phantom Repair does not resurrect permanently lost Golems";
 	EXPECT_EQ(stoneGolem->getHealth().getResurrected(), 0);
+}
 }

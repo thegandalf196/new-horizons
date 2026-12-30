@@ -7,6 +7,9 @@
 #include "../../../lib/modding/CModHandler.h"
 #include <tuple>
 
+namespace newHorizonsThirteenSpecialtyArtTest
+{
+
 namespace
 {
 using ArtCase = std::tuple<const char *, const char *, const char *>;
@@ -135,4 +138,5 @@ INSTANTIATE_TEST_SUITE_P(SelectedThirteen, NewHorizonsThirteenSpecialtyArtTest, 
 	ArtCase{"core:aeris", "perfectMountMagicalDamageImmunity", "AerisWingbeat"},
 	ArtCase{"core:theodorus", "dispellingShotMageChancePercent", "TheodorusMeasuredVolley"}
 ));
+}
 }

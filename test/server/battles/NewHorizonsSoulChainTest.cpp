@@ -20,6 +20,9 @@
 
 #include <stdexcept>
 
+namespace newHorizonsSoulChainTest
+{
+
 TEST(NewHorizonsSoulChainAdmissionTest, DisabledAndHistoricalRulesNeedNoInstalledSoulChain)
 {
 	EXPECT_FALSE(newHorizonsSoulChain::isEnabled(JsonNode()));
@@ -376,4 +379,5 @@ TEST_F(NewHorizonsSoulChainTest, BattleAttackPacketsAlsoTriggerTheEcho)
 	ASSERT_EQ(server.injuries.size(), firstInjury + 1);
 	ASSERT_EQ(server.injuries.back().stacks.size(), 1u);
 	EXPECT_TRUE(newHorizonsSoulChain::isEchoHit(server.injuries.back().stacks.front()));
+}
 }

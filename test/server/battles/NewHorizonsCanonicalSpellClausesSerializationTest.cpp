@@ -19,6 +19,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace newHorizonsCanonicalSpellClausesSerializationTest
+{
+
 namespace
 {
 struct Clause
@@ -240,5 +243,6 @@ TEST(NewHorizonsCanonicalSpellClausesCompatibilityTest, AbsentClausesAndEmptyBat
 	ASSERT_NO_THROW(bytes.iser & restoredEmpty);
 	EXPECT_EQ(restoredEmpty.battleID, empty.battleID);
 	EXPECT_EQ(restoredEmpty.info, nullptr);
+}
 }
 }

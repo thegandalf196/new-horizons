@@ -23,6 +23,9 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 
+namespace newHorizonsCommandingPresenceTest
+{
+
 namespace
 {
 constexpr auto commandSkill = "new-horizons:command";
@@ -480,4 +483,5 @@ TEST_F(NewHorizonsCommandingPresenceTest, ChargeBenefitEndsOnConsumptionAndIsBra
 		<< "The floor ends as soon as this stack spends its one-shot Charge benefit";
 	EXPECT_EQ(battle()->battleGetMorale(otherFriendly), 0)
 		<< "Other unconsumed recipients keep their own Charge benefit";
+}
 }

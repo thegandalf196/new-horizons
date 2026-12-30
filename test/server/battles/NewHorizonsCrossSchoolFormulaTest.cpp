@@ -12,6 +12,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
 
+namespace newHorizonsCrossSchoolFormulaTest
+{
+
 namespace
 {
 namespace cross = newHorizonsCrossSchoolFormula;
@@ -300,4 +303,4 @@ TEST_F(NewHorizonsCrossSchoolFormulaTest, PlainCurrentBattleStartReadsAndRoundTr
 	EXPECT_EQ(restored.info->getCrossSchoolFormulaState(BattleSide::DEFENDER), cross::State{});
 	EXPECT_EQ(restored.info->getRound(), populated.info->getRound());
 }
-
+}

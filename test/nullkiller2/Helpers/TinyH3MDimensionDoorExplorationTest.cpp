@@ -29,6 +29,9 @@
 #include "lib/spells/ISpellMechanics.h"
 #include "lib/spells/Problem.h"
 
+namespace tinyH3MDimensionDoorExplorationTest
+{
+
 namespace
 {
 const PlayerColor PLAYER = PlayerColor(0);
@@ -242,4 +245,5 @@ TEST_F(TinyH3MDimensionDoorExplorationTest, ReconstructsHiddenPathSummaryWithout
 	EXPECT_EQ(path.targetObjectDanger, gateway->nullkiller->dangerEvaluator->evaluateDanger(target, hero));
 	EXPECT_GT(path.targetObjectDanger, visiblePath.targetObjectDanger);
 	EXPECT_EQ(warningCount->load(), 0u);
+}
 }

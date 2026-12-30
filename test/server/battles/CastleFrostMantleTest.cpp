@@ -10,6 +10,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace castleFrostMantleTest
+{
+
 namespace
 {
 constexpr auto ATTACKER = BattleSide::ATTACKER;
@@ -254,4 +257,5 @@ TEST_F(CastleFrostMantleTest, FrostRingRoundAWaterImmuneCentreHurtsItsNeighbourB
 	EXPECT_LT(enemy->getAvailableHealth(), health);
 	EXPECT_EQ(iceElementals->getAvailableHealth(), iceHealth);
 	EXPECT_EQ(chill(*iceElementals), 0);
+}
 }

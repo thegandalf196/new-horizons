@@ -34,6 +34,9 @@
 #include <stdexcept>
 #include <string_view>
 
+namespace newHorizonsMasterLogisticianTest
+{
+
 namespace
 {
 constexpr auto LOGISTICS_SKILL = "new-horizons:logistics";
@@ -382,4 +385,5 @@ TEST_F(NewHorizonsMasterLogisticianTest, LegacyHeroMovementRefillDoesNotGainNewH
 	handler.onNewTurn();
 	ASSERT_EQ(gameState()->day, 2);
 	EXPECT_EQ(hero->movementPointsRemaining(), ordinaryLimit);
+}
 }

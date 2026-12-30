@@ -8,6 +8,10 @@
 #include "../../lib/battle/ElementalRebirthLineage.h"
 #include "../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
+
+namespace prismaticVanguardTest
+{
+
 namespace vanguard = newHorizonsPrismaticVanguard;
 class PrismaticVanguardTest : public PrismaticVanguardFixture {};
 TEST_F(PrismaticVanguardTest, DeploymentCapturesBothBodiesAndPreActivationRetaliationDoesNotBenefit)
@@ -193,4 +197,5 @@ TEST_F(PrismaticVanguardTest, FirstGenuineNonWispFormSpendsPendingWithoutManufac
 	battle()->nextTurn(actor->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_TRUE(markers(*actor)->empty());
 	EXPECT_EQ(vanguard::activeDamagePercent(BattleAttackInfo(actor, victim, 0, false)), 0);
+}
 }

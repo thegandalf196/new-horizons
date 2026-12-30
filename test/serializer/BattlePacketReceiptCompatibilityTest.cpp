@@ -14,6 +14,9 @@
 #include <type_traits>
 #include <vector>
 
+namespace battlePacketReceiptCompatibilityTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -290,4 +293,5 @@ TEST(BattlePacketReceiptCompatibilityTest, MalformedOuterSidesAndLastStandShapes
 			}
 		});
 	publish(rows);
+}
 }

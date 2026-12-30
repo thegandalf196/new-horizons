@@ -14,6 +14,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/networkPacks/PacksForLobby.h"
 
+namespace newHorizonsSpellcraftTargetDurationTest
+{
+
 namespace
 {
 class HealthCountMechanics : public spells::MechanicsMock
@@ -268,4 +271,4 @@ TEST_F(NewHorizonsSpellcraftTargetDurationTest, ExtendedPhantomJsonRejectsOldRea
 	EXPECT_TRUE(descriptor.extractBuffer().empty());
 	EXPECT_THROW(gameState()->validateExtendSpellSerialization(), std::runtime_error);
 }
-
+}

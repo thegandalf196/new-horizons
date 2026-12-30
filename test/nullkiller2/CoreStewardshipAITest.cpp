@@ -17,6 +17,9 @@
 #include "../../server/CGameHandler.h"
 #include "../mock/GameHandlerTestServer.h"
 
+namespace coreStewardshipAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -138,4 +141,5 @@ TEST_F(CoreStewardshipAITest, GovernorOnlyStewardsGiveTheAINoStewardPassWithoutG
 	EXPECT_TRUE(client.requests.empty());
 	EXPECT_EQ(newHorizonsEstates::townSteward(*necropolis), nullptr);
 	EXPECT_EQ(newHorizonsEstates::townSteward(*castle), nullptr);
+}
 }

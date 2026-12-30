@@ -25,6 +25,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsSkirmisherPreviewFixtureExportTest
+{
+
 namespace
 {
 namespace fs = std::filesystem;
@@ -302,4 +305,5 @@ TEST_F(NewHorizonsSkirmisherPreviewFixtureExportTest, ExportAuthoredPreinitAdven
 	const auto root = checkedSaveRoot();
 	ASSERT_NO_FATAL_FAILURE(createAuthoredWorld());
 	ASSERT_NO_FATAL_FAILURE(saveAndReload(root));
+}
 }

@@ -20,7 +20,7 @@
 
 #include "mock/mock_UnitEnvironment.h"
 
-namespace test
+namespace test::healTest
 {
 using namespace ::spells;
 using namespace ::spells::effects;

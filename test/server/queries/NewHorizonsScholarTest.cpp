@@ -22,6 +22,9 @@
 #include "../../../server/CGameHandler.h"
 #include "../battles/FullGameSnapshotTypes.h"
 
+namespace newHorizonsScholarTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -196,4 +199,5 @@ TEST_F(NewHorizonsScholarTest, EnemySelfAndScrollOnlySourcesNeverCreatePairUse)
 	EXPECT_FALSE(first->spellbookContainsSpell(named("core:magicArrow")));
 	EXPECT_EQ(first->getNewHorizonsScholarWeek(), -1);
 	EXPECT_EQ(second->getNewHorizonsScholarWeek(), -1);
+}
 }

@@ -12,6 +12,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 
+namespace newHorizonsDisciplineTest
+{
+
 namespace
 {
 JsonNode certainMorale()
@@ -185,4 +188,5 @@ TEST_F(NewHorizonsDisciplineTest, BattleMoraleInfoIncludesSteadfastStandardBeare
 		<< "The readback includes the current hostile-effect, adjacency and first-round modifiers";
 	EXPECT_FALSE(moraleInfo.commandingPresenceFloorApplied);
 	EXPECT_FALSE(moraleInfo.furyUnboundFloorApplied);
+}
 }

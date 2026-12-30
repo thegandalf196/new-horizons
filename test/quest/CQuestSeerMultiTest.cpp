@@ -16,6 +16,9 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/Quest.h"
 
+namespace cQuestSeerMultiTest
+{
+
 // Multi-quest Seer Hut runtime. A HotA seer hut may carry several
 // one-shot and repeatable quests; only one is active at a time (the same for
 // every player), advancing as quests complete or expire.
@@ -279,4 +282,5 @@ TEST_F(QuestSeerMultiTest, QuestlessSeer_isVisitableAndGetQuestThrows)
 	ASSERT_NO_FATAL_FAILURE(visit(hero, seer)); // shows only the empty-seer dialog
 	EXPECT_EQ(gameEvents().addedQuests.size(), addQuestsBefore);
 	EXPECT_TRUE(gameEvents().blockingDialogs.empty());
+}
 }

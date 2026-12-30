@@ -9,6 +9,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <new>
 
+namespace preparedReplayBatchTest
+{
+
 namespace
 {
 std::vector<std::byte> bytes(const ReplayLog & log)
@@ -108,4 +111,5 @@ TEST(PreparedReplayBatchTest, SingleAndBatchPlansShareOneInvalidationIdentity)
 	const auto committed = bytes(log);
 	EXPECT_FALSE(single.commit());
 	EXPECT_EQ(bytes(log), committed);
+}
 }

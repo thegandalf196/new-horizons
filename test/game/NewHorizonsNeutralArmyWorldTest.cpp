@@ -38,6 +38,9 @@
 #include "../../server/processors/NewTurnProcessor.h"
 #include <tuple>
 
+namespace newHorizonsNeutralArmyWorldTest
+{
+
 namespace
 {
 constexpr auto option = EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT;
@@ -927,4 +930,5 @@ TEST_F(NewHorizonsNeutralCalibrationWorldTest, AllForOneFireElementalFlagsDoNotB
 	EXPECT_EQ(guard->temppower, static_cast<int64_t>(guard->getStackCount(SlotID(0))) * 1000);
 	EXPECT_TRUE(guard->neverFlees);
 	EXPECT_EQ(guard->initialCharacter, CGCreature::Character::SAVAGE);
+}
 }

@@ -27,6 +27,9 @@
 
 #include <algorithm>
 
+namespace newHorizonsBattlefieldMasteryTest
+{
+
 namespace
 {
 constexpr auto battlecraftSkill = "new-horizons:battlecraft";
@@ -336,4 +339,5 @@ TEST_F(NewHorizonsBattlefieldMasteryTest, WarMachineWaitDoesNotReceiveOrConsumeA
 	ASSERT_TRUE(wait(ordinary));
 	EXPECT_TRUE(ordinary->battlecraftWaitMasteryDoubled);
 	EXPECT_EQ(battle()->getBattlecraftMasteryAwardRound(BattleSide::ATTACKER), 1);
+}
 }

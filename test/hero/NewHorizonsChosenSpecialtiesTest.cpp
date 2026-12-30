@@ -14,6 +14,9 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsChosenSpecialtiesTest
+{
+
 using namespace newHorizonsHeroes;
 namespace
 {
@@ -170,4 +173,5 @@ TEST(NewHorizonsChosenSpecialties, CurrentChildOfFlameStartsFireballAndRetiresHi
 	SpecialtyPresentation historicalFervor;
 	ASSERT_TRUE(resolveChosenSpecialtyPresentation(heroType("core:inteus"), historical, magic, historicalFervor));
 	EXPECT_EQ(historicalFervor.name, "Fervor");
+}
 }

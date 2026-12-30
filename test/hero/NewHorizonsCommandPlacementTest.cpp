@@ -8,6 +8,9 @@
 #include <stdexcept>
 #include <set>
 
+namespace newHorizonsCommandPlacementTest
+{
+
 using namespace newHorizonsHeroes;
 using Category = newHorizonsCreatures::CreatureCategory;
 
@@ -134,4 +137,5 @@ TEST(NewHorizonsCommandPlacement, PlanningRequiresPositiveCommandAndBoundedQuant
 	const auto empty = planCommandPlacement(std::nullopt, input);
 	ASSERT_TRUE(empty);
 	EXPECT_TRUE(empty->empty());
+}
 }

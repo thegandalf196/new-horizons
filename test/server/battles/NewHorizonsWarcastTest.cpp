@@ -28,6 +28,9 @@
 #include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
+namespace newHorizonsWarcastTest
+{
+
 namespace
 {
 using namespace newHorizonsWarcast;
@@ -468,4 +471,5 @@ TEST(NewHorizonsWarcastPersistence, ABetaOneHeroWithOldWarcastingLoadsAsSpellFor
 	auto expected = captured;
 	expected["skills"]["new-horizons:warcasting"] = rules["skills"]["new-horizons:warcasting"];
 	EXPECT_EQ(rules, expected);
+}
 }

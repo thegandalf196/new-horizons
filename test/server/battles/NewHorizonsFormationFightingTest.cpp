@@ -27,6 +27,9 @@
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 
+namespace newHorizonsFormationFightingTest
+{
+
 namespace
 {
 constexpr char ARMORER_SKILL[] = "new-horizons:armorer";
@@ -375,4 +378,5 @@ TEST_F(FormationFightingTest, PhysicalReductionMatchesDetachedForecastAndAuthori
 	ASSERT_NE(hit, attackResult->bsa.end());
 	EXPECT_EQ(hit->damageAmount, protectedDamage.max)
 		<< "The authoritative melee result uses the same protected physical damage as the live forecast";
+}
 }

@@ -6,6 +6,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <algorithm>
 
+namespace unifiedSkillProgressionTest
+{
+
 namespace
 {
 constexpr auto SKILL = "new-horizons:authority";
@@ -98,4 +101,5 @@ TEST_F(UnifiedSkillProgression, AuthoredStartingPerkAndBinaryReloadRetainMandato
 	const auto completed = restored.toJson();
 	restored.selectMissingPerksDeterministically(expert);
 	EXPECT_EQ(restored.toJson(), completed);
+}
 }

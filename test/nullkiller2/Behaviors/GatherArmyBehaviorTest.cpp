@@ -32,6 +32,9 @@
 #include "lib/networkPacks/PacksForServer.h"
 #include "lib/serializer/CMemorySerializer.h"
 
+namespace gatherArmyBehaviorTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -745,3 +748,4 @@ TEST_P(Nullkiller2_UpgradeLeadership, UpgradeForecastRespectsCarrierLeadershipCa
 }
 
 INSTANTIATE_TEST_SUITE_P(CurrentAndHistorical, Nullkiller2_UpgradeLeadership, ::testing::Bool());
+}

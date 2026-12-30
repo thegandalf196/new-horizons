@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "../../client/widgets/HeroChoiceMarkerLayout.h"
 
+namespace heroChoiceMarkerLayoutTest
+{
+
 using namespace heroChoiceMarkerLayout;
 
 namespace
@@ -48,4 +51,5 @@ TEST(HeroChoiceMarkerLayout, ASecondDigitWidensTheArea)
 {
 	EXPECT_EQ(area(LIST_PORTRAIT, 9), area(LIST_PORTRAIT, 1));
 	EXPECT_EQ(area(LIST_PORTRAIT, 10), (std::array{18, 16, 30, 16}));
+}
 }

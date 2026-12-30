@@ -5,6 +5,10 @@
 #include "../../lib/bonuses/Updaters.h"
 #include <map>
 #include <stdexcept>
+
+namespace bonusSourceRelationRecipeTest
+{
+
 namespace
 {
 std::shared_ptr<Bonus> record(int value)
@@ -127,5 +131,6 @@ TEST(BonusSourceRelationRecipeTest, RejectedDestinationNeitherUpdatesNorEditsAcc
 	const auto erased = removePropagatedArrival(accepted, bonus, recipient);
 	EXPECT_FALSE(erased.accepted); EXPECT_FALSE(erased.removed);
 	EXPECT_EQ(updater->calls, 0); ASSERT_EQ(accepted.size(), 1u); EXPECT_EQ(accepted.front(), bonus);
+}
 }
 }

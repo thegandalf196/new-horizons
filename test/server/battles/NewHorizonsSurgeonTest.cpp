@@ -38,6 +38,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsSurgeonTest
+{
+
 namespace
 {
 constexpr auto warMachinesSkillId = "new-horizons:quartermaster"; // Surgeon moved from War Machines (quartermaster-skill-20261130.md, section 2).
@@ -374,4 +377,5 @@ TEST_F(NewHorizonsSurgeonTest, RetiredSurgeonSlotHealsButNeverCleanses)
 	healWithTent(target);
 	EXPECT_TRUE(hasAffliction(*target, "bleeding"));
 	EXPECT_GT(target->acquireState()->physicalPoisonActivationsRemaining, 0);
+}
 }

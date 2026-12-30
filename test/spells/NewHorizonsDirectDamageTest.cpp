@@ -16,6 +16,9 @@
 #include <limits>
 #include <stdexcept>
 
+namespace newHorizonsDirectDamageTest
+{
+
 using namespace newHorizonsMagic;
 
 namespace
@@ -199,6 +202,7 @@ TEST(NewHorizonsDirectDamageTest, LifeDrainUsesItsCanonicalFixedAndSpellPowerTer
 	legacy["spells"].Struct().erase("new-horizons:lifeDrain");
 	EXPECT_FALSE(spellDirectDamage(legacy, "new-horizons:lifeDrain"))
 		<< "Legacy saved rosters without the Life Drain entry do not activate its formula";
+}
 }
 
 namespace test

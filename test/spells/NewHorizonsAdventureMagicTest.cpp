@@ -14,6 +14,9 @@
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 
+namespace newHorizonsAdventureMagicTest
+{
+
 namespace
 {
 JsonNode rules()
@@ -163,4 +166,5 @@ TEST(NewHorizonsAdventureMagicTest, LegacySnapshotDoesNotActivateNeutralRoster)
 	const SpellID spell(SpellID::SUMMON_BOAT);
 	EXPECT_FALSE(newHorizonsMagic::adventureSpellRulesActive(legacy));
 	EXPECT_FALSE(newHorizonsMagic::isAdventureSpell(legacy, spell));
+}
 }

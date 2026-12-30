@@ -15,6 +15,9 @@
 #include <map>
 #include <tuple>
 
+namespace startingPerkDefaultsTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -515,4 +518,5 @@ TEST(StartingPerkDefaults, NagashExplicitMapSkillsOverrideNewDefault)
 	ASSERT_NE(hero, nullptr);
 	const auto view = projectStartingHero(*hero, context(), authored);
 	EXPECT_EQ(view.skills, *authored.skills);
+}
 }

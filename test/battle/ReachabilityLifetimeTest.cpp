@@ -11,6 +11,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <optional>
 
+namespace reachabilityLifetimeTest
+{
+
 namespace
 {
 template<typename T> std::vector<std::byte> wire(const T & value)
@@ -81,5 +84,6 @@ TEST_F(ReachabilityLifetimeTest, ReturnedWalkingCopyAndMoveOwnCallerCostSnapshot
 	EXPECT_EQ(wire(*gameHandler->randomizer), serverRng);
 	EXPECT_EQ(wire(dynamic_cast<CRandomGenerator &>(*getRNG())), gameRng);
 	EXPECT_EQ(wire(CRandomGenerator::getDefault()), aiRng);
+}
 }
 }

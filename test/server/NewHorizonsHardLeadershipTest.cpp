@@ -27,6 +27,9 @@
 #include "../../server/battles/NewHorizonsRaisedArmy.h"
 #include "../mock/TinyH3MBuilder.h"
 
+namespace newHorizonsHardLeadershipTest
+{
+
 namespace
 {
 namespace hard = newHorizonsHeroes::hardLeadership;
@@ -648,3 +651,4 @@ TEST_F(NewHorizonsHardLeadershipTest, ReloadKeepsHardAndTheOverLimitStateWithout
 #undef MONK
 #undef CAVALIER
 #undef SWORDSMAN
+}

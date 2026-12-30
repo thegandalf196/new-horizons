@@ -42,6 +42,9 @@
 #include <utility>
 #include <vector>
 
+namespace newHorizonsFortificationEngineerTest
+{
+
 namespace
 {
 constexpr auto warMachinesSkillId = "new-horizons:warMachines";
@@ -314,4 +317,5 @@ TEST_F(NewHorizonsFortificationEngineerTest, AttackingHeroesPerkCannotControlThe
 	ASSERT_EQ(battle()->battleGetOwnerHero(tower), defenderSideHero);
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(warMachinesSkillId, fortificationEngineerPerkId));
 	EXPECT_FALSE(battle()->battleCanUseFortificationEngineer(tower));
+}
 }

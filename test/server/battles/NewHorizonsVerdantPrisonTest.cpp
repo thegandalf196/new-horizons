@@ -33,6 +33,9 @@
 #include <tuple>
 #include <vector>
 
+namespace newHorizonsVerdantPrisonTest
+{
+
 namespace
 {
 constexpr std::string_view verdantPrisonKey = "new-horizons:verdantPrison";
@@ -506,4 +509,5 @@ TEST_F(NewHorizonsVerdantPrisonTest, MagicMirrorRedirectsTheAnchorToTheCasterSid
 		EXPECT_EQ(std::ranges::find(enemyRing, unit->getPosition()), enemyRing.end())
 			<< "A reflected cast must not resolve around the original enemy target";
 	}
+}
 }

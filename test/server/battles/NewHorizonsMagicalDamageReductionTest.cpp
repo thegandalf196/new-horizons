@@ -15,6 +15,9 @@
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
+namespace newHorizonsMagicalDamageReductionTest
+{
+
 namespace
 {
 constexpr auto holyArmorRosterKey = "new-horizons:holyArmor";
@@ -138,4 +141,5 @@ TEST_F(NewHorizonsMagicalDamageReductionTest, NonDamagingSpellEffectsAreNotReduc
 	ASSERT_TRUE(castOn(attackerSideHero, SpellID::SLOW, target));
 	EXPECT_TRUE(target->hasBonusOfType(BonusType::STACKS_SPEED))
 		<< "Magical Damage Reduction protects damage only; Slow still applies";
+}
 }

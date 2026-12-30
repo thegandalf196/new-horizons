@@ -26,6 +26,10 @@
 #include "../../../server/CGameHandler.h"
 #include <array>
 #include <limits>
+
+namespace newHorizonsLearningExchangeTest
+{
+
 namespace
 {
 constexpr auto LEARNING = "new-horizons:learning";
@@ -381,4 +385,5 @@ TEST_F(NewHorizonsLearningExchangeTest, BoundedQueriesRejectMalformedEitherSideB
 	EXPECT_EQ(scholar->getSpellsInSpellbook(), partnerBook);
 	EXPECT_EQ(server->receipts, 0);
 	EXPECT_EQ(rng(), random);
+}
 }

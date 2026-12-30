@@ -20,6 +20,9 @@
 #include "../../server/queries/QueriesProcessor.h"
 #include "../mock/TinyH3MBuilder.h"
 
+namespace summonedSurvivorsTest
+{
+
 namespace
 {
 const PlayerColor RED(0);
@@ -266,4 +269,5 @@ TEST_F(SummonedSurvivorsTest, TheRivalBeatenOnTheMapLosesTheMatchThoughBothHeroe
 				EXPECT_EQ(heroOf(BLUE), nullptr);
 				EXPECT_EQ(gameState()->tournamentMatch->getAttempts().size(), 0u) << "only scheduled fights score";
 			}
+}
 }

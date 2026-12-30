@@ -32,6 +32,9 @@
 #include <stdexcept>
 #include <tuple>
 
+namespace heroChainSourceAnchorTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -830,4 +833,5 @@ TEST_F(HeroChainSourceAnchorTest, ExhaustedFutureNodeRetainsParentIndexDeferral)
 	EXPECT_TRUE(client->moves.empty());
 	EXPECT_EQ(gameState()->saveToMemory(), before);
 	EXPECT_EQ(rngState(), rng);
+}
 }

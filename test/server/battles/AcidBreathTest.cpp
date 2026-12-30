@@ -12,6 +12,9 @@
 #include "BattleTestFixture.h"
 #include "../../../lib/battle/resistance/ResistanceAttack.h"
 
+namespace acidBreathTest
+{
+
 namespace
 {
 
@@ -130,3 +133,4 @@ INSTANTIATE_TEST_SUITE_P(Scenarios, AcidBreathTest, ::testing::Values(
 	AcidBreathCase{"diamondGolem", diamondGolem, 125, "The Acid breath does 125 damage."}
 ),
 	[](const ::testing::TestParamInfo<AcidBreathCase> & info) { return info.param.name; });
+}

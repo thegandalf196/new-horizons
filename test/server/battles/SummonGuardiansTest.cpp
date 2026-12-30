@@ -13,6 +13,9 @@
 
 #include "../../../lib/CCreatureHandler.h"
 
+namespace summonGuardiansTest
+{
+
 namespace
 {
 
@@ -119,3 +122,4 @@ INSTANTIATE_TEST_SUITE_P(Scenarios, SummonGuardiansTest, ::testing::Values(
 	SummonGuardiansCase{"defenderAtOwnEdge", narrowWide, wyvern, BattleSide::DEFENDER, defenderEdgeHex, {115, 133}}
 ),
 	[](const ::testing::TestParamInfo<SummonGuardiansCase> & info) { return info.param.name; });
+}

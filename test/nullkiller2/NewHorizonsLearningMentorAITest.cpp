@@ -36,6 +36,9 @@
 #include "mock/TinyH3MBuilder.h"
 #include "nullkiller2/NullkillerTest.h"
 
+namespace newHorizonsLearningMentorAITest
+{
+
 namespace
 {
 const PlayerColor HUMAN_PLAYER(0);
@@ -395,4 +398,5 @@ TEST_F(NewHorizonsLearningMentorAITest, NullkillerSelectsTheLegallyOfferedAdvanc
 	EXPECT_EQ(mentor->getPerkState().getSelected().back(),
 		(newHorizonsHeroes::PerkSelection{LEARNING_SKILL, FIELD_STUDY_PERK}));
 	EXPECT_TRUE(mentor->hasActivePerk(LEARNING_SKILL, FIELD_STUDY_PERK));
+}
 }

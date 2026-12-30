@@ -33,6 +33,9 @@
 #include <stdexcept>
 #include <tuple>
 
+namespace routeActorLossTest
+{
+
 namespace
 {
 const PlayerColor OWNER(0);
@@ -591,4 +594,5 @@ TEST_F(RouteActorLossTest, SurvivingOrdinaryRouteStillCompletesItsDependentTask)
 	EXPECT_TRUE(std::ranges::all_of(server->accepted, [](bool value) { return value; }));
 	EXPECT_EQ(gameState()->saveToMemory(), client->completedWorld);
 	EXPECT_EQ(rngState(), client->completedRng);
+}
 }

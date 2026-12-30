@@ -12,6 +12,9 @@
 #include <map>
 #include <set>
 
+namespace rampartStartingProfilesTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -120,4 +123,5 @@ TEST_F(RampartStartingProfiles, RevisedSpecialtiesPresentTheirNameLevelValuesAnd
 		EXPECT_NE(presentation.description.find(scaling), std::string::npos) << key << ": " << presentation.description;
 		EXPECT_TRUE(presentation.artwork.has_value() && !presentation.artwork->empty()) << key;
 	}
+}
 }

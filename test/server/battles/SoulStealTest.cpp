@@ -14,6 +14,9 @@
 
 #include "../../../lib/spells/NewHorizonsSorcery.h"
 
+namespace soulStealTest
+{
+
 namespace
 {
 
@@ -116,4 +119,5 @@ TEST_F(SoulStealTest, KillingNobodyGainsNothing)
 
 	ASSERT_EQ(victim->getCount(), victimCount);
 	EXPECT_EQ(stealer->getCount(), stealerCount);
+}
 }

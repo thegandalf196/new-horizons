@@ -22,6 +22,9 @@
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/CGameHandler.h"
 
+namespace newHorizonsEntangleTest
+{
+
 namespace
 {
 constexpr auto entangleKey = "new-horizons:entangle";
@@ -384,4 +387,5 @@ TEST_F(NewHorizonsEntangleTest, V2SavedRosterWithEntangleRowCannotCastV3Mechanic
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
 	EXPECT_TRUE(cast(BattleSide::ATTACKER, SpellID::HASTE, friendly))
 		<< "Rejected V2 spell requests must not consume the attacker's Hero Action";
+}
 }

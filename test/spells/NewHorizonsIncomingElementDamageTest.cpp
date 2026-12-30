@@ -23,6 +23,9 @@
 #include <vcmi/Environment.h>
 #include <limits>
 
+namespace newHorizonsIncomingElementDamageTest
+{
+
 namespace
 {
 SpellID spellFromKey(const char * key)
@@ -233,4 +236,5 @@ TEST(NewHorizonsIncomingElementDamageWireTest, NewSubtypeRoundTripsAndCannotBeSi
 	EXPECT_EQ(restored.type, BonusType::ELEMENTAL_SPELL_DAMAGE_RECEIVED);
 	EXPECT_EQ(restored.val, -50);
 	EXPECT_EQ(restored.subtype.getNum(), static_cast<int32_t>(SpellDamageElement::FIRE));
+}
 }

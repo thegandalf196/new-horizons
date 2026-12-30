@@ -21,6 +21,9 @@
 #include <utility>
 #include <vector>
 
+namespace physicalAfflictionStampingTest
+{
+
 namespace
 {
 template<typename T> std::vector<std::byte> wire(const T & value)
@@ -267,4 +270,5 @@ TEST_F(PhysicalAfflictionStampingTest, LaterInvalidMarkerKeepsEarlierStampAndBot
 	EXPECT_EQ(localBonuses(*first), firstBefore);
 	EXPECT_EQ(localBonuses(*second), secondBefore);
 	EXPECT_EQ(randomState(), random);
+}
 }

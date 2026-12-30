@@ -13,6 +13,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include <fstream>
 
+namespace activationInputReadyTest
+{
+
 namespace
 {
 class Endpoint final : public INetworkConnection
@@ -236,4 +239,5 @@ TEST_F(ActivationInputReadyTest, HistoricalBattleSnapshotDefaultsReadinessToIdle
 	wire.iser & *restored;
 	EXPECT_EQ(restored->getPendingActivationInputSerial(), -1);
 	EXPECT_EQ(restored->getActivationSerial(), battle()->getActivationSerial());
+}
 }

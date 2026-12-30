@@ -8,6 +8,10 @@
 #include "../../lib/bonuses/Updaters.h"
 #include "../../lib/battle/OwnedFrameRelationCapture.h"
 #include <stdexcept>
+
+namespace ownedSourceRelationRecipeTest
+{
+
 namespace
 {
 using Graph = OwnedRecipientBonusGraph;
@@ -169,4 +173,5 @@ TEST(OwnedSourceRelationRecipeTest, NativeRecipeCaptureReadsOrderedExportsWithou
 	EXPECT_THROW(prepare({input}, {{recipe}}), std::invalid_argument);
 	EXPECT_EQ(calls, 0); // Rejection also precedes the custom predicate.
 	creature.getExportedBonusList().clear(); ancestor.getExportedBonusList().clear();
+}
 }

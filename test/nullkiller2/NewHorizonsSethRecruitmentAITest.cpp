@@ -22,6 +22,9 @@
 #include "server/battles/FullGameSnapshotTypes.h"
 #include <array>
 
+namespace newHorizonsSethRecruitmentAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -248,4 +251,5 @@ TEST_F(NewHorizonsSethRecruitmentAITest, DepartureRestoresOrdinaryChoiceAndPrese
 	EXPECT_EQ(candidates.front().count, 5);
 	EXPECT_EQ(candidates.front().level, 2);
 	EXPECT_EQ(gameState()->saveToMemory(), before);
+}
 }

@@ -19,6 +19,9 @@
 #include <array>
 #include <limits>
 
+namespace overwhelmingFormulaDamageTest
+{
+
 namespace
 {
 class FormulaBattle final : public BattleStateMock
@@ -185,4 +188,5 @@ TEST_F(OverwhelmingFormulaDamageTest, ZeroSourcesAreInertWhileCurrentHoldAndPerk
 	EXPECT_TRUE(spell.hasApplicableMagicalDamageReduction(&target, 0, 1));
 	EXPECT_EQ(damage(10000, true, 5000, 2000), 4000);
 	EXPECT_EQ(damage(10000, true, 5000, 2000, {20, 15, 50}), 7960);
+}
 }

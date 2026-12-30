@@ -21,6 +21,9 @@
 #include <algorithm>
 #include <array>
 
+namespace newHorizonsCanonicalCreatureGrowthTest
+{
+
 namespace
 {
 CreatureID creature(const char * identifier)
@@ -148,4 +151,5 @@ TEST_F(NewHorizonsCanonicalCreatureGrowthTest, CurrentAndLegacyCategorySnapshots
 	EXPECT_EQ(restoredLegacy.getRules(), legacy.getRules());
 	EXPECT_EQ(restoredLegacy.getRulesetVersion(), 1);
 	EXPECT_FALSE(restoredLegacy.weeklyBaseGrowth("core:airElemental"));
+}
 }

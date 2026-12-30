@@ -42,6 +42,9 @@
 #include <string>
 #include <vector>
 
+namespace newHorizonsNecromancyTest
+{
+
 namespace
 {
 using newHorizonsNecromancy::resolve;
@@ -2802,4 +2805,5 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, CombatManaBufferGrantSaturatesAtInt32Ma
 
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 5);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), std::numeric_limits<int32_t>::max() - 3);
+}
 }

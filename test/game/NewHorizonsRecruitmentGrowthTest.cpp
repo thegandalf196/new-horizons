@@ -12,6 +12,9 @@
 #include <stdexcept>
 #include <utility>
 
+namespace newHorizonsRecruitmentGrowthTest
+{
+
 namespace
 {
 constexpr auto option = EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT;
@@ -217,4 +220,5 @@ TEST(NewHorizonsRecruitmentGrowth, LobbyPercentagesRoundUpOnceAndSurviveAnotherP
 		EXPECT_EQ(newHorizonsRecruitmentGrowth::percentage(loaded), percent);
 		EXPECT_EQ(newHorizonsRecruitmentGrowth::generatedAmount(7, loaded), expected);
 	}
+}
 }

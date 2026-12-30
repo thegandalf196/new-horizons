@@ -20,6 +20,9 @@
 #include "../../server/CGameHandler.h"
 #include <optional>
 
+namespace newHorizonsRecruitmentGrowthWorldTest
+{
+
 namespace
 {
 constexpr auto option = EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT;
@@ -231,4 +234,5 @@ TEST_F(NewHorizonsRecruitmentGrowthWorldTest, ShippedDefaultsCaptureHalfRecruitm
 	ASSERT_TRUE(handler.buildStructure(town()->id, BuildingID::DWELL_LVL_4, true));
 	ASSERT_EQ(town()->creatures[3].second, (std::vector<CreatureID>{swordsman}));
 	EXPECT_EQ(town()->creatures[3].first, 4u);
+}
 }

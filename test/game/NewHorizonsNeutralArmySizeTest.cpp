@@ -10,6 +10,9 @@
 #include <limits>
 #include <stdexcept>
 
+namespace newHorizonsNeutralArmySizeTest
+{
+
 namespace
 {
 constexpr auto option = EGameSettings::CREATURES_NEUTRAL_ARMY_SIZE_PERCENT;
@@ -126,4 +129,5 @@ TEST(NewHorizonsNeutralArmySize, AllAdmissionPathsRejectMalformedValuesBeforeRep
 		EXPECT_THROW(memory.iser & settings, std::runtime_error);
 		EXPECT_EQ(newHorizonsNeutralArmies::percentage(settings), 50);
 	}
+}
 }

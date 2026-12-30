@@ -14,6 +14,10 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../ActivatedOrdinarySpecialties.h"
+
+namespace ownedBonusCaptureCodecTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -498,4 +502,5 @@ TEST(OwnedBonusCaptureCodecTest, EquipmentCodecOwnsSpellChronologyAndRejectsMism
 	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
 	effect->spellApplicationOrder = 20;
 	EXPECT_EQ(copied->roots()[0]->spellApplicationOrder, 17);
+}
 }

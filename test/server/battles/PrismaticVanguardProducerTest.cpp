@@ -8,6 +8,10 @@
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/bonuses/NativeBonusGraphAccess.h"
 #include "../../../lib/entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
+
+namespace prismaticVanguardProducerTest
+{
+
 namespace vanguard = newHorizonsPrismaticVanguard;
 class PrismaticVanguardProducerTest : public PrismaticVanguardFixture {};
 TEST_F(PrismaticVanguardProducerTest, NativeAcceptedDefendEndsFirstActivationWithoutRearming)
@@ -147,4 +151,5 @@ TEST_F(PrismaticVanguardProducerTest, HistoricalAbsenceKeepsCurrentWorldAndDescr
 	EXPECT_TRUE(markers(*loaded)->empty());
 	combat->nextTurn(loaded->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	EXPECT_TRUE(markers(*loaded)->empty());
+}
 }

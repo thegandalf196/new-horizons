@@ -11,6 +11,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../client/windows/BeastStatusPresentation.h"
 
+namespace newHorizonsCaudalAutotomyTest
+{
+
 namespace
 {
 constexpr auto BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -139,4 +142,5 @@ TEST_F(NewHorizonsCaudalAutotomyTest, ASavedBattleKeepsTheShedTailAndOlderWriter
 	CStack fromOlder;
 	legacy.iser & fromOlder;
 	EXPECT_EQ(fromOlder.caudalAutotomyActivationSerial, -1);
+}
 }

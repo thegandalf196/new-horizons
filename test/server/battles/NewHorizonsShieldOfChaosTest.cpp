@@ -19,6 +19,9 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 
+namespace newHorizonsShieldOfChaosTest
+{
+
 namespace
 {
 constexpr auto shieldOfChaosKey = "new-horizons:shieldOfChaos";
@@ -412,4 +415,5 @@ TEST(NewHorizonsShieldOfChaosSerializationTest, PhysicalReductionRoundTripsAndRe
 	EXPECT_EQ(loaded.type, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	EXPECT_EQ(loaded.val, 5750);
 	EXPECT_EQ(loaded.subtype, BonusSubtypeID());
+}
 }

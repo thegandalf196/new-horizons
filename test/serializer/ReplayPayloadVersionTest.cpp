@@ -19,6 +19,9 @@
 #include <limits>
 #include <type_traits>
 
+namespace replayPayloadVersionTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -287,4 +290,5 @@ TEST(ReplayPayloadVersionTest, ActualIllegalChainStateStillRejectsUnderItsCorrec
 	wire.iser.version = Version::CURRENT;
 	SylvanLuckState decoded;
 	EXPECT_THROW(wire.iser & decoded, std::runtime_error);
+}
 }

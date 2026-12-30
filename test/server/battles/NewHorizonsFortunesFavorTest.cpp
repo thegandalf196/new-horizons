@@ -26,6 +26,9 @@
 
 #include <algorithm>
 
+namespace newHorizonsFortunesFavorTest
+{
+
 namespace
 {
 constexpr auto luckSkillId = "new-horizons:luck";
@@ -195,4 +198,4 @@ TEST_F(NewHorizonsFortunesFavorTest, AddsDamageOnlyToPositiveLuckyStrike)
 	EXPECT_EQ(battle()->calculateDmgRange(lucky).damage.min, 11250);
 	EXPECT_EQ(battle()->calculateDmgRange(unlucky).damage.min, 2500);
 }
-
+}

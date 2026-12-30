@@ -12,6 +12,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
 
+namespace newHorizonsMandateOfHeavenPacketsTest
+{
+
 namespace
 {
 void useCurrentVersion(CMemorySerializer & serializer)
@@ -65,4 +68,5 @@ TEST(NewHorizonsMandateOfHeavenPacketsTest, CountsAboveFourAreRejectedBeforeWrit
 	useCurrentVersion(writer);
 	EXPECT_THROW(writer.oser & invalid, std::runtime_error);
 	EXPECT_TRUE(writer.extractBuffer().empty());
+}
 }

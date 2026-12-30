@@ -32,6 +32,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsDamageSpecialtyTest
+{
+
 namespace
 {
 constexpr std::string_view DAMAGE_SPECIALTY_MARKER_PREFIX = "new-horizons:damage-spell-specialty:";
@@ -416,4 +419,5 @@ TEST_F(NewHorizonsDamageSpecialtyTest, MissingSavedRulesKeepLunasLegacyFireWallT
 	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::SPECIFIC_SPELL_DAMAGE,
 		BonusSubtypeID(SpellID(SpellID::FIRE_WALL))), 100)
 		<< "A missing saved option leaves both original legacy Fire Wall bonus entries intact";
+}
 }

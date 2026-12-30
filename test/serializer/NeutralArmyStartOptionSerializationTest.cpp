@@ -12,6 +12,9 @@
 #include <array>
 #include <limits>
 
+namespace neutralArmyStartOptionSerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -178,4 +181,5 @@ TEST(RecruitmentGrowthStartOption, InvalidLobbyChoicesFailBeforeWriteAndOnRead)
 	incoming.oser & request.extraOptionsInfo.recruitmentGrowthPercent;
 	LobbySetExtraOptions target;
 	EXPECT_THROW(target.serialize(incoming.iser), std::runtime_error);
+}
 }

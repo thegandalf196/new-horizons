@@ -23,6 +23,9 @@
 #include "lib/mapObjects/CGHeroInstance.h"
 #include "lib/pathfinder/NewHorizonsMarchLeft.h"
 
+namespace marchLeftChainTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -235,4 +238,5 @@ TEST_F(Nullkiller2_MarchLeftOff, PlannerAndExchangeGuardIgnoreMarchWhenTheOption
 	updatePaths(tired->nullkiller.get());
 	EXPECT_TRUE(chainReachesToday(tired->nullkiller.get(), target));
 	EXPECT_FALSE(NK2AI::marchLeftTransfer::strandsReceiver(*carrier, *donor, gameState()->getCalendar().getCurrentDay()));
+}
 }

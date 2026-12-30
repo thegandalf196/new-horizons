@@ -31,6 +31,9 @@
 #include <iomanip>
 #include <sstream>
 
+namespace newHorizonsNeutralDiplomacyPlannerTest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -323,4 +326,5 @@ TEST_F(NewHorizonsNeutralDiplomacyPlannerTest, UnaffordableOrInactiveNeutralJoin
 	EXPECT_FALSE(neutral->getNewHorizonsDiplomacyForecast(*hero).willing);
 	EXPECT_EQ(rewards.getArmyReward(neutral, hero, hero, true), 0u);
 	EXPECT_EQ(rewards.getGoldCost(neutral, hero, hero), 0);
+}
 }

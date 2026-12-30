@@ -11,6 +11,10 @@
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../server/queries/BattleQueries.h"
 #include "../../../server/queries/QueriesProcessor.h"
+
+namespace newHorizonsMysticismRecoveryTest
+{
+
 namespace
 {
 class RecoveryRecordingServer : public RecordingGameServer
@@ -331,4 +335,5 @@ TEST_F(NewHorizonsMysticismRecoveryTest, CapturedPresentationStatesActualGlobalD
 	const auto legacy = newHorizonsHeroes::resolveSpecialtyPresentation(*attackerSideHero->getHeroType(),
 		old, attackerSideHero->getMagicRules(), std::nullopt);
 	EXPECT_NE(legacy.name, "Ritual Reserve");
+}
 }

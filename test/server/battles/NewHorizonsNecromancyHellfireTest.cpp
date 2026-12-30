@@ -18,6 +18,9 @@
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 
+namespace newHorizonsNecromancyHellfireTest
+{
+
 namespace
 {
 // Custom maps must create the actual Necropolis hero before rule capture.
@@ -163,3 +166,4 @@ TEST_P(NewHorizonsNecromancyHellfireTest, AcceptedArrivalAppliesBonewardToRawHun
 }
 
 INSTANTIATE_TEST_SUITE_P(CapturedPolicy, NewHorizonsNecromancyHellfireTest, ::testing::Values(0, 1, 2));
+}

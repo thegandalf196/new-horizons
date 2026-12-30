@@ -21,6 +21,9 @@
 #include "../../../lib/serializer/ESerializationVersion.h"
 #include "../../../server/CGameHandler.h"
 
+namespace newHorizonsBloodrageThresholdTest
+{
+
 namespace
 {
 constexpr std::string_view BLOODRAGE_SKILL = "new-horizons:bloodrage";
@@ -361,4 +364,5 @@ TEST_F(NewHorizonsBloodrageThresholdTest, ThresholdBonusesRoundTrip)
 	EXPECT_EQ(restored->getBloodrageAdditionalRetaliations(BattleSide::ATTACKER), 0);
 	EXPECT_EQ(restored->getBloodrageSpeedBonus(BattleSide::DEFENDER), 0);
 	EXPECT_EQ(restored->getBloodrageAdditionalRetaliations(BattleSide::DEFENDER), 1);
+}
 }

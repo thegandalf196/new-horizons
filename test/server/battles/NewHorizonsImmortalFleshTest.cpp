@@ -11,6 +11,9 @@
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
 
+namespace newHorizonsImmortalFleshTest
+{
+
 namespace
 {
 constexpr auto BEASTS = "new-horizons:bulwarkOfTheMire";
@@ -175,4 +178,5 @@ TEST_F(NewHorizonsImmortalFleshTest, APolymorphedHydraFormWithAWoundedTopTakesAS
 	beginCombat();
 	EXPECT_NO_THROW(battle()->calculateDmgRange(BattleAttackInfo(pikemen, morphed, 0, false)));
 	EXPECT_NO_THROW(battle()->battleEstimateDamage(BattleAttackInfo(pikemen, morphed, 0, false)));
+}
 }

@@ -21,6 +21,9 @@
 #include "lib/mapObjects/CGTownInstance.h"
 #include "lib/modding/CModHandler.h"
 
+namespace newHorizonsRecruitmentGrowthAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -338,4 +341,5 @@ TEST_F(NewHorizonsRecruitmentGrowthAITest, DirectTownHeroPurchaseReservesItsShar
  EXPECT_EQ(result.actor->armyCost, quote);
  EXPECT_TRUE(quote.canAfford(result.actor->armyCost));
  EXPECT_EQ(gameState()->saveToMemory(), before);
+}
 }

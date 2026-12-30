@@ -13,6 +13,9 @@
 #include <stdexcept>
 #include <type_traits>
 
+namespace compiledPerkCatalogueTest
+{
+
 namespace
 {
 using namespace newHorizonsHeroes;
@@ -333,4 +336,5 @@ TEST(CompiledPerkCatalogue, OutstandingOperationCannotOverwriteAnotherCommittedS
 	EXPECT_THROW(operation.commit(state), std::logic_error);
 	EXPECT_EQ(state.getSelected(), (std::vector<PerkSelection>{other}));
 	expectProjection(state);
+}
 }

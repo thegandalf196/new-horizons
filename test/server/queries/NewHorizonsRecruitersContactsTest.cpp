@@ -25,6 +25,9 @@
 #include "../../../server/queries/QueriesProcessor.h"
 #include "../battles/FullGameSnapshotTypes.h"
 
+namespace newHorizonsRecruitersContactsTest
+{
+
 namespace
 {
 constexpr PlayerColor PLAYER(0);
@@ -382,4 +385,5 @@ TEST_F(NewHorizonsRecruitersContactsTest, HeroWorldLobbyAndActualOffMapPoolSaveG
 	EXPECT_NO_THROW(gameState()->validateNewHorizonsRecruitersContactsSerialization());
 	EXPECT_THROW(hero->markNewHorizonsRecruitersContactsUsed(-2), std::runtime_error);
 	EXPECT_EQ(hero->getNewHorizonsRecruitersContactsLastWeek(), 0);
+}
 }

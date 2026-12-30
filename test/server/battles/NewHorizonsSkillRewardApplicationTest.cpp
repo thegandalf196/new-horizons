@@ -27,6 +27,9 @@
 #include "../../../server/queries/QueriesProcessor.h"
 #include "../../mock/GameHandlerTestServer.h"
 
+namespace newHorizonsSkillRewardApplicationTest
+{
+
 namespace
 {
 class SkillRewardObject : public CRewardableObject
@@ -346,4 +349,5 @@ TEST_F(NewHorizonsPandoraRewardDialogTest, InitialGuardedConfirmationStartsBattl
 	EXPECT_EQ(battleQuery->getType(), QueryType::Battle);
 	EXPECT_EQ(gameState()->getObjInstance(id), box);
 	EXPECT_EQ(hero->getSecSkillLevel(learning()), MasteryLevel::BASIC);
+}
 }

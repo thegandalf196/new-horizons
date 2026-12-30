@@ -9,6 +9,10 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/json/JsonNode.h"
 #include <stdexcept>
+
+namespace ownedUnitCreatureResolverTest
+{
+
 namespace
 {
 using Resolver = battle::OwnedUnitCreatureResolver;
@@ -200,4 +204,5 @@ TEST_F(OwnedUnitCreatureResolverTest, UnknownNonpendingCurrentAndOriginalKeysPre
 		EXPECT_EQ(unit.getAvailableHealth(), 25);
 		EXPECT_FALSE(unit.hasBattleFormState());
 	}
+}
 }

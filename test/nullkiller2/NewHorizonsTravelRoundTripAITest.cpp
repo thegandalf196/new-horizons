@@ -30,6 +30,9 @@
 #include <shared_mutex>
 #include <string_view>
 
+namespace newHorizonsTravelRoundTripAITest
+{
+
 namespace
 {
 namespace fs = std::filesystem;
@@ -349,5 +352,6 @@ TEST_F(NewHorizonsTravelRoundTripAITest, PaidWaterWalkRestoredMidCrossingLandsTh
 	EXPECT_FALSE(gateway->status.haveTurn());
 	ASSERT_TRUE(server.acknowledgements.back());
 	ASSERT_NO_FATAL_FAILURE(expireAndRenew(day, land, cost));
+}
 }
 }

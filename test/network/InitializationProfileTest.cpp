@@ -4,6 +4,9 @@
 #include "../../lib/network/PerformanceTrace.h"
 #include <atomic>
 
+namespace initializationProfileTest
+{
+
 namespace
 {
 using nhLoadProfile::Accumulator;
@@ -101,4 +104,5 @@ TEST(InitializationProfileTest, DerivedValuesAreNotEvaluatedOutsideAnEnabledPhas
 			nhLoadProfile::count(Metric::ProfileRows, derived());
 		EXPECT_EQ(enabled ? 1 : 0, evaluations);
 	}
+}
 }

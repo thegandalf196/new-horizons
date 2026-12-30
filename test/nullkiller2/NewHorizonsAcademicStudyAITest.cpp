@@ -18,6 +18,9 @@
 #include "lib/modding/CModHandler.h"
 #include "lib/networkPacks/PacksForClient.h"
 
+namespace newHorizonsAcademicStudyAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -123,4 +126,5 @@ TEST_F(NewHorizonsAcademicStudyAITest, UnselectedHeroDoesNotCreateOwnedTownCaptu
 	EXPECT_FALSE(NK2AI::shouldVisit(gateway->nullkiller.get(), hero, rewardTown));
 	EXPECT_FLOAT_EQ(NK2AI::RewardEvaluator(gateway->nullkiller.get()).getSkillReward(rewardTown, hero, NK2AI::MAIN), 0.0f);
 	EXPECT_TRUE(candidates().empty());
+}
 }

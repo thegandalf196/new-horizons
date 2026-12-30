@@ -22,6 +22,9 @@
 #include <thread>
 #include <type_traits>
 
+namespace preparedConsumedBattleReplyTest
+{
+
 namespace
 {
 static_assert(!std::is_move_constructible_v<ClientReceiveAccess>);
@@ -423,4 +426,5 @@ TEST_F(PreparedConsumedReplySnapshotTest, WriterFailureAfterEmptySnapshotLeavesO
 		EXPECT_TRUE(source.matchesNextReply(packet()));
 	}
 	EXPECT_EQ(state->saveToMemory(), before);
+}
 }

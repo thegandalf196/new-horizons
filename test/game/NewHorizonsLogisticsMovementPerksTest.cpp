@@ -25,6 +25,9 @@
 #include "../../lib/pathfinder/TurnInfo.h"
 #include "../../server/CGameHandler.h"
 
+namespace newHorizonsLogisticsMovementPerksTest
+{
+
 namespace
 {
 constexpr auto LOGISTICS_SKILL = "new-horizons:logistics";
@@ -592,4 +595,5 @@ TEST_F(NewHorizonsLogisticsMovementPerksTest, CurrentDailyMovementBreakdownKeeps
 	const TurnInfo liveMovement(&movementCache, hero, 0);
 	EXPECT_EQ(liveMovement.getMovePointsLimitLand(), legacyLand->limit);
 	EXPECT_EQ(liveMovement.getMovePointsLimitWater(), legacySea->limit);
+}
 }

@@ -46,6 +46,9 @@
 #include <vstd/ContainerUtils.h>
 #include <vcmi/Environment.h>
 
+namespace newHorizonsRedeploymentTest
+{
+
 namespace
 {
 constexpr std::string_view battlecraftSkill = "new-horizons:battlecraft";
@@ -441,4 +444,4 @@ TEST_F(NewHorizonsRedeploymentTest, RejectedFinalMovesDoNotSpendTheAllowance)
 	EXPECT_EQ(battle()->getDeploymentState().activeSide(), BattleSide::ATTACKER);
 	EXPECT_FALSE(battle()->getDeploymentState().finalRelocationCompleted[BattleSide::ATTACKER]);
 }
-
+}

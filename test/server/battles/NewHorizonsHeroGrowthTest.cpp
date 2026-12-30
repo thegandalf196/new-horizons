@@ -68,6 +68,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsHeroGrowthTest
+{
+
 // Growth formula fixtures retain the finite Orders-only historical coefficients.
 // The issuance marker is part of that complete capture, independent of current
 // Warfare defaults; installed-profile fixtures below opt into current Orders.
@@ -2873,4 +2876,5 @@ TEST_F(LegacySpellCostTest, OrdinarySpellCostCanStillReachZero)
 		BonusType::CHANGES_SPELL_COST_FOR_ALLY, BonusSource::OTHER, 100, BonusSourceID()));
 	EXPECT_FALSE(newHorizonsMagic::rulesActive(attackerSideHero->getMagicRules()));
 	EXPECT_EQ(battle()->battleGetSpellCost(ordinary, attackerSideHero), 0);
+}
 }

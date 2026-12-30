@@ -15,6 +15,9 @@
 #include <thread>
 #include <type_traits>
 
+namespace battleRootCommitAdmissionTest
+{
+
 namespace
 {
 using Admission = BattleRootLifetime::CommitAdmission;
@@ -217,5 +220,6 @@ TEST_F(BattleRootCommitAdmissionTest, ExceptionalPreCasScopeReleasesAdmissionFor
 	{ auto next = pin->tryCommit(); EXPECT_TRUE(static_cast<bool>(next)); }
 	EXPECT_EQ(state->currentBattles.size(), 1);
 	EXPECT_EQ(destroyed.load(), 0);
+}
 }
 }

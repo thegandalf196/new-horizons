@@ -5,6 +5,10 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include <array>
+
+namespace extendedOrdinaryPolicySerializationTest
+{
+
 namespace
 {
 using Version = ESerializationVersion;
@@ -131,4 +135,5 @@ TEST(ExtendedOrdinaryPolicySerialization, ReusedSettingsReadReplacesFutureSnapsh
 	CMemorySerializer reader(bytes); reader.iser.version = old;
 	ASSERT_NO_THROW(reused.serialize(reader.iser));
 	EXPECT_EQ(reused.getValue(EGameSettings::HEROES_NEW_HORIZONS), captured());
+}
 }

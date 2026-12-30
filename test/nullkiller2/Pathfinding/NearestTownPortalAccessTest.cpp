@@ -24,6 +24,9 @@
 #include "lib/spells/adventure/TownPortalEffect.h"
 #include <atomic>
 
+namespace nearestTownPortalAccessTest
+{
+
 namespace
 {
 const PlayerColor OBSERVER(0);
@@ -229,4 +232,5 @@ TEST_F(NearestTownPortalAccessTest, OwnCasterKeepsNearestControlledTownAndExhaus
 TEST_F(NearestTownPortalAccessTest, AlliedCasterKeepsAccessibleCompleteRosterAndExhaustedMovement)
 {
 	checkAccessibleForecast(true);
+}
 }

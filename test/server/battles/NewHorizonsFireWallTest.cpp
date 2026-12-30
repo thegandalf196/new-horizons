@@ -23,6 +23,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsFireWallTest
+{
+
 namespace
 {
 constexpr auto havocMagicSkillId = "new-horizons:havocMagic";
@@ -585,4 +588,5 @@ TEST_F(NewHorizonsFireWallRuntimeTest, AWallOfTheDefendingHeroShowsAFlameOnEvery
 	ASSERT_EQ(battle()->obstacles.size(), 1u);
 	EXPECT_EQ(battle()->obstacles.front()->getAffectedTiles().size(), 3u);
 	EXPECT_EQ(battle()->obstacles.front()->getRenderTiles(), battle()->obstacles.front()->getAffectedTiles());
+}
 }

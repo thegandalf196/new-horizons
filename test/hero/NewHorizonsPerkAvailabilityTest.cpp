@@ -20,6 +20,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsPerkAvailabilityTest
+{
+
 namespace
 {
 constexpr std::string_view SKILL = "new-horizons:discipline";
@@ -431,4 +434,5 @@ TEST(NewHorizonsPerkAvailability, FourOfferThreeBasicPerksFillDistinctCellsWitho
 	EXPECT_EQ(newHorizonsPerkAvailability::evaluatePerk(state, SKILL, 3,
 		definition(state, ADVANCED)).reason, newHorizonsPerkAvailability::Reason::PER_SKILL_CAP);
 	EXPECT_FALSE(state.canAdvanceSkillNormally(SKILL, 2));
+}
 }

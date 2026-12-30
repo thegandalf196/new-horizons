@@ -13,6 +13,9 @@
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/serializer/ESerializationVersion.h"
 
+namespace newHorizonsVulnaviaRosterTest
+{
+
 namespace
 {
 HeroTypeID identity(const char * key) { return HeroTypeID(HeroTypeID::decode(key)); }
@@ -156,4 +159,5 @@ TEST(VulnaviaRoster, OlderTavernPoolCodecRetainsFrozenIdentitiesAndAvailability)
 	encoded.oser.version = ESerializationVersion::NEW_HORIZONS_DUNGEON_SPECIALTIES;
 	encoded.oser & restored;
 	EXPECT_EQ(encoded.extractBuffer(), frozen);
+}
 }

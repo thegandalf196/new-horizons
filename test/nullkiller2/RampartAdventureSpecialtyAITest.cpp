@@ -15,6 +15,9 @@
 #include "mock/GameHandlerTestServer.h"
 #include "server/CGameHandler.h"
 
+namespace rampartAdventureSpecialtyAITest
+{
+
 namespace
 {
 const PlayerColor PLAYER(0);
@@ -129,4 +132,5 @@ TEST_F(RampartAdventureSpecialtyAITest, JenovaDoesNotTargetTheTownSheIsAlreadyIn
 	EXPECT_TRUE(newHorizonsHeroes::patronessOnNextEntry(*specialist, *town).empty());
 	EXPECT_FALSE(NK2AI::shouldVisit(ai, specialist, town)) << "Staying inside collects nothing";
 	EXPECT_EQ(reward.getGoldReward(town, specialist), 0);
+}
 }

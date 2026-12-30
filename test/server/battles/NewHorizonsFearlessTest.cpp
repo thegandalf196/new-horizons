@@ -30,6 +30,9 @@
 #include <string_view>
 #include <utility>
 
+namespace newHorizonsFearlessTest
+{
+
 namespace
 {
 constexpr auto disciplineSkillId = "new-horizons:discipline";
@@ -381,4 +384,4 @@ TEST_F(NewHorizonsFearlessTest, SuppressedFearLeavesRallyAvailableWithoutCreatin
 	EXPECT_EQ(activationCount(negativeMorale->unitId(), BattleUnitTurnReason::TURN_QUEUE), 1u);
 	EXPECT_EQ(activationCount(negativeMorale->unitId(), BattleUnitTurnReason::AUTOMATIC_ACTION), 0u);
 }
-
+}

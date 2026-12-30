@@ -33,6 +33,9 @@
 #include <string>
 #include <string_view>
 
+namespace newHorizonsAdverseCombatRerollTest
+{
+
 namespace
 {
 constexpr auto luckSkillId = "new-horizons:luck";
@@ -311,4 +314,4 @@ TEST_F(NewHorizonsAdverseCombatRerollTest, NestedAdverseCallbacksKeepCurrentStat
 	EXPECT_EQ(nestedDraws, 1) << "A nested selection also keeps its single ordinary draw";
 	EXPECT_FALSE(battle()->getAdverseCombatRerollState(BattleSide::ATTACKER).used);
 }
-
+}

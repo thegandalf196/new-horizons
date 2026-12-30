@@ -26,6 +26,9 @@
 #include "../../lib/serializer/ESerializationVersion.h"
 #include "../../server/CGameHandler.h"
 
+namespace confluxFaerieNexusTest
+{
+
 namespace
 {
 using newHorizonsElementalNexus::Mode;
@@ -503,4 +506,5 @@ TEST_F(ConfluxFaerieNexusTest, AIValuesModesByLineStrengthAndNeverRequestsAnIlle
 	NK2AI::focusElementalNexuses(callback, PLAYER);
 	EXPECT_EQ(client.requests, 1);
 	EXPECT_EQ(town->elementalNexus.mode, Mode::FIRE);
+}
 }
