@@ -104,6 +104,10 @@ class UnityNameClashesTest(unittest.TestCase):
         self.assertEqual(self.found(first=inside, second=user, **headers), [])
         self.assertEqual(self.found(first=leaking, second=user.replace("return HEIGHT", "return window::HEIGHT"),
             **headers), [])
+        # The first file that leaves the namespace open need not see the name.
+        blind = '#include "Early.h"\nusing namespace card;\n'
+        self.assertEqual(self.found(early=blind, first=leaking, second=user,
+            Early_h="#pragma once\nnamespace card\n{\nint early();\n}\n", **headers), ["window::HEIGHT"])
 
     def test_a_directive_beside_a_using_declaration_of_the_same_name_is_accepted(self):
         detail = "#pragma once\nnamespace rules\n{\nnamespace detail\n{\nint read(int value);\n}\n}\n"

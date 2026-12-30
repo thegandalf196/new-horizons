@@ -350,28 +350,30 @@ def directives(source):
 
 def competing_directives(sources):
     """A name that a file takes from one namespace while another file's directive offers it from a second one."""
-    leaking = {}
+    leaking = defaultdict(dict)
     for source in sources:
         for here, nominated, line, leaks, lookup, namespace, members in directives(source):
-            if leaks:
-                leaking.setdefault((here, namespace), (source, nominated, line, lookup, members))
+            for member in members if leaks else ():
+                # Each source sees only the part of a namespace that its includes declare.
+                leaking[here, lookup, member[4]].setdefault(namespace, (source, nominated, line, member))
+    reaches = {(here, lookup) for here, lookup, _ in leaking}
     for user in sources:
         names, _ = usage(user)
-        for here, nominated, line, _, lookup, namespace, members in directives(user):
-            offered = {member[4]: member for member in members}
-            for (reach, other), (source, title, other_line, other_lookup, other_members) in leaking.items():
-                if other == namespace or source == user or other_lookup != lookup:
-                    continue
-                for path, member_line, kind, signature, name in other_members:
-                    if name not in offered or not any(within(used, reach) for used in names.get(name, ())):
+        for _, nominated, _, _, lookup, namespace, members in directives(user):
+            own = {entry[3] for entry in definitions(user)[0] if within(entry[1], lookup)}
+            offered = {member[4]: member for member in members if member[4] in names and member[4] not in own}
+            for reach in (here for here, other_lookup in reaches if other_lookup == lookup):
+                for name, first in offered.items():
+                    rivals = leaking.get((reach, lookup, name), {})
+                    if not rivals or not any(within(used, reach) for used in names[name]):
                         continue
-                    if any(within(entry[1], lookup) for entry in definitions(user)[0] if entry[3] == name):
-                        continue
-                    first = offered[name]
-                    yield (f"used in {Path(user).name}, offered by `using namespace {nominated}` there and by "
-                        f"`using namespace {title}` in {Path(source).name}:{other_line}",
-                        [(first[0], namespace, first[2], name, first[3], first[1]),
-                         (path, other, kind, name, signature, member_line)])
+                    for other, (source, title, line, (path, member_line, kind, signature, _)) in rivals.items():
+                        if other == namespace or source == user:
+                            continue
+                        yield (f"used in {Path(user).name}, offered by `using namespace {nominated}` there and by "
+                            f"`using namespace {title}` in {Path(source).name}:{line}",
+                            [(first[0], namespace, first[2], name, first[3], first[1]),
+                             (path, other, kind, name, signature, member_line)])
 
 
 # The repository root that quoted includes may start from; set once by clashes().

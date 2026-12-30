@@ -30,6 +30,9 @@
 #include "../../server/GovernorFactionService.h"
 #include "../../server/processors/TurnOrderProcessor.h"
 
+namespace governorFactionProgramTest
+{
+
 namespace
 {
 using namespace newHorizonsGovernors;
@@ -459,4 +462,5 @@ TEST_F(GovernorFactionProgramTest, PortalAttunementKeepsMovementForTheServerAndT
 	ASSERT_TRUE(handler.teleportHero(visitor->id, destination->id, 1));
 	EXPECT_EQ(visitor->getVisitedTown(), destination);
 	EXPECT_EQ(visitor->movementPointsRemaining(), 300);
+}
 }

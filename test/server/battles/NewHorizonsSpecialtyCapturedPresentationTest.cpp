@@ -7,8 +7,8 @@
  * Full text of license available in license.txt file, in main folder
  *
  */
-#include "HistoricalHasteFixture.h"
 #include "StdInc.h"
+#include "HistoricalHasteFixture.h"
 #include "HeroCommandFixture.h"
 #include "FullGameSnapshotTypes.h"
 #include "../../../client/windows/HeroSpecialtyPresentation.h"

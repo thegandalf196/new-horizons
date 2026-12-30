@@ -24,6 +24,9 @@
 #include "../../server/processors/TurnOrderProcessor.h"
 #include "../ReleasedEstatesCaptures.h"
 
+namespace governorProjectExpansionTest
+{
+
 namespace
 {
 using namespace newHorizonsGovernors;
@@ -514,4 +517,5 @@ TEST_F(GovernorProjectExpansionTest, OlderWritersRefuseCapturedExpansionRulesEve
 	older.oser.version = previousSaveFormat;
 	EXPECT_THROW(older.oser & *gameState(), std::runtime_error);
 	EXPECT_TRUE(older.extractBuffer().empty());
+}
 }
