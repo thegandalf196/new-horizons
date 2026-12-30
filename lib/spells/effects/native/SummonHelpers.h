@@ -55,8 +55,11 @@ inline int64_t healthRaise(const Mechanics * mechanics)
 	const auto * hero = mechanics->getHeroCaster();
 	return hero ? std::max(0, hero->valOfBonuses(BonusType::SUMMONED_CREATURE_HEALTH)) : 0;
 }
-/// Health of a summoned stack with the caster's raise.
-inline int64_t raisedHealth(const Mechanics * mechanics, int64_t health) { return health + health * healthRaise(mechanics) / 100; }
+/// What the raise adds to one creature of that Health, rounded up, so that small creatures gain it too.
+inline int64_t healthRaiseOf(const Mechanics * mechanics, int64_t each) { return (each * healthRaise(mechanics) + 99) / 100; }
+/// Health of a stack of `count` summoned creatures of `each` Health with the caster's raise.
+inline int64_t raisedHealth(const Mechanics * mechanics, int64_t health, int64_t count, int64_t each)
+{ return health + count * healthRaiseOf(mechanics, each); }
 /// Gives a stack that was just summoned the raise. Its number of creatures stays.
 void raiseHealth(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit & unit);
 inline bool perk(const Mechanics * mechanics, const std::string & skill, const std::string & name)

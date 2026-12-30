@@ -111,7 +111,8 @@ public:
 		const auto health = pool(mechanics);
 		int64_t count = 0;
 		for(const auto & share : allocation(mechanics, surrounding, health)) count += share.count;
-		return surrounding.empty() || count == 0 ? SpellEffectValue{} : summon::value(summon::raisedHealth(mechanics, health), count, type());
+		return surrounding.empty() || count == 0 ? SpellEffectValue{}
+			: summon::value(summon::raisedHealth(mechanics, health, count, mechanics->getSummonedCreatureMaxHealth(type(), true)), count, type());
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{

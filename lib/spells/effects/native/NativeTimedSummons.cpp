@@ -101,7 +101,9 @@ public:
 	{
 		if(!summon::selectedHex(mechanics, type(mechanics), target).isValid()) return {};
 		const auto health = pool(mechanics);
-		return summon::value(summon::raisedHealth(mechanics, health), count(mechanics, health), type(mechanics));
+		const auto amount = count(mechanics, health);
+		const auto each = mechanics->getSummonedCreatureMaxHealth(type(mechanics), nature()) * healthFactor(mechanics);
+		return summon::value(summon::raisedHealth(mechanics, health, amount, each), amount, type(mechanics));
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{

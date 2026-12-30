@@ -74,7 +74,7 @@ public:
 		for(const auto & destination : target)
 		{
 			if(destination.unitValue)
-				nativeEvents::heal(context, *destination.unitValue, summon::raisedHealth(mechanics, health(mechanics)), EHealLevel::OVERHEAL,
+				nativeEvents::heal(context, *destination.unitValue, summon::raisedHealth(mechanics, health(mechanics), count(mechanics), type()->getMaxHealth()), EHealLevel::OVERHEAL,
 					permanent ? EHealPower::PERMANENT : EHealPower::ONE_BATTLE);
 			else
 			{

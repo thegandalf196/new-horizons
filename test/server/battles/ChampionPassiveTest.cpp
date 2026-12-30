@@ -206,7 +206,14 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 		{
 			const int health = t.swordsman->creatureId().toCreature()->getBaseHitPoints();
 			ASSERT_GE(health, 7);
-			t.expectAdded(id, [&] { return t.swordsman->getMaxHealth(); }, health * 15 / 100, "15% Health, rounded down");
+			t.expectAdded(id, [&] { return t.swordsman->getMaxHealth(); }, (health * 15 + 99) / 100, "15% Health, rounded up");
+			ASSERT_EQ(t.skeleton->creatureId().toCreature()->getBaseHitPoints(), 6);
+			t.expectAdded(id, [&] { return t.skeleton->getMaxHealth(); }, 1, "15% of 6 Health, rounded up");
+			auto other = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACK_HEALTH, BonusSource::OTHER, 15, BonusSourceID());
+			other->valType = BonusValueType::PERCENT_TO_BASE;
+			t.skeleton->addNewBonus(other);
+			t.expectAdded(id, [&] { return t.skeleton->getMaxHealth(); }, 1, "beside a share of another source");
+			EXPECT_EQ(t.skeleton->getMaxHealth(), 7) << "the other share rounds down as before";
 			t.expectAdded(id, [&] { return t.enemySwordsman->getMaxHealth(); }, 0, "Health of the enemy");
 		}},
 		{"hierophant", [](auto & t, const auto & id)
@@ -263,7 +270,7 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			for(const auto * stack : {t.skeleton, warrior})
 			{
 				t.expectPercent(id, t.dealt(stack, t.enemySwordsman), 20, "Skeleton damage");
-				t.expectAdded(id, [&] { return stack->getMaxHealth(); }, 1, "20% of 6 Health, rounded down");
+				t.expectAdded(id, [&] { return stack->getMaxHealth(); }, 2, "20% of 6 Health, rounded up");
 			}
 			t.expectPercent(id, t.dealt(zombie, t.enemySwordsman), 0, "damage of other undead");
 			t.expectAdded(id, [&] { return zombie->getMaxHealth(); }, 0, "Health of other undead");
@@ -361,6 +368,7 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			EXPECT_EQ(given(BonusType::STACK_HEALTH), parts + 1);
 			t.attackerSideHero->removeArtifact(ArtifactPosition::RIGHT_HAND);
 			EXPECT_EQ(given(BonusType::GENERAL_DAMAGE_PREMY), 1) << "after taking the combined item off";
+			t.expectAdded(id, [&] { return t.skeleton->getMaxHealth(); }, 1, "1% of 6 Health, rounded up");
 			for(const auto & bonus : champions().at(id).definition.heroBonuses(40))
 				EXPECT_EQ(bonus->val, 15) << "the most";
 		}},
@@ -380,8 +388,8 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 				t.choose(id);
 				const auto [raisedCount, raisedHealth, raisedEach] = summoned();
 				EXPECT_EQ(raisedCount, count) << spell;
-				EXPECT_EQ(raisedEach, each + each * 30 / 100) << spell;
-				EXPECT_NEAR(static_cast<double>(raisedHealth), health * 1.3, raisedEach * 0.05 + raisedCount) << spell;
+				EXPECT_EQ(raisedEach, each + (each * 30 + 99) / 100) << spell;
+				EXPECT_EQ(raisedHealth, health + count * (raisedEach - each)) << spell;
 			}
 		}},
 		{"fenwalker", [](auto & t, const auto & id)

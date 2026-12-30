@@ -6,11 +6,10 @@ namespace spells::effects::native::summon
 {
 void raiseHealth(const nativeEvents::Context & context, const Mechanics * mechanics, const battle::Unit & unit)
 {
-	const auto percent = healthRaise(mechanics);
-	const auto each = static_cast<int32_t>(unit.getMaxHealth() * percent / 100);
+	const auto each = static_cast<int32_t>(healthRaiseOf(mechanics, unit.getMaxHealth()));
 	if(each <= 0)
 		return;
-	const auto wanted = raisedHealth(mechanics, unit.getAvailableHealth());
+	const auto wanted = unit.getAvailableHealth() + int64_t{each} * unit.getCount();
 	// Not an effect of the spell: a dispel leaves it.
 	nativeEvents::addBonus(context, unit, Bonus(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH, BonusSource::OTHER, each, BonusSourceID()), true);
 	// The first creature keeps its Health when the bonus arrives.

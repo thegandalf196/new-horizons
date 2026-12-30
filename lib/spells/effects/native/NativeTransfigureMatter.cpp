@@ -100,7 +100,8 @@ public:
 		const auto candidates = obstacles(mechanics, target, false);
 		if(candidates.empty()) return {};
 		const auto health = pool(mechanics, *candidates.front());
-		return summon::value(summon::raisedHealth(mechanics, health), count(mechanics, health), type());
+		const auto amount = count(mechanics, health);
+		return summon::value(summon::raisedHealth(mechanics, health, amount, maximum(mechanics)), amount, type());
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{

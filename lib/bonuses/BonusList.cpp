@@ -73,6 +73,7 @@ int BonusList::totalValue(int baseValue) const
 	{
 		int base = 0;
 		int percentToBase = 0;
+		int championHealthPercent = 0;
 		int percentToAll = 0;
 		int additive = 0;
 		int percentToSource = 0;
@@ -129,7 +130,10 @@ int BonusList::totalValue(int baseValue) const
 			accumulated.percentToAll += valModified;
 			break;
 		case BonusValueType::PERCENT_TO_BASE:
-			accumulated.percentToBase += valModified;
+			if(b->source == BonusSource::CHAMPION_CLASS && b->type == BonusType::STACK_HEALTH)
+				accumulated.championHealthPercent += valModified;
+			else
+				accumulated.percentToBase += valModified;
 			break;
 		case BonusValueType::ADDITIVE_VALUE:
 			accumulated.additive += valModified;
@@ -145,7 +149,10 @@ int BonusList::totalValue(int baseValue) const
 		}
 	}
 
-	accumulated.base = applyPercentageRoundDown(accumulated.base, accumulated.percentToBase);
+	// The Health of a champion class rounds up, so that small creatures gain it too. Every other share rounds down.
+	const int championHealth = accumulated.championHealthPercent > 0
+		? applyPercentageRoundUp(accumulated.base, accumulated.championHealthPercent) - accumulated.base : 0;
+	accumulated.base = applyPercentageRoundDown(accumulated.base, accumulated.percentToBase) + championHealth;
 	accumulated.base += accumulated.additive;
 	auto valFirst = applyPercentageRoundDown(accumulated.base ,accumulated.percentToAll);
 
