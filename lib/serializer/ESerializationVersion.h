@@ -335,8 +335,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_TOURNAMENT_RETURN = 1225, // whether a tournament hero beaten by neutral troops returns to a town
 	NEW_HORIZONS_SMALL_ATTRIBUTES = 1226, // small hero attributes and the hero seed of the match, no saved Battle-Tested award; earlier saves are refused
 	NEW_HORIZONS_STANCES = 1227, // the stance of each side of a battle and the opening stance of a hero, with ruleset 5 of the Orders; earlier saves are refused
-	MINIMAL = NEW_HORIZONS_STANCES,
-	CURRENT = NEW_HORIZONS_STANCES,
+	NEW_HORIZONS_CHAMPION_CLASSES = 1228, // the champion class of a hero and the source of its bonuses; earlier saves are refused
+	MINIMAL = NEW_HORIZONS_CHAMPION_CLASSES,
+	CURRENT = NEW_HORIZONS_CHAMPION_CLASSES,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

@@ -43,6 +43,8 @@ public:
 	virtual void heroChoicesChanged(const CGHeroInstance * hero) {}
 	virtual void heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, QueryID queryID) {}
 	virtual void heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID queryID) {}
+	/// The hero chooses one of its getChampionClassRules(). Answer with chooseForHero and the index; there is no "later".
+	virtual void heroGotChampionClass(const CGHeroInstance * hero, QueryID queryID) {}
 	virtual void commandProgressionChanged(ObjectInstanceID hero) {}
 	virtual void heroGotLevel(const CGHeroInstance *hero, PrimarySkill pskill, std::vector<SecondarySkill> &skills,
 		const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID queryID)=0;

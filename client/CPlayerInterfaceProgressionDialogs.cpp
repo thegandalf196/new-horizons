@@ -12,6 +12,7 @@
 #include "GameInstance.h"
 #include "GameEngine.h"
 #include "gui/WindowHandler.h"
+#include "windows/ChampionClassWindow.h"
 #include "windows/CommandEnhancementWindow.h"
 #include "windows/CHeroWindow.h"
 #include "windows/HeroMasteryWindow.h"
@@ -96,6 +97,24 @@ void CPlayerInterface::queueCommandEnhancement(CommandEnhancementOfferView offer
 		ENGINE->windows().createAndPushWindow<CommandEnhancementWindow>(offer, query, submit);
 	};
 	createAndQueueDialog(PendingDialog::Type::Blocking, std::move(show), query);
+	tryShowNextPendingDialog();
+}
+
+void CPlayerInterface::heroGotChampionClass(const CGHeroInstance * hero, QueryID queryID)
+{
+	if(findPendingDialog(queryID) != dialogs.end())
+		return;
+	auto show = [this, id = hero->id, queryID]()
+	{
+		closeActiveLevelUpDialog();
+		const auto * current = cb->getHero(id);
+		if(!current || !current->getChoices().isCurrent(queryID))
+			return;
+		showingDialog->setBusy();
+		ENGINE->windows().createAndPushWindow<ChampionClassWindow>(*current, queryID,
+			[this, id, queryID](int option) { return cb->chooseForHero(id, queryID, option); });
+	};
+	createAndQueueDialog(PendingDialog::Type::Blocking, std::move(show), queryID);
 	tryShowNextPendingDialog();
 }
 

@@ -101,6 +101,7 @@ protected:
 			static_cast<TExpType>(LIBRARY->heroh->reqExp(level)) - attackerSideHero->exp);
 		for(size_t budget = 0; budget < 100; ++budget)
 		{
+			answerChampionClass(*gameHandler, attackerSideHero);
 			const auto query = openChoice(*gameHandler, PlayerColor(0));
 			if(!query)
 				break;

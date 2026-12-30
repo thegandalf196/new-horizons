@@ -126,7 +126,7 @@ int64_t CSpell::calculateDamage(const spells::Caster * caster) const
 
 int64_t CSpell::applyElementalDamageBonus(const spells::Caster * caster, const int64_t damage) const
 {
-	if(!caster || !isMagical() || !isDamage() || damageElement == SpellDamageElement::NONE || damage <= 0)
+	if(!caster || !isMagical() || !isDamage() || damage <= 0)
 		return damage;
 
 	const int32_t bonusPercent = caster->getElementalSpellDamageBonus(damageElement);

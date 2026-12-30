@@ -11,6 +11,7 @@
 #include "../../nativeRules/CapturedRuleExecutionAudit.h"
 #include "../../network/InitializationProfile.h"
 #include "NewHorizonsHeroRules.h"
+#include "ChampionClasses.h"
 #include "NewHorizonsPerkRules.h"
 #include "NewHorizonsLearningExchangeSpecialties.h"
 #include "NewHorizonsSwampSeer.h"
@@ -329,7 +330,7 @@ void validateHeroRules(const JsonNode & rules, bool requireAllClasses)
 	usesCommandAuthorityPolicy(rules);
 	usesWarcastPolicy(rules);
 	usesQuartermasterPolicy(rules);
-	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "classProfiles", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "revisedSpecialties", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferLayoutVersion", "dailyMovement"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "classProfiles", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "revisedSpecialties", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferLayoutVersion", "dailyMovement", "championClasses"});
 	validateCurrentSpecialtyRules(rules);
 	validateOptionalBottomlessMindSpecialtyRules(rules);
 	validateOptionalMasterSpellwardSpecialtyRules(rules);
@@ -347,6 +348,7 @@ void validateHeroRules(const JsonNode & rules, bool requireAllClasses)
 	validateExcludedSkills(rules["excludedSkills"]);
 	validateSkillOfferWeights(rules, requireAllClasses);
 	validateStartingSkills(rules["startingSkills"], requireAllClasses);
+	validateChampionClasses(rules["championClasses"], requireAllClasses);
 	require(rules["classProfiles"].isStruct() && !rules["classProfiles"].Struct().empty(), "class profiles");
 	std::set<int> seen;
 	for(const auto & [key, profile] : rules["classProfiles"].Struct())
@@ -376,7 +378,7 @@ void validateResolvedHeroRules(const JsonNode & rules)
 	usesCommandAuthorityPolicy(rules);
 	usesWarcastPolicy(rules);
 	usesQuartermasterPolicy(rules);
-	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "profile", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "creatureLineSpecialtyTarget", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "revisedSpecialties", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferLayoutVersion", "dailyMovement"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "powerDivisor", "maxPrimary", "profile", "skillOfferWeights", "excludedSkills", "extraGrowth", "startingSkills", "creatureLineSpecialties", "damageSpellSpecialties", "nonDamageSpellSpecialties", "skillSpecialties", "druidSpecialties", "remainingSpellSpecialtyReplacements", "lighthouseDeparture", "defaultCreatureLineReplacements", "creatureLineSpecialtyTarget", "fortuneChildSpecialty", "arcanePreparationSpecialty", "bottomlessMindSpecialty", "masterSpellwardSpecialty", "individualSpecialties", "schoolSpellcraftSpecialties", "additionalSpecialties", "recoverySpecialties", "learningExchangeSpecialties", "swampSeerSpecialty", "reclamationSpecialty", "ghostSpecialty", "petrifyingBloodSpecialty", "livingInfernoSpecialty", "dreadCavalrySpecialty", "genieSageSpecialties", "chosenSpecialties", "revisedSpecialties", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "skillOfferLayoutVersion", "dailyMovement", "championClasses"});
 	validateCurrentSpecialtyRules(rules);
 	validateOptionalBottomlessMindSpecialtyRules(rules);
 	validateOptionalMasterSpellwardSpecialtyRules(rules);
@@ -396,6 +398,7 @@ void validateResolvedHeroRules(const JsonNode & rules)
 		validateSkillOfferWeightRow(rules["skillOfferWeights"], rules);
 	validateStartingSkills(rules["startingSkills"], false);
 	validateProfile(rules["profile"], rules["maxPrimary"].Integer());
+	validateResolvedChampionClasses(rules["championClasses"]);
 }
 
 JsonNode resolveHeroRules(const JsonNode & rules, HeroClassID heroClass)
@@ -448,6 +451,8 @@ JsonNode resolveHeroRules(const JsonNode & rules, HeroClassID heroClass)
 	if(rules["startingSkills"].isStruct())
 		result["startingSkills"] = rules["startingSkills"];
 	result["profile"] = rules["classProfiles"][HeroClassID::encode(heroClass.getNum())];
+	if(auto champions = resolveChampionClasses(rules["championClasses"], heroClass); !champions.isNull())
+		result["championClasses"] = std::move(champions);
 	validateResolvedHeroRules(result);
 	return result;
 }

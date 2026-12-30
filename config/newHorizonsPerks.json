@@ -2553,7 +2553,7 @@
 				},
 				{
 					"id": "new-horizons:wisdom.archmage",
-					"name": "Archmage",
+					"name": "High Magic",
 					"requires": "expert",
 					"description": "Level 4 and 5 spells gain 20% effectiveness and ignore 5 percentage points of the target's Magic Resistance.",
 					"effect": {

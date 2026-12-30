@@ -16,6 +16,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   and one round: Second Wind, Focus Fire, Feint or Stand Ready. The Orders window shows both rows with your hero's
   own numbers. The stance of both armies stands under the hero portraits in battle and in the creature window. In
   the hero window you choose the stance in which each hero begins battles.
+- **Heroes choose a champion class at level 15.** Every class has two, for example Marshal or Paladin for a
+  Knight. The choice is final. The champion class gives one passive and replaces the class name; the chances for
+  Attributes and Skills stay those of the base class. Click or right-click the class name in the hero window to
+  see both. A hero who begins above level 15 chooses on the first turn. The passives of some champion classes
+  are not in the game yet, and their texts say so.
+- **The Wisdom perk Archmage is now called High Magic.** Archmage is a champion class of the Wizard.
 - **Hero Attributes are small numbers again.** A hero starts with 6 points in all and gains 1 point at each level.
   The class decides how likely each Attribute is. Click the class name in the hero window to see the class's chances
   for Attributes and Skills. The point of a level is settled when the game begins, so loading a save does not change it.

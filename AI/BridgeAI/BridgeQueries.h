@@ -21,13 +21,13 @@ namespace bridge
 /// the one that is given when the controller does not decide.
 struct Question
 {
-	enum class Channel { SELECTION, MASTERY, ENHANCEMENT };
+	enum class Channel { SELECTION, MASTERY, ENHANCEMENT, CHAMPION_CLASS };
 	QueryID query = QueryID::NONE;
 	Channel channel = Channel::SELECTION;
 	JsonNode view;
 	std::set<int> legal;
 	int fallback = 0;
-	/// Mastery and Command enhancement replies name the hero and the offer.
+	/// Mastery, Command enhancement and champion class replies name the hero; the first two also the offer.
 	ObjectInstanceID hero = ObjectInstanceID::NONE;
 	int64_t serial = 0;
 	/// Commands besides `answer` that make sense while this window is open.
@@ -43,6 +43,7 @@ Question fourOfferQuestion(CCallback & cb, const CGHeroInstance & hero, PrimaryS
 	const newHorizonsHeroes::FourOfferProgressionOffer & offer, QueryID id);
 Question masteryQuestion(const newHorizonsHeroes::MasteryOffer & offer, QueryID id);
 Question enhancementQuestion(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID id);
+Question championClassQuestion(const CGHeroInstance & hero, QueryID id);
 Question dialogQuestion(const std::string & text, const std::vector<Component> & items, QueryID id,
 	bool selection, bool cancel, const CGHeroInstance * visitor);
 Question objectQuestion(CCallback & cb, QueryID id, const MetaString & title, const MetaString & description,

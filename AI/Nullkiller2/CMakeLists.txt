@@ -1,5 +1,6 @@
 set(Nullkiller2_SRCS
 		AdventureArmyRecruitment.cpp
+		AIGatewayChampionClass.cpp
 		AIGatewayCommandEnhancement.cpp
 		Analyzers/ArmyUpgradeForecast.cpp
 		Analyzers/ArmyAdmissionForecast.cpp

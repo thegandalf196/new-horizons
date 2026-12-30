@@ -13,6 +13,7 @@
 #include "../entities/hero/NewHorizonsCommandAdmission.h"
 #include "../entities/hero/NewHorizonsFourOfferProgression.h"
 #include "../entities/hero/CHeroClass.h"
+#include "../entities/hero/CHeroHandler.h"
 #include "../entities/hero/LentPerks.h"
 #include <stdexcept>
 
@@ -271,6 +272,56 @@ void CGHeroInstance::restoreCommandProgression(const JsonNode & node)
 		rules && !candidate.empty() ? getPerkSkillRank("new-horizons:authority") : 0);
 	commandState = std::move(candidate);
 	nodeHasChanged();
+}
+
+const newHorizonsHeroes::ChampionClassRules * CGHeroInstance::getChampionClassRules() const
+{
+	const auto & rules = compiledDevelopment()->championClasses;
+	return rules ? &*rules : nullptr;
+}
+
+const newHorizonsHeroes::ChampionClass * CGHeroInstance::getChampionClass() const
+{
+	const auto * rules = championClass.empty() ? nullptr : getChampionClassRules();
+	return rules ? rules->find(championClass) : nullptr;
+}
+
+bool CGHeroInstance::canChooseChampionClass() const
+{
+	const auto * rules = getChampionClassRules();
+	if(!rules || !championClass.empty())
+		return false;
+	// The experience counts, not only the level: the class is asked before the choices of the levels just gained.
+	return static_cast<int>(level) >= rules->level || exp >= static_cast<TExpType>(LIBRARY->heroh->reqExp(rules->level));
+}
+
+void CGHeroInstance::chooseChampionClass(const std::string & id)
+{
+	if(!canChooseChampionClass())
+		throw std::runtime_error("The hero has no champion class to choose now");
+	restoreChampionClass(id);
+	nodeHasChanged();
+}
+
+void CGHeroInstance::restoreChampionClass(const std::string & id)
+{
+	const auto previous = std::exchange(championClass, id);
+	const auto * chosen = getChampionClass();
+	if(!id.empty() && !chosen)
+	{
+		championClass = previous;
+		throw std::runtime_error("Unknown champion class " + id);
+	}
+	removeBonuses(Selector::sourceType()(BonusSource::CHAMPION_CLASS));
+	if(chosen)
+		for(const auto & bonus : chosen->heroBonuses())
+			addNewBonus(bonus);
+}
+
+void CGHeroInstance::validateChampionClass() const
+{
+	if(!championClass.empty() && !getChampionClass())
+		throw std::runtime_error("Unknown champion class " + championClass);
 }
 
 JsonNode CGHeroInstance::choicesToJson() const

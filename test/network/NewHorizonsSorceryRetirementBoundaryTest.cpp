@@ -88,10 +88,12 @@ TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreserv
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_SHARED_CAPTURED_RULES);
 }
 
-// The hero seed of the match exists from its first day: a save of the last format before it is refused.
-TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheHeroSeedIsRefused)
+// The captured rules of a match name its champion classes from the first day: a save of the last format before them is refused.
+TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheChampionClassesIsRefused)
 {
-	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_STANCES);
+	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_CHAMPION_CLASSES);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_STANCES);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_SMALL_ATTRIBUTES);
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_TOURNAMENT_RETURN);
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
 }

@@ -79,6 +79,16 @@ void ApplyClientNetPackVisitor::visitHeroCommandEnhancementChosen(HeroCommandEnh
 	notifyCommandProgression(cl, pack.offer.hero);
 }
 
+void ApplyClientNetPackVisitor::visitHeroChampionClassDialog(HeroChampionClassDialog & pack)
+{
+	notifyHeroChoice(cl, pack.hero, true);
+}
+
+void ApplyClientNetPackVisitor::visitHeroChampionClassChosen(HeroChampionClassChosen & pack)
+{
+	notifyCommandProgression(cl, pack.hero);
+}
+
 void ApplyClientNetPackVisitor::visitHeroMasteryDialog(HeroMasteryDialog & pack)
 {
 	notifyHeroChoice(cl, pack.offer.hero, true);

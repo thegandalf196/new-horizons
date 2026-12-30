@@ -112,6 +112,7 @@ public:
 		const newHorizonsHeroes::FourOfferProgressionOffer &, QueryID, bool, QueryID, int) override;
 	void heroGotMastery(const newHorizonsHeroes::MasteryOffer &, QueryID) override;
 	void heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer &, QueryID) override;
+	void heroGotChampionClass(const CGHeroInstance * hero, QueryID id) override;
 	void commanderGotLevel(const CCommanderInstance *, std::vector<ui32>, QueryID id) override { reply(id,0); }
 	void showBlockingDialog(const std::string &,const std::vector<Component> &,QueryID,int,bool,bool,bool) override;
 	void showGarrisonDialog(const CArmedInstance *,const CGHeroInstance *,bool,QueryID id,const MetaString &) override { reply(id,0); }

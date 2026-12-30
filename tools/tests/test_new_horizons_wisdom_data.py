@@ -18,7 +18,7 @@ ROSTER = (
     ('manaFasting', 'Mana Fasting', 'advanced'),
     ('manaConservation', 'Mana Conservation', 'advanced'),
     ('arcaneInsight', 'Arcane Insight', 'advanced'),
-    ('archmage', 'Archmage', 'expert'),
+    ('archmage', 'High Magic', 'expert'),
     ('sage', 'Sage', 'expert'),
 )
 

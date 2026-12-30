@@ -136,6 +136,8 @@ public:
 	virtual void visitHeroCommandProgression(HeroCommandProgression & pack) {}
 	virtual void visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack) {}
 	virtual void visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack) {}
+	virtual void visitHeroChampionClassDialog(HeroChampionClassDialog & pack) {}
+	virtual void visitHeroChampionClassChosen(HeroChampionClassChosen & pack) {}
 	virtual void visitCommanderLevelUp(CommanderLevelUp & pack) {}
 	virtual void visitBlockingDialog(BlockingDialog & pack) {}
 	virtual void visitGarrisonDialog(GarrisonDialog & pack) {}

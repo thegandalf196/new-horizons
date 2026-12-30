@@ -2,8 +2,16 @@
 
 ## Current save boundary
 
-The current writer uses format **1227**, `NEW_HORIZONS_STANCES`, which is also
+The current writer uses format **1228**, `NEW_HORIZONS_CHAMPION_CLASSES`, which is also
 the minimum accepted format. The loader refuses every earlier save and asks for a new game.
+
+### Champion classes
+
+Format 1228 appends the id of the chosen champion class to the hero, and the captured hero rules
+hold the two classes of its base class with their level and bonus rows. The rows of the chosen class
+are ordinary hero bonuses of the source `CHAMPION_CLASS`: they are saved with the hero and never added
+again when it is loaded. The open question is the choice kind `CHAMPION_CLASS` of the hero's waiting
+choices. A match of an older format captured no classes, so its saves are refused.
 
 ### Stances
 
@@ -207,7 +215,7 @@ Format 1211, `NEW_HORIZONS_OPPORTUNITY_ATTACK`, added the per-round attacks of
 opportunity counter; format 1210, `NEW_HORIZONS_UNIFIED_ACTIVATION`, the Holding
 stance and the moved-this-activation state.
 
-Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, was the minimum accepted format until 1226. Every new game since captures the
+Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, was the minimum accepted format before 1226. Every new game since captures the
 Resistance block of the magic rules. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
 stack descriptor carries the unit's Cleave use of its current activation; read
 from an older format it is unused, and an older writer refuses a unit that has
@@ -485,9 +493,9 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support format 1227 only. Format 1175 identified the separate
+Public readers support format 1228 only. Format 1175 identified the separate
 equipment preview layout and is rejected before save, replay-payload or
-connection decoding. The version checks for formats older than 1227 remain in
+connection decoding. The version checks for formats older than 1228 remain in
 the code until the post-release cleanup and are no longer reachable from a save.
 
 Historical notes on earlier formats follow. Format

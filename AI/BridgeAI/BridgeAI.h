@@ -48,6 +48,7 @@ public:
 		const newHorizonsHeroes::FourOfferProgressionOffer & offer, QueryID id, bool reroll, QueryID replaces, int slot) override;
 	void heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, QueryID id) override;
 	void heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID id) override;
+	void heroGotChampionClass(const CGHeroInstance * hero, QueryID id) override;
 	void commanderGotLevel(const CCommanderInstance * commander, std::vector<ui32> skills, QueryID id) override;
 	void showBlockingDialog(const std::string & text, const std::vector<Component> & items, QueryID id, int sound,
 		bool selection, bool cancel, bool safeToAutoaccept) override;

@@ -7159,6 +7159,617 @@
 						"replacePosition": "second",
 						"singleSkillFallback": "append"
 					}
+				},
+				"championClasses": {
+					"version": 1,
+					"level": 15,
+					"notImplemented": [
+						"new-horizons:marshal",
+						"new-horizons:archdruid",
+						"new-horizons:grovekeeper",
+						"new-horizons:swordmage",
+						"new-horizons:artificer",
+						"new-horizons:archmage",
+						"new-horizons:vizier",
+						"new-horizons:hellBaron",
+						"new-horizons:gravecaller",
+						"new-horizons:warlord",
+						"new-horizons:warsinger",
+						"new-horizons:scalelord",
+						"new-horizons:fenwalker",
+						"new-horizons:hexweaver",
+						"new-horizons:primalist",
+						"new-horizons:summoner"
+					],
+					"classes": {
+						"core:knight": [
+							{
+								"id": "new-horizons:marshal",
+								"nameTextId": "new-horizons.championClass.marshal.name",
+								"descriptionTextId": "new-horizons.championClass.marshal.description",
+								"icon": "NH_champion_marshal",
+								"values": {
+									"orders": 1
+								}
+							},
+							{
+								"id": "new-horizons:paladin",
+								"nameTextId": "new-horizons.championClass.paladin.name",
+								"descriptionTextId": "new-horizons.championClass.paladin.description",
+								"icon": "NH_champion_paladin",
+								"bonuses": {
+									"health": {
+										"type": "STACK_HEALTH",
+										"val": 15,
+										"valueType": "PERCENT_TO_BASE"
+									}
+								}
+							}
+						],
+						"core:cleric": [
+							{
+								"id": "new-horizons:hierophant",
+								"nameTextId": "new-horizons.championClass.hierophant.name",
+								"descriptionTextId": "new-horizons.championClass.hierophant.description",
+								"icon": "NH_champion_hierophant",
+								"bonuses": {
+									"cure": {
+										"type": "SPECIFIC_SPELL_DAMAGE",
+										"subtype": "cure",
+										"val": 50
+									},
+									"resurrection": {
+										"type": "SPECIFIC_SPELL_DAMAGE",
+										"subtype": "resurrection",
+										"val": 50
+									}
+								}
+							},
+							{
+								"id": "new-horizons:inquisitor",
+								"nameTextId": "new-horizons.championClass.inquisitor.name",
+								"descriptionTextId": "new-horizons.championClass.inquisitor.description",
+								"icon": "NH_champion_inquisitor",
+								"bonuses": {
+									"enemyMana": {
+										"type": "SPELL_COST_PERCENTAGE",
+										"val": 30,
+										"valueType": "ADDITIVE_VALUE",
+										"propagator": "BATTLE_WIDE",
+										"propagationUpdater": "BONUS_OWNER_UPDATER",
+										"limiters": [
+											"OPPOSITE_SIDE"
+										]
+									},
+									"magicResistance": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceMagic",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE"
+									}
+								}
+							}
+						],
+						"core:ranger": [
+							{
+								"id": "new-horizons:bowmaster",
+								"nameTextId": "new-horizons.championClass.bowmaster.name",
+								"descriptionTextId": "new-horizons.championClass.bowmaster.description",
+								"icon": "NH_champion_bowmaster",
+								"bonuses": {
+									"ranged": {
+										"type": "PERCENTAGE_DAMAGE_BOOST",
+										"subtype": "damageTypeRanged",
+										"val": 25
+									}
+								}
+							},
+							{
+								"id": "new-horizons:wayfinder",
+								"nameTextId": "new-horizons.championClass.wayfinder.name",
+								"descriptionTextId": "new-horizons.championClass.wayfinder.description",
+								"icon": "NH_champion_wayfinder",
+								"bonuses": {
+									"land": {
+										"type": "MOVEMENT",
+										"subtype": "heroMovementLand",
+										"val": 15,
+										"valueType": "PERCENT_TO_BASE"
+									},
+									"sea": {
+										"type": "MOVEMENT",
+										"subtype": "heroMovementSea",
+										"val": 15,
+										"valueType": "PERCENT_TO_BASE"
+									},
+									"speed": {
+										"type": "STACKS_SPEED",
+										"val": 1
+									}
+								}
+							}
+						],
+						"core:druid": [
+							{
+								"id": "new-horizons:archdruid",
+								"nameTextId": "new-horizons.championClass.archdruid.name",
+								"descriptionTextId": "new-horizons.championClass.archdruid.description",
+								"icon": "NH_champion_archdruid",
+								"values": {
+									"effect": 25
+								}
+							},
+							{
+								"id": "new-horizons:grovekeeper",
+								"nameTextId": "new-horizons.championClass.grovekeeper.name",
+								"descriptionTextId": "new-horizons.championClass.grovekeeper.description",
+								"icon": "NH_champion_grovekeeper",
+								"values": {
+									"rounds": 1
+								}
+							}
+						],
+						"core:alchemist": [
+							{
+								"id": "new-horizons:swordmage",
+								"nameTextId": "new-horizons.championClass.swordmage.name",
+								"descriptionTextId": "new-horizons.championClass.swordmage.description",
+								"icon": "NH_champion_swordmage",
+								"values": {
+									"damage": 20
+								}
+							},
+							{
+								"id": "new-horizons:artificer",
+								"nameTextId": "new-horizons.championClass.artificer.name",
+								"descriptionTextId": "new-horizons.championClass.artificer.description",
+								"icon": "NH_champion_artificer",
+								"values": {
+									"damage": 1,
+									"health": 1,
+									"limit": 15
+								}
+							}
+						],
+						"core:wizard": [
+							{
+								"id": "new-horizons:archmage",
+								"nameTextId": "new-horizons.championClass.archmage.name",
+								"descriptionTextId": "new-horizons.championClass.archmage.description",
+								"icon": "NH_champion_archmage",
+								"values": {
+									"step": 5,
+									"limit": 50
+								}
+							},
+							{
+								"id": "new-horizons:vizier",
+								"nameTextId": "new-horizons.championClass.vizier.name",
+								"descriptionTextId": "new-horizons.championClass.vizier.description",
+								"icon": "NH_champion_vizier",
+								"values": {
+									"gold": 50,
+									"growth": 50
+								}
+							}
+						],
+						"core:demoniac": [
+							{
+								"id": "new-horizons:hellBaron",
+								"nameTextId": "new-horizons.championClass.hellBaron.name",
+								"descriptionTextId": "new-horizons.championClass.hellBaron.description",
+								"icon": "NH_champion_hellBaron",
+								"values": {
+									"damage": 25
+								}
+							},
+							{
+								"id": "new-horizons:warmonger",
+								"nameTextId": "new-horizons.championClass.warmonger.name",
+								"descriptionTextId": "new-horizons.championClass.warmonger.description",
+								"icon": "NH_champion_warmonger",
+								"bonuses": {
+									"damage": {
+										"type": "CREATURE_DAMAGE",
+										"subtype": "creatureDamageBoth",
+										"val": 1
+									}
+								}
+							}
+						],
+						"core:heretic": [
+							{
+								"id": "new-horizons:fireLord",
+								"nameTextId": "new-horizons.championClass.fireLord.name",
+								"descriptionTextId": "new-horizons.championClass.fireLord.description",
+								"icon": "NH_champion_fireLord",
+								"bonuses": {
+									"fire": {
+										"type": "ELEMENTAL_SPELL_DAMAGE",
+										"subtype": "spellElementFire",
+										"val": 30
+									}
+								}
+							},
+							{
+								"id": "new-horizons:occultist",
+								"nameTextId": "new-horizons.championClass.occultist.name",
+								"descriptionTextId": "new-horizons.championClass.occultist.description",
+								"icon": "NH_champion_occultist",
+								"bonuses": {
+									"rounds": {
+										"type": "SPELL_DURATION",
+										"subtype": "spellsHarmful",
+										"val": 2
+									}
+								}
+							}
+						],
+						"core:deathknight": [
+							{
+								"id": "new-horizons:dreadlord",
+								"nameTextId": "new-horizons.championClass.dreadlord.name",
+								"descriptionTextId": "new-horizons.championClass.dreadlord.description",
+								"icon": "NH_champion_dreadlord",
+								"bonuses": {
+									"morale": {
+										"type": "MORALE",
+										"val": -4,
+										"valueType": "ADDITIVE_VALUE",
+										"propagator": "BATTLE_WIDE",
+										"propagationUpdater": "BONUS_OWNER_UPDATER",
+										"limiters": [
+											"OPPOSITE_SIDE"
+										]
+									}
+								}
+							},
+							{
+								"id": "new-horizons:revenant",
+								"nameTextId": "new-horizons.championClass.revenant.name",
+								"descriptionTextId": "new-horizons.championClass.revenant.description",
+								"icon": "NH_champion_revenant",
+								"bonuses": {
+									"melee": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceMelee",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											"IS_UNDEAD"
+										]
+									},
+									"ranged": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceRanged",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											"IS_UNDEAD"
+										]
+									},
+									"magic": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceMagic",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE",
+										"limiters": [
+											"IS_UNDEAD"
+										]
+									}
+								}
+							}
+						],
+						"core:necromancer": [
+							{
+								"id": "new-horizons:gravecaller",
+								"nameTextId": "new-horizons.championClass.gravecaller.name",
+								"descriptionTextId": "new-horizons.championClass.gravecaller.description",
+								"icon": "NH_champion_gravecaller",
+								"values": {
+									"share": 15
+								}
+							},
+							{
+								"id": "new-horizons:deathweaver",
+								"nameTextId": "new-horizons.championClass.deathweaver.name",
+								"descriptionTextId": "new-horizons.championClass.deathweaver.description",
+								"icon": "NH_champion_deathweaver",
+								"bonuses": {
+									"damage": {
+										"type": "GENERAL_DAMAGE_PREMY",
+										"val": 20,
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:skeleton",
+												"includeUpgrades": true
+											}
+										]
+									},
+									"health": {
+										"type": "STACK_HEALTH",
+										"val": 20,
+										"valueType": "PERCENT_TO_BASE",
+										"limiters": [
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:skeleton",
+												"includeUpgrades": true
+											}
+										]
+									}
+								}
+							}
+						],
+						"core:overlord": [
+							{
+								"id": "new-horizons:conqueror",
+								"nameTextId": "new-horizons.championClass.conqueror.name",
+								"descriptionTextId": "new-horizons.championClass.conqueror.description",
+								"icon": "NH_champion_conqueror",
+								"bonuses": {
+									"melee": {
+										"type": "PERCENTAGE_DAMAGE_BOOST",
+										"subtype": "damageTypeMelee",
+										"val": 25
+									}
+								}
+							},
+							{
+								"id": "new-horizons:taskmaster",
+								"nameTextId": "new-horizons.championClass.taskmaster.name",
+								"descriptionTextId": "new-horizons.championClass.taskmaster.description",
+								"icon": "NH_champion_taskmaster",
+								"bonuses": {
+									"damage": {
+										"type": "GENERAL_DAMAGE_PREMY",
+										"val": 10
+									},
+									"melee": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceMelee",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE"
+									},
+									"ranged": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceRanged",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE"
+									},
+									"magic": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceMagic",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE"
+									}
+								}
+							}
+						],
+						"core:warlock": [
+							{
+								"id": "new-horizons:sorcerer",
+								"nameTextId": "new-horizons.championClass.sorcerer.name",
+								"descriptionTextId": "new-horizons.championClass.sorcerer.description",
+								"icon": "NH_champion_sorcerer",
+								"bonuses": {
+									"damage": {
+										"type": "ELEMENTAL_SPELL_DAMAGE",
+										"val": 20
+									}
+								}
+							},
+							{
+								"id": "new-horizons:spellbreaker",
+								"nameTextId": "new-horizons.championClass.spellbreaker.name",
+								"descriptionTextId": "new-horizons.championClass.spellbreaker.description",
+								"icon": "NH_champion_spellbreaker",
+								"bonuses": {
+									"penetration": {
+										"type": "RESISTANCE_PENETRATION",
+										"subtype": "resistanceMagic",
+										"val": 2000
+									},
+									"damage": {
+										"type": "ELEMENTAL_SPELL_DAMAGE",
+										"val": 5
+									}
+								}
+							}
+						],
+						"core:barbarian": [
+							{
+								"id": "new-horizons:warlord",
+								"nameTextId": "new-horizons.championClass.warlord.name",
+								"descriptionTextId": "new-horizons.championClass.warlord.description",
+								"icon": "NH_champion_warlord",
+								"values": {
+									"step": 5,
+									"limit": 25
+								}
+							},
+							{
+								"id": "new-horizons:khan",
+								"nameTextId": "new-horizons.championClass.khan.name",
+								"descriptionTextId": "new-horizons.championClass.khan.description",
+								"icon": "NH_champion_khan",
+								"bonuses": {
+									"morale": {
+										"type": "MORALE",
+										"val": 4
+									}
+								}
+							}
+						],
+						"core:battlemage": [
+							{
+								"id": "new-horizons:spiritwalker",
+								"nameTextId": "new-horizons.championClass.spiritwalker.name",
+								"descriptionTextId": "new-horizons.championClass.spiritwalker.description",
+								"icon": "NH_champion_spiritwalker",
+								"bonuses": {
+									"mana": {
+										"type": "SPELL_COST_PERCENTAGE",
+										"val": -30
+									}
+								}
+							},
+							{
+								"id": "new-horizons:warsinger",
+								"nameTextId": "new-horizons.championClass.warsinger.name",
+								"descriptionTextId": "new-horizons.championClass.warsinger.description",
+								"icon": "NH_champion_warsinger",
+								"values": {
+									"damage": 15
+								}
+							}
+						],
+						"core:beastmaster": [
+							{
+								"id": "new-horizons:ironhide",
+								"nameTextId": "new-horizons.championClass.ironhide.name",
+								"descriptionTextId": "new-horizons.championClass.ironhide.description",
+								"icon": "NH_champion_ironhide",
+								"bonuses": {
+									"melee": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceMelee",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE"
+									},
+									"ranged": {
+										"type": "RESISTANCE",
+										"subtype": "resistanceRanged",
+										"val": 1000,
+										"valueType": "ADDITIVE_VALUE"
+									}
+								}
+							},
+							{
+								"id": "new-horizons:scalelord",
+								"nameTextId": "new-horizons.championClass.scalelord.name",
+								"descriptionTextId": "new-horizons.championClass.scalelord.description",
+								"icon": "NH_champion_scalelord",
+								"values": {
+									"chance": 20
+								}
+							}
+						],
+						"core:witch": [
+							{
+								"id": "new-horizons:fenwalker",
+								"nameTextId": "new-horizons.championClass.fenwalker.name",
+								"descriptionTextId": "new-horizons.championClass.fenwalker.description",
+								"icon": "NH_champion_fenwalker",
+								"values": {
+									"stacks": 3,
+									"health": 5
+								}
+							},
+							{
+								"id": "new-horizons:hexweaver",
+								"nameTextId": "new-horizons.championClass.hexweaver.name",
+								"descriptionTextId": "new-horizons.championClass.hexweaver.description",
+								"icon": "NH_champion_hexweaver",
+								"values": {
+									"effect": 20
+								}
+							}
+						],
+						"core:planeswalker": [
+							{
+								"id": "new-horizons:riftwalker",
+								"nameTextId": "new-horizons.championClass.riftwalker.name",
+								"descriptionTextId": "new-horizons.championClass.riftwalker.description",
+								"icon": "NH_champion_riftwalker",
+								"bonuses": {
+									"speed": {
+										"type": "STACKS_SPEED",
+										"val": 2,
+										"limiters": [
+											{
+												"type": "HAS_ANOTHER_BONUS_LIMITER",
+												"bonusType": "BATTLE_MOMENT",
+												"bonusSubtype": "momentFirstRound"
+											}
+										]
+									},
+									"initiative": {
+										"type": "STACKS_INITIATIVE_FLAT",
+										"val": 2,
+										"limiters": [
+											{
+												"type": "HAS_ANOTHER_BONUS_LIMITER",
+												"bonusType": "BATTLE_MOMENT",
+												"bonusSubtype": "momentFirstRound"
+											}
+										]
+									}
+								}
+							},
+							{
+								"id": "new-horizons:elementalLord",
+								"nameTextId": "new-horizons.championClass.elementalLord.name",
+								"descriptionTextId": "new-horizons.championClass.elementalLord.description",
+								"icon": "NH_champion_elementalLord",
+								"bonuses": {
+									"damage": {
+										"type": "GENERAL_DAMAGE_PREMY",
+										"val": 20,
+										"limiters": [
+											"anyOf",
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:airElemental",
+												"includeUpgrades": true
+											},
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:waterElemental",
+												"includeUpgrades": true
+											},
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:fireElemental",
+												"includeUpgrades": true
+											},
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:earthElemental",
+												"includeUpgrades": true
+											},
+											{
+												"type": "CREATURE_TYPE_LIMITER",
+												"creature": "core:psychicElemental",
+												"includeUpgrades": true
+											}
+										]
+									}
+								}
+							}
+						],
+						"core:elementalist": [
+							{
+								"id": "new-horizons:primalist",
+								"nameTextId": "new-horizons.championClass.primalist.name",
+								"descriptionTextId": "new-horizons.championClass.primalist.description",
+								"icon": "NH_champion_primalist",
+								"values": {
+									"damage": 20
+								}
+							},
+							{
+								"id": "new-horizons:summoner",
+								"nameTextId": "new-horizons.championClass.summoner.name",
+								"descriptionTextId": "new-horizons.championClass.summoner.description",
+								"icon": "NH_champion_summoner",
+								"values": {
+									"health": 30
+								}
+							}
+						]
+					}
 				}
 			},
 			"newHorizonsCapabilities": {
@@ -10043,7 +10654,7 @@
 							},
 							{
 								"id": "new-horizons:wisdom.archmage",
-								"name": "Archmage",
+								"name": "High Magic",
 								"requires": "expert",
 								"description": "Level 4 and 5 spells gain 20% effectiveness and ignore 5 percentage points of the target's Magic Resistance.",
 								"effect": {
@@ -17075,7 +17686,86 @@
 		"core.heroClass.heretic.name": "Cultist",
 		"core.heroClass.battlemage.name": "Shaman",
 		"core.heroClass.planeswalker.name": "Avatar",
-		"core.heroClass.ranger.name": "Warden"
+		"core.heroClass.ranger.name": "Warden",
+		"new-horizons.championClass.title": "Champion Class",
+		"new-horizons.championClass.prompt": "%HERO% has reached level %LEVEL%. Choose a champion class. The choice is permanent.",
+		"new-horizons.championClass.atLevel": "At level %LEVEL%",
+		"new-horizons.championClass.chosen": "Chosen",
+		"new-horizons.championClass.notChosen": "Not chosen",
+		"new-horizons.championClass.notImplemented": "This effect is not in the game yet.",
+		"new-horizons.championClass.confirm.help": "The hero takes the marked champion class for the rest of the game.",
+		"new-horizons.championClass.marshal.name": "Marshal",
+		"new-horizons.championClass.marshal.description": "Each round, one Order does not use the Hero Action.",
+		"new-horizons.championClass.paladin.name": "Paladin",
+		"new-horizons.championClass.paladin.description": "All creatures in the army have +%health%% Health.",
+		"new-horizons.championClass.hierophant.name": "Hierophant",
+		"new-horizons.championClass.hierophant.description": "Cure and Resurrection restore %cure%% more Health.",
+		"new-horizons.championClass.inquisitor.name": "Inquisitor",
+		"new-horizons.championClass.inquisitor.description": "Enemy heroes pay %enemyMana%% more Mana for their spells. All creatures in the army have +%magicResistance% Magic Resistance.",
+		"new-horizons.championClass.bowmaster.name": "Bowmaster",
+		"new-horizons.championClass.bowmaster.description": "Ranged attacks of all creatures in the army deal +%ranged%% damage.",
+		"new-horizons.championClass.wayfinder.name": "Wayfinder",
+		"new-horizons.championClass.wayfinder.description": "The hero has +%land%% Movement on the map. All creatures in the army have +%speed% Speed.",
+		"new-horizons.championClass.archdruid.name": "Archdruid",
+		"new-horizons.championClass.archdruid.description": "Beneficial spells are %effect%% more effective and cannot be dispelled.",
+		"new-horizons.championClass.grovekeeper.name": "Grovekeeper",
+		"new-horizons.championClass.grovekeeper.description": "Each round, Entangle holds the fastest walking enemy stack for one round. It costs neither Mana nor the Hero Action.",
+		"new-horizons.championClass.swordmage.name": "Swordmage",
+		"new-horizons.championClass.swordmage.description": "Creatures in the army can make enchanted attacks: +%damage%% damage for Mana equal to half the creature's level, rounded up. Retaliations are never enchanted.",
+		"new-horizons.championClass.artificer.name": "Artificer",
+		"new-horizons.championClass.artificer.description": "Each equipped artifact gives all creatures in the army +%damage%% damage and +%health%% Health, up to +%limit%%.",
+		"new-horizons.championClass.archmage.name": "Archmage",
+		"new-horizons.championClass.archmage.description": "Each spell the hero casts makes the later spells of that battle %step%% stronger, up to +%limit%%.",
+		"new-horizons.championClass.vizier.name": "Vizier",
+		"new-horizons.championClass.vizier.description": "Magi and Arch Magi cost %gold%% less Gold. Their weekly growth is %growth%% higher in Academy towns of the hero.",
+		"new-horizons.championClass.hellBaron.name": "Hell Baron",
+		"new-horizons.championClass.hellBaron.description": "Creatures in the army deal +%damage%% damage to stacks that have lost at least half of their creatures.",
+		"new-horizons.championClass.warmonger.name": "Warmonger",
+		"new-horizons.championClass.warmonger.description": "All creatures in the army have +%damage% minimum and maximum damage.",
+		"new-horizons.championClass.fireLord.name": "Fire Lord",
+		"new-horizons.championClass.fireLord.description": "Fire spells of the hero deal +%fire%% damage.",
+		"new-horizons.championClass.occultist.name": "Occultist",
+		"new-horizons.championClass.occultist.description": "Harmful spells of the hero last %rounds% rounds longer.",
+		"new-horizons.championClass.dreadlord.name": "Dreadlord",
+		"new-horizons.championClass.dreadlord.description": "Enemy creatures have -%morale% Morale.",
+		"new-horizons.championClass.revenant.name": "Revenant",
+		"new-horizons.championClass.revenant.description": "Undead creatures in the army have +%melee% Melee, Ranged and Magic Resistance.",
+		"new-horizons.championClass.gravecaller.name": "Gravecaller",
+		"new-horizons.championClass.gravecaller.description": "%share%% of the hero's spell damage returns as Health to the most wounded undead stack and raises its fallen.",
+		"new-horizons.championClass.deathweaver.name": "Deathweaver",
+		"new-horizons.championClass.deathweaver.description": "Skeletons and Skeleton Warriors in the army deal +%damage%% damage and have +%health%% Health.",
+		"new-horizons.championClass.conqueror.name": "Conqueror",
+		"new-horizons.championClass.conqueror.description": "Melee attacks of all creatures in the army deal +%melee%% damage.",
+		"new-horizons.championClass.taskmaster.name": "Taskmaster",
+		"new-horizons.championClass.taskmaster.description": "All creatures in the army deal +%damage%% damage and have +%melee% Melee, Ranged and Magic Resistance.",
+		"new-horizons.championClass.sorcerer.name": "Sorcerer",
+		"new-horizons.championClass.sorcerer.description": "Damaging spells of the hero deal +%damage%% damage.",
+		"new-horizons.championClass.spellbreaker.name": "Spellbreaker",
+		"new-horizons.championClass.spellbreaker.description": "The hero and all creatures in the army have +%penetration% Magic Penetration. Damaging spells of the hero deal +%damage%% damage.",
+		"new-horizons.championClass.warlord.name": "Warlord",
+		"new-horizons.championClass.warlord.description": "A stack that kills a creature deals +%step%% damage for the rest of the battle, up to +%limit%%.",
+		"new-horizons.championClass.khan.name": "Khan",
+		"new-horizons.championClass.khan.description": "All creatures in the army have +%morale% Morale.",
+		"new-horizons.championClass.spiritwalker.name": "Spiritwalker",
+		"new-horizons.championClass.spiritwalker.description": "All spells of the hero cost %mana%% less Mana.",
+		"new-horizons.championClass.warsinger.name": "Warsinger",
+		"new-horizons.championClass.warsinger.description": "In a round in which the hero casts a spell, creatures in the army deal +%damage%% damage.",
+		"new-horizons.championClass.ironhide.name": "Ironhide",
+		"new-horizons.championClass.ironhide.description": "All creatures in the army have +%melee% Melee and Ranged Resistance.",
+		"new-horizons.championClass.scalelord.name": "Scalelord",
+		"new-horizons.championClass.scalelord.description": "On-hit abilities of creatures in the army trigger %chance%% more often.",
+		"new-horizons.championClass.fenwalker.name": "Fenwalker",
+		"new-horizons.championClass.fenwalker.description": "Each round, the %stacks% most wounded friendly stacks regain %health%% of their full Health.",
+		"new-horizons.championClass.hexweaver.name": "Hexweaver",
+		"new-horizons.championClass.hexweaver.description": "Harmful spells of the hero are %effect%% more effective.",
+		"new-horizons.championClass.riftwalker.name": "Riftwalker",
+		"new-horizons.championClass.riftwalker.description": "In the first round of a battle, all creatures in the army have +%speed% Speed and +%initiative% Initiative.",
+		"new-horizons.championClass.elementalLord.name": "Elemental Lord",
+		"new-horizons.championClass.elementalLord.description": "Elementals in the army deal +%damage%% damage.",
+		"new-horizons.championClass.primalist.name": "Primalist",
+		"new-horizons.championClass.primalist.description": "A stack struck by the hero's damaging spell takes %damage%% more damage from the hero's creatures until the round ends.",
+		"new-horizons.championClass.summoner.name": "Summoner",
+		"new-horizons.championClass.summoner.description": "Creatures summoned by the hero have +%health%% Health."
 	},
 	"bonuses": {
 		"core:UNDEAD": {

@@ -436,6 +436,8 @@ void HeroChoiceUpdate::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCh
 void HeroCommandProgression::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandProgression(*this); }
 void HeroCommandEnhancementDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementDialog(*this); }
 void HeroCommandEnhancementChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementChosen(*this); }
+void HeroChampionClassDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroChampionClassDialog(*this); }
+void HeroChampionClassChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroChampionClassChosen(*this); }
 void HeroPerkChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroPerkChosen(*this); }
 
 void HeroLevelUp::visitTyped(ICPackVisitor & visitor)

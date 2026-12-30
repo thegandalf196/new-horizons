@@ -130,8 +130,10 @@ by the parser; runtime metadata with a different scalar type fails closed.
 `ELEMENTAL_SPELL_DAMAGE` grants a percentage bonus to final magical damage for
 an explicitly tagged spell element. Subtypes `spellElementAir`, `spellElementFire`,
 `spellElementWater`, and `spellElementEarth` are independent of Magic Schools.
-The New Horizons Orbs use value 25. Untagged spells and physical damage do not
-qualify; no School affinity supplies a fallback element. Equipment removal uses
+The New Horizons Orbs use value 25. A row of a hero without a subtype counts for
+every damaging spell of that hero, also for spells without an element, and adds to
+the row of the element. Otherwise untagged spells do not qualify, and physical
+damage never does; no School affinity supplies a fallback element. Equipment removal uses
 ordinary bonus-tree cache invalidation, without a scan or new usage state.
 
 `ELEMENTAL_SPELL_DAMAGE_RECEIVED` is the separate recipient-side modifier, using

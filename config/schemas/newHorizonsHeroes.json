@@ -66,6 +66,23 @@
 					"minProperties": 1,
 					"additionalProperties": {"$ref": "#/definitions/skillOfferWeights"}
 				},
+				"championClasses": {
+					"description": "The two champion classes of every base class. A hero who reaches the level chooses one for the rest of the game and gets its passive.",
+					"type": "object", "additionalProperties": false,
+					"required": ["version", "level", "notImplemented", "classes"],
+					"properties": {
+						"version": {"type": "integer", "enum": [1]},
+						"level": {"type": "integer", "minimum": 1, "maximum": 1000},
+						"notImplemented": {
+							"description": "Classes that are offered with their text while the game does not have their passive yet.",
+							"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}
+						},
+						"classes": {
+							"type": "object", "minProperties": 1,
+							"additionalProperties": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/definitions/championClass"}}
+						}
+					}
+				},
 				"excludedSkills": {
 					"type": "array",
 					"uniqueItems": true,
@@ -563,6 +580,18 @@
 		}
 	],
 	"definitions": {
+		"championClass": {
+			"type": "object", "additionalProperties": false,
+			"required": ["id", "nameTextId", "descriptionTextId", "icon"],
+			"properties": {
+				"id": {"type": "string", "minLength": 1},
+				"nameTextId": {"type": "string", "minLength": 1},
+				"descriptionTextId": {"description": "A text in which %key% stands for the amount of the row or value with that key.", "type": "string", "minLength": 1},
+				"icon": {"description": "Picture name without size and extension: the game reads <icon>_32 and <icon>_44.", "type": "string", "minLength": 1},
+				"values": {"description": "Amounts for the text of a passive without bonus rows.", "type": "object", "additionalProperties": {"type": "integer"}},
+				"bonuses": {"description": "Bonus rows of the hero, by the key that the text names.", "type": "object", "additionalProperties": {"type": "object"}}
+			}
+		},
 		"specialtyPrayerPotency": {
 			"description": "Adela's Anointed Ranks or Loynis's Sermon: potency Faith bonus of specialty prayers, per level, capped.",
 			"type": "object", "additionalProperties": false,

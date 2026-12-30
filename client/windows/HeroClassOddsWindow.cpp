@@ -9,8 +9,10 @@
  */
 #include "StdInc.h"
 #include "HeroClassOddsWindow.h"
+#include "ChampionClassPresentation.h"
 #include "CMessage.h"
 #include "HeroClassLean.h"
+#include "InfoWindows.h"
 #include "NewHorizonsPerkBrowser.h"
 #include "NewHorizonsPerkHelp.h"
 
@@ -28,6 +30,7 @@
 #include "../widgets/TextControls.h"
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/entities/faction/CFaction.h"
+#include "../../lib/entities/hero/ChampionClasses.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/NewHorizonsPrimaryGrowth.h"
@@ -45,21 +48,25 @@ constexpr int CELL_ICON = 32;
 constexpr int CELL_TEXT_LEFT = CELL_ICON + 5;
 constexpr int ROW_GAP = 6;
 constexpr int TEXT_LINE = 16;
+/// What the dialog frame adds around the window on each side.
+constexpr int BORDER = 15;
 constexpr int CONTENT_WIDTH = COLUMNS * SKILL_CELL_WIDTH + (COLUMNS - 1) * CELL_GAP;
 constexpr int ODDS_WINDOW_WIDTH = 2 * MARGIN + CONTENT_WIDTH;
 
-/// The class the hero has and the two advanced classes there is room for.
+/// The class the hero has and its two champion classes.
 constexpr int CLASS_SLOTS = 3;
 constexpr int SLOT_GAP = 6;
 constexpr int SLOT_WIDTH = (CONTENT_WIDTH - (CLASS_SLOTS - 1) * SLOT_GAP) / CLASS_SLOTS;
 constexpr int SLOT_TOP = 8;
 constexpr int SLOT_HEIGHT = 44;
+constexpr int SLOT_ICON = static_cast<int>(championClassPresentation::IconSize::SMALL);
 
 constexpr int ATTRIBUTE_WIDTH = CONTENT_WIDTH / GameConstants::PRIMARY_SKILLS;
 constexpr int ATTRIBUTE_HEIGHT = 52;
 
 const ColorRGBA NO_FILL(0, 0, 0, 0);
 const ColorRGBA FRAME(123, 97, 57);
+const ColorRGBA DIMMED(150, 140, 120);
 
 struct SkillWeight
 {
@@ -184,7 +191,7 @@ HeroClassOdds HeroClassOdds::ofHero(const CGHeroInstance & hero)
 {
 	HeroClassOdds result;
 	const auto * heroClass = hero.getHeroClass();
-	result.classTextID = hero.getClassNameTextID();
+	result.classTextID = hero.getBaseClassNameTextID();
 	if(const auto * faction = heroClass->faction.toFaction())
 		result.factionTextID = faction->getNameTextID();
 	result.attributeChances = newHorizonsHeroes::levelAttributeChances(hero);
@@ -211,16 +218,15 @@ HeroClassOddsWindow::HeroClassOddsWindow(const CGHeroInstance & hero)
 	const auto background = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, ODDS_WINDOW_WIDTH, 1));
 	elements.push_back(background);
 
-	// Advanced classes join this list once the game has them.
-	const std::vector<HeroClassOdds> classes = {HeroClassOdds::ofHero(hero)};
-	constexpr size_t shown = 0;
-	addClassSlots(classes, shown);
-	const int skillsTop = addAttributes(classes[shown], SLOT_TOP + SLOT_HEIGHT + 8);
-	const int footerTop = addSkills(classes[shown], skillsTop);
-
-	elements.push_back(std::make_shared<CButton>(Point(ODDS_WINDOW_WIDTH / 2 - 32, footerTop + 4), AnimationPath::builtin("IOKAY"),
-		CButton::tooltip(), [this]() { close(); }, EShortcut::GLOBAL_RETURN));
-	pos.h = footerTop + 46;
+	const auto odds = HeroClassOdds::ofHero(hero);
+	// A small screen has no room for every text: a click on a slot shows those that are left out.
+	for(const auto texts : {ChampionTexts::BOTH, ChampionTexts::CHOSEN, ChampionTexts::NONE})
+	{
+		elements.resize(1);
+		pos.h = build(odds, texts);
+		if(pos.h + 2 * BORDER <= ENGINE->screenDimensions().y)
+			break;
+	}
 	background->pos.h = pos.h;
 	updateShadow();
 	center();
@@ -231,22 +237,76 @@ void HeroClassOddsWindow::addText(int y, const std::string & text)
 	elements.push_back(std::make_shared<CLabel>(ODDS_WINDOW_WIDTH / 2, y, FONT_SMALL, ETextAlignment::TOPCENTER, Colors::WHITE, text, CONTENT_WIDTH));
 }
 
-void HeroClassOddsWindow::addClassSlots(const std::vector<HeroClassOdds> & classes, size_t shown)
+int HeroClassOddsWindow::build(const HeroClassOdds & odds, ChampionTexts texts)
 {
-	for(size_t slot = 0; slot < CLASS_SLOTS; ++slot)
+	addClassSlots(odds);
+	int top = SLOT_TOP + SLOT_HEIGHT + 8;
+	if(texts != ChampionTexts::NONE)
+		top = addChampionTexts(top, texts == ChampionTexts::CHOSEN);
+	const int footerTop = addSkills(odds, addAttributes(odds, top));
+	elements.push_back(std::make_shared<CButton>(Point(ODDS_WINDOW_WIDTH / 2 - 32, footerTop + 4), AnimationPath::builtin("IOKAY"),
+		CButton::tooltip(), [this]() { close(); }, EShortcut::GLOBAL_RETURN));
+	return footerTop + 46;
+}
+
+void HeroClassOddsWindow::addClassSlots(const HeroClassOdds & odds)
+{
+	const auto * champions = hero.getChampionClassRules();
+	const auto * chosen = hero.getChampionClass();
+	const auto & translator = GAME->translator();
+	for(int slot = 0; slot < CLASS_SLOTS; ++slot)
 	{
-		const int left = MARGIN + static_cast<int>(slot) * (SLOT_WIDTH + SLOT_GAP);
-		const int middle = left + SLOT_WIDTH / 2;
-		elements.push_back(std::make_shared<TransparentFilledRectangle>(Rect(left, SLOT_TOP, SLOT_WIDTH, SLOT_HEIGHT),
-			NO_FILL, slot == shown ? Colors::YELLOW : FRAME));
-		if(slot >= classes.size())
+		const Rect area(MARGIN + slot * (SLOT_WIDTH + SLOT_GAP), SLOT_TOP, SLOT_WIDTH, SLOT_HEIGHT);
+		const auto * champion = slot > 0 && champions ? &champions->classes[slot - 1] : nullptr;
+		const bool marked = chosen ? champion == chosen : slot == 0;
+		elements.push_back(std::make_shared<TransparentFilledRectangle>(area, NO_FILL, marked ? Colors::YELLOW : FRAME));
+		if(slot > 0 && !champion)
 			continue;
-		elements.push_back(std::make_shared<CLabel>(middle, SLOT_TOP + 14, FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW,
-			GAME->translator().translate(classes[slot].classTextID), SLOT_WIDTH - 8));
-		if(!classes[slot].factionTextID.empty())
-			elements.push_back(std::make_shared<CLabel>(middle, SLOT_TOP + 32, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE,
-				GAME->translator().translate(classes[slot].factionTextID), SLOT_WIDTH - 8));
+
+		std::string title;
+		std::string subtitle;
+		int left = area.x;
+		const bool dimmed = champion && chosen && !marked;
+		if(champion)
+		{
+			title = championClassPresentation::name(*champion);
+			subtitle = championClassPresentation::state(hero, *champion);
+			elements.push_back(championClassPresentation::icon(*champion, area.topLeft() + Point(6, 6), championClassPresentation::IconSize::SMALL, dimmed));
+			const auto help = championClassPresentation::help(*champion);
+			elements.push_back(std::make_shared<LRClickableAreaWText>(area, title, help));
+			left += SLOT_ICON + 6;
+		}
+		else
+		{
+			title = translator.translate(hero.getClassNameTextID());
+			subtitle = translator.translate(chosen ? odds.classTextID : odds.factionTextID);
+		}
+		const int width = area.x + area.w - left;
+		elements.push_back(std::make_shared<CLabel>(left + width / 2, SLOT_TOP + 14, FONT_MEDIUM, ETextAlignment::CENTER,
+			dimmed ? DIMMED : Colors::YELLOW, title, width - 8));
+		if(!subtitle.empty())
+			elements.push_back(std::make_shared<CLabel>(left + width / 2, SLOT_TOP + 32, FONT_SMALL, ETextAlignment::CENTER,
+				dimmed ? DIMMED : Colors::WHITE, subtitle, width - 8));
 	}
+}
+
+int HeroClassOddsWindow::addChampionTexts(int top, bool chosenOnly)
+{
+	const auto * champions = hero.getChampionClassRules();
+	if(!champions)
+		return top;
+	const auto * chosen = hero.getChampionClass();
+	for(const auto & champion : champions->classes)
+	{
+		if(chosenOnly && chosen != &champion)
+			continue;
+		const auto text = championClassPresentation::name(champion) + ": " + championClassPresentation::description(champion);
+		const int height = static_cast<int>(CMessage::breakText(text, CONTENT_WIDTH, FONT_SMALL).size()) * TEXT_LINE;
+		elements.push_back(std::make_shared<CMultiLineLabel>(Rect(MARGIN, top, CONTENT_WIDTH, height), FONT_SMALL,
+			ETextAlignment::TOPLEFT, chosen && chosen != &champion ? DIMMED : Colors::WHITE, text));
+		top += height;
+	}
+	return top + 6;
 }
 
 int HeroClassOddsWindow::addAttributes(const HeroClassOdds & odds, int top)
@@ -336,7 +396,7 @@ int HeroClassOddsWindow::addSkills(const HeroClassOdds & odds, int top)
 
 HeroClassNameArea::HeroClassNameArea()
 {
-	addUsedEvents(LCLICK);
+	addUsedEvents(LCLICK | SHOW_POPUP);
 }
 
 void HeroClassNameArea::setHero(const CGHeroInstance & newHero, CLabel & classLine)
@@ -354,4 +414,10 @@ void HeroClassNameArea::clickPressed(const Point & cursorPosition)
 {
 	if(hero)
 		ENGINE->windows().createAndPushWindow<HeroClassOddsWindow>(*hero);
+}
+
+void HeroClassNameArea::showPopupWindow(const Point & cursorPosition)
+{
+	if(hero)
+		ENGINE->windows().createAndPushWindow<CRClickPopupInt>(std::make_shared<HeroClassOddsWindow>(*hero));
 }

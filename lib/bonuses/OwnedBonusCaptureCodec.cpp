@@ -112,6 +112,7 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;
+	case Version::NEW_HORIZONS_CHAMPION_CLASSES: // The hero's champion class and one bonus source; no bonus layout change.
 	case Version::NEW_HORIZONS_STANCES: // Stances of battles and heroes only.
 	case Version::NEW_HORIZONS_SMALL_ATTRIBUTES: // The hero seed of the match, hero rules and one removed hero counter; no bonus layout change.
 	case Version::NEW_HORIZONS_TOURNAMENT_RETURN: // A tournament option only.

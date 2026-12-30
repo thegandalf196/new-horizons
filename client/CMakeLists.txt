@@ -6,6 +6,8 @@ set(vcmiclientcommon_SRCS
 	widgets/LeadershipEfficiencyPresentation.cpp
 	battle/BattleLeadershipPresentation.cpp
 	windows/CommandPresentation.cpp
+	windows/ChampionClassPresentation.cpp
+	windows/ChampionClassWindow.cpp
 	windows/CommandEnhancementWindow.cpp
 	StdInc.cpp
 
@@ -767,6 +769,8 @@ set(vcmiclientcommon_HEADERS
 	windows/HeroStatRowLayout.h
 	windows/HeroCapabilityText.h
 	windows/SpellSchoolBadge.h
+	windows/ChampionClassPresentation.h
+	windows/ChampionClassWindow.h
 	windows/HeroClassOddsWindow.h
 	windows/HeroExperienceBar.h
 	windows/CHeroWindow.h

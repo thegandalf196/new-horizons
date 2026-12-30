@@ -119,6 +119,8 @@ public:
 	void visitHeroMasteryChosen(HeroMasteryChosen & pack) override;
 	void visitHeroCommandProgression(HeroCommandProgression & pack) override;
 	void visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack) override;
+	void visitHeroChampionClassDialog(HeroChampionClassDialog & pack) override;
+	void visitHeroChampionClassChosen(HeroChampionClassChosen & pack) override;
 	void visitCommanderLevelUp(CommanderLevelUp & pack) override;
 	void visitBattleStart(BattleStart & pack) override;
 	void visitBattleSetActiveStack(BattleSetActiveStack & pack) override;

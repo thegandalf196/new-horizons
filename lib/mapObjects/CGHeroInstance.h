@@ -207,7 +207,9 @@ public:
 	HeroTypeID getPortraitSource() const;
 	int32_t getIconIndex() const;
 
+	/// The champion class once chosen, otherwise the base class. Rules follow the base class alone, see getHeroClass.
 	std::string getClassNameTextID() const;
+	std::string getBaseClassNameTextID() const;
 
 	bool inBoat() const;
 	CGBoat * getBoat();
@@ -364,6 +366,16 @@ public:
 	HeroChoiceQueue & accessChoices() { return choices; }
 	/// The level up to which this hero's choices have been opened; levels above it only wait in the queue.
 	int32_t openedLevel() const { return choices.openedLevel(static_cast<int32_t>(level)); }
+	/// The two champion classes of this hero's base class, or null under rules without them.
+	const newHorizonsHeroes::ChampionClassRules * getChampionClassRules() const;
+	/// The chosen champion class, or null.
+	const newHorizonsHeroes::ChampionClass * getChampionClass() const;
+	/// Whether the hero has reached the champion level and has not chosen yet.
+	bool canChooseChampionClass() const;
+	void chooseChampionClass(const std::string & id);
+	/// Scenario transfer: takes over an earlier choice, or none.
+	void restoreChampionClass(const std::string & id);
+	void validateChampionClass() const;
 	JsonNode choicesToJson() const;
 	void restoreChoices(const JsonNode & node);
 	void beginCommandLevelEvent();
@@ -765,6 +777,8 @@ private:
 	HeroChoiceQueue choices;
 	std::optional<ItemDay> itemDay;
 	HeroOutfits outfits;
+	/// ChampionClass::id. Its bonuses are saved with the hero's other bonuses.
+	std::string championClass;
 	bool masteryRulesCaptured = false;
 	newHorizonsHeroes::MasteryState masteryState;
 	bool perkRulesCaptured = false;
@@ -1037,8 +1051,15 @@ public:
 		else if(!h.saving)
 			outfits = {};
 		h & openingStance;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CHAMPION_CLASSES))
+			h & championClass;
+		else if(!h.saving)
+			championClass.clear();
 		if(!h.saving)
+		{
 			validateCommandSerialization();
+			validateChampionClass();
+		}
 		rulesEnvelope.verify(*this);
 	}
 };

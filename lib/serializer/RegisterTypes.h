@@ -392,4 +392,6 @@ void registerTypes(Serializer &s)
 	s.template registerType<LobbySetStartingResources>(340);
 	s.template registerType<SetOpeningStance>(341);
 	s.template registerType<ChangeOpeningStance>(342);
+	s.template registerType<HeroChampionClassDialog>(343);
+	s.template registerType<HeroChampionClassChosen>(344);
 }

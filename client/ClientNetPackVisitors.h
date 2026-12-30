@@ -87,6 +87,8 @@ public:
 	void visitHeroCommandProgression(HeroCommandProgression & pack) override;
 	void visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack) override;
 	void visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack) override;
+	void visitHeroChampionClassDialog(HeroChampionClassDialog & pack) override;
+	void visitHeroChampionClassChosen(HeroChampionClassChosen & pack) override;
 	void visitCommanderLevelUp(CommanderLevelUp & pack) override;
 	void visitBlockingDialog(BlockingDialog & pack) override;
 	void visitGarrisonDialog(GarrisonDialog & pack) override;

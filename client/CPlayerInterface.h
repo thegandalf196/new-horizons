@@ -152,6 +152,7 @@ protected: // Call-ins from server, should not be called directly, but only via 
 		bool optionalRerollAvailable, QueryID replacesQueryID, int reachedLevel) override;
 	void heroGotMastery(const newHorizonsHeroes::MasteryOffer & offer, QueryID queryID) override;
 	void heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer & offer, QueryID queryID) override;
+	void heroGotChampionClass(const CGHeroInstance * hero, QueryID queryID) override;
 	void commanderGotLevel (const CCommanderInstance * commander, std::vector<ui32> skills, QueryID queryID) override;
 	void heroInGarrisonChange(const CGTownInstance *town) override;
 	void heroMoved(const TryMoveHero & details, bool verbose = true) override;

@@ -3,6 +3,7 @@
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/ChampionClasses.h"
 #include <map>
 #include "../entities/hero/NewHorizonsLearningSpecialties.h"
 #include "../entities/hero/OrdinaryCreatureSpecialtyRegistry.h"
@@ -101,6 +102,7 @@ public:
 		const std::function<int(SecondarySkill)> &) const;
 	// Resolved specialty policies contain IDs and scalars, never live hero state.
 	std::optional<newHorizonsHeroes::CreatureLineSpecialtyRules> creatureLine;
+	std::optional<newHorizonsHeroes::ChampionClassRules> championClasses;
 	std::optional<newHorizonsHeroes::DamageSpellSpecialtyRules> damageSpell;
 	std::optional<newHorizonsHeroes::NonDamageSpellSpecialtyRules> nonDamageSpell;
 	std::optional<newHorizonsHeroes::SkillSpecialtyRules> skillSpecialty;

@@ -854,6 +854,7 @@ set(test_SRCS
 		server/battles/NewHorizonsCutpurseCompletionTest.cpp
 		server/battles/PostBattleLevelUpOrderTest.cpp
 		server/battles/PendingHeroChoiceTest.cpp
+		server/battles/ChampionPassiveTest.cpp
 		server/battles/NewHorizonsRunningStartTest.cpp
 		server/battles/NewHorizonsElementalRebirthTest.cpp
 		server/battles/NewHorizonsNecromancyCombatTest.cpp

@@ -72,6 +72,7 @@
 #include "windows/GUIClasses.h"
 #include "windows/CLevelWindow.h"
 #include "windows/HeroMasteryWindow.h"
+#include "windows/ChampionClassWindow.h"
 #include "windows/CommandEnhancementWindow.h"
 #include "windows/InfoWindows.h"
 #include "windows/QuickRecruitmentWindow.h"
@@ -2004,6 +2005,14 @@ void CPlayerInterface::tryShowNextPendingDialog()
 	if(!drainFourOfferLevelDialogs())
 		return;
 	for(const auto & window : ENGINE->windows().findWindows<CommandEnhancementWindow>())
+	{
+		if(!ENGINE->windows().isTopWindow(window.get()))
+			return;
+		window->close();
+		if(ENGINE->windows().isTopWindow(window.get()))
+			return;
+	}
+	for(const auto & window : ENGINE->windows().findWindows<ChampionClassWindow>())
 	{
 		if(!ENGINE->windows().isTopWindow(window.get()))
 			return;

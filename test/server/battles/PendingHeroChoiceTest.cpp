@@ -3,13 +3,18 @@
 #include "HeroCommandFixture.h"
 #include "../../HeroLevelUpTestReplies.h"
 #include "../../mock/GameHandlerTestServer.h"
+#include "../../../AI/ChampionClassChoice.h"
 #include "../../../lib/CPlayerState.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/campaign/CampaignState.h"
+#include "../../../lib/entities/hero/CHeroClass.h"
+#include "../../../lib/entities/hero/CHeroClassHandler.h"
 #include "../../../lib/entities/hero/CHeroHandler.h"
+#include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkOperation.h"
 #include "../../../lib/gameState/TavernHeroesPool.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../lib/texts/CGeneralTextHandler.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../server/TurnTimerHandler.h"
@@ -514,4 +519,137 @@ TEST_F(PendingHeroChoiceTest, AnOfferOfAnEarlierFormatBecomesTheHerosChoice)
 	EXPECT_EQ(hero->getChoices().count(), 1u);
 	EXPECT_TRUE(answerChoice(*gameHandler, choice, *ordinaryLevelUpReply(*choice, *gameState())));
 	EXPECT_TRUE(hero->getChoices().empty());
+}
+
+namespace
+{
+constexpr auto MARSHAL = "new-horizons:marshal";
+constexpr auto PALADIN = "new-horizons:paladin";
+
+class ChampionClassChoiceTest : public PendingHeroChoiceTest
+{
+protected:
+	/// Answers every other choice, and returns the champion class choice once it is open.
+	std::shared_ptr<OpenHeroChoice> nextChampionChoice(CGameHandler & handler, const CGHeroInstance * who)
+	{
+		for(auto choice = openChoice(who); choice; choice = openChoice(who))
+		{
+			if(choice->kind == HeroChoiceKind::CHAMPION_CLASS)
+				return choice;
+			const auto reply = ordinaryLevelUpReply(*choice, handler.gameState());
+			if(!reply || !answerChoice(handler, choice, *reply))
+			{
+				ADD_FAILURE() << "a choice of level " << who->level << " takes no answer";
+				return nullptr;
+			}
+		}
+		return nullptr;
+	}
+	static std::string shown(const CGHeroInstance * who) { return LIBRARY->generaltexth->translate(who->getClassNameTextID()); }
+};
+}
+
+TEST_F(ChampionClassChoiceTest, IsOfferedOnceAtLevelFifteenAndCannotBePutOff)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto heroClass = hero->getHeroClassID();
+	const auto baseName = hero->getClassNameTextID();
+	gainLevels(*gameHandler, hero, 13);
+	ASSERT_EQ(hero->level, 14);
+	EXPECT_FALSE(nextChampionChoice(*gameHandler, hero));
+	gainLevels(*gameHandler, hero, 1);
+	const auto choice = nextChampionChoice(*gameHandler, hero);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(hero->getClassNameTextID(), baseName);
+
+	EXPECT_FALSE(send(*gameHandler, choiceReply(*choice, std::nullopt))) << "it cannot be put off";
+	for(const int unoffered : {-1, 2})
+		EXPECT_FALSE(send(*gameHandler, choiceReply(*choice, unoffered)));
+	ASSERT_TRUE(openChoice(hero));
+	EXPECT_EQ(openChoice(hero)->queryID, choice->queryID);
+	EXPECT_FALSE(hero->getChampionClass());
+
+	const auto odds = hero->getHeroClass()->primarySkillLowLevel;
+	ASSERT_TRUE(send(*gameHandler, choiceReply(*choice, 0)));
+	ASSERT_TRUE(hero->getChampionClass());
+	EXPECT_EQ(hero->getChampionClass()->id, MARSHAL);
+	EXPECT_EQ(shown(hero), "Marshal");
+	EXPECT_EQ(hero->getBaseClassNameTextID(), baseName);
+	EXPECT_EQ(hero->getHeroClassID(), heroClass);
+	EXPECT_EQ(hero->getHeroClass()->primarySkillLowLevel, odds);
+	EXPECT_FALSE(send(*gameHandler, choiceReply(*choice, 1))) << "the choice is final";
+	gainLevels(*gameHandler, hero, 5);
+	EXPECT_FALSE(nextChampionChoice(*gameHandler, hero));
+	EXPECT_EQ(hero->getChampionClass()->id, MARSHAL);
+}
+
+TEST_F(ChampionClassChoiceTest, SurvivesASaveBeforeAndAfterTheAnswer)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 14);
+	const auto choice = nextChampionChoice(*gameHandler, hero);
+	ASSERT_TRUE(choice);
+	auto waiting = reload(*gameHandler);
+	const auto restored = openChoice(waiting.hero);
+	ASSERT_TRUE(restored);
+	EXPECT_EQ(restored->kind, HeroChoiceKind::CHAMPION_CLASS);
+	EXPECT_EQ(restored->queryID, choice->queryID);
+	ASSERT_TRUE(answerChoice(*waiting.handler, restored, 1));
+	EXPECT_EQ(waiting.hero->getChampionClass()->id, PALADIN);
+
+	const auto rows = Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS);
+	ASSERT_TRUE(answerChoice(*gameHandler, choice, 1));
+	EXPECT_EQ(hero->getBonuses(rows)->size(), 1u);
+	const auto chosen = reload(*gameHandler);
+	ASSERT_TRUE(chosen.hero->getChampionClass());
+	EXPECT_EQ(chosen.hero->getChampionClass()->id, PALADIN);
+	EXPECT_EQ(chosen.hero->getBonuses(rows)->size(), 1u) << "loading adds no second copy";
+	EXPECT_FALSE(nextChampionChoice(*chosen.handler, chosen.hero));
+}
+
+TEST_F(ChampionClassChoiceTest, IsCarriedToTheNextScenarioWithItsPassive)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 14);
+	ASSERT_TRUE(answerChoice(*gameHandler, nextChampionChoice(*gameHandler, hero), 1));
+	CampaignState campaign;
+	const auto transferred = campaign.crossoverDeserialize(campaign.crossoverSerialize(hero), &gameState()->getMap());
+	ASSERT_TRUE(transferred);
+	ASSERT_TRUE(transferred->getChampionClass());
+	EXPECT_EQ(transferred->getChampionClass()->id, PALADIN);
+	EXPECT_EQ(transferred->getBonuses(Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS))->size(), 1u);
+}
+
+TEST_F(ChampionClassChoiceTest, AHeroPlacedAboveTheLevelChoosesOnTheFirstTurn)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare([](TinyH3M::TinyH3MBuilder & map)
+	{
+		map.hero({11, 5, 0}, HeroTypeID(HeroTypeID::decode("core:valeska")), OWNER)
+			.heroExperience(static_cast<uint32_t>(LIBRARY->heroh->reqExp(20))).heroGarrison({{CreatureID(0), 5}});
+	}));
+	auto * placed = findHeroAt({11, 5, 0});
+	ASSERT_TRUE(placed);
+	ASSERT_EQ(placed->level, 20);
+	EXPECT_FALSE(placed->getChampionClass());
+	gameHandler->onPlayerTurnStarted(OWNER);
+	const auto choice = openChoice(placed);
+	ASSERT_TRUE(choice);
+	EXPECT_EQ(choice->kind, HeroChoiceKind::CHAMPION_CLASS) << "it comes before the Skills of the earlier levels";
+	ASSERT_TRUE(answerChoice(*gameHandler, choice, 0));
+	EXPECT_EQ(shown(placed), "Marshal");
+}
+
+TEST_F(ChampionClassChoiceTest, TheComputerPrefersTheClassThatHelpsAndNamesOneForEveryHero)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	EXPECT_EQ(championClassAI::choose(*hero), 1) << "the Paladin's Health is worth something, a passive that is not built is not";
+	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	for(const auto & heroClass : LIBRARY->heroclassesh->objects)
+	{
+		hero->replaceCapturedPrimaryGrowthRules(resolveHeroRules(rules, heroClass->getId()));
+		if(!hero->getChampionClassRules())
+			continue;
+		const int choice = championClassAI::choose(*hero);
+		EXPECT_TRUE(choice == 0 || choice == 1) << heroClass->getJsonKey();
+	}
 }

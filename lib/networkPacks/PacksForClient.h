@@ -2027,6 +2027,30 @@ struct DLL_LINKAGE HeroCommandEnhancementChosen : public CPackForClient
 	}
 };
 
+/// The hero has reached the champion level. The two options follow from its rules.
+struct DLL_LINKAGE HeroChampionClassDialog : public Query
+{
+	ObjectInstanceID hero;
+	void visitTyped(ICPackVisitor & visitor) override;
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & queryID;
+		h & hero;
+	}
+};
+
+struct DLL_LINKAGE HeroChampionClassChosen : public CPackForClient
+{
+	ObjectInstanceID hero;
+	std::string championClass;
+	void visitTyped(ICPackVisitor & visitor) override;
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & hero;
+		h & championClass;
+	}
+};
+
 struct DLL_LINKAGE CommanderLevelUp : public Query
 {
 	PlayerColor player;

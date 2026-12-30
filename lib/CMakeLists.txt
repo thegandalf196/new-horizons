@@ -832,6 +832,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsLegacyPerkOffers.h
 	mapObjects/RecruitmentBasketAdmission.cpp
 	mapObjects/RecruitmentBasketAdmission.h
+	entities/hero/ChampionClasses.cpp
 	entities/hero/HeroChoices.cpp
 	entities/hero/NewHorizonsFourOfferProgression.cpp
 	entities/hero/NewHorizonsFourOfferCandidates.cpp
@@ -2220,6 +2221,7 @@ set(lib_MAIN_HEADERS
 	networkPacks/ElementalNexusPacks.h
 	networkPacks/NeutralArmyPacks.h
 	gameState/EstatesState.h
+	entities/hero/ChampionClasses.h
 	entities/hero/HeroChoices.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h

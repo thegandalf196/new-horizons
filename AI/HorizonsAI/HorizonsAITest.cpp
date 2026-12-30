@@ -1,12 +1,14 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "../../test/StdInc.h"
 #include "AdventurePlanner.h"
+#include "../ChampionClassChoice.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/AIFactory.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/CGlobalAI.h"
 #include "../../lib/callback/IClient.h"
+#include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/entities/hero/NewHorizonsMasteryRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
@@ -315,6 +317,22 @@ TEST_F(HorizonsAIController, aWaitingChoiceIsMadeBeforeTheTurnIsPlayed)
 	const auto * first = dynamic_cast<const HeroChoiceReply *>(authority.requests.front().pack.get());
 	ASSERT_TRUE(first);
 	EXPECT_EQ(first->id, QueryID(14));
+}
+
+TEST_F(HorizonsAIController, theChampionClassIsAlwaysAnswered)
+{
+	startField();
+	auto * hero = findHeroByOwner(aiPlayer);
+	ASSERT_TRUE(hero);
+	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	hero->replaceCapturedPrimaryGrowthRules(newHorizonsHeroes::resolveHeroRules(rules, hero->getHeroClassID()));
+	openChoice(*hero, QueryID(15), HeroChoiceKind::CHAMPION_CLASS);
+	authority.controller->heroChoicePending(hero);
+	ASSERT_EQ(answersTo(QueryID(15)).size(), 1u);
+	EXPECT_EQ(answersTo(QueryID(15)).front(), championClassAI::choose(*hero));
+	authority.accepts = [](const CPackForServer &) { return false; };
+	ASSERT_TRUE(authority.settle());
+	EXPECT_EQ(answersTo(QueryID(15)).back(), 0) << "a refused answer is followed by the first class";
 }
 
 TEST_F(HorizonsAIController, garrisonSwapIsOnlySentWhenTheArmiesCanMerge)

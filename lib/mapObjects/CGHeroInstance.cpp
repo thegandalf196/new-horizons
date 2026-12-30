@@ -1475,10 +1475,12 @@ int64_t CGHeroInstance::getSpellBonus(const spells::Spell * spell, int64_t base,
 
 int32_t CGHeroInstance::getElementalSpellDamageBonus(SpellDamageElement element) const
 {
+	// A row without an element counts for every damaging spell.
+	const int32_t everySpell = valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE, BonusSubtypeID());
 	if(element == SpellDamageElement::NONE)
-		return 0;
+		return everySpell;
 	const BonusSubtypeID subtype(BonusCustomSubtype(static_cast<int32_t>(element)));
-	return newHorizonsItemLimits::elementDamage(*this, subtype);
+	return everySpell + newHorizonsItemLimits::elementDamage(*this, subtype);
 }
 
 int64_t CGHeroInstance::getSpecificSpellBonus(const spells::Spell * spell, int64_t base) const
@@ -2229,6 +2231,12 @@ int32_t CGHeroInstance::getIconIndex() const
 }
 
 std::string CGHeroInstance::getClassNameTextID() const
+{
+	const auto * champion = getChampionClass();
+	return champion ? champion->nameTextID : getBaseClassNameTextID();
+}
+
+std::string CGHeroInstance::getBaseClassNameTextID() const
 {
 	if (isCampaignGem())
 		return "core.genrltxt.735";

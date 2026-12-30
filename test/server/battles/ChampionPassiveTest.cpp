@@ -1,0 +1,369 @@
+/* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
+#include "StdInc.h"
+#include "ReworkedArtifactFixture.h"
+
+#include "../../../lib/GameLibrary.h"
+#include "../../../lib/GameSettings.h"
+#include "../../../lib/battle/resistance/ResistanceCollect.h"
+#include "../../../lib/entities/hero/CHeroClass.h"
+#include "../../../lib/entities/hero/CHeroClassHandler.h"
+#include "../../../lib/entities/hero/ChampionClasses.h"
+#include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/spells/MagicHitForCast.h"
+#include "../../../lib/texts/CGeneralTextHandler.h"
+
+#include <cstdlib>
+
+/// Every passive of a champion class that the game has changes the number that its text names.
+
+namespace
+{
+using namespace newHorizonsHeroes;
+
+JsonNode heroRules()
+{
+	return JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
+}
+
+struct Champion
+{
+	HeroClassID heroClass;
+	int level = 0;
+	ChampionClass definition;
+};
+
+/// All champion classes by id, as heroes get them.
+std::map<std::string, Champion> champions()
+{
+	std::map<std::string, Champion> result;
+	const auto rules = heroRules();
+	for(const auto & heroClass : LIBRARY->heroclassesh->objects)
+		if(const auto pair = championClassRules(resolveHeroRules(rules, heroClass->getId())["championClasses"]))
+			for(const auto & entry : pair->classes)
+				result[entry.id] = {heroClass->getId(), pair->level, entry};
+	return result;
+}
+}
+
+class ChampionPassiveTest : public ReworkedArtifactFixture
+{
+protected:
+	const CStack * swordsman = nullptr;
+	const CStack * archer = nullptr;
+	const CStack * skeleton = nullptr;
+	const CStack * enemySwordsman = nullptr;
+
+	void mapLoaded(CMap * loaded) override
+	{
+		ReworkedArtifactFixture::mapLoaded(loaded);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroRules());
+	}
+
+	/// The attacking hero gets the base class whose champion is asked for, and no champion class yet.
+	void prepare(const std::string & id)
+	{
+		startGame();
+		const auto known = champions();
+		ASSERT_TRUE(known.contains(id));
+		attackerSideHero->replaceCapturedPrimaryGrowthRules(resolveHeroRules(heroRules(), known.at(id).heroClass));
+		startBattle();
+		swordsman = own("core:swordsman");
+		archer = own("core:archer", 1);
+		skeleton = own("core:skeleton", 2);
+		enemySwordsman = enemy("core:swordsman");
+	}
+
+	void choose(const std::string & id) { attackerSideHero->restoreChampionClass(id); battle()->nodeHasChanged(); }
+
+	/// The number without and with the champion class.
+	template<typename Measure> std::pair<double, double> compare(const std::string & id, const Measure & measure)
+	{
+		choose("");
+		const double before = measure();
+		choose(id);
+		return {before, measure()};
+	}
+
+	template<typename Measure> void expectAdded(const std::string & id, const Measure & measure, double added, const char * what)
+	{
+		const auto [before, after] = compare(id, measure);
+		EXPECT_NEAR(after - before, added, 0.001) << id << ": " << what;
+	}
+
+	template<typename Measure> void expectPercent(const std::string & id, const Measure & measure, double percent, const char * what, double tolerance = 0.6)
+	{
+		const auto [before, after] = compare(id, measure);
+		ASSERT_GT(before, 0) << id << ": " << what;
+		EXPECT_NEAR(100 * after / before - 100, percent, tolerance) << id << ": " << what;
+	}
+
+	auto dealt(const CStack * attacker, const CStack * target, bool ranged = false)
+	{
+		return [this, attacker, target, ranged] { return damage(attacker, target, ranged); };
+	}
+
+	auto spellDealt(const char * spell, const CStack * target)
+	{
+		return [this, spell, target] { return spellDamage(spell, attackerSideHero, target); };
+	}
+
+	auto cost(const char * spell, const CGHeroInstance * hero)
+	{
+		return [this, spell, hero] { return battle()->battleGetSpellCost(SpellID(SpellID::decode(spell)).toSpell(), hero); };
+	}
+
+	auto rounds(const char * spell, const CStack * target)
+	{
+		return [this, spell, target]
+		{
+			spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::decode(spell)).toSpell());
+			return parameters.mechanicsForTarget({spells::Destination(target)})->getEffectDuration();
+		};
+	}
+
+	/// Health that a healing spell of the hero gives back, as its effect applies it.
+	auto healed(const char * spell)
+	{
+		return [this, spell]
+		{
+			spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::decode(spell)).toSpell());
+			const auto mechanics = parameters.mechanicsForTarget({spells::Destination(swordsman)});
+			return mechanics->applySpellBonus(mechanics->getRecipientEffectValue(swordsman), swordsman);
+		};
+	}
+
+	/// Magic Resistance that a damaging spell of the hero meets, in points.
+	auto resisted(const CGHeroInstance * caster, const CStack * target)
+	{
+		return [this, caster, target]
+		{
+			const auto hit = resistance::magicHitFor(*battle(), *SpellID(SpellID::FIREBALL).toSpell(), caster, spells::Mode::HERO, *target);
+			return hit ? hit->usedBasisPoints / 100.0 : -1;
+		};
+	}
+
+	void takesLess(const std::string & id, const CStack * victim, double melee, double ranged, double magic)
+	{
+		const auto * shooter = enemy("core:archer", 1);
+		expectPercent(id, dealt(enemySwordsman, victim), -melee, "melee damage taken");
+		expectPercent(id, dealt(shooter, victim, true), -ranged, "ranged damage taken");
+		expectAdded(id, resisted(defenderSideHero, victim), magic, "Magic Resistance against a spell");
+	}
+};
+
+class ChampionPassives : public ChampionPassiveTest, public testing::WithParamInterface<const char *>
+{
+public:
+	using Check = std::function<void(ChampionPassives &, const std::string &)>;
+	static const std::map<std::string, Check> & checks();
+};
+
+const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks()
+{
+	static const std::map<std::string, Check> result{
+		{"paladin", [](auto & t, const auto & id)
+		{
+			const int health = t.swordsman->creatureId().toCreature()->getBaseHitPoints();
+			ASSERT_GE(health, 7);
+			t.expectAdded(id, [&] { return t.swordsman->getMaxHealth(); }, health * 15 / 100, "15% Health, rounded down");
+			t.expectAdded(id, [&] { return t.enemySwordsman->getMaxHealth(); }, 0, "Health of the enemy");
+		}},
+		{"hierophant", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.healed("core:cure"), 50, "Cure, rounded down", 2.5);
+			t.expectPercent(id, t.healed("core:resurrection"), 50, "Resurrection");
+		}},
+		{"inquisitor", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.cost("core:meteorShower", t.defenderSideHero), 30, "Mana that the enemy pays", 5);
+			t.expectAdded(id, t.cost("core:meteorShower", t.attackerSideHero), 0, "Mana that the hero pays");
+			t.takesLess(id, t.swordsman, 0, 0, 10);
+		}},
+		{"bowmaster", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 25, "ranged damage");
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "melee damage");
+		}},
+		{"wayfinder", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, [&] { return t.attackerSideHero->movementPointsLimit(); }, 15, "Movement", 1.5);
+			t.expectAdded(id, [&] { return t.swordsman->getMovementRange(); }, 1, "Speed");
+		}},
+		{"warmonger", [](auto & t, const auto & id)
+		{
+			t.expectAdded(id, [&] { return t.swordsman->getMinDamage(false); }, 1, "minimum damage");
+			t.expectAdded(id, [&] { return t.archer->getMaxDamage(true); }, 1, "maximum damage");
+		}},
+		{"fireLord", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.spellDealt("core:fireball", t.enemySwordsman), 30, "Fire");
+			t.expectPercent(id, t.spellDealt("core:lightningBolt", t.enemySwordsman), 0, "Air");
+		}},
+		{"occultist", [](auto & t, const auto & id)
+		{
+			for(const char * spell : {"core:curse", "core:slow", "core:sorrow", "core:weakness"})
+				t.expectAdded(id, t.rounds(spell, t.enemySwordsman), 2, spell);
+			t.expectAdded(id, t.rounds("core:haste", t.swordsman), 0, "helpful spells");
+		}},
+		{"dreadlord", [](auto & t, const auto & id)
+		{
+			t.expectAdded(id, [&] { return t.enemySwordsman->moraleVal(); }, -4, "Morale of the enemy");
+			t.expectAdded(id, [&] { return t.swordsman->moraleVal(); }, 0, "own Morale");
+		}},
+		{"revenant", [](auto & t, const auto & id)
+		{
+			t.takesLess(id, t.skeleton, 10, 10, 10);
+			t.takesLess(id, t.swordsman, 0, 0, 0);
+		}},
+		{"deathweaver", [](auto & t, const auto & id)
+		{
+			const auto * warrior = t.own("core:skeletonWarrior", 3);
+			const auto * zombie = t.own("core:walkingDead", 4);
+			for(const auto * stack : {t.skeleton, warrior})
+			{
+				t.expectPercent(id, t.dealt(stack, t.enemySwordsman), 20, "Skeleton damage");
+				t.expectAdded(id, [&] { return stack->getMaxHealth(); }, 1, "20% of 6 Health, rounded down");
+			}
+			t.expectPercent(id, t.dealt(zombie, t.enemySwordsman), 0, "damage of other undead");
+			t.expectAdded(id, [&] { return zombie->getMaxHealth(); }, 0, "Health of other undead");
+		}},
+		{"conqueror", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 25, "melee damage");
+			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 0, "ranged damage");
+		}},
+		{"taskmaster", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 10, "melee damage");
+			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 10, "ranged damage");
+			t.takesLess(id, t.swordsman, 10, 10, 10);
+		}},
+		{"sorcerer", [](auto & t, const auto & id)
+		{
+			for(const char * spell : {"core:fireball", "core:lightningBolt", "core:magicArrow", "core:implosion"})
+				t.expectPercent(id, t.spellDealt(spell, t.enemySwordsman), 20, spell);
+		}},
+		{"spellbreaker", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.spellDealt("core:fireball", t.enemySwordsman), 5, "spell damage");
+			auto * warded = t.enemy("core:swordsman", 2);
+			warded->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::RESISTANCE, BonusSource::OTHER, 4000,
+				BonusSourceID(), resistance::subtypeFor(resistance::Kind::MAGIC)));
+			t.expectAdded(id, t.resisted(t.attackerSideHero, warded), -20, "Magic Resistance that the spell meets");
+		}},
+		{"khan", [](auto & t, const auto & id)
+		{
+			t.expectAdded(id, [&] { return t.swordsman->moraleVal(); }, 4, "Morale");
+			t.expectAdded(id, [&] { return t.enemySwordsman->moraleVal(); }, 0, "Morale of the enemy");
+		}},
+		{"spiritwalker", [](auto & t, const auto & id)
+		{
+			t.expectPercent(id, t.cost("core:meteorShower", t.attackerSideHero), -30, "Mana", 5);
+			t.expectAdded(id, t.cost("core:meteorShower", t.defenderSideHero), 0, "Mana of the enemy");
+		}},
+		{"ironhide", [](auto & t, const auto & id) { t.takesLess(id, t.swordsman, 10, 10, 0); }},
+		{"riftwalker", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			const auto speed = [&] { return t.swordsman->getMovementRange(); };
+			const auto initiative = [&] { return t.swordsman->getInitiative(); };
+			t.expectAdded(id, speed, 2, "Speed in the first round");
+			t.expectAdded(id, initiative, 2, "Initiative in the first round");
+			t.expectAdded(id, [&] { return t.enemySwordsman->getMovementRange(); }, 0, "Speed of the enemy");
+			t.endRound();
+			t.expectAdded(id, speed, 0, "Speed in the second round");
+			t.expectAdded(id, initiative, 0, "Initiative in the second round");
+		}},
+		{"elementalLord", [](auto & t, const auto & id)
+		{
+			// More Attack than the target's Defense shares one additive pool with the class, so the target has more Defense.
+			auto * wall = t.enemy("core:swordsman", 2);
+			wall->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::PRIMARY_SKILL, BonusSource::OTHER, 200,
+				BonusSourceID(), BonusSubtypeID(PrimarySkill::DEFENSE)));
+			for(const char * creature : {"core:airElemental", "core:stormElemental", "core:waterElemental", "core:iceElemental",
+				"core:fireElemental", "core:energyElemental", "core:earthElemental", "core:magmaElemental", "core:psychicElemental", "core:magicElemental"})
+			{
+				auto * stack = t.own(creature, 3);
+				t.expectPercent(id, t.dealt(stack, wall), 20, creature, 1);
+				t.battle()->removeUnit(stack->unitId());
+			}
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "damage of other creatures");
+		}},
+	};
+	return result;
+}
+
+TEST_P(ChampionPassives, ChangesTheNumberItNames)
+{
+	const std::string id = std::string("new-horizons:") + GetParam();
+	ASSERT_NO_FATAL_FAILURE(prepare(id));
+	checks().at(GetParam())(*this, id);
+}
+
+INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
+	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
+	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord"),
+	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
+
+/// A passive is either on the list of the rules or has a check above, never both and never neither.
+TEST(ChampionClassRulesTest, EveryPassiveIsCheckedOrListedAsNotImplemented)
+{
+	const auto known = champions();
+	EXPECT_EQ(known.size(), 36u);
+	for(const auto & [id, champion] : known)
+	{
+		const auto checked = ChampionPassives::checks().contains(id.substr(id.find(':') + 1));
+		EXPECT_EQ(champion.definition.implemented, checked) << id;
+		EXPECT_EQ(champion.level, 15) << id;
+	}
+}
+
+/// Set NH_REQUIRE_CHAMPION_PASSIVES to see which passives are still missing.
+TEST(ChampionClassRulesTest, NoPassiveIsMissingWhenAllAreRequired)
+{
+	if(!std::getenv("NH_REQUIRE_CHAMPION_PASSIVES"))
+		GTEST_SKIP() << "Runs only with NH_REQUIRE_CHAMPION_PASSIVES";
+	std::string missing;
+	for(const auto & [id, champion] : champions())
+		if(!champion.definition.implemented)
+			missing += "\n" + id;
+	EXPECT_TRUE(missing.empty()) << "Champion classes without their passive:" << missing;
+}
+
+TEST(ChampionClassRulesTest, TheTextsExistAndNameTheAmountsOfTheRules)
+{
+	const auto & texts = *LIBRARY->generaltexth;
+	std::set<std::string> names;
+	for(const auto & [id, champion] : champions())
+	{
+		const auto name = texts.translate(champion.definition.nameTextID);
+		EXPECT_NE(name, champion.definition.nameTextID) << id;
+		EXPECT_TRUE(names.insert(name).second) << name;
+		const auto text = champion.definition.description().toString(&texts);
+		EXPECT_NE(text, champion.definition.descriptionTextID) << id;
+		// Every "%amount%" is filled in, so only the percent signs of the text itself remain.
+		for(auto at = text.find('%'); at != std::string::npos; at = text.find('%', at + 1))
+			EXPECT_TRUE(at > 0 && std::isdigit(static_cast<unsigned char>(text[at - 1]))) << id << ": " << text;
+		const auto note = texts.translate("new-horizons.championClass.notImplemented");
+		EXPECT_EQ(text.find(note) == std::string::npos, champion.definition.implemented) << id;
+	}
+}
+
+TEST(ChampionClassRulesTest, InvalidRulesAreRefused)
+{
+	const auto valid = heroRules()["championClasses"];
+	EXPECT_NO_THROW(validateChampionClasses(valid, true));
+	const auto refused = [&valid](const std::function<void(JsonNode &)> & change)
+	{
+		auto rules = valid;
+		change(rules);
+		EXPECT_THROW(validateChampionClasses(rules, true), std::runtime_error);
+	};
+	refused([](JsonNode & rules) { rules["classes"].Struct().erase("core:knight"); });
+	refused([](JsonNode & rules) { rules["classes"]["core:knight"].Vector().pop_back(); });
+	refused([](JsonNode & rules) { rules["classes"]["core:knight"].Vector()[1] = rules["classes"]["core:knight"].Vector()[0]; });
+	refused([](JsonNode & rules) { rules["level"].Integer() = 0; });
+	refused([](JsonNode & rules) { rules["notImplemented"].Vector().emplace_back("new-horizons:paladin"); });
+	refused([](JsonNode & rules) { rules["notImplemented"].Vector().emplace_back("new-horizons:nobody"); });
+}

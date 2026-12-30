@@ -45,6 +45,21 @@ void GameStatePackVisitor::visitHeroCommandEnhancementDialog(HeroCommandEnhancem
 	newHorizonsHeroes::openDerivedChoice(gs.getHero(pack.offer.hero), HeroChoiceKind::COMMAND_ENHANCEMENT, pack.queryID);
 }
 
+void GameStatePackVisitor::visitHeroChampionClassDialog(HeroChampionClassDialog & pack)
+{
+	newHorizonsHeroes::openDerivedChoice(gs.getHero(pack.hero), HeroChoiceKind::CHAMPION_CLASS, pack.queryID);
+}
+
+void GameStatePackVisitor::visitHeroChampionClassChosen(HeroChampionClassChosen & pack)
+{
+	auto * hero = gs.getHero(pack.hero);
+	if(!hero)
+		throw std::runtime_error("Champion class for a missing hero");
+	hero->chooseChampionClass(pack.championClass);
+	// Movement, Spell Points and army abilities may follow from the passive.
+	spellPointHeroes.insert(pack.hero);
+}
+
 void GameStatePackVisitor::visitHeroPerkChosen(HeroPerkChosen & pack)
 {
 	auto * hero = gs.getHero(pack.hero);

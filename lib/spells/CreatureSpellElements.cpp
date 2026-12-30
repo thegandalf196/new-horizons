@@ -11,6 +11,8 @@ namespace spells
 {
 bool castsDamageOfElement(const IBonusBearer & creature, SpellDamageElement element)
 {
+	if(element == SpellDamageElement::NONE)
+		return false;
 	static const CSelector casts = Selector::type()(BonusType::SPELLCASTER)
 		.Or(Selector::type()(BonusType::SPELL_AFTER_ATTACK));
 	for(const auto abilities = creature.getBonuses(casts); const auto & ability : *abilities)

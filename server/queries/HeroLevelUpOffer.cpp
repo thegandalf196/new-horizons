@@ -94,6 +94,9 @@ bool newHorizonsLevelUp::isValidOption(const CGameHandler & handler, const CGHer
 			return offer && command && newHorizonsHeroes::validCommandEnhancementReply(*offer, hero.id, hero.getOwner(),
 				offer->milestone, option, hero.getCommandState(), hero.getArmyCommandRules(), command->effective());
 		}
+		case HeroChoiceKind::CHAMPION_CLASS:
+			return hero.canChooseChampionClass() && option >= 0
+				&& static_cast<size_t>(option) < hero.getChampionClassRules()->classes.size();
 		case HeroChoiceKind::COMMANDER:
 			return hero.getCommander() && option >= 0 && static_cast<size_t>(option) < current->commanderSkills.size();
 		default:

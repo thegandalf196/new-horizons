@@ -100,6 +100,14 @@ inline bool answerChoice(CGameHandler & handler, const std::shared_ptr<OpenHeroC
 	return choice && handler.heroChoiceReply(choiceReply(*choice, option));
 }
 
+/// Takes the first champion class when the hero is asked for one, for tests about something else.
+inline void answerChampionClass(CGameHandler & handler, const CGHeroInstance * hero)
+{
+	const auto choice = openChoice(hero);
+	if(choice && choice->kind == HeroChoiceKind::CHAMPION_CLASS && !answerChoice(handler, choice, 0))
+		throw std::runtime_error("The champion class was not accepted");
+}
+
 /// Fixtures that only need to clear a hero level-up must answer with a reply
 /// the authority accepts. Under four-offer progression reply 0 is the upgrade
 /// slot, which is empty whenever no owned Skill can advance (for example a

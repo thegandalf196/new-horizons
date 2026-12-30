@@ -83,6 +83,14 @@ bool CGameHandler::openNextHeroChoice(const CGHeroInstance * hero)
 		sendAndApply(dialog);
 		return true;
 	}
+	if(hero->canChooseChampionClass())
+	{
+		HeroChampionClassDialog dialog;
+		dialog.hero = hero->id;
+		dialog.queryID = ++QID;
+		sendAndApply(dialog);
+		return true;
+	}
 	if(openHeroMastery(hero))
 		return true;
 	if(!hero->getChoices().levels.empty())
@@ -188,6 +196,7 @@ void CGameHandler::refreshHeroChoice(const CGHeroInstance * hero)
 			withdrawHeroChoice(hero);
 		return;
 	case HeroChoiceKind::COMMAND_ENHANCEMENT:
+	case HeroChoiceKind::CHAMPION_CLASS:
 		if(!newHorizonsLevelUp::isValidOption(*this, *hero, 0))
 			withdrawHeroChoice(hero);
 		return;
@@ -292,6 +301,11 @@ bool CGameHandler::heroChoiceReply(const HeroChoiceReply & reply)
 	}
 	if(!reply.option)
 	{
+		if(hero->getChoices().current->kind == HeroChoiceKind::CHAMPION_CLASS)
+		{
+			complain("The champion class cannot be put off!");
+			return false;
+		}
 		if(!hero->getChoices().current->postponed)
 		{
 			auto update = choiceUpdate(hero, HeroChoiceUpdate::Action::POSTPONED);
@@ -351,6 +365,14 @@ void CGameHandler::applyHeroChoice(const CGHeroInstance * hero, int32_t option)
 			chosen.offer = newHorizonsHeroes::prepareCommandEnhancementOffer(hero->id, hero->getOwner(),
 				hero->getCommandState(), hero->getArmyCommandRules()).value();
 			chosen.choice = option;
+			sendAndApply(chosen);
+			break;
+		}
+		case HeroChoiceKind::CHAMPION_CLASS:
+		{
+			HeroChampionClassChosen chosen;
+			chosen.hero = hero->id;
+			chosen.championClass = hero->getChampionClassRules()->classes.at(option).id;
 			sendAndApply(chosen);
 			break;
 		}

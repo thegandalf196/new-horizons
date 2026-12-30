@@ -17,7 +17,8 @@ enum class HeroChoiceKind : uint8_t
 	REQUIRED_PERK, ///< a perk tier the older captured rules owe for a Skill rank
 	MASTERY, ///< the options are in the hero's MasteryState
 	COMMAND_ENHANCEMENT, ///< the options follow from the hero's CommandState
-	COMMANDER
+	COMMANDER,
+	CHAMPION_CLASS ///< the options are the two champion classes of the hero's rules; cannot be put off
 };
 
 /// A level whose attributes are applied and whose choice has not been opened yet.

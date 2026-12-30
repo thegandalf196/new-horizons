@@ -29,7 +29,7 @@ struct HeroClassOdds
 	bool attributeIsDrawn = true;
 	std::vector<newHorizonsHeroes::ClassSkillOdd> skills;
 
-	/// The class the hero has now.
+	/// The base class of the hero: champion classes change neither the attributes nor the Skills.
 	static HeroClassOdds ofHero(const CGHeroInstance & hero);
 };
 
@@ -39,8 +39,15 @@ class HeroClassOddsWindow : public CWindowObject
 	const CGHeroInstance & hero;
 	std::vector<std::shared_ptr<CIntObject>> elements;
 
-	/// The slots at the top; a slot without a class stays an empty frame.
-	void addClassSlots(const std::vector<HeroClassOdds> & classes, size_t shown);
+	/// Which champion classes have their passive written out below the slots.
+	enum class ChampionTexts { BOTH, CHOSEN, NONE };
+
+	/// The slots at the top: the hero's class and the two champion classes. A slot without a class stays an empty frame.
+	void addClassSlots(const HeroClassOdds & odds);
+	/// What the champion classes give, in full words. Returns the height at which the next part starts.
+	int addChampionTexts(int top, bool chosenOnly);
+	/// Builds everything below the background and returns the height of the window.
+	int build(const HeroClassOdds & odds, ChampionTexts texts);
 	/// Both return the height at which the next part starts.
 	int addAttributes(const HeroClassOdds & odds, int top);
 	int addSkills(const HeroClassOdds & odds, int top);
@@ -50,7 +57,7 @@ public:
 	explicit HeroClassOddsWindow(const CGHeroInstance & hero);
 };
 
-/// The class line of a hero panel: a left click opens HeroClassOddsWindow.
+/// The class line of a hero panel: a left click opens HeroClassOddsWindow, a right click shows it as a popup.
 class HeroClassNameArea : public CHoverableArea
 {
 	const CGHeroInstance * hero = nullptr;
@@ -60,4 +67,5 @@ public:
 	/// Covers the centred label that shows the hero's class.
 	void setHero(const CGHeroInstance & hero, CLabel & classLine);
 	void clickPressed(const Point & cursorPosition) override;
+	void showPopupWindow(const Point & cursorPosition) override;
 };

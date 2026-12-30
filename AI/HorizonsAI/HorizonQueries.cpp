@@ -4,6 +4,7 @@
 #include "Artifacts.h"
 #include "Reinforcements.h"
 #include "RewardRows.h"
+#include "../ChampionClassChoice.h"
 #include "../CommandEnhancementChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/battle/BattleAction.h"
@@ -220,6 +221,11 @@ void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhan
 	}
 	const int last = std::max(0,static_cast<int>(offer.options.size()) - 1);
 	choose(offer.hero,id,std::clamp(choice,0,last));
+}
+
+void HorizonsAI::heroGotChampionClass(const CGHeroInstance * hero, QueryID id)
+{
+	choose(hero->id, id, championClassAI::choose(*hero));
 }
 
 void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::vector<SecondarySkill> & skills,
