@@ -119,8 +119,9 @@ double spellShare(const OrderQuestion & question, const HeroOrderState & record)
 }
 
 /// What our army does to the enemy less what it suffers over the stance's life. Only differences between
-/// two stances mean anything. NONE is an army without a stance.
-double overItsLife(const OrderQuestion & question, HeroCommand stance)
+/// two stances mean anything. NONE is an army without a stance. `heroSpells` holds the enemy hero's spell
+/// of this round and of a later one.
+double overItsLife(const OrderQuestion & question, HeroCommand stance, const std::array<double, 2> & heroSpells)
 {
 	struct Blow
 	{
@@ -131,24 +132,32 @@ double overItsLife(const OrderQuestion & question, HeroCommand stance)
 	double chance = 1.0;
 	double spell = 0;
 	std::vector<Blow> blows;
+	std::vector<HeroOrderAnchor> anchors;
 	for(int ahead = 0; ahead < ROUNDS; ++ahead, chance *= question.outlook.persistence())
 	{
 		if(ahead <= SETTLED_ROUND)
 		{
-			spell = expectedHeroSpell(question, ahead == 0);
+			spell = heroSpells[ahead == 0 ? 0 : 1];
 			std::vector<HeroOrderState> orders;
+			// The records of two later rounds differ only in who still stands on its hex.
+			bool sameAsBefore = ahead > 1;
 			if(stance != HeroCommand::NONE)
 			{
 				auto record = recordOf(question, stance, ahead);
 				spell *= spellShare(question, record);
+				sameAsBefore = sameAsBefore && record.anchors == anchors;
+				anchors = record.anchors;
 				orders = ahead == 0 ? ordersWith(question.battle, question.side, std::move(record)) : std::vector{std::move(record)};
 			}
-			const OrdersView view(question.battle, question.side, std::move(orders));
-			blows.clear();
-			for(const auto & stack : question.outlook.stacks())
-				if(stack.prey && stack.output > 0)
-					blows.push_back({&stack, (stack.mine ? 1.0 : -1.0)
-						* (harm(question, view, stack) - expectedAnswer(question, view, stack))});
+			if(!sameAsBefore)
+			{
+				const OrdersView view(question.battle, question.side, std::move(orders));
+				blows.clear();
+				for(const auto & stack : question.outlook.stacks())
+					if(stack.prey && stack.output > 0)
+						blows.push_back({&stack, (stack.mine ? 1.0 : -1.0)
+							* (harm(question, view, stack) - expectedAnswer(question, view, stack))});
+			}
 		}
 		double round = -spell;
 		for(const auto & blow : blows)
@@ -276,9 +285,10 @@ std::vector<std::pair<HeroCommand, double>> stanceForecasts(const OrderQuestion 
 			result.emplace_back(stance, 0.0);
 	if(result.empty())
 		return result;
-	const double present = overItsLife(question, question.battle.battleGetStance(question.side));
+	const std::array heroSpells{expectedHeroSpell(question, true), expectedHeroSpell(question, false)};
+	const double present = overItsLife(question, question.battle.battleGetStance(question.side), heroSpells);
 	for(auto & [stance, worth] : result)
-		worth = overItsLife(question, stance) - present;
+		worth = overItsLife(question, stance, heroSpells) - present;
 	return result;
 }
 }
