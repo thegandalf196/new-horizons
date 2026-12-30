@@ -20,6 +20,7 @@
 #include "../../lib/serializer/JsonSerializer.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../server/CGameHandler.h"
+#include "../../server/processors/PlayerMessageProcessor.h"
 #include <cmath>
 #include <numeric>
 
@@ -239,6 +240,23 @@ TEST_F(PlacedExperienceTest, AnOwnedHeroTakesThePointsOfItsLevelsAtTheStart)
 	EXPECT_EQ(attributesAfterStart("core:orrin", 12, 9), knight) << "the same start gives the same hero";
 	asJsonMap = false;
 	EXPECT_EQ(attributesAfterStart("core:orrin", 12, 0), knight) << "the format of the map does not matter";
+}
+
+/// A map event, a script and the experience cheats all give experience through one function.
+TEST_F(PlacedExperienceTest, GivenExperienceAndTheLevelCheatGiveAPointForEachLevel)
+{
+	auto * hero = prepare("core:orrin");
+	ASSERT_NE(hero, nullptr);
+	GameHandlerTestServer server(gameState());
+	CGameHandler handler(server, gameState());
+	const auto needed = [](int level) { return LIBRARY->heroh->reqExp(level); };
+	handler.giveExperience(hero, needed(6) - hero->exp);
+	EXPECT_EQ(hero->level, 6u);
+	EXPECT_EQ(total(own(*hero)), 6 + 5);
+	gameState()->getStartInfo()->extraOptionsInfo.cheatsAllowed = true;
+	handler.playerMessages->playerMessage(PlayerColor(0), "vcmilevel 4", hero->id);
+	EXPECT_EQ(hero->level, 10u);
+	EXPECT_EQ(total(own(*hero)), 6 + 9);
 }
 
 TEST_F(PlacedExperienceTest, ASpecialtyByLevelsCountsThem)
