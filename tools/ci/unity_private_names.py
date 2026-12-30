@@ -345,7 +345,10 @@ def directive_collisions(batch_sources, root):
         for scope, kind, nominated, _, line in scan_source(source):
             resolved = nominated_members(source, scope, nominated, root) if kind == 'using' else None
             if resolved:
-                directives.append((source, line, nominated) + resolved)
+                lookup, namespace, members = resolved
+                # Nested namespaces need to know where a name is used; CI/check_unity_name_clashes.py compares them.
+                members = [member for member in members if member[2] != 'namespace']
+                directives.append((source, line, nominated, lookup, namespace, members))
     for index, (source, line, nominated, lookup, namespace, members) in enumerate(directives):
         using = (source, line, f'using namespace {nominated}', None)
         rivals = [(other, entry_line, kind, signature, name) for other in batch_sources if other != source

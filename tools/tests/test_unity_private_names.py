@@ -169,6 +169,11 @@ class UnityPrivateNamesTest(unittest.TestCase):
         self.assertEqual(self.collide(source % 'other::read', directive, headers),
             {('rules via using namespace rules::detail', 'read')})
 
+    def test_a_nested_namespace_that_a_directive_offers_is_left_to_the_whole_target_check(self):
+        headers = {'Spells.h': 'namespace spells\n{\nnamespace effects\n{\nint cast();\n}\nint mana();\n}\n'}
+        directive = '#include "Spells.h"\nnamespace test\n{\nusing namespace ::spells;\n}\n'
+        self.assertEqual(self.collide('namespace\n{\nint effects(int bonus) { return bonus; }\n}\n', directive, headers), set())
+
     def test_generic_lambda_calling_a_capture_named_like_a_private_function(self):
         ledger = '''
             void MarkerLedger::endAction(const std::function<bool(uint32_t)> & markerFollowUpPending)
