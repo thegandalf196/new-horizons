@@ -4,7 +4,8 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsOrderPresentation.h"
-#include "../GameInstance.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/texts/MetaString.h"
 
 namespace newHorizonsOrderPresentation
@@ -37,7 +38,7 @@ std::string ironDisciplineLine(const heroCommands::CommandValues & values)
 		return {};
 	auto result = MetaString::createFromTextID("new-horizons.combat.orders.holdTheLine.ironDiscipline");
 	result.replaceRawString(percentWithTenths(values.magicResistanceBasisPoints));
-	return result.toString(&GAME->translator());
+	return result.toString(LIBRARY->generaltexth.get());
 }
 }
 
@@ -54,7 +55,7 @@ AnimationPath icon(HeroCommand command)
 
 std::string text(const std::string & name)
 {
-	return MetaString::createFromTextID("new-horizons.combat.orders." + name).toString(&GAME->translator());
+	return MetaString::createFromTextID("new-horizons.combat.orders." + name).toString(LIBRARY->generaltexth.get());
 }
 
 std::string text(HeroCommand command, const std::string & part, const heroCommands::CommandValues & values)
@@ -62,7 +63,7 @@ std::string text(HeroCommand command, const std::string & part, const heroComman
 	auto result = MetaString::createFromTextID("new-horizons.combat.orders." + heroCommands::key(command) + "." + part);
 	result.replaceNumber(values.percent);
 	result.replaceNumber(values.pricePercent);
-	return result.toString(&GAME->translator());
+	return result.toString(LIBRARY->generaltexth.get());
 }
 
 std::string name(HeroCommand command)

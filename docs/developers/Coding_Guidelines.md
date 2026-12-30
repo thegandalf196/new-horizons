@@ -935,6 +935,9 @@ const std::string identity = hero.getHeroType()->getJsonKey();
   does not.
 - Do not keep iterators, references or pointers into a container across calls
   that may modify it (adding or removing bonuses, stacks or objects).
+- Do not use `^` or `$` in a `std::regex` on text that can hold line breaks. With
+  MSVC they also match at every line break, with GCC only at the ends of the
+  text. This garbled the help of one stance in every Windows game.
 - Do not rely on evaluation order between function arguments (MSVC and GCC
   differ), on uninitialized values, on signed overflow, or on the order of
   static initialization across translation units.

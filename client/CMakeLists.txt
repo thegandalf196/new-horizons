@@ -672,6 +672,7 @@ set(vcmiclientcommon_HEADERS
 	render/ColorFilter.h
 	render/RememberedLandTone.h
 	render/Colors.h
+	render/TextColorTag.h
 	render/EFont.h
 	render/Graphics.h
 	render/ICacheableAsset.h

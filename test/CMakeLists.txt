@@ -693,6 +693,7 @@ set(test_SRCS
 		server/battles/NewHorizonsStunLifetimeTest.cpp
 		client/PoisonPresentationTest.cpp
 		client/StancesAndOrdersTextsTest.cpp
+		../client/battle/NewHorizonsOrderPresentation.cpp
 		client/ThunarRangedPresentationTest.cpp
 		client/StormHeraldRangedPresentationTest.cpp
 		server/battles/StoneboundPeriodicDamageTest.cpp

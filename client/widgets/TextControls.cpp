@@ -25,6 +25,7 @@
 #include "render/Graphics.h"
 #include "render/IFont.h"
 #include "render/IRenderHandler.h"
+#include "render/TextColorTag.h"
 
 #include "../../lib/texts/TextOperations.h"
 
@@ -206,20 +207,16 @@ int CTextContainer::getDelimitersWidth(EFonts font, std::string text)
 	//We should count delimiters length from string to correct centering later.
 	delimitersWidth *= f->getStringWidth(delimiters)/2;
 
-	std::smatch match;
-	std::regex expr("\\{(.*?)\\|");
-	std::string::const_iterator searchStart( text.cbegin() );
-	while(std::regex_search(searchStart, text.cend(), match, expr))
+	for(size_t brace = text.find('{'); brace != std::string::npos; brace = text.find('{', brace + 1))
 	{
-		std::string colorText = match[1].str();
-		if(colorText == "yellowBold" || Colors::parseColor(colorText))
-		{
-			delimitersWidth += f->getStringWidth(colorText + "|");
-			// The second native-pixel pass extends a nonempty bold span by one pixel.
-			if(colorText == "yellowBold" && match.suffix().first != text.cend() && *match.suffix().first != '}')
-				--delimitersWidth;
-		}
-		searchStart = match.suffix().first;
+		const std::string colorText = textColorTag::at(text, brace);
+		if(colorText != "yellowBold" && !Colors::parseColor(colorText))
+			continue;
+		delimitersWidth += f->getStringWidth(colorText + "|");
+		// The second native-pixel pass extends a nonempty bold span by one pixel.
+		const size_t enclosed = brace + colorText.size() + 2;
+		if(colorText == "yellowBold" && enclosed < text.size() && text[enclosed] != '}')
+			--delimitersWidth;
 	}
 
 	return delimitersWidth;
