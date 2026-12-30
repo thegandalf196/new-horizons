@@ -4,6 +4,7 @@
 #include "SecondWindFormationFixture.h"
 #include "../../../lib/battle/NewHorizonsWarfare.h"
 #include "../../../lib/battle/OrderFormation.h"
+#include "../../../lib/battle/HeroCommandCoefficient.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsDivineMandate.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -98,6 +99,49 @@ TEST_F(NewHorizonsWarfareTest, BattlePlanIsCapturedOnlyOnFirstAcceptedIssue)
 	advanceRound();
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE)->battlePlanEfficiencyBonusPercent, 0);
+}
+
+/// Terek's specialty adds a point of each attribute every 10 levels. The Orders that count the hero's Attack
+/// and Defense from a list of bonuses must use the attributes that the hero shows.
+TEST_F(NewHorizonsWarfareTest, OrdersCountTheAttributesOfASpecialtyByLevels)
+{
+	startGame();
+	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:terek")));
+	attackerSideHero->level = 20;
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 7, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 7, ChangeValueMode::ABSOLUTE);
+	const int attack = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
+	const int defense = attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
+	ASSERT_EQ(attack, 9);
+	ASSERT_EQ(defense, 9);
+	ASSERT_NO_FATAL_FAILURE(startBattle());
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+
+	const auto & rules = battle()->getBattle()->getHeroCommandRules();
+	const auto command = orderFormation::command(*attackerSideHero);
+	HeroOrderState secondWind;
+	secondWind.command = HeroCommand::SECOND_WIND;
+	secondWind.issuedRound = 1;
+	const auto efficiency = heroCommands::leadershipEfficiencyPercent(*attackerSideHero, 0);
+	EXPECT_EQ(battle()->battleSecondWindPercent(BattleSide::ATTACKER, secondWind, 0),
+		orderFormation::secondWindPercent(rules, attack, defense, command, efficiency));
+	EXPECT_NE(orderFormation::secondWindPercent(rules, attack, defense, command, efficiency),
+		orderFormation::secondWindPercent(rules, 7, 7, command, efficiency));
+
+	const auto expected = [&](HeroCommand order, int heroAttack, int heroDefense)
+	{
+		return orderFormation::snapshot(rules, order, 1, heroAttack, heroDefense, command,
+			heroCommands::attributeEfficiencyPercent(*attackerSideHero, PrimarySkill::ATTACK, 0, true),
+			heroCommands::attributeEfficiencyPercent(*attackerSideHero, PrimarySkill::DEFENSE, 0, true), efficiency);
+	};
+	const auto feint = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT, {});
+	ASSERT_TRUE(feint && feint->revision);
+	EXPECT_EQ(feint->revision->feintReductionPercent, expected(HeroCommand::FEINT, attack, defense).feintReductionPercent);
+	EXPECT_NE(feint->revision->feintReductionPercent, expected(HeroCommand::FEINT, 7, 7).feintReductionPercent);
+	const auto vanguard = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::VANGUARD, {});
+	ASSERT_TRUE(vanguard && vanguard->revision);
+	EXPECT_EQ(vanguard->revision->vanguardStatBonus, expected(HeroCommand::VANGUARD, attack, defense).vanguardStatBonus);
+	EXPECT_NE(vanguard->revision->vanguardStatBonus, expected(HeroCommand::VANGUARD, 7, 7).vanguardStatBonus);
 }
 
 TEST_F(NewHorizonsWarfareTest, MasterAndBattlePlanScaleAttributesWithoutChangingFixedBase)
