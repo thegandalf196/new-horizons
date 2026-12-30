@@ -11,8 +11,10 @@ namespace newHorizonsHeroes
 {
 int64_t knowledgeManaRecovery(const CGHeroInstance & hero)
 {
+	// A hero of the original rules recovers 1 Mana a day, which the Mysticism Skill replaces.
 	if(!hero.usesPrimaryGrowth())
-		return 1;
+		return hero.hasBonus(Selector::type()(BonusType::MANA_REGENERATION)
+			.And(Selector::sourceTypeSel(BonusSource::SECONDARY_SKILL))) ? 0 : 1;
 	return int64_t{std::max(0, hero.getPrimSkillLevel(PrimarySkill::KNOWLEDGE))}
 		* newHorizonsMagic::spellPointsRecoveryPerKnowledge(hero.getMagicRules());
 }
