@@ -183,10 +183,10 @@ TEST_F(NewHorizonsWarfareTest, CombinedArmsStrengthensFocusFireAndLiftsItsCap)
 	};
 	EXPECT_EQ(values(90)->percent, 60);
 	EXPECT_EQ(values(90)->cap, 60);
-	EXPECT_EQ(values(2)->percent, 26);
+	EXPECT_EQ(values(2)->percent, 27) << "10 + 10 + 3 x 2 at the 120% of advanced Command";
 	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, target));
-	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, melee->unitId()), 26);
-	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, shooter->unitId()), 26);
+	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, melee->unitId()), 27);
+	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, shooter->unitId()), 27);
 }
 
 TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotAsAcceptedOrder)
