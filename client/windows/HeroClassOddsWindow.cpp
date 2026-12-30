@@ -39,13 +39,13 @@ namespace
 {
 constexpr int MARGIN = 18;
 constexpr int COLUMNS = 5;
-constexpr int CELL_WIDTH = 132;
+constexpr int SKILL_CELL_WIDTH = 132;
 constexpr int CELL_GAP = 6;
 constexpr int CELL_ICON = 32;
 constexpr int CELL_TEXT_LEFT = CELL_ICON + 5;
 constexpr int ROW_GAP = 6;
 constexpr int TEXT_LINE = 16;
-constexpr int CONTENT_WIDTH = COLUMNS * CELL_WIDTH + (COLUMNS - 1) * CELL_GAP;
+constexpr int CONTENT_WIDTH = COLUMNS * SKILL_CELL_WIDTH + (COLUMNS - 1) * CELL_GAP;
 constexpr int WIDTH = 2 * MARGIN + CONTENT_WIDTH;
 
 /// The class the hero has and the two advanced classes there is room for.
@@ -157,7 +157,7 @@ std::vector<SkillWeight> sortedSkillWeights(const CGHeroInstance & hero, const s
 
 int nameHeight(const std::string & name)
 {
-	const auto lines = CMessage::breakText(name, CELL_WIDTH - CELL_TEXT_LEFT, FONT_SMALL);
+	const auto lines = CMessage::breakText(name, SKILL_CELL_WIDTH - CELL_TEXT_LEFT, FONT_SMALL);
 	return static_cast<int>(lines.size()) * TEXT_LINE;
 }
 
@@ -169,7 +169,7 @@ void addSkillCell(std::vector<std::shared_ptr<CIntObject>> & elements, const CGH
 		elements.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("SECSKILL"), frame,
 			Rect(cell.x, cell.y, CELL_ICON, CELL_ICON)));
 	const int textLeft = cell.x + CELL_TEXT_LEFT;
-	const int textWidth = CELL_WIDTH - CELL_TEXT_LEFT;
+	const int textWidth = SKILL_CELL_WIDTH - CELL_TEXT_LEFT;
 	const int height = nameHeight(entry.name);
 	elements.push_back(std::make_shared<CMultiLineLabel>(Rect(textLeft, cell.y, textWidth, height), FONT_SMALL,
 		ETextAlignment::TOPLEFT, Colors::WHITE, entry.name));
@@ -328,7 +328,7 @@ int HeroClassOddsWindow::addSkills(const HeroClassOdds & odds, int top)
 			height = std::max(height, nameHeight(weights[i].name) + TEXT_LINE);
 		for(size_t i = first; i < end; ++i)
 			addSkillCell(elements, hero, weights[i], total,
-				Rect(MARGIN + static_cast<int>(i - first) * (CELL_WIDTH + CELL_GAP), top, CELL_WIDTH, height));
+				Rect(MARGIN + static_cast<int>(i - first) * (SKILL_CELL_WIDTH + CELL_GAP), top, SKILL_CELL_WIDTH, height));
 		top += height + ROW_GAP;
 	}
 	return top;
