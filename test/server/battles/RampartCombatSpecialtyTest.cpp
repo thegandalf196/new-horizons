@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "RampartCombatSpecialtyFixture.h"
 
+namespace rampartCombatSpecialtyTest
+{
+
 using namespace rampartCombatTest;
 
 TEST_F(RampartCombatSpecialtyTest, GiantSlayerRaisesDamagePerRankStepAndScalesWithLevel)
@@ -295,4 +298,5 @@ TEST_F(RampartCombatSpecialtyTest, ForestAmbushShotFromHidingGainsTwoPercentPerL
 	ASSERT_NO_FATAL_FAILURE(activate(elves));
 	EXPECT_NEAR(multiplier(elves, enemyDwarves, true), 1.3, 1e-9) << "Delayed shot after hiding: +2% per hero level";
 	EXPECT_NEAR(multiplier(elves, enemyDwarves, false), 1.0, 1e-9) << "Shots only";
+}
 }

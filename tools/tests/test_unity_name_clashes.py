@@ -93,6 +93,18 @@ class UnityNameClashesTest(unittest.TestCase):
         self.assertEqual(self.found(first=private("constexpr int CELL = 5;"), second=user, Layout_h=layout), ["CELL"])
         self.assertEqual(self.found(first=private("constexpr int ROW = 5;"), second=user, Layout_h=layout), [])
 
+    def test_two_directives_that_offer_the_same_name_are_found(self):
+        card = "#pragma once\nnamespace card\n{\ninline constexpr int HEIGHT = 3;\n}\n"
+        window = card.replace("card", "window")
+        user = '#include "Window.h"\nint use()\n{\n\tusing namespace window;\n\treturn HEIGHT;\n}\n'
+        leaking = '#include "Card.h"\nusing namespace card;\nint one() { return 1; }\n'
+        inside = '#include "Card.h"\nint one()\n{\n\tusing namespace card;\n\treturn HEIGHT;\n}\n'
+        headers = {"Card_h": card, "Window_h": window}
+        self.assertEqual(self.found(first=leaking, second=user, **headers), ["window::HEIGHT"])
+        self.assertEqual(self.found(first=inside, second=user, **headers), [])
+        self.assertEqual(self.found(first=leaking, second=user.replace("return HEIGHT", "return window::HEIGHT"),
+            **headers), [])
+
     def test_a_directive_beside_a_using_declaration_of_the_same_name_is_accepted(self):
         detail = "#pragma once\nnamespace rules\n{\nnamespace detail\n{\nint read(int value);\n}\n}\n"
         self.assertEqual(self.found(Detail_h=detail,

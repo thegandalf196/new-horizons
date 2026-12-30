@@ -324,7 +324,7 @@ def nominated_members(source, scope, nominated, root):
     here, wanted = named(scope), tuple(nominated.lstrip(':').split('::'))
     pattern = re.compile(r'\bnamespace\b[^;{]*\b' + re.escape(wanted[-1]) + r'\b')
     entries = [(path, entry) for path in visible_files(source, root) if pattern.search(raw_text(path))
-               for entry in scan_source(path, True) if entry[1] not in ('using', 'macro', 'namespace')]
+               for entry in scan_source(path, True) if entry[1] not in ('using', 'macro')]
     candidates = [wanted] if nominated.startswith('::') else [here[:k] + wanted for k in range(len(here), -1, -1)]
     for candidate in candidates:
         members = [(path, line, kind, signature, name) for path, (inner, kind, name, signature, line) in entries
@@ -358,7 +358,9 @@ def directive_collisions(batch_sources, root):
         for member in members:
             for rival in rivals:
                 # `using X::name;` beside `using namespace X;` finds one entity twice.
-                same_entity = rival[2] == 'import' and tuple(rival[3].split('::'))[-len(namespace) - 1:] == namespace + (rival[4],)
+                spelled, full = tuple(str(rival[3]).split('::')), namespace + (rival[4],)
+                shorter = min(len(spelled), len(full))
+                same_entity = rival[2] == 'import' and spelled[-shorter:] == full[-shorter:]
                 if member[4] == rival[4] and not same_entity and conflict(member[:4], rival[:4]):
                     clashes[member[4]][member[:2]] = member[:4]
                     clashes[member[4]][rival[:2]] = rival[:4]

@@ -9,6 +9,9 @@
 #include "../../../lib/spells/SpellCostBreakdown.h"
 #include <algorithm>
 
+namespace metamagicDoubleCastPerksTest
+{
+
 using namespace metamagicDoubleCastTest;
 
 namespace
@@ -331,4 +334,5 @@ TEST_F(MetamagicDoubleCastPerkTest, PolicySixWorldsKeepTheirHistoricalBehaviour)
 	EXPECT_EQ(cost(SpellID::SLOW), slowCost);
 	EXPECT_EQ(metamagicDoubleCast::crescendoSpellPower(*attackerSideHero, *battle()), 0);
 	EXPECT_EQ(metamagicDoubleCast::spellstormReductionPercent(*battle(), *attackerSideHero), 0);
+}
 }

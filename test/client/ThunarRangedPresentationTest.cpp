@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "../../client/battle/ThunarRangedPresentation.h"
 
+namespace thunarRangedPresentationTest
+{
+
 using namespace thunarRangedPresentation;
 
 TEST(ThunarRangedPresentation, FallbackNeedsCanonicalAdmissionAndInspectedAttackFrames)
@@ -67,4 +70,5 @@ TEST(ThunarRangedPresentation, VariantNonemptyAttackGroupsClampEmissionBeforeRec
 		EXPECT_LT(pose->climaxFrame, count);
 		EXPECT_EQ(pose->climaxFrame, std::min<std::size_t>(3, count - 1));
 	}
+}
 }

@@ -16,6 +16,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../mock/mock_ServerCallback.h"
 
+namespace creatureAbilityApplicationTest
+{
+
 namespace
 {
 using namespace creatureAbility;
@@ -186,4 +189,5 @@ TEST_F(CreatureAbilityApplicationTest, FamilyIrresistibilityAndWholeCastDamageCl
 	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 2500);
 	damage.resolution = Resolution::SPELL_CAST;
 	EXPECT_EQ(unshakableResistanceBP(damage, *recipient), 0);
+}
 }

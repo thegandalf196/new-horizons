@@ -27,11 +27,10 @@
 #include "../../lib/mapping/MapDifficulty.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
-using namespace difficultyCardLayout;
-
 DifficultyCard::DifficultyCard(const Point & position, Mode mode)
 	: mode(mode)
 {
+	using namespace difficultyCardLayout;
 	OBJECT_CONSTRUCTION;
 	pos += position;
 	pos.w = WIDTH;
@@ -46,6 +45,7 @@ DifficultyCard::DifficultyCard(const Point & position, Mode mode)
 
 void DifficultyCard::createLabels()
 {
+	using namespace difficultyCardLayout;
 	OBJECT_CONSTRUCTION;
 	const auto & texts = *LIBRARY->generaltexth;
 	mapDifficultyTitle = std::make_shared<CLabel>(MAP_DIFFICULTY_LEFT, HEADING_TOP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, texts.allTexts[494]);
@@ -61,6 +61,7 @@ void DifficultyCard::createLabels()
 
 void DifficultyCard::createPieces()
 {
+	using namespace difficultyCardLayout;
 	OBJECT_CONSTRUCTION;
 	constexpr std::array images = {"GSPBUT3.DEF", "GSPBUT4.DEF", "GSPBUT5.DEF", "GSPBUT6.DEF", "GSPBUT7.DEF"};
 	static_assert(images.size() == static_cast<size_t>(EComputerPlay::COUNT));

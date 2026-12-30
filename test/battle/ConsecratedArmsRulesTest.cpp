@@ -7,6 +7,9 @@
 #include <limits>
 #include <stdexcept>
 
+namespace consecratedArmsRulesTest
+{
+
 namespace
 {
 using namespace consecratedArms;
@@ -132,4 +135,5 @@ TEST(ConsecratedArmsRules, RighteousSentenceAmplifiesOnlyCompletedTargets)
 	EXPECT_EQ(judgmentDamage(std::numeric_limits<int64_t>::max(), 2500, true, true),
 		std::numeric_limits<int64_t>::max() / 10000 * 3750
 		+ std::numeric_limits<int64_t>::max() % 10000 * 3750 / 10000);
+}
 }

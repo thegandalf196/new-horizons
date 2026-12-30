@@ -4,6 +4,9 @@
 #include "../../lib/bonuses/BonusDependencyCapture.h"
 #include "../../lib/bonuses/OwnedRecipientBonusGraph.h"
 #include "../../lib/bonuses/Updaters.h"
+
+namespace bonusDependencyOverlayTest
+{
 namespace
 {
 using namespace bonusDependencies;
@@ -109,4 +112,5 @@ TEST_F(BonusDependencyOverlayTest, UnresolvedNonProjectionRemovalAndRecipientPro
 	unknown.added.push_back(aura);
 	const std::array propagated{unknown};
 	EXPECT_THROW(captureNativeOverlayModifiers(*graph, graph->root(), propagated), std::invalid_argument);
+}
 }

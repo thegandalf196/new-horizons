@@ -125,10 +125,9 @@ void newHorizonsHeroes::openDerivedChoice(CGHeroInstance * hero, HeroChoiceKind 
 
 namespace
 {
-using namespace newHorizonsHeroes;
-
 void applyLevelUpContent(CGHeroInstance * hero, const HeroLevelUp & pack)
 {
+	using namespace newHorizonsHeroes;
 	if(applyCapturedLevelUpOffer(*hero, pack)) return;
 	if(!pack.perks.empty() || pack.perkOfferSeed != 0)
 	{

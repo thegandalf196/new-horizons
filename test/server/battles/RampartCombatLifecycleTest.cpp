@@ -4,6 +4,9 @@
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/NewHorizonsArmorer.h"
 
+namespace rampartCombatLifecycleTest
+{
+
 using namespace rampartCombatTest;
 
 namespace
@@ -138,4 +141,5 @@ TEST_F(RampartCombatLifecycleTest, BrittleRefusesLastStandsDefendButKeepsItsSurv
 	EXPECT_TRUE(battle()->armorerLastStandUsed(DEFENDER));
 	EXPECT_FALSE(target->defended()) << "Brittle refuses the Defend stance Last Stand would add";
 	EXPECT_FALSE(target->hasBonusOfType(BonusType::UNIT_DEFENDING));
+}
 }

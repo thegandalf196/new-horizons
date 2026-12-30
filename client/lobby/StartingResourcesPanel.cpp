@@ -21,11 +21,10 @@
 
 #include "../../lib/StartInfo.h"
 
-using namespace difficultyCardLayout;
-
 StartingResourcesPanel::StartingResourcesPanel(const Point & position, EResourceOwner owner, bool selectable)
 	: owner(owner)
 {
+	using namespace difficultyCardLayout;
 	OBJECT_CONSTRUCTION;
 	setRedrawParent(true);
 	pos += position;
@@ -38,6 +37,7 @@ StartingResourcesPanel::StartingResourcesPanel(const Point & position, EResource
 
 void StartingResourcesPanel::createLine(bool selectable)
 {
+	using namespace difficultyCardLayout;
 	OBJECT_CONSTRUCTION;
 	title = std::make_shared<CLabel>(TITLE_LEFT, LINE_CENTER, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW,
 		lobbyDifficulty::title(owner, GAME->translator()));
@@ -52,6 +52,7 @@ void StartingResourcesPanel::createLine(bool selectable)
 
 void StartingResourcesPanel::createHelp()
 {
+	using namespace difficultyCardLayout;
 	OBJECT_CONSTRUCTION;
 	constexpr int betweenLeft = PREVIOUS_LEFT + ARROW_SIZE;
 	for(const auto & area : {Rect(0, 0, PREVIOUS_LEFT, RESOURCES_HEIGHT), Rect(betweenLeft, 0, NEXT_LEFT - betweenLeft, RESOURCES_HEIGHT)})

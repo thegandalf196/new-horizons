@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "../../client/adventureMap/InfoBarLayout.h"
 
+namespace infoBarLayoutTest
+{
+
 using namespace infoBarLayout;
 
 namespace
@@ -51,4 +54,5 @@ TEST(InfoBarLayout, TheGrownFrameEndsWhereTheStockArmyBegins)
 	// Drawn ROW_HEIGHT above the stock frame, it covers that frame down to the end of the header.
 	EXPECT_EQ(source.h - ROW_HEIGHT, PICTURE_ON_FRAME.y + HEADER_HEIGHT);
 	EXPECT_EQ(source.right(), 800);
+}
 }

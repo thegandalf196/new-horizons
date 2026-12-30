@@ -31,7 +31,8 @@ check reports:
 * a nested namespace that hides an outer namespace of the same name which another
   source uses from inside the enclosing one;
 * a `using namespace X;`, also inside a function, when X and another file's
-  private names both provide a name that is used there.
+  private names, or another file's `using namespace Y;`, both provide a name that
+  is used there.
 
 Mark a reviewed case that is safe with `// unity-name-checked: <reason>` on the
 line that defines the name; that definition is then left out.
@@ -313,16 +314,7 @@ def directive_clashes(private, sources):
         if not is_macro:
             by_name[name] += entries
     for source in sources:
-        rows = [(scan.named(scope), scope, nominated, line, True)
-            for scope, kind, nominated, _, line in scan.scan_source(source) if kind == "using"]
-        rows += [(scope, "::".join(scope), nominated, line, False) for scope, nominated, line in usage(source)[1]]
-        for here, scope, nominated, line, leaks in rows:
-            if EXCEPTION.search(raw_lines(source)[line - 1]):
-                continue
-            resolved = scan.nominated_members(source, scope, nominated, ROOT[0])
-            if not resolved:
-                continue
-            lookup, namespace, members = resolved
+        for here, nominated, line, leaks, lookup, namespace, members in directives(source):
             for name in sorted({member[4] for member in members} & set(by_name)):
                 used = name in usage(source)[0]
                 own = [other for other in definitions(source)[0] if other[3] == name and within(other[1], lookup)]
@@ -337,6 +329,49 @@ def directive_clashes(private, sources):
                         for path, member_line, kind, signature, member in members if member == name]
                     yield (f"also provided by `using namespace {nominated}` in {Path(source).name}:{line}",
                         rivals + provided[:1])
+
+
+@functools.lru_cache(maxsize=None)
+def directives(source):
+    """[(scope, nominated, line, leaks, lookup scope, namespace, members)] for each using-directive of a source.
+
+    `leaks` marks one at namespace scope, which stays in force for the files merged after it."""
+    rows = [(scan.named(scope), scope, nominated, line, True)
+        for scope, kind, nominated, _, line in scan.scan_source(source) if kind == "using"]
+    rows += [(scope, "::".join(scope), nominated, line, False) for scope, nominated, line in usage(source)[1]]
+    found = []
+    for here, scope, nominated, line, leaks in rows:
+        resolved = None if EXCEPTION.search(raw_lines(source)[line - 1]) else \
+            scan.nominated_members(source, scope, nominated, ROOT[0])
+        if resolved:
+            found.append((here, nominated, line, leaks) + resolved)
+    return found
+
+
+def competing_directives(sources):
+    """A name that a file takes from one namespace while another file's directive offers it from a second one."""
+    leaking = {}
+    for source in sources:
+        for here, nominated, line, leaks, lookup, namespace, members in directives(source):
+            if leaks:
+                leaking.setdefault((here, namespace), (source, nominated, line, lookup, members))
+    for user in sources:
+        names, _ = usage(user)
+        for here, nominated, line, _, lookup, namespace, members in directives(user):
+            offered = {member[4]: member for member in members}
+            for (reach, other), (source, title, other_line, other_lookup, other_members) in leaking.items():
+                if other == namespace or source == user or other_lookup != lookup:
+                    continue
+                for path, member_line, kind, signature, name in other_members:
+                    if name not in offered or not any(within(used, reach) for used in names.get(name, ())):
+                        continue
+                    if any(within(entry[1], lookup) for entry in definitions(user)[0] if entry[3] == name):
+                        continue
+                    first = offered[name]
+                    yield (f"used in {Path(user).name}, offered by `using namespace {nominated}` there and by "
+                        f"`using namespace {title}` in {Path(source).name}:{other_line}",
+                        [(first[0], namespace, first[2], name, first[3], first[1]),
+                         (path, other, kind, name, signature, member_line)])
 
 
 # The repository root that quoted includes may start from; set once by clashes().
@@ -357,7 +392,7 @@ def clashes(sources, repo):
         public += visible
     merged = {}
     for reasons in (private_pairs(private), hidden_names(private, public, files), hidden_namespaces(public, files),
-        directive_clashes(private, sources)):
+        directive_clashes(private, sources), competing_directives(sources)):
         for reason, entries in reasons:
             merged.setdefault((entries[0][1], entries[0][3]), {}).setdefault(reason, dict.fromkeys(entries))
     for (scope, name), reasons in sorted(merged.items()):

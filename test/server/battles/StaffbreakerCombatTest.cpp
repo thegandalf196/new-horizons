@@ -15,6 +15,9 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/serializer/ESerializationVersion.h"
 
+namespace staffbreakerCombatTest
+{
+
 namespace
 {
 using namespace staffbreakerTest;
@@ -311,4 +314,5 @@ TEST_F(StaffbreakerCombatTest, HistoricalYogKeepsConcussiveShotAndCollectsNothin
 	EXPECT_FALSE(newHorizonsStaffbreaker::readout(*battle(), ATTACKER));
 	const auto presentation = attackerSideHero->getSpecialtyPresentation();
 	EXPECT_EQ(presentation.name, "Concussive Shot");
+}
 }

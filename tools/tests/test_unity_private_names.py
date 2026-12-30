@@ -160,6 +160,15 @@ class UnityPrivateNamesTest(unittest.TestCase):
         unresolved = STEWARDS.replace('estatesTest;', 'std::chrono_literals;')
         self.assertEqual(self.collide(unresolved, DIPLOMACY, headers), set())
 
+    def test_a_using_declaration_of_the_name_that_a_directive_offers_is_the_same_entity(self):
+        headers = {'Detail.h': 'namespace rules\n{\nnamespace detail\n{\nint read(int value);\n}\n}\n'}
+        source = '#include "Detail.h"\nnamespace rules\n{\nusing %s;\n}\n'
+        directive = source % 'namespace detail'
+        for spelling in ('detail::read', 'rules::detail::read', '::rules::detail::read'):
+            self.assertEqual(self.collide(source % spelling, directive, headers), set(), spelling)
+        self.assertEqual(self.collide(source % 'other::read', directive, headers),
+            {('rules via using namespace rules::detail', 'read')})
+
     def test_generic_lambda_calling_a_capture_named_like_a_private_function(self):
         ledger = '''
             void MarkerLedger::endAction(const std::function<bool(uint32_t)> & markerFollowUpPending)
