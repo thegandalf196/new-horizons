@@ -179,13 +179,16 @@ TEST_F(NewCombinationsTest, OnlyTheFirstOrderLasts)
 	grant(BonusType::FIRST_ORDER_LASTS, 1);
 	ASSERT_TRUE(newHorizonsIronWill::firstOrderLasts(attackerSideHero));
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
+	EXPECT_TRUE(newHorizonsIronWill::firstOrderLasts(attackerSideHero)) << "a stance is no Order";
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, battle()->battleActiveUnit()));
 	EXPECT_FALSE(newHorizonsIronWill::firstOrderLasts(attackerSideHero));
 	EXPECT_TRUE(newHorizonsIronWill::mayCarry(attackerSideHero)) << "the Order that stands stays valid";
-	const auto & orders = battle()->getHeroOrderStates(BattleSide::ATTACKER);
-	ASSERT_FALSE(orders.empty());
-	EXPECT_TRUE(orders.front().ironWillLifetime);
+	const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT);
+	ASSERT_TRUE(order);
+	EXPECT_TRUE(order->ironWillLifetime);
 	EXPECT_NO_THROW(advanceRound());
-	EXPECT_FALSE(battle()->getHeroOrderStates(BattleSide::ATTACKER).empty());
+	EXPECT_TRUE(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT));
 }
 
 TEST_F(NewCombinationsTest, WallRetaliatesMoreWhileHolding)

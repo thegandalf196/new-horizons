@@ -89,7 +89,8 @@ void CBattleInfoCallback::battleCaptureHeroOrderModifiers(BattleSide side, HeroO
 	heroStance::captureLastingModifiers(result, *hero, battleGetHeroMorale(side));
 	if(chosenNow)
 	{
-		result.battlePlanEfficiencyBonusPercent = newHorizonsWarfare::battlePlanBonus(*this, side);
+		if(!heroCommands::isStance(command))
+			result.battlePlanEfficiencyBonusPercent = newHorizonsWarfare::battlePlanBonus(*this, side);
 		result.staffbreakerEfficiencyBonusPercent = newHorizonsStaffbreaker::orderEfficiencyBonusPercent(*this, side);
 	}
 	if(chosenNow && allowance && allowance->allowance == HeroActionAllowanceState::AllowanceKind::ORDER

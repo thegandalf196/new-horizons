@@ -103,7 +103,8 @@ bool BattleActionProcessor::doHeroCommandAction(const CBattleInfoCallback & batt
 	if(state->warcast.meditation)
 		if(const auto * hero = battle.battleGetFightingHero(ba.side))
 			gameHandler->restoreSpellPoints(hero->id, newHorizonsWarcast::MEDITATION_MANA);
-	if(const auto * hero = battle.battleGetFightingHero(ba.side); newHorizonsIronWill::firstOrderLasts(hero))
+	if(const auto * hero = battle.battleGetFightingHero(ba.side);
+		!heroCommands::isStance(ba.command) && newHorizonsIronWill::firstOrderLasts(hero))
 	{
 		GiveBonus spent(GiveBonus::ETarget::OBJECT, hero->id, newHorizonsIronWill::firstOrderSpent());
 		gameHandler->giveHeroBonus(&spent);

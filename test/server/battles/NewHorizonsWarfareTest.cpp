@@ -76,26 +76,37 @@ TEST_F(NewHorizonsWarfareTest, OrdersUseOnlyOrdinaryActionAcrossMoreThanFormerMa
 	EXPECT_FALSE(battle()->getPreCombatOrderState(BattleSide::ATTACKER).orderPending());
 }
 
-TEST_F(NewHorizonsWarfareTest, BattlePlanIsCapturedOnlyOnFirstAcceptedIssue)
+TEST_F(NewHorizonsWarfareTest, BattlePlanIsForTheFirstOrderAndNoStanceUsesItUp)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith());
+	const auto * recipient = battle()->battleActiveUnit();
+	const auto bonusOf = [&](HeroCommand command)
+	{
+		return battle()->getHeroOrderState(BattleSide::ATTACKER, command)->battlePlanEfficiencyBonusPercent;
+	};
+	const auto stance = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK, {});
+	ASSERT_TRUE(stance);
+	EXPECT_EQ(stance->battlePlanEfficiencyBonusPercent, 0);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(bonusOf(HeroCommand::PRESS_THE_ATTACK), 0);
+	EXPECT_FALSE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).orderIssuedThisCombat);
+	advanceRound();
+
 	const auto before = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	for(int preview = 0; preview < 3; ++preview)
 	{
-		const auto state = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK, {});
+		const auto state = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT, {recipient->unitId()});
 		ASSERT_TRUE(state);
 		EXPECT_EQ(state->battlePlanEfficiencyBonusPercent, 20);
 	}
-	auto invalid = BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
-	invalid.aimToUnit(battle()->battleActiveUnit());
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), invalid));
+	EXPECT_FALSE(issue(HeroCommand::FEINT)) << "without its target";
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), before);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	EXPECT_TRUE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).orderIssuedThisCombat);
-	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK)->battlePlanEfficiencyBonusPercent, 20);
+	EXPECT_EQ(bonusOf(HeroCommand::FEINT), 20);
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
-	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK)->battlePlanEfficiencyBonusPercent, 0);
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
+	EXPECT_EQ(bonusOf(HeroCommand::FEINT), 0);
 }
 
 /// Terek's specialty adds a point of each attribute every 10 levels. The Orders that count the hero's Attack
@@ -145,7 +156,8 @@ TEST_F(NewHorizonsWarfareTest, MasterAndBattlePlanScaleAttributesWithoutChanging
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", "new-horizons:command.doubleCommand"));
 	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
-	const auto prepared = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK, {});
+	const auto prepared = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT,
+		{battle()->battleActiveUnit()->unitId()});
 	ASSERT_TRUE(prepared);
 	EXPECT_EQ(heroCommands::efficiencyPercent(*attackerSideHero), 145);
 	JsonNode formula;

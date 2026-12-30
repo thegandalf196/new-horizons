@@ -2566,6 +2566,8 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 					|| selected->source != HeroActionAllowanceState::GrantSource::BATTLE_PLAN))
 				throw std::runtime_error("Battle Plan Order has no selected dedicated allowance");
 			orderReceipt = orderActionTransition::consume(nextAllowances, *selected, commandBattle->getRound());
+			if(heroCommands::isStance(pack.ba.command))
+				nextAllowances.orderIssuedThisCombat = side.heroActionAllowances.orderIssuedThisCombat;
 			if(!orderReceipt)
 				throw std::runtime_error("Could not commit accepted Order action allowance");
 			const auto mandate = commandBattle->battleGetDivineMandateStatus(pack.ba.side);
