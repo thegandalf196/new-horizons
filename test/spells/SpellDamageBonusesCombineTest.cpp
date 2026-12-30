@@ -31,6 +31,7 @@ TEST(SpellDamageBonuses, NoBonusCountsForTheBonusPartOfTheDamage)
 
 TEST(SpellDamageBonuses, RulesWithoutTheSettingMultiply)
 {
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	EXPECT_TRUE(newHorizonsSpellDamage::bonusesAdd(rules)) << "the module adds";
 	for(const auto * value : {"add", "multiply"})
