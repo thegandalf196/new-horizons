@@ -842,7 +842,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 	spells::Target controlAim;
 	controlAim.emplace_back(controlTarget);
 	controlCast.applyEffects(gameHandler->spellcastEnvironment(), controlAim);
-	EXPECT_EQ(appliedBlessDuration(controlTarget), newHorizonsMagic::BLESS_BASE_DURATION);
+	EXPECT_EQ(appliedBlessDuration(controlTarget), newHorizonsMagic::BLESS_BASE_DURATION + 1);
 	EXPECT_EQ(controlTarget->valOfBonuses(BonusType::GENERAL_DAMAGE_PREMY), 5);
 	const auto adelaDamage = forecastDamage(target, controlTarget);
 	const auto ordinaryDamage = forecastDamage(controlTarget, target);

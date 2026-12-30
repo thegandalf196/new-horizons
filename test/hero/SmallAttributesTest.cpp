@@ -226,7 +226,7 @@ protected:
 		for(int draw = 0; draw < evening; ++draw)
 			handler.randomizer->getDefault().nextInt(0, 99);
 		handler.expGiven(hero);
-		EXPECT_EQ(hero->openedLevel(), level);
+		EXPECT_EQ(static_cast<int>(hero->level), level) << "the choices of the levels wait, their attributes do not";
 		return own(*hero);
 	}
 };
