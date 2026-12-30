@@ -6,6 +6,7 @@
 #include "../../../lib/battle/NewHorizonsTentRiders.h"
 #include "../../../lib/battle/NewHorizonsSupportEquipment.h"
 #include "../../../lib/battle/FirstAidTreatment.h"
+#include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/tentActions/TentActionPlan.h"
 #include "../../../lib/battle/tentActions/WitchHutSpells.h"
@@ -323,5 +324,50 @@ TEST_F(TentActionTest, CombatTitleNamesTheDeployedVariantForEveryFactionTent)
 	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *patient), "");
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::FIRST_AID_TENT), ArtifactPosition::MACH3);
 	EXPECT_EQ(newHorizonsEquipment::deployedMachineName(attackerSideHero, *tent), "") << "A plain Tent keeps the creature name";
+}
+
+// The battlefield figure and the queue portrait of a machine come from this query, which each player
+// asks through the own callback. That callback hides the opposing hero, never the machine it fields.
+TEST_F(TentActionTest, BothPlayersSeeTheItemOfEachDeployedFactionMachine)
+{
+	struct Faction { const char * tent; const char * cart; };
+	constexpr std::array<Faction, 9> factions{{
+		{"hospitallerPavilion", "royalSupplyWagon"}, {"groveSanctuary", "enchantedQuiver"},
+		{"arcaneWardTent", "arcaneCapacitor"}, {"painAltar", "hellforge"},
+		{"embalmersPavilion", "soulReliquary"}, {"shadowApothecary", "obeliskOfMalassa"},
+		{"shamansYurt", "musterDrum"}, {"witchDoctorsHut", "venomCauldron"},
+		{"elementalSanctuary", "elementalPrism"}}};
+	const auto itemOf = [](const char * name) { return ArtifactID(ArtifactID::decode(std::string("new-horizons:") + name)); };
+	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:hospitallerPavilion"));
+
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		auto * hero = side == BattleSide::ATTACKER ? attackerSideHero : defenderSideHero;
+		const auto hex = [side](int row) { return BattleHex(side == BattleSide::ATTACKER ? 2 : 14, row); };
+		const auto * sideTent = addStack(side, CreatureID(CreatureID::FIRST_AID_TENT), hex(1), 1);
+		const auto * sideCart = addStack(side, CreatureID(CreatureID::AMMO_CART), hex(9), 1);
+		ASSERT_NE(sideTent, nullptr);
+		ASSERT_NE(sideCart, nullptr);
+		for(const auto & faction : factions)
+		{
+			SCOPED_TRACE(faction.tent);
+			giveArtifact(hero, itemOf(faction.tent), ArtifactPosition::MACH3);
+			giveArtifact(hero, itemOf(faction.cart), ArtifactPosition::MACH2);
+			for(const auto viewer : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			{
+				const CPlayerBattleCallback view(battle(), battle()->getSidePlayer(viewer));
+				ASSERT_EQ(view.battleGetFightingHero(side) != nullptr, viewer == side) << "The opposing hero stays hidden";
+				const auto * tentItem = view.battleGetDeployedMachineItem(*sideTent);
+				const auto * cartItem = view.battleGetDeployedMachineItem(*sideCart);
+				ASSERT_NE(tentItem, nullptr);
+				ASSERT_NE(cartItem, nullptr);
+				EXPECT_EQ(tentItem->getId(), itemOf(faction.tent));
+				EXPECT_EQ(cartItem->getId(), itemOf(faction.cart));
+				EXPECT_FALSE(tentItem->getBattleAnimation().empty());
+				EXPECT_FALSE(cartItem->getBattleAnimation().empty());
+				EXPECT_EQ(view.battleGetDeployedMachineItem(*patient), nullptr);
+			}
+		}
+	}
 }
 }

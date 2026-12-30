@@ -85,6 +85,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   draw, in a Tournament fight too. Now their side wins, and a draw needs both sides to be dead. They still leave after the
   battle, so a hero who has no other troops goes back to the tavern, as after a retreat, and takes neither the place nor
   the loot.
+- **The enemy's faction Tent and Ammo Cart have their own look on the battlefield.** They were drawn as the ordinary
+  tent and cart, and the turn order showed the ordinary portraits. Only the creature window had the right picture.
 - **Frailty has the look and sound of a weakening curse.** It borrowed the effect of an unrelated spell.
 - **A perk lent by an item now looks different from a learned one.** It has a green frame and a green name,
   stands in the last free slot with the words "Slot free", and its right-click text names the item.

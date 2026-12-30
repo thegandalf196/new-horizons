@@ -10,7 +10,6 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/entities/artifact/ArtifactPopupText.h"
-#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/GameLibrary.h"
@@ -154,12 +153,7 @@ std::string popupText(const CArtifact & artifact, const CGHeroInstance * hero)
 
 const CArtifact * deployedTentVariant(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
-	if(!unit.isFirstAidTent() && !unit.isAmmoCart())
-		return nullptr;
-	const auto * hero = battle.battleGetFightingHero(unit.unitSide());
-	const auto slot = unit.isFirstAidTent() ? ArtifactPosition::MACH3 : ArtifactPosition::MACH2;
-	const auto * equipped = hero ? hero->getArt(slot) : nullptr;
-	const auto * variant = equipped ? equipped->getType() : nullptr;
+	const auto * variant = battle.battleGetDeployedMachineItem(unit);
 	return variant && variant->hasCreatureIcons() ? variant : nullptr;
 }
 

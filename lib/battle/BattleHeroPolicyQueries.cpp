@@ -9,6 +9,9 @@
 #include "IBattleState.h"
 #include "CPlayerBattleCallback.h"
 #include "BattleInfo.h"
+#include "Unit.h"
+#include "../entities/artifact/CArtifactInstance.h"
+#include "../mapObjects/CGHeroInstance.h"
 #include <typeinfo>
 
 namespace
@@ -83,4 +86,17 @@ VisibleHeroPolicy CBattleInfoEssentials::battleGetVisibleHeroPolicy(BattleSide s
 	const auto * hero = getBattle()->getSideHero(side);
 	return {side, hero ? VisibleHeroPolicy::Knowledge::VISIBLE_HERO
 		: VisibleHeroPolicy::Knowledge::KNOWN_ABSENT, hero};
+}
+
+const CArtifact * CBattleInfoEssentials::battleGetDeployedMachineItem(const battle::Unit & unit) const
+{
+	RETURN_IF_NOT_BATTLE(nullptr);
+	const auto side = unit.unitSide();
+	const bool cart = unit.isAmmoCart();
+	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || (!cart && !unit.isFirstAidTent()))
+		return nullptr;
+	// Read past the visibility rule of battleGetFightingHero on purpose: only the item leaves this query.
+	const auto * hero = getBattle()->getSideHero(side);
+	const auto * item = hero ? hero->getArt(cart ? ArtifactPosition::MACH2 : ArtifactPosition::MACH3) : nullptr;
+	return item ? item->getType() : nullptr;
 }
