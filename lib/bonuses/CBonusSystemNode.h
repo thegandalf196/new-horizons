@@ -82,7 +82,7 @@ private:
 	mutable RequestsMap cachedRequests;
 	mutable std::shared_mutex sync;
 
-	void getAllBonusesRec(BonusList &out, bool inherited = false) const;
+	void getAllBonusesRec(BonusList &out) const;
 	TConstBonusListPtr getAllBonusesWithoutCaching(const CSelector &selector) const;
 	TConstBonusListPtr getUnstackedBonusesWithoutCaching(const CSelector & selector) const;
 	void rebuildBonusCache() const;
@@ -141,8 +141,6 @@ public:
 	void reduceBonusDurations(const CSelector &s);
 	virtual std::string bonusToString(const std::shared_ptr<Bonus>& bonus) const {return "";}; //description or bonus name
 	virtual std::string nodeName() const;
-	/// Expanded hero A/D ratings are not passive creature statistics.
-	virtual bool isPrimaryRatingNode() const { return false; }
 	bool isHypothetic() const { return isHypotheticNode; }
 
 	void validateExportedBonusSerialization(BonusSerializationContext context) const

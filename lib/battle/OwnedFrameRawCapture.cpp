@@ -20,7 +20,7 @@ RawGraph rawGraph(const BonusGraphQuery & graph, const CBonusSystemNode & root)
 			input.parents.push_back(found->second); // Preserve order and every repeated parent visit.
 		}
 		const auto & local = graph.local(*source); input.local.assign(local.begin(), local.end());
-		input.primaryRating = source->isPrimaryRatingNode(); result.input.nodes.push_back(std::move(input));
+		result.input.nodes.push_back(std::move(input));
 	}
 	return result;
 }

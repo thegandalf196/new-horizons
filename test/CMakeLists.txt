@@ -215,6 +215,7 @@ set(test_SRCS
 		server/battles/CommandArmyProjectionTest.cpp
 		server/battles/CommandProgressionIntegrationTest.cpp
 		server/battles/NewHorizonsWarfareTest.cpp
+		server/battles/HeroAttributesOfCreaturesTest.cpp
 		bonus/DivinePayoutSerializationTest.cpp
 		bonus/PreparedNativeBonusRuleTest.cpp
 		battle/AutomaticHeroCastReceiptTest.cpp

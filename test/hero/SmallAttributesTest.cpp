@@ -339,3 +339,25 @@ TEST_F(SmallAttributesTest, WithoutKnowledgeThereIsNoManaAndWithoutSpellPowerNoP
 	EXPECT_EQ(hero->getEffectPower(nullptr), 0);
 	EXPECT_EQ(hero->getEnchantPower(SpellID(SpellID::HASTE).toSpell()), 1) << "a timed spell still lasts a round";
 }
+
+/// The points of a specialty by levels are no bonus of the hero, and its creatures receive them all the same.
+TEST_F(SmallAttributesTest, ASpecialtyByLevelsReachesTheCreatures)
+{
+	auto * hero = prepare("core:terek", std::array<uint8_t, 4>{3, 2, 1, 1}, PlayerColor(0), 20);
+	ASSERT_NE(hero, nullptr);
+	ASSERT_EQ(hero->level, 20);
+	hero->clearSlots();
+	ASSERT_TRUE(hero->setCreature(SlotID(0), CreatureID(0), 10));
+	const auto * stack = hero->getStackPtr(SlotID(0));
+	const auto expectShared = [&](int byLevel)
+	{
+		const auto view = hero->getPrimaryGrowthView().value();
+		EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), view.base[0] + byLevel);
+		EXPECT_EQ(stack->getAttack(false), stack->getType()->getBaseMeleeAttack() + hero->getPrimSkillLevel(PrimarySkill::ATTACK));
+		EXPECT_EQ(stack->getDefense(false), stack->getType()->getBaseDefense() + hero->getPrimSkillLevel(PrimarySkill::DEFENSE));
+	};
+	expectShared(2);
+	for(int next = 0; next < 10; ++next)
+		hero->levelUp({0, 0, 0, 0});
+	expectShared(3);
+}

@@ -2316,10 +2316,10 @@ TEST_F(NewHorizonsHeroGrowthTest, DetachedCampaignPreviewKeepsRatingsWithoutAssu
 	ASSERT_TRUE(detached->getPrimaryGrowthView());
 	EXPECT_EQ(detached->getBasePrimarySkillValue(PrimarySkill::ATTACK), 150);
 	EXPECT_EQ(detached->getPrimaryGrowthRules(), attackerSideHero->getPrimaryGrowthRules());
-	EXPECT_DOUBLE_EQ(detached->getFightingStrength(), 1.0);
+	EXPECT_DOUBLE_EQ(detached->getFightingStrength(), detached->getArmyAttributeStrength());
 }
 
-TEST_F(NewHorizonsHeroGrowthTest, ExpandedRatingsDoNotBecomeCreatureDamageButDoStrengthenOrders)
+TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrders)
 {
 	useRevisedOrders = true;
 	prepareCommands();
@@ -2327,12 +2327,14 @@ TEST_F(NewHorizonsHeroGrowthTest, ExpandedRatingsDoNotBecomeCreatureDamageButDoS
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(74), 100);
 	// Charge applies to an attack after at least three hexes of movement.
 	const auto damage = [&] { return battle()->calculateDmgRange(BattleAttackInfo(ours, enemy, 3, false)).damage.min; };
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 0, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
+	const auto plain = damage();
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(damage(), plain * 3 / 2); // 5% for each point of advantage
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 	const auto before = damage();
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 150, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(damage(), before); // Separate controls: equal A/D must not hide leakage.
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 150, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
-	EXPECT_EQ(damage(), before);
+	EXPECT_EQ(before, plain);
 	ASSERT_TRUE(issue(HeroCommand::CHARGE));
 	EXPECT_GT(damage(), before);
 	advanceRound();
@@ -2344,7 +2346,7 @@ TEST_F(NewHorizonsHeroGrowthTest, ExpandedRatingsDoNotBecomeCreatureDamageButDoS
 	limiter->setCreature(creatureByName("angel"));
 	specialty->limiter = limiter;
 	attackerSideHero->addNewBonus(specialty);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 10);
 	EXPECT_GT(damage(), before);
 }
 

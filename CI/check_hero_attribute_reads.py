@@ -67,7 +67,7 @@ REVIEWED: dict[str, tuple[int, str]] = {
     "lib/gameState/GameStatePackVisitor.cpp": (2, "compares an attribute before and after a change"),
     "lib/gameState/InfoAboutArmy.cpp": (2, "copies the hero's points for the windows"),
     "lib/mapObjects/CGHeroInstance.cpp": (
-        16, "the getter itself, growth in points, points given to functions that rate them (effect power, Mana) and formulas of the original rules (strength, value carried to the next campaign scenario)"),
+        15, "the getter itself, growth in points, points given to functions that rate them (effect power, Mana) and formulas of the original rules (strength, value carried to the next campaign scenario)"),
     "lib/mapObjects/HeroCommandProgression.cpp": (2, "counts the points that a level gave"),
     "lib/mapObjects/HeroPrimarySkill.cpp": (3, "changes the hero's own points"),
     "lib/mapObjects/HeroPrimarySkillQueries.cpp": (4, "the getter itself: percentages of points give points"),

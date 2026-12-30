@@ -16,7 +16,6 @@ public:
 	struct NodeInput
 	{
 		OwnedBonusEvaluationFacts facts;
-		bool primaryRating = false;
 		std::vector<std::shared_ptr<const Bonus>> local;
 		std::vector<size_t> parents;
 	};

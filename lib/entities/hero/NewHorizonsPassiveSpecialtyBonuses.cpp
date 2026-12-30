@@ -7,6 +7,7 @@
 #include "NewHorizonsRampartSpecialties.h"
 #include "../../battle/NewHorizonsDungeonCreatureSpecialties.h"
 #include "NewHorizonsRevisedSpecialties.h"
+#include "PrimaryByLevel.h"
 #include "../../battle/NewHorizonsConfluxCombatSpecialties.h"
 #include "../../battle/resistance/ResistanceSources.h"
 #include "../../spells/NewHorizonsRunicReflection.h"
@@ -170,6 +171,8 @@ std::vector<std::shared_ptr<Bonus>> passiveCreatureSpecialtyBonuses(const CGHero
 {
 	if(!hero.getHeroType())
 		return {};
+	auto byLevel = primaryByLevelArmyBonuses(hero);
+	if(!byLevel.empty()) return byLevel;
 	auto stoneGaze = stoneGazeBaseCreatureBonuses(hero);
 	if(!stoneGaze.empty()) return stoneGaze;
 	auto dungeon = newHorizonsDungeonCreatures::mutatedBroodBonuses(hero);

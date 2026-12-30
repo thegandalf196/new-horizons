@@ -2,6 +2,9 @@
 #include "StdInc.h"
 #include "PrimaryByLevel.h"
 #include "NewHorizonsRuleValidation.h"
+#include "../../bonuses/Bonus.h"
+#include "../../bonuses/Limiters.h"
+#include "../../bonuses/Updaters.h"
 #include "../../json/JsonNode.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../nativeRules/CompiledDevelopmentRules.h"
@@ -64,5 +67,26 @@ const PrimaryByLevel * primaryByLevel(const CGHeroInstance & hero)
 {
 	const auto rules = hero.getHeroTypeID().hasValue() ? hero.compiledDevelopment() : nullptr;
 	return rules ? rules->primaryByLevel(hero.getHeroTypeID()) : nullptr;
+}
+
+std::vector<std::shared_ptr<Bonus>> primaryByLevelArmyBonuses(const CGHeroInstance & hero)
+{
+	std::vector<std::shared_ptr<Bonus>> result;
+	const auto * rule = primaryByLevel(hero);
+	if(!rule)
+		return result;
+	for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
+	{
+		const int perStep = rule->perStep[skill.getNum()];
+		if(perStep <= 0)
+			continue;
+		auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL, BonusSource::HERO_SPECIAL,
+			0, BonusSourceID(hero.getHeroTypeID()), BonusSubtypeID(skill));
+		bonus->stacking = std::string("new-horizons:primaryByLevel:") + (skill == PrimarySkill::ATTACK ? "attack" : "defense");
+		bonus->limiter = std::make_shared<CreatureLevelLimiter>(); // any creature, never the hero
+		bonus->updater = std::make_shared<GrowsWithLevelUpdater>(20 * perStep, rule->levelStep);
+		result.push_back(std::move(bonus));
+	}
+	return result;
 }
 }

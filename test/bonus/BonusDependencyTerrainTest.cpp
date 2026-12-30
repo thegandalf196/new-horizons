@@ -115,13 +115,13 @@ TEST(BonusDependencyTerrainTest, ExplicitTerrainAndTierLimitsKeepNativeSemantics
 		EXPECT_EQ(frame->getAllBonuses(Selector::all)->size(), level < 4 ? 1u : 0u);
 	}
 }
-TEST(BonusDependencyTerrainTest, InheritedHeroExclusionKeepsActualPrimaryRatingSuppressionOrder)
+TEST(BonusDependencyTerrainTest, HeroAttackIsInheritedByTheCreature)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto hero = input();
 	hero.facts.nodeType = BonusNodeType::HERO;
 	hero.facts.heroLevel = 3; hero.facts.armySlots.emplace();
-	hero.facts.creatureContext->creature.reset(); hero.primaryRating = true;
+	hero.facts.creatureContext->creature.reset();
 	auto inherited = reward(); inherited->type = BonusType::PRIMARY_SKILL;
 	inherited->subtype = BonusSubtypeID(PrimarySkill::ATTACK); hero.local = {inherited};
 	auto recipient = input(); recipient.local.clear(); recipient.parents = {0};

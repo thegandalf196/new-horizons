@@ -14,6 +14,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Hero Attributes are small numbers again.** A hero starts with 6 points in all and gains 1 point at each level.
   The class decides how likely each Attribute is. Click the class name in the hero window to see the class's chances
   for Attributes and Skills. The point of a level is settled when the game begins, so loading a save does not change it.
+- **A hero's Attack and Defense count for the creatures again.** Each point adds 1 to the Melee and Ranged Attack or
+  the Defense of every creature in the army, war machines and town towers included. Orders use the same points as before.
 - **One point is worth about what twenty were before.** Spells, Orders, Faith, towns and items were fitted to the small
   numbers. Items and buildings that gave 15 to 20 points now mostly give 1.
 - **Knowledge gives 10 Mana a point, and spells cost about half as much.** A hero recovers 1 Mana a day for each point

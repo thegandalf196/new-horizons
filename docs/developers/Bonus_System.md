@@ -242,6 +242,7 @@ Each bonus originates from some node in the bonus system, and may have propagato
 2. Bonuses without limiters are inherited by all descendants in the black DAG. If limiters are present, they can restrict inheritance to certain nodes.
 
 Inheritance is the default means of sharing bonuses. A typical example is an artefact granting a bonus to attack/defense stat, which is inherited by the hero wearing it, and then by creatures in the hero's army.
+A hero's Attack and Defense reach its creatures this way, point for point, in the original rules and in New Horizons: the creature window, the battle and the AI read the same inherited bonuses. A rule that adds Attack or Defense to a hero outside the bonus graph must export the same points for its creatures (`primaryByLevelArmyBonuses`), and an effect meant for the hero's own rules only needs a limiter.
 A common limiter is by creature - e.g. the hero Eric has a specialty that grants bonuses to attack, defense and speed, but only to griffins.
 Propagation is used when bonuses need to be shared in a different direction than the black DAG for inheritance. E.g. Magi and Archmagi on the battlefield reduce the cost of spells for the controlling hero.
 

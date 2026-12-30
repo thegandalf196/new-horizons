@@ -46,7 +46,6 @@ class NativeHeroNode final : public CBonusSystemNode
 {
 public:
 	NativeHeroNode() : CBonusSystemNode(BonusNodeType::HERO) {}
-	bool isPrimaryRatingNode() const override { return true; }
 };
 class ForeignCount final : public TimesStackSizeUpdater {};
 class ForeignType final : public CCreatureTypeLimiter {};
@@ -120,7 +119,7 @@ TEST(BonusDependencyFactsTest, CommonHeroTypeLevelFiltersMatchOrderedNativeColle
 	type->creatureID = CreatureID(7);
 	bonus->limiter = std::make_shared<AllOfLimiter>(std::vector<TLimiterPtr>{type,
 		std::make_shared<CreatureLevelLimiter>(2, 4), std::make_shared<FactionLimiter>(FactionID(2))});
-	std::array stages{Stage{hc, false, true}, Stage{sc, true, false}};
+	std::array stages{Stage{hc, false}, Stage{sc, true}};
 	const auto recipe = capture(bonus, stages, sc);
 	const auto expected = reference(bonus, stages, sc);
 	EXPECT_EQ(recipe.evaluate(21).value, expected.value);
@@ -141,7 +140,7 @@ TEST(BonusDependencyFactsTest, CountChangingCompositeUsesSharedNativeKernelsAtEv
 		std::make_shared<TimesStackLevelUpdater>()};
 	auto bonus = record();
 	bonus->updater = composite;
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	const auto recipe = capture(bonus, stages, sc);
 	EXPECT_TRUE(recipe.canRefresh(Change::Count | Change::Position));
 	for(int count : {0, 1, 8, 21, 70})
@@ -160,12 +159,12 @@ TEST(BonusDependencyFactsTest, SpecialtyUpdaterReplacementAndClearingSurviveTwoS
 	BonusEvaluationContext hc(hero, hf), sc(stack, sf), lc(leaf, sf);
 	auto bonus = record(5);
 	bonus->updater = std::make_shared<TimesHeroLevelDivideStackLevelUpdater>();
-	const std::array stages{Stage{hc, false, true}, Stage{sc, true, false}, Stage{lc, true, false}};
+	const std::array stages{Stage{hc, false}, Stage{sc, true}, Stage{lc, true}};
 	const auto recipe = capture(bonus, stages, sc);
 	EXPECT_EQ(recipe.evaluate(21).value, reference(bonus, stages, sc).value);
 	EXPECT_EQ(recipe.evaluate(21).value, 20); // Third stage must not divide a second time.
 }
-TEST(BonusDependencyFactsTest, InheritedHeroPrimaryRatingSuppressionIsNotFlattenedAway)
+TEST(BonusDependencyFactsTest, HeroAttackReachesTheCreatureWithAndWithoutALimiter)
 {
 	NativeHeroNode hero;
 	CBonusSystemNode stack(BonusNodeType::STACK_BATTLE);
@@ -175,16 +174,16 @@ TEST(BonusDependencyFactsTest, InheritedHeroPrimaryRatingSuppressionIsNotFlatten
 	bonus->type = BonusType::PRIMARY_SKILL;
 	bonus->subtype = BonusSubtypeID(PrimarySkill::ATTACK);
 	bonus->updater = std::make_shared<TimesHeroLevelUpdater>(2);
-	const std::array stages{Stage{hc, false, true}, Stage{sc, true, false}};
-	EXPECT_EQ(capture(bonus, stages, sc).evaluate(21).decision, Decision::DISCARD);
-	EXPECT_EQ(reference(bonus, stages, sc).decision, Decision::DISCARD);
+	const std::array stages{Stage{hc, false}, Stage{sc, true}};
+	EXPECT_EQ(capture(bonus, stages, sc).evaluate(21).decision, Decision::ACCEPT);
+	EXPECT_EQ(reference(bonus, stages, sc).decision, Decision::ACCEPT);
 	NativeLinearGraph genericGraph(bonus, stages);
-	const auto suppressed = captureNativeModifiers(genericGraph, stack);
+	const auto unlimited = captureNativeModifiers(genericGraph, stack);
 	std::array<nativeDamage::PreparedUnit, 2> base;
-	const auto absent = suppressed.refresh(21, Change::None, base, 0);
-	ASSERT_TRUE(absent);
-	EXPECT_EQ(absent->prepared[0].unit.attack, 0);
-	EXPECT_FALSE(absent->prepared[0].unit.has(BonusType::PRIMARY_SKILL));
+	const auto inherited = unlimited.refresh(21, Change::None, base, 0);
+	ASSERT_TRUE(inherited);
+	EXPECT_EQ(inherited->prepared[0].unit.attack, reference(bonus, stages, sc).value);
+	EXPECT_TRUE(inherited->prepared[0].unit.has(BonusType::PRIMARY_SKILL));
 	auto creature = std::make_shared<CCreatureTypeLimiter>();
 	creature->creatureID = CreatureID(7);
 	bonus->limiter = creature;
@@ -219,7 +218,7 @@ TEST(BonusDependencyFactsTest, OwnerNativeKernelAndDependencyInvalidationAgree)
 	auto bonus = record();
 	bonus->updater = std::make_shared<OwnerUpdater>();
 	bonus->limiter = std::make_shared<OppositeSideLimiter>();
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	const auto recipe = capture(bonus, stages, sc);
 	NativeLinearGraph graph(bonus, stages);
 	BonusList nativeOutput, accepted;
@@ -281,7 +280,7 @@ TEST(BonusDependencyFactsTest, RecipesOwnRulesAndRemainIndependentAfterSourceCon
 		BonusEvaluationContext sc(stack, sf);
 		auto bonus = record();
 		bonus->updater = std::make_shared<TimesStackSizeUpdater>(minimum, 100, 2, 3);
-		const std::array stages{Stage{sc, true, false}};
+		const std::array stages{Stage{sc, true}};
 		return capture(bonus, stages, sc);
 	};
 	const auto a = make(1), b = make(9);
@@ -352,7 +351,7 @@ TEST(BonusDependencyFactsTest, ActualNativeLimitationFiltersOrdinarySylvanSummon
 	auto bonus = record();
 	bonus->source = BonusSource::SECONDARY_SKILL;
 	bonus->sid = BonusSourceID(sylvan);
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	const auto recipe = capture(bonus, stages, sc);
 	EXPECT_EQ(reference(bonus, stages, sc).decision, Decision::DISCARD);
 	EXPECT_EQ(recipe.evaluate(21).decision, Decision::DISCARD);
@@ -374,7 +373,7 @@ TEST(BonusDependencyFactsTest, ActualNativeLimitationSuppressesOriginalCreatureA
 	auto bonus = record();
 	bonus->source = BonusSource::CREATURE_ABILITY;
 	bonus->sid = BonusSourceID(CreatureID(1));
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	EXPECT_EQ(reference(bonus, stages, sc).decision, Decision::DISCARD);
 	EXPECT_EQ(capture(bonus, stages, sc).evaluate(21).decision, Decision::DISCARD);
 	bonus->sid = BonusSourceID(CreatureID(7));
@@ -394,7 +393,7 @@ TEST(BonusDependencyFactsTest, ActualCollectorBindingRefreshesHeroCreatureAttack
 	type->creatureID = CreatureID(7);
 	bonus->limiter = type;
 	bonus->updater = std::make_shared<TimesStackSizeUpdater>(0, 100, 3, 5);
-	const std::array stages{Stage{hc, false, true}, Stage{sc, true, false}};
+	const std::array stages{Stage{hc, false}, Stage{sc, true}};
 	NativeLinearGraph graph(bonus, stages);
 	const auto captured = captureNativeModifiers(graph, stack);
 	std::array<nativeDamage::PreparedUnit, 2> base;
@@ -422,7 +421,7 @@ TEST(BonusDependencyFactsTest, NativeOutputAliasesPreserveUnmodifiedDuplicatesAn
 	CBonusSystemNode stack(BonusNodeType::STACK_BATTLE);
 	auto sf = facts();
 	BonusEvaluationContext sc(stack, sf);
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	auto bonus = record(4);
 	bonus->type = BonusType::CREATURE_DAMAGE;
 	bonus->subtype = BonusCustomSubtype::creatureDamageBoth;
@@ -447,7 +446,7 @@ TEST(BonusDependencyFactsTest, MaterializedImmutablePropagationIsOwnedButUnresol
 	CBonusSystemNode stack(BonusNodeType::STACK_BATTLE);
 	auto sf = facts();
 	BonusEvaluationContext sc(stack, sf);
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	auto bonus = record();
 	bonus->bonusOwner = PlayerColor(1); // Actual local materialization result, not a source template.
 	bonus->propagationUpdater = std::make_shared<OwnerUpdater>();
@@ -513,7 +512,7 @@ TEST(BonusDependencyFactsTest, ForeignNumericFrameAndUnboundCountConsumersAreRej
 	CBonusSystemNode stack(BonusNodeType::STACK_BATTLE);
 	auto sf = facts();
 	BonusEvaluationContext sc(stack, sf);
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	auto bonus = record();
 	NativeLinearGraph graph(bonus, stages);
 	const auto a = captureNativeModifiers(graph, stack), b = captureNativeModifiers(graph, stack);
@@ -622,7 +621,7 @@ TEST(BonusDependencyFactsTest, NativeRandomSpellcasterPoolSelectorIsOwnedExactSc
 	CBonusSystemNode stack(BonusNodeType::STACK_BATTLE);
 	auto sf = facts();
 	BonusEvaluationContext sc(stack, sf);
-	const std::array stages{Stage{sc, true, false}};
+	const std::array stages{Stage{sc, true}};
 	for(const int pool : {0, 1})
 	{
 		JsonNode selector; selector.Integer() = pool;

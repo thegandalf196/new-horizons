@@ -45,11 +45,10 @@ std::vector<std::byte> bytes(const Bonus & bonus)
 	return memory.extractBuffer();
 }
 
-class RatingNode final : public CBonusSystemNode
+class HeroNode final : public CBonusSystemNode
 {
 public:
-	RatingNode() : CBonusSystemNode(BonusNodeType::HERO) {}
-	bool isPrimaryRatingNode() const override { return true; }
+	HeroNode() : CBonusSystemNode(BonusNodeType::HERO) {}
 };
 
 class ThrowingUpdater final : public IUpdater
@@ -218,9 +217,9 @@ TEST_F(ProjectedBonusGraphTest, ChangedCountReevaluatesInheritedUpdaterAndExplic
 	EXPECT_EQ(speed->val, 99);
 }
 
-TEST_F(ProjectedBonusGraphTest, PrimaryAncestorFilteringKeepsOnlyCreatureSpecificRating)
+TEST_F(ProjectedBonusGraphTest, HeroAttackReachesTheCreatureNextToItsCreatureSpecificBonus)
 {
-	RatingNode hero;
+	HeroNode hero;
 	auto ordinary = value(BonusType::PRIMARY_SKILL, 4);
 	ordinary->subtype = BonusSubtypeID(PrimarySkill::ATTACK);
 	auto specific = std::make_shared<Bonus>(*ordinary);
@@ -230,7 +229,7 @@ TEST_F(ProjectedBonusGraphTest, PrimaryAncestorFilteringKeepsOnlyCreatureSpecifi
 	original.attachTo(hero);
 	initialize();
 	parity(original, *unit);
-	EXPECT_EQ(unit->valOfBonuses(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)), 13);
+	EXPECT_EQ(unit->valOfBonuses(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)), 17);
 }
 
 TEST_F(ProjectedBonusGraphTest, PerTurnCacheAlsoBypassesRetainedListsAndWarmTurnSlots)

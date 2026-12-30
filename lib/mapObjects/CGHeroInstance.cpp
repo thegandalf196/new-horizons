@@ -1277,24 +1277,28 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 	return result;
 }
 
+double CGHeroInstance::getArmyAttributeStrength() const
+{
+	return sqrt((1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::ATTACK)) * (1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::DEFENSE)));
+}
+
+double CGHeroInstance::getOrderStrength() const
+{
+	// Detached campaign previews have saved ratings but no world's command
+	// rules. Do not dereference a missing callback or invent an Order.
+	if(!cb)
+		return 1.0;
+	const auto & commands = cb->getHeroCommandRules()["commands"];
+	const auto damage = heroCommands::coefficient(commands["charge"]["effects"]["meleeDamagePercent"], *this);
+	const auto reduction = std::min(90, heroCommands::coefficient(commands["holdTheLine"]["effects"]["damageReductionPercent"], *this));
+	// Adventure estimate of one available action, not simultaneous Charge + Hold.
+	// Battle AI evaluates actual affected armies and the shared budget through its normal path.
+	return std::max(1.0 + damage / 100.0, 1.0 / (1.0 - reduction / 100.0));
+}
+
 double CGHeroInstance::getFightingStrength() const
 {
-	if(usesPrimaryGrowth())
-	{
-		// Detached campaign previews have saved ratings but no world's command
-		// rules. Do not dereference a missing callback or invent a troop bonus.
-		if(!cb)
-			return 1.0;
-		const auto & commands = cb->getHeroCommandRules()["commands"];
-		const auto damage = heroCommands::coefficient(commands["charge"]["effects"]["meleeDamagePercent"], *this);
-		const auto reduction = std::min(90, heroCommands::coefficient(commands["holdTheLine"]["effects"]["damageReductionPercent"], *this));
-		// Adventure estimate of one available action, not a passive raw-stat
-		// multiplier and not simultaneous Charge + Hold. Battle AI evaluates
-		// actual affected armies and the shared budget through its normal path.
-		return std::max(1.0 + damage / 100.0, 1.0 / (1.0 - reduction / 100.0));
-	}
-	const auto & skillValues = primarySkills.getSkills();
-	return sqrt((1.0 + 0.05*skillValues[PrimarySkill::ATTACK.getNum()]) * (1.0 + 0.05*skillValues[PrimarySkill::DEFENSE.getNum()]));
+	return usesPrimaryGrowth() ? getArmyAttributeStrength() * getOrderStrength() : getArmyAttributeStrength();
 }
 
 double CGHeroInstance::getMagicStrength() const
@@ -1327,7 +1331,8 @@ double CGHeroInstance::getMagicStrength() const
 double CGHeroInstance::getHeroStrength() const
 {
 	if(usesPrimaryGrowth())
-		return std::max(getFightingStrength(), getMagicStrength());
+		// One Hero Action a round is an Order or a spell; Attack and Defense help the army all the time.
+		return getArmyAttributeStrength() * std::max(getOrderStrength(), getMagicStrength());
 	return getFightingStrength() * getMagicStrength();
 }
 
@@ -1335,12 +1340,7 @@ uint64_t CGHeroInstance::getValueForDiplomacy() const
 {
 	// H3 formula for hero strength when considering diplomacy skill
 	uint64_t armyStrength = getArmyStrengthPerceivedByOthers();
-	double heroStrength = usesPrimaryGrowth() ? getFightingStrength() : sqrt(
-		(1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::ATTACK)) *
-		(1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::DEFENSE))
-		);
-
-	return heroStrength * armyStrength;
+	return getFightingStrength() * armyStrength;
 }
 
 ui64 CGHeroInstance::getArmyStrength(int fortLevel) const

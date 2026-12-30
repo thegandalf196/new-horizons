@@ -575,7 +575,6 @@ public:
 	/// Read-only projection for AI army exchanges; does not attach or transfer units.
 	std::optional<newHorizonsHeroes::LeadershipCapacity> getLeadershipCapacity(const CCreatureSet & army) const;
 	std::optional<newHorizonsHeroes::LeadershipSlotCapacity> getLeadershipSlotCapacity(CreatureID creature) const;
-	bool isPrimaryRatingNode() const override { return usesPrimaryGrowth(); }
 
 	/// Returns true if hero has free secondary skill slot.
 	bool canLearnSkill() const;
@@ -598,7 +597,10 @@ public:
 
 	std::unique_ptr<TurnInfo> getTurnInfo(int days, const CCreatureSet * projectedArmy = nullptr) const;
 
-	double getFightingStrength() const; // takes attack / defense skill into account
+	/// How much stronger the hero's army is for the Attack and Defense it receives from the hero.
+	double getArmyAttributeStrength() const;
+	double getOrderStrength() const; // the better of two Orders, for a hero with New Horizons growth
+	double getFightingStrength() const; // Attack and Defense on the army and, with New Horizons growth, Orders
 	double getMagicStrength() const; // takes knowledge / spell power skill but also current mana, whether the hero owns a spell-book and whether that books contains anything into account
 	double getHeroStrength() const; // includes fighting and magic strength
 

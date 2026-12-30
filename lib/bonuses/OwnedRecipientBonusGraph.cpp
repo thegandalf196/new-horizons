@@ -102,12 +102,10 @@ RawInput inspectInput(const OwnedRecipientBonusGraph::CaptureInput & input)
 struct OwnedRecipientBonusGraph::Node final : CBonusSystemNode
 {
 	OwnedBonusEvaluationFacts facts;
-	bool primary;
 	BonusList values;
 	TCNodesVector inheritance;
 	explicit Node(const NodeInput & input)
-		: CBonusSystemNode(input.facts.nodeType, true), facts(input.facts), primary(input.primaryRating) {}
-	bool isPrimaryRatingNode() const override { return primary; }
+		: CBonusSystemNode(input.facts.nodeType, true), facts(input.facts) {}
 };
 OwnedRecipientBonusGraph::OwnedRecipientBonusGraph() noexcept(std::is_nothrow_default_constructible_v<decltype(indices)> && std::is_nothrow_default_constructible_v<decltype(inheritedOnlyRecords)>) = default;
 OwnedRecipientBonusGraph::~OwnedRecipientBonusGraph() = default;

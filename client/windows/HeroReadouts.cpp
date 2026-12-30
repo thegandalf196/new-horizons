@@ -50,8 +50,10 @@ Cell primary(const CGHeroInstance & hero, int skill)
 		result.help = GAME->translator().translate("core.arraytxt", 2 + skill);
 		return result;
 	}
-	if(attribute == PrimarySkill::ATTACK || attribute == PrimarySkill::DEFENSE)
-		result.help = "This attribute makes your Orders stronger. It is not added to the Attack or Defense of your creatures.";
+	if(attribute == PrimarySkill::ATTACK)
+		result.help = "Every point adds 1 to the Melee Attack and the Ranged Attack of all your creatures, and makes your Orders stronger.";
+	else if(attribute == PrimarySkill::DEFENSE)
+		result.help = "Every point adds 1 to the Defense of all your creatures, and makes your Orders stronger.";
 	else if(attribute == PrimarySkill::SPELL_POWER)
 		result.help = "Every point makes your spells stronger. The spellbook shows by how much for each spell. With 0 Spell Power only the fixed part of a spell works, and a spell with a duration lasts 1 round.";
 	else

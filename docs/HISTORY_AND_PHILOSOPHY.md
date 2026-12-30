@@ -44,7 +44,7 @@ Their specializations make the choice different. Might heroes can develop Warfar
 
 ### Primary skills -> Attributes
 
-I’ve also changed how the attributes themselves work. Hero Attack and Defense are no longer automatically added to creature statistics. Their strength is expressed through Orders and other mechanics that explicitly use them.
+I’ve also changed how the attributes themselves work. For a while Hero Attack and Defense were not added to creature statistics at all, and only Orders used them. That left Might heroes without a simple answer to a strong spellcaster. Now every point adds one to each creature in the army again, and Orders still use the same points on top of that.
 
 Each level gives one attribute point, and the class sets the chances. A Knight usually gains Defense, then Attack. A Wizard gains Spell Power or Knowledge most of the time, equally often, and rarely Attack or Defense. Skills provide room for individual development while the class continues to have a recognizable direction.
 

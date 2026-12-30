@@ -785,6 +785,7 @@ set(vcmiclientcommon_HEADERS
 	windows/TentStatusPresentation.h
 	windows/BeastStatusPresentation.h
 	windows/CreatureDefensePresentation.h
+	windows/MachineDamagePresentation.h
 	windows/CreatureRangeText.h
 	windows/CreatureStatLayout.h
 	windows/CreatureElementalResistancePanel.h

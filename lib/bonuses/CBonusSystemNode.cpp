@@ -48,9 +48,9 @@ std::shared_ptr<const Bonus> CBonusSystemNode::getFirstBonus(const CSelector & s
 	return nullptr;
 }
 
-void CBonusSystemNode::getAllBonusesRec(BonusList &out, bool inherited) const
+void CBonusSystemNode::getAllBonusesRec(BonusList &out) const
 {
-	collectLiveBonusGraph(*this, out, inherited);
+	collectLiveBonusGraph(*this, out);
 }
 
 CBonusSystemNode::CBonusSystemNode(BonusNodeType NodeType, bool isHypotetic):

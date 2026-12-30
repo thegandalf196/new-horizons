@@ -238,9 +238,10 @@
 		"experienceMargin" : 2,
 		// An enemy hero's army counts for this many times its troops at level one, more with each further level up to a limit:
 		// its skills, spells and mana are not visible. In headless games such fights cost about three times the loss the troops alone suggest.
-		"heroFactor" : 1.9,
-		"heroLevelFactor" : 0.05,
-		"heroFactorLimit" : 3
+		// The share of its Attack and Defense, which its creatures receive, is the average of the 18 classes at that level.
+		"heroFactor" : 2.0,
+		"heroLevelFactor" : 0.085,
+		"heroFactorLimit" : 4
 	},
 	"heroes" : {
 		// A hire is worth its troops, its days of walking over the horizon (shared by the heroes there are),

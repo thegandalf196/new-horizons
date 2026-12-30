@@ -94,12 +94,11 @@ TEST(OwnedRecipientBonusGraphTest, CanonicalStackingPrecedesRequestedSelector)
 	ASSERT_EQ(graph->query(lowOnly, true).size(), 1u);
 	EXPECT_EQ(graph->query(lowOnly, true).valOfBonuses(all()), 5);
 }
-TEST(OwnedRecipientBonusGraphTest, CanonicalInheritedPrimaryRatingPassRemainsInPlace)
+TEST(OwnedRecipientBonusGraphTest, HeroAttackIsInheritedLikeEveryOtherBonus)
 {
 	std::vector<Input> nodes(2);
 	nodes[0].parents = {1};
 	nodes[1] = hero(3);
-	nodes[1].primaryRating = true;
 	auto rating = speed(2);
 	rating->type = BonusType::PRIMARY_SKILL;
 	rating->subtype = BonusSubtypeID(PrimarySkill::ATTACK);
@@ -109,9 +108,9 @@ TEST(OwnedRecipientBonusGraphTest, CanonicalInheritedPrimaryRatingPassRemainsInP
 	nodes[1].local = {rating, ordinary};
 	auto graph = OwnedRecipientBonusGraph::fromOwnedInputs(std::move(nodes), 0);
 	const auto collected = graph->collect();
-	ASSERT_EQ(collected.size(), 1u);
-	EXPECT_EQ((*collected.begin())->type, BonusType::STACKS_SPEED);
-	EXPECT_EQ((*collected.begin())->val, 9);
+	ASSERT_EQ(collected.size(), 2u);
+	EXPECT_EQ(collected.valOfBonuses(Selector::type()(BonusType::PRIMARY_SKILL)), 6);
+	EXPECT_EQ(collected.valOfBonuses(Selector::type()(BonusType::STACKS_SPEED)), 9);
 }
 TEST(OwnedRecipientBonusGraphTest, RejectsCyclesInvalidParentsAndUnrelatedNodesBeforeQuery)
 {

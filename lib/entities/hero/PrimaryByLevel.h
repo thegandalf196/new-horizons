@@ -2,10 +2,13 @@
 #pragma once
 #include "../../GameConstants.h"
 #include <array>
+#include <memory>
 #include <string>
+#include <vector>
 
 class JsonNode;
 class CGHeroInstance;
+struct Bonus;
 
 namespace newHorizonsHeroes
 {
@@ -30,4 +33,8 @@ struct DLL_LINKAGE PrimaryByLevel
 DLL_LINKAGE PrimaryByLevel parsePrimaryByLevel(const JsonNode & row);
 /// The rule that this hero's captured specialty has, or nothing.
 DLL_LINKAGE const PrimaryByLevel * primaryByLevel(const CGHeroInstance & hero);
+/// A hero's creatures receive its Attack and Defense by inheriting the bonuses that make them up.
+/// The points of this rule are no bonus of the hero, so its creatures get them from these. The
+/// hero itself does not count them.
+std::vector<std::shared_ptr<Bonus>> primaryByLevelArmyBonuses(const CGHeroInstance & hero);
 }

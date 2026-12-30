@@ -13,6 +13,7 @@
 #include "CCreatureWindow.h"
 #include "CreatureUpgradeConfirmation.h"
 #include "CreatureStatusCardGrouping.h"
+#include "MachineDamagePresentation.h"
 #include "../../lib/battle/BattleDisplacementCause.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
 #include "wiki/WikiWindow.h"
@@ -592,16 +593,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 	if(showNewHorizonsStats)
 		rows = creatureStatLayout::newHorizonsRows(usedStats(owner, showRank, this->showLeadershipRows));
 
-	int dmgMultiply = 1;
-	if (battleStack != nullptr && battleStack->hasBonusOfType(BonusType::SIEGE_WEAPON))
-	{
-		static const auto bonusSelector =
-			Selector::sourceTypeSel(BonusSource::ARTIFACT).Or(
-			Selector::sourceTypeSel(BonusSource::HERO_BASE_SKILL)).And(
-			Selector::typeSubtype(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)));
-
-		dmgMultiply += battleStack->valOfBonuses(bonusSelector);
-	}
+	const int dmgMultiply = battleStack ? machineDamagePresentation::multiplier(*battleStack) : 1;
 
 	const bool showLeadership = this->showLeadershipRows && (showNewHorizonsStats
 		|| (parent->info->owner && parent->info->owner->getLeadershipSlotCapacity(parent->info->creature->getId()).has_value()));
