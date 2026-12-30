@@ -22,7 +22,7 @@
 
 namespace test
 {
-namespace battle
+namespace battleFakes
 {
 using namespace ::testing;
 

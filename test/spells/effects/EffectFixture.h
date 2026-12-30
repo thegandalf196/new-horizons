@@ -68,10 +68,10 @@ public:
 	StrictMock<ServicesMock> servicesMock;
 	vstd::RNGMock rngMock;
 
-	battle::UnitsFake unitsFake;
+	battleFakes::UnitsFake unitsFake;
 
 	std::unique_ptr<scripting::Pool> pool;
-	std::shared_ptr<battle::BattleFake> battleFake;
+	std::shared_ptr<battleFakes::BattleFake> battleFake;
 
 	StrictMock<ServerCallbackMock> serverMock;
 

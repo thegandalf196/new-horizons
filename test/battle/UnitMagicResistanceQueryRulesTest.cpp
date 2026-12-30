@@ -27,7 +27,7 @@ protected:
 	bool resistanceRulesActive() const override { return resistanceRules; }
 };
 
-class BattleWithCapturedRules : public test::battle::BattleFake
+class BattleWithCapturedRules : public test::battleFakes::BattleFake
 {
 public:
 	JsonNode magicRules;
@@ -50,7 +50,7 @@ JsonNode currentRulesWithoutTheBlock()
 
 TEST(UnitMagicResistanceQueryRulesTest, TheQueryAnswersTheChanceWithoutTheRulesAndNoneWithThem)
 {
-	testing::NiceMock<test::battle::UnitFake> unit;
+	testing::NiceMock<test::battleFakes::UnitFake> unit;
 	unit.redirectBonusesToFake();
 	unit.addNewBonus(chanceToResist(40));
 	QueryWithRulesFlag query;
@@ -67,7 +67,7 @@ TEST(UnitMagicResistanceQueryRulesTest, TheMetamagicChanceIsNoneUnderTheRulesBef
 {
 	testing::NiceMock<BattleWithCapturedRules> battleState;
 	battleState.magicRules = currentRulesWithoutTheBlock();
-	testing::NiceMock<test::battle::UnitFake> recipient;
+	testing::NiceMock<test::battleFakes::UnitFake> recipient;
 	recipient.redirectBonusesToFake();
 	recipient.addNewBonus(chanceToResist(40));
 	// The live query asks for the neighbours; there are none.

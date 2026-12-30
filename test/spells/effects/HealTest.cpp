@@ -26,7 +26,7 @@ using namespace ::spells;
 using namespace ::spells::effects;
 using namespace ::testing;
 
-class PhantomUnitCasterFake final : public battle::UnitFake
+class PhantomUnitCasterFake final : public battleFakes::UnitFake
 {
 public:
 	int64_t getPhantomInitialIntegrity() const override

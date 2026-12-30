@@ -324,7 +324,7 @@ bool ObjectClusterizer::shouldVisitObject(const CGObjectInstance * obj) const
 			return teachingMeetingReward(aiNk, hero, dynamic_cast<const CGHeroInstance *>(obj)) > 0;
 		});
 	const auto calendar = aiNk->cc->getCalendar();
-	const int week = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
+	const int week = ::newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
 	const auto * dwelling = dynamic_cast<const CGDwelling *>(obj);
 	const bool contactsVisit = dwelling && obj->getOwner() == aiNk->playerID
 		&& std::ranges::any_of(heroes, [this, obj, dwelling, week](const CGHeroInstance * hero)

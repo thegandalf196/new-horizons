@@ -13,7 +13,7 @@
 
 namespace test
 {
-namespace battle
+namespace battleFakes
 {
 
 void UnitFake::addNewBonus(const std::shared_ptr<Bonus> & b)

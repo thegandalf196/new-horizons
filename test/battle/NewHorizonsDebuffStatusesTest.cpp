@@ -10,7 +10,7 @@
 class NewHorizonsDebuffStatusesTest : public testing::Test
 {
 protected:
-	testing::NiceMock<test::battle::UnitFake> unit;
+	testing::NiceMock<test::battleFakes::UnitFake> unit;
 	void SetUp() override { unit.redirectBonusesToFake(); }
 	std::shared_ptr<Bonus> component(const std::string & identity, BonusType type = BonusType::MORALE)
 	{

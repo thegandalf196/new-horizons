@@ -174,7 +174,7 @@ public:
 
 
 protected:
-	battle::UnitFake & addDamageCopyUnit()
+	battleFakes::UnitFake & addDamageCopyUnit()
 	{
 		auto & unit = unitsFake.add(BattleSide::ATTACKER);
 		const CreatureID id(0);

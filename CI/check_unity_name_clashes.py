@@ -26,8 +26,10 @@ check reports:
   namespace in another file, for the same reason;
 * a file-private name that is also the name of a namespace beside it in a header
   or source that its own file does not include;
-* a file-private name that hides an outer name which another source uses from
+* a file-private name that hides an outer name which another file uses from
   inside the same namespace;
+* a nested namespace that hides an outer namespace of the same name which another
+  source uses from inside the enclosing one;
 * a `using namespace X;`, also inside a function, when X and another file's
   private names both provide a name that is used there.
 
@@ -248,7 +250,7 @@ def private_pairs(private):
             yield "defined privately in several files", list(clashing)
 
 
-def hidden_names(private, public, sources):
+def hidden_names(private, public, files):
     """A private name beside a public overload, or hiding the outer name that another source uses."""
     outer = defaultdict(list)
     for entry in public:
@@ -269,7 +271,7 @@ def hidden_names(private, public, sources):
                 yield "also the name of a namespace", [entry] + spaces[:1]
             if not scope:
                 continue
-            for source in sources:
+            for source in files:
                 if source == entry[0] or not any(within(used, scope) for used in usage(source)[0].get(name, ())):
                     continue
                 visible = seen_names(source).get(name, ())
@@ -278,6 +280,22 @@ def hidden_names(private, public, sources):
                 hidden = [other for other in visible if within(scope, other[1]) and other[2] != "namespace"]
                 if hidden:
                     yield f"hides the outer name that {Path(source).name} uses", [entry] + hidden
+
+
+def hidden_namespaces(public, files):
+    """A nested namespace that captures `name::` in another source, which means the outer namespace."""
+    nested = defaultdict(list)
+    for entry in public:
+        if entry[2] == "namespace" and entry[1]:
+            nested[entry[1], entry[3]].append(entry)
+    for (scope, name), entries in nested.items():
+        for source in files:
+            if not any(within(used, scope) for used in usage(source)[0].get(name, ())):
+                continue
+            visible = [other for other in seen_names(source).get(name, ()) if other[2] == "namespace"]
+            hidden = [other for other in visible if within(scope, other[1]) and other[1] != scope]
+            if hidden and not any(within(other[1], scope) for other in visible):
+                yield f"a namespace that hides the outer one {Path(source).name} uses", entries[:1] + hidden[:1]
 
 
 def reaches_user(here, entry, sources):
@@ -338,7 +356,8 @@ def clashes(sources, repo):
             private[(entry[1], entry[3], entry[2] == "macro")].append(entry)
         public += visible
     merged = {}
-    for reasons in (private_pairs(private), hidden_names(private, public, sources), directive_clashes(private, sources)):
+    for reasons in (private_pairs(private), hidden_names(private, public, files), hidden_namespaces(public, files),
+        directive_clashes(private, sources)):
         for reason, entries in reasons:
             merged.setdefault((entries[0][1], entries[0][3]), {}).setdefault(reason, dict.fromkeys(entries))
     for (scope, name), reasons in sorted(merged.items()):

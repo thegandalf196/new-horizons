@@ -28,7 +28,7 @@ static const CreatureID creature1(CreatureID::AIR_ELEMENTAL);
 static const CreatureID creature2(CreatureID::FIRE_ELEMENTAL);
 static const int summonSpellPower = 100; // enough to summon at least 1 unit
 
-class PhantomUnitCasterFake final : public battle::UnitFake
+class PhantomUnitCasterFake final : public battleFakes::UnitFake
 {
 public:
 	int64_t getPhantomInitialIntegrity() const override
@@ -271,7 +271,7 @@ public:
 	const BattleHex unitPosition = BattleHex(5,5);
 
 	std::shared_ptr<::battle::UnitInfo> unitAddInfo;
-	std::shared_ptr<battle::UnitFake> acquired;
+	std::shared_ptr<battleFakes::UnitFake> acquired;
 
 	StrictMock<CreatureMock> toSummonType;
 
@@ -369,7 +369,7 @@ TEST_P(SummonApplyTest, UpdatesOldUnit)
 {
 	setDefaultExpectations();
 
-	acquired = std::make_shared<battle::UnitFake>();
+	acquired = std::make_shared<battleFakes::UnitFake>();
 	acquired->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACK_HEALTH, BonusSource::CREATURE_ABILITY, unitHealth, BonusSourceID()));
 	acquired->redirectBonusesToFake();
 	acquired->expectAnyBonusSystemCall();

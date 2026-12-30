@@ -110,7 +110,7 @@ std::shared_ptr<Frame> frame(const Domain & types, CreatureID first = CreatureID
 	seed.localInit(nullptr); seed.setPosition(BattleHex(8, 5)); input.state = seed.save();
 	return Frame::fromOwnedInputs(std::move(input));
 }
-class BoundBattle : public test::battle::BattleFake
+class BoundBattle : public test::battleFakes::BattleFake
 {
 public:
 	std::shared_ptr<const Domain> retained;

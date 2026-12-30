@@ -25,7 +25,7 @@ public:
 	AccessibilityInfo getAccessibility() const override { return board; }
 };
 
-class FrozenBattleView final : public battle::BattleFake
+class FrozenBattleView final : public battleFakes::BattleFake
 {
 	JsonNode rules{JsonPath::builtin("config/newHorizonsMagic")};
 public:
@@ -46,7 +46,7 @@ protected:
 		ASSERT_NE(focus, SpellID::NONE);
 	}
 
-	battle::UnitFake & unit(uint32_t id = 42)
+	battleFakes::UnitFake & unit(uint32_t id = 42)
 	{
 		auto & result = unitsFake.add(BattleSide::DEFENDER);
 		result.expectAnyBonusSystemCall();
@@ -73,7 +73,7 @@ protected:
 		EXPECT_CALL(mechanicsMock, getUnitCaster()).WillRepeatedly(Return(nullptr));
 	}
 
-	void add(battle::UnitFake & unit, const std::vector<Bonus> & bonuses)
+	void add(battleFakes::UnitFake & unit, const std::vector<Bonus> & bonuses)
 	{
 		for(const auto & bonus : bonuses) unit.addNewBonus(std::make_shared<Bonus>(bonus));
 	}
@@ -304,7 +304,7 @@ TEST_F(NewHorizonsSorceryEffects, LanceActualMagicalHitClearsFrozenBeforeApplyin
 		BonusSource::CREATURE_ABILITY, 100, BonusSourceID()));
 	target.addNewBonus(std::make_shared<Bonus>(newHorizonsFrozen::makeFrozenMarker(BonusSourceID(CreatureID(0)), 1)));
 	FrozenBattleView view;
-	EXPECT_CALL(view, getUnitsIf(_)).WillRepeatedly(Invoke(&unitsFake, &battle::UnitsFake::getUnitsIf));
+	EXPECT_CALL(view, getUnitsIf(_)).WillRepeatedly(Invoke(&unitsFake, &battleFakes::UnitsFake::getUnitsIf));
 	EXPECT_CALL(view, getBattleID()).WillRepeatedly(Return(BattleID(0)));
 	EXPECT_CALL(mechanicsMock, battle()).WillRepeatedly(Return(&view));
 	EXPECT_CALL(mechanicsMock, ownerMatches(&target)).WillRepeatedly(Return(true));

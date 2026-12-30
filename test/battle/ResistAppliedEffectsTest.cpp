@@ -22,7 +22,7 @@ namespace
 constexpr int32_t RESIST_EFFECTS_SLOW = 54;
 constexpr int32_t RESIST_EFFECTS_BLIND = 62;
 
-class BattleWithEffectRules : public test::battle::BattleFake
+class BattleWithEffectRules : public test::battleFakes::BattleFake
 {
 public:
 	JsonNode magicRules;
@@ -60,9 +60,9 @@ class ResistAppliedEffectsTest : public testing::Test
 {
 protected:
 	testing::NiceMock<BattleWithEffectRules> battle;
-	test::battle::UnitsFake units;
-	test::battle::UnitFake * hostile = nullptr;
-	test::battle::UnitFake * friendly = nullptr;
+	test::battleFakes::UnitsFake units;
+	test::battleFakes::UnitFake * hostile = nullptr;
+	test::battleFakes::UnitFake * friendly = nullptr;
 	spells::EffectCast cast;
 
 	void SetUp() override
@@ -88,7 +88,7 @@ protected:
 		cast.effectKey = "core:slow";
 	}
 
-	test::battle::UnitFake & add(BattleSide side, uint32_t id)
+	test::battleFakes::UnitFake & add(BattleSide side, uint32_t id)
 	{
 		auto & unit = units.add(side);
 		ON_CALL(unit, unitId()).WillByDefault(testing::Return(id));

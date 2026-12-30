@@ -296,7 +296,7 @@ uint64_t RewardEvaluator::getArmyReward(
 		if(hero && dwelling)
 		{
 			const auto calendar = aiNk->cc->getCalendar();
-			const int week = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
+			const int week = ::newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
 			if(const auto award = newHorizonsRecruitment::recruitersContactsAward(*hero, *dwelling, week))
 			{
 				const auto creature = dwelling->creatures.at(award->row).second.back().toCreature();

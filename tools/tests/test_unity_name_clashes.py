@@ -79,6 +79,14 @@ class UnityNameClashesTest(unittest.TestCase):
         self.assertEqual(self.found(first=private("int status() { return 1; }", "other"), Status_h=header,
             second='#include "Status.h"\n'), [])
 
+    def test_a_nested_namespace_that_hides_an_outer_one_is_found(self):
+        muster = "#pragma once\nnamespace muster\n{\nint week();\n}\n"
+        user = '#include "Muster.h"\nnamespace planner\n{\nint use() { return muster::week(); }\n}\n'
+        nested = "namespace planner\n{\nnamespace muster\n{\nint plan() { return 1; }\n}\n}\n"
+        self.assertEqual(self.found(first=nested, second=user, Muster_h=muster), ["planner::muster"])
+        self.assertEqual(self.found(first=nested, second=user.replace("return muster", "return ::muster"),
+            Muster_h=muster), [])
+
     def test_a_directive_inside_a_function_is_found(self):
         layout = "#pragma once\nnamespace layout\n{\nconstexpr int CELL = 3;\nconstexpr int ROW = 4;\n}\n"
         user = '#include "Layout.h"\nint use()\n{\n\tusing namespace layout;\n\treturn CELL;\n}\n'

@@ -31,7 +31,7 @@ std::shared_ptr<Bonus> abilityFireBonus(BonusType type, int32_t value, BonusSubt
 class ResistanceAbilityFireTest : public testing::Test
 {
 protected:
-	testing::NiceMock<test::battle::UnitFake> unit;
+	testing::NiceMock<test::battleFakes::UnitFake> unit;
 	AbilityFireFacts facts;
 
 	void SetUp() override

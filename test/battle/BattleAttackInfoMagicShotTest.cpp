@@ -13,7 +13,7 @@
 
 namespace
 {
-class MagicShotUnit : public test::battle::UnitFake
+class MagicShotUnit : public test::battleFakes::UnitFake
 {
 public:
 	MagicShotUnit()

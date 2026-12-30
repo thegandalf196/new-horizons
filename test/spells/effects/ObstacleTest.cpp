@@ -180,7 +180,7 @@ protected:
 	}
 };
 
-class SavedMagicRulesBattleFake final : public battle::BattleFake
+class SavedMagicRulesBattleFake final : public battleFakes::BattleFake
 {
 public:
 	JsonNode magicRules;
@@ -231,7 +231,7 @@ TEST_F(ObstacleApplyTest, SavedV3QuicksandUsesCanonicalPowerAndSchoolRankPatchCo
 	savedBattle->magicRules["spells"]["core:quicksand"].Struct().erase("selectedPlacement");
 	savedBattle->magicRules["spells"]["core:quicksand"].Struct().erase("rawSpellPowerPerPatch");
 	EXPECT_CALL(*savedBattle, getScriptContextPool()).WillRepeatedly(ReturnRef(*pool));
-	ON_CALL(*savedBattle, getUnitsIf(_)).WillByDefault(Invoke(&unitsFake, &battle::UnitsFake::getUnitsIf));
+	ON_CALL(*savedBattle, getUnitsIf(_)).WillByDefault(Invoke(&unitsFake, &battleFakes::UnitsFake::getUnitsIf));
 	EXPECT_CALL(*savedBattle, getUnitsIf(_)).Times(AtLeast(0));
 
 	const SpellID quicksand(SpellID::QUICKSAND);
@@ -301,7 +301,7 @@ TEST_F(ObstacleApplyTest, SelectedV3QuicksandPassesOrderedTargetsAndNeverRandomi
 	savedBattle->setupEmptyBattlefield();
 	savedBattle->magicRules = JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 	EXPECT_CALL(*savedBattle, getScriptContextPool()).WillRepeatedly(ReturnRef(*pool));
-	ON_CALL(*savedBattle, getUnitsIf(_)).WillByDefault(Invoke(&unitsFake, &battle::UnitsFake::getUnitsIf));
+	ON_CALL(*savedBattle, getUnitsIf(_)).WillByDefault(Invoke(&unitsFake, &battleFakes::UnitsFake::getUnitsIf));
 	EXPECT_CALL(*savedBattle, getUnitsIf(_)).Times(AtLeast(0));
 
 	const SpellID quicksand(SpellID::QUICKSAND);

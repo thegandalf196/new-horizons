@@ -68,7 +68,7 @@ protected:
 	}
 
 	CSpell spell;
-	::testing::NiceMock<test::battle::UnitFake> target;
+	::testing::NiceMock<test::battleFakes::UnitFake> target;
 };
 }
 
