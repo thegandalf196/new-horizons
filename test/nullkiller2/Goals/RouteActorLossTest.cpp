@@ -453,6 +453,8 @@ protected:
 			for(int y = 0; y < map()->height; ++y)
 				map()->getTile({x, y, 0}).terrainType = ETerrainId::GRASS;
 		revealMap(OWNER);
+		// The server gives computer heroes a stance; Defense would let the Minotaur outlast the enemy's shots.
+		actor->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
 		actor->setMovementPoints(200);
 		survivor->setMovementPoints(200);
 		gameState()->actingPlayers.insert(OWNER);
