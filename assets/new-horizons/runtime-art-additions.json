@@ -30166,6 +30166,29 @@
         ],
         "method": "The approved 58x64 portrait foreground, reduced to show the whole head and turban; no repainting."
       }
+    },
+    {
+      "baselineArchiveSha256": "d8023fa01cb3cff1e7fe2dcddbb68456e3ecbe8dc5e87d0f63a471cc03be8b3e",
+      "baselineManifestSha256": "8ea966b75d93f51ac607fa300271bd87dc86618fec9c6d247a279211e0eb4179",
+      "baselineEntriesSha256": "fe406f04bf919738ceb00239a40d1b489900b54b0fa024e97c81aea725099c09",
+      "baselineHeaderSha256": "dcf6939b3f8c077563910c4b4cc66dc0fa8a4e89a2a97ca44005ef9c7dd3b856",
+      "baselineCount": 8338,
+      "entryCount": 8339,
+      "newArchiveSha256": "f741a92e21fe41d7b049bcaf8cf60965881aca32b75cd8ded1869fedd3495d75",
+      "resources": [
+        "SPRITES/AVGgrem0.def"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "cabirMapDwelling": {
+        "family": "cabir-map-dwelling",
+        "resources": [
+          "SPRITES/AVGgrem0.def"
+        ],
+        "selectionRecordSha256": "6e0e4e654151bbd5225d20438bc7cd175e6a5b9dc176b8c8ac0a33f1d2c32e0b"
+      },
+      "approval": "A picked by the owner 2026-12-30, enlarged afterwards at the coordinator's request; the enlarged version is not final. Rendered check recorded separately."
     }
   ]
 }

@@ -5,6 +5,7 @@
     "bug-report-interface-icon",
     "builtin-skills-perks-orders-and-ui",
     "cabir-and-master",
+    "cabir-map-dwelling",
     "casting-glows",
     "champion-class-artwork",
     "conflux-faerie-and-elemental-nexus",
@@ -82,7 +83,8 @@
     "weekly-structure-flags": 37,
     "wisps-and-projectiles": 208,
     "stance-order-icons": 10,
-    "champion-class-artwork": 76
+    "champion-class-artwork": 76,
+    "cabir-map-dwelling": 1
   },
   "entries": [
     {
@@ -1184,6 +1186,16 @@
       "sha256": "2e6c4af36837d9d4b7985bdd738ddfa253db917d7e9001eef75e413514c72be8",
       "size": 1438,
       "source": "Mods/new-horizons/Content/sprites/ADVMAP/NHBUGREPORTBEETLE.png"
+    },
+    {
+      "approval": "A picked by the owner 2026-12-30, enlarged afterwards at the coordinator's request; the enlarged version is not final. Rendered check recorded separately.",
+      "family": "cabir-map-dwelling",
+      "origin": "New Horizons building painted with image generation, cut out, reduced and tone-matched; flag, shadow and fire frames composed for New Horizons. No original-game pixels.",
+      "resource": "SPRITES/AVGgrem0.def",
+      "selection": "Cabir dwelling on the adventure map: forge house, eight frames",
+      "sha256": "093a918a8b06a5aa2d0ebad2ff3c3ac06c43862ceb86546ccb05f499350e9548",
+      "size": 74920,
+      "source": "Mods/new-horizons/CabirMapDwelling/SPRITES/AVGgrem0.def"
     },
     {
       "approval": "Flag positions chosen by the owner 2026-12-23; exact exported hashes. Icons follow the same choice. Rendered check recorded separately.",
