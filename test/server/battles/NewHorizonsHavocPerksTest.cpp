@@ -381,6 +381,7 @@ TEST_F(NewHorizonsHavocPerksTest, SelectedCataclysmAtZeroPowerPreservesFlat150On
 
 TEST_F(NewHorizonsHavocPerksTest, CataclysmPositivePowerBoostsOnlySPOnceAndMatchesPaidForecast)
 {
+	spellBonusesMultiply = true;
 	prepare(armageddonKey, true, false, true, false, true);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 1000);
@@ -484,6 +485,7 @@ TEST_F(NewHorizonsHavocPerksTest, SelectedMeteorStillDoesNotCleanMagicalObstacle
 
 TEST_F(NewHorizonsHavocPerksTest, DemolitionistHurtsEnemyWarMachinesMoreAndNothingElse)
 {
+	spellBonusesMultiply = true;
 	prepare("core:fireball", false, false, true);
 	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
@@ -512,6 +514,7 @@ TEST_F(NewHorizonsHavocPerksTest, DemolitionistHurtsEnemyWarMachinesMoreAndNothi
 
 TEST_F(NewHorizonsHavocPerksTest, DemolitionistAndCataclysmAddUp)
 {
+	spellBonusesMultiply = true;
 	prepare(armageddonKey, false, false, true, false, true);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 9), 1000);

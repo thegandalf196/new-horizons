@@ -146,6 +146,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedCachedMagicArro
 }
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedDynamicImplosionKeepsOriginalCoefficient)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(reflectedOriginal("core:implosion"));
 }
 
@@ -213,6 +214,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, GirdPaidVinesChangesOnlyExisting
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, ZydarDelayedWallSnapshotsDamageOnceAndKeepsFixedDuration)
 {
+	spellBonusesMultiply = true;
 	const SpellID spell(SpellID::FIRE_WALL);
 	ASSERT_NO_FATAL_FAILURE(prepare("core:zydar", spell));
 	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
@@ -244,6 +246,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, ZydarDelayedWallSnapshotsDamageO
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, StygPlagueStoresEnhancedTickAndWorldSavePreservesPolicy)
 {
+	spellBonusesMultiply = true;
 	const auto spell = identified("new-horizons:plague");
 	ASSERT_NO_FATAL_FAILURE(prepare("core:styg", spell));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(spell, enemy)));
@@ -278,6 +281,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, HistoricalAbsenceSurvivesWorldRo
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SavedSchoolMembershipMatchesEitherOnceAndZeroSpellcraftIsInert)
 {
+	spellBonusesMultiply = true;
 	const SpellID spell(SpellID::FIRE_WALL);
 	ASSERT_NO_FATAL_FAILURE(prepare("core:zydar", spell));
 	auto saved = attackerSideHero->getMagicRules();

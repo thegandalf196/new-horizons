@@ -29,6 +29,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, KeptOutDamageReturnsWithOnePaymentA
 // Elemental Conduit raises the bolt from 20 to 23 after Magic Resistance, and so the return from 7 to 8.
 TEST_F(NewHorizonsRunicReflectionCombatTest, TheReturnTakesTheMultipliersOfTheFinalDamage)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(0, false, true));
 	const auto * bolt = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(16, 9), 100);

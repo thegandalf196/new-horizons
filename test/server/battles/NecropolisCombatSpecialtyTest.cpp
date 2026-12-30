@@ -69,6 +69,7 @@ TEST_F(NecropolisCombatSpecialtyTest, HistoricalSeptiennaReceivesNoBuffer)
 }
 TEST_F(NecropolisCombatSpecialtyTest, AislinnLifeDrainIncreasesActualDamageAndHealing)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(specialist("core:aislinn", 10));
 	const SpellID drain(SpellID::decode("new-horizons:lifeDrain"));
 	ASSERT_TRUE(drain.hasValue());

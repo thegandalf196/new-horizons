@@ -44,7 +44,10 @@ std::unique_ptr<CMap> MapServiceTinyH3M::loadMap(const ResourcePath & /*name*/, 
 	if(!scriptSource.empty())
 		map->scriptSource = scriptSource;
 	if(mapListener)
+	{
 		mapListener->mapLoaded(map.get());
+		mapListener->mapReady(map.get());
+	}
 	return map;
 }
 

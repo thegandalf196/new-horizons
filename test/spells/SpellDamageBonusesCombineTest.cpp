@@ -199,9 +199,9 @@ INSTANTIATE_TEST_SUITE_P(Spells, SpellDamageBonusesCombineValuesTest, testing::V
 	// 130 x 1.80 + 700 x (1 + 1.15 + 0.80)
 	CombinedDamage{"core:chainLightning", "add", 2299, 1925},
 	CombinedDamage{"core:chainLightning", "multiply", 4052, 2795},
-	// 110 x 1.80 + 800 x (1 + 1.10 + 0.80)
-	CombinedDamage{"new-horizons:naturesWrath", "add", 2518, 2108},
-	CombinedDamage{"new-horizons:naturesWrath", "multiply", 4365, 3011}));
+	// 110 x 1.65 + 800 x (1 + 1.10 + 0.65): its data do not call it a damage spell, so the item does not count
+	CombinedDamage{"new-horizons:naturesWrath", "add", 2381, 1972},
+	CombinedDamage{"new-horizons:naturesWrath", "multiply", 3797, 2619}));
 
 class SpellDamageBonusesCombineBothTest : public SpellDamageBonusesCombineTest, public testing::WithParamInterface<const char *>
 {
@@ -238,9 +238,9 @@ TEST_P(SpellDamageBonusesCombineBothTest, StoredDamageFollowsTheRuleOfItsCast)
 	ASSERT_TRUE(marker);
 	ASSERT_TRUE(marker->parameters);
 	const auto captured = marker->parameters->toCustom<JsonNode>()["mdrPenetration"];
-	// 25 x 1.60 + 15 x (1 + 0.75 + 0.60); Arcane Insight counts at the cast, the rest at the tick.
-	EXPECT_EQ(marker->val, add ? 61 : 66);
-	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, marker->val, &captured), add ? 75 : 90);
+	// 25 x 1.60 + 300 x (1 + 0.75 + 0.60); Arcane Insight counts at the cast, the rest at the tick.
+	EXPECT_EQ(marker->val, add ? 631 : 737);
+	EXPECT_EQ(newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, marker->val, &captured), add ? 744 : 1016);
 }
 
 TEST_P(SpellDamageBonusesCombineBothTest, FireWallKeepsThePartThatIsABonus)

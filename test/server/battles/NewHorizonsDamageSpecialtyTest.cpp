@@ -160,6 +160,7 @@ TEST(NewHorizonsDamageSpecialtyFormulaTest, BoostsOnlyTheSpellPowerComponentAndR
 
 TEST_F(NewHorizonsDamageSpecialtyTest, ZubinStartsAsHavocShamanWithFireballAndPaidDamageSpecialty)
 {
+	spellBonusesMultiply = true;
 	startSpecialistMap("core:zubin");
 	const auto fireball = SpellID(SpellID::FIREBALL).toSpell();
 	ASSERT_NE(fireball, nullptr);
@@ -221,6 +222,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, ZubinExplicitMapSpellbookAndSkillsRemainA
 
 TEST_F(NewHorizonsDamageSpecialtyTest, CieleMagicArrowForecastAndAcceptedCastUseOnlyThePowerComponent)
 {
+	spellBonusesMultiply = true;
 	startSpecialistMap("core:ciele");
 	ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:ciele");
 	ASSERT_EQ(attackerSideHero->getDamageSpellSpecialtyBonusPercent(SpellID::MAGIC_ARROW), 15);

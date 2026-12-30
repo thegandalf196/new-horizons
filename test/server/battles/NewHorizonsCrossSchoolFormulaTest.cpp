@@ -94,6 +94,7 @@ protected:
 
 TEST_F(NewHorizonsCrossSchoolFormulaTest, PaidOwnHeroCastArmsAndDifferentSchoolScalesOnlyPower)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto arrow = spell("core:magicArrow");
 	const auto ordinary = mechanics(arrow)->getEffectValue();

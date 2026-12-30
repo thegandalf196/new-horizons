@@ -219,6 +219,7 @@ protected:
 
 TEST_F(NewHorizonsHandOfFateTest, SavedFormulaScalesOnlySpellPowerByChaosAndSpellcraft)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), handOfFateSpell()));
 

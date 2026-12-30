@@ -284,6 +284,7 @@ protected:
 
 TEST_F(NewHorizonsVenomancerTest, ActiveBasicOfferSnapshotsTheWholeBaseBonusAndEscalatesForThreeActivations)
 {
+	spellBonusesMultiply = true;
 	prepare(true);
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(natureMagicSkillKey),
 		std::string(venomancerPerkKey)));
@@ -332,6 +333,7 @@ TEST_F(NewHorizonsVenomancerTest, UnselectedPerkLeavesThePhysicalPoisonBaseUncha
 
 TEST_F(NewHorizonsVenomancerTest, SavedSchoolSpellcraftAndEmpowerScaleSpellPowerBeforeVenomancerScalesTheWholeBase)
 {
+	spellBonusesMultiply = true;
 	useEmpoweredPoison = true;
 	prepare(true, true);
 	ASSERT_EQ(newHorizonsMagic::spellPowerCoefficientBasisPoints(

@@ -195,6 +195,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FreshDefaultUsesExactNativeProducerAndD
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedBaseAndCost)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
 	ASSERT_EQ(battle()->getMagicRules()["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 40);
@@ -221,6 +222,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedB
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidUndeadKeepsSingleClassificationMultiplier)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat("core:skeleton"));
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
@@ -234,6 +236,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidUndeadKeepsSingleClassificati
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidInfernoKeepsSingleClassificationMultiplier)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat("core:imp"));
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
@@ -343,6 +346,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FalseKeyAndRawReaderRejectOldAdmissionB
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, CapturedEarlierCoefficientKeepsPaidDamageAndCost)
 {
+	spellBonusesMultiply = true;
 	historicalDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());

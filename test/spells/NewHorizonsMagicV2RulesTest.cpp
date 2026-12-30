@@ -414,7 +414,8 @@ TEST(NewHorizonsMagicV2RulesTest, QuicksandSelectedPlacementIsStrictSavedV3OptIn
 TEST(NewHorizonsMagicV2RulesTest, UnregisteredHeroUsesOrdinaryFactorsWithoutSpecialtyCapture)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto current = originalRules();
+	auto current = originalRules();
+	current["spellDamageBonusesCombine"].String() = "multiply";
 	const auto arrow = SpellID(SpellID::decode(arrowKey));
 	const auto schools = newHorizonsMagic::spellSchoolSkills(current, arrow);
 	ASSERT_EQ(schools.size(), 1u);

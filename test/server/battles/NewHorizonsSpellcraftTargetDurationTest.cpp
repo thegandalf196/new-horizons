@@ -93,6 +93,7 @@ protected:
 
 TEST_F(NewHorizonsSpellcraftTargetDurationTest, ConcentrationScalesOnlyThePowerComponentAndPaidDamageMatches)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(true, false));
 	const auto id = spell("core:magicArrow");
 	spells::BattleCast unclassified(battle(), attackerSideHero, spells::Mode::HERO, id.toSpell());

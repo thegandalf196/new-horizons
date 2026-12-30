@@ -163,6 +163,7 @@ protected:
 
 TEST_F(NewHorizonsGrandFormulaTest, FirstLevelFourFormulaStacksWithArcaneFocusAndUsesExistingCastHistory)
 {
+	spellBonusesMultiply = true;
 	prepareSpellcraft();
 	attackerSideHero->applyPerkSelection({SPELLCRAFT_SKILL, GRAND_FORMULA_PERK});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(SPELLCRAFT_SKILL, GRAND_FORMULA_PERK));

@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/artifact/CArtifact.h"
 #include "../network/InitializationProfile.h"
 #include "CGHeroInstance.h"
 #include "../GameLibrary.h"

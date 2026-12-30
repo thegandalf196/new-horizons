@@ -951,6 +951,7 @@ TEST_F(NewHorizonsCureTest, OldV2RosterWithoutTheNewPoisonSpellDoesNotAcquireIt)
 
 TEST_F(NewHorizonsCureTest, V3PoisonUsesTheComposedSchoolAndSpellcraftCoefficient)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:pikeman", 1));
 	const auto poison = naturePoisonSpell();
 	attackerSideHero->addSpellToSpellbook(poison);

@@ -446,7 +446,11 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, ModifiedNativeFortuneProducerIsNo
 }
 
 class ApprovedSpellSuccessors : public NewHorizonsRemainingSpellSpecialtyTest, public testing::WithParamInterface<int> {};
-TEST_P(ApprovedSpellSuccessors, ActualPaidDefaultWithPower) { paidControl(GetParam(), 100); }
+TEST_P(ApprovedSpellSuccessors, ActualPaidDefaultWithPower)
+{
+	spellBonusesMultiply = true;
+	paidControl(GetParam(), 100);
+}
 TEST_P(ApprovedSpellSuccessors, ActualPaidZeroPowerKeepsFixedTerms) { paidControl(GetParam(), 0); }
 TEST_P(ApprovedSpellSuccessors, ExplicitMapBookPreservedAndSpecialtyIndependent)
 {
@@ -562,6 +566,7 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, HexTriggerRetainsInitialSnapshotA
 
 TEST_F(NewHorizonsRemainingSpellSpecialtyTest, PlagueTickAndChildReuseBoostedSnapshotWithoutRecalculation)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(3, 100));
 	ASSERT_NO_FATAL_FAILURE(combat());
 	auto * child = addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:pikeman")), BattleHex(13, 5), 1000);

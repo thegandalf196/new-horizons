@@ -22,6 +22,8 @@ class MapListener
 {
 public:
 	virtual void mapLoaded(CMap * map) = 0;
+	/// After every mapLoaded of a suite, for a change on top of the settings that it chose.
+	virtual void mapReady(CMap * map) {}
 };
 
 class MapServiceMock : public IMapService

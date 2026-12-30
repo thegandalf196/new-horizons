@@ -1018,6 +1018,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V3SchoolRanksScaleOnlySavedCoeffici
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellcraftComposesWithSchoolRanksInBasisPointsAndLeavesTheBaseFixed)
 {
+	spellBonusesMultiply = true;
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
@@ -1073,6 +1074,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellNeedsAFinalCostOfSix)
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellAppliesAtAFinalCostOfSix)
 {
+	spellBonusesMultiply = true;
 	verifyEmpowerSpellCostThreshold(7, 6, 170, 25);
 }
 
@@ -1405,6 +1407,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, ActiveControlledBlastDoesNotExemptA
 
 TEST_P(NewHorizonsHavocDamagePerkTest, ScalesOnlySpellPowerDamageAndMatchesAcceptedCast)
 {
+	spellBonusesMultiply = true;
 	const auto & testCase = GetParam();
 	forceRealHeroScale = true;
 	usePerks = true;

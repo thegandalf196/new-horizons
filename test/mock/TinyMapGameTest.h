@@ -51,6 +51,7 @@ public:
 	void apply(CatapultAttack &) override {}
 
 	void mapLoaded(CMap * loadedMap) override;
+	void mapReady(CMap * loadedMap) override;
 
 	void startWithMap(TinyH3M::TinyH3MBuilder builder);
 	void startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty);
@@ -103,6 +104,8 @@ public:
 	void useHistoricalTavernPrices();
 
 protected:
+	/// For the tests whose numbers come from bonuses to spell damage that multiply each other.
+	bool spellBonusesMultiply = false;
 	virtual void onMapStarted() {}
 	/// Services the game state is initialized with. The mock covers map-level tests; a test that
 	/// runs real game logic overrides this with the game library.

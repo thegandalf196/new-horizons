@@ -475,6 +475,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, InsightSnapshotsOutputAndDurationBeforeCo
 
 TEST_F(NewHorizonsFireWallRuntimeTest, DelayedEffectivenessFollowsRecipientMdrThenOneFloorAndNativeCap)
 {
+	spellBonusesMultiply = true;
 	prepareFireWall();
 	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	victim->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,

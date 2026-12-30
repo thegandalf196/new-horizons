@@ -54,6 +54,15 @@ void TinyMapGameTest::mapLoaded(CMap * loadedMap)
 	}
 }
 
+void TinyMapGameTest::mapReady(CMap * loadedMap)
+{
+	if(!spellBonusesMultiply)
+		return;
+	auto magic = loadedMap->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	magic["spellDamageBonusesCombine"].String() = "multiply";
+	loadedMap->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+}
+
 void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder)
 {
 	startWithMap(std::move(builder), EMapDifficulty::EASY, true);

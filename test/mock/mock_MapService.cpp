@@ -48,7 +48,10 @@ std::unique_ptr<CMap> MapServiceMock::loadMap(IGameInfoCallback * cb) const
 	std::unique_ptr<CMap> res = initialLoader.loadMap(cb);
 
 	if(mapListener)
+	{
 		mapListener->mapLoaded(res.get());
+		mapListener->mapReady(res.get());
+	}
 
 	return res;
 }

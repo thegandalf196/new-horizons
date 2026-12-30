@@ -127,6 +127,7 @@ protected:
 
 TEST_F(NewHorizonsSoulReaperTest, SavedV3FormulaAddsFortyPercentMissingHealthAndScalesOnlySpellPower)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(newHorizonsMagic::soulReaperEnabled(battle()->getMagicRules(), soulReaperSpell()));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(battle()->getMagicRules(), soulReaperSpell()), 5);
