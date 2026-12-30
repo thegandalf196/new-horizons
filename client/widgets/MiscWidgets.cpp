@@ -371,9 +371,14 @@ CArmyTooltip::CArmyTooltip(Point pos, const CArmedInstance * army):
 
 namespace
 {
-/// The stock hero card reserves only 30 pixels for the mana column.
+/// The stock hero card has a frame with 28 pixels of room for the mana column. A buffer is part of the
+/// current amount here; the status bar and the right-click help tell it apart.
 class CompactHeroSpellPoints : public CHoverableArea
 {
+	static constexpr int textWidth = 28;
+	static constexpr int textHeight = 10;
+	static constexpr int textTop = 5;
+
 	std::vector<std::shared_ptr<CPicture>> lines;
 	std::string explanation;
 
@@ -386,38 +391,26 @@ public:
 		pos.h = 20;
 		addUsedEvents(SHOW_POPUP);
 		explanation = spellPointPresentation::tooltip(details.mana, details.manaLimit, details.bufferMana);
-		hoverText = spellPointPresentation::readout(details.mana, details.manaLimit, details.bufferMana);
+		hoverText = spellPointPresentation::hint(details.mana, details.manaLimit, details.bufferMana);
 
 		const auto font = ENGINE->renderHandler().loadFont(FONT_TINY);
-		auto addLine = [&](std::string text, const std::string & compact, int top, const ColorRGBA & color)
+		const auto text = spellPointPresentation::cardText(details.mana, details.manaLimit);
+		const Point originalSize(std::max(1, static_cast<int>(font->getStringWidth(text))),
+			std::max(1, static_cast<int>(font->getLineHeight())));
+		auto image = ENGINE->renderHandler().createImage(originalSize, CanvasScalingPolicy::AUTO);
+		auto canvas = image->getCanvas();
+		canvas.drawColor(Rect(Point(0, 0), originalSize), ColorRGBA(0, 0, 0, 0));
+		canvas.applyTransparency(true);
+		canvas.drawText(Point(0, 0), FONT_TINY, Colors::WHITE, ETextAlignment::TOPLEFT, text);
+		const Point size(std::min(textWidth, originalSize.x), std::min(textHeight, originalSize.y));
+		// Three digits over three are narrowed to fit. That thins the strokes, so they are drawn twice.
+		const int layers = size.x < originalSize.x ? 2 : 1;
+		for(int layer = 0; layer < layers; ++layer)
 		{
-			if(font->getStringWidth(text) > static_cast<size_t>(pos.w))
-				text = compact;
-			const Point originalSize(std::max(1, static_cast<int>(font->getStringWidth(text))),
-				std::max(1, static_cast<int>(font->getLineHeight())));
-			auto image = ENGINE->renderHandler().createImage(originalSize, CanvasScalingPolicy::AUTO);
-			auto canvas = image->getCanvas();
-			canvas.drawColor(Rect(Point(0, 0), originalSize), ColorRGBA(0, 0, 0, 0));
-			canvas.applyTransparency(true);
-			canvas.drawText(Point(0, 0), FONT_TINY, color, ETextAlignment::TOPLEFT, text);
-			const Point size(std::min(pos.w, originalSize.x), std::min(10, originalSize.y));
-			auto picture = std::make_shared<CPicture>(std::static_pointer_cast<IImage>(image),
-				Point((pos.w - size.x) / 2, top));
-			picture->scaleTo(size);
-			lines.push_back(picture);
-		};
-
-		std::string total = std::to_string(details.mana);
-		std::string compact = TextOperations::formatMetric(details.mana, 3);
-		if(details.manaLimit >= 0)
-		{
-			total += "/" + std::to_string(details.manaLimit);
-			compact += "/" + TextOperations::formatMetric(details.manaLimit, 3);
+			lines.push_back(std::make_shared<CPicture>(std::static_pointer_cast<IImage>(image),
+				Point((pos.w - size.x) / 2, textTop)));
+			lines.back()->scaleTo(size);
 		}
-		addLine(total, compact, details.bufferMana > 0 ? 0 : 5, Colors::WHITE);
-		if(details.bufferMana > 0)
-			addLine("+" + std::to_string(details.bufferMana),
-				"+" + TextOperations::formatMetric(details.bufferMana, 3), 10, Colors::YELLOW);
 	}
 
 	void showPopupWindow(const Point &) override
