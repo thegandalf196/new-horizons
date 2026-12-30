@@ -17,6 +17,7 @@
 		"core:stables" : { "value" : 1100, "once" : "hero" },
 		"core:mercenaryCamp" : { "value" : 1100, "once" : "hero" },
 		"core:starAxis" : { "value" : 1100, "once" : "hero" },
+		"core:warMachineFactory" : { "value" : 1100, "once" : "hero" },
 		"core:gardenOfRevelation" : { "value" : 1100, "once" : "hero" },
 		"core:arena" : { "value" : 2500, "once" : "hero" },
 		"core:learningStone" : { "value" : 2000, "once" : "hero" },
@@ -363,7 +364,7 @@
 		"growthWeight" : 1.5,
 		"growth" : [ "core:artifact", "core:creatureGeneratorCommon", "core:creatureGeneratorSpecial", "core:stables", "core:mercenaryCamp",
 			"core:starAxis", "core:gardenOfRevelation", "core:arena", "core:learningStone", "core:schoolOfWar", "core:schoolOfMagic",
-			"core:treeOfKnowledge", "core:marlettoTower", "core:witchHut", "core:scholar" ],
+			"core:treeOfKnowledge", "core:marlettoTower", "core:warMachineFactory", "core:witchHut", "core:scholar" ],
 		"income" : [ "core:mine", "core:waterWheel", "core:windmill", "core:mysticalGarden" ],
 		// Troops that wait for the hero are worth so much at most. Before a fight it goes round the towns where it gains
 		// this share of its army, and sets out so many days earlier than it has to.

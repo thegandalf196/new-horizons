@@ -164,7 +164,6 @@ std::vector<JsonNode> CObjectClassesHandler::loadLegacyData()
 	ret[Obj::CREATURE_GENERATOR4]["subObjects"] = cregen4;
 
 	ret[Obj::REFUGEE_CAMP]["subObjects"].Vector().push_back(ret[Obj::REFUGEE_CAMP]);
-	ret[Obj::WAR_MACHINE_FACTORY]["subObjects"].Vector().push_back(ret[Obj::WAR_MACHINE_FACTORY]);
 
 	return ret;
 }

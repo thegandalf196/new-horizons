@@ -39,7 +39,7 @@ void CGDwelling::newTurn(IGameEventCallback & gameEvents, IGameRandomizer & game
 	if(cb->getCalendar().getDayOfWeek() != 1) //not first day of week
 		return;
 
-	//town growths and War Machines Factories are handled separately
+	//town growths are handled separately; a Siege Workshop saved as a dwelling has none
 	if(ID == Obj::TOWN  ||  ID == Obj::WAR_MACHINE_FACTORY)
 		return;
 

@@ -102,6 +102,40 @@ TEST_F(HorizonsAdventurePlanner, aKeymastersTentIsAGoalOnlyUntilThePlayerHasVisi
 	EXPECT_TRUE(!again || again->objective.object != tent->id) << "The visited tent must not draw the hero back";
 }
 
+TEST_F(HorizonsAdventurePlanner, aSiegeWorkshopIsATrainerThatEachHeroVisitsOnce)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({10,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.hero({30,30,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.plainObject({15,10,0},Obj::WAR_MACHINE_FACTORY);
+	startWithMap(std::move(map));
+	revealMap(player);
+	auto * hero = findHeroAt({10,10,0});
+	const auto * other = findHeroAt({30,30,0});
+	ASSERT_TRUE(hero && other);
+	hero->setMovementPoints(2000);
+	const auto * workshop = findObjectAt({15,10,0});
+	ASSERT_NE(workshop,nullptr);
+	const auto & settings = horizons::adventureSettings();
+	EXPECT_EQ(settings.rewardFor(*workshop,player,hero),settings.value(Obj::MERCENARY_CAMP));
+	auto cb = makeCallback(player);
+	const auto first = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(first);
+	EXPECT_EQ(first->objective.object,workshop->id);
+
+	ChangeObjectVisitors visit;
+	visit.mode = ChangeObjectVisitors::VISITOR_ADD_HERO;
+	visit.hero = hero->id;
+	visit.object = workshop->id;
+	apply(visit);
+	EXPECT_EQ(settings.rewardFor(*workshop,player,hero),0);
+	EXPECT_GT(settings.rewardFor(*workshop,player,other),0) << "another hero of the player may still train there";
+	const auto again = horizons::planAdventure(*cb,*hero,{});
+	EXPECT_TRUE(!again || again->objective.object != workshop->id);
+}
+
 TEST_F(HorizonsAdventurePlanner, consumedDirectedEdgeCannotSpendMovementAgain)
 {
 	const PlayerColor player(0);

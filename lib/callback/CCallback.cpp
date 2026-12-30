@@ -111,7 +111,7 @@ void CCallback::recruitCreatures(const CGDwelling * obj, const CArmedInstance * 
 	si32 level, ObjectInstanceID portalTownId)
 {
 	// TODO exception for neutral dwellings shouldn't be hardcoded
-	if(getPlayerID() != obj->tempOwner && obj->ID != Obj::WAR_MACHINE_FACTORY && obj->ID != Obj::REFUGEE_CAMP)
+	if(getPlayerID() != obj->tempOwner && obj->ID != Obj::REFUGEE_CAMP)
 		return;
 
 	RecruitCreatures pack(obj->id, dst->id, ID, amount, level, portalTownId);

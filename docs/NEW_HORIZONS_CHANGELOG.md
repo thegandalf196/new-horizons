@@ -23,6 +23,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   Marshal, the Grovekeeper and the Swordmage are not in the game yet, and their texts say so.
 - **The hero panels in battle show the level and the class of both heroes** under the portrait. Right-click it to read what
   the hero's champion class gives.
+- **The War Machine Factory on the adventure map is now a Siege Workshop.** It no longer sells war machines. Instead it
+  permanently gives each visiting hero +20 Siege and +20 Supply, once per hero at each Workshop. That is as much as one
+  rank of War Machines and one of Quartermaster. Computer heroes visit it like a Mercenary Camp. Towns sell war machines as before.
 - **The Wisdom perk Archmage is now called High Magic.** Archmage is a champion class of the Wizard.
 - **Hero Attributes are small numbers again.** A hero starts with 6 points in all and gains 1 point at each level.
   The class decides how likely each Attribute is. Click the class name in the hero window to see the class's chances

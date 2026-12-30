@@ -236,11 +236,8 @@ TEST_F(NewHorizonsRecruitersContactsTest, NoPerkFullPoolAndTownOrSpecialSourcesD
 	EXPECT_FALSE(newHorizonsRecruitment::recruitersContactsAward(*hero, *town, 0));
 	dwelling->creatures[0].first = 0;
 	const auto originalType = dwelling->ID;
-	for(const auto excluded : {Obj::WAR_MACHINE_FACTORY, Obj::REFUGEE_CAMP})
-	{
-		dwelling->ID = excluded;
-		EXPECT_FALSE(newHorizonsRecruitment::recruitersContactsAward(*hero, *dwelling, 0));
-	}
+	dwelling->ID = Obj::REFUGEE_CAMP;
+	EXPECT_FALSE(newHorizonsRecruitment::recruitersContactsAward(*hero, *dwelling, 0));
 	dwelling->ID = originalType;
 	EXPECT_EQ(hero->getNewHorizonsRecruitersContactsLastWeek(), -1);
 }

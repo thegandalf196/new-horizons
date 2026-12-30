@@ -47,6 +47,7 @@ bool welcomesPilgrims(const CGObjectInstance & place)
 		case Obj::STAR_AXIS:
 		case Obj::TREE_OF_KNOWLEDGE:
 		case Obj::UNIVERSITY:
+		case Obj::WAR_MACHINE_FACTORY:
 		case Obj::WITCH_HUT:
 			return true;
 		default:

@@ -587,13 +587,7 @@ void ApplyClientNetPackVisitor::visitSetAvailableCreatures(SetAvailableCreatures
 {
 	const CGDwelling * dw = static_cast<const CGDwelling*>(cl.gameInfo().getObj(pack.tid));
 
-	PlayerColor p;
-	if(dw->ID == Obj::WAR_MACHINE_FACTORY) //War Machines Factory is not flaggable, it's "owned" by visitor
-		p = cl.gameInfo().getObjInstance(cl.gameInfo().getTile(dw->visitablePos())->visitableObjects.back())->getOwner();
-	else
-		p = dw->tempOwner;
-
-	callInterfaceIfPresent(cl, p, &IGameEventsReceiver::availableCreaturesChanged, dw);
+	callInterfaceIfPresent(cl, dw->tempOwner, &IGameEventsReceiver::availableCreaturesChanged, dw);
 }
 
 void ApplyClientNetPackVisitor::visitChangeSpells(ChangeSpells & pack)
