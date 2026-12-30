@@ -14,11 +14,11 @@ namespace
 {
 constexpr int WIDTH = 600;
 constexpr int MARGIN = 22;
-constexpr int FIRST_ROW = 92;
-constexpr int ROW = 36;
+constexpr int FIRST_ROW = 80;
+constexpr int ROW = 34;
 constexpr int FIRST_COLUMN = 160;
 constexpr int COLUMN = 84;
-constexpr int FOOTER = 58;
+constexpr int FOOTER = 44;
 
 std::string richnessText(const std::string & key)
 {
@@ -26,7 +26,7 @@ std::string richnessText(const std::string & key)
 }
 }
 
-MapRichnessWindow::MapRichnessWindow(const rmg::MapRichness & current, const rmg::MapRichness & usual, Accept accept)
+MapRichnessWindow::MapRichnessWindow(const rmg::MapRichness & current, const rmg::MapRichness & usual, const rmg::RichnessRules & rules, Accept accept)
 	: CWindowObject(BORDERED)
 	, chosen(current)
 {
@@ -44,12 +44,12 @@ MapRichnessWindow::MapRichnessWindow(const rmg::MapRichness & current, const rmg
 	int y = FIRST_ROW;
 	for(const auto & row : rows)
 	{
-		addRow(row, y);
+		addRow(row, rules, y);
 		y += ROW;
 	}
 	select(chosen);
 
-	const int buttonsY = pos.h - 46;
+	const int buttonsY = pos.h - 44;
 	const auto defaultName = richnessText("default");
 	buttonDefault = std::make_shared<CButton>(Point(MARGIN, buttonsY), AnimationPath::builtin("settingsWindow/button100"),
 		CButton::tooltip(defaultName, richnessText("default.help")), [this, usual]() { select(usual); });
@@ -67,7 +67,7 @@ MapRichnessWindow::MapRichnessWindow(const rmg::MapRichness & current, const rmg
 		[this]() { close(); }, EShortcut::GLOBAL_CANCEL);
 }
 
-void MapRichnessWindow::addRow(const rmg::MapRichness::Row & row, int y)
+void MapRichnessWindow::addRow(const rmg::MapRichness::Row & row, const rmg::RichnessRules & rules, int y)
 {
 	const auto name = richnessText(row.name);
 	const auto help = "{" + name + "}\n\n" + richnessText(row.name + ".help");
@@ -80,6 +80,7 @@ void MapRichnessWindow::addRow(const rmg::MapRichness::Row & row, int y)
 		auto button = std::make_shared<CToggleButton>(Point(FIRST_COLUMN + column * COLUMN, y - 16), AnimationPath::builtin("buttonBlue80"),
 			CButton::tooltip(name + ": " + text, help));
 		button->setTextOverlay(text, FONT_SMALL, Colors::WHITE);
+		button->block(!rules.allows(row.option, level));
 		group->addToggle(static_cast<int>(level), button);
 	}
 	group->addCallback([this, option = row.option](int level) { chosen.set(option, static_cast<rmg::RichnessLevel>(level)); });

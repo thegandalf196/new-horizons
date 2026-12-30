@@ -2,25 +2,40 @@
 #pragma once
 
 #include "../GameConstants.h"
-#include "CRmgTemplate.h"
 #include "ObjectConfig.h"
 
 #include <map>
+#include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
+class CRmgTemplate;
+class JsonNode;
 class JsonSerializeFormat;
+enum class ETemplateZoneType;
 
 /// What the player wants more or less of on a random map. Every choice changes what the template asks for, never the
 /// layout of its zones. The normal level of every option leaves the template as it is.
 namespace rmg
 {
+class ZoneOptions;
+
 enum class RichnessOption : si32
 {
 	MINES,
 	MINES_NEAR_TOWN,
+	MINE_GUARDS,
+	TREASURE,
+	RESOURCES,
+	ARTIFACTS,
+	SPELL_SCROLLS,
+	PANDORA_BOXES,
 	DWELLINGS,
-	CREATURE_BANKS
+	CREATURE_BANKS,
+	TRAINING,
+	BONUS_PLACES,
+	SEER_HUTS
 };
 
 enum class RichnessLevel : si32
@@ -42,7 +57,7 @@ public:
 		std::string name;
 		std::vector<std::pair<RichnessLevel, std::string>> levels;
 	};
-	using Zones = std::map<TRmgTemplateZoneId, ZoneOptions>;
+	using Zones = std::map<int, ZoneOptions>; ///< by the id of the zone in the template
 
 	static const std::vector<Row> & rows();
 	/// More mines, and close to the towns: the days before the first fight are few.
@@ -52,12 +67,15 @@ public:
 	/// Throws for a level that the option does not have.
 	void set(RichnessOption option, RichnessLevel level);
 
-	/// The zones of the template with the mines of these choices.
+	/// The zones of the template with the mines and the amount of treasure of these choices.
 	Zones zonesOf(const CRmgTemplate & source) const;
 	/// The mines of a start zone stand around its town instead of all over the zone.
 	bool gathersMines(ETemplateZoneType zone) const;
+	bool guardsMines() const;
+	/// The option that decides how often objects of this category are chosen as treasure, if any.
+	static std::optional<RichnessOption> optionOf(ObjectConfig::EObjectCategory category);
 	/// Percent of the usual chance that a treasure of this kind is chosen. 0 removes the kind.
-	int chancePercent(ObjectConfig::EObjectCategory category) const;
+	int chancePercent(RichnessOption option) const;
 
 	bool operator==(const MapRichness & other) const = default;
 
@@ -80,5 +98,28 @@ private:
 
 	std::map<std::string, std::string> byName() const;
 	void readNames(const std::map<std::string, std::string> & named);
+};
+
+/// What a template says about the choices: the level it starts with and the levels it allows.
+/// An option it does not name is free.
+class DLL_LINKAGE RichnessRules
+{
+	struct Rule
+	{
+		RichnessLevel usual = RichnessLevel::NORMAL;
+		std::set<RichnessLevel> levels;
+	};
+	std::map<RichnessOption, Rule> rules;
+
+public:
+	bool allows(RichnessOption option, RichnessLevel level) const;
+	/// `page` with the levels the template starts with.
+	MapRichness usual(const MapRichness & page) const;
+	/// `wanted` with the template's own level wherever it does not allow the wanted one.
+	MapRichness limited(const MapRichness & wanted) const;
+
+	JsonNode toJson() const;
+	/// Names it does not know are logged and ignored.
+	void fromJson(const JsonNode & source, const std::string & templateName);
 };
 }

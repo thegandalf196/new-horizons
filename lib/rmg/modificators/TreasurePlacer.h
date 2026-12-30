@@ -79,6 +79,7 @@ protected:
 		void discardObjectsAboveValue(ui32 value);
 
 		ObjectConfig::EObjectCategory getObjectCategory(CompoundMapObjectID id);
+		bool trainsHeroes(CompoundMapObjectID id);
 
 	private:
 

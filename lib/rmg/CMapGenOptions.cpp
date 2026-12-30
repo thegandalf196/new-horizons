@@ -552,6 +552,8 @@ void CMapGenOptions::finalize(vstd::RNG & rand)
 	logGlobal->info("RMG template name: %s", mapTemplate->getName());
 
 	auto maxPlayers = getMaxPlayersCount();
+	richness = mapTemplate->getRichnessRules().limited(richness);
+
 	if (getHumanOrCpuPlayerCount() == RANDOM_SIZE)
 	{
 		auto possiblePlayers = mapTemplate->getPlayers().getNumbers();

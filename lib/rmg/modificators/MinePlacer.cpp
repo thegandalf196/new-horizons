@@ -53,7 +53,8 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 	std::vector<std::shared_ptr<CGMine>> createdMines;
 
 	std::vector<std::pair<std::shared_ptr<CGObjectInstance>, ui32>> requiredObjects;
-	const bool gathered = map.getMapGenOptions().getRichness().gathersMines(zone.getType());
+	const auto & richness = map.getMapGenOptions().getRichness();
+	const bool gathered = richness.gathersMines(zone.getType());
 
 	for(const auto & mineInfo : zone.getMinesInfo())
 	{
@@ -76,7 +77,7 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 
 			auto mineHandler = *RandomGeneratorUtil::nextItem(compatibleMineHandlers, zone.getRand());
 
-			const auto & rmginfo = mineHandler->getRMGInfo();
+			const ui32 guardValue = richness.guardsMines() ? mineHandler->getRMGInfo().value : 0;
 			auto mine = std::dynamic_pointer_cast<CGMine>(mineHandler->create(map.mapInstance->cb, nullptr));
 			mine->producedResource = res;
 			mine->tempOwner = PlayerColor::NEUTRAL;
@@ -87,10 +88,10 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 			if (gathered || (!i && (res == EGameResID::WOOD || res == EGameResID::ORE)))
 			{
 				//only first wood & ore mines are close, unless the player wants all of them near the town
-				manager.addCloseObject(RequiredObjectInfo(mine, rmginfo.value));
+				manager.addCloseObject(RequiredObjectInfo(mine, guardValue));
 			}
 			else
-				requiredObjects.emplace_back(mine, rmginfo.value);
+				requiredObjects.emplace_back(mine, guardValue);
 		}
 	}
 

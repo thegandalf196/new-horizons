@@ -16,6 +16,7 @@
 #include "../ResourceSet.h"
 #include "ObjectInfo.h"
 #include "ObjectConfig.h"
+#include "MapRichness.h"
 #include "../mapObjectConstructors/CObjectClassesHandler.h"
 
 #ifdef ENABLE_TEMPLATE_EDITOR
@@ -359,6 +360,8 @@ public:
 	const std::vector<rmg::ZoneConnection> & getConnectedZoneIds() const;
 	/// The sides of this template cannot reach each other (SealedLands.h).
 	bool hasSealedLands() const { return sealedLands; }
+	/// What the player may choose about the richness of the map.
+	const rmg::RichnessRules & getRichnessRules() const { return richnessRules; }
 
 	const std::set<SpellID> & getBannedSpells() const { return bannedSpells; }
 	const std::set<ArtifactID> & getBannedArtifacts() const { return bannedArtifacts; }
@@ -386,6 +389,7 @@ private:
 	std::vector<rmg::ZoneConnection> connections;
 	std::set<EWaterContent::EWaterContent> allowedWaterContent;
 	bool sealedLands = false;
+	rmg::RichnessRules richnessRules;
 	std::unique_ptr<JsonNode> mapSettings;
 
 	std::set<SpellID> bannedSpells;

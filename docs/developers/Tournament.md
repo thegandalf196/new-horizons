@@ -79,8 +79,16 @@ row, its texts under `vcmi.mapRichness` and one place in the generator that asks
 - **Mines near the town** moves one mine of each rare resource from the neighbouring zones into the start zone
   and the nearest Gold mine into a neighbour, then places the mines of the start zone around the town. A mine
   that several start zones could claim stays, and each of them gets one.
-- **Creature dwellings** and **Creature banks** change the chance of their kind when treasures are chosen.
-  An object the template bans stays banned.
+- **Mine guards** at None places mines without troops beside them. Guards between zones remain.
+- **Treasure** changes how many piles each zone gets, not what one is worth.
+- The other options change the chance of their kind when treasures are chosen (`optionOf()`,
+  `ObjectPool::applyRichness()`). An object the template bans stays banned. Taverns, Sanctuaries, markets and
+  shrines belong to no option.
+
+A template may start from other levels and allow only some of them
+([Random_Map_Template.md](../modders/Random_Map_Template.md)). `RichnessRules` holds that. The window blocks the
+other levels, and `CMapGenOptions::finalize()` replaces a choice the template does not allow, which matters when
+the template is drawn at random.
 
 `zonesOf()` works out the zones once, before anything is placed. `SealedLands` checks the finished map against
 the same zones, so a map that lacks a promised mine is made again at every level.

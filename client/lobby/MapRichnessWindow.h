@@ -23,10 +23,10 @@ class MapRichnessWindow final : public CWindowObject
 	std::shared_ptr<CButton> buttonOk;
 	std::shared_ptr<CButton> buttonCancel;
 
-	void addRow(const rmg::MapRichness::Row & row, int y);
+	void addRow(const rmg::MapRichness::Row & row, const rmg::RichnessRules & rules, int y);
 	void select(const rmg::MapRichness & richness);
 
 public:
-	/// `usual` is what the Default button brings back.
-	MapRichnessWindow(const rmg::MapRichness & current, const rmg::MapRichness & usual, Accept accept);
+	/// `usual` is what the Default button brings back. Levels that `rules` do not allow cannot be chosen.
+	MapRichnessWindow(const rmg::MapRichness & current, const rmg::MapRichness & usual, const rmg::RichnessRules & rules, Accept accept);
 };

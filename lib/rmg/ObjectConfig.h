@@ -11,6 +11,9 @@
 #pragma once
 
 #include "../mapObjects/CompoundMapObjectID.h"
+#include "ObjectInfo.h"
+
+class JsonSerializeFormat;
 
 #ifdef ENABLE_TEMPLATE_EDITOR
 class ObjectSelector;

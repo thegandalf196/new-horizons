@@ -896,6 +896,14 @@ void CRmgTemplate::serializeJson(JsonSerializeFormat & handler)
 	serializePlayers(handler, players, "players");
 	serializePlayers(handler, humanPlayers, "humans"); // TODO: Rename this parameter
 	handler.serializeBool("sealedLands", sealedLands, false);
+	{
+		JsonNode rules;
+		if(handler.saving)
+			rules = richnessRules.toJson();
+		handler.serializeRaw("richness", rules, std::nullopt);
+		if(!handler.saving)
+			richnessRules.fromJson(rules, name);
+	}
 
 	handler.serializeIdArray("bannedSpells", bannedSpells);
 	handler.serializeIdArray("bannedArtifacts", bannedArtifacts);

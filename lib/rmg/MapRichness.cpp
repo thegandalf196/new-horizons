@@ -2,9 +2,10 @@
 #include "StdInc.h"
 #include "MapRichness.h"
 
+#include "CRmgTemplate.h"
+#include "../json/JsonNode.h"
 #include "../serializer/JsonSerializeFormat.h"
 
-#include <set>
 #include <stdexcept>
 
 namespace rmg
@@ -34,6 +35,20 @@ int mineFactor(const GameResID & resource, RichnessLevel level)
 			return gold ? 2 : 3;
 		default:
 			return 1;
+	}
+}
+
+/// Piles of treasure of a zone, in percent of what the template asks for.
+int treasurePercent(RichnessLevel level)
+{
+	switch(level)
+	{
+		case RichnessLevel::LOW:
+			return 60;
+		case RichnessLevel::HIGH:
+			return 150;
+		default:
+			return 100;
 	}
 }
 
@@ -152,11 +167,24 @@ const MapRichness::Row * rowOf(RichnessOption option)
 const std::vector<MapRichness::Row> & MapRichness::rows()
 {
 	using Level = RichnessLevel;
+	using Option = RichnessOption;
+	using Levels = std::vector<std::pair<Level, std::string>>;
+	static const Levels FEW_TO_MANY{{Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}};
+	static const Levels NONE_TO_MANY{{Level::NONE, "none"}, {Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}};
 	static const std::vector<Row> ROWS{
-		{RichnessOption::MINES, "mines", {{Level::NORMAL, "normal"}, {Level::HIGH, "many"}, {Level::HIGHEST, "abundant"}}},
-		{RichnessOption::MINES_NEAR_TOWN, "minesNearTown", {{Level::NORMAL, "normal"}, {Level::HIGH, "near"}}},
-		{RichnessOption::DWELLINGS, "dwellings", {{Level::NONE, "none"}, {Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}}},
-		{RichnessOption::CREATURE_BANKS, "creatureBanks", {{Level::NONE, "none"}, {Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}}},
+		{Option::MINES, "mines", {{Level::NORMAL, "normal"}, {Level::HIGH, "many"}, {Level::HIGHEST, "abundant"}}},
+		{Option::MINES_NEAR_TOWN, "minesNearTown", {{Level::NORMAL, "normal"}, {Level::HIGH, "near"}}},
+		{Option::MINE_GUARDS, "mineGuards", {{Level::NONE, "none"}, {Level::NORMAL, "normal"}}},
+		{Option::TREASURE, "treasure", FEW_TO_MANY},
+		{Option::RESOURCES, "resources", FEW_TO_MANY},
+		{Option::ARTIFACTS, "artifacts", NONE_TO_MANY},
+		{Option::SPELL_SCROLLS, "spellScrolls", NONE_TO_MANY},
+		{Option::PANDORA_BOXES, "pandoraBoxes", NONE_TO_MANY},
+		{Option::DWELLINGS, "dwellings", NONE_TO_MANY},
+		{Option::CREATURE_BANKS, "creatureBanks", NONE_TO_MANY},
+		{Option::TRAINING, "training", NONE_TO_MANY},
+		{Option::BONUS_PLACES, "bonusPlaces", NONE_TO_MANY},
+		{Option::SEER_HUTS, "seerHuts", NONE_TO_MANY},
 	};
 	return ROWS;
 }
@@ -200,7 +228,14 @@ MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source) const
 
 	Zones result;
 	for(const auto & [id, zone] : source.getZones())
-		result.emplace(id, *zone).first->second.setMinesInfo(mines.at(id));
+	{
+		auto & wanted = result.emplace(id, *zone).first->second;
+		wanted.setMinesInfo(mines.at(id));
+		auto treasure = zone->getTreasureInfo();
+		for(auto & tier : treasure)
+			tier.density = static_cast<ui16>(std::min<int>((tier.density * treasurePercent(get(RichnessOption::TREASURE)) + 50) / 100, std::numeric_limits<ui16>::max()));
+		wanted.setTreasureInfo(treasure);
+	}
 	return result;
 }
 
@@ -210,23 +245,49 @@ bool MapRichness::gathersMines(ETemplateZoneType zone) const
 		&& (zone == ETemplateZoneType::PLAYER_START || zone == ETemplateZoneType::CPU_START);
 }
 
-int MapRichness::chancePercent(ObjectConfig::EObjectCategory category) const
+bool MapRichness::guardsMines() const
 {
-	static const std::map<ObjectConfig::EObjectCategory, RichnessOption> OPTION_OF{
-		{ObjectConfig::EObjectCategory::DWELLING, RichnessOption::DWELLINGS},
-		{ObjectConfig::EObjectCategory::CREATURE_BANK, RichnessOption::CREATURE_BANKS},
-	};
-	const auto option = OPTION_OF.find(category);
-	if(option == OPTION_OF.end())
-		return 100;
-	switch(get(option->second))
+	return get(RichnessOption::MINE_GUARDS) != RichnessLevel::NONE;
+}
+
+std::optional<RichnessOption> MapRichness::optionOf(ObjectConfig::EObjectCategory category)
+{
+	using Category = ObjectConfig::EObjectCategory;
+	switch(category)
+	{
+		case Category::RESOURCE:
+			return RichnessOption::RESOURCES;
+		case Category::RANDOM_ARTIFACT:
+			return RichnessOption::ARTIFACTS;
+		case Category::SPELL_SCROLL:
+			return RichnessOption::SPELL_SCROLLS;
+		case Category::PANDORAS_BOX:
+			return RichnessOption::PANDORA_BOXES;
+		case Category::DWELLING:
+			return RichnessOption::DWELLINGS;
+		case Category::CREATURE_BANK:
+			return RichnessOption::CREATURE_BANKS;
+		case Category::BONUS:
+			return RichnessOption::BONUS_PLACES;
+		case Category::SEER_HUT:
+			return RichnessOption::SEER_HUTS;
+		default:
+			return std::nullopt;
+	}
+}
+
+int MapRichness::chancePercent(RichnessOption option) const
+{
+	// Few of these fit on a map, so twice the chance would hardly show.
+	const bool rare = option == RichnessOption::DWELLINGS || option == RichnessOption::CREATURE_BANKS;
+	switch(get(option))
 	{
 		case RichnessLevel::NONE:
 			return 0;
 		case RichnessLevel::LOW:
 			return 50;
 		case RichnessLevel::HIGH:
-			return 300;
+			return rare ? 300 : 200;
 		default:
 			return 100;
 	}
@@ -269,5 +330,83 @@ void MapRichness::serializeJson(JsonSerializeFormat & handler)
 	}
 	if(!handler.saving)
 		readNames(named);
+}
+
+bool RichnessRules::allows(RichnessOption option, RichnessLevel level) const
+{
+	const auto rule = rules.find(option);
+	return rule == rules.end() || rule->second.levels.contains(level);
+}
+
+MapRichness RichnessRules::usual(const MapRichness & page) const
+{
+	auto result = page;
+	for(const auto & [option, rule] : rules)
+		result.set(option, rule.usual);
+	return result;
+}
+
+MapRichness RichnessRules::limited(const MapRichness & wanted) const
+{
+	auto result = wanted;
+	for(const auto & [option, rule] : rules)
+		if(!rule.levels.contains(wanted.get(option)))
+			result.set(option, rule.usual);
+	return result;
+}
+
+JsonNode RichnessRules::toJson() const
+{
+	JsonNode result;
+	for(const auto & [option, rule] : rules)
+	{
+		const auto * row = rowOf(option);
+		auto & entry = result[row->name];
+		for(const auto & [level, name] : row->levels)
+		{
+			if(level == rule.usual)
+				entry["default"].String() = name;
+			if(rule.levels.contains(level))
+				entry["levels"].Vector().emplace_back(name);
+		}
+	}
+	return result;
+}
+
+void RichnessRules::fromJson(const JsonNode & source, const std::string & templateName)
+{
+	rules.clear();
+	for(const auto & [key, entry] : source.Struct())
+	{
+		const auto row = std::ranges::find(MapRichness::rows(), key, &MapRichness::Row::name);
+		if(row == MapRichness::rows().end())
+		{
+			logGlobal->warn("Template %s names an unknown richness option %s", templateName, key);
+			continue;
+		}
+		const auto levelNamed = [&](const std::string & name) -> std::optional<RichnessLevel>
+		{
+			for(const auto & [level, known] : row->levels)
+				if(known == name)
+					return level;
+			logGlobal->warn("Template %s names an unknown level %s of %s", templateName, name, row->name);
+			return std::nullopt;
+		};
+		Rule rule;
+		for(const auto & name : entry["levels"].Vector())
+			if(const auto level = levelNamed(name.String()))
+				rule.levels.insert(*level);
+		if(rule.levels.empty())
+			for(const auto & [level, name] : row->levels)
+				rule.levels.insert(level);
+		std::optional<RichnessLevel> usual;
+		if(!entry["default"].isNull())
+			usual = levelNamed(entry["default"].String());
+		if(!usual)
+			usual = rule.levels.contains(RichnessLevel::NORMAL) ? RichnessLevel::NORMAL : *rule.levels.begin();
+		rule.usual = *usual;
+		rule.levels.insert(rule.usual);
+		rules[row->option] = rule;
+	}
 }
 }

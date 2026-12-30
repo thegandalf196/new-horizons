@@ -90,13 +90,54 @@ TEST(MapRichness, LevelsChangeTheChanceOfTheirOwnKindOnly)
 	for(const auto & [level, percent] : expected)
 	{
 		const auto dwellings = with({{RichnessOption::DWELLINGS, level}});
-		EXPECT_EQ(dwellings.chancePercent(Category::DWELLING), percent);
-		EXPECT_EQ(dwellings.chancePercent(Category::CREATURE_BANK), 100);
+		EXPECT_EQ(dwellings.chancePercent(RichnessOption::DWELLINGS), percent);
+		EXPECT_EQ(dwellings.chancePercent(RichnessOption::CREATURE_BANKS), 100);
 		const auto banks = with({{RichnessOption::CREATURE_BANKS, level}});
-		EXPECT_EQ(banks.chancePercent(Category::CREATURE_BANK), percent);
-		EXPECT_EQ(banks.chancePercent(Category::DWELLING), 100);
-		EXPECT_EQ(banks.chancePercent(Category::OTHER), 100);
+		EXPECT_EQ(banks.chancePercent(RichnessOption::CREATURE_BANKS), percent);
+		EXPECT_EQ(banks.chancePercent(RichnessOption::DWELLINGS), 100);
+		EXPECT_EQ(with({{RichnessOption::ARTIFACTS, level}}).chancePercent(RichnessOption::ARTIFACTS), std::min(percent, 200));
 	}
+}
+
+TEST(MapRichness, KindsOfTreasureBelongToTheirOptions)
+{
+	EXPECT_EQ(MapRichness::optionOf(Category::DWELLING), RichnessOption::DWELLINGS);
+	EXPECT_EQ(MapRichness::optionOf(Category::CREATURE_BANK), RichnessOption::CREATURE_BANKS);
+	EXPECT_EQ(MapRichness::optionOf(Category::RANDOM_ARTIFACT), RichnessOption::ARTIFACTS);
+	EXPECT_EQ(MapRichness::optionOf(Category::OTHER), std::nullopt) << "Taverns and Sanctuaries are not for these options";
+	EXPECT_EQ(MapRichness::optionOf(Category::RESOURCE_GENERATOR), std::nullopt) << "mines are placed, not chosen as treasure";
+}
+
+TEST(MapRichness, ATemplateMayLimitTheLevelsAndSetItsOwn)
+{
+	JsonNode source;
+	source["mines"]["default"].String() = "many";
+	source["mines"]["levels"].Vector().emplace_back("normal");
+	source["artifacts"]["levels"].Vector().emplace_back("none");
+	source["artifacts"]["levels"].Vector().emplace_back("few");
+	source["dwellings"]["default"].String() = "few";
+	source["windmills"]["default"].String() = "many";
+	source["seerHuts"]["default"].String() = "countless";
+	rmg::RichnessRules read;
+	read.fromJson(source, "test");
+	rmg::RichnessRules again;
+	again.fromJson(read.toJson(), "test");
+	for(const auto & rules : {read, again})
+	{
+		EXPECT_TRUE(rules.allows(RichnessOption::MINES, RichnessLevel::HIGH)) << "the default is always allowed";
+		EXPECT_TRUE(rules.allows(RichnessOption::MINES, RichnessLevel::NORMAL));
+		EXPECT_FALSE(rules.allows(RichnessOption::MINES, RichnessLevel::HIGHEST));
+		EXPECT_FALSE(rules.allows(RichnessOption::ARTIFACTS, RichnessLevel::NORMAL));
+		EXPECT_TRUE(rules.allows(RichnessOption::DWELLINGS, RichnessLevel::HIGH)) << "no list allows all levels";
+		EXPECT_TRUE(rules.allows(RichnessOption::CREATURE_BANKS, RichnessLevel::NONE)) << "not named, so free";
+		EXPECT_EQ(rules.usual(MapRichness()), with({{RichnessOption::MINES, RichnessLevel::HIGH},
+			{RichnessOption::ARTIFACTS, RichnessLevel::NONE}, {RichnessOption::DWELLINGS, RichnessLevel::LOW}}));
+		EXPECT_EQ(rules.limited(with({{RichnessOption::MINES, RichnessLevel::HIGHEST}, {RichnessOption::ARTIFACTS, RichnessLevel::LOW},
+				{RichnessOption::DWELLINGS, RichnessLevel::HIGH}, {RichnessOption::CREATURE_BANKS, RichnessLevel::NONE}})),
+			with({{RichnessOption::MINES, RichnessLevel::HIGH}, {RichnessOption::ARTIFACTS, RichnessLevel::LOW},
+				{RichnessOption::DWELLINGS, RichnessLevel::HIGH}, {RichnessOption::CREATURE_BANKS, RichnessLevel::NONE}}));
+	}
+	EXPECT_EQ(rmg::RichnessRules().usual(MapRichness::forTournament()), MapRichness::forTournament());
 }
 
 TEST(MapRichness, ChoicesSurviveSavesAndSettings)
@@ -156,7 +197,11 @@ TEST_F(MapRichnessTemplateTest, NormalLeavesEveryTemplateAsItIs)
 		const auto zones = MapRichness().zonesOf(*source);
 		ASSERT_EQ(zones.size(), source->getZones().size());
 		for(const auto & [id, zone] : source->getZones())
+		{
 			EXPECT_EQ(zones.at(id).getMinesInfo(), zone->getMinesInfo()) << source->getName() << " " << id;
+			EXPECT_TRUE(zones.at(id).getTreasureInfo() == zone->getTreasureInfo()) << source->getName() << " " << id;
+			EXPECT_EQ(zones.at(id).getMaxTreasureValue(), zone->getMaxTreasureValue()) << source->getName() << " " << id;
+		}
 	}
 }
 
@@ -205,6 +250,27 @@ TEST_F(MapRichnessTemplateTest, BothSidesOfASealedMapGetTheSameAtEveryLevel)
 				for(int id = 1; id <= half; ++id)
 					EXPECT_EQ(zones.at(id).getMinesInfo(), zones.at(id + half).getMinesInfo()) << name << " " << id;
 			}
+}
+
+TEST_F(MapRichnessTemplateTest, TreasureChangesHowManyPilesButNotTheirWorth)
+{
+	const auto & source = *templateNamed("Twin Vales");
+	for(const auto & [level, percent] : std::vector<std::pair<RichnessLevel, int>>{{RichnessLevel::LOW, 60}, {RichnessLevel::HIGH, 150}})
+	{
+		const auto zones = with({{RichnessOption::TREASURE, level}}).zonesOf(source);
+		for(const auto & [id, zone] : source.getZones())
+		{
+			const auto before = zone->getTreasureInfo();
+			const auto after = zones.at(id).getTreasureInfo();
+			ASSERT_EQ(before.size(), after.size());
+			for(size_t tier = 0; tier < before.size(); ++tier)
+			{
+				EXPECT_EQ(after[tier].min, before[tier].min);
+				EXPECT_EQ(after[tier].max, before[tier].max);
+				EXPECT_NEAR(after[tier].density, before[tier].density * percent / 100.0, 0.5);
+			}
+		}
+	}
 }
 
 /// A mine that several start zones could claim stays, and each of them gets one: no side gains over another.

@@ -121,10 +121,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   that Gold and those resources on lesser buildings, and trade surplus towards it over several days. The higher the
   chess piece, the further ahead it saves; the Pawn builds what it can pay today, as before.
 - **You choose how rich a random map is.** The new button **Richness...** on both random map pages opens a window
-  with levels for mines, mines near the town, creature dwellings and creature banks. Normal is the map as its
+  with levels for mines, mines near the town, mine guards, treasure, resources, artifacts, spell scrolls, Pandora's
+  Boxes, creature dwellings, creature banks, hero training, bonus places and Seer's Huts. Normal is the map as its
   template makes it.
 - **Tournament maps start with many mines near the towns.** Each side finds a mine of every rare resource in the
-  zone of its town, and has about twice as many mines as before. Set both options to Normal for the earlier maps.
+  zone of its town, and has about twice as many mines as before. Set **Mines** and **Mines near the town** to Normal for the earlier maps.
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 

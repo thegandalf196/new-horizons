@@ -1226,15 +1226,33 @@ void TreasurePlacer::ObjectPool::patchWithZoneConfig(const Zone & zone, Treasure
 	// TODO: Consider adding custom Pandora boxes with arbitrary content
 }
 
+/// A place where a hero gains experience, attributes or a Skill without a fight. What also gives resources or an
+/// artifact counts as those.
+bool TreasurePlacer::ObjectPool::trainsHeroes(CompoundMapObjectID id)
+{
+	const auto category = getObjectCategory(id);
+	if(category != ObjectConfig::EObjectCategory::BONUS && category != ObjectConfig::EObjectCategory::OTHER)
+		return false;
+	if(LIBRARY->objtypeh->getObjectHandlerName(id.primaryID) != "configurable")
+		return false;
+	const auto info = LIBRARY->objtypeh->getHandlerFor(id.primaryID, id.secondaryID)->getObjectInfo();
+	return info->givesExperience() || info->givesPrimarySkills() || info->givesSecondarySkills();
+}
+
 void TreasurePlacer::ObjectPool::applyRichness(const rmg::MapRichness & richness)
 {
 	if(richness == rmg::MapRichness())
 		return;
-	const auto percentFor = [&](const ObjectInfo & object) { return richness.chancePercent(getObjectCategory(object.getCompoundID())); };
+	const auto percentFor = [&](const ObjectInfo & object)
+	{
+		const auto id = object.getCompoundID();
+		const auto option = trainsHeroes(id) ? std::optional(rmg::RichnessOption::TRAINING) : rmg::MapRichness::optionOf(getObjectCategory(id));
+		return option ? richness.chancePercent(*option) : 100;
+	};
 	vstd::erase_if(possibleObjects, [&](const ObjectInfo & object) { return percentFor(object) == 0; });
 	for(auto & object : possibleObjects)
 		if(const int percent = percentFor(object); percent != 100)
-			object.probability = static_cast<ui16>(std::clamp<int>(object.probability * percent / 100, 1, std::numeric_limits<ui16>::max()));
+			object.probability = static_cast<ui16>(std::clamp<int>(object.probability * percent / 100, std::min<int>(object.probability, 1), std::numeric_limits<ui16>::max()));
 }
 
 std::vector<ObjectInfo> & TreasurePlacer::ObjectPool::getPossibleObjects()

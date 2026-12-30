@@ -76,14 +76,18 @@ void RandomMapTab::setSealedLands(bool on)
 
 rmg::MapRichness RandomMapTab::usualRichness() const
 {
-	return tournament ? rmg::MapRichness::forTournament() : rmg::MapRichness();
+	const auto page = tournament ? rmg::MapRichness::forTournament() : rmg::MapRichness();
+	const auto * source = mapGenOptions->getMapTemplate();
+	return source ? source->getRichnessRules().usual(page) : page;
 }
 
 void RandomMapTab::openRichness()
 {
 	if(GAME->server().isGuest())
 		return;
-	ENGINE->windows().createAndPushWindow<MapRichnessWindow>(mapGenOptions->getRichness(), usualRichness(), [this](const rmg::MapRichness & richness)
+	const auto * source = mapGenOptions->getMapTemplate();
+	const auto rules = source ? source->getRichnessRules() : rmg::RichnessRules();
+	ENGINE->windows().createAndPushWindow<MapRichnessWindow>(mapGenOptions->getRichness(), usualRichness(), rules, [this](const rmg::MapRichness & richness)
 	{
 		mapGenOptions->setRichness(richness);
 		updateMapInfoByHost();
@@ -181,7 +185,13 @@ void RandomMapTab::updateTemplateSelection()
 
 void RandomMapTab::setTemplate(const CRmgTemplate * tmpl)
 {
+	// A page left at its usual levels follows the new template.
+	const bool untouched = mapGenOptions->getRichness() == usualRichness();
 	mapGenOptions->setMapTemplate(tmpl);
+	if(untouched)
+		mapGenOptions->setRichness(usualRichness());
+	else if(tmpl)
+		mapGenOptions->setRichness(tmpl->getRichnessRules().limited(mapGenOptions->getRichness()));
 	customMapSizeMode = false;
 	setMapGenOptions(mapGenOptions);
 	updateMapInfoByHost();
