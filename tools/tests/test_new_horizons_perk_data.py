@@ -473,7 +473,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
              'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 45%.'),
             ('command', 'combinedArms', 'Combined Arms', 'advanced',
              'Your stacks deal 10 percentage points more damage to the target of Focus Fire, in melee and with shots. '
-             'The most that the Order can give rises by the same 10, from 50% to 60%.'),
+             'The most that the Command can give rises by the same 10, from 50% to 60%.'),
             ('lightMagic', 'crusader', 'Exalted Champion', 'expert',
              'The Chosen lasts 1 additional round, added after its nominal duration cap.'),
         )
@@ -932,7 +932,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         skill = self.rules['skills']['new-horizons:divineMandate']
         entities = load('config/newHorizonsSkills.json')['divineMandate']
         self.assertEqual(skill['name'], 'Consecrated Arms')
-        self.assertIn('Each committed Order grants one chosen prayer to one chosen recipient stack',
+        self.assertIn('Each committed Command grants one chosen prayer to one chosen recipient stack',
                       skill['description'])
         self.assertNotIn('random', json.dumps(skill))
         self.assertIn('Faith is Spell Power plus Knowledge', skill['description'])

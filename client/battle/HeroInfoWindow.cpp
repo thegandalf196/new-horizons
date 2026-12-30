@@ -224,7 +224,7 @@ void HeroBattleStatusArea::refreshContents()
 	if(showNormalHeroAction)
 		addHelp("Hero Action: " + heroActionState() + ".", CInfoWindow::genText("Hero Action",
 			"Normal Hero Action: " + heroActionState() + "."
-			+ " Additional Spell-only and Order-only opportunities are shown with their source and expiry at the ordinary casting and Orders controls."));
+			+ " Additional Spell-only and Command-only opportunities are shown with their source and expiry at the ordinary casting and Orders controls."));
 
 	ENGINE->windows().totalRedraw();
 }

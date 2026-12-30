@@ -1391,7 +1391,7 @@
 			"magic": 0
 		},
 		"basic": {
-			"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+			"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 			"images": {
 				"small": "NH_divineMandate_rankart_v2_basic_small.png",
 				"medium": "NH_divineMandate_rankart_v2_basic_medium.png",
@@ -1401,7 +1401,7 @@
 			"effects": {}
 		},
 		"advanced": {
-			"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+			"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 			"images": {
 				"small": "NH_divineMandate_rankart_v2_advanced_small.png",
 				"medium": "NH_divineMandate_rankart_v2_advanced_medium.png",
@@ -1411,7 +1411,7 @@
 			"effects": {}
 		},
 		"expert": {
-			"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+			"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 			"images": {
 				"small": "NH_divineMandate_rankart_v2_expert_small.png",
 				"medium": "NH_divineMandate_rankart_v2_expert_medium.png",

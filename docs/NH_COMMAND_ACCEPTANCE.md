@@ -1,11 +1,13 @@
 # Orders acceptance contract
 
 Canonical behavior is in the [private game-design canon](https://github.com/thegandalf196/new-horizons-docs/blob/main/canon/game-design.md).
-A hero has four stances and four Orders. Their numbers are data:
+Orders are of two kinds: a hero has four stances and four Commands. The code and
+the data call both kinds commands (`HeroCommand`) and the second kind `order`.
+Their numbers are data:
 `config/newHorizonsCombat.json`, checked by
 `config/schemas/newHorizonsCombatV5.json`.
 
-| Stance (whole army) | Order (one stack, one round) |
+| Stance (whole army) | Command (one stack, one round) |
 | --- | --- |
 | Hold the Line, Press the Attack, Spread Out, Volley | Second Wind, Focus Fire, Feint, Stand Ready |
 
@@ -23,10 +25,10 @@ offer them.
   is retired; no finite Order payment or exhaustion pool is restored.
 - Rejected/cancelled commands preserve state and allowances atomically. Verify
   ownership, controller, phase, action-spent and legacy-rule contexts.
-- A stance has no target and an Order always has one. Both are validated by
+- A stance has no target and a Command always has one. Both are validated by
   `battleGetHeroOrderTargetRejection`.
 - A side has exactly one stance or none. It stays in force until another is chosen,
-  also while an Order is given. Choosing the stance in force is refused.
+  also while a Command is given. Choosing the stance in force is refused.
 - `BattleInfo::nextRound` drops the stance's record for the round and makes a new
   one. Hold the Line and Volley therefore count the hex where each stack stands when
   the round begins.
@@ -40,8 +42,8 @@ offer them.
   its own, outside the shared damage bonus and the Resistance cap.
 - A stance chosen in the middle of a round leaves out the stacks that have already
   changed hexes in it, if it is one for stacks that keep their place.
-- Perks and Divine Mandate riders that ask for an Order count for the four Orders
-  only. A stance neither receives nor spends the bonuses of the first Order.
+- Perks and Divine Mandate riders that ask for a Command count for the four Commands
+  only. A stance neither receives nor spends the bonuses of the first Command.
 - A carried Feint or Stand Ready lasts for the whole next round with all its parts;
   a carried Focus Fire ends for each stack with its next activation.
 - A stack that cannot act or may not retaliate does not strike first.
@@ -52,7 +54,7 @@ offer them.
   (`heroCommands::finalPercent`, `battleHeroCommandPercent`).
 - Forecasts preserve live state and deterministic RNG. Validate copy-on-write
   branches, target status, expiry, initiative and downstream damage.
-- Save/load keeps the stance, its record, the Orders and the opening stance.
+- Save/load keeps the stance, its record, the Commands and the opening stance.
 - Show availability, disabled reasons, targeting, effect values/durations and
   meaningful causal logs. Cancellation, modal return and battle shutdown work.
 - Numerical combat logs use the authoritative resolved calculation, with defined

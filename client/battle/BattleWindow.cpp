@@ -269,7 +269,7 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 			else if(ordersButton->isBlocked())
 				reason = "Battle input is temporarily unavailable.";
 			else
-				reason = "Open Orders to inspect commands and their current availability.";
+				reason = "Open Orders to inspect stances and Commands and their current availability.";
 			CRClickPopup::createAndPush(reason + "\n\nOrders use the shared Hero Action. No Mana, Command expenditure or spellbook is required. Opening or reading the panel spends nothing.");
 		});
 		// Use the configurable interface's normal single-dispatch path: it defers

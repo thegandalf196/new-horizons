@@ -221,7 +221,7 @@ TEST_F(HeroOrderTargetRejectionTest, RegisteredRejectionTextsMatchStatusBarKeys)
 {
 	startGame();
 	const std::pair<const char *, const char *> texts[] = {
-		{"unavailable", "This Order is no longer available."},
+		{"unavailable", "This Command is no longer available."},
 		{"targetCount", "Select the required number of stacks."},
 		{"noStack", "Select a stack."},
 		{"notLiving", "Select a living stack."},
@@ -232,7 +232,7 @@ TEST_F(HeroOrderTargetRejectionTest, RegisteredRejectionTextsMatchStatusBarKeys)
 		{"invulnerable", "This target is invulnerable."},
 		{"noFocusRecipient", "No eligible friendly stack can attack this target."},
 		{"activationUnspent", "This stack has not spent its activation."},
-		{"noRecipient", "No eligible friendly stack can receive this Order."},
+		{"noRecipient", "No eligible friendly stack can receive this Command."},
 		{"generic", "This stack is not a legal target."}
 	};
 	for(const auto & [suffix, expected] : texts)

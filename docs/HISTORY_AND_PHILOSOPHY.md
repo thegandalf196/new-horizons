@@ -35,7 +35,7 @@ In this series, with the notable exception of Heroes IV, heroes are generals, an
 ### Orders
 
 *Written before stances. Charge!, Riposte! and the rule of one Order a round for the whole army belong to earlier
-versions. Today a hero sets a stance for the army, which stays in force, and gives Orders to single stacks; the
+versions. Today a hero sets a stance for the army, which stays in force, and gives Commands to single stacks; the
 [changelog](NEW_HORIZONS_CHANGELOG.md) has the current rules.*
 
 That’s where Orders come in. In New Horizons, a hero normally has 1 Hero Action each combat round, spent either casting a Spell or issuing an Order. An Order costs no Mana; its cost is the opportunity to use that action for something else.

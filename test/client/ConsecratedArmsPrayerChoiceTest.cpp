@@ -136,7 +136,7 @@ TEST(ConsecratedArmsPrayerChoice, SkillReadoutDescribesChosenOrRandomPrayersByCa
 	chosen.chosen = true;
 	const auto chosenText = consecratedText(chosen, 100);
 	ASSERT_TRUE(chosenText);
-	EXPECT_NE(chosenText->details.find("one prayer of your choice to one Order recipient you choose"), std::string::npos);
+	EXPECT_NE(chosenText->details.find("one prayer of your choice to one Command recipient you choose"), std::string::npos);
 	EXPECT_EQ(chosenText->details.find("random"), std::string::npos);
 	const auto randomText = consecratedText(consecratedArms::Policy{1, 0, 0, 0}, 100);
 	ASSERT_TRUE(randomText);

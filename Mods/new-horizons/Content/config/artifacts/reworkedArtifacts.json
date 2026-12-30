@@ -1102,7 +1102,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, your creatures have +5% Melee Resistance. The first strike of the Stand Ready Order deals 10 points more damage."
+			"description": "While equipped, your creatures have +5% Melee Resistance. The first strike of the Stand Ready Command deals 10 points more damage."
 		}
 	},
 	"core:helmOfTheAlabasterUnicorn": {

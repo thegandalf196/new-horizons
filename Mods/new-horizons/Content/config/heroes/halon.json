@@ -34,7 +34,7 @@
 	},
 	"core:sanya": {
 		"images": {"large": "HPL013CL.bmp", "small": "HPS013CL.bmp", "specialtyLarge": "NH_divineMandate_rankart_v2_basic_medium.png", "specialtySmall": "NH_divineMandate_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Orders may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
+		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Commands may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
 		"specialty": {"secondary": null}
 	},
 	"core:geon": {
@@ -82,7 +82,7 @@
 	},
 	"core:rion": {
 		"images": {"large": "HPL008CL.bmp", "small": "HPS008CL.bmp", "specialtyLarge": "NH_divineMandate_rankart_v2_basic_medium.png", "specialtySmall": "NH_divineMandate_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Orders may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
+		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Commands may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
 		"specialty": {"secondary": null}
 	},
 	"core:verdish": {

@@ -11,8 +11,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 **Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that began them.
 
-- **Your hero now gives stances and Orders.** A stance is for the whole army and stays in force until you choose
-  another: Hold the Line, Spread Out, Press the Attack or Volley. Each has a gain and a price. An Order is for one stack
+- **Orders are now stances and Commands.** A stance is for the whole army and stays in force until you choose
+  another: Hold the Line, Spread Out, Press the Attack or Volley. Each has a gain and a price. A Command is for one stack
   and one round: Second Wind, Focus Fire, Feint or Stand Ready. The Orders window shows both rows with your hero's
   own numbers. The stance of both armies stands under the hero portraits in battle and in the creature window. In
   the hero window you choose the stance in which each hero begins battles.
@@ -95,18 +95,18 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **The Monster strength buttons of a random map say what each choice does.** A right-click tells which treasures
   are guarded and how strong the guards are compared with Normal.
 - **Charge, Riposte, Brace and Vanguard are gone.** The perks and items that named them now work with the nearest
-  stance or Order. Spearhead and Shock Assault work under Press the Attack. Countercharge and Vengeance strengthen
+  stance or Command. Spearhead and Shock Assault work under Press the Attack. Countercharge and Vengeance strengthen
   Stand Ready. Combined Arms adds 10 points to Focus Fire and to its maximum.
-- **Order perks and prayers belong to Orders, not to stances.** Veteran Commander, Decisive Orders, Unbroken Ranks,
+- **Some perks and the prayers belong to Commands, not to stances.** Veteran Commander, Decisive Orders, Unbroken Ranks,
   Commanding Presence, the prayers of Consecrated Arms and Divine Mandate's gifts come with Second Wind, Focus Fire, Feint and
-  Stand Ready only. The bonuses for your first Order of a battle also wait for one of these.
+  Stand Ready only. The bonuses for your first Command of a battle also wait for one of these.
 - **A stance counts against hero spells too.** Spread Out lowers the damage of every damage spell of the enemy hero,
   and Volley raises it, whichever spell it is.
-- **An Order kept into the next round keeps all its parts.** With Iron Will, Unbroken Command or the Marshal's Panoply,
+- **A Command kept into the next round keeps all its parts.** With Iron Will, Unbroken Command or the Marshal's Panoply,
   Feint and Stand Ready last for the whole next round, also after the stack has acted. Focus Fire still ends for each
   stack when it has acted.
 - **Computer heroes use stances too.** They choose one for each battle from the two armies, and change it when another
-  is worth more than an Order or a spell.
+  is worth more than a Command or a spell.
 
 - **In a Tournament the computer saves for its next dwelling.** When one can stand before the fight, its towns no longer spend
   that Gold and those resources on lesser buildings, and trade surplus towards it over several days. The higher the

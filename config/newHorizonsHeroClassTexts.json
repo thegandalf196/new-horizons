@@ -15,7 +15,7 @@
 	"new-horizons.championClass.notImplemented": "This effect is not in the game yet.",
 	"new-horizons.championClass.confirm.help": "The hero takes the marked champion class for the rest of the game.",
 	"new-horizons.championClass.marshal.name": "Marshal",
-	"new-horizons.championClass.marshal.description": "Each round, one Order does not use the Hero Action.",
+	"new-horizons.championClass.marshal.description": "Each round, one Command does not use the Hero Action.",
 	"new-horizons.championClass.paladin.name": "Paladin",
 	"new-horizons.championClass.paladin.description": "All creatures in the army have +%health%% Health.",
 	"new-horizons.championClass.hierophant.name": "Hierophant",

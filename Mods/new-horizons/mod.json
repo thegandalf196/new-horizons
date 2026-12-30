@@ -9109,7 +9109,7 @@
 										"maximumEfficiencyBonusPP": 30
 									}
 								},
-								"details": "Capture the issuing hero's actual Morale when the Order is accepted: min(30, 5 × max(0, hero Morale)) percentage points. The issued Order retains that strength. Slot-specific Courage is not hero Morale. This grants no additional Hero Action."
+								"details": "Capture the issuing hero's actual Morale when the Order is accepted: min(30, 5 × max(0, hero Morale)) percentage points. A Command keeps that strength; a stance takes the hero's current Morale anew each round. Slot-specific Courage is not hero Morale. This grants no additional Hero Action."
 							}
 						]
 					},
@@ -9322,34 +9322,34 @@
 								"id": "new-horizons:command.ironWill",
 								"name": "Iron Will",
 								"requires": "basic",
-								"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted.",
+								"description": "Stacks under a Command keep it into the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted.",
 								"effect": {
 									"status": "active",
-									"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted."
+									"description": "Stacks under a Command keep it into the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted."
 								}
 							},
 							{
 								"id": "new-horizons:command.battlePlan",
 								"name": "Battle Plan",
 								"requires": "basic",
-								"description": "The first successfully issued Order each combat gains +20 percentage points of efficiency on its attribute-derived components.",
+								"description": "The first successfully issued Command each combat gains +20 percentage points of efficiency on its attribute-derived components.",
 								"effect": {
 									"status": "active",
-									"description": "The first successfully issued Order each combat gains +20 percentage points of efficiency on its attribute-derived components.",
+									"description": "The first successfully issued Command each combat gains +20 percentage points of efficiency on its attribute-derived components.",
 									"parameters": {
 										"firstOrderEfficiencyBonusPP": 20
 									}
 								},
-								"details": "The Order spends its ordinary Hero Action. Rejected Orders, previews and cancelled targeting do not consume this benefit. No free precombat Order or Command capacity is granted."
+								"details": "The Command spends its ordinary Hero Action. Rejected Commands, previews and cancelled targeting do not consume this benefit. No free Command is granted before combat."
 							},
 							{
 								"id": "new-horizons:command.veteranCommander",
 								"name": "Veteran Commander",
 								"requires": "advanced",
-								"description": "Friendly stacks currently benefiting from your Orders gain +2 Creature Attack and +2 Creature Defense.",
+								"description": "Friendly stacks currently benefiting from your Commands gain +2 Creature Attack and +2 Creature Defense.",
 								"effect": {
 									"status": "active",
-									"description": "Friendly stacks currently benefiting from your Orders gain +2 Creature Attack and +2 Creature Defense.",
+									"description": "Friendly stacks currently benefiting from your Commands gain +2 Creature Attack and +2 Creature Defense.",
 									"parameters": {
 										"creatureAttack": 2,
 										"creatureDefense": 2,
@@ -9369,33 +9369,33 @@
 										"focusFireDamageBonusPP": 10
 									}
 								},
-								"details": "Your stacks deal 10 percentage points more damage to the target of Focus Fire, in melee and with shots. The most that the Order can give rises by the same 10, from 50% to 60%."
+								"details": "Your stacks deal 10 percentage points more damage to the target of Focus Fire, in melee and with shots. The most that the Command can give rises by the same 10, from 50% to 60%."
 							},
 							{
 								"id": "new-horizons:command.commandingPresence",
 								"name": "Commanding Presence",
 								"requires": "advanced",
-								"description": "Friendly stacks benefiting from your Orders treat negative Morale as 0 until their Order benefit is spent or broken.",
+								"description": "Friendly stacks benefiting from your Commands treat negative Morale as 0 until their Command benefit is spent or broken.",
 								"effect": {
 									"status": "active",
-									"description": "Friendly stacks benefiting from your Orders treat negative Morale as 0 until their Order benefit is spent or broken."
+									"description": "Friendly stacks benefiting from your Commands treat negative Morale as 0 until their Command benefit is spent or broken."
 								},
-								"details": "Friendly stacks benefiting from your hero's Orders treat negative Morale as 0. The protection ends as soon as that stack's Order benefit is spent or broken.\n\nFor example, it ends when the round of Focus Fire is over, or when Second Wind's extra activation ends. An Order remaining on record until round end does not extend this protection."
+								"details": "Friendly stacks benefiting from your hero's Commands treat negative Morale as 0. The protection ends as soon as that stack's Command benefit is spent or broken.\n\nFor example, it ends when the round of Focus Fire is over, or when Second Wind's extra activation ends. A Command remaining on record until round end does not extend this protection."
 							},
 							{
 								"id": "new-horizons:command.crisisCommand",
 								"name": "Unbroken Ranks",
 								"requires": "advanced",
-								"description": "Friendly stacks currently benefiting from your Orders gain +10% to all three Resistances.",
+								"description": "Friendly stacks currently benefiting from your Commands gain +10% to all three Resistances.",
 								"effect": {
 									"status": "active",
-									"description": "Friendly stacks currently benefiting from your Orders gain +10% to all three Resistances.",
+									"description": "Friendly stacks currently benefiting from your Commands gain +10% to all three Resistances.",
 									"parameters": {
 										"attackAndSpellReductionPercent": 20,
 										"requiresActiveOrder": true
 									}
 								},
-								"details": "Applies once while at least one actual Order benefit remains active on the recipient. It ends when the last benefit expires, is consumed or is broken. The Resistance adds to the stack's other sources; an Order record alone is insufficient."
+								"details": "Applies once while at least one actual Command benefit remains active on the recipient. It ends when the last benefit expires, is consumed or is broken. The Resistance adds to the stack's other sources; a Command record alone is insufficient."
 							},
 							{
 								"id": "new-horizons:command.doubleCommand",
@@ -9414,10 +9414,10 @@
 								"id": "new-horizons:command.decisiveOrders",
 								"name": "Decisive Orders",
 								"requires": "expert",
-								"description": "Friendly stacks currently benefiting from your Orders deal +10% direct creature-attack damage.",
+								"description": "Friendly stacks currently benefiting from your Commands deal +10% direct creature-attack damage.",
 								"effect": {
 									"status": "active",
-									"description": "Friendly stacks currently benefiting from your Orders deal +10% direct creature-attack damage.",
+									"description": "Friendly stacks currently benefiting from your Commands deal +10% direct creature-attack damage.",
 									"parameters": {
 										"directAttackDamagePercent": 10,
 										"requiresActiveOrder": true
@@ -9427,7 +9427,7 @@
 									"id": "new-horizons:command.seizeInitiative",
 									"commandPolicyVersion": 1
 								},
-								"details": "Replaces the released passive Warfare Grand Marshal only under commandPolicyVersion 1. Historical activation-reordering Seize Initiative is not migrated. Melee, ranged and retaliation attacks qualify, including magical creature attacks; spells, healing, reflection and damage-over-time do not. Multiple qualifying Orders never multiply this passive bonus."
+								"details": "Replaces the released passive Warfare Grand Marshal only under commandPolicyVersion 1. Historical activation-reordering Seize Initiative is not migrated. Melee, ranged and retaliation attacks qualify, including magical creature attacks; spells, healing, reflection and damage-over-time do not. Multiple qualifying Commands never multiply this passive bonus."
 							}
 						]
 					},
@@ -11635,29 +11635,29 @@
 						"name": "Consecrated Arms",
 						"domain": "Faction",
 						"availability": "Castle heroes only",
-						"description": "Each committed Order grants one chosen prayer to one chosen recipient stack. Faith is Spell Power plus Knowledge; rank adds potency Faith only. Different prayers coexist; repeat prayers refresh without stacking or refilling shields.",
+						"description": "Each committed Command grants one chosen prayer to one chosen recipient stack. Faith is Spell Power plus Knowledge; rank adds potency Faith only. Different prayers coexist; repeat prayers refresh without stacking or refilling shields.",
 						"ranks": {
 							"basic": {
-								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+								"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 								"effect": {
 									"status": "active",
-									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
+									"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 								},
 								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 1% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							},
 							"advanced": {
-								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+								"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 								"effect": {
 									"status": "active",
-									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
+									"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 								},
 								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 1% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							},
 							"expert": {
-								"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+								"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 								"effect": {
 									"status": "active",
-									"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
+									"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds."
 								},
 								"details": "Six prayers: Divine Purpose grants Morale/Luck/Speed; Dauntless Assault reduces provoked retaliation damage; Steadfast Soul grants Magic Resistance equal to min(25%, 10% + 1% x Faith); Vicarious Redemption converts actual casualties into a finite physical-and-magical shield; Unbroken Vow caps casualties per attack or damaging spell; Heaven's Judgment adds magical attack and retaliation damage. No Light spell, charge pool or additional Order attribute scaling. Reapplication refreshes without duplicate strength or shield refill."
 							}
@@ -11755,10 +11755,10 @@
 								"id": "new-horizons:divineMandate.antiphonalPrayer",
 								"name": "Antiphonal Prayer",
 								"requires": "expert",
-								"description": "Each Order grants two different chosen prayers to the chosen stack instead of one.",
+								"description": "Each Command grants two different chosen prayers to the chosen stack instead of one.",
 								"effect": {
 									"status": "active",
-									"description": "Each Order grants two different chosen prayers to the chosen stack instead of one."
+									"description": "Each Command grants two different chosen prayers to the chosen stack instead of one."
 								},
 								"details": "Both prayers go to the same chosen recipient; repeating one prayer is not allowed."
 							},
@@ -11766,12 +11766,12 @@
 								"id": "new-horizons:divineMandate.livingLiturgy",
 								"name": "Living Liturgy",
 								"requires": "expert",
-								"description": "Each Order also refreshes all existing Consecrated Arms prayers on its recipients to their full current duration.",
+								"description": "Each Command also refreshes all existing Consecrated Arms prayers on its recipients to their full current duration.",
 								"effect": {
 									"status": "active",
-									"description": "Each Order also refreshes all existing Consecrated Arms prayers on its recipients to their full current duration."
+									"description": "Each Command also refreshes all existing Consecrated Arms prayers on its recipients to their full current duration."
 								},
-								"details": "Preserve existing Redemption shield without refill. Other schools' spells and the Order itself are not refreshed; refresh does not replay cast procs."
+								"details": "Preserve existing Redemption shield without refill. Other schools' spells and the Command itself are not refreshed; refresh does not replay cast procs."
 							}
 						]
 					},
@@ -13403,12 +13403,12 @@
 								"id": "new-horizons:warcast.unbrokenCommand",
 								"name": "Unbroken Command",
 								"requires": "expert",
-								"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted.",
+								"description": "A Command stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted.",
 								"effect": {
 									"status": "active",
-									"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted."
+									"description": "A Command stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted."
 								},
-								"details": "The stacks an Order warcast keep it into the next round. Feint and Stand Ready last for the whole of that round, Focus Fire until each stack finishes its next Creature Activation. Stances and Second Wind keep their own durations."
+								"details": "The stacks a Command warcast keep it into the next round. Feint and Stand Ready last for the whole of that round, Focus Fire until each stack finishes its next Creature Activation. Stances and Second Wind keep their own durations."
 							}
 						],
 						"details": "Warcasting links your spells to your Orders without any extra action: the spells already on your stacks make the Orders you issue to them stronger. Spell rounds and Order rounds follow from the board rather than from a required sequence."
@@ -15709,7 +15709,7 @@
 				"magic": 0
 			},
 			"basic": {
-				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+				"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 0 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 				"images": {
 					"small": "NH_divineMandate_rankart_v2_basic_small.png",
 					"medium": "NH_divineMandate_rankart_v2_basic_medium.png",
@@ -15719,7 +15719,7 @@
 				"effects": {}
 			},
 			"advanced": {
-				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+				"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 3 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 				"images": {
 					"small": "NH_divineMandate_rankart_v2_advanced_small.png",
 					"medium": "NH_divineMandate_rankart_v2_advanced_medium.png",
@@ -15729,7 +15729,7 @@
 				"effects": {}
 			},
 			"expert": {
-				"description": "Each committed Order grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
+				"description": "Each committed Command grants one chosen prayer to one chosen recipient. Prayer potency uses Spell Power + Knowledge + 5 Faith; duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds.",
 				"images": {
 					"small": "NH_divineMandate_rankart_v2_expert_small.png",
 					"medium": "NH_divineMandate_rankart_v2_expert_medium.png",
@@ -16912,12 +16912,12 @@
 		"new-horizons.combat.orders.unknown": "Order",
 		"new-horizons.combat.orders.title": "Orders",
 		"new-horizons.combat.orders.stancesCaption": "{Stances}  the whole army; one at a time, in force until you choose another",
-		"new-horizons.combat.orders.ordersCaption": "{Orders}  one stack, for this round",
+		"new-horizons.combat.orders.ordersCaption": "{Commands}  one stack, for this round",
 		"new-horizons.combat.orders.stanceDuration": "Stance: in force until you choose another.",
-		"new-horizons.combat.orders.orderDuration": "Order: one stack, this round.",
-		"new-horizons.combat.orders.cost": "A new stance or an Order uses the Hero Action of this round. Giving an Order does not end the stance.",
-		"new-horizons.combat.orders.given": "Order of this round: %s (%s). It does not end the stance.",
-		"new-horizons.combat.orders.footer": "Right-click a stance or an Order for its exact effect.",
+		"new-horizons.combat.orders.orderDuration": "Command: one stack, this round.",
+		"new-horizons.combat.orders.cost": "A new stance or a Command uses the Hero Action of this round. Giving a Command does not end the stance.",
+		"new-horizons.combat.orders.given": "Command of this round: %s (%s). It does not end the stance.",
+		"new-horizons.combat.orders.footer": "Right-click a stance or a Command for its exact effect.",
 		"new-horizons.combat.orders.cancel": "Cancel",
 		"new-horizons.combat.orders.cancel.help": "Return to the battle without spending the Hero Action.",
 		"new-horizons.combat.orders.details": "Exact effect",
@@ -16925,8 +16925,8 @@
 		"new-horizons.combat.orders.state": "Stance: %s | %s",
 		"new-horizons.combat.orders.state.none": "none",
 		"new-horizons.combat.orders.state.available": "Hero Action available",
-		"new-horizons.combat.orders.state.availableAndFree": "Hero Action and one free Order available",
-		"new-horizons.combat.orders.state.freeOrder": "One free Order available",
+		"new-horizons.combat.orders.state.availableAndFree": "Hero Action and one free Command available",
+		"new-horizons.combat.orders.state.freeOrder": "One free Command available",
 		"new-horizons.combat.orders.reason.notEnabled": "There are no Orders in this battle.",
 		"new-horizons.combat.orders.reason.noHero": "There is no hero to command the army.",
 		"new-horizons.combat.orders.reason.autofight": "Auto-combat is on.",
@@ -16936,15 +16936,15 @@
 		"new-horizons.combat.orders.reason.spent": "The Hero Action has already been spent this round.",
 		"new-horizons.combat.orders.reason.closed": "The battle is over.",
 		"new-horizons.combat.orders.reason.inForce": "This stance is in force.",
-		"new-horizons.combat.orders.reason.noTarget": "No stack can receive this Order now.",
+		"new-horizons.combat.orders.reason.noTarget": "No stack can receive this Command now.",
 		"new-horizons.combat.orders.reason.noneActed": "None of your stacks has acted yet this round.",
 		"new-horizons.combat.orders.reason.unavailable": "This cannot be chosen now.",
 		"new-horizons.combat.orders.notNow": "Not now: %s",
 		"new-horizons.combat.orders.targeting.own": "%s: choose one of your stacks.",
 		"new-horizons.combat.orders.targeting.enemy": "%s: choose an enemy stack.",
-		"new-horizons.combat.orders.targeting.confirm": "%s: click to give this Order to %s.",
+		"new-horizons.combat.orders.targeting.confirm": "%s: click to give this Command to %s.",
 		"new-horizons.combat.orders.badge.stance": "Stance",
-		"new-horizons.combat.orders.badge.order": "Order",
+		"new-horizons.combat.orders.badge.order": "Command",
 		"new-horizons.combat.orders.badge.marked": "This stack is the target.",
 		"new-horizons.combat.orders.badge.moved": "This stack has moved this round, so it gains nothing from the stance until the next round.",
 		"new-horizons.combat.orders.badge.arrived": "This stack arrived during this round, so it gains nothing from the stance until the next round.",
@@ -16954,7 +16954,7 @@
 		"new-horizons.combat.orders.opening.hover": "Opening stance: click to choose %s",
 		"new-horizons.combat.orders.opening.chosen": "Opening stance: %s",
 		"new-horizons.combat.orders.targetRejection.recentSecondWind": "This stack had Second Wind last round. Choose another one.",
-		"new-horizons.combat.orders.targetRejection.unavailable": "This Order is no longer available.",
+		"new-horizons.combat.orders.targetRejection.unavailable": "This Command is no longer available.",
 		"new-horizons.combat.orders.targetRejection.targetCount": "Select the required number of stacks.",
 		"new-horizons.combat.orders.targetRejection.noStack": "Select a stack.",
 		"new-horizons.combat.orders.targetRejection.notLiving": "Select a living stack.",
@@ -16965,7 +16965,7 @@
 		"new-horizons.combat.orders.targetRejection.invulnerable": "This target is invulnerable.",
 		"new-horizons.combat.orders.targetRejection.noFocusRecipient": "No eligible friendly stack can attack this target.",
 		"new-horizons.combat.orders.targetRejection.activationUnspent": "This stack has not spent its activation.",
-		"new-horizons.combat.orders.targetRejection.noRecipient": "No eligible friendly stack can receive this Order.",
+		"new-horizons.combat.orders.targetRejection.noRecipient": "No eligible friendly stack can receive this Command.",
 		"new-horizons.combat.orders.targetRejection.generic": "This stack is not a legal target.",
 		"new-horizons.ui.skeletonTransformer.preview": "50% of combined HP, rounded down.\nSkeletons: %d",
 		"new-horizons.ui.skeletonTransformer.empty": "Select creatures to transform.",
@@ -17067,7 +17067,7 @@
 		"new-horizons.combat.morale.readback.firstRound": "Opening-round effects: %VALUE% Morale.",
 		"new-horizons.combat.morale.readback.steadfast": "Steadfast: %VALUE% Morale from reduced hostile penalties.",
 		"new-horizons.combat.morale.readback.espritDeCorps": "Esprit de Corps: %VALUE% Morale from reduced army-composition penalties.",
-		"new-horizons.combat.morale.readback.commandingPresence": "Commanding Presence: negative Morale is treated as 0 while the Order benefit applies.",
+		"new-horizons.combat.morale.readback.commandingPresence": "Commanding Presence: negative Morale is treated as 0 while the Command benefit applies.",
 		"new-horizons.combat.morale.readback.furyUnbound": "Fury Unbound: negative Morale is treated as 0 while the stack has a Bloodrage damage bonus.",
 		"new-horizons.combat.luck.readback.value": "Ordinary attack Luck: %VALUE%. This target-neutral value excludes target-specific and chance-only modifiers.",
 		"new-horizons.combat.luck.readback.sourceHeader": "Luck sources:",
@@ -17080,9 +17080,9 @@
 		"new-horizons.combat.queueExtraQuartermaster": "Extra activation: Ready Reserves. Reduced activation output applies.",
 		"new-horizons.combat.queueExtraSecondWind": "Extra activation: Second Wind.",
 		"new-horizons.heroSpecialty.staffbreaker.name": "Staffbreaker",
-		"new-horizons.heroSpecialty.staffbreaker.summary": "Each spell the enemy hero casts gives his next Order +%d% Command Efficiency, stacking up to %d times.",
-		"new-horizons.heroSpecialty.staffbreaker.description": "Each spell the enemy hero successfully casts in combat, including additional Spell Actions such as Double Cast, gives this hero one Staffbreaker stack, up to %d. His next Order consumes every stack and gains Command Efficiency for each: %d percentage points + %d per hero level (currently +%d per stack, +%d at most). The bonus adds to other Command Efficiency modifiers and strengthens only the attribute-derived parts of the Order. Creature spells, war machines, passive abilities and cancelled casts give no stack. Stacks last until the combat ends.",
-		"new-horizons.heroSpecialty.staffbreaker.status": "Staffbreaker: %d of %d stacks, +%d% Command Efficiency per stack. His next Order gains +%d% Command Efficiency and consumes every stack. Each spell the enemy hero casts adds a stack.",
+		"new-horizons.heroSpecialty.staffbreaker.summary": "Each spell the enemy hero casts gives his next Order +%d% Order Efficiency, stacking up to %d times.",
+		"new-horizons.heroSpecialty.staffbreaker.description": "Each spell the enemy hero successfully casts in combat, including additional Spell Actions such as Double Cast, gives this hero one Staffbreaker stack, up to %d. His next Order consumes every stack and gains Order Efficiency for each: %d percentage points + %d per hero level (currently +%d per stack, +%d at most). The bonus adds to other Order Efficiency modifiers and strengthens only the attribute-derived parts of the Order. Creature spells, war machines, passive abilities and cancelled casts give no stack. Stacks last until the combat ends.",
+		"new-horizons.heroSpecialty.staffbreaker.status": "Staffbreaker: %d of %d stacks, +%d% Order Efficiency per stack. His next Order gains +%d% Order Efficiency and consumes every stack. Each spell the enemy hero casts adds a stack.",
 		"new-horizons.heroSpecialty.staffbreaker.orderLog": "Staffbreaker adds +%d percentage points to attribute-derived efficiency.",
 		"new-horizons.heroSpecialty.petrifyingBlood.name": "Petrifying Blood",
 		"new-horizons.heroSpecialty.petrifyingBlood.tooltip": "The first damaging enemy melee hit each round triggers an ordinary petrification attempt on the attacker.",
@@ -17779,7 +17779,7 @@
 		"new-horizons.championClass.notImplemented": "This effect is not in the game yet.",
 		"new-horizons.championClass.confirm.help": "The hero takes the marked champion class for the rest of the game.",
 		"new-horizons.championClass.marshal.name": "Marshal",
-		"new-horizons.championClass.marshal.description": "Each round, one Order does not use the Hero Action.",
+		"new-horizons.championClass.marshal.description": "Each round, one Command does not use the Hero Action.",
 		"new-horizons.championClass.paladin.name": "Paladin",
 		"new-horizons.championClass.paladin.description": "All creatures in the army have +%health%% Health.",
 		"new-horizons.championClass.hierophant.name": "Hierophant",

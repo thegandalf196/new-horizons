@@ -919,7 +919,7 @@ The Skill of the affected hero's own town is stronger: a little less than one ra
 
 ### FIRST_ORDER_LASTS
 
-The first Order that the affected hero gives in each battle also holds through the next round, like the Orders of a hero with the perk Iron Will.
+The first Command that the affected hero gives in each battle also holds through the next round, like the Commands of a hero with the perk Iron Will.
 
 - val: 1
 
@@ -1031,9 +1031,9 @@ The mark that SPELL_OPENS_WOUNDS leaves on a stack. Only creatures of the player
 
 ### FREE_ORDERS
 
-In each round of a battle the affected hero gives Orders that do not use the Hero Action. They never pay for a stance
+In each round of a battle the affected hero gives Commands that do not use the Hero Action. They never pay for a stance
 
-- val: number of these Orders
+- val: number of these Commands
 
 ### ROUND_ENTANGLE
 
@@ -1049,7 +1049,7 @@ Creatures of the affected hero can make an enchanted attack or shot when the pla
 
 ### ORDER_DAMAGE
 
-Adds to the percentage of a stance or an Order of the affected hero
+Adds to the percentage of a stance or a Command of the affected hero
 
 - subtype: `orderPressTheAttack` or `orderStandReady`
 - val: points added to the percentage

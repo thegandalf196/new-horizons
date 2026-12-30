@@ -4774,7 +4774,7 @@
 		},
 		"text": {
 			"name": "Marshal's Panoply",
-			"description": "While equipped, the hero's first Order in each battle also holds through the next round. It takes both hands. The parts keep their own effects.",
+			"description": "While equipped, the hero's first Command in each battle also holds through the next round. It takes both hands. The parts keep their own effects.",
 			"event": "The helmet, the coat and the flag of one marshal. The orders are still in the pocket of the coat."
 		}
 	},

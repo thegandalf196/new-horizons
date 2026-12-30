@@ -928,7 +928,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_orders_binding_label(self):
         texts = load('Mods/vcmi/Content/config/translations/english.json')
         self.assertEqual(texts['vcmi.keyBindings.keyBinding.battleOpenOrders'],
-                         'Battle open Orders and Doctrines')
+                         'Battle open Orders')
 
     def test_new_horizons_combat_has_four_stances_and_four_orders(self):
         combat = load('config/newHorizonsCombat.json')['combat']['heroCommands']

@@ -13,7 +13,7 @@ The adventure controller scores visible goals and compares short sequences of ob
 
 The combat controller selects a legal action for each active stack. Enemy damage, expected retaliation, reachable attack positions and future contact contribute to its scores. Hero actions compete for casting mana and command opportunities through the game's spell and Order rules. The implementation and its supported action types live under `AI/HorizonsBattleAI`.
 
-Stances, Orders and spells share one Hero Action a round, so all are priced in army value from one reading of the battle, `RoundOutlook`. `StanceForecast` compares the battle under each stance with the one in force, and `OrderForecast` holds one function per Order. `SpellForecast` holds a table with one row per spell; `SpellAims` proposes the targets. A new spell that heroes can learn needs a row there, or computer heroes never cast it. The [controller's README](../../AI/HorizonsBattleAI/README.md) explains the measures.
+Stances, Commands and spells share one Hero Action a round, so all are priced in army value from one reading of the battle, `RoundOutlook`. `StanceForecast` compares the battle under each stance with the one in force, and `OrderForecast` holds one function per Command. `SpellForecast` holds a table with one row per spell; `SpellAims` proposes the targets. A new spell that heroes can learn needs a row there, or computer heroes never cast it. The [controller's README](../../AI/HorizonsBattleAI/README.md) explains the measures.
 
 To see what computer heroes had and did not use, run a headless game with debug logging and read the `HorizonsBattleAI option` lines: `known`, `legal`, `generated`, `worthwhile` and `chosen` count the prompts at which a spell or Order got that far.
 
