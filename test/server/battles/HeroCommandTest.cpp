@@ -298,6 +298,10 @@ TEST_F(IronDisciplineTest, HoldTheLineCapturesHalfClampedPhysicalReductionAfterP
 	const int expectedBasisPoints = physicalReduction * newHorizonsIronDiscipline::BASIS_POINTS_PER_PHYSICAL_PERCENT;
 	EXPECT_EQ(state->holdMagicalReductionBasisPoints, expectedBasisPoints);
 	EXPECT_EQ(battle()->battleGetHoldTheLineMagicalReductionBasisPoints(held), expectedBasisPoints);
+	EXPECT_EQ(battle()->battleGetCommandValues(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE, held->unitId())
+		->magicResistanceBasisPoints, expectedBasisPoints) << "what the player is told";
+	EXPECT_EQ(heroCommands::standingStanceValues(battle()->getHeroCommandRules(), *attackerSideHero, HeroCommand::HOLD_THE_LINE)
+		->magicResistanceBasisPoints, expectedBasisPoints);
 
 	const BattleAttackInfo incoming(enemy, held, 0, false);
 	const auto physicalWithPerk = battle()->calculateDmgRange(incoming).damage;

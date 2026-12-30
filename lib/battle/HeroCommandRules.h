@@ -29,6 +29,7 @@ struct DLL_LINKAGE CommandValues
 	int percent = 0; ///< what the command gives, with the hero's perks, items and the strength of this issue
 	int cap = 0; ///< the most it can give to this hero's army
 	int pricePercent = 0; ///< what a stance costs; 0 for an Order
+	int magicResistanceBasisPoints = 0; ///< what Iron Discipline adds to Hold the Line
 	bool operator==(const CommandValues &) const = default;
 };
 

@@ -18,7 +18,6 @@
 #include "../widgets/TextControls.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/GraphicalPrimitiveCanvas.h"
-#include "../windows/CMessage.h"
 #include "../windows/InfoWindows.h"
 
 #include "../../lib/GameLibrary.h"
@@ -52,9 +51,9 @@ static_assert(
 	HeroInfoPanelLayout::effectAreaWidth >= 23 + 42 + 5,
 	"Icon-backed status text and value must fit without overlapping the frame");
 
-constexpr int stancePanelGap = 4;
-constexpr int stancePanelFrame = 4;
-constexpr int stancePanelLine = 11;
+constexpr int commandPanelFrame = 4;
+/// The middles of its three lines.
+constexpr std::array commandPanelLines = {8, 18, 28};
 
 std::string fitStatusRowText(const std::string & text, int maxWidth)
 {
@@ -79,7 +78,7 @@ HeroBattleStatusArea::HeroBattleStatusArea(const Point & position)
 }
 
 void HeroBattleStatusArea::setStatus(const std::vector<CombatStatusEntry> & entries,
-	bool normalHeroActionAvailable_, bool showNormalHeroAction_, const CombatStatusEntry & stance_)
+	bool normalHeroActionAvailable_, bool showNormalHeroAction_, const HeroStanceStatus & stance_)
 {
 	if(statusEntries == entries && normalHeroActionAvailable == normalHeroActionAvailable_
 		&& showNormalHeroAction == showNormalHeroAction_ && stance == stance_)
@@ -117,22 +116,34 @@ void HeroBattleStatusArea::addFramedBackground(const Rect & bounds)
 		transparent, ColorRGBA(120, 98, 56)));
 }
 
-/// One more framed panel below the others: a yellow title and its value.
-void HeroBattleStatusArea::addPanel(const std::string & title, const std::string & value, const ColorRGBA & valueColor)
+/// The last panel, with the stance and the Hero Action. Its height never depends on what it says: the
+/// panels around it would jump in the middle of a battle.
+void HeroBattleStatusArea::addCommandPanel(int top)
 {
 	using namespace HeroInfoPanelLayout;
-	const int top = pos.h == 0 ? 0 : pos.h + stancePanelGap;
-	// A longer name of a stance takes a second line rather than an ellipsis.
-	const auto lines = CMessage::breakText(value, effectAreaWidth - 2 * stancePanelFrame, EFonts::FONT_TINY);
-	const int height = heroActionStatePanelHeight + stancePanelLine * std::max(0, static_cast<int>(lines.size()) - 1);
-	addFramedBackground(Rect(0, top, effectAreaWidth, height));
-	labels.push_back(std::make_shared<CLabel>(effectAreaWidth / 2, top + 11,
-		EFonts::FONT_TINY, ETextAlignment::CENTER, Colors::YELLOW, title));
-	for(size_t line = 0; line < lines.size(); ++line)
-		labels.push_back(std::make_shared<CLabel>(effectAreaWidth / 2,
-			top + heroActionStateHeaderHeight + heroActionStateLineHeight / 2 + stancePanelLine * static_cast<int>(line),
-			EFonts::FONT_TINY, ETextAlignment::CENTER, valueColor, lines[line]));
-	pos.h = top + height;
+	addFramedBackground(Rect(0, top, effectAreaWidth, heroActionStatePanelHeight));
+	const auto line = [&](int center, const ColorRGBA & color, const std::string & text)
+	{
+		labels.push_back(std::make_shared<CLabel>(effectAreaWidth / 2, top + center, EFonts::FONT_TINY,
+			ETextAlignment::CENTER, color, fitStatusRowText(text, effectAreaWidth - 2 * commandPanelFrame)));
+	};
+	const auto actionColor = normalHeroActionAvailable ? Colors::YELLOW : Colors::WHITE;
+	const bool hasStance = !stance.label.empty();
+	if(hasStance && showNormalHeroAction)
+	{
+		line(commandPanelLines[0], Colors::WHITE, stance.value);
+		line(commandPanelLines[1], Colors::YELLOW, "Hero Action");
+		line(commandPanelLines[2], actionColor, heroActionState());
+		return;
+	}
+	line(11, Colors::YELLOW, hasStance ? stance.label : "Hero Action");
+	line(heroActionStateHeaderHeight + heroActionStateLineHeight / 2, hasStance ? Colors::WHITE : actionColor,
+		hasStance ? stance.value : heroActionState());
+}
+
+std::string HeroBattleStatusArea::heroActionState() const
+{
+	return normalHeroActionAvailable ? "Available" : "Spent";
 }
 
 void HeroBattleStatusArea::addHelp(const std::string & statusbar, const std::string & help)
@@ -203,19 +214,17 @@ void HeroBattleStatusArea::refreshContents()
 	}
 
 	pos.h = statusRows * HeroInfoPanelLayout::effectAreaRowHeight;
-	if(showNormalHeroAction)
+	if(showNormalHeroAction || !stance.label.empty())
 	{
-		const auto stateText = normalHeroActionAvailable ? "Available" : "Spent";
-		addPanel("Hero Action", stateText, normalHeroActionAvailable ? Colors::YELLOW : Colors::WHITE);
-		addHelp(std::string("Hero Action: ") + stateText + ".", CInfoWindow::genText("Hero Action",
-			std::string("Normal Hero Action: ") + stateText + "."
-			+ " Additional Spell-only and Order-only opportunities are shown with their source and expiry at the ordinary casting and Orders controls."));
+		addCommandPanel(pos.h);
+		pos.h += HeroInfoPanelLayout::heroActionStatePanelHeight;
 	}
 	if(!stance.label.empty())
-	{
-		addPanel(stance.label, stance.value, Colors::WHITE);
-		addHelp(stance.label + ": " + stance.value + ".", stance.tooltip);
-	}
+		addHelp(stance.statusbar, stance.tooltip);
+	if(showNormalHeroAction)
+		addHelp("Hero Action: " + heroActionState() + ".", CInfoWindow::genText("Hero Action",
+			"Normal Hero Action: " + heroActionState() + "."
+			+ " Additional Spell-only and Order-only opportunities are shown with their source and expiry at the ordinary casting and Orders controls."));
 
 	ENGINE->windows().totalRedraw();
 }
@@ -340,7 +349,7 @@ void HeroInfoBasicPanel::update(const InfoAboutHero & updatedInfo)
 }
 
 void HeroInfoBasicPanel::setBattleStatus(const std::vector<CombatStatusEntry> & entries,
-	bool normalHeroActionAvailable, bool showNormalHeroAction, const CombatStatusEntry & stance)
+	bool normalHeroActionAvailable, bool showNormalHeroAction, const HeroStanceStatus & stance)
 {
 	if(!showBattleStatus || !battleStatus)
 		return;

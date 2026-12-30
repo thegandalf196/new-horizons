@@ -58,6 +58,17 @@ struct CombatStatusEntry
 	bool operator==(const CombatStatusEntry &) const = default;
 };
 
+/// The stance in force; everything is empty when there is none.
+struct HeroStanceStatus
+{
+	std::string label;
+	std::string value; ///< a name short enough for one line of the panel
+	std::string statusbar;
+	std::string tooltip;
+
+	bool operator==(const HeroStanceStatus &) const = default;
+};
+
 /// Compact read-only indicators assembled from generic combat-status entries.
 class HeroBattleStatusArea : public CIntObject
 {
@@ -69,20 +80,21 @@ class HeroBattleStatusArea : public CIntObject
 	bool hasVisibleStatus = false;
 	bool normalHeroActionAvailable = false;
 	bool showNormalHeroAction = false;
-	CombatStatusEntry stance; ///< label, name and help; empty when there is none
+	HeroStanceStatus stance;
 	std::string statusbarText;
 	std::string helpText;
 	bool renderDuringShow = true;
 
 	void refreshContents();
-	void addPanel(const std::string & title, const std::string & value, const ColorRGBA & valueColor);
+	void addCommandPanel(int top);
+	std::string heroActionState() const;
 	void addHelp(const std::string & statusbar, const std::string & help);
 	void addFramedBackground(const Rect & bounds);
 
 public:
 	HeroBattleStatusArea(const Point & position);
 	void setStatus(const std::vector<CombatStatusEntry> & entries,
-		bool normalHeroActionAvailable, bool showNormalHeroAction, const CombatStatusEntry & stance);
+		bool normalHeroActionAvailable, bool showNormalHeroAction, const HeroStanceStatus & stance);
 	int statusHeight() const;
 	void setRenderDuringShow(bool value);
 	void hover(bool on) override;
@@ -109,7 +121,7 @@ public:
 	void initializeData(const InfoAboutHero & hero);
 	void update(const InfoAboutHero & updatedInfo);
 	void setBattleStatus(const std::vector<CombatStatusEntry> & entries,
-		bool normalHeroActionAvailable, bool showNormalHeroAction, const CombatStatusEntry & stance);
+		bool normalHeroActionAvailable, bool showNormalHeroAction, const HeroStanceStatus & stance);
 	int battleStatusHeight() const;
 	void setBattleStatusRenderDuringShow(bool value);
 };

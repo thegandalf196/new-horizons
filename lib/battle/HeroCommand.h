@@ -164,6 +164,15 @@ struct DLL_LINKAGE HeroOrderState
 		return std::binary_search(crownAndAltarRecipientUnitIds.begin(), crownAndAltarRecipientUnitIds.end(), unitId);
 	}
 
+	/// Iron Discipline's Magic Resistance for one recipient of Hold the Line, in basis points.
+	int holdMagicalReductionFor(uint32_t unitId) const
+	{
+		const int basisPoints = crownAndAltarAppliesTo(unitId)
+			? crownAndAltarHoldReductionBasisPoints : holdMagicalReductionBasisPoints;
+		const int percent = warcastPercentFor(unitId);
+		return percent > 0 ? std::min(10000, basisPoints + basisPoints * percent / 100) : basisPoints;
+	}
+
 	/// Whether this command can concern a stack of its own side at all: an Order for one friendly stack
 	/// concerns no other.
 	bool covers(uint32_t unitId) const

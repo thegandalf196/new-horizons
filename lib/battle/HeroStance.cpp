@@ -24,6 +24,15 @@ void captureLastingModifiers(HeroOrderState & order, const CGHeroInstance & hero
 		order.passiveDivineMandate = passive;
 }
 
+uint16_t holdMagicResistance(const JsonNode & rules, const CGHeroInstance & hero, int efficiency)
+{
+	if(!hero.hasActivePerk(newHorizonsIronDiscipline::SKILL, newHorizonsIronDiscipline::PERK))
+		return 0;
+	const int physicalReduction = std::clamp(heroCommands::coefficient(
+		heroCommands::percentFormula(rules, HeroCommand::HOLD_THE_LINE), hero, efficiency), 0, 100);
+	return static_cast<uint16_t>(physicalReduction * newHorizonsIronDiscipline::BASIS_POINTS_PER_PHYSICAL_PERCENT);
+}
+
 void validate(const SideInBattle & side, bool commandsEnabled)
 {
 	if(side.stance != HeroCommand::NONE && (!commandsEnabled || !heroCommands::isStance(side.stance)))
@@ -60,6 +69,8 @@ std::optional<CommandValues> standingStanceValues(const JsonNode & rules, const 
 		coefficient(percentFormula(rules, stance), hero, order.divineMandateEfficiencyBonusPercent()));
 	result.cap = finalCap(rules, hero, stance);
 	result.pricePercent = pricePercent(rules, stance);
+	if(stance == HeroCommand::HOLD_THE_LINE)
+		result.magicResistanceBasisPoints = heroStance::holdMagicResistance(rules, hero, order.divineMandateEfficiencyBonusPercent());
 	return result;
 }
 
@@ -165,6 +176,7 @@ std::optional<heroCommands::CommandValues> CBattleInfoCallback::battleGetCommand
 		result.percent = 0;
 	result.cap = heroCommands::finalCap(rules, *hero, command);
 	result.pricePercent = heroCommands::pricePercent(rules, command);
+	result.magicResistanceBasisPoints = order->holdMagicalReductionFor(target);
 	return result;
 }
 

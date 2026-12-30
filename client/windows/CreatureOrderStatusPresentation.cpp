@@ -30,9 +30,11 @@ std::string stanceNote(const CBattleInfoCallback & battle, BattleSide side, Hero
 	if(stance == HeroCommand::VOLLEY && !stack.isShooter())
 		return text("badge.notShooter");
 	const auto record = battle.battleGetHeroOrderState(side, stance);
-	if(heroCommands::needsUnmovedStack(stance) && record && !battle.battleOrderBenefitAppliesTo(*record, side, &stack))
-		return text("badge.moved");
-	return {};
+	if(!heroCommands::needsUnmovedStack(stance) || !record || battle.battleOrderBenefitAppliesTo(*record, side, &stack))
+		return {};
+	// The stance knows the places of the stacks that were there when the round or the stance began.
+	const bool arrivedLater = !record->anchorFor(stack.unitId()) && !record->containsHoldBroken(stack.unitId());
+	return text(arrivedLater ? "badge.arrived" : "badge.moved");
 }
 }
 
@@ -61,7 +63,8 @@ std::vector<Indicator> indicators(const CStack * stack)
 			if(marked)
 				note = text("badge.marked") + "\n" + note;
 			result.push_back({order.command, newHorizonsOrderPresentation::help(order.command,
-				battle.battleGetCommandValues(side, order.command, stack->unitId()), note)});
+				battle.battleGetCommandValues(side, order.command, stack->unitId()), note,
+				newHorizonsOrderPresentation::Duration::NOTED)});
 		}
 	return result;
 }

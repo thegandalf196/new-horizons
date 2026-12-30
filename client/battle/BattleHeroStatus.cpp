@@ -166,12 +166,14 @@ std::vector<CombatStatusEntry> heroSkillStatuses(const CGHeroInstance * hero,
 }
 
 /// Both armies know the stance of the other; its numbers show only while the hero is known.
-CombatStatusEntry stanceStatus(const CBattleInfoCallback & battle, BattleSide side)
+HeroStanceStatus stanceStatus(const CBattleInfoCallback & battle, BattleSide side)
 {
 	const auto stance = battle.battleGetStance(side);
 	if(stance == HeroCommand::NONE)
 		return {};
-	return {{}, newHorizonsOrderPresentation::text("badge.stance"), newHorizonsOrderPresentation::name(stance),
+	const auto label = newHorizonsOrderPresentation::text("badge.stance");
+	return {label, newHorizonsOrderPresentation::shortName(stance),
+		label + ": " + newHorizonsOrderPresentation::name(stance) + ".",
 		newHorizonsOrderPresentation::help(stance, battle.battleGetCommandValues(side, stance))};
 }
 }

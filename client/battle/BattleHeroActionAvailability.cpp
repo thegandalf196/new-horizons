@@ -137,7 +137,7 @@ void BattleHeroActionWindow::refresh()
 		refreshTile(tile, *owner, reason);
 
 	const auto values = callback->battleGetCommandValues(side, stance);
-	setText(*inForce, values ? text(stance, "inForce", *values) : std::string{});
+	setText(*inForce, values ? newHorizonsOrderPresentation::inForce(stance, *values) : std::string{});
 	setText(*cost, orderOfThisRound(*callback, side));
 	setText(*state, filled("state", {stance == HeroCommand::NONE ? text("state.none") : name(stance),
 		reason.empty() ? text("state.available") : reason}));

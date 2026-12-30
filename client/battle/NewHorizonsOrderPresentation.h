@@ -29,12 +29,18 @@ std::string text(const std::string & name);
 /// The same with its number filled in, for a text of this command.
 std::string text(HeroCommand command, const std::string & part, const heroCommands::CommandValues & values);
 std::string name(HeroCommand command);
+/// A name for one line of the narrow panel under a hero in battle.
+std::string shortName(HeroCommand command);
 
 /// What a tile shows: the gain, and for a stance its price in its own colour.
 std::string tile(HeroCommand command, const heroCommands::CommandValues & values);
 /// One line for the status bar.
 std::string hover(HeroCommand command, const std::optional<heroCommands::CommandValues> & values);
+/// Whether the last line of a help text tells how long the command lasts, or the note already does.
+enum class Duration { USUAL, NOTED };
 /// The right-click text; without values (a hidden enemy hero) it explains the rule only.
 std::string help(HeroCommand command, const std::optional<heroCommands::CommandValues> & values,
-	const std::string & note = {});
+	const std::string & note = {}, Duration duration = Duration::USUAL);
+/// What the stance in force does, for the box of the Orders window.
+std::string inForce(HeroCommand stance, const heroCommands::CommandValues & values);
 }

@@ -101,14 +101,9 @@ void CBattleInfoCallback::battleCaptureHeroOrderModifiers(BattleSide side, HeroO
 		result.knightlySequenceEfficiencyBonusPercent =
 			newHorizonsDivineMandate::knightlySequenceOrderBonusPercent(hero);
 	}
-	if(command == HeroCommand::HOLD_THE_LINE
-		&& hero->hasActivePerk(newHorizonsIronDiscipline::SKILL, newHorizonsIronDiscipline::PERK))
-	{
-		const int physicalReduction = std::clamp(heroCommands::coefficient(
-			heroCommands::percentFormula(getBattle()->getHeroCommandRules(), command), *hero, result.divineMandateEfficiencyBonusPercent()), 0, 100);
-		result.holdMagicalReductionBasisPoints = static_cast<uint16_t>(physicalReduction
-			* newHorizonsIronDiscipline::BASIS_POINTS_PER_PHYSICAL_PERCENT);
-	}
+	if(command == HeroCommand::HOLD_THE_LINE)
+		result.holdMagicalReductionBasisPoints = heroStance::holdMagicResistance(
+			getBattle()->getHeroCommandRules(), *hero, result.divineMandateEfficiencyBonusPercent());
 }
 
 std::optional<HeroOrderState> CBattleInfoCallback::battlePrepareHeroOrderStateImpl(BattleSide side,
