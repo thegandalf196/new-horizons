@@ -206,6 +206,7 @@ EntityTypeEnum bonusSubtypeEntityType(BonusType type)
 		case BonusType::SINGLE_SPELL_POWER:
 		case BonusType::SINGLE_SPELL_COST:
 		case BonusType::SPELL_ARC:
+		case BonusType::SPELL_SECOND_TARGET:
 		case BonusType::SPELL_ECHO:
 		case BonusType::BORROWED_SPELL:
 		case BonusType::WEEKLY_OPENING_SPELL:

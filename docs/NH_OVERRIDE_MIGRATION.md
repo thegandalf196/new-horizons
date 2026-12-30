@@ -32,7 +32,7 @@ legacy migration input; its accepted decisions are preserved until incorporated.
   creates/heals no creatures, and Mobile Gate validation retains reserves atomically.
 - Hero Action presentation is contextual with generic Skill statuses, not three
   hardcoded counters. Distinct Orders coexist. Centered casting dialogs, current
-  acquisition/help and dynamic Overcharge previews remain explicit requirements.
+  acquisition and help remain explicit requirements.
 - Ice Bolt does not inherit the discarded Frost Bolt Speed-reduction clause.
 
 ## Resolved entry inventory
@@ -84,6 +84,6 @@ and [regression guards](NH_REGRESSION_GUARDS.md) for engineering acceptance.
 | L38 | Skill perk browser | Canonical left-click browser, rank groups, learned distinction and right-click help incorporated |
 | L39 | Ordered Skill and perk progression | Resolved: ordinary alternation, one perk per tier, exceptional rank bypass without perk-order bypass |
 | L40 | Passive Grand Metamagic | Older rejection explicitly superseded by newer canonical automatic Grand Metamagic; source/AI verification remains separate |
-| L41 | Dynamic Overcharge outcome preview | Canonical refresh, current-state mitigation, casualty comparison and honest uncertainty incorporated |
+| L41 | Dynamic Overcharge outcome preview | Superseded: Overcharge is removed and Magic Arrow has one cost |
 
 Design migration does not imply native, rendered or playable certification.

@@ -15,6 +15,7 @@
 #include "../../lib/spells/CurePhysicalAffliction.h"
 #include "../../lib/spells/NewHorizonsSorcerySpells.h"
 #include "../../lib/spells/NewHorizonsMetamagicOverflow.h"
+#include "../../lib/spells/SecondarySpellHits.h"
 #include "../../lib/texts/MetaString.h"
 #include "../windows/SpellbookEntryPresentation.h"
 #include "../GameInstance.h"
@@ -38,6 +39,19 @@ std::string overflowStatus(const CBattleInfoCallback & battle,
 	auto text = MetaString::createFromTextID("new-horizons.metamagic.arcaneOverflow.preview");
 	text.replaceRawString(recipient->getName());
 	text.replaceRawString(damage);
+	return text.toString(&GAME->translator());
+}
+
+/// The enemy that the second hit of this cast reaches, and its damage.
+std::string secondHitStatus(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics, const spells::Target & target)
+{
+	const auto second = secondarySpellHits::forecast(mechanics, target);
+	const auto * recipient = second ? battle.battleGetStackByID(second->recipient, false) : nullptr;
+	if(!recipient)
+		return {};
+	auto text = MetaString::createFromTextID("new-horizons.sorceryMagic.twinArrow.preview");
+	text.replaceRawString(recipient->getName());
+	text.replaceRawString(std::to_string(second->damage));
 	return text.toString(&GAME->translator());
 }
 
@@ -120,7 +134,6 @@ std::string BattleActionsController::spellTargetManaStatus(PossiblePlayerBattleA
 		preview.aimToHex(targetHex);
 	const auto target = preview.getTarget(battle.get());
 	spells::BattleCast cast(battle.get(), hero, spells::Mode::HERO, spell);
-	cast.setOvercharge(preview.spellOvercharge);
 	cast.setSelectiveDispel(preview.spellSelectiveDispel);
 	cast.setCureAffliction(preview.spellCureAffliction);
 	cast.setCurePhysicalAffliction(preview.spellCurePhysicalAffliction);
@@ -133,6 +146,7 @@ std::string BattleActionsController::spellTargetManaStatus(PossiblePlayerBattleA
 	mechanics->setStormOfDaggersTargetCount(static_cast<int32_t>(preview.target.size()));
 	return " | Mana: " + std::to_string(mechanics->getTargetAwareManaCost(target))
 		+ recipientEffectStatus(*mechanics, getStackForHex(targetHex))
+		+ secondHitStatus(*battle, *mechanics, target)
 		+ overflowStatus(*battle, *mechanics, target);
 }
 

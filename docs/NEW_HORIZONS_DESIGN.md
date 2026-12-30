@@ -17,8 +17,7 @@ town reinforcement in Beta 13. Governors, regional administration, interception 
 regional logistics remain future work. The single-expeditionary-Hero experiment is
 outside this scope.
 Doctrine is retired, apart from narrowly necessary historical-save reading.
-The Sorcery roster uses Magic Arrow with Overcharge, not the superseded Magic
-Missile summary. See [release scope](NH_VERSION_1_0_SCOPE.md).
+The Sorcery roster uses Magic Arrow, not the superseded Magic Missile summary. See [release scope](NH_VERSION_1_0_SCOPE.md).
 
 Current phase is Phase 2: stabilization and integration. The Phase 1 exit decision
 is in [NH_PHASE1_EXIT_AUDIT.md](NH_PHASE1_EXIT_AUDIT.md). The 0.85 experimental

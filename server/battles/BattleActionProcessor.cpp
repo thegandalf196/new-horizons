@@ -871,7 +871,6 @@ bool BattleActionProcessor::validateHeroSpellAction(const CBattleInfoCallback & 
 		return false;
 
 	spells::BattleCast parameters(&battle, hero, spells::Mode::HERO, spell);
-	parameters.setOvercharge(ba.spellOvercharge);
 	parameters.setSelectiveDispel(ba.spellSelectiveDispel);
 	parameters.setCureAffliction(ba.spellCureAffliction);
 	parameters.setCurePhysicalAffliction(ba.spellCurePhysicalAffliction);
@@ -905,7 +904,6 @@ bool BattleActionProcessor::doHeroSpellAction(const CBattleInfoCallback & battle
 	const CSpell * s = ba.spell.toSpell();
 	spells::BattleCast parameters(&battle, h, spells::Mode::HERO, s);
 	parameters.setAutomaticHeroCast(automatic);
-	parameters.setOvercharge(ba.spellOvercharge);
 	parameters.setSelectiveDispel(ba.spellSelectiveDispel);
 	parameters.setCureAffliction(ba.spellCureAffliction);
 	parameters.setCurePhysicalAffliction(ba.spellCurePhysicalAffliction);

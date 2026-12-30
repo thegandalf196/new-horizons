@@ -64,11 +64,9 @@ source data or image generation alone is not a gameplay acceptance result.
 
 The active snapshot (module 0.9.0; magic ruleset v2) classifies all 69 existing
 common hero spells. Titan's Bolt and creature-only abilities/triggers retain their
-special handling. Magic Arrow remains the real Sorcery level-1 spell and is the
-first enhanced spell: its saved direct-damage row is `{base: 20,
-powerCoefficient: 20}`, and the native cast path exposes the detailed
-Spell-Power-based Overcharge choice. The optional Overcharge Mana surcharge is
-deliberate investment and is not reduced by Wisdom. The planned fictional spell
+special handling. Magic Arrow remains the real Sorcery level-1 spell: cheap, weak
+and not reduced by Magic Resistance. Its saved direct-damage row is `{base: 27,
+powerCoefficient: 12}`, 60% of Ice Bolt's. The planned fictional spell
 roster—including `new-horizons:magicMissile`—is not registered. New spells/effects,
 qualitative masteries and additional secondary-attribute development are
 subsequent work. Creature tiers are replaced in New Horizons presentation by

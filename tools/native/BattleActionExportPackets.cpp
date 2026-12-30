@@ -110,7 +110,6 @@ JsonNode actionData(const StartAction & packet)
 	value["actionType"].Integer() = static_cast<int>(packet.ba.actionType);
 	value["command"].Integer() = static_cast<int>(packet.ba.command);
 	value["actionText"].String() = packet.ba.toString();
-	value["spellOvercharge"].Integer() = packet.ba.spellOvercharge;
 	spell(value, packet.ba.spell);
 	if(packet.ba.target.size() > 4096)
 		throw std::runtime_error("Action target list exceeds export limit");

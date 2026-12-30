@@ -354,6 +354,7 @@ class JsonNode;
 	BONUS_NAME(CAST_ROUND_DAMAGE) /*creature: additional damage in a round in which the hero of its side has cast a spell, percent*/ \
 	BONUS_NAME(SPELL_OPENS_WOUNDS) /*hero: an enemy that a damaging spell of the hero hit takes more damage from the hero's creatures until the round ends, percent*/ \
 	BONUS_NAME(SPELL_WOUND) /*creature: takes more damage from the creatures of the player who hurt it with a spell, percent*/ \
+	BONUS_NAME(SPELL_SECOND_TARGET) /*hero: share of a spell's damage that also hits the enemy nearest to the target, percent; subtype - the spell*/ \
 
 	/* end of list */
 

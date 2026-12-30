@@ -1930,10 +1930,10 @@
 					"id": "new-horizons:havocMagic.demolitionist",
 					"name": "Demolitionist",
 					"requires": "basic",
-					"description": "Havoc spells deal +50% damage to destructible obstacles and fortifications when they can affect them.",
+					"description": "Your Havoc spells deal +30% damage to enemy war machines.",
 					"effect": {
 						"status": "active",
-						"description": "Havoc spells deal +50% damage to destructible obstacles and fortifications when they can affect them."
+						"description": "Your Havoc spells deal +30% damage to enemy war machines."
 					}
 				},
 				{
@@ -1960,10 +1960,10 @@
 					"id": "new-horizons:havocMagic.meteorologist",
 					"name": "Meteorologist",
 					"requires": "advanced",
-					"description": "Meteor Shower deals +25% damage to battlefield objects and fortifications inside its impact area.",
+					"description": "Meteor Shower deals +75% damage to walls and fortifications inside its impact area.",
 					"effect": {
 						"status": "active",
-						"description": "Meteor Shower deals +25% damage to battlefield objects and fortifications inside its impact area."
+						"description": "Meteor Shower deals +75% damage to walls and fortifications inside its impact area."
 					}
 				},
 				{
@@ -2033,13 +2033,22 @@
 			},
 			"perks": [
 				{
-					"id": "new-horizons:sorceryMagic.overcharger",
-					"name": "Overcharger",
+					"id": "new-horizons:sorceryMagic.twinArrow",
+					"name": "Twin Arrow",
 					"requires": "basic",
-					"description": "Magic Arrow gains one additional maximum Overcharge level.",
+					"description": "Magic Arrow also strikes the enemy nearest to the target for half of its damage. The second arrow ignores Magic Resistance too.",
 					"effect": {
 						"status": "active",
-						"description": "Magic Arrow gains one additional maximum Overcharge level."
+						"description": "Magic Arrow also strikes the enemy nearest to the target for half of its damage. The second arrow ignores Magic Resistance too."
+					},
+					"details": "The second arrow deals half of the damage that Magic Arrow would deal to that stack. Of equally near stacks it takes the one that joined the battle first. If the nearest stack is immune, the second arrow does nothing. It is not a cast of its own.",
+					"effects": {
+						"twinArrow": {
+							"type": "SPELL_SECOND_TARGET",
+							"subtype": "core:magicArrow",
+							"val": 50,
+							"valueType": "ADDITIVE_VALUE"
+						}
 					}
 				},
 				{

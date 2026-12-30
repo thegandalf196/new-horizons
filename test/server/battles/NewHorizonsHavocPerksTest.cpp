@@ -339,17 +339,17 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsHavocPerksTest, SelectedDemolitionistPaidMeteorChangesOnlyStructuralDamage)
+TEST_F(NewHorizonsHavocPerksTest, DemolitionistAddsNothingToWalls)
 {
-	meteorStructuralScenario(true, false, 82);
+	meteorStructuralScenario(true, false, 55);
 }
 
 TEST_F(NewHorizonsHavocPerksTest, SelectedMeteorologistPaidMeteorChangesOnlyStructuralDamage)
 {
-	meteorStructuralScenario(false, true, 68);
+	meteorStructuralScenario(false, true, 96);
 }
 
-TEST_F(NewHorizonsHavocPerksTest, BothPaidMeteorStructuralBonusesAddBeforeOneFloor)
+TEST_F(NewHorizonsHavocPerksTest, MeteorologistBesideDemolitionistKeepsItsOwnWallBonus)
 {
 	meteorStructuralScenario(true, true, 96);
 }
@@ -359,7 +359,7 @@ TEST_F(NewHorizonsHavocPerksTest, UnselectedMeteorRetainsAcceptedStructuralAndUn
 	meteorStructuralScenario(false, false, 55);
 }
 
-TEST_F(NewHorizonsHavocPerksTest, SelectedCataclysmAtZeroPowerPreservesFlat150AndDemoInheritance)
+TEST_F(NewHorizonsHavocPerksTest, SelectedCataclysmAtZeroPowerPreservesFlat150OnUnitsAndWalls)
 {
 	prepare(armageddonKey, true, false, true, false, true);
 	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 1000);
@@ -368,7 +368,7 @@ TEST_F(NewHorizonsHavocPerksTest, SelectedCataclysmAtZeroPowerPreservesFlat150An
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, activeSpell);
 	const auto mechanics = activeSpell->battleMechanics(&event);
 	EXPECT_EQ(mechanics->getEffectValue(), 150);
-	EXPECT_EQ(mechanics->getNewHorizonsHavocStructuralDamage(), 225);
+	EXPECT_EQ(mechanics->getNewHorizonsHavocStructuralDamage(), 150);
 	const auto before = structuralHP();
 	const auto friendlyHP = friendly->getAvailableHealth();
 	const auto hostileHP = hostile->getAvailableHealth();
@@ -376,7 +376,7 @@ TEST_F(NewHorizonsHavocPerksTest, SelectedCataclysmAtZeroPowerPreservesFlat150An
 	EXPECT_EQ(friendlyHP - friendly->getAvailableHealth(), 150);
 	EXPECT_EQ(hostileHP - hostile->getAvailableHealth(), 150);
 	for(const auto & [part, hp] : before)
-		EXPECT_EQ(hp - battle()->getWallStructuralHP(part), std::min(hp, 225));
+		EXPECT_EQ(hp - battle()->getWallStructuralHP(part), std::min(hp, 150));
 }
 
 TEST_F(NewHorizonsHavocPerksTest, CataclysmPositivePowerBoostsOnlySPOnceAndMatchesPaidForecast)
@@ -393,7 +393,7 @@ TEST_F(NewHorizonsHavocPerksTest, CataclysmPositivePowerBoostsOnlySPOnceAndMatch
 		1750, mechanics->getEffectPowerDivisor(), coefficient * 120 / 100);
 	EXPECT_EQ(mechanics->getEffectValue(), expected);
 	EXPECT_EQ(newHorizonsMagic::spellPowerDamagePerkBonusPercent(battle()->getMagicRules(), attackerSideHero, activeSpell), 20);
-	EXPECT_EQ(mechanics->getNewHorizonsHavocStructuralDamage(), expected * 150 / 100);
+	EXPECT_EQ(mechanics->getNewHorizonsHavocStructuralDamage(), expected);
 	const auto friendlyHP = friendly->getAvailableHealth();
 	const auto hostileHP = hostile->getAvailableHealth();
 	ASSERT_TRUE(castGlobally());
@@ -482,6 +482,51 @@ TEST_F(NewHorizonsHavocPerksTest, SelectedMeteorStillDoesNotCleanMagicalObstacle
 	EXPECT_TRUE(containsObstacle(battle()->obstacles, 432));
 }
 
+TEST_F(NewHorizonsHavocPerksTest, DemolitionistHurtsEnemyWarMachinesMoreAndNothingElse)
+{
+	prepare("core:fireball", false, false, true);
+	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	const auto * ownMachine = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"), BattleHex(2, 5), 1);
+	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 9), 1000);
+	auto * machine = addStack(BattleSide::DEFENDER, creatureByName("core:ballista"), BattleHex(10, 5), 1);
+	const auto * creature = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 9), 1000);
+	ASSERT_TRUE(ownMachine && machine && creature);
+	beginScenario();
+	const auto damage = [&](SpellID spell, const battle::Unit * target)
+	{
+		spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+		const auto mechanics = spell.toSpell()->battleMechanics(&event);
+		return std::pair{mechanics->getEffectValue(), mechanics->adjustEffectValue(target)};
+	};
+	const auto [raw, onMachine] = damage(activeSpell->getId(), machine);
+	EXPECT_EQ(onMachine, raw + raw * 30 / 100);
+	EXPECT_EQ(damage(activeSpell->getId(), creature).second, raw);
+	EXPECT_EQ(damage(activeSpell->getId(), ownMachine).second, raw) << "enemy war machines only";
+	const auto [arrow, arrowOnMachine] = damage(SpellID::MAGIC_ARROW, machine);
+	EXPECT_EQ(arrowOnMachine, arrow) << "Havoc spells only";
+	const auto health = machine->getAvailableHealth();
+	ASSERT_TRUE(castAtHex(BattleHex(10, 5)));
+	EXPECT_EQ(health - machine->getAvailableHealth(), std::min(health, onMachine));
+}
+
+TEST_F(NewHorizonsHavocPerksTest, DemolitionistAndCataclysmAddUp)
+{
+	prepare(armageddonKey, false, false, true, false, true);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 9), 1000);
+	const auto * machine = addStack(BattleSide::DEFENDER, creatureByName("core:ballista"), BattleHex(10, 5), 1);
+	ASSERT_NE(machine, nullptr);
+	beginScenario();
+	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, activeSpell);
+	const auto mechanics = activeSpell->battleMechanics(&event);
+	const auto base = mechanics->getEffectValue();
+	const int coefficient = mechanics->getDirectDamageSpellPowerCoefficientBasisPoints();
+	const int64_t plain = 150 + int64_t{350} * coefficient / 10000;
+	ASSERT_GT(base, plain) << "Cataclysm raises the part of Spell Power";
+	EXPECT_EQ(mechanics->adjustEffectValue(machine), base + plain * 30 / 100);
+}
+
 TEST_F(NewHorizonsHavocPerksTest, SavedV3MissingStructuralOptInRetainsOrdinaryLegacyCleanup)
 {
 	prepare(armageddonKey, true, true, true, true, true);
@@ -508,5 +553,5 @@ TEST(NewHorizonsHavocPerkMathTest, SingleFloorAdditiveCategoryAndSaturationAreEx
 	EXPECT_EQ(newHorizonsMagic::scaleHavocStructuralDamage(std::numeric_limits<int64_t>::max(), 10000, 75), 65535);
 	EXPECT_EQ(newHorizonsMagic::scaleHavocStructuralDamage(0, 50, 75), 0);
 	EXPECT_EQ(newHorizonsMagic::scaleHavocStructuralDamage(-1, 50, 75), 0);
-	EXPECT_THROW(newHorizonsMagic::scaleHavocStructuralDamage(10, 50, 100), std::invalid_argument);
+	EXPECT_THROW(newHorizonsMagic::scaleHavocStructuralDamage(10, 50, 76), std::invalid_argument);
 }

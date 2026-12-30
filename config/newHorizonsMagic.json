@@ -963,11 +963,8 @@
 				2
 			],
 			"directDamage": {
-				"base": 20,
-				"powerCoefficient": 20
-			},
-			"magicArrow": {
-				"version": 1
+				"base": 27,
+				"powerCoefficient": 12
 			}
 		},
 		"core:magicMirror": {

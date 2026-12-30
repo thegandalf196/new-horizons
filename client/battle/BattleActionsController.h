@@ -13,7 +13,6 @@
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "BattleActionPreviews.h"
 #include "BattleForecastBadges.h"
-#include "MagicArrowOverchargeWindow.h"
 #include "SelectiveDispelWindow.h"
 #include "ShadowGiftWindow.h"
 #include "TemporalFieldWindow.h"
@@ -38,8 +37,6 @@ class BattleInterface;
 class BattleTentTargeting;
 class PrayerRecipientTargeting;
 
-using MagicArrowOverchargeFactory = std::function<std::optional<MagicArrowOverchargeContext>(
-	const BattleAction &, const BattleHex &, const CStack *)>;
 using ShadowGiftFactory = std::function<std::optional<ShadowGiftContext>(
 	const BattleAction &, const BattleHex &, const CStack *)>;
 using SelectiveDispelFactory = std::function<std::optional<SelectiveDispelContext>(const BattleAction &, const CStack *)>;
@@ -59,9 +56,6 @@ class BattleActionsController
 	/// spell for which player's hero is choosing destination
 	std::shared_ptr<BattleAction> heroSpellToCast;
 
-	/// Optional New Horizons adapter.  Empty preserves the legacy generic cast
-	/// path; Runtime installs it only for an admitted V2 Magic Arrow battle.
-	MagicArrowOverchargeFactory magicArrowOverchargeFactory;
 	ShadowGiftFactory shadowGiftFactory;
 	/// Optional post-target Selective Dispel prompt.
 	SelectiveDispelFactory selectiveDispelFactory;
@@ -99,7 +93,6 @@ class BattleActionsController
 		BattleSide side = BattleSide::NONE;
 		int32_t round = -1;
 		int32_t mode = 0;
-		int32_t spellOvercharge = 0;
 		bool spellSelectiveDispel = false;
 		SpellID spellCureAffliction = SpellID::NONE;
 		std::string spellCurePhysicalAffliction;
@@ -413,11 +406,6 @@ public:
 	/// initialize hero spellcasting mode, e.g. on selecting spell in spellbook
 	void castThisSpell(SpellID spellID);
 
-	/// Install the authority-backed post-target Magic Arrow UI adapter.  The
-	/// adapter owns all formula, target identity, cost and request validation;
-	/// this controller only decides when the normal targeted cast may pause for
-	/// the compact overcharge window.
-	void setMagicArrowOverchargeFactory(MagicArrowOverchargeFactory factory);
 	void setShadowGiftFactory(ShadowGiftFactory factory);
 	void setSelectiveDispelFactory(SelectiveDispelFactory factory);
 	void setPurifyPicker(PurifyPicker picker);

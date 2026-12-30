@@ -21,7 +21,6 @@
 #include "BattleHero.h"
 #include "BattleInterface.h"
 #include "CreatureContinuationUI.h"
-#include "MagicArrowOverchargeWindow.h"
 #include "NewHorizonsBattleStatus.h"
 #include "NewHorizonsRealityWarpPreview.h"
 #include "BattleSiegeController.h"
@@ -129,7 +128,6 @@ std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & ow
 
 	const auto target = action.getTarget(battle.get());
 	spells::BattleCast cast(battle.get(), hero, spells::Mode::HERO, spell);
-	cast.setOvercharge(action.spellOvercharge);
 	cast.setSelectiveDispel(action.spellSelectiveDispel);
 	cast.setCureAffliction(action.spellCureAffliction);
 	cast.setCurePhysicalAffliction(action.spellCurePhysicalAffliction);
@@ -2202,11 +2200,6 @@ BattleHexArray BattleActionsController::getVerdantPrisonTargetHexes(const CSpell
 	return mechanics ? mechanics->rangeInHexes(targetHex) : BattleHexArray{};
 }
 
-void BattleActionsController::setMagicArrowOverchargeFactory(MagicArrowOverchargeFactory factory)
-{
-	magicArrowOverchargeFactory = std::move(factory);
-}
-
 void BattleActionsController::setSelectiveDispelFactory(SelectiveDispelFactory factory)
 {
 	selectiveDispelFactory = std::move(factory);
@@ -3021,21 +3014,6 @@ void BattleActionsController::realizeTargetedSpell(const PossiblePlayerBattleAct
 		if(const auto context = shadowGiftFactory(pending, targetHex, targetStack))
 		{
 			ENGINE->windows().createAndPushWindow<ShadowGiftWindow>(*context);
-			return;
-		}
-	}
-
-	// Magic Arrow's optional Overcharge is chosen only after its generic
-	// target selector accepts a legal enemy stack.
-	if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-		&& heroSpellToCast
-		&& heroSpellToCast->spell == SpellID(SpellID::MAGIC_ARROW)
-		&& magicArrowOverchargeFactory)
-	{
-		const BattleAction pending = *heroSpellToCast;
-		if(const auto context = magicArrowOverchargeFactory(pending, targetHex, targetStack))
-		{
-			ENGINE->windows().createAndPushWindow<MagicArrowOverchargeWindow>(*context);
 			return;
 		}
 	}

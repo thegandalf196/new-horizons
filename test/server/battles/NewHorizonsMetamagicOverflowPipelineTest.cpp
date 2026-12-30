@@ -153,7 +153,6 @@ TEST_F(MetamagicOverflowPipeline, ValidatedAuthoredArrowConsumesExactlyOneHeroAc
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 	const auto spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	event.setOvercharge(0); // Ordinary authored producer; no setEffectValue override.
 	const spells::Target aim{spells::Destination(primary)};
 	const auto mechanics = event.mechanicsForTarget(aim);
 	const auto preview = previewOverflow(*mechanics, aim);
@@ -177,7 +176,7 @@ TEST_F(MetamagicOverflowPipeline, ValidatedAuthoredArrowConsumesExactlyOneHeroAc
 	RecordProperty("predicted_overflow_defended_hp_loss", std::to_string(preview->damageIfLands));
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL; action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId(); action.spellOvercharge = 0; action.aimToUnit(primary);
+	action.spell = spell->getId(); action.aimToUnit(primary);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(battle()->getBattleID(), PlayerColor(0), action));
 	EXPECT_FALSE(primary->alive());
 	EXPECT_EQ(health - secondary->getAvailableHealth(), preview->damageIfLands);

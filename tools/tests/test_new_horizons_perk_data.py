@@ -300,7 +300,7 @@ ACTIVE_PERKS = {
     "new-horizons:luck.chainOfFortune",
     "new-horizons:luck.twistOfFate",
     "new-horizons:luck.perfectFortune",
-    "new-horizons:sorceryMagic.overcharger",
+    "new-horizons:sorceryMagic.twinArrow",
     "new-horizons:sorceryMagic.matterShaper",
     "new-horizons:sorceryMagic.selectiveDispel",
     "new-horizons:sorceryMagic.temporalField",

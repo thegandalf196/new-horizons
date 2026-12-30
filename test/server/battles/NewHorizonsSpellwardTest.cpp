@@ -163,12 +163,12 @@ protected:
 		spellwardActiveInFixture = perkIsActive;
 		startGame();
 
-		const auto arrow = SpellID(SpellID::MAGIC_ARROW);
+		const auto bolt = SpellID(SpellID::LIGHTNING_BOLT);
 		for(const auto hero : {attackerSideHero, defenderSideHero})
 		{
 			giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			hero->removeAllSpells();
-			hero->addSpellToSpellbook(arrow);
+			hero->addSpellToSpellbook(bolt);
 			hero->addSpellToSpellbook(SpellID::SLOW);
 			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
@@ -210,7 +210,7 @@ protected:
 
 	int64_t rawDamage(CGHeroInstance * caster) const
 	{
-		const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+		const auto * spell = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 		spells::BattleCast castEvent(battle(), caster, spells::Mode::HERO, spell);
 		return spell->battleMechanics(&castEvent)->getEffectValue();
 	}
@@ -218,7 +218,7 @@ protected:
 	int64_t forecastDamage(CGHeroInstance * caster, const CBattleInfoCallback * selectedBattle,
 		const CStack * target) const
 	{
-		const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+		const auto * spell = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 		spells::BattleCast castEvent(selectedBattle, caster, spells::Mode::HERO, spell);
 		return spell->battleMechanics(&castEvent)->adjustEffectValue(target);
 	}
@@ -253,7 +253,7 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 {
 	prepare();
 	ASSERT_TRUE(defenderSideHero->hasActivePerk(std::string(warcastingSkillId), std::string(spellwardPerkId)));
-	ASSERT_TRUE(SpellID(SpellID::MAGIC_ARROW).toSpell()->isMagical());
+	ASSERT_TRUE(SpellID(SpellID::LIGHTNING_BOLT).toSpell()->isMagical());
 
 	const auto raw = rawDamage(attackerSideHero);
 	ASSERT_GT(raw, 0);
@@ -271,7 +271,7 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster,
-		SpellID(SpellID::MAGIC_ARROW), protectedStack));
+		SpellID(SpellID::LIGHTNING_BOLT), protectedStack));
 	EXPECT_EQ(healthBefore - protectedStack->getAvailableHealth(), expectedProtectedDamage);
 	EXPECT_LT(attackerSideHero->getManaAvailable(), manaBefore)
 		<< "The real server cast spends Mana while applying Spellward";
@@ -280,7 +280,7 @@ TEST_F(NewHorizonsSpellwardTest, AcceptedBasicOfferReducesPaidMagicalDamageAndMa
 	const auto combinedSourceHealthBefore = independentlyProtectedStack->getAvailableHealth();
 	const auto combinedManaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster,
-		SpellID(SpellID::MAGIC_ARROW), independentlyProtectedStack));
+		SpellID(SpellID::LIGHTNING_BOLT), independentlyProtectedStack));
 	EXPECT_EQ(combinedSourceHealthBefore - independentlyProtectedStack->getAvailableHealth(), expectedCombinedDamage)
 		<< "A 50-point source beside Spellward stays at the cap";
 	EXPECT_LT(attackerSideHero->getManaAvailable(), combinedManaBefore);
@@ -310,7 +310,7 @@ TEST_F(NewHorizonsSpellwardTest, PlannedPerkCannotBeOfferedOrForceSelectedAndAdd
 	EXPECT_EQ(forecastDamage(attackerSideHero, battle(), protectedStack), raw);
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster,
-		SpellID(SpellID::MAGIC_ARROW), protectedStack));
+		SpellID(SpellID::LIGHTNING_BOLT), protectedStack));
 	EXPECT_EQ(healthBefore - protectedStack->getAvailableHealth(), raw);
 }
 
@@ -444,7 +444,7 @@ protected:
 		if(!attackerSideHero->getArt(ArtifactPosition::SPELLBOOK))
 			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
-		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->addSpellToSpellbook(SpellID::LIGHTNING_BOLT);
 		ASSERT_NE(attackerSideHero->getArt(ArtifactPosition::SPELLBOOK), nullptr);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
@@ -549,7 +549,7 @@ TEST_F(MasterSpellwardTest, RealThorgrimScalesOneSpellwardSourceAndPaidDamageMat
 	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(attackerCaster), 1000);
 	const auto healthBefore = protectedStack->getAvailableHealth();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster, SpellID::MAGIC_ARROW, protectedStack));
+	ASSERT_TRUE(castPaid(BattleSide::ATTACKER, attackerCaster, SpellID::LIGHTNING_BOLT, protectedStack));
 	EXPECT_EQ(healthBefore - protectedStack->getAvailableHealth(), raw * 85 / 100);
 	EXPECT_LT(attackerSideHero->getManaAvailable(), manaBefore);
 	setThorgrimWarcasting(MasteryLevel::NONE);

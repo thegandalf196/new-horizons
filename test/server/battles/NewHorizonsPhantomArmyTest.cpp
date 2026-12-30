@@ -147,9 +147,9 @@ protected:
 		if(selectIllusionist)
 		{
 			attackerSideHero->setSecSkillLevel(SecondarySkill(sorcery), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-			// Magic Arrow's Overcharger is inert for the Phantom Integrity formula.
+			// Twin Arrow is inert for the Phantom Integrity formula.
 			attackerSideHero->applyPerkSelection({
-				"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.overcharger"});
+				"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.twinArrow"});
 			attackerSideHero->applyPerkSelection({
 				"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"});
 			if(!attackerSideHero->hasActivePerk(

@@ -137,8 +137,6 @@ void CGameState::serializeWorldCommandRules(Handler & h)
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		heroCommands::validateRules(heroCommandRules);
 			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
 				&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))

@@ -32,7 +32,7 @@ constexpr auto warcastingSkill = "new-horizons:warcasting";
 constexpr auto metamagicSkill = "new-horizons:metamagic";
 constexpr auto sorcerySkill = "new-horizons:sorceryMagic";
 constexpr auto countermagePerk = "new-horizons:sorceryMagic.countermage";
-constexpr auto sorceryBasicPerk = "new-horizons:sorceryMagic.overcharger";
+constexpr auto sorceryBasicPerk = "new-horizons:sorceryMagic.twinArrow";
 
 std::shared_ptr<Bonus> ordinaryLuckMarker(BattleSide side)
 {

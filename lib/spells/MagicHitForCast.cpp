@@ -81,13 +81,16 @@ std::optional<MagicHit> magicHitBasisOf(const CBattleInfoCallback & battle, cons
 namespace
 {
 std::optional<MagicHitRecord> magicHitWithCasterPerks(const CBattleInfoCallback & battle, const CSpell & spell,
-	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target, int64_t castPenetrationBasisPoints)
+	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target, int64_t castPenetrationBasisPoints,
+	bool ownHitOfTheSpell = true)
 {
 	auto hit = magicHitBasisOf(battle, spell, target);
 	if(!hit)
 		return std::nullopt;
 	const auto & magicRules = battle.getBattle()->getMagicRules();
 	hit->origin = magicHitOriginOf(spell, caster, mode);
+	if(ownHitOfTheSpell && spell.ignoresMagicResistance())
+		hit->bypassesResistance = true;
 	// Only the hero's own cast carries the hero's perks, and only against the
 	// other side; a mirrored spell carries none.
 	if(mode == spells::Mode::HERO && caster && caster->getHeroCaster()
@@ -108,15 +111,30 @@ std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, co
 	return magicHitWithCasterPerks(battle, spell, caster, mode, target, 0);
 }
 
-std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
-	const spells::Mechanics & mechanics, const battle::Unit & target)
+namespace
+{
+std::optional<MagicHitRecord> magicHitOfMechanics(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Mechanics & mechanics, const battle::Unit & target, bool ownHitOfTheSpell)
 {
 	const auto * caster = mechanics.caster;
 	const auto mode = mechanics.isGenuineHeroCast() ? spells::Mode::HERO
 		: mechanics.isMagicMirror() ? spells::Mode::MAGIC_MIRROR
 		: dynamic_cast<const spells::ObstacleCasterProxy *>(caster) ? spells::Mode::PASSIVE : spells::Mode::CREATURE_ACTIVE;
 	const auto formula = mechanics.carriesOverwhelmingFormula() ? OVERWHELMING_FORMULA_PENETRATION_BASIS_POINTS : 0;
-	return magicHitWithCasterPerks(battle, spell, caster, mode, target, formula);
+	return magicHitWithCasterPerks(battle, spell, caster, mode, target, formula, ownHitOfTheSpell);
+}
+}
+
+std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Mechanics & mechanics, const battle::Unit & target)
+{
+	return magicHitOfMechanics(battle, spell, mechanics, target, true);
+}
+
+std::optional<MagicHitRecord> magicHitForSpill(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Mechanics & mechanics, const battle::Unit & target)
+{
+	return magicHitOfMechanics(battle, spell, mechanics, target, false);
 }
 
 bool leftByHeroCast(const JsonNode * capturedByCast)

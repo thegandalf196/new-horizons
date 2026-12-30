@@ -1026,8 +1026,7 @@ void validateRules(const JsonNode & rules)
 		else if(version < SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "ordinaryAcquisition"});
 		else
-			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "selectedPlacement", "rawSpellPowerPerPatch", "ordinaryAcquisition", "heroAccess", "variant", "earthquake", "structures", "restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers", "theChosen", "focusMagic", "slow", "livingArmor", "magicArrow", "elementalTag", "elementalAreaDamage"});
-		validateMagicArrowSpellRow(rules, name, data);
+			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "selectedPlacement", "rawSpellPowerPerPatch", "ordinaryAcquisition", "heroAccess", "variant", "earthquake", "structures", "restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers", "theChosen", "focusMagic", "slow", "livingArmor", "elementalTag", "elementalAreaDamage"});
 		newHorizonsTheChosen::validateSpellRow(rules, name, data);
 		newHorizonsSorceryRevision::validateSpellRow(rules, name, data);
 		if(data.Struct().contains("implosion"))
@@ -1332,19 +1331,13 @@ int havocStructuralPerkBonusPercent(const JsonNode & rules, const CGHeroInstance
 {
 	if(!hero || !havocStructuresEnabled(rules, spell))
 		return 0;
-	const auto rank = hero->getPerkSkillRank(std::string(HAVOC_MAGIC_SKILL));
-	int result = 0;
-	if(rank >= MasteryLevel::BASIC && hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_DEMOLITIONIST)))
-		result += 50;
-	if(spell == SpellID(SpellID::METEOR_SHOWER) && rank >= MasteryLevel::ADVANCED
-		&& hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_METEOROLOGIST)))
-		result += 25;
-	return result;
+	return spell == SpellID(SpellID::METEOR_SHOWER)
+		&& hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_METEOROLOGIST)) ? HAVOC_METEOROLOGIST_WALL_BONUS_PERCENT : 0;
 }
 
 int32_t scaleHavocStructuralDamage(int64_t rawDamage, int structuralPercent, int perkBonusPercent)
 {
-	if(structuralPercent < 0 || structuralPercent > 10000 || perkBonusPercent < 0 || perkBonusPercent > 75)
+	if(structuralPercent < 0 || structuralPercent > 10000 || perkBonusPercent < 0 || perkBonusPercent > HAVOC_METEOROLOGIST_WALL_BONUS_PERCENT)
 		throw std::invalid_argument("Invalid Havoc structural scaling");
 	if(rawDamage <= 0 || structuralPercent == 0)
 		return 0;
@@ -1921,6 +1914,14 @@ int spellPowerDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstanc
 	return 0;
 }
 
+int warMachineDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell, const battle::Unit & target)
+{
+	if(!hero || !rulesActive(rules) || !target.hasBonusOfType(BonusType::SIEGE_WEAPON)
+		|| !hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_DEMOLITIONIST)))
+		return 0;
+	static const SpellSchool havoc(SpellSchool::decode("new-horizons:havoc"));
+	return vstd::contains(spellSchools(rules, spell), havoc) ? HAVOC_DEMOLITIONIST_DAMAGE_BONUS_PERCENT : 0;
+}
 
 bool hasStormcallerPerk(const CGHeroInstance * hero, const spells::Spell * spell)
 {

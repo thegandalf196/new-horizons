@@ -514,11 +514,6 @@ BattleCast::OptionalValue BattleCast::getEffectDuration() const
 	return effectDuration;
 }
 
-BattleCast::OptionalValue BattleCast::getOvercharge() const
-{
-	return overcharge;
-}
-
 SpellID BattleCast::getCureAffliction() const
 {
 	return cureAffliction;
@@ -598,11 +593,6 @@ void BattleCast::setExactEffectDuration(BattleCast::Value value)
 {
 	setEffectDuration(value);
 	effectDurationExact = true;
-}
-
-void BattleCast::setOvercharge(BattleCast::Value value)
-{
-	overcharge = std::make_optional(value);
 }
 
 void BattleCast::setCureAffliction(SpellID value)
@@ -845,7 +835,6 @@ BaseMechanics::BaseMechanics(const IBattleCast * event):
 	initializeEffectDuration(event);
 	if(event->isEffectDurationExact())
 		exactEffectDuration = event->getEffectDuration();
-	overcharge = event->getOvercharge().value_or(0);
 	cureAffliction = event->getCureAffliction();
 	curePhysicalAffliction = event->getCurePhysicalAffliction();
 	cureProjectionKind = event->getCureProjectionKind();
@@ -1292,11 +1281,6 @@ IBattleCast::Value64 BaseMechanics::getEffectValue() const
 	}
 
 	return effectValue;
-}
-
-IBattleCast::Value BaseMechanics::getOvercharge() const
-{
-	return overcharge;
 }
 
 bool BaseMechanics::isSelectiveDispel() const

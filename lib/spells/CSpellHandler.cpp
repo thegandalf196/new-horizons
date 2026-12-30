@@ -230,6 +230,7 @@ std::shared_ptr<CSpell> CSpellHandler::loadFromJson(const std::string & scope, c
 	}
 	spell->magicPenetration = std::clamp<int32_t>(static_cast<int32_t>(json["magicPenetration"].Integer()), 0, 100);
 	spell->immunityPiercing = json["piercesImmunities"].Bool();
+	spell->resistanceIgnoring = json["ignoresMagicResistance"].Bool();
 
 	const auto type = json["type"].String();
 

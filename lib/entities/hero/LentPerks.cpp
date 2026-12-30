@@ -8,6 +8,7 @@
 #include "../../constants/NumericConstants.h"
 #include "../../mapObjects/CGHeroInstance.h"
 #include "../../mapObjects/ItemDay.h"
+#include "../../nativeRules/PreparedPilotRules.h"
 
 namespace newHorizonsLentPerks
 {
@@ -22,7 +23,7 @@ constexpr std::array CHOICES = {
 	"havocMagic.pyromancer", "havocMagic.stormcaller", "havocMagic.cryomancer", "lightMagic.healer", "lightMagic.benediction", "lightMagic.guardian",
 	"natureMagic.beastcaller", "natureMagic.venomancer", "natureMagic.rootcaller", "natureMagic.herbalist",
 	"shadowMagic.bloodDrinker", "shadowMagic.painweaver", "shadowMagic.malediction", "shadowMagic.witheringTouch",
-	"sorceryMagic.temporalist", "sorceryMagic.overcharger", "sorceryMagic.matterShaper", "chaosMagic.blinkmaster",
+	"sorceryMagic.temporalist", "sorceryMagic.twinArrow", "sorceryMagic.matterShaper", "chaosMagic.blinkmaster",
 	"luck.secondChance", "luck.luckyAim", "armorer.shieldMaster", "armorer.countercharge", "archery.targetCaller"
 };
 
@@ -79,6 +80,27 @@ std::vector<std::string> workingOf(const CGHeroInstance & hero, const std::strin
 			result.push_back(perkId);
 		return false;
 	});
+	return result;
+}
+
+int bonusValue(const CGHeroInstance & hero, BonusType type, const BonusSubtypeID & subtype)
+{
+	const auto * prepared = hero.getPreparedPilotPerks();
+	if(!prepared)
+		return 0;
+	std::set<std::string> lentPerks;
+	anyLent(hero, [&](const Bonus & lent)
+	{
+		const std::string skillId = skillOf(lent.stacking);
+		if(hero.hasActivePerk(skillId, lent.stacking) && !hero.getPerkState().hasSelection(skillId, lent.stacking))
+			lentPerks.insert(lent.stacking);
+		return false;
+	});
+	int result = 0;
+	for(const auto & perkId : lentPerks)
+		for(const auto & bonus : prepared->perkBonuses(perkId))
+			if(bonus->type == type && bonus->subtype == subtype)
+				result += bonus->val;
 	return result;
 }
 

@@ -22,6 +22,7 @@
 #include "NewHorizonsMetamagicCore.h"
 #include "NewHorizonsMetamagicEnchantments.h"
 #include "NewHorizonsMetamagicOverflow.h"
+#include "SecondarySpellHits.h"
 #include "NewHorizonsMetamagicArea.h"
 #include "NewHorizonsMagicalMemory.h"
 #include "../battle/NewHorizonsSpecialtyProcs.h"
@@ -254,6 +255,7 @@ public:
 		// another original cast or a source of excess.
 		if(mechanics.isGenuineHeroCast()) overflow.observe(damage);
 	}
+	void setSecondTarget(std::optional<uint32_t> unit) { secondTarget = unit; }
 	const std::optional<newHorizonsMetamagic::OverflowPreview> & overflowReceipt() const { return overflowPreview; }
 	void recordResolvedSpellRecipient(uint32_t id) override
 	{
@@ -271,6 +273,8 @@ public:
 	{
 		if(!acceptedManualCaster && !mechanics.isGenuineHeroCast())
 			publishDelayedHeroDamage();
+		if(secondTarget)
+			secondarySpellHits::strikeSecondTarget(delegate, battle, mechanics, *std::exchange(secondTarget, std::nullopt));
 		overflowPreview = newHorizonsMetamagic::completeOverflow(delegate, battle, mechanics, overflow, overflowOutcome);
 		if(!residualLifePublished && mechanics.isGenuineHeroCast()
 			&& residualLifeDamage > 0 && newHorizonsHeroes::residualLifeThreshold(mechanics.getHeroCaster()) > 0)
@@ -461,6 +465,7 @@ private:
 	mutable bool residualLifePublished = false;
 	newHorizonsMetamagic::OverflowProjectionOutcome overflowOutcome;
 	mutable std::optional<newHorizonsMetamagic::OverflowPreview> overflowPreview;
+	mutable std::optional<uint32_t> secondTarget;
 	PlayerColor casterOwner;
 	SpellID castSpellId;
 	SpellID effectSpellId;
@@ -1185,15 +1190,6 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 		&& !newHorizonsMagic::doomRulesEnabled(battle()->getBattle()->getMagicRules(), owner->getId()))
 		return adaptGenericProblem(problem);
 
-	// Overcharge is an action parameter, not a client-side damage hint.  Keep
-	// the legality gate in the authoritative mechanics path so malformed or
-	// stale requests cannot spend a hero action/mana with a different effect.
-	const auto & chargeRules = battle()->getBattle()->getMagicRules();
-	if(!newHorizonsMagic::magicArrowSelectionValid(chargeRules, owner->getId(),
-		dynamic_cast<const CGHeroInstance *>(caster), getEffectPower(), getOvercharge(),
-		mode == Mode::HERO && !getAutomaticHeroCast().automatic()))
-		return adaptGenericProblem(problem);
-
 	const bool selectiveDispel = isSelectiveDispel();
 	const bool massSlow = isMassSlow();
 	const auto * castingHero = dynamic_cast<const CGHeroInstance *>(caster);
@@ -1245,16 +1241,8 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 				genProblem = ESpellCastProblem::HERO_DOESNT_KNOW_SPELL;
 			else
 			{
-				int requiredMana = automatic.automatic() ? 0 : battle()->battleGetSpellCost(owner, castingHero,
+				const int requiredMana = automatic.automatic() ? 0 : battle()->battleGetSpellCost(owner, castingHero,
 					massSlow ? 3 : 1);
-				if(!automatic.automatic())
-				{
-					const auto chargedCost = newHorizonsMagic::magicArrowManaCost(chargeRules, owner->getId(),
-						requiredMana, getOvercharge());
-					if(!chargedCost)
-						return adaptGenericProblem(problem);
-					requiredMana = *chargedCost;
-				}
 				if(castingHero->getManaAvailable() < requiredMana) // target selection validates the exact fraction
 					genProblem = ESpellCastProblem::NOT_ENOUGH_MANA;
 			}
@@ -1950,6 +1938,8 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		originalHeroCast && battleRound >= 0
 			&& (hasCounterpressurePerk(battleInfo->getSideHero(battle()->otherSide(originalCasterSide)))), true,
 		newHorizonsMetamagic::prepareOverflow(*this, target, effectsToApply, originalHeroCast));
+	if(originalHeroCast)
+		effectRecorder.setSecondTarget(secondarySpellHits::chooseSecondTarget(*this, target, effectsToApply));
 	doRemoveEffects(&effectRecorder, affectedUnits, std::bind(&BattleSpellMechanics::counteringSelector, this, _1));
 
 	// Wrath captures every conductor in route order, including blocked hops,
@@ -2463,6 +2453,8 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 			projectedOriginalHeroCast
 				&& (hasCounterpressurePerk(projectedBattleInfo->getSideHero(battle()->otherSide(projectedCasterSide)))), false,
 			newHorizonsMetamagic::prepareOverflow(*this, target, effectsToApply, completedHeroProjection), overflowProjectionOutcome);
+		if(completedHeroProjection)
+			effectRecorder->setSecondTarget(secondarySpellHits::chooseSecondTarget(*this, target, effectsToApply));
 		effectServer = &*effectRecorder;
 	}
 

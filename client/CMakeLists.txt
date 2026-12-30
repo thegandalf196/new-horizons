@@ -37,7 +37,6 @@ set(vcmiclientcommon_SRCS
 	battle/BattleActionCursor.cpp
 	battle/BattlePointBlankPresentation.cpp
 	battle/BattleDemonicGateUI.cpp
-	battle/BattleMagicArrowUI.cpp
 	battle/BattleTentTargeting.cpp
 	battle/TentRiderPresentation.cpp
 	battle/LifeDrainPresentation.cpp
@@ -69,7 +68,6 @@ set(vcmiclientcommon_SRCS
 	battle/ThunarRangedPresentation.cpp
 	battle/StormHeraldRangedPresentation.cpp
 	battle/BattleHeroActionAvailability.cpp
-	battle/MagicArrowOverchargeWindow.cpp
 	battle/PurifyWindow.cpp
 	battle/ConsecratedArmsPrayerFlow.cpp
 	battle/ConsecratedArmsPrayerTargeting.cpp
@@ -513,7 +511,6 @@ set(vcmiclientcommon_HEADERS
 	battle/PoisonPresentation.h
 	battle/ThunarRangedPresentation.h
 	battle/StormHeraldRangedPresentation.h
-	battle/MagicArrowOverchargeWindow.h
 	battle/PurifyWindow.h
 	battle/ConsecratedArmsPrayerChoice.h
 	battle/ConsecratedArmsPrayerFlow.h

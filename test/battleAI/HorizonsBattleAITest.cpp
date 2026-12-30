@@ -201,6 +201,41 @@ TEST_F(HorizonsBattleAITest, MagicArrowSkipsReadyMirrorScalesThatWouldTurnItOnto
 	EXPECT_TRUE(dragons->alive());
 }
 
+TEST_F(HorizonsBattleAITest, TwinArrowDrawsTheArrowToTheStackWithAValuableNeighbour)
+{
+	useCommands = false;
+	startGame();
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC,
+		ChangeValueMode::ABSOLUTE);
+	attackerSideHero->applyPerkSelection({"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.twinArrow"});
+	setTestSpellPointTotal(attackerSideHero, 100);
+	startBattle();
+	auto * ally = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(2, 5), 60);
+	// Equal stacks. The nearest enemy of the first is a peasant, that of the other two is the other of them.
+	auto * besideThePeasant = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 1), 40);
+	addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(13, 1), 1);
+	auto * left = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(12, 9), 40);
+	auto * right = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 9), 40);
+	beginCombat();
+	connect();
+	select(ally);
+	ASSERT_TRUE(callback->sent);
+	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_SPELL);
+	ASSERT_EQ(callback->sent->spell, SpellID::MAGIC_ARROW);
+	ASSERT_EQ(callback->sent->target.size(), 1u);
+	const auto * chosen = battle()->battleGetUnitByPos(callback->sent->target.front().hexValue);
+	EXPECT_NE(chosen, besideThePeasant);
+	EXPECT_TRUE(chosen == left || chosen == right);
+	const auto leftHealth = left->getAvailableHealth();
+	const auto rightHealth = right->getAvailableHealth();
+	ASSERT_TRUE(submitCaptured());
+	EXPECT_LT(left->getAvailableHealth(), leftHealth);
+	EXPECT_LT(right->getAvailableHealth(), rightHealth);
+}
+
 TEST_F(HorizonsBattleAITest, SlowGoesToTheStackWhoseMagicResistanceShrinksItLeast)
 {
 	useCommands = false;

@@ -506,12 +506,12 @@ TEST(NewHorizonsPerkState, PlannedAndRankLockedEffectsNeverProjectAsEnabled)
 	EXPECT_TRUE(projected.front().enabled);
 }
 
-TEST(NewHorizonsPerkState, OverchargerActivationComesFromTheSavedRegistrySnapshot)
+TEST(NewHorizonsPerkState, TwinArrowActivationComesFromTheSavedRegistrySnapshot)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	auto active = state();
 	constexpr auto SKILL = "new-horizons:sorceryMagic";
-	constexpr auto PERK = "new-horizons:sorceryMagic.overcharger";
+	constexpr auto PERK = "new-horizons:sorceryMagic.twinArrow";
 	perkStateFixture::editRules(active, [&](JsonNode & rules)
 	{
 		for(auto & perk : rules["skills"][SKILL]["perks"].Vector())

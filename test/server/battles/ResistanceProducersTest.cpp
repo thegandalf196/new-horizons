@@ -99,7 +99,7 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(learn(defenderSideHero, "new-horizons:command",
 			{"new-horizons:command.aggressiveCommander", "new-horizons:command.crisisCommand"}));
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->addSpellToSpellbook(SpellID::LIGHTNING_BOLT);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
@@ -215,9 +215,9 @@ protected:
 	/// The forecast on the battle, the same on the AI's copy of it, and the cast.
 	void expectForecastCopyAndCastToAgree(int64_t expected)
 	{
-		const auto * arrow = spell("core:magicArrow");
-		EXPECT_EQ(heroCast(arrow)->adjustEffectValue(target), expected);
-		EXPECT_EQ(castAtTheTarget(arrow->getId()), expected);
+		const auto * bolt = spell("core:lightningBolt");
+		EXPECT_EQ(heroCast(bolt)->adjustEffectValue(target), expected);
+		EXPECT_EQ(castAtTheTarget(bolt->getId()), expected);
 	}
 
 	/// The producer before and after the protection: 40 percent less, and
@@ -236,17 +236,17 @@ protected:
 TEST_F(ResistanceProducersTest, ARecordNobodyResolvedLeavesTheOlderReductionInPlace)
 {
 	ASSERT_NO_FATAL_FAILURE(arena());
-	const auto * arrow = spell("core:magicArrow");
-	ASSERT_NE(arrow, nullptr);
+	const auto * bolt = spell("core:lightningBolt");
+	ASSERT_NE(bolt, nullptr);
 	give(target, BonusType::SPELL_DAMAGE_REDUCTION, 40, BonusSubtypeID(SpellSchool::ANY));
 
 	constexpr int64_t raw = 1000;
 	for(const bool independent : {false, true})
 	{
 		resistance::MagicHitRecord unresolved;
-		const auto withoutRecord = arrow->adjustRawDamage(nullptr, target, raw, 0, 0, 100,
+		const auto withoutRecord = bolt->adjustRawDamage(nullptr, target, raw, 0, 0, 100,
 			independent, independent, false);
-		const auto withRecord = arrow->adjustRawDamage(nullptr, target, raw, 0, 0, 100,
+		const auto withRecord = bolt->adjustRawDamage(nullptr, target, raw, 0, 0, 100,
 			independent, independent, false, 0, {}, &unresolved);
 		EXPECT_GT(withoutRecord, 0);
 		EXPECT_LT(withoutRecord, raw);
@@ -317,7 +317,7 @@ TEST_F(ResistanceProducersTest, TheSoulChainShareIsNotReducedOrGroundedAgain)
 	ASSERT_EQ(share(), 200);
 	give(target, BonusType::RESISTANCE, 2000, resistance::subtypeFor(resistance::Kind::MAGIC));
 	ASSERT_NO_FATAL_FAILURE(protect());
-	const auto met = resistance::magicHitFor(*battle(), *spell("core:magicArrow"), attackerSideHero, spells::Mode::HERO, *target);
+	const auto met = resistance::magicHitFor(*battle(), *spell("core:lightningBolt"), attackerSideHero, spells::Mode::HERO, *target);
 	ASSERT_TRUE(met.has_value());
 	ASSERT_EQ(met->usedBasisPoints, 5000);
 	EXPECT_EQ(share(), 200);
@@ -344,20 +344,20 @@ TEST_F(ResistanceProducersTest, AMirrorCopyIsTheHeroSpellOfItsLevelWithoutThePer
 {
 	ASSERT_NO_FATAL_FAILURE(arena());
 	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:spellcraft", {"new-horizons:spellcraft.spellPenetration"}));
-	const auto * arrow = spell("core:magicArrow");
+	const auto * bolt = spell("core:lightningBolt");
 	give(target, BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC));
-	const auto own = heroCast(arrow);
-	const auto first = resistance::magicHitFor(*battle(), *arrow, *own, *target);
+	const auto own = heroCast(bolt);
+	const auto first = resistance::magicHitFor(*battle(), *bolt, *own, *target);
 	ASSERT_TRUE(first.has_value());
 	EXPECT_EQ(first->hit.dealer, attackerSideHero);
 	EXPECT_EQ(first->usedBasisPoints, 3000);
 
-	const auto mirrored = heroCast(arrow, spells::Mode::MAGIC_MIRROR);
+	const auto mirrored = heroCast(bolt, spells::Mode::MAGIC_MIRROR);
 	ASSERT_TRUE(mirrored->isMagicMirror());
-	const auto copy = resistance::magicHitFor(*battle(), *arrow, *mirrored, *target);
+	const auto copy = resistance::magicHitFor(*battle(), *bolt, *mirrored, *target);
 	ASSERT_TRUE(copy.has_value());
 	EXPECT_EQ(copy->hit.origin, resistance::MagicOrigin::HERO_SPELL);
-	EXPECT_EQ(copy->hit.spellLevel, battle()->battleGetSpellLevel(arrow->getId()));
+	EXPECT_EQ(copy->hit.spellLevel, battle()->battleGetSpellLevel(bolt->getId()));
 	EXPECT_EQ(copy->hit.dealer, nullptr);
 	EXPECT_EQ(copy->hit.penetrationOfTheHitBasisPoints, 0);
 	EXPECT_EQ(copy->usedBasisPoints, 4000);
@@ -365,14 +365,14 @@ TEST_F(ResistanceProducersTest, AMirrorCopyIsTheHeroSpellOfItsLevelWithoutThePer
 	ASSERT_GT(open, 0);
 	EXPECT_EQ(mirrored->adjustRecipientDamage(target, 1000), resistance::applyToDamage(open, 4000));
 	ground();
-	EXPECT_TRUE(resistance::magicHitFor(*battle(), *arrow, *mirrored, *target)->grounded);
+	EXPECT_TRUE(resistance::magicHitFor(*battle(), *bolt, *mirrored, *target)->grounded);
 	EXPECT_EQ(mirrored->adjustRecipientDamage(target, 1000), 0);
 }
 
 TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeBehindMagicResistance)
 {
 	ASSERT_NO_FATAL_FAILURE(arena());
-	const auto open = heroCast(spell("core:magicArrow"))->adjustEffectValue(target);
+	const auto open = heroCast(spell("core:lightningBolt"))->adjustEffectValue(target);
 	ASSERT_GT(open, 0);
 	ASSERT_LT(open, target->getAvailableHealth());
 	give(target, BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC));
@@ -382,7 +382,7 @@ TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeBehi
 TEST_F(ResistanceProducersTest, TheForecastTheCopyOfTheAIAndTheRealCastAgreeOnAGroundedTarget)
 {
 	ASSERT_NO_FATAL_FAILURE(arena());
-	ASSERT_GT(heroCast(spell("core:magicArrow"))->adjustEffectValue(target), 0);
+	ASSERT_GT(heroCast(spell("core:lightningBolt"))->adjustEffectValue(target), 0);
 	ground();
 	expectForecastCopyAndCastToAgree(0);
 }
@@ -462,16 +462,16 @@ TEST_F(ResistanceProducersTest, EveryWayAHeroSpellDealsDamageMeetsTheStanceAndNo
 	const auto wrath = heroCast(spell(newHorizonsNaturesWrath::SPELL_KEY));
 	const auto pandemonium = heroCast(spell(newHorizonsPandemonium::SPELL_KEY));
 	const auto lance = heroCast(spell(newHorizonsSorcerySpells::FORCE_LANCE));
-	const auto arrow = heroCast(spell("core:magicArrow"));
+	const auto bolt = heroCast(spell("core:lightningBolt"));
 
 	struct Way { std::string name; bool heroSpell; std::function<int64_t()> damage; };
 	std::vector<Way> ways{
-		{"a direct hit", true, [&] { return arrow->adjustEffectValue(target); }},
-		{"a share of a cast", true, [&] { return arrow->adjustRecipientDamage(target, 1000); }},
+		{"a direct hit", true, [&] { return bolt->adjustEffectValue(target); }},
+		{"a share of a cast", true, [&] { return bolt->adjustRecipientDamage(target, 1000); }},
 		{"Nature's Wrath", true, [&] { return wrath->getNaturesWrathDamage(target, 0); }},
 		{"Pandemonium", true, [&] { return pandemonium->getPandemoniumDamage(target, 2); }},
 		{"Force Lance", true, [&] { return newHorizonsSorcerySpells::forceLanceDamage(*lance, target); }},
-		{"a Metamagic discharge", true, [&] { return newHorizonsMetamagic::dischargeDamage(*battle(), *spell("core:magicArrow"), *target, 1000); }},
+		{"a Metamagic discharge", true, [&] { return newHorizonsMetamagic::dischargeDamage(*battle(), *spell("core:lightningBolt"), *target, 1000); }},
 		{"a Plague tick", true, [&] { return newHorizonsPlague::adjustedTickDamage(*battle(), BattleSide::ATTACKER, target, 1000, &plague); }},
 		{"Divine Retribution", true, [&] { return newHorizonsDivineRetribution::recipientDamage(*battle(), target, 1000, PlayerColor(0), &retribution); }},
 		{"a stored effect", true, [&] { return nativeEvents::adjustDamage(byHero, *hex, *ours, *target, 1000); }},

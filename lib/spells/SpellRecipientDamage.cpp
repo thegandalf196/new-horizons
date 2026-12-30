@@ -122,6 +122,9 @@ int64_t BaseMechanics::adjustEffectValueImpl(const battle::Unit * target, const 
 			else
 				rawDamage += *missingHealthDamage;
 		}
+		if(hostileRecipient)
+			rawDamage += effectValueWithoutPerks.value_or(rawDamage)
+				* newHorizonsMagic::warMachineDamagePerkBonusPercent(magicRules, hero, owner->getId(), *target) / 100;
 	}
 	if(cb && target && getUnitCaster() && !isGenuineHeroCast())
 		rawDamage = newHorizonsStrongholdCombat::vendettaDamage(*cb, *getUnitCaster(), *target, rawDamage);

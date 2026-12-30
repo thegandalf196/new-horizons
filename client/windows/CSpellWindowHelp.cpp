@@ -101,10 +101,6 @@ void CSpellWindow::SpellArea::showPopupWindow(const Point & cursorPosition)
 			costInfo = spellCostBreakdownText(breakdown);
 			if(!costInfo.empty())
 				costInfo = "\n\n" + costInfo;
-
-			if(newHorizonsMagic::magicArrowOverchargeEnabled(owner->myHero->getMagicRules(), mySpell->id))
-				costInfo += (costInfo.empty() ? "\n\n" : "\n")
-					+ LIBRARY->generaltexth->translate("new-horizons.spellCost.overcharge");
 		}
 		const auto fullDescription = army
 			? "Protect the friendly army from physical ranged projectiles, including siege shots. "

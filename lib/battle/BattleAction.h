@@ -30,9 +30,6 @@ public:
 	EActionType actionType; //use ActionType enum for values
 
 	SpellID spell;
-	/// Selected Sorcery Magic Arrow charge level, not an additional Mana amount.
-	/// Zero selects the ordinary cast; the saved rules determine each level's full price.
-	si32 spellOvercharge = 0;
 	/// Requests the target-aware Selective Dispel mode. The server validates
 	/// the spell, hero and saved perk before accepting this optional mode.
 	bool spellSelectiveDispel = false;
@@ -133,7 +130,6 @@ public:
 		h & spell;
 		h & target;
 		h & perfectMoment;
-		h & spellOvercharge;
 		h & spellSelectiveDispel;
 		h & spellCureAffliction;
 		h & spellMassSlow;

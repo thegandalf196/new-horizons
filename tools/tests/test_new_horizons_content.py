@@ -177,7 +177,7 @@ def legacy_rules(rules):
             spell.pop('restoration', None)
             for key in ('variant', 'propagationLimit', 'implosion', 'ignoreInterveningBarriers',
                         'temporaryMagicalEffectsOnly', 'schoolRankDurations', 'burnGroundedFlyers', 'focusMagic', 'slow', 'livingArmor',
-                        'magicArrow', 'elementalTag', 'elementalAreaDamage'):
+                        'elementalTag', 'elementalAreaDamage'):
                 spell.pop(key, None)
     return result
 
@@ -984,7 +984,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         arrow = self.rules['spells']['core:magicArrow']
         self.assertEqual(arrow['schools'], ['new-horizons:sorcery'])
         self.assertEqual(arrow['level'], 1)
-        self.assertEqual(arrow['directDamage'], {'base': 20, 'powerCoefficient': 20})
+        self.assertEqual(arrow['directDamage'], {'base': 27, 'powerCoefficient': 12})
         self.assertEqual({name for name, spell in self.rules['spells'].items()
                           if 'directDamage' in spell}, {
                               'core:armageddon',
@@ -1598,8 +1598,7 @@ class NewHorizonsContentTest(unittest.TestCase):
             'config/heroes/hortenilla.json',
             'config/heroes/classSwaps.json',
         ])
-        self.assertIn('Magic Arrow', module['description'])
-        self.assertIn('Overcharge', module['description'])
+        self.assertNotIn('Overcharge', module['description'])
         self.assertEqual(module['spellSchools'], load('config/newHorizonsSchools.json'))
         self.assertEqual(module['skills'], load('config/newHorizonsSkills.json'))
         self.assertEqual(set(module['filesystem']), {''})

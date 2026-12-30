@@ -671,6 +671,14 @@ A damage spell of affected hero also hits one enemy next to the target
 - subtype: spell
 - val: share of the full damage against that enemy, in percent
 
+### SPELL_SECOND_TARGET
+
+A damage spell that affected hero casts also hits the enemy nearest to the target. The second hit is not a cast: it sets
+off nothing that a cast does. An immune enemy takes no damage, and no other is chosen
+
+- subtype: spell
+- val: share of the full damage against that enemy, in percent
+
 ### ROUND_CLEANSE
 
 At the start of each round, removes harmful effects from the creatures of affected hero. The effect with the longest time left goes first

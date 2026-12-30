@@ -18,7 +18,6 @@
 #include "../json/JsonNode.h"
 #include "../constants/EntityIdentifiers.h"
 #include "NewHorizonsDirectDamage.h"
-#include "NewHorizonsMagicArrow.h"
 #include "../battle/BattleSide.h"
 
 class CGHeroInstance;
@@ -100,6 +99,8 @@ inline constexpr std::string_view HAVOC_CATACLYSM = "new-horizons:havocMagic.cat
 inline constexpr std::string_view HAVOC_CONDUCTOR = "new-horizons:havocMagic.conductor";
 inline constexpr std::string_view HAVOC_ANNIHILATOR = "new-horizons:havocMagic.annihilator";
 constexpr int HAVOC_PYROMANCER_DAMAGE_BONUS_PERCENT = 15;
+constexpr int HAVOC_DEMOLITIONIST_DAMAGE_BONUS_PERCENT = 30;
+constexpr int HAVOC_METEOROLOGIST_WALL_BONUS_PERCENT = 75;
 constexpr int HAVOC_CRYOMANCER_DAMAGE_BONUS_PERCENT = 20;
 inline constexpr std::string_view LIGHT_MAGIC_SKILL = "new-horizons:lightMagic";
 inline constexpr std::string_view LIGHT_BENEDICTION = "new-horizons:lightMagic.benediction";
@@ -359,7 +360,7 @@ DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const
 DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex, BattleSide casterSide);
 /// Empower Spell's additive multiplier for this saved ordinary hero cast. The
 /// threshold uses only listed cost × the explicit variant × Wisdom, before
-/// battle creature auras, Metamagic reductions, or Overcharge are applied.
+/// battle creature auras or Metamagic reductions are applied.
 DLL_LINKAGE int empowerSpellBonusPercent(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
 	int listedCostMultiplier = 1);
 /// Regeneration's saved-rate snapshot. School rank affects only
@@ -423,7 +424,6 @@ DLL_LINKAGE int spellLevel(const JsonNode & rules, SpellID spell);
 DLL_LINKAGE int spellCost(const JsonNode & rules, SpellID spell, int mastery);
 /// Applies canonical Wisdom to an ordinary spell's listed cost. Multipliers
 /// (for example a Mass variant) are applied before the percentage discount.
-/// Optional paid additions such as Overcharge are deliberately not passed here.
 DLL_LINKAGE int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int wisdomRank);
 /// Returns the canonical Wisdom rank only for a saved New Horizons ruleset.
 /// Legacy Wisdom never acquires New Horizons cost semantics.
@@ -472,6 +472,10 @@ DLL_LINKAGE int landMineHexCount(int32_t spellPower,
 /// fixed damage bases, durations, and creature casts are excluded.
 DLL_LINKAGE int spellPowerDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstance * hero,
 	const spells::Spell * spell);
+/// Demolitionist: what a Havoc spell of this hero deals more to a war machine, in percent of its damage without
+/// other perks. It adds to the percentage of spellPowerDamagePerkBonusPercent. Spells never reach town towers.
+DLL_LINKAGE int warMachineDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
+	const battle::Unit & target);
 /// Stormcaller enhances only the Spell Power-derived part of Lightning Bolt,
 /// Chain Lightning, and Master Chain Lightning. The saved-rules/perk check
 /// keeps legacy Solmyr and legacy spell damage unchanged.

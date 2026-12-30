@@ -10,7 +10,6 @@
 #pragma once
 #include "NewHorizonsCommandResources.h"
 #include "NewHorizonsElementalAttunement.h"
-#include "../spells/NewHorizonsMagicArrow.h"
 
 #include "../bonuses/BonusSerializationContext.h"
 

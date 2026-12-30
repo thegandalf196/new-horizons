@@ -338,7 +338,7 @@ namespace presentation
 void appendSpellTraits(std::string & result, const spells::Spell * spell)
 {
 	const auto * own = dynamic_cast<const CSpell *>(spell);
-	if(!own || (own->getMagicPenetration() <= 0 && !own->piercesImmunities()))
+	if(!own || (own->getMagicPenetration() <= 0 && !own->piercesImmunities() && !own->ignoresMagicResistance()))
 		return;
 	const auto text = [](const char * key) { return LIBRARY->generaltexth->translate(key); };
 	std::string traits;
@@ -348,6 +348,11 @@ void appendSpellTraits(std::string & result, const spells::Spell * spell)
 		traits = text("new-horizons.spellBook.magicPenetration");
 		boost::replace_first(traits, "%VALUE%", std::to_string(own->getMagicPenetration()));
 		help = text("new-horizons.spellBook.magicPenetration.help");
+	}
+	if(own->ignoresMagicResistance())
+	{
+		traits += (traits.empty() ? "" : " ") + text("new-horizons.spellBook.ignoresMagicResistance");
+		help += (help.empty() ? "" : "\n") + text("new-horizons.spellBook.ignoresMagicResistance.help");
 	}
 	if(own->piercesImmunities())
 	{
@@ -426,7 +431,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"core:inferno", "Burn creatures in an area, including allies."},
 	{"core:landMine", "Place concealed explosive mines that damage enemy creatures stepping on them."},
 	{"core:lightningBolt", "Deal lightning damage to one enemy stack."},
-	{"core:magicArrow", "Deal magical damage to one enemy stack; Overcharge lets you spend more Mana for a stronger hit."},
+	{"core:magicArrow", "Deal a little magical damage to one enemy stack, whatever its Magic Resistance."},
 	{"core:meteorShower", "Damage creatures in an area, including allies, and damage nearby fortifications."},
 	{"core:misfortune", "Prevent one enemy stack's positive Luck from triggering and reduce the chance of its favorable random abilities."},
 	{"new-horizons:poison", "Poison one living enemy stack with increasing physical damage over its next three activations; Cure removes it, Dispel does not."},

@@ -792,7 +792,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, RealHeroLegalityAiPredictionAndAuth
 	EXPECT_EQ(before - target->getAvailableHealth(), 40) << "Rejected second hero action must not apply damage";
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePredictionAndAuthoritativeManaPath)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowUsesTheSamePredictionAndAuthoritativeManaPath)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
@@ -804,12 +804,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePred
 	spells::Target destination;
 	destination.emplace_back(target);
 	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(4);
 	auto mechanics = spell->battleMechanics(&legal);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 890);
+	EXPECT_EQ(mechanics->getEffectValue(), 194);
 
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
@@ -818,53 +817,10 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePred
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = spell->getId();
-	action.spellOvercharge = 4;
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 890);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 38);
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, OverchargerExtendsPredictionAndAuthoritativeCastToSixPoints)
-{
-	forceRealHeroScale = true;
-	usePerks = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	setTestSpellPointTotal(attackerSideHero, 200);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 9, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(
-		SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 1, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->applyPerkSelection(
-		{"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.overcharger"});
-
-	spells::Target destination;
-	destination.emplace_back(target);
-	spells::BattleCast tooMuch(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	tooMuch.setOvercharge(7);
-	spells::detail::ProblemImpl excessProblem;
-	EXPECT_FALSE(spell->battleMechanics(&tooMuch)->canBeCast(excessProblem));
-
-	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(6);
-	auto mechanics = spell->battleMechanics(&legal);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 1469);
-
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.spellOvercharge = 6;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 1469);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 70);
+	EXPECT_EQ(before - target->getAvailableHealth(), 194);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTenPointsOfHostileResistanceAndMatchesPrediction)
@@ -1598,7 +1554,7 @@ TEST_F(NewHorizonsStormcallerComponentTest, ZeroPowerRetainsTheFixedBaseInPaidCa
 }
 
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeForecastCopiesWoundsAndTemporaryHealth)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowHealthChangeForecastCopiesWoundsAndTemporaryHealth)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
@@ -1617,12 +1573,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 	spells::Target aim;
 	aim.emplace_back(target);
 	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(4);
 	auto mechanics = spell->battleMechanics(&legal);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(aim, problem));
-	ASSERT_EQ(mechanics->getEffectValue(), 620);
+	ASSERT_EQ(mechanics->getEffectValue(), 140);
 
 	// Compute expected casualties by applying the selected raw damage to a real
 	// detached copy of the wounded, temporarily reinforced stack.
@@ -1644,7 +1599,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 		return false;
 	});
 	EXPECT_EQ(forecast.hpDelta, expectedHealthDelta);
-	EXPECT_EQ(forecast.hpDelta, -620);
+	EXPECT_EQ(forecast.hpDelta, -140);
 	EXPECT_EQ(forecast.unitsDelta, expectedUnitsDelta);
 
 	// The hover-style forecast mutates only its copy. The original stack still
@@ -1658,14 +1613,13 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = spell->getId();
-	action.spellOvercharge = 4;
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), -forecast.hpDelta);
 	EXPECT_EQ(countBefore - target->getCount(), -forecast.unitsDelta);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrowBaseButNotOverchargeSurcharge)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrow)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
@@ -1675,8 +1629,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrowBaseButNot
 	ASSERT_GE(wisdomId, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(wisdomId), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
-	// Magic Arrow is listed at two Mana. Expert Wisdom discounts the base to 1;
-	// the q4 surcharge of 36 is then added in full.
+	// Magic Arrow is listed at two Mana. Expert Wisdom discounts it to 1.
 	ASSERT_EQ(attackerSideHero->getListedSpellCost(spell), 2);
 	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 1);
 	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 1);
@@ -1686,10 +1639,9 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrowBaseButNot
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = spell->getId();
-	action.spellOvercharge = 4;
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 37);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 1);
 }
 
 
@@ -1971,26 +1923,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, PlannedTemporalistInAnOlderSnapshot
 	EXPECT_EQ(slowBonuses->front()->turnsRemain, ordinaryDuration);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsOutOfRangeOverchargeAtomically)
-{
-	forceRealHeroScale = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-
-	BattleAction tooMuch;
-	tooMuch.actionType = EActionType::HERO_SPELL;
-	tooMuch.side = BattleSide::ATTACKER;
-	tooMuch.spell = spell->getId();
-	tooMuch.spellOvercharge = 4; // Five points of Spell Power permit only three.
-	tooMuch.aimToUnit(target);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), tooMuch));
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-}
-
 TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBeforeSpendingManaOrAction)
 {
 	forceRealHeroScale = true;
@@ -2004,7 +1936,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBefor
 	missingTarget.actionType = EActionType::HERO_SPELL;
 	missingTarget.side = BattleSide::ATTACKER;
 	missingTarget.spell = spell->getId();
-	missingTarget.spellOvercharge = 3;
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), missingTarget));
 	EXPECT_EQ(target->getAvailableHealth(), before);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
@@ -2013,23 +1944,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBefor
 	valid.aimToUnit(target);
 	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), valid))
 		<< "Rejected target must leave the shared hero action available";
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, LegacyMagicArrowRejectsOverchargeWithoutMutation)
-{
-	savedEnabled = false;
-	prepare();
-	const auto legacyHealth = target->getAvailableHealth();
-	const auto legacyMana = attackerSideHero->getManaAvailable();
-	BattleAction legacy;
-	legacy.actionType = EActionType::HERO_SPELL;
-	legacy.side = BattleSide::ATTACKER;
-	legacy.spell = spell->getId();
-	legacy.spellOvercharge = 1;
-	legacy.aimToUnit(target);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), legacy));
-	EXPECT_EQ(target->getAvailableHealth(), legacyHealth);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), legacyMana);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, LegacyWisdomDoesNotDiscountMagicArrow)

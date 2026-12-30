@@ -65,6 +65,7 @@ set(lib_MAIN_SRCS
 	spells/SpellDamageContext.cpp
 	spells/SpellCreatureAbility.cpp
 	spells/NewHorizonsMetamagicOverflow.cpp
+	spells/SecondarySpellHits.cpp
 	combatScripts/NativePreparedBonuses.cpp
 	bonuses/OwnedFrozenScoringSource.cpp
 	bonuses/FrozenScoringBonuses.cpp
@@ -1241,7 +1242,6 @@ set(lib_MAIN_SRCS
 	nativeRules/MechanicsAuthoring.cpp
 	nativeRules/PreparedBonusRule.cpp
 	spells/SpellOffensiveOutput.cpp
-	spells/NewHorizonsMagicArrow.cpp
 	spells/NewHorizonsQuicksand.cpp
 	spells/NewHorizonsTravelDayEnd.cpp
 	spells/NewHorizonsMagicPresentation.cpp
@@ -1478,6 +1478,7 @@ set(lib_HEADERS
 
 set(lib_MAIN_HEADERS
 	spells/NewHorizonsMetamagicOverflow.h
+	spells/SecondarySpellHits.h
 	spells/NewHorizonsMetamagicCore.h
 	spells/SpellDamageContext.h
 	spells/NewHorizonsMetamagicEnchantments.h
@@ -2453,7 +2454,6 @@ set(lib_MAIN_HEADERS
 	nativeRules/MechanicsSourceAdapters.h
 	nativeRules/MechanicsAuthoring.h
 	nativeRules/PreparedBonusRule.h
-	spells/NewHorizonsMagicArrow.h
 	spells/NewHorizonsCureHealing.h
 	spells/NewHorizonsMagicInternal.h
 	spells/NewHorizonsMagicPresentation.h

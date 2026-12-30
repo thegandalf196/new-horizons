@@ -15,7 +15,6 @@ void BattleInfo::validateCommandCaptureSerialization() const
 {
 	newHorizonsCommand::validateRulesSerialization(heroCommandRules, true);
 	newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules, true);
-	newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules, true);
 	heroCommands::validateRules(heroCommandRules);
 }
 

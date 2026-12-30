@@ -143,9 +143,6 @@ int32_t Mechanics::getTargetAwareManaCost(const Target & target) const
 		|| getAutomaticHeroCast().kind != AutomaticHeroCastKind::NONE)
 		return 0;
 	int32_t result = callback->battleGetSpellCost(getSpellId().toSpell(), hero, isMassSlow() ? 3 : 1);
-	if(newHorizonsMagic::magicArrowOverchargeEnabled(callback->getBattle()->getMagicRules(), getSpellId()))
-		result = newHorizonsMagic::magicArrowManaCost(callback->getBattle()->getMagicRules(), getSpellId(),
-			result, getOvercharge()).value_or(std::numeric_limits<int32_t>::max());
 	if(!target.empty() && target.front().unitValue && result != std::numeric_limits<int32_t>::max())
 		result = newHorizonsWarcast::fieldEnchanterCost(*this, target.front().unitValue, result);
 	if(result != std::numeric_limits<int32_t>::max())

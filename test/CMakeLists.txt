@@ -241,6 +241,7 @@ set(test_SRCS
 		server/battles/ConfluxCombatSpecialtyTest.cpp
 		server/battles/AcademyCombatSpecialtyTest.cpp
 		server/battles/AstralSpellSculptorTest.cpp
+		server/battles/MagicArrowTwinArrowTest.cpp
 		server/battles/StaffbreakerCombatTest.cpp
 		server/battles/StrongholdVictoryRewardsTest.cpp
 		server/battles/StrongholdRewardCompletionTest.cpp
@@ -662,12 +663,10 @@ set(test_SRCS
 		spells/NewHorizonsMagicTest.cpp
 		spells/OrientedSpellPatternTest.cpp
 		spells/MagicalDamageReductionTest.cpp
-		spells/NewHorizonsMagicArrowTest.cpp
 		server/battles/NewHorizonsElementalAttunementCombatTest.cpp
 		battle/NewHorizonsElementalAttunementTest.cpp
 		battle/NewHorizonsElementalTidesTest.cpp
 		server/battles/NewHorizonsElementalTidesCombatTest.cpp
-		server/battles/NewHorizonsMagicArrowChargeMechanicsTest.cpp
 		server/battles/NewHorizonsFiniteCommandTest.cpp
 		serializer/NewHorizonsFixedOrdinaryPolicySerializationTest.cpp
 		serializer/CurrentOrdinaryOwnerFixture.h
@@ -702,7 +701,6 @@ set(test_SRCS
 		server/battles/CommittedBonusOperationsTest.cpp
 		server/battles/NewHorizonsSpecialtyStrikeEventsTest.cpp
 		server/battles/NewHorizonsSpecialtyEventFixture.h
-	spells/NewHorizonsMagicArrowChargeTest.cpp
 		spells/NewHorizonsMagicSchemaTest.cpp
 		spells/NewHorizonsMagicV2RulesTest.cpp
 		spells/SpellPowerCompositionTest.cpp

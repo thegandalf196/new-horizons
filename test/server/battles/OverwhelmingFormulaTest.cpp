@@ -116,7 +116,7 @@ protected:
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->addSpellToSpellbook(SpellID::LIGHTNING_BOLT);
 		attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
 		attackerSideHero->addSpellToSpellbook(SpellID::LAND_MINE);
 		attackerSideHero->addSpellToSpellbook(SpellID::FIRE_WALL);
@@ -232,9 +232,9 @@ protected:
 			EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 		}
 		nextHeroAction();
-		const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+		const auto raw = rawDamage(SpellID::LIGHTNING_BOLT);
 		const auto before = target->getAvailableHealth();
-		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+		ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 		EXPECT_EQ(before - target->getAvailableHealth(), raw * 65 / 100) << "The first direct cast still has the perk";
 		EXPECT_NE(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 	}
@@ -247,9 +247,9 @@ protected:
 		EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 		target->addNewBonus(reduction(50));
 		nextHeroAction();
-		const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+		const auto raw = rawDamage(SpellID::LIGHTNING_BOLT);
 		const auto directBefore = target->getAvailableHealth();
-		ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+		ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 		EXPECT_EQ(directBefore - target->getAvailableHealth(), raw * 65 / 100);
 		const auto winner = battle()->getOverwhelmingFormulaState(side);
 		EXPECT_NE(winner.winningCastToken, 0u);
@@ -272,19 +272,19 @@ TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresFifteenPointsBu
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
-	const auto firstRaw = rawDamage(SpellID::MAGIC_ARROW);
+	const auto firstRaw = rawDamage(SpellID::LIGHTNING_BOLT);
 	ASSERT_GT(firstRaw, 0);
 	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(before - target->getAvailableHealth(), firstRaw * 65 / 100);
 	const auto winner = battle()->getOverwhelmingFormulaState(side);
 	EXPECT_EQ(winner.lastCandidateCastToken, 1u);
 	EXPECT_EQ(winner.winningCastToken, 1u);
 
 	nextHeroAction();
-	const auto secondRaw = rawDamage(SpellID::MAGIC_ARROW);
+	const auto secondRaw = rawDamage(SpellID::LIGHTNING_BOLT);
 	const auto secondBefore = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(secondBefore - target->getAvailableHealth(), secondRaw * 50 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, winner.winningCastToken);
 }
@@ -292,18 +292,18 @@ TEST_F(OverwhelmingFormulaTest, FirstActualProtectedInjuryIgnoresFifteenPointsBu
 TEST_F(OverwhelmingFormulaTest, UnprotectedFirstDamageRegistersButDoesNotConsumeWinner)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
+	const auto raw = rawDamage(SpellID::LIGHTNING_BOLT);
 	const auto before = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(before - target->getAvailableHealth(), raw);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).lastCandidateCastToken, 1u);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 
 	nextHeroAction();
 	target->addNewBonus(reduction(80));
-	const auto protectedRaw = rawDamage(SpellID::MAGIC_ARROW);
+	const auto protectedRaw = rawDamage(SpellID::LIGHTNING_BOLT);
 	const auto protectedBefore = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(protectedBefore - target->getAvailableHealth(), protectedRaw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 2u);
 }
@@ -313,17 +313,17 @@ TEST_F(OverwhelmingFormulaTest, ImmuneRejectedRequestDoesNotRegisterOrConsume)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
 	auto immunity = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_IMMUNITY,
-		BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::MAGIC_ARROW)));
+		BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::LIGHTNING_BOLT)));
 	target->addNewBonus(immunity);
 	const auto before = target->getAvailableHealth();
 	const auto allowanceBefore = battle()->getHeroActionAllowances(side);
-	ASSERT_FALSE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_FALSE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(target->getAvailableHealth(), before);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), OverwhelmingFormulaState{});
 	EXPECT_EQ(battle()->getHeroActionAllowances(side), allowanceBefore);
 	target->removeBonus(immunity);
-	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	const auto raw = rawDamage(SpellID::LIGHTNING_BOLT);
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(before - target->getAvailableHealth(), raw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 1u);
 }
@@ -374,7 +374,7 @@ TEST_F(OverwhelmingFormulaTest, ATriggeredMineDoesNotTakeTheClaimFromAnEarlierCa
 	const auto obstacle = createHazard(SpellID::LAND_MINE);
 	ASSERT_NE(obstacle, nullptr);
 	nextHeroAction();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target)); // No Magic Resistance yet: nothing claimed.
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target)); // No Magic Resistance yet: nothing claimed.
 	target->addNewBonus(reduction(50));
 	ASSERT_NO_FATAL_FAILURE(trigger(*obstacle, target));
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
@@ -384,7 +384,7 @@ TEST_F(OverwhelmingFormulaTest, FireWallTriggerAfterTheClaimStaysAtTheFullResist
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	const auto winner = battle()->getOverwhelmingFormulaState(side);
 	ASSERT_NE(winner.winningCastToken, 0u);
 	nextHeroAction();
@@ -413,7 +413,7 @@ TEST_F(OverwhelmingFormulaTest, PlagueTicksNeitherConsumeNorReceiveThePenetratio
 	ASSERT_LT(target->getAvailableHealth(), afterCast) << "The plague ticked";
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side).winningCastToken, 0u);
 	nextHeroAction();
-	EXPECT_EQ(forecast(SpellID::MAGIC_ARROW, target), rawDamage(SpellID::MAGIC_ARROW) * 65 / 100);
+	EXPECT_EQ(forecast(SpellID::LIGHTNING_BOLT, target), rawDamage(SpellID::LIGHTNING_BOLT) * 65 / 100);
 }
 
 TEST_F(OverwhelmingFormulaTest, TheForecastHasThePenetrationExactlyWhenTheCastHasIt)
@@ -421,18 +421,18 @@ TEST_F(OverwhelmingFormulaTest, TheForecastHasThePenetrationExactlyWhenTheCastHa
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	target->addNewBonus(reduction(50));
 	const auto untouched = battle()->getOverwhelmingFormulaState(side);
-	const auto raw = rawDamage(SpellID::MAGIC_ARROW);
-	const auto first = forecast(SpellID::MAGIC_ARROW, target);
+	const auto raw = rawDamage(SpellID::LIGHTNING_BOLT);
+	const auto first = forecast(SpellID::LIGHTNING_BOLT, target);
 	EXPECT_EQ(first, raw * 65 / 100);
 	EXPECT_EQ(battle()->getOverwhelmingFormulaState(side), untouched) << "Asking spends nothing";
 	auto before = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(before - target->getAvailableHealth(), first);
 
 	nextHeroAction();
-	const auto second = forecast(SpellID::MAGIC_ARROW, target);
-	EXPECT_EQ(second, rawDamage(SpellID::MAGIC_ARROW) * 50 / 100);
+	const auto second = forecast(SpellID::LIGHTNING_BOLT, target);
+	EXPECT_EQ(second, rawDamage(SpellID::LIGHTNING_BOLT) * 50 / 100);
 	before = target->getAvailableHealth();
-	ASSERT_TRUE(cast(SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(cast(SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(before - target->getAvailableHealth(), second);
 }

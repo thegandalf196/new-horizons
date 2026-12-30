@@ -1042,6 +1042,7 @@
 	"CAST_ROUND_DAMAGE" : {},
 	"SPELL_OPENS_WOUNDS" : {},
 	"SPELL_WOUND" : {},
+	"SPELL_SECOND_TARGET" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

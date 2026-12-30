@@ -12,7 +12,6 @@
 #include "../battle/NewHorizonsCommandResources.h"
 #include "../battle/NewHorizonsWarfare.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
-#include "../spells/NewHorizonsMagicArrow.h"
 #include "../nativeRules/PreparedPilotRules.h"
 #include "../nativeRules/CapturedRuleRef.h"
 

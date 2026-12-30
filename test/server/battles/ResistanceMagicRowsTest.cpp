@@ -115,7 +115,7 @@ protected:
 		return nullptr;
 	}
 
-	resistance::MagicHitRecord hit(const battle::Unit * unit, SpellID spell = SpellID::MAGIC_ARROW) const
+	resistance::MagicHitRecord hit(const battle::Unit * unit, SpellID spell = SpellID::LIGHTNING_BOLT) const
 	{
 		const auto record = resistance::magicHitFor(*battle(), *spell.toSpell(), attackerSideHero, spells::Mode::HERO, *unit);
 		EXPECT_TRUE(record.has_value());
@@ -261,7 +261,7 @@ TEST_F(ResistanceMagicRowsTest, SpellPenetrationGivesTenAndOnlyAgainstTheOtherSi
 	EXPECT_EQ(hit(target).usedBasisPoints, 4000);
 	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:spellcraft", {"new-horizons:spellcraft.spellPenetration"}));
 	const auto & rules = battle()->getBattle()->getMagicRules();
-	EXPECT_EQ(resistance::heroCastPenetrationBasisPoints(attackerSideHero, rules, SpellID::MAGIC_ARROW), 1000);
+	EXPECT_EQ(resistance::heroCastPenetrationBasisPoints(attackerSideHero, rules, SpellID::LIGHTNING_BOLT), 1000);
 	EXPECT_EQ(hit(target).hit.penetrationOfTheHitBasisPoints, 1000);
 	EXPECT_EQ(hit(target).usedBasisPoints, 3000);
 	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 100);
@@ -280,11 +280,11 @@ TEST_F(ResistanceMagicRowsTest, ArchmageGivesFiveOnTheHighLevelsOnly)
 	ASSERT_NO_FATAL_FAILURE(arena());
 	resist(target, 4000);
 	ASSERT_GE(battle()->battleGetSpellLevel(SpellID::IMPLOSION), 4);
-	ASSERT_EQ(battle()->battleGetSpellLevel(SpellID::MAGIC_ARROW), 1);
+	ASSERT_LT(battle()->battleGetSpellLevel(SpellID::LIGHTNING_BOLT), 4);
 	EXPECT_EQ(hit(target, SpellID::IMPLOSION).hit.penetrationOfTheHitBasisPoints, 500);
 	EXPECT_EQ(hit(target, SpellID::IMPLOSION).usedBasisPoints, 3500);
-	EXPECT_EQ(hit(target, SpellID::MAGIC_ARROW).hit.penetrationOfTheHitBasisPoints, 0);
-	EXPECT_EQ(hit(target, SpellID::MAGIC_ARROW).usedBasisPoints, 4000);
+	EXPECT_EQ(hit(target, SpellID::LIGHTNING_BOLT).hit.penetrationOfTheHitBasisPoints, 0);
+	EXPECT_EQ(hit(target, SpellID::LIGHTNING_BOLT).usedBasisPoints, 4000);
 }
 
 TEST_F(ResistanceMagicRowsTest, TheCapacitorChargeCountsUpToFifteenAndTheSumUpToTheCap)
@@ -312,8 +312,8 @@ TEST_F(ResistanceMagicRowsTest, TheCapacitorChargeCountsUpToFifteenAndTheSumUpTo
 	ASSERT_GT(enemy->magicalProtectionShredBasisPoints(), 1500);
 	EXPECT_EQ(resistance::storedPenetrationBasisPoints(*enemy), 1500);
 	// 15 stored + 10 Spell Penetration (+ 5 Archmage on Implosion): the hit removes at most the captured 25.
-	EXPECT_EQ(hit(enemy, SpellID::MAGIC_ARROW).hit.penetrationOfTheHitBasisPoints, 2500);
-	EXPECT_EQ(hit(enemy, SpellID::MAGIC_ARROW).usedBasisPoints, 1500);
+	EXPECT_EQ(hit(enemy, SpellID::LIGHTNING_BOLT).hit.penetrationOfTheHitBasisPoints, 2500);
+	EXPECT_EQ(hit(enemy, SpellID::LIGHTNING_BOLT).usedBasisPoints, 1500);
 	EXPECT_EQ(hit(enemy, SpellID::IMPLOSION).hit.penetrationOfTheHitBasisPoints, 3000);
 	EXPECT_EQ(hit(enemy, SpellID::IMPLOSION).usedBasisPoints, 1500);
 }

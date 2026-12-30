@@ -67,7 +67,7 @@ PRODUCERS = {
     "lib/battle/ArcaneReprisal.cpp": [(MAGIC, "Arcane Reprisal")],
     "lib/battle/NewHorizonsPlague.cpp": [(MAGIC, "Plague")],
     "lib/combatScripts/nativeEvents/NativeEventPackets.cpp": [(CALLER, "nativeEvents::damage")],
-    "lib/spells/NewHorizonsMetamagicOverflow.cpp": [(SPELL, "Metamagic overflow of the cast spell")],
+    "lib/spells/SecondarySpellHits.cpp": [(SPELL, "the spill and the second hit of the cast spell")],
     "lib/spells/effects/native/NativeForceLance.cpp": [(SPELL, "Force Lance, a magical spell")],
     "server/CGameHandler.cpp": [(MAGIC, "Soul Chain echo")],
     "server/battles/BattleActionProcessor.cpp": [
@@ -160,6 +160,7 @@ DIRECT_HEALTH = {
     "lib/battle/ProjectedBattleWorldArenaForecast.cpp": (1, "forecast arena; no packet"),
     "lib/battle/SupportMachineMarkers.cpp": (1, "destroys a support machine by its markers"),
     "lib/spells/NewHorizonsMetamagicOverflow.cpp": (2, "spell preview on a copy"),
+    "lib/spells/SecondarySpellHits.cpp": (1, "spell preview on a copy"),
     "lib/spells/effects/native/Damage.cpp": (1, "spell preview on a copy"),
     "lib/spells/effects/native/DamageApplication.cpp": (1, "spell preview on a copy"),
     "lib/spells/effects/native/LifeDrain.cpp": (2, "spell preview on a copy"),

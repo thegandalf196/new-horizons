@@ -145,6 +145,9 @@ public:
 	/// The spell reaches stacks that are immune to it (spell-level and spell
 	/// immunities, Spell Grounding, element immunity) and damages them fully.
 	bool piercesImmunities() const { return immunityPiercing; }
+	/// The Magic Resistance of the target does not count against the hits of the spell. Immunities, Spell
+	/// Grounding and protections against an element do.
+	bool ignoresMagicResistance() const { return resistanceIgnoring; }
 
 	CSpell();
 	~CSpell();
@@ -288,6 +291,7 @@ private:
 	SpellDamageElement damageElement = SpellDamageElement::NONE;
 	int32_t magicPenetration = 0;
 	bool immunityPiercing = false;
+	bool resistanceIgnoring = false;
 
 	std::string attributes; //reference only attributes //todo: remove or include in configuration format, currently unused
 

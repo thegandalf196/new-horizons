@@ -388,7 +388,7 @@ TEST_F(AcademyCombatSpecialtyTest, CyraAndArcaneArsenalRaiseTheRangedAttackOfFoc
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(sorcery)), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	const int rank = newHorizonsFocusMagic::rangedAttackBonusForRank(attackerSideHero->getEffectLevel(focus.toSpell()));
 	ASSERT_NO_FATAL_FAILURE(castFocus(rank + 4));
-	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.overcharger"});
+	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.twinArrow"});
 	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.countermage"});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(sorcery, "new-horizons:sorceryMagic.countermage"));
 	ASSERT_NO_FATAL_FAILURE(castFocus(rank + 8)); // Arcane Arsenal adds its own 4.

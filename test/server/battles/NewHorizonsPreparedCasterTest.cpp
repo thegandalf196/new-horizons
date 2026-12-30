@@ -239,18 +239,17 @@ protected:
 		return target;
 	}
 
-	bool issueMagicArrow(CStack * target, int overcharge = 0)
+	bool issueMagicArrow(CStack * target)
 	{
-		return issueHeroSpell(SpellID::MAGIC_ARROW, target, overcharge);
+		return issueHeroSpell(SpellID::MAGIC_ARROW, target);
 	}
 
-	bool issueHeroSpell(SpellID spell, CStack * target, int overcharge = 0)
+	bool issueHeroSpell(SpellID spell, CStack * target)
 	{
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
 		action.side = BattleSide::ATTACKER;
 		action.spell = spell;
-		action.spellOvercharge = overcharge;
 		action.aimToUnit(target);
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
@@ -298,9 +297,9 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 
 	const auto firstMana = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(issueMagicArrow(target, 3));
-	EXPECT_EQ(firstMana - attackerSideHero->getManaAvailable(), wisdomCost + 23)
-		<< "The first cast has no Familiarity discount; q3 adds its full 23 Mana surcharge";
+	ASSERT_TRUE(issueMagicArrow(target));
+	EXPECT_EQ(firstMana - attackerSideHero->getManaAvailable(), wisdomCost)
+		<< "The first cast has no Familiarity discount";
 	EXPECT_EQ(battle()->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::MAGIC_ARROW), 1);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::DEFENDER));

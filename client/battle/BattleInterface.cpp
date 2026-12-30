@@ -118,7 +118,6 @@ BattleInterface::BattleInterface(const BattleID & battleID, const CCreatureSet *
 	actionsController.reset( new BattleActionsController(*this));
 	effectsController.reset(new BattleEffectsController(*this));
 	obstacleController.reset(new BattleObstacleController(*this));
-	installMagicArrowOverchargeUI();
 	installShadowGiftUI();
 	installSelectiveDispelUI();
 	installPurifyUI();

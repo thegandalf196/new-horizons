@@ -625,9 +625,8 @@ convert numerical Leadership, or reinterpret old perks under current labels.
 
 ### Retained native rules profiles
 
-New games retain the Attunement and Magic Arrow policies.
-An Overcharge selection is a level, not an additional Mana payment; readers and
-writers must retain its profile identity together with the spell rules.
+New games retain the Attunement policy. Magic Arrow has no policy of its own: its row in
+the captured magic rules holds only its damage, and `BattleAction` carries no charge level.
 Elemental spell tags are captured independently of magic schools.
 
 Battle-side state owns the four-bit elemental Attunement mask and the Hero Action

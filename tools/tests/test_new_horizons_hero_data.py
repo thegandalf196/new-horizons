@@ -217,7 +217,7 @@ ACCEPTED_STARTS = {
     'core:piquedram': ('logistics.scouting', 1, 'metamagic', 1),
     'core:torosar': ('warMachines.masterGunner', 1, 'metamagic', 1),
     'core:iona': ('learning.scholar', 1, 'metamagic', 1),
-    'core:astral': ('spellcraft.concentration', 1, 'metamagic', 1),
+    'core:astral': ('sorceryMagic.twinArrow', 1, 'metamagic', 1),
     'core:serena': ('wisdom.intelligence', 1, 'metamagic', 1),
     'core:daremyth': ('luck.secondChance', 1, 'metamagic', 1),
     'core:aine': ('estates.taxCollector', 1, 'metamagic', 1),

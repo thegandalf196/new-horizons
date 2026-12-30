@@ -50,9 +50,16 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Loading a save no longer changes what a hero is offered.** The Skills and perks of a hero's next level could
   differ when you loaded the game and did other things first. They are now settled when the
   game begins, for every hero and every level.
-- **Magic Arrow no longer shows an Overcharge level that it refuses.** With a Soul Reliquary the window counted the
-  Spell Power gained from souls towards the highest level, but the cast did not. Both now use the hero's own
-  Spell Power. The souls still add damage.
+- **Magic Arrow has no Overcharge any more.** It is an ordinary spell with one price. It costs 2 Mana, deals 60% of the
+  damage of Ice Bolt, and ignores Magic Resistance. Immunities and Spell Grounding still stop it. Creatures that cast
+  it use the same damage as a hero with their Spell Power, so theirs hits harder than before.
+- **The Sorcery perk Overcharger is now Twin Arrow.** Magic Arrow also strikes the enemy stack nearest to the target for
+  half of the damage it would deal to that stack. The second arrow ignores Magic Resistance too. The status bar shows
+  both numbers before you cast.
+- **The Havoc perk Demolitionist is now about war machines.** Your Havoc spells deal 30% more damage to enemy war
+  machines. It no longer adds damage to walls.
+- **The Havoc perk Meteorologist adds 75% to the damage of Meteor Shower to walls** and fortifications instead of 25%.
+- **Astral begins with Basic Sorcery Magic and Twin Arrow** instead of Basic Spellcraft and Concentration.
 - **A two-hex creature no longer gets stuck on top of another.** With Shroud of Malassa or
   Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
   still on another unit, and that unit could then not be attacked. A creature now draws no attack of

@@ -178,7 +178,7 @@ TEST(StartingPerkDefaults, EveryRegisteredAuthoredProjectionHasTwoBasicSkillsOne
 	}
 }
 
-TEST(StartingPerkDefaults, AstralHasBasicSpellcraftMetamagicAndOneAuthoredPerk)
+TEST(StartingPerkDefaults, AstralHasBasicMetamagicSorceryAndTwinArrow)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto id = HeroTypeID(HeroTypeID::decode("core:astral"));
@@ -186,8 +186,9 @@ TEST(StartingPerkDefaults, AstralHasBasicSpellcraftMetamagicAndOneAuthoredPerk)
 	// The Faction Skill (Metamagic) is listed first.
 	EXPECT_EQ(view.skills, (std::vector<std::pair<SecondarySkill, ui8>>{
 		{SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), MasteryLevel::BASIC},
-		{SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")), MasteryLevel::BASIC}}));
+		{SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC}}));
 	ASSERT_EQ(view.perks.size(), 1);
+	EXPECT_EQ(view.perks.front().perkId, "new-horizons:sorceryMagic.twinArrow");
 	EXPECT_TRUE(view.spellBook);
 }
 

@@ -24,7 +24,7 @@ protected:
 	{
 		equipCaster = [](CGHeroInstance & hero)
 		{
-			for(const auto spell : {SpellID::ICE_BOLT, SpellID::ARMAGEDDON, SpellID::MAGIC_ARROW})
+			for(const auto spell : {SpellID::ICE_BOLT, SpellID::ARMAGEDDON, SpellID::IMPLOSION})
 				hero.addSpellToSpellbook(spell);
 		};
 		prepare(SpellID::FIREBALL, 0);
@@ -101,14 +101,14 @@ TEST_F(ElementalProtectionTest, CabirFireDamageMeetsHalfMagicResistanceAndStaysH
 	// Armageddon meets the Fire protection like any Fire spell.
 	EXPECT_EQ(dealtOf(SpellID::ARMAGEDDON, *cabir), armageddonOn(5000));
 	// Damage of no element meets the plain Magic Resistance.
-	EXPECT_EQ(dealtOf(SpellID::MAGIC_ARROW, *cabir, &used), 1000);
+	EXPECT_EQ(dealtOf(SpellID::IMPLOSION, *cabir, &used), 1000);
 	EXPECT_EQ(used, 0);
 
 	// +15 from an artifact: the highest of 15 and 50 counts, still half.
 	grantMagicResistance(*cabir, 1500);
 	EXPECT_EQ(dealtOf(SpellID::FIREBALL, *cabir, &used), 500);
 	EXPECT_EQ(used, 5000);
-	EXPECT_EQ(dealtOf(SpellID::MAGIC_ARROW, *cabir), 850);
+	EXPECT_EQ(dealtOf(SpellID::IMPLOSION, *cabir), 850);
 	// The value the creature displays is its Magic Resistance alone.
 	EXPECT_EQ(resistance::shownMagicResistance(*battle(), *cabir), std::optional<int32_t>(1500));
 }
@@ -123,7 +123,7 @@ TEST_F(ElementalProtectionTest, OnlyTheHighestResistanceCountsNeverTheSum)
 	int32_t used = -1;
 	EXPECT_EQ(dealtOf(SpellID::FIREBALL, *plain, &used), 750);
 	EXPECT_EQ(used, 2500);
-	EXPECT_EQ(dealtOf(SpellID::MAGIC_ARROW, *plain, &used), 850);
+	EXPECT_EQ(dealtOf(SpellID::IMPLOSION, *plain, &used), 850);
 	EXPECT_EQ(used, 1500);
 	// A higher Magic Resistance wins over the protection.
 	grantMagicResistance(*plain, 2000);

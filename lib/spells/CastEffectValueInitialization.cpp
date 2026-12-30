@@ -1,7 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsPlacementPower.h"
-#include "NewHorizonsMagicArrow.h"
 #include "NewHorizonsDirectDamage.h"
 #include "ISpellMechanics.h"
 #include "CSpell.h"
@@ -95,31 +94,22 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 		}
 		else
 		{
-			const auto modifiers = newHorizonsMagic::magicArrowOverchargeModifiers(
-				dynamic_cast<const CGHeroInstance *>(caster));
-			std::optional<int64_t> magicArrowValue;
-			if(battle && newHorizonsMagic::magicArrowOverchargeEnabled(battle->getMagicRules(), owner->getId()))
-			{
-				const int capPower = newHorizonsMagic::requiresMagicArrowChargeRules(battle->getMagicRules()) && heroCaster
-					? heroCaster->getEffectPower(owner) : effectPower;
-				magicArrowValue = newHorizonsMagic::magicArrowDamageBasisPoints(battle->getMagicRules(), owner->getId(),
-					effectPower, getEffectPowerDivisor(), getOvercharge(), modifiers, damageCoefficientBasisPoints,
-					empowerBonusPercent, damageSpecialtyPercent, capPower);
-			}
-
 			std::optional<int64_t> savedValue;
-			if(battle && !magicArrowValue)
+			if(battle)
 			{
 				if(const auto formula = newHorizonsMagic::spellDirectDamage(
 					battle->getMagicRules(), owner->getJsonKey()))
+				{
 					savedValue = formula->evaluateBasisPoints(
 						effectPower, getEffectPowerDivisor(), damageCoefficientBasisPoints, empowerBonusPercent,
 						damageSpecialtyPercent);
+					if(damagePerkBonusPercent > 0)
+						effectValueWithoutPerks = formula->evaluateBasisPoints(effectPower, getEffectPowerDivisor(),
+							getDirectDamageSpellPowerCoefficientBasisPoints(), empowerBonusPercent, damageSpecialtyPercent);
+				}
 			}
 
-			if(magicArrowValue)
-				effectValue = *magicArrowValue;
-			else if(savedValue)
+			if(savedValue)
 				effectValue = *savedValue;
 			else if(effectPowerCoefficientBasisPoints != 10000
 				|| empowerBonusPercent > 0 || damageSpecialtyPercent > 0)

@@ -84,7 +84,7 @@ protected:
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 1, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->addSpellToSpellbook(SpellID::LIGHTNING_BOLT);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
 		BattleUnitsChanged remove; remove.battleID = BattleID(0);
@@ -113,7 +113,7 @@ protected:
 	bool castArrow()
 	{
 		BattleAction action; action.actionType = EActionType::HERO_SPELL;
-		action.side = BattleSide::ATTACKER; action.spell = SpellID::MAGIC_ARROW; action.aimToUnit(dwarf);
+		action.side = BattleSide::ATTACKER; action.spell = SpellID::LIGHTNING_BOLT; action.aimToUnit(dwarf);
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
 };

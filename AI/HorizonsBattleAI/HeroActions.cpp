@@ -24,8 +24,8 @@
 #include "../../lib/spells/MirrorScales.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
-#include "../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
+#include "../../lib/spells/SecondarySpellHits.h"
 #include "../../lib/spells/effects/Effect.h"
 #include "../../lib/CCreatureHandler.h"
 
@@ -142,6 +142,9 @@ double affectedValue(const CPlayerBattleCallback & battle, const CStack & actor,
 		else if(weight > 0 && !unit->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(spell.getId())))
 			score += chance * horizonsCombat::armyValue(*unit) * weight * (friendly == spell.isPositive() ? 1 : -1);
 	}
+	if(const auto second = secondarySpellHits::forecast(mechanics, aim))
+		if(const auto * unit = battle.battleGetUnitByID(second->recipient))
+			score += horizonsCombat::healthValue(*unit, std::clamp<int64_t>(second->damage, 0, unit->getAvailableHealth()));
 	return score;
 }
 
@@ -224,10 +227,9 @@ double manaPrice(const CGHeroInstance & hero, int cost)
 }
 
 void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero,
-	const CStack & actor, const CSpell & spell, LazyOutlook & outlook, int charge, int sacrifice, bool massSlow)
+	const CStack & actor, const CSpell & spell, LazyOutlook & outlook, int sacrifice, bool massSlow)
 {
 	spells::BattleCast cast(&battle, &hero, spells::Mode::HERO, &spell);
-	cast.setOvercharge(charge);
 	cast.setShadowGiftSacrificePercent(sacrifice);
 	cast.setMassSlow(massSlow);
 	const auto mechanics = spell.battleMechanics(&cast);
@@ -244,7 +246,6 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 		action.actionType = EActionType::HERO_SPELL;
 		action.side = battle.battleGetMySide();
 		action.spell = spell.getId();
-		action.spellOvercharge = charge;
 		action.spellShadowGiftSacrificePercent = sacrifice;
 		action.spellMassSlow = massSlow;
 		action.setTarget(aim);
@@ -314,18 +315,12 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		if(spell->getJsonKey() == newHorizonsShadowGift::SPELL_ID && newHorizonsMagic::shadowGiftEnabled(rules, id))
 		{
 			for(const int tier : {10, 20, 30})
-				selectedVariant(result, battle, hero, actor, *spell, outlook, 0, tier, false);
+				selectedVariant(result, battle, hero, actor, *spell, outlook, tier, false);
 			continue;
-		}
-		if(id == SpellID::MAGIC_ARROW && newHorizonsMagic::magicArrowOverchargeEnabled(rules, id))
-		{
-			const int maxCharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, id, hero);
-			for(int charge = 1; charge <= maxCharge; ++charge)
-				selectedVariant(result, battle, hero, actor, *spell, outlook, charge, 0, false);
 		}
 		if(id == SpellID::SLOW && !newHorizonsMagic::hasDistinctMassSlow(rules) && !battle.battleWasTemporalFieldUsed(side)
 			&& hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField"))
-			selectedVariant(result, battle, hero, actor, *spell, outlook, 0, 0, true);
+			selectedVariant(result, battle, hero, actor, *spell, outlook, 0, true);
 		if(horizonsCombat::hasForecast(*spell))
 		{
 			if(hero.getManaAvailable() > 0 && spell->canBeCast(&battle, spells::Mode::HERO, &hero))

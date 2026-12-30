@@ -148,9 +148,6 @@ public:
 	virtual bool hasSpellcraftTargetSnapshot() const { return false; }
 	virtual std::optional<newHorizonsHeroes::SpellcraftCastContext> getSpellcraftContext() const { return std::nullopt; }
 	virtual std::optional<int32_t> getHerbalSurgeonRegenerationPercent() const { return std::nullopt; }
-	/// Additional mana selected for a spell-specific cast option.  The default
-	/// keeps old callers and non-Sorcery spells unchanged.
-	virtual OptionalValue getOvercharge() const { return std::nullopt; }
 	/// Reserved historical Cure selection metadata; current casts require NONE.
 	virtual SpellID getCureAffliction() const { return SpellID::NONE; }
 	virtual std::string getCurePhysicalAffliction() const { return {}; }
@@ -201,7 +198,6 @@ public:
 	std::optional<int32_t> getHerbalSurgeonRegenerationPercent() const override { return herbalSurgeonRegenerationPercent; }
 	/// One unboosted deterministic target pass precedes final numerical construction.
 	std::unique_ptr<Mechanics> mechanicsForTarget(const Target & target) const;
-	OptionalValue getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
 	std::string getCureProjectionKind() const override;
@@ -223,7 +219,6 @@ public:
 	void setEffectPower(Value value);
 	void setEffectDuration(Value value);
 	void setExactEffectDuration(Value value);
-	void setOvercharge(Value value);
 	void setCureAffliction(SpellID value);
 	void setCurePhysicalAffliction(std::string value);
 	/// Internal detached evaluation outcome, never a submitted action or accepted live cast option.
@@ -269,8 +264,6 @@ private:
 
 	///for Archangel-like casting
 	OptionalValue64 effectValue;
-	///Additional mana selected for a spell-specific cast option.
-	OptionalValue overcharge;
 	/// Reserved historical Cure source selection, retained for wire compatibility.
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
@@ -359,8 +352,6 @@ public:
 	{ throw std::logic_error("Custom mechanics cannot certify an Overflow projection outcome"); }
 	virtual const newHorizonsMetamagic::CastProfile * getMetamagicCastProfile() const { return nullptr; }
 	virtual int32_t getTargetAwareManaCost(const Target & target) const;
-	/// Captured optional Mana surcharge; mechanics without that cast input use zero.
-	virtual IBattleCast::Value getOvercharge() const { return 0; }
 	Target getHandOfFateCollateralPool(const battle::Unit * primary) const;
 	int64_t adjustMetamagicMagnitude(int64_t ordinary, const battle::Unit * recipient) const;
 	int32_t adjustMetamagicDuration(int32_t ordinary, const battle::Unit * recipient) const;
@@ -647,7 +638,6 @@ public:
 	IBattleCast::Value adjustEffectDuration(IBattleCast::Value baseDuration) const override;
 	int32_t getExtendSpellBonusRounds() const override { return extraDurationRounds; }
 	IBattleCast::Value64 getEffectValue() const override;
-	IBattleCast::Value getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
 	std::string getCureProjectionKind() const override;
@@ -759,10 +749,10 @@ private:
 
 	///raw damage/heal amount
 	IBattleCast::Value64 effectValue;
+	/// The value without the perk percentage, the part that a perk against a kind of target adds to.
+	std::optional<int64_t> effectValueWithoutPerks;
 	bool effectValueWasOverridden = false;
 	int32_t stormOfDaggersTargetCount = 0;
-	///Additional mana selected for a spell-specific cast option.
-	IBattleCast::Value overcharge = 0;
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
 	std::string cureProjectionKind;

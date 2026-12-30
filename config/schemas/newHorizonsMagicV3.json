@@ -318,7 +318,6 @@
 				},
 				"elementalTag": {"type": "string", "enum": ["fire", "water", "air", "earth"], "description": "Captured elemental association independent of Magic School and Orb damageElement. Omission is untagged."},
 				"elementalAreaDamage": {"type": "boolean", "enum": [true], "description": "Explicit elemental area-damage eligibility; chain and other multi-target spells are not automatically areas."},
-				"magicArrow": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Captured coefficient-based Arrow with nonlinear Overcharge prices; omission preserves historical percentage charging."},
 				"directDamage": {"$ref": "#/definitions/directDamage"},
 				"ignoreInterveningBarriers": {
 					"type": "boolean",

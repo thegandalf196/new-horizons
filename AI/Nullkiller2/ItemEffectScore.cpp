@@ -148,6 +148,7 @@ int32_t worth(const Bonus & bonus)
 		case BonusType::MELEE_BURN:
 			return bonus.val * 500;
 		case BonusType::SPELL_ARC:
+		case BonusType::SPELL_SECOND_TARGET:
 			return bonus.val * 60;
 		case BonusType::ROUND_CLEANSE:
 			return bonus.val * 5000;

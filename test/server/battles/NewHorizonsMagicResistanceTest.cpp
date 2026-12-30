@@ -297,7 +297,7 @@ TEST_F(NewHorizonsMagicResistanceTest, APrayingTargetKeepsItsPrayerChanceWithout
 
 TEST_F(MagicRejectionRollsRetiredTest, TheChanceIsNoneAndAHostileCastLandsWithoutADraw)
 {
-	prepareBattle(BattleSide::DEFENDER, SpellID::MAGIC_ARROW);
+	prepareBattle(BattleSide::DEFENDER, SpellID::LIGHTNING_BOLT);
 	ASSERT_NE(protectedStack, nullptr);
 	ASSERT_NE(auraStack, nullptr);
 	// The sources are still there as Magic Resistance (35 + 30 + the aura's 15,
@@ -314,14 +314,14 @@ TEST_F(MagicRejectionRollsRetiredTest, TheChanceIsNoneAndAHostileCastLandsWithou
 	ASSERT_EQ(protectedStack->valOfBonuses(BonusType::MAGIC_RESISTANCE), 100);
 	EXPECT_EQ(protectedStack->magicResistance(), 0);
 
-	// The seed whose first draws made the older rules reject the arrow.
+	// The seed whose first draws made the older rules reject the bolt.
 	ASSERT_TRUE(activateHeroActionSide(BattleSide::ATTACKER));
 	const auto resistSeed = seedForResistanceDraw(protectedStack, 0);
 	ASSERT_TRUE(resistSeed.has_value());
 	gameHandler->randomizer->setSeed(*resistSeed);
 	const auto untouched = randomizerBytes();
 	const auto healthBefore = protectedStack->getAvailableHealth();
-	ASSERT_TRUE(castHeroSpell(SpellID::MAGIC_ARROW, protectedStack));
+	ASSERT_TRUE(castHeroSpell(SpellID::LIGHTNING_BOLT, protectedStack));
 	EXPECT_LT(protectedStack->getAvailableHealth(), healthBefore);
 	EXPECT_EQ(randomizerBytes(), untouched) << "the cast drew nothing";
 }

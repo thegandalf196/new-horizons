@@ -40,34 +40,6 @@ TEST(NewHorizonsShadowGiftMechanicsTest, SharedTierFormulaAndNoFreeSacrifice)
 	EXPECT_THROW(getDamageBonusBasisPoints(15, 100, 10000), std::invalid_argument);
 }
 
-TEST(NewHorizonsMagicArrowActionTest, OverchargeRoundTripsOnlyOnTheNewProtocol)
-{
-	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = SpellID(SpellID::MAGIC_ARROW);
-	action.spellOvercharge = 4;
-
-	CMemorySerializer current;
-	current.oser.version = ESerializationVersion::CURRENT;
-	current.iser.version = ESerializationVersion::CURRENT;
-	ASSERT_NO_THROW(current.oser & action);
-	BattleAction restored;
-	ASSERT_NO_THROW(current.iser & restored);
-	EXPECT_EQ(restored.spellOvercharge, 4);
-
-	BattleAction zero = action;
-	zero.spellOvercharge = 0;
-	CMemorySerializer oldZero;
-	oldZero.oser.version = ESerializationVersion::NEW_HORIZONS_TARGETED_COMMANDS;
-	oldZero.iser.version = ESerializationVersion::NEW_HORIZONS_TARGETED_COMMANDS;
-	ASSERT_NO_THROW(oldZero.oser & zero);
-	BattleAction oldDecoded;
-	ASSERT_NO_THROW(oldZero.iser & oldDecoded);
-	EXPECT_EQ(oldDecoded.spellOvercharge, 0);
-}
-
 TEST(NewHorizonsMagicArrowActionTest, SelectiveDispelRoundTripsOnlyOnItsProtocol)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
