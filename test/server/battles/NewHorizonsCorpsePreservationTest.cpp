@@ -153,6 +153,7 @@ protected:
 
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->addSpellToSpellbook(SpellID::ICE_BOLT);
 		const auto disintegrate = spellById(DISINTEGRATE_SPELL);
 		ASSERT_NE(disintegrate, SpellID::NONE);
 		attackerSideHero->addSpellToSpellbook(disintegrate);
@@ -698,7 +699,7 @@ TEST_F(NewHorizonsCorpsePreservationTest, DeathLordSpecialPoolExcludesDisintegra
 TEST_F(NewHorizonsCorpsePreservationTest, PartialResurrectionConsumesNewestMixedCasualtiesFirst)
 {
 	prepareBattle(false, 100);
-	// The fixed 100 Health alone restores fewer than Magic Arrow kills.
+	// The fixed 100 Health alone restores fewer than Ice Bolt kills.
 	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(shoot(shooter, target));
 	ASSERT_EQ(battle()->getRound(), 1);
@@ -707,7 +708,7 @@ TEST_F(NewHorizonsCorpsePreservationTest, PartialResurrectionConsumesNewestMixed
 	EXPECT_EQ(target->acquireState()->getMagicalCasualties(), 0);
 
 	ASSERT_TRUE(advanceToActiveSideInRound(BattleSide::ATTACKER, 2));
-	ASSERT_TRUE(castHeroSpell(BattleSide::ATTACKER, SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(castHeroSpell(BattleSide::ATTACKER, SpellID::ICE_BOLT, target));
 	const int32_t magicalBeforeResurrection = target->acquireState()->getMagicalCasualties();
 	ASSERT_GT(magicalBeforeResurrection, 0);
 	const int32_t killedBeforeResurrection = target->getKilled();

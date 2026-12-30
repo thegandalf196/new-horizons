@@ -829,6 +829,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTenPointsOfH
 	forceRealHeroScale = true;
 	usePerks = true;
 	authoredRules = savedV3Formula();
+	selectedSpellKey = "core:lightningBolt"; // Magic Arrow ignores Magic Resistance.
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
 

@@ -308,7 +308,7 @@ TEST_F(NewHorizonsMagicPerkDescriptionTest, BlessDurationBonusesBenedictionAndSp
 TEST_F(NewHorizonsMagicDescriptionTest, DamageTextsStateTheSavedFormulaAtEveryRank)
 {
 	constexpr std::array<std::pair<const char *, const char *>, 10> expected{{
-		{"core:magicArrow", "20 + 20 x Spell Power"}, {"core:iceBolt", "45 + 20 x Spell Power"},
+		{"core:magicArrow", "27 + 12 x Spell Power"}, {"core:iceBolt", "45 + 20 x Spell Power"},
 		{"core:lightningBolt", "20 + 30 x Spell Power"}, {"core:fireball", "25 + 15 x Spell Power"},
 		{"core:frostRing", "55 + 20 x Spell Power"}, {"core:landMine", "60 + 20 x Spell Power"},
 		{"core:inferno", "70 + 25 x Spell Power"}, {"core:fireWall", "40 + 20 x Spell Power"},
