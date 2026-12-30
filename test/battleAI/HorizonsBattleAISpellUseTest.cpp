@@ -92,6 +92,16 @@ protected:
 		hostileInfantry = addStack(BattleSide::DEFENDER, swordsman, BattleHex(7, 5), 45);
 		hostileMarksmen = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(8, 6), 60);
 		beginCombat();
+		if(keepHeroRules)
+			leaveOnlyASpell();
+	}
+
+	/// These scenarios compare spells, so no stance or Order may compete with them.
+	void leaveOnlyASpell()
+	{
+		auto & allowances = battle()->getSide(BattleSide::ATTACKER).heroActionAllowances;
+		allowances.grants.clear();
+		allowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::SPELL, HeroActionAllowanceState::GrantSource::OTHER, battle()->getRound());
 	}
 
 	void decide(const CStack * unit)
@@ -302,10 +312,6 @@ TEST_F(HorizonsBattleAISpellUse, MassSorrowFollowsMassCurse)
 	// The same perk grants Mass Curse, the better of the two while nobody carries it.
 	for(auto * unit : {hostileInfantry, hostileMarksmen})
 		enchant(unit, "new-horizons:massCurse", BonusType::ALWAYS_MINIMUM_DAMAGE, 0);
-	// Only a spell is left to the hero, so that no Order competes with the two.
-	auto & allowances = battle()->getSide(BattleSide::ATTACKER).heroActionAllowances;
-	allowances.grants.clear();
-	allowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::SPELL, HeroActionAllowanceState::GrantSource::OTHER, battle()->getRound());
 	decide(infantry);
 	expectCast(spell);
 }
