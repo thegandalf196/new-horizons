@@ -705,6 +705,7 @@ set(test_SRCS
 		spells/NewHorizonsMagicSchemaTest.cpp
 		spells/NewHorizonsMagicV2RulesTest.cpp
 		spells/SpellPowerCompositionTest.cpp
+		spells/SpellDamageBonusesCombineTest.cpp
 		spells/NewHorizonsMagicV2SchemaTest.cpp
 		spells/NewHorizonsSpellAvailabilityTest.cpp
 		spells/NewHorizonsModCompatibilityTest.cpp
