@@ -1082,7 +1082,7 @@
 			}
 		},
 		"text": {
-			"description": "While equipped, the hero gains 15% of their own Attack and loses 10% of their own Defense; attributes from other items are not counted. The stance Press the Attack gives 10 points more damage."
+			"description": "While equipped, the hero has +2 Attack and -1 Defense. The stance Press the Attack gives 10 points more damage."
 		}
 	},
 	"core:targOfTheRampagingOgre": {

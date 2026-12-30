@@ -181,8 +181,8 @@ TEST_F(ReworkedSpellItemsTest, SwordOfJudgementHurtsUndeadAndInferno)
 TEST_F(ReworkedSpellItemsTest, GladiusServesPressTheAttack)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:titansGladius", ArtifactPosition::RIGHT_HAND));
-	EXPECT_EQ(gainedAttack(), 15);
-	EXPECT_EQ(gainedDefense(), -10);
+	EXPECT_EQ(gainedAttack(), 2);
+	EXPECT_EQ(gainedDefense(), -1);
 	EXPECT_EQ(attackerSideHero->valOfBonuses(BonusType::ORDER_DAMAGE, BonusSubtypeID(BonusCustomSubtype::orderPressTheAttack)), 10);
 }
 

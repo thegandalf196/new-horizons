@@ -383,6 +383,8 @@ TEST_F(StancesAndOrdersTest, TereksValuesAreShownAndAppliedWithTheSpecialtyPoint
 	const auto * theirs = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(76), 1000);
 	const int attack = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	const int defense = attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
+	ASSERT_EQ(attack, 6 + 2) << "a point of each attribute every 10 levels";
+	ASSERT_EQ(defense, 4 + 2);
 	first->movedThisRound = true;
 	const auto firstStrike = [&]
 	{

@@ -42,7 +42,6 @@ REVIEWED: dict[str, tuple[int, str]] = {
         2, "shows the hero's points to the player; the Soul Reliquary's gain is points too"),
     "client/battle/BattleHeroStatus.cpp": (3, "shows the hero's points to the player"),
     "client/battle/HeroInfoWindow.cpp": (4, "shows the hero's points to the player"),
-    "client/battle/NewHorizonsOrderPresentation.h": (2, "Orders' data is written per point"),
     "client/widgets/MiscWidgets.cpp": (8, "shows the hero's points to the player"),
     "client/windows/CExchangeWindow.cpp": (1, "shows the hero's points to the player"),
     "client/windows/ExchangeHeroPanel.cpp": (1, "shows the hero's points to the player"),
@@ -53,6 +52,7 @@ REVIEWED: dict[str, tuple[int, str]] = {
     "client/windows/KingdomHeroInfo.cpp": (1, "shows the hero's points to the player"),
     "client/windows/TentStatusPresentation.cpp": (1, "shows the points gained from souls"),
     "lib/BasicTypes.cpp": (1, "Defense of a creature, which has its own scale"),
+    "lib/battle/ConsecratedArms.cpp": (2, "Faith is counted from points"),
     "lib/battle/HeroCommandCoefficient.cpp": (2, "Orders' data is written per point"),
     "lib/battle/MetamagicDoubleCast.cpp": (3, "computes and adds up points for one cast; the callers rate the sum"),
     "lib/battle/NewHorizonsCartEffects.cpp": (

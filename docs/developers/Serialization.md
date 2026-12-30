@@ -11,6 +11,13 @@ Format 1227 appends the stance in force to each side of a battle (`SideInBattle:
 by `BattleInfo`) and the opening stance to each hero (`CGHeroInstance::openingStance`). It comes
 with ruleset 5 of the hero commands, which older saves do not carry.
 
+### Hero attributes on the small scale
+
+Format 1226 removed one number from the hero, the Spell Power counted by the former
+Battle-Tested specialty. Specialties that raise an attribute are computed from the hero's
+level (`PrimaryByLevel.h`) and nothing of them is saved. The captured hero rules hold version 4
+class profiles, whose attributes are about one twentieth of the earlier ones.
+
 ### The hero seed of a match
 
 Format 1226 also appends one number to `GameRandomizer`: the hero seed, fixed when the match begins.
