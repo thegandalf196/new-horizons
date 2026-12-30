@@ -17,7 +17,7 @@ purchaser palette or pixels enter the generator or exports.
 ## License and editable sources
 
 The new artwork, editable SVGs and `generate_icons.py` are dedicated under
-**CC0-1.0**: https://creativecommons.org/publicdomain/zero/1.0/legalcode .
+**CC0-1.0**: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>.
 To the extent possible under law, the creators waive copyright and related rights
 in these new assets. No rights in Heroes III artwork or user concept art are
 asserted or transferred by this dedication. VCMI product source retains its GPL.
