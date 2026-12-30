@@ -32,7 +32,8 @@ void CStackWindow::appendInnateAbilityCards(const CStack * stack,
 			hero = battle->battleGetOwnerHero(stack);
 	auto innateAbilities = newHorizonsCreatureAbilityHelp::translatedInnateAbilities(
 		creature->getJsonKey(), abilityRules,
-		stack && stack->alive() ? stack->summonRoundsRemaining : 0, hero && hero->getArmyCommandRules().has_value());
+		stack && stack->alive() ? stack->summonRoundsRemaining : 0, hero && hero->getArmyCommandRules().has_value(),
+		stack ? static_cast<const IBonusBearer *>(stack) : strategic);
 	if(stack)
 		if(const auto * battle = stack->getBattle())
 			if(auto help = newHorizonsCreatureAbilityHelp::demonicGateReinforcement(

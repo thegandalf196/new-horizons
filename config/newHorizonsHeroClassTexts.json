@@ -75,7 +75,7 @@
 	"new-horizons.championClass.scalelord.name": "Scalelord",
 	"new-horizons.championClass.scalelord.description": "On-hit abilities of creatures in the army trigger %chance%% more often.",
 	"new-horizons.championClass.fenwalker.name": "Fenwalker",
-	"new-horizons.championClass.fenwalker.description": "Each round, the %limit% most wounded living stacks in the army regain %health%% of their full Health. The fallen do not return.",
+	"new-horizons.championClass.fenwalker.description": "At the start of each round, the %limit% living stacks that lost the largest share of their Health regain %health%% of their full starting Health. Fallen creatures return.",
 	"new-horizons.championClass.hexweaver.name": "Hexweaver",
 	"new-horizons.championClass.hexweaver.description": "Harmful spells of the hero are %effect%% more effective.",
 	"new-horizons.championClass.riftwalker.name": "Riftwalker",

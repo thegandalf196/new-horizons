@@ -73,9 +73,9 @@ public:
 };
 
 double followUps(const CPlayerBattleCallback & battle, const CGHeroInstance & hero, LazyOutlook & outlook,
-	const spells::Mechanics & mechanics, const battle::Target & aim)
+	const spells::Mechanics & mechanics, const battle::Target & aim, const horizonsCombat::CastPrice & price)
 {
-	return horizonsCombat::gainsFromCasting(hero) ? horizonsCombat::castFollowUps(battle, hero, outlook.get(), mechanics, aim) : 0;
+	return horizonsCombat::gainsFromCasting(hero) ? horizonsCombat::castFollowUps(battle, hero, outlook.get(), mechanics, aim, price) : 0;
 }
 
 void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack & actor, const BattleAction & stackAction,
@@ -248,7 +248,7 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 		action.spellShadowGiftSacrificePercent = sacrifice;
 		action.spellMassSlow = massSlow;
 		action.setTarget(aim);
-		result.consider(std::move(action), benefit + followUps(battle, hero, outlook, *mechanics, aim) - manaPrice(hero, cost));
+		result.consider(std::move(action), benefit + followUps(battle, hero, outlook, *mechanics, aim, {benefit, cost}) - manaPrice(hero, cost));
 	};
 	if(massSlow)
 		consider({battle::Destination(BattleHex::INVALID)});
@@ -281,8 +281,8 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 		const int cost = mechanics->getTargetAwareManaCost(aim);
 		if(cost > hero.getManaAvailable())
 			continue;
-		const double benefit = horizonsCombat::spellForecast({battle, actor, &hero, spell, outlook.get(), *mechanics, aim, shown})
-			+ followUps(battle, hero, outlook, *mechanics, aim);
+		const double effect = horizonsCombat::spellForecast({battle, actor, &hero, spell, outlook.get(), *mechanics, aim, shown});
+		const double benefit = effect + followUps(battle, hero, outlook, *mechanics, aim, {effect, cost});
 		if(spell.getId() == SpellID(SpellID::FIRE_WALL) && aim.size() > 1)
 		{
 			// The action names one end of the line and its direction.
@@ -370,7 +370,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 						nearest = std::min(nearest, int(BattleHex::getDistance(aim.front().hexValue, enemy->getPosition())));
 				score *= 1.0 + 0.20 / std::max(nearest, 1);
 			}
-			score += followUps(battle, hero, outlook, *mechanics, aim) - manaPrice(hero, cost);
+			score += followUps(battle, hero, outlook, *mechanics, aim, {score, cost}) - manaPrice(hero, cost);
 			BattleAction action;
 			action.actionType = EActionType::HERO_SPELL;
 			action.stackNumber = -1;

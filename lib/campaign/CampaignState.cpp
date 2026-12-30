@@ -428,6 +428,7 @@ std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNo
 	hero->rebuildPreparedNativeRules();
 	hero->refreshMasteryBonuses();
 	hero->restoreChampionClass(node["championClass"].String());
+	hero->dropChampionClassBelowItsLevel();
 	hero->nodeHasChanged();
 	if (map)
 	{

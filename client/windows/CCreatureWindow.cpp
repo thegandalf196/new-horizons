@@ -76,6 +76,7 @@
 
 
 #include "CreatureUnitView.h"
+#include "../../lib/battle/CreatureAbilityChance.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 
 static ImagePath skillToFile(int skill, int level, bool selected)
@@ -827,7 +828,7 @@ void CStackWindow::initBonusesList()
 			return creatureBonusStatusPresentation::hydrasVitalityText(battleStack, *bonus);
 
 		if(!bonus->description.empty())
-			return bonus->description.toString(&GAME->translator());
+			return creatureAbilityChance::fillDescription(bonus->description.toString(&GAME->translator()), *bonus, *bonusSource);
 		else
 			return LIBRARY->getBth()->bonusToString(bonus, bonusSource);
 	};

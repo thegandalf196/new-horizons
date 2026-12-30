@@ -13,6 +13,9 @@
 
 namespace heroSpellDamage
 {
+namespace
+{
+/// The undead stack of the side that lost the most Health, with the Health it misses; null when none lost any.
 const battle::Unit * mostWoundedUndead(const CBattleInfoCallback & battle, BattleSide side, int64_t & missing)
 {
 	const battle::Unit * result = nullptr;
@@ -30,15 +33,10 @@ const battle::Unit * mostWoundedUndead(const CBattleInfoCallback & battle, Battl
 	return result;
 }
 
-namespace
+void mendUndead(const nativeEvents::Context & context, const FollowUp & followUp)
 {
-void mendUndead(const nativeEvents::Context & context, BattleSide side, int64_t health)
-{
-	int64_t missing = 0;
-	const auto * unit = health > 0 ? mostWoundedUndead(context.battle, side, missing) : nullptr;
-	if(!unit)
-		return;
-	const auto [healed, raised] = nativeEvents::heal(context, *unit, std::min(health, missing), EHealLevel::RESURRECT, EHealPower::PERMANENT);
+	const auto * unit = followUp.mended;
+	const auto [healed, raised] = nativeEvents::heal(context, *unit, followUp.mendedHealth, EHealLevel::RESURRECT, EHealPower::PERMANENT);
 	if(healed <= 0 || !context.server.describeChanges())
 		return;
 	BattleLogMessage message;
@@ -53,23 +51,42 @@ void mendUndead(const nativeEvents::Context & context, BattleSide side, int64_t 
 	context.server.apply(message);
 }
 
-/// One mark holds until the round ends; a second hit in the same round adds nothing.
-void openWounds(const nativeEvents::Context & context, PlayerColor owner, int percent, std::span<const BattleStackAttacked> injuries)
+void openWound(const nativeEvents::Context & context, PlayerColor owner, const battle::Unit & unit, int percent)
 {
-	for(const auto & injury : injuries)
-	{
-		const auto * unit = context.battle.battleGetUnitByID(injury.stackAttacked);
-		if(injury.damageAmount <= 0 || percent <= 0 || !unit || !unit->alive() || unit->isGhost()
-			|| context.battle.battleGetOwner(unit) == owner || unit->hasBonusOfType(BonusType::SPELL_WOUND))
-			continue;
-		Bonus wound(BonusDuration::N_TURNS, BonusType::SPELL_WOUND, BonusSource::OTHER, percent, BonusSourceID());
-		wound.turnsRemain = 1;
-		wound.spellCasterOwner = owner;
-		wound.description.appendTextID("new-horizons.championClass.primalist.wound");
-		wound.description.replaceNumber(percent);
-		nativeEvents::addBonus(context, *unit, wound, false);
-	}
+	Bonus wound(BonusDuration::N_TURNS, BonusType::SPELL_WOUND, BonusSource::OTHER, percent, BonusSourceID());
+	wound.turnsRemain = 1;
+	wound.spellCasterOwner = owner;
+	wound.description.appendTextID("new-horizons.championClass.primalist.wound");
+	wound.description.replaceNumber(percent);
+	nativeEvents::addBonus(context, unit, wound, false);
 }
+}
+
+FollowUp plan(const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero, std::span<const Hit> hits)
+{
+	FollowUp result;
+	int64_t dealt = 0;
+	for(const auto & hit : hits)
+		if(hit.unit->unitSide() != side)
+			dealt += std::max<int64_t>(0, hit.damage);
+	if(dealt <= 0)
+		return result;
+	if(const int64_t health = dealt * hero.valOfBonuses(BonusType::SPELL_DAMAGE_MENDS_UNDEAD) / 100; health > 0)
+	{
+		int64_t missing = 0;
+		result.mended = mostWoundedUndead(battle, side, missing);
+		result.mendedHealth = std::min(health, missing);
+	}
+	result.woundPercent = hero.valOfBonuses(BonusType::SPELL_OPENS_WOUNDS);
+	if(result.woundPercent <= 0)
+		return result;
+	// One mark holds until the round ends; a second hit in the same round adds nothing.
+	const auto owner = battle.sideToPlayer(side);
+	for(const auto & hit : hits)
+		if(hit.damage > 0 && hit.survives && !hit.unit->isGhost() && battle.battleGetOwner(hit.unit) != owner
+			&& !hit.unit->hasBonusOfType(BonusType::SPELL_WOUND) && !vstd::contains(result.wounded, hit.unit))
+			result.wounded.push_back(hit.unit);
+	return result;
 }
 
 void followUp(ServerCallback & server, const CBattleInfoCallback & battle, BattleSide side, std::span<const BattleStackAttacked> injuries)
@@ -77,18 +94,17 @@ void followUp(ServerCallback & server, const CBattleInfoCallback & battle, Battl
 	const auto * hero = battle.battleGetFightingHero(side);
 	if(!hero)
 		return;
-	int64_t dealt = 0;
+	std::vector<Hit> hits;
 	for(const auto & injury : injuries)
-		if(const auto * unit = battle.battleGetUnitByID(injury.stackAttacked); unit && unit->unitSide() != side)
-			dealt += std::max<int64_t>(0, injury.damageAmount);
-	if(dealt <= 0)
-		return;
+		if(const auto * unit = battle.battleGetUnitByID(injury.stackAttacked))
+			hits.push_back({unit, injury.damageAmount, unit->alive()});
+	const auto result = plan(battle, side, *hero, hits);
 	static const JsonNode parameters;
 	static const CombatEventPayload payload;
 	const nativeEvents::Context context{server, battle, nullptr, nullptr, parameters, payload};
-	if(hero->hasBonusOfType(BonusType::SPELL_DAMAGE_MENDS_UNDEAD))
-		mendUndead(context, side, dealt * hero->valOfBonuses(BonusType::SPELL_DAMAGE_MENDS_UNDEAD) / 100);
-	if(hero->hasBonusOfType(BonusType::SPELL_OPENS_WOUNDS))
-		openWounds(context, battle.sideToPlayer(side), hero->valOfBonuses(BonusType::SPELL_OPENS_WOUNDS), injuries);
+	if(result.mended)
+		mendUndead(context, result);
+	for(const auto * unit : result.wounded)
+		openWound(context, battle.sideToPlayer(side), *unit, result.woundPercent);
 }
 }

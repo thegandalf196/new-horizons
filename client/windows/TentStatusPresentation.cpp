@@ -5,6 +5,7 @@
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
+#include "../../lib/battle/CreatureAbilityChance.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/NewHorizonsCartEffects.h"
@@ -71,13 +72,19 @@ std::string tonicText(const battle::TentRiderState & tonic)
 	return "Tonic " + formatBasisPoints(tonic.tonicBasisPoints) + " · up to " + std::to_string(tonic.tonicCapHP) + " HP";
 }
 
+/// The hero or the creature whose bonuses raise the chance.
+std::string chanceText(const IBonusBearer * bearer, int basisPoints)
+{
+	return formatBasisPoints(bearer ? creatureAbilityChance::effectiveBasisPoints(*bearer, basisPoints) : basisPoints);
+}
+
 std::string cartSummary(const CBattleInfoCallback & battle, const CGHeroInstance * hero, BattleSide side, FactionID faction, int siege)
 {
 	using namespace newHorizonsCartEffects;
 	if(faction == FactionID::CASTLE)
 		return "Allies +" + std::to_string(wagonSpeed(siege)) + " Speed & Initiative (once)";
 	if(faction == FactionID::RAMPART)
-		return "Elves ignore 50% Def · " + formatBasisPoints(forceArrowChanceBasisPoints(siege)) + " push & stun";
+		return "Elves ignore 50% Def · " + chanceText(hero, forceArrowChanceBasisPoints(siege)) + " push & stun";
 	if(faction == FactionID::TOWER)
 		return "Mages shred " + formatBasisPoints(capacitorShredBasisPoints(siege)) + " Magic Res per shot";
 	if(faction == FactionID::INFERNO)
@@ -92,7 +99,7 @@ std::string cartSummary(const CBattleInfoCallback & battle, const CGHeroInstance
 			: "Enemy kills grant +SP (cap +" + capPct + ")";
 	}
 	if(faction == FactionID::DUNGEON)
-		return "Medusae ranged gaze · " + formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " petrify";
+		return "Medusae ranged gaze · " + chanceText(hero, obeliskGazeChanceBasisPoints(siege)) + " petrify";
 	if(faction == FactionID::STRONGHOLD)
 		return "Allies +Attack each round (rd 5: +" + std::to_string(drumAttack(siege, 5)) + ")";
 	if(faction == FactionID::FORTRESS)
@@ -108,13 +115,13 @@ std::optional<std::string> cartBenefitSummary(const CBattleInfoCallback & battle
 	if(faction == FactionID::CASTLE)
 		return "Royal Supply Wagon: +" + std::to_string(wagonSpeed(siege)) + " Speed & Initiative";
 	if(faction == FactionID::RAMPART && quiverShooter(unit))
-		return "Force Arrow: ignore 50% Def · " + formatBasisPoints(forceArrowChanceBasisPoints(siege)) + " push & stun";
+		return "Force Arrow: ignore 50% Def · " + chanceText(&unit, forceArrowChanceBasisPoints(siege)) + " push & stun";
 	if(faction == FactionID::TOWER && capacitorShooter(unit))
 		return "Arcane Capacitor: shots shred " + formatBasisPoints(capacitorShredBasisPoints(siege)) + " Magic Res";
 	if(faction == FactionID::INFERNO && hellforgeShooter(unit))
 		return "Hellforge: shots ignite hex (" + formatBasisPoints(hellforgeBasisPoints(siege)) + " Fire burn)";
 	if(faction == FactionID::DUNGEON && obeliskShooter(unit))
-		return "Umbral Gaze: ranged, no range penalty, " + formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " petrify";
+		return "Umbral Gaze: ranged, no range penalty, " + chanceText(&unit, obeliskGazeChanceBasisPoints(siege)) + " petrify";
 	if(faction == FactionID::STRONGHOLD)
 	{
 		const int round = std::max(0, battle.battleGetRound());

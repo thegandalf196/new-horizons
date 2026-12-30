@@ -262,7 +262,7 @@ class ConfluxFaerieAndNexusDataTest(unittest.TestCase):
         self.assertEqual(abilities['noRetaliation'], {'type': 'BLOCKS_RETALIATION'})
         self.assertEqual(abilities['faerieDust'], {
             'type': 'SPELL_AFTER_ATTACK', 'subtype': 'core:blind', 'val': 20, 'addInfo': [3, 0],
-            'description': '{Faerie Dust}\nEach attack has a 20% chance to Blind the target for 1 round.'})
+            'description': '{Faerie Dust}\nEach attack has a ${val}% chance to Blind the target for 1 round.'})
         self.assertEqual(abilities['faerieDustDuration'], {'type': 'CREATURE_ENCHANT_POWER', 'val': 1})
         self.assertEqual(load('config/newHorizonsCreatureCategories.json')['creatures']['new-horizons:faerie'], 'core')
         self.assertEqual(load('config/newHorizonsCapabilities.json')['leadership']['creatureRequirements']['new-horizons:faerie'], 45)

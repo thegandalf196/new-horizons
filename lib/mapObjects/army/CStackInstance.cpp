@@ -14,6 +14,7 @@
 #include "../CGHeroInstance.h"
 #include "../NewHorizonsGlyphsOfFear.h"
 #include "../CGTownInstance.h"
+#include "../../battle/CreatureAbilityChance.h"
 #include "../../battle/NewHorizonsDiscipline.h"
 #include "../../pathfinder/NewHorizonsMarchLeft.h"
 
@@ -184,7 +185,7 @@ void CStackInstance::setCount(TQuantity newCount)
 std::string CStackInstance::bonusToString(const std::shared_ptr<Bonus> & bonus) const
 {
 	if(!bonus->description.empty())
-		return bonus->description.toString(LIBRARY->staticTexts());
+		return creatureAbilityChance::fillDescription(bonus->description.toString(LIBRARY->staticTexts()), *bonus, *this);
 	else
 		return LIBRARY->getBth()->bonusToString(bonus, this);
 }

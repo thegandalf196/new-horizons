@@ -1,12 +1,12 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleHeroTitle.h"
+#include "HeroInfoWindow.h"
 
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../gui/TextAlignment.h"
 #include "../render/Colors.h"
-#include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
@@ -14,13 +14,12 @@
 
 namespace
 {
-/// Inside the frame of the hero panel, wider than the portrait: the longest class names need it.
-const Rect TITLE_PLATE(4, 47, 70, 23);
-const Rect PORTRAIT_AND_PLATE(4, 6, 70, 64);
-const ColorRGBA TITLE_PLATE_FILL(0, 0, 0, 170);
-const ColorRGBA TITLE_PLATE_FRAME(123, 97, 57);
+constexpr int HERO_PANEL_MIDDLE = 39;
+constexpr int TITLE_TEXT_WIDTH = 68;
+/// Level and class have a line each: most class names leave no room for the level beside them.
+const Rect PORTRAIT_AND_TITLE(4, 6, 70, HeroInfoPanelLayout::titleTop + HeroInfoPanelLayout::titleHeight - 6);
 
-std::string levelText(const char * textID, const InfoAboutHero & hero)
+std::string battleHeroTitleText(const char * textID, const InfoAboutHero & hero)
 {
 	MetaString text;
 	text.appendTextID(textID);
@@ -34,16 +33,18 @@ BattleHeroTitle::BattleHeroTitle(const InfoAboutHero & hero)
 	: CIntObject(0)
 {
 	OBJECT_CONSTRUCTION;
-	plate = std::make_shared<TransparentFilledRectangle>(TITLE_PLATE, TITLE_PLATE_FILL, TITLE_PLATE_FRAME);
-	const int middle = TITLE_PLATE.x + TITLE_PLATE.w / 2;
-	labels.push_back(std::make_shared<CLabel>(middle, TITLE_PLATE.y + 6, EFonts::FONT_TINY, ETextAlignment::CENTER, Colors::WHITE,
-		levelText("new-horizons.championClass.battle.level", hero), TITLE_PLATE.w - 4));
-	labels.push_back(std::make_shared<CLabel>(middle, TITLE_PLATE.y + 16, EFonts::FONT_TINY, ETextAlignment::CENTER, Colors::YELLOW,
-		GAME->translator().translate(hero.details->classNameTextID), TITLE_PLATE.w - 4));
+	const auto line = [this](int number, const ColorRGBA & color, const std::string & text)
+	{
+		labels.push_back(std::make_shared<CLabel>(HERO_PANEL_MIDDLE,
+			HeroInfoPanelLayout::titleTop + number * HeroInfoPanelLayout::titleLineHeight + HeroInfoPanelLayout::titleLineHeight / 2,
+			EFonts::FONT_TINY, ETextAlignment::CENTER, color, text, TITLE_TEXT_WIDTH));
+	};
+	line(0, Colors::WHITE, battleHeroTitleText("new-horizons.championClass.battle.level", hero));
+	line(1, Colors::YELLOW, GAME->translator().translate(hero.details->classNameTextID));
 
-	const auto title = levelText("new-horizons.championClass.battle.title", hero);
+	const auto title = battleHeroTitleText("new-horizons.championClass.battle.title", hero);
 	auto help = "{" + title + "}";
 	if(!hero.details->championPassive.empty())
 		help += "\n\n" + hero.details->championPassive.toString(&GAME->translator());
-	area = std::make_shared<LRClickableAreaWText>(PORTRAIT_AND_PLATE, title, help);
+	area = std::make_shared<LRClickableAreaWText>(PORTRAIT_AND_TITLE, title, help);
 }

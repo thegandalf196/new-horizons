@@ -12,6 +12,7 @@
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/BattleInfo.h"
+#include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/callback/AIFactory.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/callback/CBattleGameInterface.h"
@@ -260,9 +261,10 @@ TEST_F(HorizonsBattleAISpellUse, WhatAChampionClassGainsFromASpellCounts)
 	lineUp();
 	auto * undead = addStack(BattleSide::ATTACKER, creatureByName("core:skeleton"), BattleHex(2, 3), 50);
 	const auto & spell = *learn("core:magicArrow").toSpell();
-	const auto gain = [&](BonusType type, int value)
+	const auto gain = [&](BonusType type, int value, double benefit = 0, int most = 0)
 	{
 		const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, BonusSourceID());
+		bonus->parameters = std::make_shared<BonusParameters>(most);
 		attackerSideHero->addNewBonus(bonus);
 		battle()->nodeHasChanged();
 		EXPECT_TRUE(horizonsCombat::gainsFromCasting(*attackerSideHero));
@@ -270,7 +272,8 @@ TEST_F(HorizonsBattleAISpellUse, WhatAChampionClassGainsFromASpellCounts)
 		const horizonsCombat::RoundOutlook outlook(view, *infantry);
 		spells::BattleCast cast(&view, attackerSideHero, spells::Mode::HERO, &spell);
 		const auto mechanics = spell.battleMechanics(&cast);
-		const double result = horizonsCombat::castFollowUps(view, *attackerSideHero, outlook, *mechanics, {battle::Destination(hostileInfantry)});
+		const double result = horizonsCombat::castFollowUps(view, *attackerSideHero, outlook, *mechanics,
+			{battle::Destination(hostileInfantry)}, {benefit, 5});
 		attackerSideHero->removeBonus(bonus);
 		battle()->nodeHasChanged();
 		return result;
@@ -282,6 +285,47 @@ TEST_F(HorizonsBattleAISpellUse, WhatAChampionClassGainsFromASpellCounts)
 	int64_t wound = 100;
 	undead->damage(wound);
 	EXPECT_GT(gain(BonusType::SPELL_DAMAGE_MENDS_UNDEAD, 50), 0);
+
+	const auto ramp = [&](double benefit) { return gain(BonusType::SPELL_STREAK_EFFECTIVENESS, 5, benefit, 50); };
+	const double early = ramp(1000);
+	EXPECT_GT(early, 0) << "a cast makes the later ones stronger";
+	EXPECT_LT(early, 1000 * 0.05 * 10) << "at most one step for each of ten rounds";
+	EXPECT_DOUBLE_EQ(ramp(-10), 0);
+	auto & casts = battle()->getSide(BattleSide::ATTACKER).wisdomCombatState;
+	for(int cast = 0; cast < 9; ++cast)
+	{
+		casts.recordCompletedCast(SpellID::BLESS, battle()->getRound());
+		casts.recordOwnActionCast(battle()->getRound());
+	}
+	EXPECT_GT(ramp(1000), 0);
+	EXPECT_LT(ramp(1000), early) << "one step is left";
+	casts.recordCompletedCast(SpellID::BLESS, battle()->getRound());
+	casts.recordOwnActionCast(battle()->getRound());
+	EXPECT_DOUBLE_EQ(ramp(1000), 0) << "the limit is reached";
+}
+
+TEST_F(HorizonsBattleAISpellUse, AHealingSpellIsWorthLessWhereTheNextRoundHealsAnyway)
+{
+	lineUp();
+	const auto & cure = *learn("core:cure").toSpell();
+	const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::WOUNDED_STACKS_MENDING, BonusSource::OTHER, 3, BonusSourceID());
+	bonus->parameters = std::make_shared<BonusParameters>(3);
+	attackerSideHero->addNewBonus(bonus);
+	battle()->nodeHasChanged();
+	int64_t wound = 10;
+	infantry->damage(wound);
+	const auto value = [&](const CStack * aim)
+	{
+		const CPlayerBattleCallback view(battle(), PlayerColor(0));
+		const horizonsCombat::RoundOutlook outlook(view, *infantry);
+		spells::BattleCast cast(&view, attackerSideHero, spells::Mode::HERO, &cure);
+		return horizonsCombat::castFollowUps(view, *attackerSideHero, outlook, *cure.battleMechanics(&cast), {battle::Destination(aim)}, {100, 5});
+	};
+	EXPECT_LT(value(infantry), 0);
+	EXPECT_DOUBLE_EQ(value(marksmen), 0) << "it has no wound";
+	wound = infantry->getMaxHealth() * 30;
+	infantry->damage(wound);
+	EXPECT_DOUBLE_EQ(value(infantry), 0) << "it needs both";
 }
 
 TEST_F(HorizonsBattleAISpellUse, HolyArmorIsWorthItsManaAgainstAHostileHero)

@@ -23,7 +23,7 @@ DLL_LINKAGE void validateRules(const JsonNode & rules, int version);
 DLL_LINKAGE bool enabled(const JsonNode & rules);
 DLL_LINKAGE int chancePercent(const JsonNode & rules);
 /// With what the attacker adds to the chances of its abilities.
-DLL_LINKAGE int chancePercent(const JsonNode & rules, const battle::Unit & attacker);
+DLL_LINKAGE int chancePercent(const JsonNode & rules, const IBonusBearer & attacker);
 DLL_LINKAGE int shatterBonusPercent(const JsonNode & rules);
 /// Static creature/policy/body role; independent of current life/Frozen state.
 DLL_LINKAGE bool hasFreezingTouchRole(const battle::Unit & unit, const JsonNode & rules);

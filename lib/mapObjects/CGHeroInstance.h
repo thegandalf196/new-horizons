@@ -376,6 +376,8 @@ public:
 	/// Scenario transfer: takes over an earlier choice, or none.
 	void restoreChampionClass(const std::string & id);
 	void validateChampionClass() const;
+	/// A hero whose level was set back below the champion level chooses again when it reaches that level.
+	void dropChampionClassBelowItsLevel();
 	/// Worn items, without the spellbook and war machines. A combined item counts as the number of its parts.
 	int wornItemCount() const;
 	JsonNode choicesToJson() const;

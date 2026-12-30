@@ -349,6 +349,13 @@ void CGHeroInstance::validateChampionClass() const
 		throw std::runtime_error("Unknown champion class " + championClass);
 }
 
+void CGHeroInstance::dropChampionClassBelowItsLevel()
+{
+	const auto * rules = getChampionClassRules();
+	if(!championClass.empty() && rules && static_cast<int>(level) < rules->level)
+		restoreChampionClass({});
+}
+
 JsonNode CGHeroInstance::choicesToJson() const
 {
 	auto node = choices.toJson();

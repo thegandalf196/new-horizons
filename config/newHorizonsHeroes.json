@@ -1337,7 +1337,7 @@
 					"bonuses": {
 						"health": {
 							"type": "WOUNDED_STACKS_MENDING",
-							"val": 5,
+							"val": 3,
 							"addInfo": 3
 						}
 					}

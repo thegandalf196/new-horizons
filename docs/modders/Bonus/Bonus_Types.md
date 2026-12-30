@@ -947,9 +947,9 @@ Creatures that the spells of the affected hero summon have more Health. Their nu
 
 ### WOUNDED_STACKS_MENDING
 
-At the start of each round the most wounded living stacks of the affected hero recover Health. The first creature of the stack heals; the fallen do not return
+At the start of each round the living stacks of the affected hero that lost the largest share of their starting Health recover Health. Fallen creatures return, up to the number at the start of the battle. A destroyed stack does not return, and a summoned stack only heals its wounds
 
-- val: share of the full Health of the stack, in percent
+- val: share of the starting Health of the stack (number of creatures at the start of the battle × Health), in percent
 - addInfo: number of stacks
 
 ### CREATURE_WEEKLY_GROWTH
@@ -985,7 +985,7 @@ A share of the damage that the spells of the affected hero deal to enemies retur
 
 ### SPELL_STREAK_EFFECTIVENESS
 
-Each spell that the affected hero casts makes the later spells of the same battle more effective
+Each spell that the affected hero casts makes the later spells of the same battle more effective. Both spells of a Double Cast count; a spell that comes by itself, such as the one of Divine Mandate, does not
 
 - val: additional effectiveness for each spell cast before, in percent
 - addInfo: the most that all spells together add, in percent
@@ -1005,7 +1005,7 @@ Each attack or retaliation of the affected stack that kills at least one enemy c
 
 ### CAST_ROUND_DAMAGE
 
-The affected creature deals more damage from the moment its hero casts a spell until the end of that round
+The affected creature deals more damage from the moment its hero casts a spell until the end of that round. A spell that comes by itself, such as the one of Divine Mandate, does not count
 
 - val: additional damage in percent
 

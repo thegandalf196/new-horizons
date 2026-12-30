@@ -15,6 +15,8 @@
 #include "../../../lib/gameState/InfoAboutArmy.h"
 #include "../../../lib/gameState/TavernHeroesPool.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/texts/CGeneralTextHandler.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/mapObjects/CGTownInstance.h"
@@ -546,6 +548,22 @@ protected:
 		}
 		return nullptr;
 	}
+	/// The first player hires a hero that lies in the pool, in its only town.
+	const CGHeroInstance * hire(HeroTypeID type)
+	{
+		SetAvailableHero offer;
+		offer.player = OWNER;
+		offer.slotID = TavernHeroSlot::NATIVE;
+		offer.roleID = TavernSlotRole::SINGLE_UNIT;
+		offer.hid = type;
+		offer.replenishPoints = false;
+		offer.army.setCreature(SlotID(0), CreatureID(0), 1);
+		gameHandler->sendAndApply(offer);
+		gameHandler->giveResource(OWNER, EGameResID::GOLD, 100000);
+		const auto * town = gameState()->getPlayerState(OWNER)->getTowns().front();
+		EXPECT_TRUE(gameHandler->heroPool->hireHero(town->id, type, OWNER, HeroTypeID::NONE));
+		return town->getVisitingHero();
+	}
 	static std::string shown(const CGHeroInstance * who) { return LIBRARY->generaltexth->translate(who->getClassNameTextID()); }
 };
 }
@@ -621,6 +639,33 @@ TEST_F(ChampionClassChoiceTest, IsCarriedToTheNextScenarioWithItsPassive)
 	EXPECT_EQ(transferred->getBonuses(Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS))->size(), 1u);
 }
 
+TEST_F(ChampionClassChoiceTest, IsAskedAgainWhenTheNextScenarioSetsTheLevelBack)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto rows = Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS);
+	const auto freshCommand = CampaignState().crossoverSerialize(hero)["commandProgression"];
+	gainLevels(*gameHandler, hero, 14);
+	ASSERT_TRUE(answerChoice(*gameHandler, nextChampionChoice(*gameHandler, hero), 1));
+	while(const auto choice = openChoice(hero))
+		ASSERT_TRUE(answerChoice(*gameHandler, choice, *ordinaryLevelUpReply(*choice, *gameState())));
+	hero->dropChampionClassBelowItsLevel();
+	ASSERT_TRUE(hero->getChampionClass()) << "a hero who keeps the level keeps the class";
+
+	// A scenario that takes the experience away: the next one derives the level from what is left.
+	CampaignState campaign;
+	auto record = campaign.crossoverSerialize(hero);
+	record["experience"].Integer() = 50;
+	record["commandProgression"] = freshCommand;
+	const auto transferred = campaign.crossoverDeserialize(record, &gameState()->getMap());
+	ASSERT_TRUE(transferred);
+	ASSERT_LT(transferred->level, 15);
+	EXPECT_FALSE(transferred->getChampionClass());
+	EXPECT_TRUE(transferred->getBonuses(rows)->empty());
+	EXPECT_FALSE(transferred->canChooseChampionClass());
+	transferred->exp = LIBRARY->heroh->reqExp(15);
+	EXPECT_TRUE(transferred->canChooseChampionClass()) << "asked again at the champion level";
+}
+
 TEST_F(ChampionClassChoiceTest, OnlyABattleShowsAnotherHerosLevelClassAndPassive)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
@@ -658,17 +703,208 @@ TEST_F(ChampionClassChoiceTest, AHeroPlacedAboveTheLevelChoosesOnTheFirstTurn)
 	EXPECT_EQ(shown(placed), "Marshal");
 }
 
-TEST_F(ChampionClassChoiceTest, TheComputerPrefersTheClassThatHelpsAndNamesOneForEveryHero)
+TEST_F(ChampionClassChoiceTest, NobodyElseAnswersForTheHero)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	EXPECT_EQ(championClassAI::choose(*hero), 1) << "the Paladin's Health is worth something, a passive that is not built is not";
+	gainLevels(*gameHandler, hero, 14);
+	const auto choice = nextChampionChoice(*gameHandler, hero);
+	ASSERT_TRUE(choice);
+	auto reply = choiceReply(*choice, 1);
+	reply.player = OTHER;
+	EXPECT_FALSE(gameHandler->heroChoiceReply(reply));
+	EXPECT_FALSE(hero->getChampionClass());
+	ASSERT_TRUE(openChoice(hero));
+	EXPECT_EQ(openChoice(hero)->queryID, choice->queryID);
+	EXPECT_TRUE(answerChoice(*gameHandler, choice, 1));
+}
+
+TEST_F(ChampionClassChoiceTest, AnAnswerDuringABattleCountsWhenTheBattleEnds)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 14);
+	const auto choice = nextChampionChoice(*gameHandler, hero);
+	ASSERT_TRUE(choice);
+	ASSERT_NO_FATAL_FAILURE(openBattle());
+	EXPECT_TRUE(send(*gameHandler, choiceReply(*choice, 1)));
+	EXPECT_FALSE(hero->getChampionClass()) << "a fighting hero does not change";
+	ASSERT_TRUE(hero->getChoices().current->answer);
+	const auto rows = Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS);
+	EXPECT_TRUE(hero->getBonuses(rows)->empty());
+
+	gameHandler->battles->cheatBattleVictory(OWNER);
+	ASSERT_NO_FATAL_FAILURE(leaveResults(0));
+	ASSERT_EQ(gameState()->getBattle(OWNER), nullptr);
+	ASSERT_TRUE(hero->getChampionClass());
+	EXPECT_EQ(hero->getChampionClass()->id, PALADIN);
+	EXPECT_EQ(hero->getBonuses(rows)->size(), 1u);
+	EXPECT_EQ(counting.refused, 0);
+}
+
+TEST_F(ChampionClassChoiceTest, IsAskedOnceWhenOneGainPassesTheLevel)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	gainLevels(*gameHandler, hero, 13);
+	ASSERT_FALSE(nextChampionChoice(*gameHandler, hero));
+	ASSERT_EQ(hero->level, 14);
+	gainLevels(*gameHandler, hero, 2);
+	ASSERT_EQ(hero->level, 16);
+	const int ranks = skillRanks(*hero);
+	const auto choice = nextChampionChoice(*gameHandler, hero);
+	ASSERT_TRUE(choice);
+	ASSERT_TRUE(answerChoice(*gameHandler, choice, 0));
+	EXPECT_EQ(hero->getChampionClass()->id, MARSHAL);
+	EXPECT_FALSE(nextChampionChoice(*gameHandler, hero)) << "once, not for each level";
+	EXPECT_TRUE(hero->getChoices().empty());
+	EXPECT_GE(skillRanks(*hero), ranks + 2) << "both levels gave their Skill or perk";
+}
+
+TEST_F(ChampionClassChoiceTest, ALostOrDismissedHeroIsAskedByTheNextOwner)
+{
+	for(const bool dismissed : {false, true})
+	{
+		SCOPED_TRACE(dismissed ? "dismissed" : "defeated");
+		ASSERT_NO_FATAL_FAILURE(prepare([](TinyH3M::TinyH3MBuilder & map)
+		{
+			map.town({20, 20, 0}, FactionID::CASTLE, OWNER).town({25, 25, 0}, FactionID::TOWER, OTHER);
+		}));
+		gainLevels(*gameHandler, defenderSideHero, 14);
+		const auto choice = nextChampionChoice(*gameHandler, defenderSideHero);
+		ASSERT_TRUE(choice);
+		const auto type = defenderSideHero->getHeroTypeID();
+		const auto late = choiceReply(*choice, 0);
+		if(dismissed)
+			ASSERT_TRUE(gameHandler->removeObject(defenderSideHero, OTHER));
+		else
+		{
+			ASSERT_NO_FATAL_FAILURE(openBattle());
+			gameHandler->battles->cheatBattleVictory(OWNER);
+			ASSERT_NO_FATAL_FAILURE(leaveResults(0));
+		}
+		ASSERT_EQ(gameState()->getHero(late.hero), nullptr);
+		EXPECT_FALSE(gameHandler->heroChoiceReply(late)) << "nobody answers for a hero that is gone";
+
+		const auto * hired = hire(type);
+		ASSERT_TRUE(hired);
+		EXPECT_FALSE(hired->getChampionClass());
+		const auto again = nextChampionChoice(*gameHandler, hired);
+		ASSERT_TRUE(again);
+		EXPECT_NE(again->queryID, choice->queryID);
+		ASSERT_TRUE(answerChoice(*gameHandler, again, 1));
+		EXPECT_TRUE(hired->getChampionClass());
+	}
+}
+
+TEST_F(ChampionClassChoiceTest, AHeroOfHighLevelFromATavernOrAPrisonIsAsked)
+{
+	for(const bool prison : {false, true})
+	{
+		SCOPED_TRACE(prison ? "prison" : "tavern");
+		ASSERT_NO_FATAL_FAILURE(prepare([](TinyH3M::TinyH3MBuilder & map)
+		{
+			map.town({20, 20, 0}, FactionID::CASTLE, OWNER).hero({11, 5, 0}, HeroTypeID(HeroTypeID::decode("core:valeska")), OWNER)
+				.heroExperience(static_cast<uint32_t>(LIBRARY->heroh->reqExp(20))).heroGarrison({{CreatureID(0), 5}});
+		}));
+		auto * high = findHeroAt({11, 5, 0});
+		ASSERT_TRUE(high);
+		ASSERT_EQ(high->level, 20);
+		ASSERT_FALSE(openChoice(high)) << "its player has had no turn yet";
+		const CGHeroInstance * joined = high;
+		if(prison)
+		{
+			gameHandler->setOwner(high, PlayerColor::NEUTRAL);
+			high->ID = Obj::PRISON;
+			high->onHeroVisit(*gameHandler, hero);
+			EXPECT_EQ(high->ID, Obj::HERO);
+			EXPECT_EQ(high->getOwner(), OWNER);
+		}
+		else
+		{
+			const auto type = high->getHeroTypeID();
+			ASSERT_TRUE(gameHandler->removeObject(high, OWNER));
+			joined = hire(type);
+			ASSERT_TRUE(joined);
+		}
+		EXPECT_EQ(joined->level, 20);
+		const auto choice = nextChampionChoice(*gameHandler, joined);
+		ASSERT_TRUE(choice);
+		ASSERT_TRUE(answerChoice(*gameHandler, choice, 1));
+		EXPECT_EQ(joined->getChampionClass()->id, PALADIN);
+	}
+}
+
+TEST_F(ChampionClassChoiceTest, TheComputerNeverTakesAClassWithoutItsPassiveWhileTheOtherHasOne)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	for(const auto & heroClass : LIBRARY->heroclassesh->objects)
 	{
 		hero->replaceCapturedPrimaryGrowthRules(resolveHeroRules(rules, heroClass->getId()));
-		if(!hero->getChampionClassRules())
+		const auto * pair = hero->getChampionClassRules();
+		if(!pair)
 			continue;
-		const int choice = championClassAI::choose(*hero);
-		EXPECT_TRUE(choice == 0 || choice == 1) << heroClass->getJsonKey();
+		for(const int built : {0, 1})
+		{
+			auto changed = *pair;
+			changed.classes[built].implemented = true;
+			changed.classes[1 - built].implemented = false;
+			EXPECT_EQ(championClassAI::choose(changed, *hero), built) << changed.classes[built].id;
+		}
+		const auto & classes = pair->classes;
+		if(classes[0].implemented != classes[1].implemented)
+			EXPECT_TRUE(classes[championClassAI::choose(*hero)].implemented) << heroClass->getJsonKey();
+	}
+}
+
+TEST_F(ChampionClassChoiceTest, TheComputerBreaksATieByTheIdentifierInWhateverOrderTheRulesNameTheClasses)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ChampionClassRules pair;
+	pair.classes[0].id = "new-horizons:bbb";
+	pair.classes[1].id = "new-horizons:aaa";
+	ASSERT_EQ(championClassAI::score(pair.classes[0], *hero), championClassAI::score(pair.classes[1], *hero));
+	EXPECT_EQ(championClassAI::choose(pair, *hero), 1);
+	std::swap(pair.classes[0], pair.classes[1]);
+	EXPECT_EQ(championClassAI::choose(pair, *hero), 0);
+	for(auto & entry : pair.classes)
+		entry.implemented = false;
+	EXPECT_EQ(championClassAI::choose(pair, *hero), 0) << "two classes without a passive";
+}
+
+TEST_F(ChampionClassChoiceTest, TheComputerCountsAnOutfitThatTheHeroWillWear)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	hero->replaceCapturedPrimaryGrowthRules(resolveHeroRules(JsonNode(JsonPath::builtin("config/newHorizonsHeroes")),
+		HeroClassID(HeroClassID::decode("core:alchemist"))));
+	const auto * artificer = hero->getChampionClassRules()->find("new-horizons:artificer");
+	ASSERT_TRUE(artificer);
+	ASSERT_EQ(hero->wornItemCount(), 0);
+	// 1% damage and 1% Health for each of the six items that a hero wears in the middle of a game.
+	EXPECT_NEAR(championClassAI::score(*artificer, *hero), 12, 0.001);
+}
+
+TEST_F(ChampionClassChoiceTest, TheComputerGivesEveryBuiltPassiveAWorthForAHeroWhoCanUseIt)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	hero->clearSlots();
+	int slot = 0;
+	for(const char * creature : {"core:swordsman", "core:archer", "core:skeleton", "core:mightyGorgon", "core:mage", "core:airElemental"})
+		hero->addToSlot(SlotID(slot++), CreatureID(CreatureID::decode(creature)), 10);
+	if(!hero->hasSpellbook())
+		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	for(const auto & spell : LIBRARY->spellh->objects)
+		if(spell && spell->isCombat() && !spell->isSpecial() && !spell->isCreatureAbility())
+			hero->addSpellToSpellbook(spell->getId());
+	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
+	for(const auto & heroClass : LIBRARY->heroclassesh->objects)
+	{
+		hero->replaceCapturedPrimaryGrowthRules(resolveHeroRules(rules, heroClass->getId()));
+		if(const auto * pair = hero->getChampionClassRules())
+			for(const auto & entry : pair->classes)
+				if(entry.implemented)
+				{
+					const double worth = championClassAI::score(entry, *hero);
+					EXPECT_GT(worth, 0) << entry.id;
+					EXPECT_LT(worth, 60) << entry.id;
+				}
 	}
 }

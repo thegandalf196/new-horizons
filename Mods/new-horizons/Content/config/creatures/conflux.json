@@ -169,7 +169,7 @@
 	},
 	"faerie": {
 		"name": {"singular": "Faerie", "plural": "Faeries"},
-		"description": "Faerie Dust: each attack has a 20% chance to Blind the target for 1 round.",
+		"description": "Faerie Dust: each attack may Blind the target for 1 round.",
 		"faction": "core:conflux",
 		"level": 1,
 		"upgrades": [],
@@ -188,7 +188,7 @@
 			"canFly": {"type": "FLYING"},
 			"noRetaliation": {"type": "BLOCKS_RETALIATION"},
 			"faerieDust": {"type": "SPELL_AFTER_ATTACK", "subtype": "core:blind", "val": 20, "addInfo": [3, 0],
-				"description": "{Faerie Dust}\nEach attack has a 20% chance to Blind the target for 1 round."},
+				"description": "{Faerie Dust}\nEach attack has a ${val}% chance to Blind the target for 1 round."},
 			"faerieDustDuration": {"type": "CREATURE_ENCHANT_POWER", "val": 1}
 		},
 		"graphics": {

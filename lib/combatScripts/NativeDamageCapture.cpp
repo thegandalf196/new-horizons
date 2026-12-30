@@ -177,13 +177,13 @@ void captureOrdinaryFactors(const CBattleInfoCallback & battle, const DamageAtta
 	}
 }
 
-/// The hero of the attacker has cast a spell in this round.
+/// The hero of the attacker has cast a spell in this round with its own action.
 int castRoundDamage(const CBattleInfoCallback & battle, const battle::Unit & attacker)
 {
 	const auto side = attacker.unitSide();
 	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || !battle.getBattle())
 		return 0;
-	return battle.getBattle()->getWisdomCombatState(side).lastCastRound == battle.battleGetRound()
+	return battle.getBattle()->getWisdomCombatState(side).castInRound(battle.battleGetRound())
 		? attacker.valOfBonuses(BonusType::CAST_ROUND_DAMAGE) : 0;
 }
 

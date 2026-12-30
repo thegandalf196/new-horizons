@@ -25,14 +25,18 @@ struct InfoAboutHero;
 
 namespace HeroInfoPanelLayout
 {
-constexpr int height = 200;
+/// The lines with the level and the class, between the portrait and the attributes.
+constexpr int titleTop = 76;
+constexpr int titleLineHeight = 11;
+constexpr int titleHeight = 2 * titleLineHeight;
+constexpr int height = 200 + titleHeight;
 constexpr int width = 77;
 constexpr int backgroundInset = 1;
 constexpr int compactPanelOffsetY = 195;
-constexpr int luckIconY = 143;
+constexpr int luckIconY = 143 + titleHeight;
 constexpr int luckIconHeight = 22;
 constexpr int effectAreaLeft = 4;
-constexpr int effectAreaTop = 204;
+constexpr int effectAreaTop = 204 + titleHeight;
 constexpr int effectAreaWidth = 70;
 constexpr int effectAreaRowHeight = 32;
 constexpr int heroActionStateLineHeight = 14;
@@ -41,8 +45,8 @@ constexpr int heroActionStatePanelPadding = 6;
 constexpr int heroActionStatePanelHeight = heroActionStateHeaderHeight
 	+ heroActionStateLineHeight + heroActionStatePanelPadding;
 constexpr int effectAreaIconSize = 16;
-constexpr int spellPointsLabelY = 174;
-constexpr int spellPointsValueY = 186;
+constexpr int spellPointsLabelY = 174 + titleHeight;
+constexpr int spellPointsValueY = 186 + titleHeight;
 }
 
 /// Render-ready, read-only status contributed by a battle skill or active battle state.
@@ -103,10 +107,20 @@ public:
 	void show(Canvas & to) override;
 };
 
+/// The leather panel of a hero, with room for the title that the original picture lacks.
+class HeroPanelBackground : public CIntObject
+{
+	std::vector<std::shared_ptr<CPicture>> parts;
+
+public:
+	/// Leaves out the outer line of the picture where the inset is 1.
+	HeroPanelBackground(PlayerColor owner, int inset);
+};
+
 class HeroInfoBasicPanel : public BattleSidePanel //extracted from InfoWindow to fit better as non-popup embed element
 {
 private:
-	std::shared_ptr<CPicture> background;
+	std::shared_ptr<HeroPanelBackground> background;
 	std::shared_ptr<HeroBattleStatusArea> battleStatus;
 	std::shared_ptr<LRClickableAreaWText> spellPointsArea;
 	std::vector<std::shared_ptr<CLabel>> labels;
@@ -129,6 +143,7 @@ public:
 class HeroInfoWindow : public CWindowObject
 {
 private:
+	std::shared_ptr<HeroPanelBackground> panelBackground;
 	std::shared_ptr<HeroInfoBasicPanel> content;
 
 public:

@@ -14,6 +14,7 @@
 #include "CBonusTypeHandler.h"
 #include "battle/BattleReach.h"
 #include "battle/BattleInfo.h"
+#include "battle/CreatureAbilityChance.h"
 #include "CStack.h"
 #include "entities/hero/NewHorizonsFortressSpecialties.h"
 
@@ -92,13 +93,20 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 			return combatScriptToString(bonus, magnitude);
 		}
 
-	return bonusToString(bonus, bonus->type == BonusType::LONG_REACH
-		? bearer->valOfBonuses(BonusType::LONG_REACH) : bearer->valOfBonuses(bonus->type, bonus->subtype));
+	if(creatureAbilityChance::isChance(*bonus))
+	{
+		const int chance = bearer->valOfBonuses(bonus->type, bonus->subtype);
+		return bonusToString(bonus, chance, creatureAbilityChance::amountText(*bearer, chance));
+	}
+
+	const int amount = bonus->type == BonusType::LONG_REACH
+		? bearer->valOfBonuses(BonusType::LONG_REACH) : bearer->valOfBonuses(bonus->type, bonus->subtype);
+	return bonusToString(bonus, amount, std::to_string(amount));
 }
 
 std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonus) const
 {
-	return bonusToString(bonus, bonus->val);
+	return bonusToString(bonus, bonus->val, std::to_string(bonus->val));
 }
 
 /// A json key on its own can name a creature and a spell at once, and an ordinary string parameter
@@ -151,12 +159,12 @@ std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus>
 	return text;
 }
 
-std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonus, int bonusValue) const
+std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonus, int bonusValue, const std::string & magnitude) const
 {
 	// a scripted ability is described by its script - the bonus type is shared by all of them,
 	// so the type-level description and its hidden flag can not say anything useful here
 	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
-		return combatScriptToString(bonus, std::to_string(bonusValue));
+		return combatScriptToString(bonus, magnitude);
 
 	const CBonusType & bt = *bonusTypes.at(vstd::to_underlying(bonus->type));
 	if(bt.hidden)
@@ -186,7 +194,7 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 		boost::algorithm::replace_all(text, "${reach}", std::to_string(battleReach::maximumMeleeDistance(bonusValue)));
 
 	if (text.find("${val}") != std::string::npos)
-		boost::algorithm::replace_all(text, "${val}", std::to_string(bonusValue));
+		boost::algorithm::replace_all(text, "${val}", magnitude);
 
 	if (text.find("${subtype.creature}") != std::string::npos && bonus->subtype.as<CreatureID>().hasValue())
 		boost::algorithm::replace_all(text, "${subtype.creature}", bonus->subtype.as<CreatureID>().toCreature()->getNamePluralTranslated());

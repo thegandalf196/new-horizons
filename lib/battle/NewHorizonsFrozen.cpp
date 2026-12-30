@@ -85,7 +85,7 @@ int chancePercent(const JsonNode & rules)
 	return data ? static_cast<int>((*data)["freezingTouchChancePercent"].Integer()) : 0;
 }
 
-int chancePercent(const JsonNode & rules, const battle::Unit & attacker)
+int chancePercent(const JsonNode & rules, const IBonusBearer & attacker)
 {
 	return attacker.raisedAbilityChance(chancePercent(rules) * 100) / 100;
 }

@@ -51,12 +51,17 @@ TEST(NewHorizonsWisdomState, CurrentWireRoundtripPreservesHistoryAndBranchCopies
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	WisdomCombatState state;
 	state.recordCompletedCast(SpellID::HASTE, 1);
+	state.recordOwnActionCast(1);
 	state.recordCompletedCast(SpellID::BLESS, 2);
+	EXPECT_THROW(state.recordOwnActionCast(1), std::invalid_argument);
 	CMemorySerializer bytes;
 	bytes.oser & state;
 	WisdomCombatState loaded;
 	bytes.iser & loaded;
 	EXPECT_EQ(loaded.completedCasts, state.completedCasts);
+	EXPECT_EQ(loaded.ownActionCasts, 1);
+	EXPECT_TRUE(loaded.castInRound(1));
+	EXPECT_FALSE(loaded.castInRound(2));
 	EXPECT_EQ(loaded.lastCastRound, 2);
 	EXPECT_EQ(loaded.momentumBonusPercent(2), 10);
 	auto branch = loaded;

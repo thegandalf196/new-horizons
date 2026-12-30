@@ -7704,7 +7704,7 @@
 								"bonuses": {
 									"health": {
 										"type": "WOUNDED_STACKS_MENDING",
-										"val": 5,
+										"val": 3,
 										"addInfo": 3
 									}
 								}
@@ -16693,6 +16693,7 @@
 		"new-horizons.championClass.warlord.gained": "Warlord: +%d%% damage for the rest of the battle.",
 		"new-horizons.championClass.primalist.wound": "Primalist: takes %d%% more damage from the enemy's creatures until the round ends.",
 		"new-horizons.championClass.fenwalker.mending": "The Fenwalker heals the %s for %d Health.",
+		"new-horizons.championClass.fenwalker.raising": "The Fenwalker heals the %s for %d Health and raises %d of them.",
 		"new-horizons.artifact.scytheMana": "The harvest gives %d Mana.",
 		"new-horizons.artifact.sweep": "The greatsword sweeps on: %d damage to the %s.",
 		"new-horizons.artifact.vigilRises": "%d %s rise for the last vigil.",
@@ -17818,7 +17819,7 @@
 		"new-horizons.championClass.scalelord.name": "Scalelord",
 		"new-horizons.championClass.scalelord.description": "On-hit abilities of creatures in the army trigger %chance%% more often.",
 		"new-horizons.championClass.fenwalker.name": "Fenwalker",
-		"new-horizons.championClass.fenwalker.description": "Each round, the %limit% most wounded living stacks in the army regain %health%% of their full Health. The fallen do not return.",
+		"new-horizons.championClass.fenwalker.description": "At the start of each round, the %limit% living stacks that lost the largest share of their Health regain %health%% of their full starting Health. Fallen creatures return.",
 		"new-horizons.championClass.hexweaver.name": "Hexweaver",
 		"new-horizons.championClass.hexweaver.description": "Harmful spells of the hero are %effect%% more effective.",
 		"new-horizons.championClass.riftwalker.name": "Riftwalker",

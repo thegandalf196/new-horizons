@@ -262,6 +262,22 @@ void HeroBattleStatusArea::show(Canvas & to)
 		showAll(to);
 }
 
+HeroPanelBackground::HeroPanelBackground(PlayerColor owner, int inset)
+	: CIntObject(0)
+{
+	OBJECT_CONSTRUCTION;
+	const auto image = ImagePath::builtin("CHRPOP");
+	// The leather of the attributes is drawn a second time below itself: its frame stays whole and grows by the title.
+	constexpr int seam = HeroInfoPanelLayout::titleTop + HeroInfoPanelLayout::titleHeight;
+	const int width = HeroInfoPanelLayout::width + 1 - 2 * inset;
+	const int bottom = HeroInfoPanelLayout::height + 2 - inset;
+	parts.push_back(std::make_shared<CPicture>(image, Rect(inset, inset, width, seam - inset), inset, inset));
+	parts.push_back(std::make_shared<CPicture>(image,
+		Rect(inset, HeroInfoPanelLayout::titleTop, width, bottom - seam), inset, seam));
+	for(const auto & part : parts)
+		part->setPlayerColor(owner);
+}
+
 HeroInfoBasicPanel::HeroInfoBasicPanel(const InfoAboutHero & hero, const Point * position, bool initializeBackground,
 	bool showBattleStatus_)
 	: BattleSidePanel(0)
@@ -273,11 +289,7 @@ HeroInfoBasicPanel::HeroInfoBasicPanel(const InfoAboutHero & hero, const Point *
 
 	if(initializeBackground)
 	{
-		background = std::make_shared<CPicture>(ImagePath::builtin("CHRPOP"),
-			Rect(HeroInfoPanelLayout::backgroundInset, HeroInfoPanelLayout::backgroundInset,
-				HeroInfoPanelLayout::width - HeroInfoPanelLayout::backgroundInset, HeroInfoPanelLayout::height),
-			HeroInfoPanelLayout::backgroundInset, HeroInfoPanelLayout::backgroundInset);
-		background->setPlayerColor(hero.owner);
+		background = std::make_shared<HeroPanelBackground>(hero.owner, HeroInfoPanelLayout::backgroundInset);
 	}
 
 	initializeData(hero);
@@ -290,6 +302,7 @@ void HeroInfoBasicPanel::initializeData(const InfoAboutHero & hero)
 		battleStatus = std::make_shared<HeroBattleStatusArea>(
 			Point(HeroInfoPanelLayout::effectAreaLeft, HeroInfoPanelLayout::effectAreaTop));
 
+	using HeroInfoPanelLayout::titleHeight;
 	auto attack = hero.details->primskills[0];
 	auto defense = hero.details->primskills[1];
 	auto power = hero.details->primskills[2];
@@ -303,21 +316,21 @@ void HeroInfoBasicPanel::initializeData(const InfoAboutHero & hero)
 	title = std::make_shared<BattleHeroTitle>(hero);
 
 	//primary stats
-	labels.push_back(std::make_shared<CLabel>(9, 75, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[380] + ":"));
-	labels.push_back(std::make_shared<CLabel>(9, 87, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[381] + ":"));
-	labels.push_back(std::make_shared<CLabel>(9, 99, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[382] + ":"));
-	labels.push_back(std::make_shared<CLabel>(9, 111, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[383] + ":"));
+	labels.push_back(std::make_shared<CLabel>(9, 75 + titleHeight, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[380] + ":"));
+	labels.push_back(std::make_shared<CLabel>(9, 87 + titleHeight, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[381] + ":"));
+	labels.push_back(std::make_shared<CLabel>(9, 99 + titleHeight, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[382] + ":"));
+	labels.push_back(std::make_shared<CLabel>(9, 111 + titleHeight, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[383] + ":"));
 
-	labels.push_back(std::make_shared<CLabel>(69, 87, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(attack)));
-	labels.push_back(std::make_shared<CLabel>(69, 99, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(defense)));
-	labels.push_back(std::make_shared<CLabel>(69, 111, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(power)));
-	labels.push_back(std::make_shared<CLabel>(69, 123, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(knowledge)));
+	labels.push_back(std::make_shared<CLabel>(69, 87 + titleHeight, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(attack)));
+	labels.push_back(std::make_shared<CLabel>(69, 99 + titleHeight, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(defense)));
+	labels.push_back(std::make_shared<CLabel>(69, 111 + titleHeight, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(power)));
+	labels.push_back(std::make_shared<CLabel>(69, 123 + titleHeight, EFonts::FONT_TINY, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, std::to_string(knowledge)));
 
 	//morale+luck
-	labels.push_back(std::make_shared<CLabel>(9, 131, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[384] + ":"));
-	labels.push_back(std::make_shared<CLabel>(9, 143, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[385] + ":"));
+	labels.push_back(std::make_shared<CLabel>(9, 131 + titleHeight, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[384] + ":"));
+	labels.push_back(std::make_shared<CLabel>(9, 143 + titleHeight, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[385] + ":"));
 
-	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("IMRL22"), std::clamp(morale + 3, 0, 6), 0, 47, 131));
+	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("IMRL22"), std::clamp(morale + 3, 0, 6), 0, 47, 131 + titleHeight));
 	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("ILCK22"), std::clamp(luck + 3, 0, 6), 0, 47,
 		HeroInfoPanelLayout::luckIconY));
 
@@ -334,7 +347,7 @@ void HeroInfoBasicPanel::initializeData(const InfoAboutHero & hero)
 	if(hasBuffer)
 		labels.push_back(std::make_shared<CLabel>(39, HeroInfoPanelLayout::spellPointsValueY + 8, EFonts::FONT_TINY,
 			ETextAlignment::CENTER, ColorRGBA(0, 191, 255), "+" + std::to_string(hero.details->bufferMana), 70));
-	spellPointsArea = std::make_shared<LRClickableAreaWText>(Rect(3, 166, 70, 33), LIBRARY->generaltexth->allTexts[387],
+	spellPointsArea = std::make_shared<LRClickableAreaWText>(Rect(3, 166 + titleHeight, 70, 33), LIBRARY->generaltexth->allTexts[387],
 		spellPointPresentation::tooltip(currentSpellPoints, maxSpellPoints, hero.details->bufferMana));
 
 }
@@ -368,13 +381,14 @@ void HeroInfoBasicPanel::setBattleStatusRenderDuringShow(bool value)
 }
 
 HeroInfoWindow::HeroInfoWindow(const InfoAboutHero & hero, const Point * position)
-	: CWindowObject(RCLICK_POPUP | SHADOW_DISABLED, ImagePath::builtin("CHRPOP"))
+	: CWindowObject(RCLICK_POPUP | SHADOW_DISABLED)
 {
 	OBJECT_CONSTRUCTION;
+	pos.w = HeroInfoPanelLayout::width + 1;
+	pos.h = HeroInfoPanelLayout::height + 2;
 	if(position != nullptr)
 		moveTo(*position);
 
-	background->setPlayerColor(hero.owner); //maybe add this functionality to base class?
-
+	panelBackground = std::make_shared<HeroPanelBackground>(hero.owner, 0);
 	content = std::make_shared<HeroInfoBasicPanel>(hero, nullptr, false);
 }

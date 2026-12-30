@@ -1,9 +1,12 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../lib/CBonusTypeHandler.h"
 #include "../lib/CCreatureHandler.h"
+#include "../lib/GameLibrary.h"
 #include "../lib/battle/ShooterRule.h"
 #include "../lib/bonuses/Bonus.h"
 #include "../lib/bonuses/BonusList.h"
+#include "../lib/bonuses/BonusParameters.h"
 #include "../lib/bonuses/BonusSelector.h"
 #include "../lib/bonuses/Limiters.h"
 #include "../lib/bonuses/Propagators.h"
@@ -58,11 +61,43 @@ inline double worthToStack(const Bonus & bonus, const CStackInstance & stack)
 	}
 }
 
+inline bool summonsCreatures(const CSpell & spell)
+{
+	const auto key = spell.getJsonKey();
+	return key.find("summon") != std::string::npos || key == "new-horizons:transfigureMatter" || key == "new-horizons:verdantPrison";
+}
+
+/// What the classes are worth that do something of their own in a battle. Their types are found by name, so that
+/// this rule also builds in a version of the game that lacks one of them.
+inline double worthOfActions(const Bonus & bonus, const CGHeroInstance & hero)
+{
+	const std::string & type = LIBRARY->bth->bonusToString(bonus.type);
+	if(type == "FREE_ORDERS") // An Order raises one strong stack, a quarter of the army, by about two fifths.
+		return bonus.val * 10;
+	if(type == "ROUND_ENTANGLE") // The fastest walker, a sixth of the enemies, loses about half of its rounds.
+		return bonus.val * 8;
+	if(type == "ENCHANTED_ATTACK")
+	{
+		constexpr double MANA_OF_ONE_BATTLE = 100; // for the attacks of all stacks
+		return bonus.val * std::clamp(hero.manaLimit() / MANA_OF_ONE_BATTLE, 0.0, 1.0);
+	}
+	return 0;
+}
+
 /// What a row that acts on the hero or its spells is worth.
 inline double worthToHero(const Bonus & bonus, const CGHeroInstance & hero)
 {
 	if(bonus.type == BonusType::MOVEMENT)
 		return bonus.subtype == BonusSubtypeID(BonusCustomSubtype::heroMovementLand) ? bonus.val : 0;
+	if(bonus.type == BonusType::CREATURE_RECRUITMENT_COST || bonus.type == BonusType::CREATURE_WEEKLY_GROWTH)
+		return std::abs(bonus.val) * 0.04; // One creature line of seven, and only what is recruited from now on.
+	if(bonus.type == BonusType::WOUNDED_STACKS_MENDING)
+	{
+		constexpr double ROUNDS_WITH_WOUNDS = 4;
+		return bonus.parameters ? bonus.val * bonus.parameters->toNumber() * ROUNDS_WITH_WOUNDS / GameConstants::ARMY_SIZE : 0;
+	}
+	if(const double worth = worthOfActions(bonus, hero); worth > 0)
+		return worth;
 	if(!hero.hasSpellbook())
 		return 0;
 	const auto known = hero.getSpellsInSpellbook();
@@ -96,6 +131,8 @@ inline double worthToHero(const Bonus & bonus, const CGHeroInstance & hero)
 		return knows([](const CSpell &) { return true; }) ? bonus.val : 0;
 	case BonusType::SPELL_OPENS_WOUNDS:
 		return knows(damages) ? bonus.val * 0.4 : 0;
+	case BonusType::SUMMONED_CREATURE_HEALTH: // the summoned stacks are a smaller part of the army
+		return knows(summonsCreatures) ? bonus.val * 0.3 : 0;
 	default:
 		return 0;
 	}
@@ -128,19 +165,35 @@ inline double worth(const Bonus & bonus, const CGHeroInstance & hero)
 	return total > 0 ? reached / total * (oneRound ? SHARE_OF_FIRST_ROUND : 1) : 0;
 }
 
-/// A passive that the game does not have yet is worth nothing.
+/// The hero chooses once for the rest of the game, so it counts on at least a usual outfit of the middle of a game.
+constexpr int MIDGAME_WORN_ITEMS = 6;
+
 inline double score(const newHorizonsHeroes::ChampionClass & champion, const CGHeroInstance & hero)
 {
 	double result = 0;
-	for(const auto & bonus : champion.heroBonuses(hero.wornItemCount()))
+	for(const auto & bonus : champion.heroBonuses(std::max(hero.wornItemCount(), MIDGAME_WORN_ITEMS)))
 		result += worth(*bonus, hero);
 	return result;
 }
 
-/// The index of the better class; the first one when both are worth the same.
+/// The index of the better class. A class without its passive is taken only when the other one has none either.
+/// Of two classes that are worth the same, the one whose identifier comes first in the alphabet is taken,
+/// so that the order in the rules decides nothing.
+inline int choose(const newHorizonsHeroes::ChampionClassRules & rules, const CGHeroInstance & hero)
+{
+	const auto & [first, second] = rules.classes;
+	if(first.implemented != second.implemented)
+		return second.implemented ? 1 : 0;
+	const double firstScore = score(first, hero);
+	const double secondScore = score(second, hero);
+	if(firstScore == secondScore)
+		return second.id < first.id ? 1 : 0;
+	return secondScore > firstScore ? 1 : 0;
+}
+
 inline int choose(const CGHeroInstance & hero)
 {
 	const auto * rules = hero.getChampionClassRules();
-	return rules && score(rules->classes[1], hero) > score(rules->classes[0], hero) ? 1 : 0;
+	return rules ? choose(*rules, hero) : 0;
 }
 }

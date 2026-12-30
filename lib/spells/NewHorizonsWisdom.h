@@ -13,6 +13,8 @@ namespace newHorizonsWisdom
 {
 DLL_LINKAGE int32_t familiarityCost(int32_t ordinary, uint32_t priorCasts);
 DLL_LINKAGE int32_t effectivenessBonusPercent(const CGHeroInstance * hero, const IBattleInfo & battle, BattleSide side, SpellID spell);
+/// What the hero adds to a spell after that many own casts in the battle (BonusType::SPELL_STREAK_EFFECTIVENESS).
+DLL_LINKAGE int32_t streakPercent(const CGHeroInstance & hero, uint32_t earlierCasts);
 /// What the hero adds to the effectiveness of the spell whatever happened in the battle.
 DLL_LINKAGE int32_t constantEffectivenessPercent(const CGHeroInstance & hero, SpellID spell);
 DLL_LINKAGE int32_t archmagePenetrationPercent(const CGHeroInstance * hero, const JsonNode & rules, SpellID spell);

@@ -1,11 +1,16 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "ReworkedArtifactFixture.h"
+#include "ChampionPassiveFixture.h"
 #include "../../OriginalDataRequirement.h"
 
+#include "../../../client/windows/NewHorizonsCreatureAbilityHelp.h"
+#include "../../../lib/CBonusTypeHandler.h"
+#include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/battle/CreatureAbilityChance.h"
 #include "../../../lib/battle/NewHorizonsFrozen.h"
+#include "../../../lib/battle/RoundMending.h"
 #include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/entities/hero/CHeroClass.h"
 #include "../../../lib/entities/hero/CHeroClassHandler.h"
@@ -21,176 +26,7 @@
 
 /// Every passive of a champion class that the game has changes the number that its text names.
 
-namespace
-{
-using namespace newHorizonsHeroes;
-
-JsonNode heroRules()
-{
-	return JsonNode(JsonPath::builtin("config/newHorizonsHeroes"));
-}
-
-struct Champion
-{
-	HeroClassID heroClass;
-	int level = 0;
-	ChampionClass definition;
-};
-
-/// All champion classes by id, as heroes get them.
-std::map<std::string, Champion> champions()
-{
-	std::map<std::string, Champion> result;
-	const auto rules = heroRules();
-	for(const auto & heroClass : LIBRARY->heroclassesh->objects)
-		if(const auto pair = championClassRules(resolveHeroRules(rules, heroClass->getId())["championClasses"]))
-			for(const auto & entry : pair->classes)
-				result[entry.id] = {heroClass->getId(), pair->level, entry};
-	return result;
-}
-}
-
-class ChampionPassiveTest : public ReworkedArtifactFixture
-{
-protected:
-	const CStack * swordsman = nullptr;
-	const CStack * archer = nullptr;
-	const CStack * skeleton = nullptr;
-	const CStack * enemySwordsman = nullptr;
-
-	void mapLoaded(CMap * loaded) override
-	{
-		ReworkedArtifactFixture::mapLoaded(loaded);
-		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroRules());
-	}
-
-	/// The attacking hero gets the base class whose champion is asked for, and no champion class yet.
-	void prepare(const std::string & id)
-	{
-		startGame();
-		const auto known = champions();
-		ASSERT_TRUE(known.contains(id));
-		attackerSideHero->replaceCapturedPrimaryGrowthRules(resolveHeroRules(heroRules(), known.at(id).heroClass));
-		startBattle();
-		swordsman = own("core:swordsman");
-		archer = own("core:archer", 1);
-		skeleton = own("core:skeleton", 2);
-		enemySwordsman = enemy("core:swordsman");
-	}
-
-	void choose(const std::string & id) { attackerSideHero->restoreChampionClass(id); battle()->nodeHasChanged(); }
-
-	/// The number without and with the champion class.
-	template<typename Measure> std::pair<double, double> compare(const std::string & id, const Measure & measure)
-	{
-		choose("");
-		const double before = measure();
-		choose(id);
-		return {before, measure()};
-	}
-
-	template<typename Measure> void expectAdded(const std::string & id, const Measure & measure, double added, const char * what)
-	{
-		const auto [before, after] = compare(id, measure);
-		EXPECT_NEAR(after - before, added, 0.001) << id << ": " << what;
-	}
-
-	template<typename Measure> void expectPercent(const std::string & id, const Measure & measure, double percent, const char * what, double tolerance = 0.6)
-	{
-		const auto [before, after] = compare(id, measure);
-		ASSERT_GT(before, 0) << id << ": " << what;
-		EXPECT_NEAR(100 * after / before - 100, percent, tolerance) << id << ": " << what;
-	}
-
-	auto dealt(const CStack * attacker, const CStack * target, bool ranged = false)
-	{
-		return [this, attacker, target, ranged] { return damage(attacker, target, ranged); };
-	}
-
-	auto spellDealt(const char * spell, const CStack * target)
-	{
-		return [this, spell, target] { return spellDamage(spell, attackerSideHero, target); };
-	}
-
-	/// Damage of a spell of the hero as the cast itself applies it, effectiveness included.
-	auto castDamage(const char * spell, const CStack * target)
-	{
-		return [this, spell, target]
-		{
-			spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::decode(spell)).toSpell());
-			return parameters.mechanicsForTarget({spells::Destination(target)})->adjustEffectValue(target);
-		};
-	}
-
-	auto cost(const char * spell, const CGHeroInstance * hero)
-	{
-		return [this, spell, hero] { return battle()->battleGetSpellCost(SpellID(SpellID::decode(spell)).toSpell(), hero); };
-	}
-
-	auto rounds(const char * spell, const CStack * target)
-	{
-		return [this, spell, target]
-		{
-			spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::decode(spell)).toSpell());
-			return parameters.mechanicsForTarget({spells::Destination(target)})->getEffectDuration();
-		};
-	}
-
-	/// Health that a healing spell of the hero gives back, as its effect applies it.
-	auto healed(const char * spell)
-	{
-		return [this, spell]
-		{
-			spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::decode(spell)).toSpell());
-			const auto mechanics = parameters.mechanicsForTarget({spells::Destination(swordsman)});
-			return mechanics->applySpellBonus(mechanics->getRecipientEffectValue(swordsman), swordsman);
-		};
-	}
-
-	/// Magic Resistance that a damaging spell of the hero meets, in points.
-	auto resisted(const CGHeroInstance * caster, const CStack * target)
-	{
-		return [this, caster, target]
-		{
-			const auto hit = resistance::magicHitFor(*battle(), *SpellID(SpellID::FIREBALL).toSpell(), caster, spells::Mode::HERO, *target);
-			return hit ? hit->usedBasisPoints / 100.0 : -1;
-		};
-	}
-
-	/// Creatures, their Health together and the Health of each that a summoning spell brings. They leave again.
-	std::tuple<int, int64_t, int64_t> summoned(const char * spell)
-	{
-		std::set<uint32_t> before;
-		for(const auto * unit : battle()->battleGetAllUnits(true))
-			before.insert(unit->unitId());
-		castFreely(spell, attackerSideHero, spells::Destination(BattleHex(5 * GameConstants::BFIELD_WIDTH + 8)));
-		for(const auto * unit : battle()->battleGetAllUnits(true))
-			if(!before.contains(unit->unitId()))
-			{
-				const std::tuple result(unit->getCount(), unit->getAvailableHealth(), int64_t{unit->getMaxHealth()});
-				battle()->removeUnit(unit->unitId());
-				return result;
-			}
-		return {};
-	}
-
-	void loseHealth(const CStack * stack, int64_t lost)
-	{
-		auto state = stack->acquireState();
-		state->damage(lost);
-		battle()->updateUnit(stack->unitId(), state->save(), -lost);
-	}
-
-	void loseCreatures(const CStack * stack, int count) { loseHealth(stack, int64_t{count} * stack->getMaxHealth()); }
-
-	void takesLess(const std::string & id, const CStack * victim, double melee, double ranged, double magic)
-	{
-		const auto * shooter = enemy("core:archer", 1);
-		expectPercent(id, dealt(enemySwordsman, victim), -melee, "melee damage taken");
-		expectPercent(id, dealt(shooter, victim, true), -ranged, "ranged damage taken");
-		expectAdded(id, resisted(defenderSideHero, victim), magic, "Magic Resistance against a spell");
-	}
-};
+using namespace championPassiveTest;
 
 class ChampionPassives : public ChampionPassiveTest, public testing::WithParamInterface<const char *>
 {
@@ -211,7 +47,7 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.expectAdded(id, [&] { return t.skeleton->getMaxHealth(); }, 1, "15% of 6 Health, rounded up");
 			auto other = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACK_HEALTH, BonusSource::OTHER, 15, BonusSourceID());
 			other->valType = BonusValueType::PERCENT_TO_BASE;
-			t.skeleton->addNewBonus(other);
+			const_cast<CStack *>(t.skeleton)->addNewBonus(other);
 			t.expectAdded(id, [&] { return t.skeleton->getMaxHealth(); }, 1, "beside a share of another source");
 			EXPECT_EQ(t.skeleton->getMaxHealth(), 7) << "the other share rounds down as before";
 			t.expectAdded(id, [&] { return t.enemySwordsman->getMaxHealth(); }, 0, "Health of the enemy");
@@ -395,19 +231,24 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 		{"fenwalker", [](auto & t, const auto & id)
 		{
 			t.beginCombat();
-			// Single creatures, so that a twentieth of the full Health of the stack fits into the wound.
+			// Stacks of a hundred that lost 20, 30, 40, 50 and 60 percent, whole creatures and a wound.
 			std::vector<const CStack *> all;
 			for(int place = 0; place < 5; ++place)
 			{
-				all.push_back(t.addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode(place < 4 ? "core:azureDragon" : "core:boneDragon")),
-					BattleHex((2 * place + 1) * GameConstants::BFIELD_WIDTH + 6), 1));
-				t.loseHealth(all.back(), int64_t{all.back()->getMaxHealth()} * (20 + 10 * place) / 100);
+				all.push_back(t.fieldStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode(place < 4 ? "core:pikeman" : "core:skeleton")),
+					BattleHex((2 * place + 1) * GameConstants::BFIELD_WIDTH + 6)));
+				t.loseHealth(all.back(), int64_t{100} * all.back()->getMaxHealth() * (20 + 10 * place) / 100);
 			}
-			const auto left = [&all]
+			// More Health lost than any other, but a smaller share of it.
+			const auto * giant = t.fieldStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode("core:azureDragon")),
+				BattleHex(10 * GameConstants::BFIELD_WIDTH + 6));
+			t.loseHealth(giant, int64_t{100} * giant->getMaxHealth() * 25 / 100);
+			const auto left = [&all, giant]
 			{
 				std::vector<int64_t> result;
 				for(const auto * stack : all)
-					result.push_back(stack->getFirstHPleft());
+					result.push_back(stack->getAvailableHealth());
+				result.push_back(giant->getAvailableHealth());
 				return result;
 			};
 			t.choose("");
@@ -415,12 +256,28 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.endRound();
 			EXPECT_EQ(left(), before) << "without the class";
 			t.choose(id);
+			const int fallen = all[3]->getCount();
+			const auto plan = roundMending::plan(*t.battle(), BattleSide::ATTACKER, *t.attackerSideHero);
+			ASSERT_EQ(plan.size(), 3u);
+			EXPECT_EQ(plan[0].unit->unitId(), all[3]->unitId()) << "the largest share first";
 			t.endRound();
 			const auto after = left();
-			EXPECT_EQ(after[0], before[0]) << "the fourth in order";
+			EXPECT_EQ(after[0], before[0]) << "the fifth in order";
 			for(int healed : {1, 2, 3})
-				EXPECT_EQ(after[healed] - before[healed], all[healed]->getMaxHealth() * 5 / 100) << healed;
+				EXPECT_EQ(after[healed] - before[healed], int64_t{100} * all[healed]->getMaxHealth() * 3 / 100) << healed;
+			EXPECT_GT(all[3]->getCount(), fallen) << "fallen creatures return";
 			EXPECT_EQ(after[4], before[4]) << "undead";
+			EXPECT_EQ(after[5], before[5]) << "a smaller share, though more Health";
+			for(int round = 0; round < 25; ++round)
+				t.endRound();
+			for(int place = 0; place < 4; ++place)
+			{
+				EXPECT_EQ(all[place]->getCount(), 100) << "never above the starting number";
+				EXPECT_EQ(all[place]->getAvailableHealth(), int64_t{100} * all[place]->getMaxHealth());
+			}
+			t.loseHealth(all[0], all[0]->getAvailableHealth());
+			t.endRound();
+			EXPECT_FALSE(all[0]->alive()) << "a destroyed stack stays destroyed";
 		}},
 		{"vizier", [](auto & t, const auto & id)
 		{
@@ -485,6 +342,8 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 		{
 			t.beginCombat();
 			t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), 0, "the first spell");
+			t.spellComesByItself(SpellID::BLESS);
+			t.expectPercent(id, t.castDamage("core:lightningBolt", t.enemySwordsman), 0, "after an automatic spell");
 			for(int casts = 1; casts <= 11; ++casts)
 			{
 				t.castFreely(casts % 2 ? "core:bless" : "core:haste", t.attackerSideHero, t.swordsman);
@@ -503,6 +362,38 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			const auto * ice = t.own("core:iceElemental", 4);
 			t.expectAdded(id, [&] { return newHorizonsFrozen::chancePercent(t.battle()->getMagicRules(), *ice); },
 				newHorizonsFrozen::chancePercent(t.battle()->getMagicRules()) * 20 / 100, "Freezing Touch");
+
+			// Every card of a creature names the chance that the server rolls.
+			const auto placed = [&t](const char * creature, int line)
+			{
+				return t.addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode(creature)), BattleHex(2, line), 10);
+			};
+			const auto * basilisk = placed("core:basilisk", 1);
+			const auto * dreadKnight = placed("core:dreadKnight", 3);
+			const auto card = [](const CStack * stack, BonusType type)
+			{
+				const auto abilities = stack->getBonuses(Selector::type()(type));
+				return abilities->empty() ? std::string() : LIBRARY->bth->bonusToString(abilities->front(), stack);
+			};
+			const auto expectShown = [&](const std::function<std::string()> & text, int percent)
+			{
+				t.choose("");
+				EXPECT_NE(text().find(" " + std::to_string(percent) + "%"), std::string::npos) << text();
+				t.choose(id);
+				EXPECT_NE(text().find(" " + std::to_string(percent * 120 / 100) + "%"), std::string::npos) << text();
+			};
+			expectShown([&] { return card(basilisk, BonusType::SPELL_AFTER_ATTACK); }, 20);
+			expectShown([&] { return card(dreadKnight, BonusType::DOUBLE_DAMAGE_CHANCE); }, 20);
+			const auto * faerie = CreatureID(CreatureID::decode("new-horizons:faerie")).toCreature();
+			ASSERT_TRUE(faerie);
+			const auto dust = faerie->getFirstBonus(Selector::type()(BonusType::SPELL_AFTER_ATTACK));
+			ASSERT_TRUE(dust);
+			const auto authored = " " + dust->description.toString(LIBRARY->staticTexts());
+			const auto * faeries = placed("new-horizons:faerie", 5);
+			expectShown([&] { return creatureAbilityChance::fillDescription(authored, *dust, *faeries); }, 20);
+			const int freezing = newHorizonsFrozen::chancePercent(t.battle()->getMagicRules());
+			expectShown([&] { return newHorizonsCreatureAbilityHelp::freezingTouch("core:iceElemental",
+				&t.battle()->getMagicRules(), "Freezing Touch %chance%%", "", ice)->compact; }, freezing);
 		}},
 		{"warlord", [](auto & t, const auto & id)
 		{
@@ -533,7 +424,8 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.beginCombat();
 			const auto spell = [&](const CGHeroInstance * hero, const CStack * target) { t.castFreely("core:haste", hero, target); };
 			spell(t.defenderSideHero, t.enemySwordsman);
-			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "before the hero casts");
+			t.spellComesByItself(SpellID::BLESS);
+			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "before the hero casts, after an automatic spell");
 			spell(t.attackerSideHero, t.archer);
 			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 15, "melee after the cast");
 			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 15, "ranged after the cast");
@@ -590,10 +482,13 @@ TEST_F(ChampionClassRulesTest, EveryPassiveIsCheckedOrListedAsNotImplemented)
 {
 	const auto known = champions();
 	EXPECT_EQ(known.size(), 36u);
+	// These act in the course of a battle; ChampionClassActionTest.cpp checks them.
+	const std::set<std::string> checkedElsewhere = {"marshal", "grovekeeper", "swordmage"};
 	for(const auto & [id, champion] : known)
 	{
-		const auto checked = ChampionPassives::checks().contains(id.substr(id.find(':') + 1));
-		EXPECT_EQ(champion.definition.implemented, checked) << id;
+		const auto name = id.substr(id.find(':') + 1);
+		if(!checkedElsewhere.contains(name))
+			EXPECT_EQ(champion.definition.implemented, ChampionPassives::checks().contains(name)) << id;
 		EXPECT_EQ(champion.level, 15) << id;
 	}
 }

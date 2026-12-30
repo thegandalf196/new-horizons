@@ -176,6 +176,8 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAndItsAutomaticLightCastDoN
 	EXPECT_EQ(cast.paidHeroManaCost, 0);
 	const auto & wisdomHistory = battle()->getWisdomCombatState(BattleSide::ATTACKER);
 	EXPECT_EQ(wisdomHistory.priorCasts(cast.spellID), 1);
+	EXPECT_EQ(wisdomHistory.ownActionCasts, 0) << "the hero did not cast it with an action of its own";
+	EXPECT_FALSE(wisdomHistory.castInRound(battle()->getRound()));
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, !wisdomHistory.completedCasts.empty()), 0);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
 	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 1);

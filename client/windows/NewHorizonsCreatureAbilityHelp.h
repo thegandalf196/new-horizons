@@ -47,12 +47,13 @@ inline std::string replace(std::string text, std::string_view token, int value)
 
 /// Innate ability help, not the stack's current permission to attack. No saved
 /// context means no numerical claim (including out-of-game Wiki browsing).
+/// With a bearer the chance is the one of that stack.
 inline std::optional<InnateAbilityHelp> freezingTouch(std::string_view creatureKey,
-	const JsonNode * capturedRules, std::string compactText, std::string detailsText)
+	const JsonNode * capturedRules, std::string compactText, std::string detailsText, const IBonusBearer * bearer = nullptr)
 {
 	if(creatureKey != "core:iceElemental" || !capturedRules)
 		return std::nullopt;
-	const int chance = newHorizonsFrozen::chancePercent(*capturedRules);
+	const int chance = bearer ? newHorizonsFrozen::chancePercent(*capturedRules, *bearer) : newHorizonsFrozen::chancePercent(*capturedRules);
 	if(chance <= 0)
 		return std::nullopt;
 	const int shatter = newHorizonsFrozen::shatterBonusPercent(*capturedRules);
@@ -77,10 +78,10 @@ inline std::optional<InnateAbilityHelp> soulHarvest(std::string_view creatureKey
 
 inline std::vector<InnateAbilityHelp> innateAbilities(std::string_view creatureKey,
 	const JsonNode * capturedRules, std::string compactText, std::string detailsText, int32_t summonRounds,
-	std::string soulHarvestCompact, std::string soulHarvestDetails)
+	std::string soulHarvestCompact, std::string soulHarvestDetails, const IBonusBearer * bearer = nullptr)
 {
 	std::vector<InnateAbilityHelp> result;
-	if(auto freezing = freezingTouch(creatureKey, capturedRules, std::move(compactText), std::move(detailsText)))
+	if(auto freezing = freezingTouch(creatureKey, capturedRules, std::move(compactText), std::move(detailsText), bearer))
 		result.push_back(std::move(*freezing));
 	if(auto harvest = soulHarvest(creatureKey, std::move(soulHarvestCompact), std::move(soulHarvestDetails)))
 		result.push_back(std::move(*harvest));
@@ -91,6 +92,6 @@ inline std::vector<InnateAbilityHelp> innateAbilities(std::string_view creatureK
 
 /// Bind shared localized text for the creature window and encyclopedia.
 std::vector<InnateAbilityHelp> translatedInnateAbilities(std::string_view creatureKey,
-	const JsonNode * capturedRules, int32_t summonRounds, bool usesCommandSlots = false);
+	const JsonNode * capturedRules, int32_t summonRounds, bool usesCommandSlots = false, const IBonusBearer * bearer = nullptr);
 
 }

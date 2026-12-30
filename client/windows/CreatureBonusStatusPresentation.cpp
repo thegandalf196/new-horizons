@@ -14,6 +14,7 @@
 #include "../battle/ArcaneInspirationPresentation.h"
 #include "../battle/CurrentFactionSkillPresentation.h"
 #include "../../lib/CStack.h"
+#include "../../lib/battle/CreatureAbilityChance.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/ItemEffects.h"
@@ -60,7 +61,8 @@ std::optional<Row> groupedRow(const IBonusBearer & bonusSource, const CStackInst
 					entries.emplace_back(percent, creature->getNamePluralTranslated());
 			}
 			else if(const auto * spell = bonus->subtype.as<SpellID>().toSpell())
-				entries.emplace_back(percent, spell->getNameTranslated());
+				entries.emplace_back(creatureAbilityChance::isChance(*bonus)
+					? creatureAbilityChance::effectiveBasisPoints(bonusSource, percent * 100) : percent, spell->getNameTranslated());
 		}
 		card = first.type == BonusType::HATE ? creatureAbilityGrouping::hatred(entries)
 			: first.type == BonusType::SPELL_AFTER_ATTACK ? creatureAbilityGrouping::onHitEffects(entries)

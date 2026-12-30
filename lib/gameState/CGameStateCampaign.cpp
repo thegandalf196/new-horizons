@@ -84,6 +84,7 @@ void CGameStateCampaign::trimCrossoverHeroesParameters(IGameRandomizer & gameRan
 		for(auto & hero : campaignHeroReplacements)
 		{
 			hero.hero->initExp(gameRandomizer.getDefault());
+			hero.hero->dropChampionClassBelowItsLevel();
 		}
 	}
 

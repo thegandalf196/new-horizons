@@ -9,6 +9,7 @@
 #include "../../lib/battle/HealingReceipt.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/battle/RedemptionEvent.h"
+#include "../../lib/battle/RoundMending.h"
 #include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/entities/hero/HeroAttributeScale.h"
@@ -179,11 +180,12 @@ battle::Units wounded(const CBattleInfoCallback & battle, BattleSide side)
 	return result;
 }
 
-/// The fallen do not return.
-void mend(CGameHandler & handler, const CBattleInfoCallback & battle, const battle::Unit & unit, int64_t health, const char * textID)
+/// With EHealLevel::HEAL the fallen do not return; otherwise raisingTextID says how many did.
+void mend(CGameHandler & handler, const CBattleInfoCallback & battle, const battle::Unit & unit, int64_t health,
+	EHealLevel level, const char * mendingTextID, const char * raisingTextID)
 {
 	auto state = unit.acquireState();
-	const auto receipt = state->heal(health, EHealLevel::HEAL, EHealPower::PERMANENT);
+	const auto receipt = state->heal(health, level, EHealPower::PERMANENT);
 	if(receipt.healedHealthPoints <= 0)
 		return;
 	BattleUnitsChanged changed;
@@ -194,9 +196,11 @@ void mend(CGameHandler & handler, const CBattleInfoCallback & battle, const batt
 	changed.changedStacks.push_back(std::move(update));
 	handler.sendAndApply(changed);
 	MetaString line;
-	line.appendTextID(textID);
+	line.appendTextID(receipt.resurrectedCount > 0 ? raisingTextID : mendingTextID);
 	line.replaceName(unit.creatureId(), unit.getCount());
 	line.replaceNumber(receipt.healedHealthPoints);
+	if(receipt.resurrectedCount > 0)
+		line.replaceNumber(receipt.resurrectedCount);
 	announce(handler, battle, std::move(line));
 }
 
@@ -205,15 +209,10 @@ void mendMostWounded(CGameHandler & handler, const CBattleInfoCallback & battle,
 	if(const int64_t mending = hero.valOfBonuses(BonusType::ROUND_MENDING); mending > 0)
 		if(const auto stacks = wounded(battle, side); !stacks.empty())
 			mend(handler, battle, *stacks.front(), mending + heroAttributes::rating(hero, PrimarySkill::SPELL_POWER),
-				"new-horizons.artifact.mending");
-	const auto several = hero.getFirstBonus(Selector::type()(BonusType::WOUNDED_STACKS_MENDING));
-	if(!several || !several->parameters)
-		return;
-	auto stacks = wounded(battle, side);
-	stacks.resize(std::min<size_t>(stacks.size(), std::max(0, several->parameters->toNumber())));
-	for(const auto * unit : stacks)
-		mend(handler, battle, *unit, std::max<int64_t>(1, int64_t{unit->unitBaseAmount()} * unit->getMaxHealth() * several->val / 100),
-			"new-horizons.championClass.fenwalker.mending");
+				EHealLevel::HEAL, "new-horizons.artifact.mending", "");
+	for(const auto & [unit, health] : roundMending::plan(battle, side, hero))
+		mend(handler, battle, *unit, health, battle::livingPermanentHealingLevel(*unit),
+			"new-horizons.championClass.fenwalker.mending", "new-horizons.championClass.fenwalker.raising");
 }
 
 bool cleanse(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side)
