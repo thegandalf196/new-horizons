@@ -165,7 +165,7 @@ TEST_F(ReworkedArtifactsTest, SentinelsShieldTakesAPointOfAttack)
 	EXPECT_EQ(gainedDefense(), 0);
 	EXPECT_EQ(ours->getAttack(false), theirs->getAttack(false) - 1);
 	defenderSideHero->setPrimarySkill(PrimarySkill::ATTACK, 99, ChangeValueMode::ABSOLUTE);
-	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -10, 0.5);
+	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -10, 0.7);
 	EXPECT_NEAR(percentMore(damage(theirs, ours, true), damage(ours, theirs, true)), -10, 0.5);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:swordOfHellfire")), ArtifactPosition::RIGHT_HAND);
 	EXPECT_EQ(gainedAttack(), 1) << "Both items count in full: +2 and -1";

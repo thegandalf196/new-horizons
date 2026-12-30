@@ -58,9 +58,23 @@ TEST_F(HeroAttributesOfCreaturesTest, AMightHeroAddsItsPointsToEveryCreatureOfTh
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("masterGremlin"), BattleHex(71), 100);
 	expectAdded(*shooters, 6, 4);
 	expectAdded(*enemy, 0, 0);
-	for(const auto * placed : battle()->battleGetStacksIf([](const CStack * unit) { return unit->unitSlot() == SlotID(0); }))
-		expectAdded(*placed, placed->unitSide() == BattleSide::ATTACKER ? 6 : 0, placed->unitSide() == BattleSide::ATTACKER ? 4 : 0);
-	expectAdded(*attackerSideHero->getStackPtr(SlotID(0)), 6, 4);
+	// The creatures that came with the armies stand on their native terrain, so they are compared with each other.
+	const auto expectAhead = [](const AFactionMember & ours, const AFactionMember & theirs)
+	{
+		EXPECT_EQ(ours.getAttack(false), theirs.getAttack(false) + 6);
+		EXPECT_EQ(ours.getAttack(true), theirs.getAttack(true) + 6);
+		EXPECT_EQ(ours.getDefense(false), theirs.getDefense(false) + 4);
+	};
+	const auto fielded = [this](BattleSide side)
+	{
+		return battle()->battleGetStacksIf([side](const CStack * unit) { return unit->unitSide() == side && unit->unitSlot() == SlotID(0); });
+	};
+	const auto ours = fielded(BattleSide::ATTACKER);
+	const auto theirs = fielded(BattleSide::DEFENDER);
+	ASSERT_EQ(ours.size(), 1u);
+	ASSERT_EQ(theirs.size(), 1u);
+	expectAhead(*ours.front(), *theirs.front());
+	expectAhead(*attackerSideHero->getStackPtr(SlotID(0)), *defenderSideHero->getStackPtr(SlotID(0)));
 
 	// The hero's points work live, in the damage as in the shown numbers.
 	setAttributes(attackerSideHero, 0, 0);
