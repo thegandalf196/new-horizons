@@ -101,7 +101,6 @@ void CGameState::validateWorldSpecialtiesWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateCrossSchoolFormulaSerialization();
 	if(h.saving)
-	if(h.saving)
 		validateNewHorizonsGlyphsOfFearSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 }
 

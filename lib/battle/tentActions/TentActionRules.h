@@ -16,7 +16,7 @@ enum class Kind : uint8_t
 	HOSPITALLER,
 	/// Rampart Grove Sanctuary: friendly stacks in radius 1, 25 + 0.9S per stack from 75 + 2.5S pool.
 	GROVE_SANCTUARY,
-	/// Academy Arcane Ward Tent: removes the oldest harmful spell effect, 1 + S/20 Mana.
+	/// Academy Arcane Ward Tent: removes the oldest harmful spell effect, 1 + S/40 Mana.
 	ARCANE_WARD,
 	/// Inferno Pain Altar: sacrifice donor HP (2:3 rounded up) to restore up to 80 + 2.5S HP.
 	PAIN_ALTAR,

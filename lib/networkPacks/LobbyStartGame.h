@@ -172,7 +172,6 @@ void LobbyStartGame::validateSpecialtiesWriteCompatibility(Handler & h) const
 	if(h.saving)
 		validateCrossSchoolFormulaSerialization();
 	if(h.saving)
-	if(h.saving)
 		validateNewHorizonsGlyphsOfFearSerialization(true);
 }
 

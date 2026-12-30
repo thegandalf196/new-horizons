@@ -46,7 +46,7 @@ Their specializations make the choice different. Might heroes can develop Warfar
 
 I’ve also changed how the attributes themselves work. Hero Attack and Defense are no longer automatically added to creature statistics. Their strength is expressed through Orders and other mechanics that explicitly use them.
 
-Class growth is predictable. A Knight develops Defense most strongly, followed by Attack. A Wizard develops Spell Power and Knowledge equally, with very little natural martial growth. Skills provide room for individual development while the class continues to have a recognizable direction.
+Each level gives one attribute point, and the class sets the chances. A Knight usually gains Defense, then Attack. A Wizard gains Spell Power or Knowledge most of the time, equally often, and rarely Attack or Defense. Skills provide room for individual development while the class continues to have a recognizable direction.
 
 There’s room for heroes who work across the divide, too. Warcasting makes a hero’s Orders stronger on troops that already carry one of that hero’s beneficial spells, so a battle mage has a reason to cast first and command second.
 
