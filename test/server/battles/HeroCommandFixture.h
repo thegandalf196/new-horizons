@@ -70,6 +70,21 @@ protected:
 				: BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
 	}
 
+	/// The first living stack that the hero of the left side may mark with Focus Fire.
+	const battle::Unit * enemyTarget()
+	{
+		for(const auto * unit : battle()->battleGetAllUnits(false))
+			if(unit->alive() && battle()->battleGetOwner(unit) == PlayerColor(1))
+				return unit;
+		return nullptr;
+	}
+
+	/// Focus Fire is the Order whose recipients are the whole army.
+	BattleAction focusFire()
+	{
+		return BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemyTarget()->unitId());
+	}
+
 	BattleAction heroAction(int kind)
 	{
 		if(kind == 1)

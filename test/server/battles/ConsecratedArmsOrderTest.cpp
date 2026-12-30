@@ -84,7 +84,7 @@ TEST_F(ConsecratedArmsOrderTest, AcceptedOrderGrantsPrayerWithoutSpellOrAddition
 	ASSERT_TRUE(newHorizonsWarfare::usesRules(battle()->getHeroCommandRules()));
 	ASSERT_TRUE(newHorizonsWarfare::enabled(attackerSideHero));
 	const auto serial = battle()->getActivationSerial();
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	const auto & allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_TRUE(std::ranges::none_of(allowances.grants, [](const auto & grant)
 	{
@@ -101,6 +101,18 @@ TEST_F(ConsecratedArmsOrderTest, AcceptedOrderGrantsPrayerWithoutSpellOrAddition
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
 	EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(activePrayerCount(*recipient), 1);
+}
+
+TEST_F(ConsecratedArmsOrderTest, AStanceGrantsNoPrayer)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * recipient = battle()->battleActiveUnit();
+	ASSERT_NE(recipient, nullptr);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(activePrayerCount(*recipient), 0);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
+	EXPECT_EQ(activePrayerCount(*recipient), 1) << "an Order does";
 }
 
 TEST_F(ConsecratedArmsOrderTest, PaidLightSpellDoesNotCreateTheRetiredDivineMandateOrder)
@@ -144,7 +156,7 @@ TEST_F(ConsecratedArmsOrderTest, PaidLightSpellDoesNotCreateTheRetiredDivineMand
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(side).active);
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(side).pendingFollowup);
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(side));
-	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_FALSE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	EXPECT_EQ(battle()->getHeroActionAllowances(side), allowances);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
 	EXPECT_EQ(server.casts.size(), casts + 1);
@@ -169,7 +181,7 @@ TEST_F(ConsecratedArmsOrderTest, GrantNamesRecipientsAndPlaysOnePrayerVisualForB
 	server.battleAnimations.clear();
 	server.battleLogLines.clear();
 
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.battleAnimations.size(), 1);
 	const auto & animation = server.battleAnimations.front();
 	const auto * prayer = SpellID(SpellID::PRAYER).toSpell();

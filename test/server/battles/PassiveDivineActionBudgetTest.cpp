@@ -73,7 +73,7 @@ protected:
 	{
 		ASSERT_NO_FATAL_FAILURE(prepareFixedProtection(key, 100));
 		const auto spell = SpellID(SpellID::decode(key));
-		ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+		ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 		ASSERT_EQ(server.casts.size(), 1);
 		ASSERT_EQ(server.casts.front().announcement.spellID, spell);
 		const auto * target = battle()->battleActiveUnit();
@@ -143,12 +143,12 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAndItsAutomaticLightCastDoN
 	attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.manaFasting"});
 	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 10);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	if(server.casts.empty())
 	{
 		// Keep a native admission reason when the trigger unexpectedly produces
 		// no cast; the expected accepted-cast count below remains unchanged.
-		const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
+		const auto order = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE);
 		ASSERT_TRUE(order);
 		const auto policy = newHorizonsPassiveDivineMandate::capturePolicy(attackerSideHero);
 		EXPECT_EQ(policy.rank, 1);
@@ -189,6 +189,17 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, OrderAndItsAutomaticLightCastDoN
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
 }
 
+TEST_F(HistoricalPassiveDivineActionBudgetTest, AStanceBringsNoFreeSpell)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_TRUE(server.casts.empty());
+	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 0);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
+	EXPECT_EQ(server.casts.size(), 1u) << "an Order does";
+}
+
 TEST_F(HistoricalPassiveDivineActionBudgetTest, ExplicitlyEnabledCrusadeIsNotAUsefulGenericDurationRefresh)
 {
 	enableRetiredCrusade = true; // Only this captured fixture retains the retired spell.
@@ -202,7 +213,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ExplicitlyEnabledCrusadeIsNotAUs
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.casts.size(), 1);
 	ASSERT_EQ(server.casts.back().announcement.spellID, spell);
 	auto receipt = server.casts.back().announcement.automaticHeroCast;
@@ -234,7 +245,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ChosenRefreshUsesItsNativeCapped
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:divineMandate")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.casts.size(), 1);
 	ASSERT_EQ(server.casts.back().announcement.spellID, spell);
 	auto receipt = server.casts.back().announcement.automaticHeroCast;
@@ -288,7 +299,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, AutomaticPurifyDoesNotSpendActiv
 		BattleSide::ATTACKER, purify, controlled->unitId());
 	ASSERT_EQ(automatic.spellPurifyChoices,
 		(std::vector<std::pair<int32_t, SpellID>>{{static_cast<int32_t>(controlled->unitId()), SpellID::HYPNOTIZE}}));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	EXPECT_TRUE(server.casts.empty());
 	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 0);
 	EXPECT_EQ(battle()->battleGetOwner(controlled), PlayerColor(0));
@@ -303,7 +314,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, RetiredCrusadeCannotEnterTheCurr
 	attackerSideHero->addSpellToSpellbook(spell);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	EXPECT_TRUE(server.casts.empty());
 	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 0);
 }
@@ -327,7 +338,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, FreshFullDivineRetributionDoesNo
 TEST_F(HistoricalPassiveDivineActionBudgetTest, PartiallyDepletedFullDurationGuardianRefillsAtZeroSpellPower)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFixedProtection("new-horizons:guardianSpirit", 0));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.casts.size(), 1);
 	const auto * target = battle()->battleActiveUnit();
 	ASSERT_NE(target, nullptr);
@@ -366,7 +377,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, FixedProtectionAppliesExtendOnce
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:spellcraft", "new-horizons:spellcraft.extendSpell"});
 	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:spellcraft", "new-horizons:spellcraft.extendSpell"));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.casts.size(), 1);
 	const auto spell = server.casts.front().announcement.spellID;
 	const auto * target = battle()->battleActiveUnit();
@@ -387,7 +398,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, FixedProtectionAppliesExtendOnce
 TEST_F(HistoricalPassiveDivineActionBudgetTest, ShortFixedTimerRefreshRetainsNativeOrdinaryMagnitude)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFixedProtection("new-horizons:holyArmor", 100));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.casts.size(), 1);
 	const auto spell = server.casts.front().announcement.spellID;
 	const auto * target = battle()->battleActiveUnit();
@@ -399,7 +410,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ShortFixedTimerRefreshRetainsNat
 	const auto before = target->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell)));
 	ASSERT_EQ(before->size(), 1);
 	ASSERT_EQ(before->front()->turnsRemain, 1);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	EXPECT_EQ(server.casts.size(), 2);
 	EXPECT_EQ(battle()->getPassiveDivineMandateUses(BattleSide::ATTACKER), 2);
 	const auto after = target->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell)));
@@ -411,7 +422,7 @@ TEST_F(HistoricalPassiveDivineActionBudgetTest, ShortFixedTimerRefreshRetainsNat
 TEST_F(HistoricalPassiveDivineActionBudgetTest, RecalculatedRefreshRequiresWisdomEffectiveness)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFixedProtection("new-horizons:holyArmor", 100));
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.casts.size(), 1);
 	const auto spell = server.casts.front().announcement.spellID;
 	const auto * target = battle()->battleActiveUnit();

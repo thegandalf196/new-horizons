@@ -9,6 +9,7 @@
 #include "../../lib/battle/ConsecratedArmsChoice.h"
 #include "../../lib/battle/ConsecratedArmsOrder.h"
 #include "../../lib/battle/PassiveDivineMandateSpellPool.h"
+#include "../../lib/battle/HeroCommand.h"
 #include "../../lib/battle/HeroOrderRecipients.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/entities/hero/HomelandRegalia.h"
@@ -121,6 +122,9 @@ void BattleActionProcessor::grantConsecratedPrayers(const CBattleInfoCallback & 
 void BattleActionProcessor::castPassiveDivineMandate(const CBattleInfoCallback & battle,
 	const BattleAction & issued, const HeroOrderState & order)
 {
+	// A stance is no Order: it brings neither a prayer nor a free spell.
+	if(heroCommands::isStance(issued.command))
+		return;
 	const auto side = issued.side;
 	if(consecratedArms::capturePolicy(battle.battleGetFightingHero(side)).rank)
 	{
