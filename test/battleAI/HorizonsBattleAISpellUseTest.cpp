@@ -6,6 +6,7 @@
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../AI/HorizonsBattleAI/RoundOutlook.h"
 #include "../../AI/HorizonsBattleAI/SpellAims.h"
+#include "../../AI/HorizonsBattleAI/CastFollowUps.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CObstacleInstance.h"
@@ -253,6 +254,35 @@ INSTANTIATE_TEST_SUITE_P(PerkVariants, HorizonsBattleAIMassSpell, ::testing::Val
 	MassVariant{"massCurse", "core:curse", "new-horizons:massCurse", "new-horizons:shadowMagic", "new-horizons:shadowMagic.grandMalediction", false},
 	MassVariant{"massSlow", "core:slow", "new-horizons:massSlow", "new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField", true}),
 	[](const ::testing::TestParamInfo<MassVariant> & info) { return std::string(info.param.name); });
+
+TEST_F(HorizonsBattleAISpellUse, WhatAChampionClassGainsFromASpellCounts)
+{
+	lineUp();
+	auto * undead = addStack(BattleSide::ATTACKER, creatureByName("core:skeleton"), BattleHex(2, 3), 50);
+	const auto & spell = *learn("core:magicArrow").toSpell();
+	const auto gain = [&](BonusType type, int value)
+	{
+		const auto bonus = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, value, BonusSourceID());
+		attackerSideHero->addNewBonus(bonus);
+		battle()->nodeHasChanged();
+		EXPECT_TRUE(horizonsCombat::gainsFromCasting(*attackerSideHero));
+		const CPlayerBattleCallback view(battle(), PlayerColor(0));
+		const horizonsCombat::RoundOutlook outlook(view, *infantry);
+		spells::BattleCast cast(&view, attackerSideHero, spells::Mode::HERO, &spell);
+		const auto mechanics = spell.battleMechanics(&cast);
+		const double result = horizonsCombat::castFollowUps(view, *attackerSideHero, outlook, *mechanics, {battle::Destination(hostileInfantry)});
+		attackerSideHero->removeBonus(bonus);
+		battle()->nodeHasChanged();
+		return result;
+	};
+	EXPECT_FALSE(horizonsCombat::gainsFromCasting(*attackerSideHero));
+	EXPECT_GT(gain(BonusType::CAST_ROUND_DAMAGE, 15), 0);
+	EXPECT_GT(gain(BonusType::SPELL_OPENS_WOUNDS, 20), 0);
+	EXPECT_DOUBLE_EQ(gain(BonusType::SPELL_DAMAGE_MENDS_UNDEAD, 50), 0) << "no undead stack is wounded";
+	int64_t wound = 100;
+	undead->damage(wound);
+	EXPECT_GT(gain(BonusType::SPELL_DAMAGE_MENDS_UNDEAD, 50), 0);
+}
 
 TEST_F(HorizonsBattleAISpellUse, HolyArmorIsWorthItsManaAgainstAHostileHero)
 {

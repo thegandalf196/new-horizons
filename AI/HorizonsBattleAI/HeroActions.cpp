@@ -1,5 +1,6 @@
 #include "StdInc.h"
 #include "HeroActions.h"
+#include "CastFollowUps.h"
 #include "DecisionCensus.h"
 #include "BeastValuations.h"
 #include "OrderForecast.h"
@@ -70,6 +71,12 @@ public:
 		return *outlook;
 	}
 };
+
+double followUps(const CPlayerBattleCallback & battle, const CGHeroInstance & hero, LazyOutlook & outlook,
+	const spells::Mechanics & mechanics, const battle::Target & aim)
+{
+	return horizonsCombat::gainsFromCasting(hero) ? horizonsCombat::castFollowUps(battle, hero, outlook.get(), mechanics, aim) : 0;
+}
 
 void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack & actor, const BattleAction & stackAction,
 	LazyOutlook & outlook)
@@ -217,7 +224,7 @@ double manaPrice(const CGHeroInstance & hero, int cost)
 }
 
 void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero,
-	const CStack & actor, const CSpell & spell, int charge, int sacrifice, bool massSlow)
+	const CStack & actor, const CSpell & spell, LazyOutlook & outlook, int charge, int sacrifice, bool massSlow)
 {
 	spells::BattleCast cast(&battle, &hero, spells::Mode::HERO, &spell);
 	cast.setOvercharge(charge);
@@ -241,7 +248,7 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 		action.spellShadowGiftSacrificePercent = sacrifice;
 		action.spellMassSlow = massSlow;
 		action.setTarget(aim);
-		result.consider(std::move(action), benefit - manaPrice(hero, cost));
+		result.consider(std::move(action), benefit + followUps(battle, hero, outlook, *mechanics, aim) - manaPrice(hero, cost));
 	};
 	if(massSlow)
 		consider({battle::Destination(BattleHex::INVALID)});
@@ -252,12 +259,12 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 }
 
 void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
-	const CSpell & spell, const horizonsCombat::RoundOutlook & outlook)
+	const CSpell & spell, LazyOutlook & outlook)
 {
 	spells::BattleCast cast(&battle, &hero, spells::Mode::HERO, &spell);
 	const auto mechanics = spell.battleMechanics(&cast);
 	const double shown = horizonsCombat::shownStrength(battle, hero, spell);
-	for(const auto & aim : horizonsCombat::spellAims(battle, outlook, hero, spell, *mechanics, shown))
+	for(const auto & aim : horizonsCombat::spellAims(battle, outlook.get(), hero, spell, *mechanics, shown))
 	{
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
@@ -274,7 +281,8 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 		const int cost = mechanics->getTargetAwareManaCost(aim);
 		if(cost > hero.getManaAvailable())
 			continue;
-		const double benefit = horizonsCombat::spellForecast({battle, actor, &hero, spell, outlook, *mechanics, aim, shown});
+		const double benefit = horizonsCombat::spellForecast({battle, actor, &hero, spell, outlook.get(), *mechanics, aim, shown})
+			+ followUps(battle, hero, outlook, *mechanics, aim);
 		if(spell.getId() == SpellID(SpellID::FIRE_WALL) && aim.size() > 1)
 		{
 			// The action names one end of the line and its direction.
@@ -306,22 +314,22 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		if(spell->getJsonKey() == newHorizonsShadowGift::SPELL_ID && newHorizonsMagic::shadowGiftEnabled(rules, id))
 		{
 			for(const int tier : {10, 20, 30})
-				selectedVariant(result, battle, hero, actor, *spell, 0, tier, false);
+				selectedVariant(result, battle, hero, actor, *spell, outlook, 0, tier, false);
 			continue;
 		}
 		if(id == SpellID::MAGIC_ARROW && newHorizonsMagic::magicArrowOverchargeEnabled(rules, id))
 		{
 			const int maxCharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, id, hero);
 			for(int charge = 1; charge <= maxCharge; ++charge)
-				selectedVariant(result, battle, hero, actor, *spell, charge, 0, false);
+				selectedVariant(result, battle, hero, actor, *spell, outlook, charge, 0, false);
 		}
 		if(id == SpellID::SLOW && !newHorizonsMagic::hasDistinctMassSlow(rules) && !battle.battleWasTemporalFieldUsed(side)
 			&& hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField"))
-			selectedVariant(result, battle, hero, actor, *spell, 0, 0, true);
+			selectedVariant(result, battle, hero, actor, *spell, outlook, 0, 0, true);
 		if(horizonsCombat::hasForecast(*spell))
 		{
 			if(hero.getManaAvailable() > 0 && spell->canBeCast(&battle, spells::Mode::HERO, &hero))
-				forecastSpell(result, battle, hero, actor, *spell, outlook.get());
+				forecastSpell(result, battle, hero, actor, *spell, outlook);
 			continue;
 		}
 		const double weight = durationWeight(*spell);
@@ -362,7 +370,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 						nearest = std::min(nearest, int(BattleHex::getDistance(aim.front().hexValue, enemy->getPosition())));
 				score *= 1.0 + 0.20 / std::max(nearest, 1);
 			}
-			score -= manaPrice(hero, cost);
+			score += followUps(battle, hero, outlook, *mechanics, aim) - manaPrice(hero, cost);
 			BattleAction action;
 			action.actionType = EActionType::HERO_SPELL;
 			action.stackNumber = -1;
