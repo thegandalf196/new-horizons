@@ -210,6 +210,16 @@ double sacrificeValue(const CPlayerBattleCallback & battle, const CStack & actor
 		- horizonsCombat::healthValue(subject, paid);
 }
 
+/// The value of one Mana beside the value a cast wins. Keeping a small pool has campaign value even without an Order.
+constexpr double MANA_POINT_VALUE = 2.0;
+constexpr double LARGE_CAST_FACTOR = 3.0;
+
+/// The price of a cast. It is higher for a cast that takes more than half of the hero's Mana.
+double manaPrice(const CGHeroInstance & hero, int cost)
+{
+	return cost * MANA_POINT_VALUE * (2LL * cost > hero.getManaAvailable() ? LARGE_CAST_FACTOR : 1.0);
+}
+
 void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero,
 	const CStack & actor, const CSpell & spell, int charge, int sacrifice, bool massSlow)
 {
@@ -235,7 +245,7 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 		action.spellShadowGiftSacrificePercent = sacrifice;
 		action.spellMassSlow = massSlow;
 		action.setTarget(aim);
-		result.consider(std::move(action), benefit - cost * (2LL * cost > hero.getManaAvailable() ? 3.0 : 1.0));
+		result.consider(std::move(action), benefit - manaPrice(hero, cost));
 	};
 	if(massSlow)
 		consider({battle::Destination(BattleHex::INVALID)});
@@ -243,12 +253,6 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 		for(const auto * unit : battle.battleAliveUnits())
 			if(unit->getPosition().isAvailable() && battle.battleMatchActionController(&actor, unit, sacrifice != 0))
 				consider({battle::Destination(unit)});
-}
-
-/// The mana a cast costs beside the value it wins. Keeping a small pool has campaign value even without an Order.
-double manaPrice(const CGHeroInstance & hero, int cost)
-{
-	return cost * (2LL * cost > hero.getManaAvailable() ? 3.0 : 1.0);
 }
 
 void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
