@@ -370,6 +370,43 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 				EXPECT_NEAR(static_cast<double>(raisedHealth), health * 1.3, raisedEach * 0.05 + raisedCount) << spell;
 			}
 		}},
+		{"fenwalker", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			// Four living stacks of 1 creature with 1000 Health, one undead: only the first creature of a stack heals.
+			std::vector<const CStack *> living;
+			for(int place = 3; place < 7; ++place)
+				living.push_back(t.own("core:swordsman", place));
+			std::vector<const CStack *> all(living);
+			all.push_back(t.skeleton);
+			for(const auto * stack : all)
+			{
+				t.battle()->getStack(stack->unitId())->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACK_HEALTH,
+					BonusSource::OTHER, 100000 - stack->getMaxHealth(), BonusSourceID()));
+				t.loseHealth(stack, stack->getAvailableHealth() - int64_t{99} * stack->getMaxHealth() - 1000);
+			}
+			t.loseHealth(living[1], 300);
+			t.loseHealth(living[2], 200);
+			t.loseHealth(living[3], 100);
+			const auto left = [&all]
+			{
+				std::vector<int64_t> result;
+				for(const auto * stack : all)
+					result.push_back(stack->getFirstHPleft());
+				return result;
+			};
+			t.choose("");
+			const auto before = left();
+			t.endRound();
+			EXPECT_EQ(left(), before) << "without the class";
+			t.choose(id);
+			t.endRound();
+			const auto after = left();
+			EXPECT_EQ(after[0], before[0]) << "the fourth in order";
+			for(int healed : {1, 2, 3})
+				EXPECT_GT(after[healed], before[healed]) << healed;
+			EXPECT_EQ(after[4], before[4]) << "undead";
+		}},
 	};
 	return result;
 }
@@ -383,7 +420,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
-	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner"),
+	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

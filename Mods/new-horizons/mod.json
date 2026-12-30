@@ -7174,7 +7174,6 @@
 						"new-horizons:warlord",
 						"new-horizons:warsinger",
 						"new-horizons:scalelord",
-						"new-horizons:fenwalker",
 						"new-horizons:hexweaver",
 						"new-horizons:primalist"
 					],
@@ -7670,9 +7669,12 @@
 								"nameTextId": "new-horizons.championClass.fenwalker.name",
 								"descriptionTextId": "new-horizons.championClass.fenwalker.description",
 								"icon": "NH_champion_fenwalker",
-								"values": {
-									"stacks": 3,
-									"health": 5
+								"bonuses": {
+									"health": {
+										"type": "WOUNDED_STACKS_MENDING",
+										"val": 5,
+										"addInfo": 3
+									}
 								}
 							},
 							{
@@ -16647,6 +16649,7 @@
 		"new-horizons.homelandRegalia.elementalRebirth": "Elemental Tides: the Fire and Air Tides are 12% stronger, the Water Tide 4% and the Earth Tide 8%. The first tide of each battle lasts one round longer, beside the next one.",
 		"new-horizons.artifact.dread": "The execution horrifies the enemy.",
 		"new-horizons.artifact.mending": "The shepherd's crook heals the %s for %d Health.",
+		"new-horizons.championClass.fenwalker.mending": "The Fenwalker heals the %s for %d Health.",
 		"new-horizons.artifact.scytheMana": "The harvest gives %d Mana.",
 		"new-horizons.artifact.sweep": "The greatsword sweeps on: %d damage to the %s.",
 		"new-horizons.artifact.vigilRises": "%d %s rise for the last vigil.",
@@ -17768,7 +17771,7 @@
 		"new-horizons.championClass.scalelord.name": "Scalelord",
 		"new-horizons.championClass.scalelord.description": "On-hit abilities of creatures in the army trigger %chance%% more often.",
 		"new-horizons.championClass.fenwalker.name": "Fenwalker",
-		"new-horizons.championClass.fenwalker.description": "Each round, the %stacks% most wounded friendly stacks regain %health%% of their full Health.",
+		"new-horizons.championClass.fenwalker.description": "Each round, the %limit% most wounded living stacks in the army regain %health%% of their full Health. The fallen do not return.",
 		"new-horizons.championClass.hexweaver.name": "Hexweaver",
 		"new-horizons.championClass.hexweaver.description": "Harmful spells of the hero are %effect%% more effective.",
 		"new-horizons.championClass.riftwalker.name": "Riftwalker",

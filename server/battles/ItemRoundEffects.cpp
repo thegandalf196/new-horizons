@@ -162,37 +162,58 @@ std::optional<Harm> longestHarm(const CBattleInfoCallback & battle, BattleSide s
 	return result;
 }
 
-/// The living stack that misses the most Health heals. The fallen do not return.
-void mendMostWounded(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+int64_t missingHealth(const battle::Unit & unit)
 {
-	const int64_t mending = hero.valOfBonuses(BonusType::ROUND_MENDING);
-	if(mending <= 0)
-		return;
-	const auto missing = [](const battle::Unit * unit) { return int64_t{unit->getMaxHealth()} - unit->getFirstHPleft(); };
-	const battle::Unit * worst = nullptr;
-	for(const auto * unit : battle.battleGetAllUnits(false))
-		if(unit->unitSide() == side && unit->alive() && !unit->isGhost() && !unit->isClone() && unit->hasBonusOfType(BonusType::LIVING)
-			&& missing(unit) > (worst ? missing(worst) : 0))
-			worst = unit;
-	if(!worst)
-		return;
-	auto state = worst->acquireState();
-	int64_t health = mending + heroAttributes::rating(hero, PrimarySkill::SPELL_POWER);
+	return int64_t{unit.getMaxHealth()} - unit.getFirstHPleft();
+}
+
+/// The living stacks of the side that miss Health, the most wounded first.
+battle::Units wounded(const CBattleInfoCallback & battle, BattleSide side)
+{
+	auto result = battle.battleGetUnitsIf([side](const battle::Unit * unit)
+	{
+		return unit->unitSide() == side && unit->alive() && !unit->isGhost() && !unit->isClone()
+			&& unit->hasBonusOfType(BonusType::LIVING) && missingHealth(*unit) > 0;
+	});
+	std::ranges::stable_sort(result, std::greater(), [](const battle::Unit * unit) { return missingHealth(*unit); });
+	return result;
+}
+
+/// The fallen do not return.
+void mend(CGameHandler & handler, const CBattleInfoCallback & battle, const battle::Unit & unit, int64_t health, const char * textID)
+{
+	auto state = unit.acquireState();
 	const auto receipt = state->heal(health, EHealLevel::HEAL, EHealPower::PERMANENT);
 	if(receipt.healedHealthPoints <= 0)
 		return;
 	BattleUnitsChanged changed;
 	changed.battleID = battle.getBattle()->getBattleID();
-	UnitChanges update(worst->unitId(), UnitChanges::EOperation::UPDATE);
+	UnitChanges update(unit.unitId(), UnitChanges::EOperation::UPDATE);
 	update.data = state->save();
 	update.healthDelta = receipt.healedHealthPoints;
 	changed.changedStacks.push_back(std::move(update));
 	handler.sendAndApply(changed);
 	MetaString line;
-	line.appendTextID("new-horizons.artifact.mending");
-	line.replaceName(worst->creatureId(), worst->getCount());
+	line.appendTextID(textID);
+	line.replaceName(unit.creatureId(), unit.getCount());
 	line.replaceNumber(receipt.healedHealthPoints);
 	announce(handler, battle, std::move(line));
+}
+
+void mendMostWounded(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side, const CGHeroInstance & hero)
+{
+	if(const int64_t mending = hero.valOfBonuses(BonusType::ROUND_MENDING); mending > 0)
+		if(const auto stacks = wounded(battle, side); !stacks.empty())
+			mend(handler, battle, *stacks.front(), mending + heroAttributes::rating(hero, PrimarySkill::SPELL_POWER),
+				"new-horizons.artifact.mending");
+	const auto several = hero.getFirstBonus(Selector::type()(BonusType::WOUNDED_STACKS_MENDING));
+	if(!several || !several->parameters)
+		return;
+	auto stacks = wounded(battle, side);
+	stacks.resize(std::min<size_t>(stacks.size(), std::max(0, several->parameters->toNumber())));
+	for(const auto * unit : stacks)
+		mend(handler, battle, *unit, std::max<int64_t>(1, int64_t{unit->unitBaseAmount()} * unit->getMaxHealth() * several->val / 100),
+			"new-horizons.championClass.fenwalker.mending");
 }
 
 bool cleanse(CGameHandler & handler, const CBattleInfoCallback & battle, BattleSide side)

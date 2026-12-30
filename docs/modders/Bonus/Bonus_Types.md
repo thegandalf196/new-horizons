@@ -945,6 +945,13 @@ Creatures that the spells of the affected hero summon have more Health. Their nu
 
 - val: additional Health in percent
 
+### WOUNDED_STACKS_MENDING
+
+At the start of each round the most wounded living stacks of the affected hero recover Health. The first creature of the stack heals; the fallen do not return
+
+- val: share of the full Health of the stack, in percent
+- addInfo: number of stacks
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

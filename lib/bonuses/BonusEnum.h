@@ -342,6 +342,7 @@ class JsonNode;
 	BONUS_NAME(CHANGED_ELEMENT_DAMAGE) /*hero: additional damage of a spell whose element differs from that of the last one, percent*/ \
 	BONUS_NAME(ENEMY_FIRST_SPELL_COST) /*hero: change of the price of the first spell of the enemy hero in each battle, percent*/ \
 	BONUS_NAME(SUMMONED_CREATURE_HEALTH) /*hero: additional Health of the creatures that the spells of the hero summon, percent*/ \
+	BONUS_NAME(WOUNDED_STACKS_MENDING) /*hero: share of its full Health that each of the most wounded living stacks recovers at the start of each round, percent; parameter - how many stacks*/ \
 
 	/* end of list */
 

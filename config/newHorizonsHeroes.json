@@ -807,7 +807,6 @@
 			"new-horizons:warlord",
 			"new-horizons:warsinger",
 			"new-horizons:scalelord",
-			"new-horizons:fenwalker",
 			"new-horizons:hexweaver",
 			"new-horizons:primalist"
 		],
@@ -1303,9 +1302,12 @@
 					"nameTextId": "new-horizons.championClass.fenwalker.name",
 					"descriptionTextId": "new-horizons.championClass.fenwalker.description",
 					"icon": "NH_champion_fenwalker",
-					"values": {
-						"stacks": 3,
-						"health": 5
+					"bonuses": {
+						"health": {
+							"type": "WOUNDED_STACKS_MENDING",
+							"val": 5,
+							"addInfo": 3
+						}
 					}
 				},
 				{

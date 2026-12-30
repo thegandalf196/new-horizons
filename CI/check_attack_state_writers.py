@@ -262,7 +262,7 @@ WRITERS = {
         "frightenBloodied": (1, OUTSIDE, "round", []),
         "guardAfterFlanking": (1, SHARED, "the Resistance of a flanker with the Homeland Regalia",
                                ["homelandRegalia::flankingResistance"]),
-        "mendMostWounded": (1, OUTSIDE, "round", []),
+        "mend": (1, OUTSIDE, "round", []),
         "payInBlood": (1, OUTSIDE, "round", []),
         "raiseFirstFallen": (2, OUTSIDE, "round", []),
     },
