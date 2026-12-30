@@ -61,7 +61,7 @@ REVIEWED: dict[str, tuple[int, str]] = {
     "lib/battle/NewHorizonsCartEffects.cpp": (
         2, "keeps the points at battle start as the cap of points gained from souls; the callers rate the sum"),
     "lib/bonuses/BonusCache.h": (1, "the cache behind the getter"),
-    "lib/callback/HeroPrimaryGrowth.cpp": (2, "growth of a level, in points"),
+    "lib/callback/HeroPrimaryGrowth.cpp": (3, "growth of the levels, in points"),
     "lib/caravan/PreparedCaravanArmy.cpp": (1, "passes points to manaLimitForKnowledge, which rates them"),
     "lib/entities/hero/NewHorizonsMysticismRecovery.cpp": (1, "the Mana recovered is written per point"),
     "lib/entities/hero/NewHorizonsSwampSeerExperience.cpp": (2, "counts the points that a visit grants"),

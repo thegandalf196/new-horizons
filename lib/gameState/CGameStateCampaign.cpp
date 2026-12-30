@@ -13,6 +13,7 @@
 #include "CGameState.h"
 #include "QuestInfo.h"
 
+#include "../callback/IGameRandomizer.h"
 #include "../campaign/CampaignState.h"
 #include "../entities/artifact/ArtifactUtils.h"
 #include "../entities/artifact/CArtifact.h"
@@ -21,6 +22,7 @@
 #include "../entities/hero/CHero.h"
 #include "../entities/hero/LeadershipModeContent.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/NewHorizonsPrimaryGrowth.h"
 #include "../mapping/CMapEditManager.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -72,7 +74,7 @@ std::optional<CampaignScenarioID> CGameStateCampaign::getHeroesSourceScenario() 
 	return campaignState->lastScenario();
 }
 
-void CGameStateCampaign::trimCrossoverHeroesParameters(vstd::RNG & randomGenerator, const CampaignState & campaignState)
+void CGameStateCampaign::trimCrossoverHeroesParameters(IGameRandomizer & gameRandomizer, const CampaignState & campaignState)
 {
 	const CampaignTravel travelOptions = campaignState.scenario(*campaignState.currentScenario()).travelOptions;
 	// TODO this logic (what should be kept) should be part of CScenarioTravel and be exposed via some clean set of methods
@@ -81,7 +83,7 @@ void CGameStateCampaign::trimCrossoverHeroesParameters(vstd::RNG & randomGenerat
 		//trimming experience
 		for(auto & hero : campaignHeroReplacements)
 		{
-			hero.hero->initExp(randomGenerator);
+			hero.hero->initExp(gameRandomizer.getDefault());
 		}
 	}
 
@@ -90,14 +92,7 @@ void CGameStateCampaign::trimCrossoverHeroesParameters(vstd::RNG & randomGenerat
 		//trimming prim skills
 		for(auto & hero : campaignHeroReplacements)
 		{
-			for(auto skill : PrimarySkill::ALL_SKILLS())
-			{
-				auto sel = Selector::type()(BonusType::PRIMARY_SKILL)
-					.And(Selector::subtype()(BonusSubtypeID(skill)))
-					.And(Selector::sourceType()(BonusSource::HERO_BASE_SKILL));
-
-				hero.hero->getLocalBonus(sel)->val = hero.hero->getHeroClass()->primarySkillInitial[skill.getNum()];
-			}
+			newHorizonsHeroes::resetPrimarySkillsToLevel(*hero.hero, gameRandomizer);
 		}
 	}
 
@@ -225,8 +220,9 @@ void CGameStateCampaign::trimCrossoverHeroesParameters(vstd::RNG & randomGenerat
 	}
 }
 
-void CGameStateCampaign::placeCampaignHeroes(vstd::RNG & randomGenerator)
+void CGameStateCampaign::placeCampaignHeroes(IGameRandomizer & gameRandomizer)
 {
+	auto & randomGenerator = gameRandomizer.getDefault();
 	// place bonus hero
 	const auto & campaignState = gameState->scenarioOps->campState;
 	const auto & campaignBonus = campaignState->getBonus(*campaignState->currentScenario());
@@ -256,7 +252,7 @@ void CGameStateCampaign::placeCampaignHeroes(vstd::RNG & randomGenerator)
 	generateCampaignHeroesToReplace();
 
 	logGlobal->debug("\tPrepare crossover heroes");
-	trimCrossoverHeroesParameters(randomGenerator, *campaignState);
+	trimCrossoverHeroesParameters(gameRandomizer, *campaignState);
 
 
 	// remove same heroes on the map which will be added through crossover heroes

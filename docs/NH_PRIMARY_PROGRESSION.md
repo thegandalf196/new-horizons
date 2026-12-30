@@ -30,7 +30,8 @@ in Attack / Defense / Spell Power / Knowledge order.
   base formula. The roll comes from the match, the hero and the level
   (`lib/callback/HeroLevelDraws.h`), so loading a save and doing other things first
   gives the same point. A hero created above level 1 gets the points of the levels
-  below by the same rolls. The installed classes use this version. Heroes with a level-step
+  below by the same rolls, from every map format, in prisons and in the tavern; so does
+  a campaign hero whose attributes do not travel to the next scenario. The installed classes use this version. Heroes with a level-step
   specialty add its `primaryPerStep` vector once every `levelStep` levels.
 - Unsupported versions and malformed/nonintegral ratings are rejected.
   Calculations use 64-bit intermediates and the existing primary cap when ratings

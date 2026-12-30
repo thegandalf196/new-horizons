@@ -711,7 +711,11 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 {
 	assert(validTypes(true));
 	const bool creationInitialization = captureInitialDevelopmentRules(isFake);
-	
+	// A map file in JSON counts the levels of its experience while it is read, before the hero
+	// has any rules to take them by. A new hero takes them below, with all that they give.
+	if(creationInitialization)
+		level = 1;
+
 	if (gender == EHeroGender::DEFAULT)
 		gender = getHeroType()->gender;
 

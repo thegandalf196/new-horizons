@@ -16,6 +16,8 @@
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/modding/CModHandler.h"
+#include "../../lib/serializer/JsonDeserializer.h"
+#include "../../lib/serializer/JsonSerializer.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../server/CGameHandler.h"
 #include <cmath>
@@ -25,11 +27,49 @@
 class SmallAttributesTest : public TinyMapGameTest
 {
 protected:
+	bool asJsonMap = false;
+	bool imprisoned = false;
+	int tavernLevel = 0;
+
 	void SetUp() override
 	{
 		TinyMapGameTest::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons module";
+	}
+	Services * gameServices() override { return LIBRARY; }
+	void mapLoaded(CMap * loaded) override
+	{
+		TinyMapGameTest::mapLoaded(loaded);
+		for(auto * hero : loaded->getObjects<CGHeroInstance>())
+		{
+			if(imprisoned)
+				hero->ID = Obj::PRISON;
+			if(asJsonMap)
+				readAsFromJsonMap(*hero);
+		}
+		if(tavernLevel)
+		{
+			auto hero = std::make_shared<CGHeroInstance>(loaded->cb);
+			hero->subID = HeroTypeID::decode("core:orrin");
+			hero->exp = LIBRARY->heroh->reqExp(tavernLevel);
+			if(asJsonMap)
+				hero->level = tavernLevel; // what reading the experience leaves behind
+			loaded->addToHeroPool(hero);
+		}
+	}
+	/// Puts the hero through the reader of the map editor's format, which counts its levels.
+	static void readAsFromJsonMap(CGHeroInstance & hero)
+	{
+		JsonNode written;
+		JsonSerializer writer(nullptr, written);
+		hero.serializeJson(writer);
+		JsonDeserializer reader(nullptr, written);
+		hero.serializeJson(reader);
+	}
+	static std::array<int, GameConstants::PRIMARY_SKILLS> own(const CGHeroInstance & hero)
+	{
+		return hero.getPrimaryGrowthView().value().base;
 	}
 	CGHeroInstance * prepare(const char * hero, std::optional<std::array<uint8_t, 4>> attributes = std::nullopt,
 		PlayerColor owner = PlayerColor(0), int level = 1)
@@ -134,6 +174,98 @@ TEST_F(SmallAttributesTest, AHeroCreatedAboveLevelOneHasAPointForEachLevel)
 	ASSERT_TRUE(view);
 	EXPECT_EQ(total(view->profile.growth), 100);
 	EXPECT_EQ(total(view->base), total(view->profile.starting) + 8);
+}
+
+TEST_F(SmallAttributesTest, AHeroOfAJsonMapHasAPointForEachLevelToo)
+{
+	asJsonMap = true;
+	const auto * hero = prepare("core:orrin", std::nullopt, PlayerColor::NEUTRAL, 12);
+	ASSERT_NE(hero, nullptr);
+	ASSERT_EQ(hero->level, 12u);
+	EXPECT_EQ(total(own(*hero)), 6 + 11);
+	for(size_t i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
+		EXPECT_GE(own(*hero)[i], hero->getPrimaryGrowthView()->profile.starting[i]);
+}
+
+TEST_F(SmallAttributesTest, APrisonerOfAJsonMapHasAPointForEachLevel)
+{
+	asJsonMap = imprisoned = true;
+	const auto * hero = prepare("core:orrin", std::nullopt, PlayerColor::NEUTRAL, 12);
+	ASSERT_NE(hero, nullptr);
+	ASSERT_EQ(hero->ID, Obj::PRISON);
+	EXPECT_EQ(hero->level, 12u);
+	EXPECT_EQ(total(own(*hero)), 6 + 11);
+}
+
+TEST_F(SmallAttributesTest, ATavernHeroWithExperienceHasAPointForEachLevel)
+{
+	asJsonMap = true;
+	tavernLevel = 12;
+	ASSERT_NE(prepare("core:solmyr"), nullptr);
+	const auto * hero = map()->tryGetFromHeroPool(HeroTypeID(HeroTypeID::decode("core:orrin")));
+	ASSERT_NE(hero, nullptr);
+	EXPECT_EQ(hero->level, 12u);
+	EXPECT_EQ(total(own(*hero)), 6 + 11);
+}
+
+/// The levels of an owned hero's experience are taken when the match begins, by the ordinary rolls.
+class PlacedExperienceTest : public SmallAttributesTest
+{
+protected:
+	std::array<int, GameConstants::PRIMARY_SKILLS> attributesAfterStart(const char * type, int level, int evening)
+	{
+		TearDown();
+		SetUp();
+		auto * hero = prepare(type, std::nullopt, PlayerColor(0), level);
+		EXPECT_NE(hero, nullptr);
+		EXPECT_EQ(hero->level, 1u);
+		EXPECT_EQ(total(own(*hero)), 6);
+		GameHandlerTestServer server(gameState());
+		CGameHandler handler(server, gameState());
+		handler.randomizer->setSeed(77);
+		for(int draw = 0; draw < evening; ++draw)
+			handler.randomizer->getDefault().nextInt(0, 99);
+		handler.expGiven(hero);
+		EXPECT_EQ(hero->openedLevel(), level);
+		return own(*hero);
+	}
+};
+
+TEST_F(PlacedExperienceTest, AnOwnedHeroTakesThePointsOfItsLevelsAtTheStart)
+{
+	asJsonMap = true;
+	const auto knight = attributesAfterStart("core:orrin", 12, 0);
+	EXPECT_EQ(total(knight), 6 + 11);
+	EXPECT_EQ(attributesAfterStart("core:orrin", 12, 9), knight) << "the same start gives the same hero";
+	asJsonMap = false;
+	EXPECT_EQ(attributesAfterStart("core:orrin", 12, 0), knight) << "the format of the map does not matter";
+}
+
+TEST_F(PlacedExperienceTest, ASpecialtyByLevelsCountsThem)
+{
+	asJsonMap = true;
+	auto * hero = prepare("core:thane", std::nullopt, PlayerColor::NEUTRAL, 8);
+	ASSERT_NE(hero, nullptr);
+	ASSERT_EQ(hero->level, 8u);
+	EXPECT_EQ(total(own(*hero)), 6 + 7);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), own(*hero)[PrimarySkill::SPELL_POWER] + 1);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), own(*hero)[PrimarySkill::KNOWLEDGE] + 1);
+}
+
+TEST_F(SmallAttributesTest, AttributesThatDoNotTravelAreThoseOfANewHeroOfTheLevel)
+{
+	auto * hero = prepare("core:orrin", std::array<uint8_t, 4>{9, 9, 9, 9});
+	ASSERT_NE(hero, nullptr);
+	hero->level = 12;
+	GameRandomizer randomizer(*gameState());
+	randomizer.setSeed(5);
+	newHorizonsHeroes::resetPrimarySkillsToLevel(*hero, randomizer);
+	EXPECT_EQ(hero->level, 12u);
+	const auto first = own(*hero);
+	EXPECT_EQ(total(first), 6 + 11);
+	randomizer.getDefault().nextInt(0, 99);
+	newHorizonsHeroes::resetPrimarySkillsToLevel(*hero, randomizer);
+	EXPECT_EQ(own(*hero), first);
 }
 
 TEST_F(SmallAttributesTest, APointIsRatedAtTwentyAndGivesTenMana)

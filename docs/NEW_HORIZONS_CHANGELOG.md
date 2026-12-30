@@ -25,6 +25,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Four specialties give Attributes by level.** Thane gains 1 Spell Power and 1 Knowledge every 6 levels,
   Brissa 1 Spell Power every 4, Tiva 1 Knowledge every 4 and Terek 1 of everything every 10. Brissa no longer
   gains Spell Power from victories.
+- **Heroes placed on a map with experience get the points of their levels.** On maps made in the map editor's own
+  format such a hero had the level but only the starting Attributes, Skills and perks. This includes prisoners and
+  tavern heroes. A campaign hero whose Attributes do not travel now also gets the points of its level.
 - **The first start after an update no longer takes minutes.** The game used to copy its artwork into thousands
   of small files whenever an update changed a picture. On a slow disk that could take up to ten minutes.
   It now reads the artwork straight from its own file, which it still checks at every start. The old copies

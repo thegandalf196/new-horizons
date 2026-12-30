@@ -14,6 +14,7 @@
 #include <span>
 
 class CGHeroInstance;
+class IGameRandomizer;
 
 namespace newHorizonsHeroes
 {
@@ -41,6 +42,10 @@ DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> rolledPrimaryPoint(
 /// them, so what a window shows is what is drawn. They need not add up to 100. Under a class
 /// profile older than version 4 nothing is drawn and these are the points of every level.
 DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> levelAttributeChances(const CGHeroInstance & hero);
+
+/// Sets the hero's own attributes to those of a new hero of the same class and level.
+/// A hero of the original rules gets the starting values of the class only.
+DLL_LINKAGE void resetPrimarySkillsToLevel(CGHeroInstance & hero, IGameRandomizer & gameRandomizer);
 
 /// Adds each opportunity whose draw succeeds to the given gains.
 DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> withExtraPrimaryGrowth(

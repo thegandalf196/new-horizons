@@ -33,6 +33,25 @@ std::array<int, GameConstants::PRIMARY_SKILLS> newHorizonsHeroes::levelAttribute
 	return chances;
 }
 
+void newHorizonsHeroes::resetPrimarySkillsToLevel(CGHeroInstance & hero, IGameRandomizer & gameRandomizer)
+{
+	const auto view = hero.getPrimaryGrowthView();
+	for(const auto skill : PrimarySkill::ALL_SKILLS())
+		hero.setPrimarySkill(skill, view ? view->profile.baseAtLevel(1)[skill.getNum()]
+			: hero.getHeroClass()->primarySkillInitial[skill.getNum()], ChangeValueMode::ABSOLUTE);
+	if(!view)
+		return;
+
+	const auto reached = hero.level;
+	for(hero.level = 1; hero.level < reached; ++hero.level)
+	{
+		const auto gains = gameRandomizer.rollPrimarySkillsForLevelup(&hero);
+		for(const auto skill : PrimarySkill::ALL_SKILLS())
+			if(gains[skill.getNum()])
+				hero.setPrimarySkill(skill, gains[skill.getNum()], ChangeValueMode::RELATIVE);
+	}
+}
+
 std::array<int, GameConstants::PRIMARY_SKILLS> GameRandomizer::rollPrimarySkillsForLevelup(const CGHeroInstance * hero)
 {
 	if(!hero->usesPrimaryGrowth())

@@ -308,7 +308,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	openTournament();
 	initPlayerStates();
 	if (campaign)
-		campaign->placeCampaignHeroes(randomGenerator);
+		campaign->placeCampaignHeroes(gameRandomizer);
 	map->resolveHeroPlaceholderObjectives();
 	removeHeroPlaceholders();
 	initGrailPosition(randomGenerator);
