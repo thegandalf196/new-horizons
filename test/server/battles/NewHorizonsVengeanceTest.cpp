@@ -23,7 +23,7 @@ namespace
 {
 bool hasVengeanceRetaliationBonus(const IBonusBearer * unit)
 {
-	const auto granted = newHorizonsOffense::vengeanceRetaliationBonus();
+	const auto granted = newHorizonsOffense::vengeanceRetaliationBonus(1);
 	return !unit->getAllBonuses(CSelector([&granted](const Bonus * bonus)
 	{
 		return bonus->type == granted.type && bonus->source == granted.source && bonus->sid == granted.sid

@@ -72,13 +72,13 @@ inline bool belowNoQuarterThreshold(int64_t currentHealth, int64_t maximumHealth
 	return currentHealth < quarter || (currentHealth == quarter && maximumHealth % 4 != 0);
 }
 
-/// The stack under Stand Ready may retaliate once more this round.
-inline Bonus vengeanceRetaliationBonus()
+/// The stack under Stand Ready may retaliate once more in each round of the Order.
+inline Bonus vengeanceRetaliationBonus(int32_t rounds)
 {
 	Bonus bonus(BonusDuration::N_TURNS, BonusType::ADDITIONAL_RETALIATION,
 		BonusSource::HERO_COMMAND, 1,
 		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::STAND_READY))));
-	bonus.turnsRemain = 1;
+	bonus.turnsRemain = rounds;
 	return bonus;
 }
 }

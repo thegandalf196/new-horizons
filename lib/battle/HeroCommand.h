@@ -177,17 +177,26 @@ struct DLL_LINKAGE HeroOrderState
 			return false;
 		return currentRound == issuedRound || (currentRound > issuedRound
 			&& std::binary_search(divineDisciplineRecipientUnitIds.begin(), divineDisciplineRecipientUnitIds.end(), unitId)
-			&& !std::binary_search(divineDisciplineCompletedUnitIds.begin(), divineDisciplineCompletedUnitIds.end(), unitId));
+			&& (carriedForWholeRound() ? currentRound == issuedRound + 1
+				: !std::binary_search(divineDisciplineCompletedUnitIds.begin(), divineDisciplineCompletedUnitIds.end(), unitId)));
 	}
 
 	bool hasScheduledRecipients(int32_t currentRound) const
 	{
+		if(carriedForWholeRound())
+			return standsInRound(currentRound);
 		return currentRound == issuedRound || (currentRound > issuedRound
 			&& divineDisciplineCompletedUnitIds.size() < divineDisciplineRecipientUnitIds.size());
 	}
 
+	/// Feint and Stand Ready are about what enemies do in their own activations, so a stack that keeps one
+	/// has it for the whole next round. Other carried Orders end with the stack's next activation.
+	bool carriedForWholeRound() const { return command == HeroCommand::FEINT || command == HeroCommand::STAND_READY; }
+	/// For how many rounds, this one included, the effects that the Order puts on its stack last.
+	int32_t effectRounds() const { return divineDisciplineRecipientUnitIds.empty() ? 1 : 2; }
+
 	/// Whether this Order may still be in its side's collection in `currentRound`: it stands for its round,
-	/// or longer when it was issued with carry recipients. A carried Order stays for the rest of the round in which the last of them completes.
+	/// or longer when it was issued with carry recipients. Another carried Order stays for the rest of the round in which the last of them completes.
 	bool standsInRound(int32_t currentRound) const;
 
 	bool completeDisciplineActivation(uint32_t unitId, int32_t currentRound);

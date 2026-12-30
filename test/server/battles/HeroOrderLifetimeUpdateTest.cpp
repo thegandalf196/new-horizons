@@ -173,5 +173,6 @@ TEST(HeroOrderLifetimeRule, ARecordStandsForItsRoundAndLongerOnlyWithCarryRecipi
 		order.divineDisciplineRecipientUnitIds = {7};
 		EXPECT_FALSE(order.standsInRound(1));
 		EXPECT_TRUE(order.standsInRound(3));
+		EXPECT_EQ(order.standsInRound(4), command != HeroCommand::FEINT && command != HeroCommand::STAND_READY);
 	}
 }

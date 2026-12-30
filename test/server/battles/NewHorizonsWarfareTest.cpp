@@ -263,11 +263,54 @@ TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowAnOrderAndNoStance)
 	EXPECT_EQ(detached->getDefenseIgnoringDefensiveStance(false), defenseBefore);
 }
 
-TEST_F(NewHorizonsWarfareTest, IronWillCarryIsARealBenefitUntilGenuineActivationCompletes)
+TEST_F(NewHorizonsWarfareTest, AKeptFeintOrStandReadyLastsTheWholeNextRoundInAllItsParts)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
 	const auto * recipient = battle()->battleActiveUnit();
-	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
+	const auto * enemy = addStack(BattleSide::DEFENDER, CreatureID::ANGEL, BattleHex(74), 100);
+	for(const auto command : {HeroCommand::FEINT, HeroCommand::STAND_READY})
+	{
+		const auto expectInForce = [&](bool expected, const char * when)
+		{
+			EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), expected ? 2 : 0) << heroCommands::key(command) << " " << when;
+			if(command == HeroCommand::FEINT)
+				EXPECT_EQ(recipient->hasBonusOfType(BonusType::BLOCKS_RETALIATION), expected) << when;
+			else
+				EXPECT_EQ(battle()->battleStandReadyStrikesFirst(enemy, recipient), expected) << when;
+		};
+		ASSERT_TRUE(issue(command, recipient));
+		expectInForce(true, "in its round");
+		advanceRound();
+		expectInForce(true, "in the next round");
+		newHorizonsDivineMandate::completeDisciplineActivation(*battle(), recipient->unitId(), true);
+		expectInForce(true, "after the stack has acted");
+		EXPECT_NO_THROW(battle()->validateFocusFireStates());
+		advanceRound();
+		expectInForce(false, "two rounds later");
+		EXPECT_FALSE(battle()->getHeroOrderState(BattleSide::ATTACKER, command));
+	}
+}
+
+TEST_F(NewHorizonsWarfareTest, AKeptFeintGivenToAnotherStackLeavesTheFirstEntirely)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
+	const auto * former = battle()->battleActiveUnit();
+	const auto * next = addStack(BattleSide::ATTACKER, CreatureID::ANGEL, BattleHex(104), 100);
+	ASSERT_TRUE(issue(HeroCommand::FEINT, former));
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, next));
+	EXPECT_EQ(battle()->battleWarfareStatBonus(former), 0);
+	EXPECT_FALSE(former->hasBonusOfType(BonusType::BLOCKS_RETALIATION));
+	EXPECT_EQ(battle()->battleWarfareStatBonus(next), 2);
+	EXPECT_TRUE(next->hasBonusOfType(BonusType::BLOCKS_RETALIATION));
+}
+
+TEST_F(NewHorizonsWarfareTest, AKeptFocusFireEndsWithTheNextActivation)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
+	const auto * recipient = battle()->battleActiveUnit();
+	const auto * enemy = addStack(BattleSide::DEFENDER, CreatureID::ANGEL, BattleHex(74), 100);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
 	newHorizonsDivineMandate::completeDisciplineActivation(*battle(), recipient->unitId(), false);

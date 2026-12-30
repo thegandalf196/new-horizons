@@ -71,6 +71,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Charge, Riposte, Brace and Vanguard are gone.** The perks and items that named them now work with the nearest
   stance or Order. Spearhead and Shock Assault work under Press the Attack. Countercharge and Vengeance strengthen
   Stand Ready. Combined Arms adds 10 points to Focus Fire and to its maximum.
+- **An Order kept into the next round keeps all its parts.** With Iron Will, Unbroken Command or the Marshal's Panoply,
+  Feint and Stand Ready last for the whole next round, also after the stack has acted. Focus Fire still ends for each
+  stack when it has acted.
 - **Computer heroes use stances too.** They choose one for each battle from the two armies, and change it when another
   is worth more than an Order or a spell.
 

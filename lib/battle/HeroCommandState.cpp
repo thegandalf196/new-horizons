@@ -137,14 +137,15 @@ bool HeroOrderState::standsInRound(int32_t currentRound) const
 {
 	if(issuedRound > currentRound)
 		return false;
-	return issuedRound == currentRound || !divineDisciplineRecipientUnitIds.empty();
+	return issuedRound == currentRound || (!divineDisciplineRecipientUnitIds.empty()
+		&& (!carriedForWholeRound() || currentRound == issuedRound + 1));
 }
 
 bool HeroOrderState::completeDisciplineActivation(uint32_t unitId, int32_t currentRound)
 {
 	// Native multi-round Orders can be scheduled without any Divine carry.
 	// Only an explicitly captured carry recipient may enter its completion ledger.
-	if(currentRound <= issuedRound
+	if(currentRound <= issuedRound || carriedForWholeRound()
 		|| !std::binary_search(divineDisciplineRecipientUnitIds.begin(), divineDisciplineRecipientUnitIds.end(), unitId)
 		|| !scheduledFor(unitId, currentRound))
 		return false;

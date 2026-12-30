@@ -1165,10 +1165,10 @@
 					"id": "new-horizons:command.ironWill",
 					"name": "Iron Will",
 					"requires": "basic",
-					"description": "Friendly stacks affected by an Order that normally expires at the end of the round retain that Order through their next Creature Activation.",
+					"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for the whole of it, Focus Fire until the stack has acted.",
 					"effect": {
 						"status": "active",
-						"description": "Friendly stacks affected by an Order that normally expires at the end of the round retain that Order through their next Creature Activation."
+						"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for the whole of it, Focus Fire until the stack has acted."
 					}
 				},
 				{
@@ -5237,12 +5237,12 @@
 					"id": "new-horizons:warcast.unbrokenCommand",
 					"name": "Unbroken Command",
 					"requires": "expert",
-					"description": "An Order that would end at round end stays on its warcast stacks through their next activation.",
+					"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until the stack has acted.",
 					"effect": {
 						"status": "active",
-						"description": "An Order that would end at round end stays on its warcast stacks through their next activation."
+						"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until the stack has acted."
 					},
-					"details": "An Order that would end at the end of the round stays on the stacks it warcast until each of them finishes its next Creature Activation. Stances and Second Wind keep their own durations."
+					"details": "The stacks an Order warcast keep it into the next round. Feint and Stand Ready last for the whole of that round, Focus Fire until each stack finishes its next Creature Activation. Stances and Second Wind keep their own durations."
 				}
 			],
 			"details": "Warcasting links your spells to your Orders without any extra action: the spells already on your stacks make the Orders you issue to them stronger. Spell rounds and Order rounds follow from the board rather than from a required sequence."

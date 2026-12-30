@@ -52,11 +52,30 @@ std::vector<Bonus> unansweredBonuses(const HeroOrderState & order)
 	for(const auto type : {BonusType::BLOCKS_RETALIATION, BonusType::BLOCKS_RANGED_RETALIATION})
 	{
 		Bonus bonus(BonusDuration::N_TURNS, type, BonusSource::HERO_COMMAND, 1, commandSource(HeroCommand::FEINT));
-		// An Order that the stack keeps into the next round keeps this part too.
-		bonus.turnsRemain = order.divineDisciplineRecipientUnitIds.empty() ? 1 : 2;
+		bonus.turnsRemain = order.effectRounds();
 		result.push_back(std::move(bonus));
 	}
 	return result;
+}
+
+/// A side has one record of each Order. Given to another stack while the first still keeps it, the Order leaves the first
+/// with all its parts.
+void takeFromFormerHolders(IssuedOrderGrants & result, const CBattleInfoCallback & battle, BattleSide side, HeroCommand command)
+{
+	IssuedOrderGrants::Batch batch;
+	const auto ownPart = Selector::source(BonusSource::HERO_COMMAND, commandSource(command));
+	for(const auto * unit : battle.battleGetUnitsIf([&](const battle::Unit * candidate)
+		{ return candidate->alive() && battle.battleGetOwner(candidate) == battle.sideToPlayer(side); }))
+	{
+		std::vector<Bonus> parts;
+		const auto found = unit->getBonuses(ownPart);
+		for(const auto & bonus : *found)
+			parts.push_back(*bonus);
+		if(!parts.empty())
+			batch.emplace_back(unit->unitId(), std::move(parts));
+	}
+	if(!batch.empty())
+		result.removals.push_back(std::move(batch));
 }
 
 Bonus secondWindMark()
@@ -83,10 +102,12 @@ IssuedOrderGrants prepareIssuedOrderGrants(const CBattleInfoCallback & battle,
 	IssuedOrderGrants result;
 	appendSustainingGrants(result, battle, side, order);
 	const auto * hero = battle.battleGetFightingHero(side);
+	if(order.carriedForWholeRound())
+		takeFromFormerHolders(result, battle, side, order.command);
 	if(order.command == HeroCommand::FEINT)
 		result.batches.push_back({{order.primaryTargetUnitId, unansweredBonuses(order)}});
 	if(order.command == HeroCommand::STAND_READY && hero && hero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE))
-		result.batches.push_back({{order.primaryTargetUnitId, {newHorizonsOffense::vengeanceRetaliationBonus()}}});
+		result.batches.push_back({{order.primaryTargetUnitId, {newHorizonsOffense::vengeanceRetaliationBonus(order.effectRounds())}}});
 	if(order.command == HeroCommand::SECOND_WIND)
 		result.batches.push_back({{order.primaryTargetUnitId, {secondWindMark()}}});
 	if(order.command == HeroCommand::HOLD_THE_LINE && newHorizonsDiscipline::hasHoldFast(hero))
