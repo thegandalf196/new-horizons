@@ -34,6 +34,10 @@ In this series, with the notable exception of Heroes IV, heroes are generals, an
 
 ### Orders
 
+*Written before stances. Charge!, Riposte! and the rule of one Order a round for the whole army belong to earlier
+versions. Today a hero sets a stance for the army, which stays in force, and gives Orders to single stacks; the
+[changelog](NEW_HORIZONS_CHANGELOG.md) has the current rules.*
+
 That’s where Orders come in. In New Horizons, a hero normally has 1 Hero Action each combat round, spent either casting a Spell or issuing an Order. An Order costs no Mana; its cost is the opportunity to use that action for something else.
 
 Charge! rewards troops that advance far enough before making a melee attack. Focus Fire! directs your shooters against a chosen enemy and eases the range and obstacle penalties obstructing their shots. Hold the Line! protects stacks that remain in position, while Riposte! prepares your army to withstand melee attacks and answer them harder, and so on…
@@ -56,7 +60,7 @@ That question matters just as much.
 
 Skills retain the familiar Basic, Advanced, and Expert ranks. Each has ten perk alternatives and permits exactly one selected perk from each tier. At each ordinary level-up, up to four fixed offers let you choose one advancement: a Skill rank or a perk. A perk offer opens that Skill’s complete eligible pool for its next unfilled tier. External teachers grant their normal Skill ranks without an automatic perk.
 
-An offensive commander might take Shock Assault, letting attacks under Charge! ignore part of the enemy’s Defense. Another might choose Spearhead to strengthen Charge! further. Those choices give the same Orders different tactical weight.
+An offensive commander might take Shock Assault, letting attacks under Press the Attack ignore part of the enemy’s Defense. Another might choose Spearhead to strengthen Press the Attack further. Those choices give the same stance different tactical weight.
 
 The perk system also gives some familiar skills a more useful home. Navigation, Pathfinding, and Scouting sit within Logistics. Scholar and Eagle Eye belong to Learning. Artillery, Ballistics, and First Aid come together under War Machines, with perks for the particular kind of military engineering you want to pursue.
 

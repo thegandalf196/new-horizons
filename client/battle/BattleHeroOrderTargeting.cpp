@@ -113,10 +113,6 @@ std::string BattleActionsController::heroOrderTargetRejectionText(heroCommands::
 		case Reason::ORDINARY_REQUIRED: key = "ordinaryRequired"; break;
 		case Reason::INVULNERABLE: key = "invulnerable"; break;
 		case Reason::NO_FOCUS_RECIPIENT: key = "noFocusRecipient"; break;
-		case Reason::NO_MELEE_RECIPIENT: key = "noMeleeRecipient"; break;
-		case Reason::SAME_STACK: key = "sameStack"; break;
-		case Reason::NOT_ADJACENT: key = "notAdjacent"; break;
-		case Reason::NO_ADJACENT_WARD: key = "noAdjacentWard"; break;
 		case Reason::ACTIVATION_UNSPENT: key = "activationUnspent"; break;
 		case Reason::RECENT_SECOND_WIND: key = "recentSecondWind"; break;
 		case Reason::NO_RECIPIENT: key = "noRecipient"; break;

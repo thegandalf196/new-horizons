@@ -143,7 +143,6 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int executionerDamagePercent = 0;
 	/// Additive direct damage component from a canonical New Horizons Order.
 	int heroOrderDamagePercent = 0;
-	/// Fractional Combined Arms premium; kept separate so half-percent values survive to final damage rounding.
 	/// Battle-long additive creature attack/retaliation damage from Bloodrage.
 	int bloodrageDamagePercent = 0;
 	/// Additive melee premium from a positional Shroud of Malassa flank.

@@ -33,9 +33,20 @@ offer them.
 - The army enters battle in the stance stored on its hero, at no Hero Action. The
   server chooses it for computer heroes.
 - A strength is `base + attack x A + defense x D` in attribute points, limited by the
-  command's `cap`. Perks, Warcasting and doublings cannot exceed the cap; only
-  Shield Master lifts the one of Hold the Line. A stance's price is a multiplier of
+  command's `cap`. Points that a perk or an item adds (`heroCommands::addedPercent`:
+  Shield Master, Spearhead, Combined Arms, `ORDER_DAMAGE`) lift the cap by the same
+  amount. Warcasting, doublings and Countercharge stay within that lifted cap
+  (`heroCommands::finalCap`), and the interface shows it. A stance's price is a multiplier of
   its own, outside the shared damage bonus and the Resistance cap.
+- A stance chosen in the middle of a round leaves out the stacks that have already
+  changed hexes in it, if it is one for stacks that keep their place.
+- Perks and Divine Mandate riders that ask for an Order count for the four Orders
+  only. A stance neither receives nor spends the bonuses of the first Order.
+- A carried Feint or Stand Ready lasts for the whole next round with all its parts;
+  a carried Focus Fire ends for each stack with its next activation.
+- A stack that cannot act or may not retaliate does not strike first.
+- Every damage of a hero's spell meets the stance of its target, also when it comes
+  later or from an obstacle (`CI/check_damage_producers.py`).
 - Second Wind cannot be given to the same stack in two rounds running.
 - Live, preview and AI values come from the same functions
   (`heroCommands::finalPercent`, `battleHeroCommandPercent`).
