@@ -291,7 +291,7 @@ class NewHorizonsPurifySchoolRankTest : public NewHorizonsPurifyTest,
 TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRejectsBelowThreshold)
 {
 	const auto [rank, threshold] = GetParam();
-	ASSERT_NO_FATAL_FAILURE(prepare(threshold - 1));
+	ASSERT_NO_FATAL_FAILURE(prepare(threshold - 20));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(lightMagicSkill)),
 		rank, ChangeValueMode::ABSOLUTE);
 	addSourceGroup(friendly, SpellID(SpellID::CURSE));
@@ -317,8 +317,8 @@ TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRe
 }
 
 INSTANTIATE_TEST_SUITE_P(CapturedRanks, NewHorizonsPurifySchoolRankTest,
-	::testing::Values(std::pair<int, int>{MasteryLevel::BASIC, 105},
-		std::pair<int, int>{MasteryLevel::ADVANCED, 93}, std::pair<int, int>{MasteryLevel::EXPERT, 83}));
+	::testing::Values(std::pair<int, int>{MasteryLevel::BASIC, 120},
+		std::pair<int, int>{MasteryLevel::ADVANCED, 100}, std::pair<int, int>{MasteryLevel::EXPERT, 100}));
 
 TEST_F(NewHorizonsPurifyTest, SelectionIsRadiusLimitedAndRemovesOneCompleteSourceGroup)
 {

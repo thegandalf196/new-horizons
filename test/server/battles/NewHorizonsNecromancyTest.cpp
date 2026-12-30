@@ -2726,8 +2726,8 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, WraithManaDrainSpendsCombatBufferFirstA
 
 	ASSERT_TRUE(wraith->drainedMana);
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 5);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 11);
-	EXPECT_EQ(attackerSide.temporaryBufferRemaining, 6);
+	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 12);
+	EXPECT_EQ(attackerSide.temporaryBufferRemaining, 7);
 
 	BattleResultsApplied applied;
 	applied.battleID = BattleID(0);

@@ -483,7 +483,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AcceptedUlandCureMatchesForecastAndDoesN
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, std::min(forecastHealing, missingHealth));
 	EXPECT_EQ(target->getCount(), countBefore) << "Cure heals survivors without resurrecting the casualty";
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 2);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 }
 
@@ -804,12 +804,12 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 		<< "The fixed two-round duration is unchanged at zero Spell Power";
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_BASE_DURATION + 1)
-		<< "Adela's 20% applies to the SP/80 term before its floor";
-	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION)
-		<< "The ordinary control remains below the first duration threshold";
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_BASE_DURATION + 2)
+		<< "Adela's 20% applies to the round per four points before its floor";
+	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION + 1)
+		<< "The ordinary control remains below the second duration threshold";
 
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
@@ -817,15 +817,15 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_MAX_DURATION)
 		<< "The normal four-round cap remains authoritative";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
 	const auto * bless = SpellID(SpellID::BLESS).toSpell();
 	ASSERT_NE(bless, nullptr);
 	spells::BattleCast specialistCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
 	const auto mechanics = bless->battleMechanics(&specialistCast);
 	spells::Target specialistAim;
 	specialistAim.emplace_back(target);
-	ASSERT_EQ(mechanics->getEffectDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 1);
+	ASSERT_EQ(mechanics->getEffectDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 2);
 	ASSERT_TRUE(mechanics->canBeCastAt(specialistAim));
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;

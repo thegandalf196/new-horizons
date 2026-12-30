@@ -274,11 +274,11 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	auto * target = prepareBattleWithSpellFamiliarity(MasteryLevel::EXPERT);
 	ASSERT_NE(target, nullptr);
 	const auto * magicArrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	ASSERT_EQ(attackerSideHero->getListedSpellCost(magicArrow), 4);
+	ASSERT_EQ(attackerSideHero->getListedSpellCost(magicArrow), 2);
 	const auto wisdomCost = newHorizonsMagic::wisdomAdjustedCost(
 		attackerSideHero->getListedSpellCost(magicArrow), 1, MasteryLevel::EXPERT);
-	ASSERT_EQ(wisdomCost, 3);
-	const auto breakdown = readSpellCostBreakdown(magicArrow, 4);
+	ASSERT_EQ(wisdomCost, 1);
+	const auto breakdown = readSpellCostBreakdown(magicArrow, 2);
 	EXPECT_EQ(breakdown.finalCost, wisdomCost);
 	const auto wisdomStage = std::find_if(breakdown.stages.begin(), breakdown.stages.end(), [](const auto & stage)
 	{
@@ -292,15 +292,15 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	ASSERT_NE(preparedStage, breakdown.stages.end());
 	EXPECT_LT(std::distance(breakdown.stages.begin(), wisdomStage),
 		std::distance(breakdown.stages.begin(), preparedStage));
-	EXPECT_EQ(wisdomStage->before, 4);
-	EXPECT_EQ(wisdomStage->after, 3);
+	EXPECT_EQ(wisdomStage->before, 2);
+	EXPECT_EQ(wisdomStage->after, 1);
 	EXPECT_EQ(preparedStage->after, breakdown.finalCost);
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 
 	const auto firstMana = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(issueMagicArrow(target, 4));
-	EXPECT_EQ(firstMana - attackerSideHero->getManaAvailable(), wisdomCost + 71)
-		<< "The first cast has no Familiarity discount; q4 adds its full 71 Mana surcharge";
+	ASSERT_TRUE(issueMagicArrow(target, 3));
+	EXPECT_EQ(firstMana - attackerSideHero->getManaAvailable(), wisdomCost + 23)
+		<< "The first cast has no Familiarity discount; q3 adds its full 23 Mana surcharge";
 	EXPECT_EQ(battle()->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::MAGIC_ARROW), 1);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::DEFENDER));

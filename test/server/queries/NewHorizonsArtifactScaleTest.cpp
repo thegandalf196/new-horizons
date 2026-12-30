@@ -147,15 +147,15 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	};
 	const int axeAttackWithArtifact = axeHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	removeEquippedArtifact(axeHero, armorOfWonder);
-	EXPECT_EQ(axeAttackWithArtifact - axeHero->getPrimSkillLevel(PrimarySkill::ATTACK), 5);
+	EXPECT_EQ(axeAttackWithArtifact - axeHero->getPrimSkillLevel(PrimarySkill::ATTACK), 1);
 	const int gladiusAttackWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	const int gladiusDefenseWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
 	removeEquippedArtifact(gladiusHero, titansGladius);
-	EXPECT_EQ(gladiusAttackWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK), 1) << "15% of the hero's own 10";
-	EXPECT_EQ(gladiusDefenseWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE), -2);
+	EXPECT_EQ(gladiusAttackWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK), 2);
+	EXPECT_EQ(gladiusDefenseWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE), -1);
 
 	const auto manaCapacityWithHelmet = knowledgeHero->manaLimit();
-	ASSERT_EQ(manaCapacityWithHelmet, 10);
+	ASSERT_EQ(manaCapacityWithHelmet, 100);
 	SetMana fillMana(knowledgeHero->id, SetMana::Operation::SET_NORMAL, manaCapacityWithHelmet);
 	gameState()->apply(fillMana);
 	ASSERT_EQ(knowledgeHero->getNormalSpellPoints(), manaCapacityWithHelmet);
@@ -163,8 +163,8 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	removeEquippedArtifact(knowledgeHero, helmOfHeavenlyEnlightenment);
 	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
 	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 10);
-	EXPECT_EQ(knowledgeHero->manaLimit(), 10);
-	EXPECT_EQ(knowledgeHero->getNormalSpellPoints(), 10);
+	EXPECT_EQ(knowledgeHero->manaLimit(), 100);
+	EXPECT_EQ(knowledgeHero->getNormalSpellPoints(), 100);
 
 	const auto currentSeaTurnWithHat = baseline->getTurnInfo(0);
 	const auto futureSeaTurnWithHat = baseline->getTurnInfo(1);

@@ -271,7 +271,7 @@ TEST_F(ConsecratedArmsOrderTest, LiturgyRefreshesOtherDurationAndSelectedPrayerR
 	const auto * unit = battle()->battleActiveUnit();
 	grant(*unit, Prayer::DIVINE_PURPOSE, Policy{1}, 100);
 	advanceRound();
-	Policy liturgy{3, static_cast<uint16_t>(Perk::LIVING_LITURGY), 100, 100};
+	Policy liturgy{3, static_cast<uint16_t>(Perk::LIVING_LITURGY), 5, 5};
 	grant(*unit, Prayer::STEADFAST_SOUL, liturgy, 400);
 	const auto old = activePrayer(*unit, Prayer::DIVINE_PURPOSE);
 	const auto selected = activePrayer(*unit, Prayer::STEADFAST_SOUL);
@@ -280,7 +280,7 @@ TEST_F(ConsecratedArmsOrderTest, LiturgyRefreshesOtherDurationAndSelectedPrayerR
 	EXPECT_EQ(old->potencyFaith, 100);
 	EXPECT_EQ(old->remainingRounds, 4);
 	EXPECT_EQ(old->policy.perks, 0);
-	EXPECT_EQ(selected->potencyFaith, 500);
+	EXPECT_EQ(selected->potencyFaith, 405);
 	EXPECT_TRUE(selected->policy.has(Perk::LIVING_LITURGY));
 }
 
@@ -507,7 +507,7 @@ TEST_F(ConsecratedArmsOrderTest, AJudgmentAndAFaithWardAreNotForecast)
 	};
 	EXPECT_EQ(cause(), "");
 	// The server drops an affliction Unshakable Faith turns away from its packet; the walk cannot.
-	grant(*struck, Prayer::STEADFAST_SOUL, Policy{3, static_cast<uint16_t>(Perk::UNSHAKABLE_FAITH), 100, 100});
+	grant(*struck, Prayer::STEADFAST_SOUL, Policy{3, static_cast<uint16_t>(Perk::UNSHAKABLE_FAITH), 5, 5});
 	EXPECT_EQ(cause(), "an Unshakable Faith ward on a struck unit");
 	// A judgment deals magical damage after each blow.
 	grant(*striker, Prayer::HEAVENS_JUDGMENT);

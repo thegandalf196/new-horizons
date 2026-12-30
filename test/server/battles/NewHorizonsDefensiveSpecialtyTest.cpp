@@ -211,7 +211,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, MeristFixedBaseFractionFloorAndCapRema
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100, 2000})
+	for(const auto power : {0, 20, 100, 2000})
 	{
 		setSpellPowerRating(attackerSideHero, power);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, defensiveSpell(true).toSpell());
@@ -224,7 +224,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenHealerThenFixedBas
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100})
+	for(const auto power : {0, 20, 100})
 	{
 		setSpellPowerRating(attackerSideHero, power);
 		spells::BattleCast sample(battle(), attackerSideHero, spells::Mode::HERO, defensiveSpell(false).toSpell());
@@ -251,7 +251,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenFixedBaseThenGuard
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100})
+	for(const auto power : {0, 20, 100})
 	{
 		setSpellPowerRating(attackerSideHero, power);
 		spells::BattleCast sample(battle(), attackerSideHero, spells::Mode::HERO, defensiveSpell(false).toSpell());

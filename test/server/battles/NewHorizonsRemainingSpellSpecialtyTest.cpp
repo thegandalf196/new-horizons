@@ -252,8 +252,8 @@ protected:
 				{
 					EXPECT_EQ(effect->type, BonusType::COMBAT_EVENT_TRIGGER);
 					EXPECT_EQ(effect->val, selected == 1
-						? 15 + 7LL * power * coefficient * 115 / 10'000'000
-						: 25 + 8LL * power * coefficient * 115 / 10'000'000);
+						? 15 + 15LL * power * coefficient * 115 / 20'000'000
+						: 25 + 15LL * power * coefficient * 115 / 20'000'000);
 					EXPECT_EQ(effect->turnsRemain, 3);
 				}
 				else

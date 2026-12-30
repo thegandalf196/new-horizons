@@ -150,24 +150,24 @@ TEST_F(GovernorTerrainProvisioningTest, CisternsFillOnlyPortableBufferAndKeepItW
 	EXPECT_EQ(terrainEligibleTiles(*town, ProjectType::CISTERNS), 12);
 	EXPECT_EQ(effectiveTerrainProjectStep(*town, ProjectType::CISTERNS, 1), 1);
 	EXPECT_EQ(effectiveTerrainProjectStep(*town, ProjectType::CISTERNS, 5), 2);
-	EXPECT_EQ(cisternBufferCapacity(*town, 5), 4);
+	EXPECT_EQ(cisternBufferCapacity(*town, 5), 2);
 	EXPECT_EQ(cisternManaRecovery(*governor), 0);
 	governor->setNormalSpellPoints(0);
 	const auto normalAfterDawn = newHorizonsHeroes::dailySpellPointRecovery(*governor, true).normal;
 
 	handler.onNewTurn();
 	EXPECT_EQ(governor->getNormalSpellPoints(), normalAfterDawn);
-	EXPECT_EQ(governor->getBufferSpellPoints(), 4);
+	EXPECT_EQ(governor->getBufferSpellPoints(), 2);
 	ASSERT_TRUE(governor->grantBufferSpellPoints(3));
 	handler.onNewTurn();
-	EXPECT_EQ(governor->getBufferSpellPoints(), 7);
+	EXPECT_EQ(governor->getBufferSpellPoints(), 5);
 
 	map()->getTile(supplyGovernorPosition).terrainType = ETerrainId::SAND;
 	ASSERT_NE(map()->governorJurisdictionTown(supplyGovernorPosition), town->id);
 	handler.changeObjPos(governor->id, supplyGovernorPosition, supplyOwner);
 	ASSERT_TRUE(governor->removeBufferSpellPoints(1));
 	handler.onNewTurn();
-	EXPECT_EQ(governor->getBufferSpellPoints(), 6);
+	EXPECT_EQ(governor->getBufferSpellPoints(), 4);
 
 	auto restored = std::make_shared<CGameState>();
 	restored->preInit(LIBRARY);
@@ -177,8 +177,8 @@ TEST_F(GovernorTerrainProvisioningTest, CisternsFillOnlyPortableBufferAndKeepItW
 	ASSERT_TRUE(restoredTown && restoredGovernor);
 	EXPECT_TRUE(terrainProvisioningEnabled(*restoredTown->cb));
 	EXPECT_EQ(currentLevel(*restoredTown, ProjectType::CISTERNS), 5);
-	EXPECT_EQ(cisternBufferCapacity(*restoredTown, 5), 4);
-	EXPECT_EQ(restoredGovernor->getBufferSpellPoints(), 6);
+	EXPECT_EQ(cisternBufferCapacity(*restoredTown, 5), 2);
+	EXPECT_EQ(restoredGovernor->getBufferSpellPoints(), 4);
 	EXPECT_EQ(restoredGovernor->visitablePos(), supplyGovernorPosition);
 }
 

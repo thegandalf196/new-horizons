@@ -362,7 +362,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 		ASSERT_TRUE(mechanics->isNewHorizonsResurrection());
 		const int coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 			rules, attackerSideHero, SpellID::RESURRECTION);
-		const int64_t expectedPool = 100 + 100LL * coefficient / 10000;
+		const int64_t expectedPool = 100 + 80LL * coefficient / 10000;
 		EXPECT_EQ(mechanics->getEffectValue(), expectedPool) << "Light rank " << rank;
 	}
 
@@ -437,8 +437,8 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	aim.emplace_back(friendly);
 	ASSERT_TRUE(mechanics->canBeCastAt(aim));
 	const auto forecast = healthForecast(friendly, mechanics.get());
-	ASSERT_EQ(mechanics->getEffectValue(), 300);
-	EXPECT_EQ(forecast.hpDelta, 300);
+	ASSERT_EQ(mechanics->getEffectValue(), 340);
+	EXPECT_EQ(forecast.hpDelta, 340);
 	EXPECT_EQ(forecast.unitsDelta, 1);
 	const int manaBefore = attackerSideHero->getManaAvailable();
 	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 11);

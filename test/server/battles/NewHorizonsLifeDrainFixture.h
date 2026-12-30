@@ -441,13 +441,11 @@ protected:
 		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), expected.units);
 		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), expected.random);
 		auto expectedResources = beforeResources;
-		expectedResources[0] -= 1; // Four permanent Buffer, then one Normal.
-		expectedResources[1] -= 4;
-		expectedResources[3] += 5;
+		expectedResources[1] -= 3; // The permanent Buffer pays before Normal Mana.
+		expectedResources[3] += 3;
 		if(scenario.triggeredHeroLuck)
 		{
-			expectedResources[0] += 1; // Refund2: one Normal, then one permanent Buffer.
-			expectedResources[1] += 1;
+			expectedResources[1] += 1; // Half of the three, back to the Buffer that paid.
 		}
 		EXPECT_EQ(mirrorResources(), expectedResources);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), expectedLedger);
@@ -461,7 +459,7 @@ protected:
 		EXPECT_TRUE(receipt.castByHero);
 		EXPECT_TRUE(receipt.activeCast);
 		EXPECT_EQ(receipt.heroLuck, expected.heroLuck);
-		EXPECT_EQ(receipt.paidHeroManaCost, 5);
+		EXPECT_EQ(receipt.paidHeroManaCost, 3);
 		EXPECT_EQ(receipt.reflectedCres, expected.reflected);
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
 		EXPECT_TRUE(receipt.resistedCres.empty());
@@ -478,11 +476,11 @@ protected:
 			EXPECT_EQ(enemy->getCount(), beforeUnits.at(enemy->unitId()).second);
 			if(!scenario.friendlyResistance)
 			{
-				EXPECT_EQ(expected.healing, scenario.triggeredHeroLuck ? 246 : (scenario.bloodDrinker ? 174 : 123));
+				EXPECT_EQ(expected.healing, scenario.triggeredHeroLuck ? 240 : (scenario.bloodDrinker ? 169 : 120));
 				if(scenario.triggeredHeroLuck)
 				{
-					EXPECT_EQ(expected.damage, 410);
-					EXPECT_EQ(friendly->getAvailableHealth(), 40);
+					EXPECT_EQ(expected.damage, 400);
+					EXPECT_EQ(friendly->getAvailableHealth(), 50);
 					EXPECT_TRUE(friendly->alive());
 				}
 				EXPECT_LT(friendly->getCount(), beforeUnits.at(friendly->unitId()).second);

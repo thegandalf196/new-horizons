@@ -101,7 +101,7 @@ TEST_F(ItemEffectsTest, ItemsOfTheEnemyAreListedWhereTheyAct)
 	EXPECT_EQ(effectOf(enemy("core:swordsman"), "core:shieldOfTheDamned"), "-1 Morale");
 }
 
-TEST_F(ItemEffectsTest, ShareOfAnAttributeIsStatedForTheHero)
+TEST_F(ItemEffectsTest, AFlatAttributeNeedsNoShareStatedForTheHero)
 {
 	startGame();
 	const auto change = [this](const char * artifact)
@@ -109,11 +109,9 @@ TEST_F(ItemEffectsTest, ShareOfAnAttributeIsStatedForTheHero)
 		return itemEffects::ownAttributeChange(*attackerSideHero, ArtifactID(ArtifactID::decode(artifact)));
 	};
 	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 30, ChangeValueMode::ABSOLUTE);
-	const auto attack = LIBRARY->generaltexth->translate("core.jktext.1");
-	EXPECT_EQ(change("core:sentinelsShield"), "-3 " + attack);
+	EXPECT_EQ(change("core:sentinelsShield"), "");
 	const int before = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:sentinelsShield")), ArtifactPosition::LEFT_HAND);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), before - 3);
-	EXPECT_EQ(change("core:sentinelsShield"), "-3 " + attack) << "the same when worn";
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), before - 1);
 	EXPECT_EQ(change("core:centaurAxe"), "");
 }

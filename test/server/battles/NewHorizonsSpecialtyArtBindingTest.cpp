@@ -548,7 +548,7 @@ void expectHasteSuccessor(const CHero & hero, const newHorizonsHeroes::Specialty
 	const auto id = hero.getJsonKey();
 	if(id == "core:brissa")
 	{
-		EXPECT_EQ(metadata.name, "Battle-Tested");
+		EXPECT_EQ(metadata.name, "Rising Power");
 		EXPECT_FALSE(metadata.artwork);
 		EXPECT_FALSE(metadata.spell);
 		ASSERT_TRUE(metadata.primarySkill);

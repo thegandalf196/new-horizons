@@ -237,7 +237,7 @@ TEST_F(NewHorizonsKnightlySequenceTest, OrderFirstReducesItsAcceptedLightFollowu
 	EXPECT_EQ(newHorizonsDivineMandate::knightlySequenceSpellCostReduction(attackerSideHero), 2);
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(wisdom()), MasteryLevel::EXPERT);
 	const int32_t normalCost = spellCost();
-	ASSERT_GE(normalCost, 3) << "Expert Wisdom is included before Knightly Sequence's reduction";
+	ASSERT_EQ(normalCost, 1) << "Expert Wisdom is included before Knightly Sequence's reduction";
 	const int32_t expectedSequenceCost = std::max(1, normalCost - 2);
 	const int32_t normalMana = attackerSideHero->getNormalSpellPoints();
 	const int32_t bufferMana = attackerSideHero->getBufferSpellPoints();

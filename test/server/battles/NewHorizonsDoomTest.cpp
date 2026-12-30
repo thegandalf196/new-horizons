@@ -158,7 +158,7 @@ TEST_F(NewHorizonsDoomTest, SavedV3FormulaScalesOnlyTheSpellPowerTermAndCapsAtSi
 	ASSERT_TRUE(newHorizonsMagic::doomRulesEnabled(rules, doomSpell()));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, doomSpell()), 5);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, doomSpell(), rank), 25);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, doomSpell(), rank), 13);
 
 	const auto coefficient = [&](int shadowRank, int spellcraftRank)
 	{

@@ -1158,7 +1158,7 @@ TEST_F(NewHorizonsCureTest, OptedInDescriptionExplainsReworkedCure)
 	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, 0);
 
 	EXPECT_NE(description.find("a friendly surviving stack"), std::string::npos);
-	EXPECT_NE(description.find("25 + 1.5"), std::string::npos);
+	EXPECT_NE(description.find("25 + 30 \u00d7 Spell Power"), std::string::npos);
 	EXPECT_NE(description.find("permanently"), std::string::npos);
 	EXPECT_NE(description.find("at random"), std::string::npos);
 	EXPECT_NE(description.find("one eligible physical affliction"), std::string::npos);

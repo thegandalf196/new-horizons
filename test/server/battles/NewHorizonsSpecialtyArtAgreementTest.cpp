@@ -161,7 +161,7 @@ constexpr std::array<ExpectedSpecialtyArt, 164> expectedSpecialtyArt = {{
 	{"core:fiur", "FiurLivingInferno", ""},
 	{"core:kalt", "KaltTidalRenewal", ""},
 	{"core:luna", "LunaFireWall", ""},
-	{"core:brissa", "", "no icon was made for Battle-Tested; BrissaHaste belonged to the retired specialty"},
+	{"core:brissa", "", "no icon was made for Rising Power; BrissaHaste belonged to the retired specialty"},
 	{"core:ciele", "", "no icon was made for Avlee's Gift; CieleMagicArrow belonged to the retired specialty"},
 	{"core:labetha", "", "no icon was made for Earthsinger; LabethaGuardianSpirit belonged to the retired specialty"},
 	{"core:inteus", "", "no icon was made for Child of Flame; InteusCrusade belonged to the retired specialty"},

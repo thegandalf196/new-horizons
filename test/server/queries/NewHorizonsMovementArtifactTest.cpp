@@ -570,9 +570,9 @@ TEST_F(NewHorizonsMovementArtifactTest, QuietEyeOfTheDragonFollowsTheNewScaleAnd
 	const int attack = hero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	const int defense = hero->getPrimSkillLevel(PrimarySkill::DEFENSE);
 	give(hero, "core:quietEyeOfTheDragon", ArtifactPosition::RIGHT_RING);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 5);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::DEFENSE), defense + 5);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 1);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::DEFENSE), defense + 1);
 	give(hero, "core:quietEyeOfTheDragon", ArtifactPosition::LEFT_RING);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 10);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::DEFENSE), defense + 10);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 2);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::DEFENSE), defense + 2);
 }

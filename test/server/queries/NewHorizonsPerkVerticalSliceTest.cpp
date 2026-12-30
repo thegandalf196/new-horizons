@@ -597,7 +597,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	const auto modifiers = newHorizonsMagic::magicArrowOverchargeModifiers(hero);
 	EXPECT_EQ(modifiers.maximumBonus, 1);
 	EXPECT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(gameState()->getMagicRules(),
-		SpellID(SpellID::MAGIC_ARROW), 150, modifiers), 6);
+		SpellID(SpellID::MAGIC_ARROW), 150, modifiers), 5);
 
 	const auto saved = gameState()->saveToMemory();
 	CGameState restored;
@@ -614,7 +614,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	const auto restoredModifiers = newHorizonsMagic::magicArrowOverchargeModifiers(restoredHero);
 	EXPECT_EQ(restoredModifiers.maximumBonus, 1);
 	EXPECT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(restored.getMagicRules(),
-		SpellID(SpellID::MAGIC_ARROW), 150, restoredModifiers), 6);
+		SpellID(SpellID::MAGIC_ARROW), 150, restoredModifiers), 5);
 }
 
 TEST_F(NewHorizonsPerkVerticalSliceTest, RampartFactionSkillProgressionAndPerkChoiceSurviveSaveLoad)

@@ -442,7 +442,7 @@ TEST_F(NewHorizonsTravelLandingAITest, PaidFlyRecoversAroundProtectedCornerThenR
 	ASSERT_TRUE(newHorizonsProtectedMobility::enabled(hero->getMagicRules()));
 	const auto fly = SpellID(SpellID::FLY);
 	const auto cost = hero->getSpellCost(fly.toSpell());
-	ASSERT_EQ(cost, 60);
+	ASSERT_EQ(cost, 30);
 	setTestSpellPointTotal(hero, 200);
 	ASSERT_FALSE(hero->getTurnInfo(0)->hasFlyingMovement());
 	ASSERT_FALSE(hero->hasNewHorizonsAdventureSpellCastToday());

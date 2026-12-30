@@ -311,7 +311,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, ArcaneReservoirAllowsExactlyOneHer
 		return newHorizonsBuildingVisitHelp::heroVisitStatus(*reservoir, hero)
 			.toString(LIBRARY->generaltexth.get());
 	};
-	const std::string availableText = "Available this week: +50 Buffer Spell Points for one visiting hero.";
+	const std::string availableText = "Available this week: +25 Buffer Spell Points for one visiting hero.";
 	const std::string usedText = "Used this week. Available again next week.";
 	EXPECT_EQ(visitText(firstHero), availableText);
 	EXPECT_EQ(visitText(secondHero), availableText);
@@ -326,8 +326,8 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, ArcaneReservoirAllowsExactlyOneHer
 	gameHandler.setManaPoints(firstHero->id, firstManaLimit - 3);
 	ASSERT_TRUE(gameHandler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
 	EXPECT_EQ(firstHero->getNormalSpellPoints(), firstManaLimit - 3);
-	EXPECT_EQ(firstHero->getBufferSpellPoints(), 50);
-	EXPECT_EQ(firstHero->getManaAvailable(), firstManaLimit - 3 + 50);
+	EXPECT_EQ(firstHero->getBufferSpellPoints(), 25);
+	EXPECT_EQ(firstHero->getManaAvailable(), firstManaLimit - 3 + 25);
 	EXPECT_TRUE(reservoir->wasVisited(firstHero));
 	EXPECT_EQ(visitText(firstHero), usedText);
 	EXPECT_EQ(visitText(secondHero), usedText);
@@ -363,8 +363,8 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, ArcaneReservoirAllowsExactlyOneHer
 	gameHandler.setManaPoints(secondHero->id, secondManaLimit - 2);
 	ASSERT_TRUE(gameHandler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
 	EXPECT_EQ(secondHero->getNormalSpellPoints(), secondManaLimit - 2);
-	EXPECT_EQ(secondHero->getBufferSpellPoints(), 50);
-	EXPECT_EQ(secondHero->getManaAvailable(), secondManaLimit - 2 + 50);
+	EXPECT_EQ(secondHero->getBufferSpellPoints(), 25);
+	EXPECT_EQ(secondHero->getManaAvailable(), secondManaLimit - 2 + 25);
 	EXPECT_TRUE(reservoir->wasVisited(secondHero));
 	EXPECT_EQ(visitText(firstHero), usedText);
 	EXPECT_EQ(visitText(secondHero), usedText);

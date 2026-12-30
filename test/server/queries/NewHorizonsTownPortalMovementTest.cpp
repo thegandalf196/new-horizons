@@ -205,7 +205,7 @@ TEST_P(NewHorizonsTownPortalRankTest, EveryRankIgnoresFartherDestinationAndUsesN
 	ASSERT_TRUE(townPortal.toSpell()->adventureCast(spellEnvironment(), parameters));
 	EXPECT_EQ(hero->visitablePos(), nearest->visitablePos());
 	EXPECT_EQ(hero->movementPointsRemaining(), 0u);
-	EXPECT_EQ(hero->getManaAvailable(), mana - 50);
+	EXPECT_EQ(hero->getManaAvailable(), mana - 25);
 	EXPECT_TRUE(hero->hasNewHorizonsAdventureSpellCastToday());
 }
 

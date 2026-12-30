@@ -214,7 +214,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedB
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paid());
 	EXPECT_EQ(hp - target->getAvailableHealth(), 374);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 6);
 	ASSERT_EQ(server.castsOf(holyWrath()).size(), 1u);
 	EXPECT_EQ(server.castsOf(holyWrath()).front().damage, 374);
 }
@@ -359,5 +359,5 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, CapturedEarlierCoefficientKeepsPaidDama
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paid());
 	EXPECT_EQ(hp - target->getAvailableHealth(), 73);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 6);
 }

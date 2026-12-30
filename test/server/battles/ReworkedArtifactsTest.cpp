@@ -153,16 +153,16 @@ TEST_F(ReworkedArtifactsTest, ShieldOfTheDamnedLowersEnemyMorale)
 	EXPECT_EQ(theirUndead->moraleVal(), 0);
 }
 
-TEST_F(ReworkedArtifactsTest, SentinelsShieldTakesAShareOfTheHerosOwnAttack)
+TEST_F(ReworkedArtifactsTest, SentinelsShieldTakesAPointOfAttack)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:sentinelsShield", ArtifactPosition::LEFT_HAND));
 	const auto * ours = own("core:marksman");
 	const auto * theirs = enemy("core:marksman");
 	EXPECT_EQ(attackBefore, 100);
-	EXPECT_EQ(gainedAttack(), -10);
+	EXPECT_EQ(gainedAttack(), -1);
 	EXPECT_EQ(gainedDefense(), 0);
 	EXPECT_NEAR(percentMore(damage(theirs, ours), damage(ours, theirs)), -10, 0.5);
 	EXPECT_NEAR(percentMore(damage(theirs, ours, true), damage(ours, theirs, true)), -10, 0.5);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:swordOfHellfire")), ArtifactPosition::RIGHT_HAND);
-	EXPECT_EQ(gainedAttack(), 0) << "Attack from another item stays whole";
+	EXPECT_EQ(gainedAttack(), 1) << "Both items count in full: +2 and -1";
 }

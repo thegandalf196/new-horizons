@@ -885,7 +885,7 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 	{
 		const auto knowledge = hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE);
 		const int percent = hero->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence") ? 130 : 100;
-		return knowledge * percent / 100;
+		return 10 * knowledge * percent / 100;
 	};
 	std::array<int, GameConstants::PRIMARY_SKILLS> maximumSkillBonusPerLevel{};
 	for(const auto & opportunity : canonical["extraGrowth"].Vector())
@@ -935,20 +935,26 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 		const auto view = hero->getPrimaryGrowthView();
 		ASSERT_TRUE(view);
 		EXPECT_EQ(hero->level, GetParam());
-		EXPECT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT);
+		EXPECT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_ROLLED_POINT);
 		EXPECT_EQ(view->profile.starting, expected.starting);
 		EXPECT_EQ(view->profile.growth, expected.growth);
-		const auto expectedBase = expected.baseAtLevel(GetParam());
+		// Every level gives one rolled point; a Skill may add more.
+		int rolled = 0;
+		int lastRolled = 0;
+		int maximumSkillPoints = 0;
 		for(int attribute = 0; attribute < GameConstants::PRIMARY_SKILLS; ++attribute)
 		{
-			const auto maximumAccumulatedSkillBonus = maximumSkillBonusPerLevel[attribute] * (GetParam() - 1);
-			EXPECT_GE(view->base[attribute], expectedBase[attribute]);
-			EXPECT_LE(view->base[attribute], expectedBase[attribute] + maximumAccumulatedSkillBonus);
-			if(GetParam() > 1)
-			{
-				EXPECT_GE(view->lastGains[attribute], expected.growth[attribute]);
-				EXPECT_LE(view->lastGains[attribute], expected.growth[attribute] + maximumSkillBonusPerLevel[attribute]);
-			}
+			EXPECT_GE(view->base[attribute], expected.starting[attribute]);
+			rolled += view->base[attribute] - expected.starting[attribute];
+			lastRolled += view->lastGains[attribute];
+			maximumSkillPoints += maximumSkillBonusPerLevel[attribute];
+		}
+		EXPECT_GE(rolled, GetParam() - 1);
+		EXPECT_LE(rolled, (GetParam() - 1) * (1 + maximumSkillPoints));
+		if(GetParam() > 1)
+		{
+			EXPECT_GE(lastRolled, 1);
+			EXPECT_LE(lastRolled, 1 + maximumSkillPoints);
 		}
 		EXPECT_EQ(hero->manaLimit(), expectedManaLimit(hero));
 		if(classKey == "core:wizard")
@@ -973,10 +979,11 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 			ASSERT_EQ(hero->level, 2);
 			ASSERT_TRUE(hero->getPrimaryGrowthView());
 			const auto after = *hero->getPrimaryGrowthView();
+			const auto gained = std::accumulate(after.lastGains.begin(), after.lastGains.end(), 0);
+			EXPECT_GE(gained, 1);
+			EXPECT_LE(gained, 1 + std::accumulate(maximumSkillBonus.begin(), maximumSkillBonus.end(), 0));
 			for(int attribute = 0; attribute < GameConstants::PRIMARY_SKILLS; ++attribute)
 			{
-				EXPECT_GE(after.lastGains[attribute], before.profile.growth[attribute]);
-				EXPECT_LE(after.lastGains[attribute], before.profile.growth[attribute] + maximumSkillBonus[attribute]);
 				EXPECT_EQ(after.base[attribute] - before.base[attribute], after.lastGains[attribute]);
 			}
 			EXPECT_EQ(hero->getManaAvailable(), manaBefore);
@@ -2470,7 +2477,7 @@ TEST_F(NewHorizonsHeroGrowthTest, RealFireWallKeepsLatchedScaleAndRejectsLossyBa
 	ASSERT_EQ(created->casterPowerDivisor, 10);
 	const auto * trigger = created->getTrigger().toSpell();
 	ASSERT_GT(trigger->getBasePower(), 0);
-	const int64_t expected = 43LL * trigger->getBasePower() / 10 + trigger->getLevelPower(3);
+	const int64_t expected = 40LL * trigger->getBasePower() / 10 + trigger->getLevelPower(3);
 	// Place a fixture recipient on the created wall, then use the same trigger
 	// handler as movement. This proves the effect, not a GUI movement journey.
 	auto * recipient = addStack(BattleSide::DEFENDER, creatureByName("pikeman"), BattleHex(90), 100);
@@ -2497,7 +2504,7 @@ TEST_F(NewHorizonsHeroGrowthTest, RealFireWallKeepsLatchedScaleAndRejectsLossyBa
 	obstacleWire.oser & obstacleCopy;
 	SpellCreatedObstacle saved;
 	obstacleWire.iser & saved;
-	EXPECT_EQ(saved.casterSpellPower, 43);
+	EXPECT_EQ(saved.casterSpellPower, 40);
 	EXPECT_EQ(saved.casterPowerDivisor, 10);
 	const auto savedTiles = saved.getAffectedTiles();
 	const auto createdTiles = created->getAffectedTiles();

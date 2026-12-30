@@ -12,6 +12,7 @@ class ReworkedSpellItemsTest : public ReworkedArtifactFixture
 {
 protected:
 	static constexpr auto LIGHT = "core:bless";
+	static constexpr auto DEAR_LIGHT = "new-horizons:holyWrath"; // a quarter of the cheapest spell rounds away
 	static constexpr auto SHADOW = "core:curse";
 	static constexpr auto CHAOS = "core:berserk";
 	static constexpr auto HAVOC = "core:fireball";
@@ -61,14 +62,14 @@ TEST_F(ReworkedSpellItemsTest, HelmetsRaiseTheSpellPowerOfOneSchool)
 TEST_F(ReworkedSpellItemsTest, NecklaceMakesLightSpellsCheaper)
 {
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:celestialNecklaceOfBliss", ArtifactPosition::NECK));
-	const int light = cost(LIGHT, attackerSideHero);
+	const int light = cost(DEAR_LIGHT, attackerSideHero);
 	const int shadow = cost(SHADOW, attackerSideHero);
-	EXPECT_EQ(attackerSideHero->getSpellCost(spell(LIGHT)), light);
-	const auto breakdown = battle()->battleGetSpellCostBreakdown(spell(LIGHT), attackerSideHero);
+	EXPECT_EQ(attackerSideHero->getSpellCost(spell(DEAR_LIGHT)), light);
+	const auto breakdown = battle()->battleGetSpellCostBreakdown(spell(DEAR_LIGHT), attackerSideHero);
 	ASSERT_FALSE(breakdown.stages.empty());
 	EXPECT_EQ(breakdown.stages.back().kind, SpellCostStage::Kind::ITEMS);
 	takeOff(ArtifactPosition::NECK);
-	EXPECT_EQ(light, spellCostDiscount::apply(cost(LIGHT, attackerSideHero), 75));
+	EXPECT_EQ(light, spellCostDiscount::apply(cost(DEAR_LIGHT, attackerSideHero), 75));
 	EXPECT_EQ(shadow, cost(SHADOW, attackerSideHero));
 }
 

@@ -1012,7 +1012,7 @@ TEST_F(NewHorizonsMagicStateTest, AdventureSpellUsesOneSharedDailyOpportunityAnd
 
 	ASSERT_TRUE(cast(fly));
 	EXPECT_TRUE(attackerSideHero->hasNewHorizonsAdventureSpellCastToday());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeCancel - 60);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeCancel - 30);
 
 	// A different neutral Adventure Spell is rejected by the shared gate, so it
 	// cannot spend mana or apply its ordinary adventure effect.
@@ -1070,8 +1070,8 @@ TEST_F(NewHorizonsMagicStateTest, Version2MovementArtifactsKeepTheirLegacyPassiv
 	ASSERT_FALSE(attackerSideHero->spellbookContainsSpell(fly));
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(waterWalk.toSpell()));
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(fly.toSpell()));
-	EXPECT_EQ(attackerSideHero->getSpellCost(waterWalk.toSpell()), 30);
-	EXPECT_EQ(attackerSideHero->getSpellCost(fly.toSpell()), 60);
+	EXPECT_EQ(attackerSideHero->getSpellCost(waterWalk.toSpell()), 15);
+	EXPECT_EQ(attackerSideHero->getSpellCost(fly.toSpell()), 30);
 
 	const auto turnInfo = attackerSideHero->getTurnInfo(0);
 	EXPECT_TRUE(turnInfo->hasWaterWalking());

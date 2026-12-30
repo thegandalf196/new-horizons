@@ -167,10 +167,10 @@ TEST_F(NewHorizonsIndividualSpecialtyConsumerTest, MagicArrowKeepsItsFixedBaseAn
 	const auto & rules = gameState()->getMagicRules();
 	const auto & arrow = rules["spells"]["core:magicArrow"];
 	ASSERT_EQ(arrow["directDamage"]["base"].Integer(), 20);
-	ASSERT_EQ(arrow["directDamage"]["powerCoefficient"].Integer(), 10);
+	ASSERT_EQ(arrow["directDamage"]["powerCoefficient"].Integer(), 20);
 	auto retired = arrow;
 	retired.Struct().erase("magicArrow");
-	retired["directDamage"]["powerCoefficient"].Integer() = 20;
+	retired["directDamage"]["powerCoefficient"].Integer() = 10;
 	EXPECT_THROW(newHorizonsMagic::validateMagicArrowSpellRow(rules, "core:magicArrow", retired), std::runtime_error);
 
 	// Test the original 200 Spell Power input under the admitted charge profile.

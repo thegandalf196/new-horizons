@@ -356,11 +356,10 @@ protected:
 		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), expected.units);
 		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), expected.random);
 		auto expectedResources = beforeResources;
-		expectedResources[0] -= 4; // Four permanent Buffer, then four Normal.
-		expectedResources[1] -= 4;
-		expectedResources[3] += 8;
+		expectedResources[1] -= 4; // The permanent Buffer pays the whole cost.
+		expectedResources[3] += 4;
 		if(scenario.triggeredHeroLuck)
-			expectedResources[0] += 4; // One refund4 restores original Normal charge, not Buffer.
+			expectedResources[1] += 2; // One refund of half, back to the Buffer that paid.
 		EXPECT_EQ(mirrorResources(), expectedResources);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), expectedLedger);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::DEFENDER), defenderLedger);
@@ -373,7 +372,7 @@ protected:
 		EXPECT_TRUE(receipt.castByHero);
 		EXPECT_TRUE(receipt.activeCast);
 		EXPECT_EQ(receipt.heroLuck, expected.heroLuck);
-		EXPECT_EQ(receipt.paidHeroManaCost, 8);
+		EXPECT_EQ(receipt.paidHeroManaCost, 4);
 		EXPECT_TRUE(receipt.reflectedCres.empty());
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
 		EXPECT_TRUE(receipt.resistedCres.empty());

@@ -303,7 +303,7 @@ TEST_P(CurrentHasteSuccessorTest, DefaultsPreviewSpecialtyAndPaidFocusCastAgree)
 		const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
 		EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(focus));
 		EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(SpellID::LIGHTNING_BOLT));
-		EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Battle-Tested");
+		EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Rising Power");
 		EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(attackerSideHero, focus), 0);
 		return; // The historical paid Focus oracle is retained in its own capture below.
 	}
