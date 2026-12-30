@@ -22,6 +22,8 @@ using detail::resolve;
 
 constexpr int MAXIMUM_LEVEL = 1000;
 constexpr int HUNDREDTHS = 100;
+constexpr auto WORN_ITEMS = "perWornItemUpTo";
+constexpr auto LIMIT = "limit";
 
 void validateClass(const JsonNode & node, const std::set<std::string> & notImplemented)
 {
@@ -34,8 +36,11 @@ void validateClass(const JsonNode & node, const std::set<std::string> & notImple
 	const auto & rows = node[hasBonuses ? "bonuses" : "values"];
 	require(rows.isStruct() && !rows.Struct().empty(), "passive of " + id);
 	for(const auto & [key, row] : rows.Struct())
+	{
 		require(hasBonuses ? row["type"].isString() && integer(row["val"], -1000000, 1000000)
 			: integer(row, 0, 1000000), "passive row " + key + " of " + id);
+		require(!hasBonuses || row[WORN_ITEMS].isNull() || integer(row[WORN_ITEMS], 1, 1000), "worn items of " + id);
+	}
 	require(!hasBonuses || !notImplemented.contains(id), id + " has bonuses, so it is implemented");
 }
 
@@ -69,6 +74,15 @@ int shownAmount(const JsonNode & row)
 	return type == "RESISTANCE" || type == "RESISTANCE_PENETRATION" ? amount / HUNDREDTHS : amount;
 }
 
+/// The most that a row can reach, which the description shows as %limit%.
+std::optional<int> shownLimit(const JsonNode & row)
+{
+	for(const auto * key : {WORN_ITEMS, "addInfo"})
+		if(row[key].isNumber())
+			return static_cast<int>(row[key].Integer());
+	return std::nullopt;
+}
+
 std::shared_ptr<const Bonus> readBonus(const JsonNode & row, const std::string & nameTextID)
 {
 	JsonNode scoped = row;
@@ -97,11 +111,15 @@ MetaString ChampionClass::description() const
 	return result;
 }
 
-std::vector<std::shared_ptr<Bonus>> ChampionClass::heroBonuses() const
+std::vector<std::shared_ptr<Bonus>> ChampionClass::heroBonuses(int wornItems) const
 {
 	std::vector<std::shared_ptr<Bonus>> result;
-	for(const auto & bonus : bonuses)
-		result.push_back(std::make_shared<Bonus>(*bonus));
+	for(const auto & row : bonuses)
+	{
+		result.push_back(std::make_shared<Bonus>(*row.bonus));
+		if(row.wornItemLimit > 0)
+			result.back()->val *= std::clamp(wornItems, 0, row.wornItemLimit);
+	}
 	return result;
 }
 
@@ -183,7 +201,9 @@ std::optional<ChampionClassRules> championClassRules(const JsonNode & rules)
 		for(const auto & [key, row] : node["bonuses"].Struct())
 		{
 			entry.values[key] = shownAmount(row);
-			entry.bonuses.push_back(readBonus(row, entry.nameTextID));
+			if(const auto limit = shownLimit(row))
+				entry.values[LIMIT] = *limit;
+			entry.bonuses.push_back({readBonus(row, entry.nameTextID), static_cast<int>(row[WORN_ITEMS].Integer())});
 		}
 	}
 	return result;

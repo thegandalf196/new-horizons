@@ -801,7 +801,6 @@
 			"new-horizons:archdruid",
 			"new-horizons:grovekeeper",
 			"new-horizons:swordmage",
-			"new-horizons:artificer",
 			"new-horizons:archmage",
 			"new-horizons:vizier",
 			"new-horizons:gravecaller",
@@ -956,10 +955,18 @@
 					"nameTextId": "new-horizons.championClass.artificer.name",
 					"descriptionTextId": "new-horizons.championClass.artificer.description",
 					"icon": "NH_champion_artificer",
-					"values": {
-						"damage": 1,
-						"health": 1,
-						"limit": 15
+					"bonuses": {
+						"damage": {
+							"type": "GENERAL_DAMAGE_PREMY",
+							"val": 1,
+							"perWornItemUpTo": 15
+						},
+						"health": {
+							"type": "STACK_HEALTH",
+							"val": 1,
+							"valueType": "PERCENT_TO_BASE",
+							"perWornItemUpTo": 15
+						}
 					}
 				}
 			],

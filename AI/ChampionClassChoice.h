@@ -113,7 +113,7 @@ inline double worth(const Bonus & bonus, const CGHeroInstance & hero)
 inline double score(const newHorizonsHeroes::ChampionClass & champion, const CGHeroInstance & hero)
 {
 	double result = 0;
-	for(const auto & bonus : champion.bonuses)
+	for(const auto & bonus : champion.heroBonuses(hero.wornItemCount()))
 		result += worth(*bonus, hero);
 	return result;
 }

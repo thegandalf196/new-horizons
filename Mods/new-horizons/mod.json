@@ -7168,7 +7168,6 @@
 						"new-horizons:archdruid",
 						"new-horizons:grovekeeper",
 						"new-horizons:swordmage",
-						"new-horizons:artificer",
 						"new-horizons:archmage",
 						"new-horizons:vizier",
 						"new-horizons:gravecaller",
@@ -7323,10 +7322,18 @@
 								"nameTextId": "new-horizons.championClass.artificer.name",
 								"descriptionTextId": "new-horizons.championClass.artificer.description",
 								"icon": "NH_champion_artificer",
-								"values": {
-									"damage": 1,
-									"health": 1,
-									"limit": 15
+								"bonuses": {
+									"damage": {
+										"type": "GENERAL_DAMAGE_PREMY",
+										"val": 1,
+										"perWornItemUpTo": 15
+									},
+									"health": {
+										"type": "STACK_HEALTH",
+										"val": 1,
+										"valueType": "PERCENT_TO_BASE",
+										"perWornItemUpTo": 15
+									}
 								}
 							}
 						],
@@ -17717,7 +17724,7 @@
 		"new-horizons.championClass.swordmage.name": "Swordmage",
 		"new-horizons.championClass.swordmage.description": "Creatures in the army can make enchanted attacks: +%damage%% damage for Mana equal to half the creature's level, rounded up. Retaliations are never enchanted.",
 		"new-horizons.championClass.artificer.name": "Artificer",
-		"new-horizons.championClass.artificer.description": "Each equipped artifact gives all creatures in the army +%damage%% damage and +%health%% Health, up to +%limit%%.",
+		"new-horizons.championClass.artificer.description": "Each equipped artifact gives all creatures in the army +%damage%% damage and +%health%% Health, up to +%limit%%. A combined artifact counts as the number of its parts.",
 		"new-horizons.championClass.archmage.name": "Archmage",
 		"new-horizons.championClass.archmage.description": "Each spell the hero casts makes the later spells of that battle %step%% stronger, up to +%limit%%.",
 		"new-horizons.championClass.vizier.name": "Vizier",

@@ -312,10 +312,35 @@ void CGHeroInstance::restoreChampionClass(const std::string & id)
 		championClass = previous;
 		throw std::runtime_error("Unknown champion class " + id);
 	}
+	refreshChampionBonuses();
+}
+
+int CGHeroInstance::wornItemCount() const
+{
+	int result = 0;
+	for(const auto & [slot, info] : artifactsWorn)
+	{
+		const auto * item = info.locked ? nullptr : info.getArt();
+		if(!item || slot == ArtifactPosition::SPELLBOOK || item->getType()->getWarMachine() != CreatureID::NONE)
+			continue;
+		result += std::max<int>(1, item->getPartsInfo().size());
+	}
+	return result;
+}
+
+void CGHeroInstance::refreshChampionBonuses()
+{
 	removeBonuses(Selector::sourceType()(BonusSource::CHAMPION_CLASS));
-	if(chosen)
-		for(const auto & bonus : chosen->heroBonuses())
+	if(const auto * chosen = getChampionClass())
+		for(const auto & bonus : chosen->heroBonuses(wornItemCount()))
 			addNewBonus(bonus);
+}
+
+void CGHeroInstance::wornItemsChanged()
+{
+	const auto * chosen = getChampionClass();
+	if(chosen && std::ranges::any_of(chosen->bonuses, [](const auto & row) { return row.wornItemLimit > 0; }))
+		refreshChampionBonuses();
 }
 
 void CGHeroInstance::validateChampionClass() const

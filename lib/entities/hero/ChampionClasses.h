@@ -15,6 +15,14 @@ struct Bonus;
 
 namespace newHorizonsHeroes
 {
+/// One bonus row of a passive.
+struct DLL_LINKAGE ChampionBonus
+{
+	std::shared_ptr<const Bonus> bonus;
+	/// When above zero, the hero gets the amount once for each worn item, for at most this many.
+	int wornItemLimit = 0;
+};
+
 /// One of the two classes between which a hero chooses at the champion level, with its passive.
 struct DLL_LINKAGE ChampionClass
 {
@@ -25,14 +33,14 @@ struct DLL_LINKAGE ChampionClass
 	std::string icon;
 	/// The amounts that the description names, by the key of their row.
 	std::map<std::string, int> values;
-	std::vector<std::shared_ptr<const Bonus>> bonuses;
+	std::vector<ChampionBonus> bonuses;
 	/// False while the class is on the rules' list "notImplemented".
 	bool implemented = true;
 
 	/// The passive in full words, with its amounts taken from the rules.
 	MetaString description() const;
-	/// New copies for a hero who has this class.
-	std::vector<std::shared_ptr<Bonus>> heroBonuses() const;
+	/// New copies for a hero who has this class and wears this many items.
+	std::vector<std::shared_ptr<Bonus>> heroBonuses(int wornItems) const;
 };
 
 /// The champion classes of one base class.

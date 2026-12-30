@@ -309,6 +309,30 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.expectPercent(id, t.dealt(t.archer, t.enemySwordsman, true), 25, "ranged damage to a depleted stack");
 			t.expectPercent(id, t.dealt(t.enemySwordsman, t.swordsman), 0, "damage of the enemy");
 		}},
+		{"artificer", [](auto & t, const auto & id)
+		{
+			const auto wear = [&](const char * item, ArtifactPosition slot) { t.giveArtifact(t.attackerSideHero, ArtifactID(ArtifactID::decode(item)), slot); };
+			const auto given = [&](BonusType type)
+			{
+				const auto row = t.attackerSideHero->getFirstBonus(Selector::type()(type).And(Selector::sourceTypeSel(BonusSource::CHAMPION_CLASS)));
+				return row ? row->val : 0;
+			};
+			ASSERT_EQ(t.attackerSideHero->wornItemCount(), 0);
+			t.choose(id);
+			wear("core:centaurAxe", ArtifactPosition::BACKPACK_START);
+			EXPECT_EQ(given(BonusType::GENERAL_DAMAGE_PREMY), 0) << "an item in the backpack";
+			wear("core:angelicAlliance", ArtifactPosition::RIGHT_HAND);
+			const int parts = ArtifactID(ArtifactID::decode("core:angelicAlliance")).toArtifact()->getConstituents().size();
+			ASSERT_GT(parts, 1);
+			EXPECT_EQ(given(BonusType::GENERAL_DAMAGE_PREMY), parts) << "a combined item";
+			wear("core:quietEyeOfTheDragon", ArtifactPosition::RIGHT_RING);
+			EXPECT_EQ(given(BonusType::GENERAL_DAMAGE_PREMY), parts + 1) << "and one more";
+			EXPECT_EQ(given(BonusType::STACK_HEALTH), parts + 1);
+			t.attackerSideHero->removeArtifact(ArtifactPosition::RIGHT_HAND);
+			EXPECT_EQ(given(BonusType::GENERAL_DAMAGE_PREMY), 1) << "after taking the combined item off";
+			for(const auto & bonus : champions().at(id).definition.heroBonuses(40))
+				EXPECT_EQ(bonus->val, 15) << "the most";
+		}},
 	};
 	return result;
 }
@@ -322,7 +346,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
-	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron"),
+	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

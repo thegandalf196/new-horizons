@@ -376,6 +376,8 @@ public:
 	/// Scenario transfer: takes over an earlier choice, or none.
 	void restoreChampionClass(const std::string & id);
 	void validateChampionClass() const;
+	/// Worn items, without the spellbook and war machines. A combined item counts as the number of its parts.
+	int wornItemCount() const;
 	JsonNode choicesToJson() const;
 	void restoreChoices(const JsonNode & node);
 	void beginCommandLevelEvent();
@@ -779,6 +781,9 @@ private:
 	HeroOutfits outfits;
 	/// ChampionClass::id. Its bonuses are saved with the hero's other bonuses.
 	std::string championClass;
+	void refreshChampionBonuses();
+	/// Gives the passive that counts worn items its new amounts.
+	void wornItemsChanged();
 	bool masteryRulesCaptured = false;
 	newHorizonsHeroes::MasteryState masteryState;
 	bool perkRulesCaptured = false;

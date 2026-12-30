@@ -33,7 +33,7 @@
 	"new-horizons.championClass.swordmage.name": "Swordmage",
 	"new-horizons.championClass.swordmage.description": "Creatures in the army can make enchanted attacks: +%damage%% damage for Mana equal to half the creature's level, rounded up. Retaliations are never enchanted.",
 	"new-horizons.championClass.artificer.name": "Artificer",
-	"new-horizons.championClass.artificer.description": "Each equipped artifact gives all creatures in the army +%damage%% damage and +%health%% Health, up to +%limit%%.",
+	"new-horizons.championClass.artificer.description": "Each equipped artifact gives all creatures in the army +%damage%% damage and +%health%% Health, up to +%limit%%. A combined artifact counts as the number of its parts.",
 	"new-horizons.championClass.archmage.name": "Archmage",
 	"new-horizons.championClass.archmage.description": "Each spell the hero casts makes the later spells of that battle %step%% stronger, up to +%limit%%.",
 	"new-horizons.championClass.vizier.name": "Vizier",

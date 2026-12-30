@@ -19,8 +19,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Heroes choose a champion class at level 15.** Every class has two, for example Marshal or Paladin for a
   Knight. The choice is final. The champion class gives one passive and replaces the class name; the chances for
   Attributes and Skills stay those of the base class. Click or right-click the class name in the hero window to
-  see both. A hero who begins above level 15 chooses on the first turn. The passives of some champion classes
-  are not in the game yet, and their texts say so.
+  see both. A hero who begins above level 15 chooses on the first turn. The passives of the
+  Marshal, the Grovekeeper and the Swordmage are not in the game yet, and their texts say so.
 - **The hero panels in battle show the level and the class of both heroes.** Right-click a portrait to read what
   the hero's champion class gives.
 - **The Wisdom perk Archmage is now called High Magic.** Archmage is a champion class of the Wizard.

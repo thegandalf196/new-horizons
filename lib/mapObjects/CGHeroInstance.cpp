@@ -2271,7 +2271,10 @@ CGHeroInstance::ArtPlacementMap CGHeroInstance::putArtifact(const ArtifactPositi
 
 	if(ArtifactUtils::isSlotEquipment(pos))
 		attachToSource(*art);
-	return CArtifactSet::putArtifact(pos, art);
+	auto placement = CArtifactSet::putArtifact(pos, art);
+	if(ArtifactUtils::isSlotEquipment(pos))
+		wornItemsChanged();
+	return placement;
 }
 
 void CGHeroInstance::removeArtifact(const ArtifactPosition & pos)
@@ -2281,7 +2284,10 @@ void CGHeroInstance::removeArtifact(const ArtifactPosition & pos)
 
 	CArtifactSet::removeArtifact(pos);
 	if(ArtifactUtils::isSlotEquipment(pos))
+	{
 		detachFromSource(*art);
+		wornItemsChanged();
+	}
 }
 
 bool CGHeroInstance::hasSpellbook() const
