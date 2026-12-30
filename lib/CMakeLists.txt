@@ -155,6 +155,7 @@ set(lib_MAIN_SRCS
 	spells/effects/native/NativeRelocation.cpp
 	spells/effects/native/NativePhantomArmy.cpp
 	spells/effects/native/NativeSummon.cpp
+	spells/effects/native/SummonedHealth.cpp
 	spells/effects/native/NativeTimedSummons.cpp
 	spells/effects/native/NativeDemonSummon.cpp
 	spells/effects/native/NativeDevour.cpp

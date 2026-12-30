@@ -101,7 +101,7 @@ public:
 	{
 		if(!summon::selectedHex(mechanics, type(mechanics), target).isValid()) return {};
 		const auto health = pool(mechanics);
-		return summon::value(health, count(mechanics, health), type(mechanics));
+		return summon::value(summon::raisedHealth(mechanics, health), count(mechanics, health), type(mechanics));
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{
@@ -126,6 +126,7 @@ public:
 			copy->damage(excess);
 			nativeEvents::changeUnit(context, *copy);
 		}
+		summon::raiseHealth(context, mechanics, *unit);
 		if(kind == SummonKind::ELEMENTALS && conjurer(mechanics))
 		{
 			Bonus bonus(BonusDuration::N_TURNS, BonusType::STACKS_INITIATIVE_FLAT, BonusSource::SPELL_EFFECT, 2, BonusSourceID(mechanics->getSpellId()));

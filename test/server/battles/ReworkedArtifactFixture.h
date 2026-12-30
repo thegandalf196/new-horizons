@@ -75,12 +75,17 @@ protected:
 	/// The hero casts outside the usual limit of one action each round.
 	void castFreely(const char * id, const CGHeroInstance * hero, const CStack * target)
 	{
+		castFreely(id, hero, spells::Destination(target));
+	}
+
+	void castFreely(const char * id, const CGHeroInstance * hero, const spells::Destination & target)
+	{
 		const auto side = hero == attackerSideHero ? BattleSide::ATTACKER : BattleSide::DEFENDER;
 		setTestSpellPointTotal(side == BattleSide::ATTACKER ? attackerSideHero : defenderSideHero, 100);
 		battle()->getSide(side).heroActionAllowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::SPELL,
 			HeroActionAllowanceState::GrantSource::OTHER, battle()->getRound());
 		spells::BattleCast event(battle(), hero, spells::Mode::HERO, SpellID(SpellID::decode(id)).toSpell());
-		event.cast(gameHandler->spellEnv.get(), spells::Target{spells::Destination(target)});
+		event.cast(gameHandler->spellEnv.get(), spells::Target{target});
 	}
 
 	int64_t damage(const CStack * attacker, const CStack * defender, bool ranged = false) const

@@ -809,8 +809,7 @@
 			"new-horizons:scalelord",
 			"new-horizons:fenwalker",
 			"new-horizons:hexweaver",
-			"new-horizons:primalist",
-			"new-horizons:summoner"
+			"new-horizons:primalist"
 		],
 		"classes": {
 			"core:knight": [
@@ -1406,8 +1405,11 @@
 					"nameTextId": "new-horizons.championClass.summoner.name",
 					"descriptionTextId": "new-horizons.championClass.summoner.description",
 					"icon": "NH_champion_summoner",
-					"values": {
-						"health": 30
+					"bonuses": {
+						"health": {
+							"type": "SUMMONED_CREATURE_HEALTH",
+							"val": 30
+						}
 					}
 				}
 			]

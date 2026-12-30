@@ -1029,6 +1029,7 @@
 	"OPENING_CATAPULT" : {},
 	"CHANGED_ELEMENT_DAMAGE" : {},
 	"ENEMY_FIRST_SPELL_COST" : {},
+	"SUMMONED_CREATURE_HEALTH" : {},
 	"WAIT_ATTACK_DAMAGE" : {
 		"itemEffect" : {
 			"subtypes" : {

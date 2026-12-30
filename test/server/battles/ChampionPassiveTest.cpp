@@ -144,6 +144,23 @@ protected:
 		};
 	}
 
+	/// Creatures, their Health together and the Health of each that a summoning spell brings. They leave again.
+	std::tuple<int, int64_t, int64_t> summoned(const char * spell)
+	{
+		std::set<uint32_t> before;
+		for(const auto * unit : battle()->battleGetAllUnits(true))
+			before.insert(unit->unitId());
+		castFreely(spell, attackerSideHero, spells::Destination(BattleHex(5 * GameConstants::BFIELD_WIDTH + 8)));
+		for(const auto * unit : battle()->battleGetAllUnits(true))
+			if(!before.contains(unit->unitId()))
+			{
+				const std::tuple result(unit->getCount(), unit->getAvailableHealth(), int64_t{unit->getMaxHealth()});
+				battle()->removeUnit(unit->unitId());
+				return result;
+			}
+		return {};
+	}
+
 	void loseCreatures(const CStack * stack, int count)
 	{
 		auto state = stack->acquireState();
@@ -333,6 +350,26 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			for(const auto & bonus : champions().at(id).definition.heroBonuses(40))
 				EXPECT_EQ(bonus->val, 15) << "the most";
 		}},
+		{"summoner", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			for(const char * spell : {"new-horizons:summonTrolls", "new-horizons:summonLivingArmor", "new-horizons:elementalConvergence"})
+			{
+				const auto summoned = [&]
+				{
+					const auto [count, health, each] = t.summoned(spell);
+					EXPECT_GT(count, 0) << spell;
+					return std::tuple(count, health, each);
+				};
+				t.choose("");
+				const auto [count, health, each] = summoned();
+				t.choose(id);
+				const auto [raisedCount, raisedHealth, raisedEach] = summoned();
+				EXPECT_EQ(raisedCount, count) << spell;
+				EXPECT_EQ(raisedEach, each + each * 30 / 100) << spell;
+				EXPECT_NEAR(static_cast<double>(raisedHealth), health * 1.3, raisedEach * 0.05 + raisedCount) << spell;
+			}
+		}},
 	};
 	return result;
 }
@@ -346,7 +383,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
-	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer"),
+	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

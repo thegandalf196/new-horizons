@@ -341,6 +341,7 @@ class JsonNode;
 	BONUS_NAME(OPENING_CATAPULT) /*hero: the Catapult fires once before a battle at a town that the hero attacks*/ \
 	BONUS_NAME(CHANGED_ELEMENT_DAMAGE) /*hero: additional damage of a spell whose element differs from that of the last one, percent*/ \
 	BONUS_NAME(ENEMY_FIRST_SPELL_COST) /*hero: change of the price of the first spell of the enemy hero in each battle, percent*/ \
+	BONUS_NAME(SUMMONED_CREATURE_HEALTH) /*hero: additional Health of the creatures that the spells of the hero summon, percent*/ \
 
 	/* end of list */
 

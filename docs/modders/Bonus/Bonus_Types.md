@@ -939,6 +939,12 @@ The first spell that the enemy hero casts in each battle costs more Mana. The sp
 
 - val: additional price, percentage. 100 - the spell costs twice its Mana
 
+### SUMMONED_CREATURE_HEALTH
+
+Creatures that the spells of the affected hero summon have more Health. Their number does not change. Copies made by Phantom Army do not count
+
+- val: additional Health in percent
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

@@ -2093,6 +2093,11 @@
 					"new-horizons:frailty"
 				]
 			},
+			"lib/spells/effects/native/SummonedHealth.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
 			"lib/spells/effects/native/TimedApplication.cpp": {
 				"count": 4,
 				"status": "migrated",

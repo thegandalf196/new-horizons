@@ -111,7 +111,7 @@ public:
 		const auto health = pool(mechanics);
 		int64_t count = 0;
 		for(const auto & share : allocation(mechanics, surrounding, health)) count += share.count;
-		return surrounding.empty() || count == 0 ? SpellEffectValue{} : summon::value(health, count, type());
+		return surrounding.empty() || count == 0 ? SpellEffectValue{} : summon::value(summon::raisedHealth(mechanics, health), count, type());
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{
@@ -128,9 +128,12 @@ public:
 			if(const auto * unit = nativeEvents::addUnit(context, info))
 			{
 				auto excess = unit->getAvailableHealth() - share.health;
-				if(excess <= 0) continue;
-				auto copy = unit->acquireState(); copy->damage(excess);
-				nativeEvents::changeUnit(context, *copy);
+				if(excess > 0)
+				{
+					auto copy = unit->acquireState(); copy->damage(excess);
+					nativeEvents::changeUnit(context, *copy);
+				}
+				summon::raiseHealth(context, mechanics, *unit);
 			}
 		}
 	}

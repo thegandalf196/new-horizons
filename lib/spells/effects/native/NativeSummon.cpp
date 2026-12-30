@@ -74,7 +74,7 @@ public:
 		for(const auto & destination : target)
 		{
 			if(destination.unitValue)
-				nativeEvents::heal(context, *destination.unitValue, health(mechanics), EHealLevel::OVERHEAL,
+				nativeEvents::heal(context, *destination.unitValue, summon::raisedHealth(mechanics, health(mechanics)), EHealLevel::OVERHEAL,
 					permanent ? EHealPower::PERMANENT : EHealPower::ONE_BATTLE);
 			else
 			{
@@ -84,7 +84,8 @@ public:
 				if(!permanent)
 					for(const auto & school : context.battle.battleGetSpellSchools(mechanics->getSpellId()))
 						if(school.serializationKey() == "new-horizons:nature") { info.natureSummoned = true; break; }
-				nativeEvents::addUnit(context, info);
+				if(const auto * unit = nativeEvents::addUnit(context, info); unit && !permanent)
+					summon::raiseHealth(context, mechanics, *unit);
 			}
 		}
 	}

@@ -100,7 +100,7 @@ public:
 		const auto candidates = obstacles(mechanics, target, false);
 		if(candidates.empty()) return {};
 		const auto health = pool(mechanics, *candidates.front());
-		return summon::value(health, count(mechanics, health), type());
+		return summon::value(summon::raisedHealth(mechanics, health), count(mechanics, health), type());
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{
@@ -117,9 +117,12 @@ public:
 		if(const auto * unit = nativeEvents::addUnit(context, info))
 		{
 			auto excess = unit->getAvailableHealth() - health;
-			if(excess <= 0) return;
-			auto copy = unit->acquireState(); copy->damage(excess);
-			nativeEvents::changeUnit(context, *copy);
+			if(excess > 0)
+			{
+				auto copy = unit->acquireState(); copy->damage(excess);
+				nativeEvents::changeUnit(context, *copy);
+			}
+			summon::raiseHealth(context, mechanics, *unit);
 		}
 	}
 };
