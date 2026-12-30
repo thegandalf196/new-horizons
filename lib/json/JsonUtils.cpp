@@ -60,18 +60,29 @@ static JsonNode getDefaultValue(const JsonNode & schema, std::string fieldName)
 	return fieldProps["default"];
 }
 
-static void eraseOptionalNodes(JsonNode & node, const JsonNode & schema)
+/// Settings that the schema does not know, such as retired ones, are dropped. A declared one stays
+/// even when it is not required: it has no default, and its absence means that nothing was chosen.
+static void eraseUndeclaredNodes(JsonNode & node, const JsonNode & schema)
 {
 	assert(schema["type"].String() == "object");
 
-	std::set<std::string> foundEntries;
-
-	for(const auto & entry : schema["required"].Vector())
-		foundEntries.insert(entry.String());
-
-	vstd::erase_if(node.Struct(), [&foundEntries](const auto & structEntry){
-		return !vstd::contains(foundEntries, structEntry.first);
+	const auto & declared = schema["properties"].Struct();
+	vstd::erase_if(node.Struct(), [&declared](const auto & entry){
+		return !declared.contains(entry.first);
 	});
+}
+
+/// Calls the action for the declared settings that are present but not required.
+template<typename Action>
+static void visitOptionalObjects(JsonNode & node, const JsonNode & schema, Action action)
+{
+	const auto & required = schema["required"].Vector();
+	for(auto & [name, value] : node.Struct())
+	{
+		const bool isRequired = vstd::contains_if(required, [&key = name](const JsonNode & entry){ return entry.String() == key; });
+		if(!isRequired && value.isStruct())
+			action(value, schema["properties"][name]);
+	}
 }
 
 static void minimizeNode(JsonNode & node, const JsonNode & schema)
@@ -87,7 +98,8 @@ static void minimizeNode(JsonNode & node, const JsonNode & schema)
 		if (vstd::contains(node.Struct(), name) && node[name] == getDefaultValue(schema, name))
 			node.Struct().erase(name);
 	}
-	eraseOptionalNodes(node, schema);
+	eraseUndeclaredNodes(node, schema);
+	visitOptionalObjects(node, schema, minimizeNode);
 }
 
 static void maximizeNode(JsonNode & node, const JsonNode & schema)
@@ -107,7 +119,8 @@ static void maximizeNode(JsonNode & node, const JsonNode & schema)
 		maximizeNode(node[name], schema["properties"][name]);
 	}
 
-	eraseOptionalNodes(node, schema);
+	eraseUndeclaredNodes(node, schema);
+	visitOptionalObjects(node, schema, maximizeNode);
 }
 
 void JsonUtils::minimize(JsonNode & node, const std::string & schemaName)

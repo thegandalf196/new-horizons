@@ -442,7 +442,7 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
-			"required" : [ "heroMoveTime", "enemyMoveTime", "scrollSpeedPixels", "heroReminder", "stewardReminder", "showTownJurisdiction", "quickCombat", "askBeforeNeutralFight", "objectAnimation", "terrainAnimation", "forceQuickCombat", "borderScroll", "leftButtonDrag", "rightButtonDrag", "smoothDragging", "backgroundDimLevel", "hideBackground", "backgroundDimSmallWindows", "tileZoom", "minimapShowHeroes", "showMovePath", "replayShowBattles" ],
+			"required" : [ "heroMoveTime", "enemyMoveTime", "scrollSpeedPixels", "heroReminder", "stewardReminder", "showTownJurisdiction", "quickCombat", "askBeforeNeutralFight", "objectAnimation", "terrainAnimation", "forceQuickCombat", "borderScroll", "leftButtonDrag", "rightButtonDrag", "smoothDragging", "backgroundDimLevel", "hideBackground", "backgroundDimSmallWindows", "tileZoom", "minimapShowHeroes", "showMovePath", "replayShowBattles", "optionsScrollPos" ],
 			"properties" : {
 				"heroMoveTime" : {
 					"type" : "number",
@@ -526,6 +526,11 @@
 				"tileZoom" : {
 					"type" : "number",
 					"default" : 32
+				},
+				"optionsScrollPos" : {
+					"description" : "Where the list of the adventure options menu was left.",
+					"type" : "number",
+					"default" : 0
 				},
 				"showMovePath" : {
 					"type" : "boolean",

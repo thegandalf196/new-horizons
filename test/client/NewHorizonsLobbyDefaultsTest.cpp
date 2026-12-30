@@ -1,9 +1,11 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include <functional>
 #include "../../client/lobby/NewGameMode.h"
 #include "../../client/lobby/NewHorizonsLobbyDefaults.h"
 #include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/json/JsonNode.h"
+#include "../../lib/json/JsonUtils.h"
 
 namespace
 {
@@ -453,4 +455,82 @@ TEST(NewHorizonsLobbyDefaults, RememberedBuiltInExtraOptionsTurnNoDefaultOn)
 	remembered["multiPlayer"]["unlimitedReplay"].Bool() = false;
 	EXPECT_FALSE(newHorizonsLobbyDefaults::withRememberedExtraOptions(newHorizonsLobbyDefaults::cleared(), remembered));
 	EXPECT_FALSE(newHorizonsLobbyDefaults::withRememberedExtraOptions(JsonNode(), JsonNode()));
+}
+
+namespace
+{
+/// The stored default after the game saved its settings file and started again.
+JsonNode afterARestart(const JsonNode & stored)
+{
+	JsonNode config;
+	JsonUtils::maximize(config, "vcmi:settings");
+	config["newHorizons"]["lobbyDefaults"] = stored;
+	JsonUtils::minimize(config, "vcmi:settings");
+	const auto text = config.toString();
+	JsonNode reloaded(text.data(), text.size(), "Settings after a restart");
+	JsonUtils::maximize(reloaded, "vcmi:settings");
+	return reloaded["newHorizons"]["lobbyDefaults"];
+}
+}
+
+TEST(NewHorizonsLobbyDefaults, TheOptionsOfAllThreePagesSurviveARestart)
+{
+	TurnTimerInfo timers;
+	timers.baseTimer = 480000;
+	timers.turnTimer = 240000;
+	timers.battleTimer = 60000;
+	timers.unitTimer = 15000;
+	timers.accumulatingTurnTimer = true;
+	timers.accumulatingUnitTimer = true;
+	const auto alone = lobbyDefaultsTestValues();
+	auto together = alone;
+	together.cheatsAllowed = true;
+	together.unlimitedReplay = false;
+	together.recordGame = true;
+	const JsonNode stored = newHorizonsLobbyDefaults::writeTimers(timers,
+		newHorizonsLobbyDefaults::write(together, OTHER_PEOPLE, writeAlone(alone)));
+
+	const JsonNode loaded = afterARestart(stored);
+	EXPECT_EQ(readAlone(loaded), alone);
+	EXPECT_EQ(newHorizonsLobbyDefaults::read(loaded, OTHER_PEOPLE), together);
+	EXPECT_TRUE(newHorizonsLobbyDefaults::readTimers(loaded) == timers);
+}
+
+TEST(NewHorizonsLobbyDefaults, EachOptionSurvivesARestartOnItsOwn)
+{
+	using Values = newHorizonsLobbyDefaults::Values;
+	const auto changed = lobbyDefaultsTestValues();
+	const std::vector<std::function<void(Values &)>> choices = {
+		[&](Values & values) { values.leadershipMode = changed.leadershipMode; },
+		[&](Values & values) { values.neutralArmySizePercent = changed.neutralArmySizePercent; },
+		[&](Values & values) { values.recruitmentGrowthPercent = changed.recruitmentGrowthPercent; },
+		[&](Values & values) { values.governors = changed.governors; },
+		[&](Values & values) { values.daysMarch = changed.daysMarch; },
+		[&](Values & values) { values.caravans = changed.caravans; },
+		[&](Values & values) { values.fogOfWar = changed.fogOfWar; },
+		[](Values & values) { values.cheatsAllowed = !values.cheatsAllowed; },
+		[](Values & values) { values.unlimitedReplay = !values.unlimitedReplay; },
+		[](Values & values) { values.recordGame = !values.recordGame; }
+	};
+	for(size_t index = 0; index < choices.size(); ++index)
+	{
+		SCOPED_TRACE(index);
+		auto values = newHorizonsLobbyDefaults::builtIn(ALONE);
+		choices[index](values);
+		ASSERT_FALSE(values == newHorizonsLobbyDefaults::builtIn(ALONE));
+		EXPECT_EQ(readAlone(afterARestart(writeAlone(values))), values);
+	}
+}
+
+TEST(NewHorizonsLobbyDefaults, AFileThatLostTheLaterPagesReadsThemAsBuiltIn)
+{
+	// What earlier versions left of a default with all three pages.
+	JsonNode stored;
+	stored["enabled"].Bool() = true;
+	stored["leadershipMode"].String() = "soft";
+	const JsonNode loaded = afterARestart(stored);
+	auto expected = newHorizonsLobbyDefaults::builtIn(ALONE);
+	expected.leadershipMode = LeadershipMode::SOFT;
+	EXPECT_EQ(readAlone(loaded), expected);
+	EXPECT_TRUE(newHorizonsLobbyDefaults::readTimers(loaded) == TurnTimerInfo());
 }
