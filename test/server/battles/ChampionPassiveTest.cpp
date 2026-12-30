@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "ReworkedArtifactFixture.h"
+#include "../../OriginalDataRequirement.h"
 
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
@@ -307,7 +308,12 @@ INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hier
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.
-TEST(ChampionClassRulesTest, EveryPassiveIsCheckedOrListedAsNotImplemented)
+/// The rules name hero classes and texts of the original game.
+class ChampionClassRulesTest : public vcmiTestData::OriginalDataTest
+{
+};
+
+TEST_F(ChampionClassRulesTest, EveryPassiveIsCheckedOrListedAsNotImplemented)
 {
 	const auto known = champions();
 	EXPECT_EQ(known.size(), 36u);
@@ -320,7 +326,7 @@ TEST(ChampionClassRulesTest, EveryPassiveIsCheckedOrListedAsNotImplemented)
 }
 
 /// Set NH_REQUIRE_CHAMPION_PASSIVES to see which passives are still missing.
-TEST(ChampionClassRulesTest, NoPassiveIsMissingWhenAllAreRequired)
+TEST_F(ChampionClassRulesTest, NoPassiveIsMissingWhenAllAreRequired)
 {
 	if(!std::getenv("NH_REQUIRE_CHAMPION_PASSIVES"))
 		GTEST_SKIP() << "Runs only with NH_REQUIRE_CHAMPION_PASSIVES";
@@ -331,7 +337,7 @@ TEST(ChampionClassRulesTest, NoPassiveIsMissingWhenAllAreRequired)
 	EXPECT_TRUE(missing.empty()) << "Champion classes without their passive:" << missing;
 }
 
-TEST(ChampionClassRulesTest, TheTextsExistAndNameTheAmountsOfTheRules)
+TEST_F(ChampionClassRulesTest, TheTextsExistAndNameTheAmountsOfTheRules)
 {
 	const auto & texts = *LIBRARY->generaltexth;
 	std::set<std::string> names;
@@ -350,7 +356,7 @@ TEST(ChampionClassRulesTest, TheTextsExistAndNameTheAmountsOfTheRules)
 	}
 }
 
-TEST(ChampionClassRulesTest, InvalidRulesAreRefused)
+TEST_F(ChampionClassRulesTest, InvalidRulesAreRefused)
 {
 	const auto valid = heroRules()["championClasses"];
 	EXPECT_NO_THROW(validateChampionClasses(valid, true));
