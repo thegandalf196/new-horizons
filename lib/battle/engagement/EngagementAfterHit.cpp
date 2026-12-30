@@ -211,8 +211,8 @@ std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, co
 			continue;
 		// rollSpellAfterAttack: a whole chance draws a roll that cannot fail.
 		const bool certain = obeliskGaze
-			? newHorizonsCartEffects::obeliskGazeChanceBasisPoints(newHorizonsCartEffects::cartScaling(
-				newHorizonsCartEffects::commander(battle, &actor))) >= 10000
+			? actor.raisedAbilityChance(newHorizonsCartEffects::obeliskGazeChanceBasisPoints(newHorizonsCartEffects::cartScaling(
+				newHorizonsCartEffects::commander(battle, &actor)))) >= 10000
 			: creatureAbilityChance::rounding(actor, specialty.value_or(ability.chance)).wholePercent >= 100;
 		result.push_back({spellID, ability.spellLevel, certain});
 	}
@@ -239,7 +239,7 @@ std::vector<Roll> rolls(const CBattleInfoCallback & battle, const Engagement & e
 	const auto & rules = battle.getBattle()->getMagicRules();
 	if(!blow.ranged && info.physicalDamage && !frozenBeforeHit
 		&& newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) && newHorizonsFrozen::canApply(victim, round))
-		result.push_back({Roll::Kind::FREEZING_TOUCH, SpellID(), 0, newHorizonsFrozen::chancePercent(rules) >= 100});
+		result.push_back({Roll::Kind::FREEZING_TOUCH, SpellID(), 0, newHorizonsFrozen::chancePercent(rules, actor) >= 100});
 	// The description read the spells of its two units' ordinary blows of one kind; any other blow
 	// reads its own, and a pre-emptive strike is no specialty strike (specialtySpellStrike).
 	const bool attackersBlow = blow.actor == engagement.attacker;
@@ -333,7 +333,6 @@ std::string tooMany(const CBattleInfoCallback & battle, const Engagement & engag
 	const Unit & defender)
 {
 	const auto & rules = battle.getBattle()->getMagicRules();
-	const bool frozenAlways = newHorizonsFrozen::chancePercent(rules) >= 100;
 	// Rolls that can fail, per blow of each side; a whole chance is no roll.
 	std::array<int, 2> perBlow{};
 	for(const int side : {0, 1})
@@ -341,7 +340,8 @@ std::string tooMany(const CBattleInfoCallback & battle, const Engagement & engag
 		const auto & actor = side == 0 ? attacker : defender;
 		perBlow[side] = static_cast<int>(std::ranges::count_if(engagement.afterHit[side],
 			[](const AfterHitSpell & spell) { return !spell.certain; }))
-			+ (!engagement.afterHitRanged && !frozenAlways && newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) ? 1 : 0);
+			+ (!engagement.afterHitRanged && newHorizonsFrozen::isFreezingTouchAttacker(actor, rules)
+				&& newHorizonsFrozen::chancePercent(rules, actor) < 100 ? 1 : 0);
 	}
 	// Fearless Advance rolls once for each answer it may prevent.
 	int total = 0;

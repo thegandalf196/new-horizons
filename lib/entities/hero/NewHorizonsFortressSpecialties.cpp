@@ -170,7 +170,7 @@ int deathStareChanceBasisPoints(const battle::Unit & actor, const CGHeroInstance
 	const int total = std::min(10000, basePercent * 100 + extra);
 	const int multiplier = actor.hasBonusOfType(BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS)
 		? std::clamp(actor.valOfBonuses(BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS), 0, 10000) : 10000;
-	return total >= 10000 ? 10000 : total * multiplier / 10000;
+	return total >= 10000 ? 10000 : actor.raisedAbilityChance(total * multiplier / 10000);
 }
 int marshSharpshooterDamageBasisPoints(const CGHeroInstance * hero)
 {

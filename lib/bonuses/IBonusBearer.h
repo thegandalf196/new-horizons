@@ -37,6 +37,8 @@ public:
 	bool hasBonusFrom(BonusSource source, BonusSourceID sourceID) const;
 	// A deterministic (100% or greater) ability is not converted into a random one.
 	int favorableCreatureAbilityChanceBasisPoints(int basePercentage) const;
+	/// The chance of an ability on a hit, in hundredths of a percent, with what the unit adds to such chances.
+	int raisedAbilityChance(int basisPoints) const;
 
 	TConstBonusListPtr getBonusesFrom(BonusSource source) const;
 	TConstBonusListPtr getBonusesOfType(BonusType type) const;

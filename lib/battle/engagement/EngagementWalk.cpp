@@ -213,7 +213,7 @@ void engagementAfterHit(const CBattleInfoCallback & battle, EngagementParty & pa
 	// A walk that rolls no chance lands only what is certain.
 	const bool pair = victimUnit.state().unitId() == (attackersBlow ? engagement.defender : engagement.attacker);
 	if(!spent.landing && pair && std::ranges::none_of(engagement.afterHit[attackersBlow ? 0 : 1], &AfterHitSpell::certain)
-		&& newHorizonsFrozen::chancePercent(battle.getBattle()->getMagicRules()) < 100)
+		&& newHorizonsFrozen::chancePercent(battle.getBattle()->getMagicRules(), actorUnit.state()) < 100)
 		return;
 	const auto rolls = afterHit::rolls(battle, engagement, blow, info, actorUnit.state(), victimUnit.state(), frozenBeforeHit);
 	const auto countBefore = victimUnit.state().getCount();

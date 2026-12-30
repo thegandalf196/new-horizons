@@ -990,6 +990,12 @@ Each spell that the affected hero casts makes the later spells of the same battl
 - val: additional effectiveness for each spell cast before, in percent
 - addInfo: the most that all spells together add, in percent
 
+### ABILITY_CHANCE_PERCENT
+
+Abilities of the affected creature that trigger by chance when it hits do so more often: spells after an attack, Death Stare, petrification, double damage and the like
+
+- val: percent that is added to the chance; 20 makes a chance of 10% one of 12%. No chance exceeds 100%
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

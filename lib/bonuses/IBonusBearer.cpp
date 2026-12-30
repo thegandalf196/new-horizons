@@ -23,7 +23,15 @@ int IBonusBearer::favorableCreatureAbilityChanceBasisPoints(int basePercentage) 
 		return 10000;
 	const auto type = BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS;
 	const int multiplier = hasBonusOfType(type) ? std::clamp(valOfBonuses(type), 0, 10000) : 10000;
-	return basePercentage * multiplier / 100;
+	return raisedAbilityChance(basePercentage * multiplier / 100);
+}
+
+int IBonusBearer::raisedAbilityChance(int basisPoints) const
+{
+	NativeBonusGraphAccess graphAccess;
+	const auto type = BonusType::ABILITY_CHANCE_PERCENT;
+	const int percent = basisPoints > 0 && hasBonusOfType(type) ? std::max(0, valOfBonuses(type)) : 0;
+	return std::min(10000, basisPoints + basisPoints * percent / 100);
 }
 
 int IBonusBearer::valOfBonuses(const CSelector &selector, const std::string &cachingStr, int baseValue) const

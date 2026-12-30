@@ -802,7 +802,6 @@
 			"new-horizons:swordmage",
 			"new-horizons:warlord",
 			"new-horizons:warsinger",
-			"new-horizons:scalelord",
 			"new-horizons:primalist"
 		],
 		"classes": {
@@ -1318,8 +1317,11 @@
 					"nameTextId": "new-horizons.championClass.scalelord.name",
 					"descriptionTextId": "new-horizons.championClass.scalelord.description",
 					"icon": "NH_champion_scalelord",
-					"values": {
-						"chance": 20
+					"bonuses": {
+						"chance": {
+							"type": "ABILITY_CHANCE_PERCENT",
+							"val": 20
+						}
 					}
 				}
 			],

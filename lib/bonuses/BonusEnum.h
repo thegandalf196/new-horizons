@@ -349,6 +349,7 @@ class JsonNode;
 	BONUS_NAME(HELPFUL_SPELLS_STAY) /*hero: helpful spells cast by the side of the hero cannot be dispelled*/ \
 	BONUS_NAME(SPELL_DAMAGE_MENDS_UNDEAD) /*hero: share of the damage of the hero's spells that heals the most wounded undead stack, percent*/ \
 	BONUS_NAME(SPELL_STREAK_EFFECTIVENESS) /*hero: additional effectiveness of the spells of the hero for each spell already cast in the battle, percent; parameter - the most together*/ \
+	BONUS_NAME(ABILITY_CHANCE_PERCENT) /*creature: abilities that trigger by chance on a hit do so more often, percent of their chance*/ \
 
 	/* end of list */
 

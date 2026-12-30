@@ -5,10 +5,12 @@
 
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/GameSettings.h"
+#include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/battle/resistance/ResistanceCollect.h"
 #include "../../../lib/entities/hero/CHeroClass.h"
 #include "../../../lib/entities/hero/CHeroClassHandler.h"
 #include "../../../lib/entities/hero/ChampionClasses.h"
+#include "../../../lib/entities/hero/NewHorizonsFortressSpecialties.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/mapObjects/EstatesRecruitmentQuote.h"
@@ -482,6 +484,18 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			}
 			t.expectPercent(id, t.healed("core:resurrection"), 50, "healing");
 		}},
+		{"scalelord", [](auto & t, const auto & id)
+		{
+			for(const int percent : {5, 10, 20, 50})
+				t.expectAdded(id, [&] { return t.swordsman->favorableCreatureAbilityChanceBasisPoints(percent); }, 20 * percent, "an ability of a creature");
+			t.expectAdded(id, [&] { return t.swordsman->favorableCreatureAbilityChanceBasisPoints(90); }, 1000, "no more than 100%");
+			t.expectAdded(id, [&] { return t.enemySwordsman->favorableCreatureAbilityChanceBasisPoints(10); }, 0, "the enemy");
+			const auto * mighty = t.own("core:mightyGorgon", 3);
+			t.expectPercent(id, [&] { return deathStareChanceBasisPoints(*mighty, t.attackerSideHero, 10); }, 20, "Death Stare");
+			const auto * ice = t.own("core:iceElemental", 4);
+			t.expectAdded(id, [&] { return newHorizonsFrozen::chancePercent(t.battle()->getMagicRules(), *ice); },
+				newHorizonsFrozen::chancePercent(t.battle()->getMagicRules()) * 20 / 100, "Freezing Touch");
+		}},
 	};
 	return result;
 }
@@ -496,7 +510,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage"),
+	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

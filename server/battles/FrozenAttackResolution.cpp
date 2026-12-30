@@ -64,7 +64,7 @@ void resolveFrozenAttack(CGameHandler & gameHandler, const FrozenAttackContext &
 	// not reset the per-round receipt. An already Frozen target cannot refresh
 	// its status through the same blow that Shatters it.
 	const bool freezingTouchRolled = resolution.freezingTouch && gameHandler.getRandomGenerator().nextInt(0, 99)
-		< newHorizonsFrozen::chancePercent(battle.getBattle()->getMagicRules());
+		< newHorizonsFrozen::chancePercent(battle.getBattle()->getMagicRules(), *attacker);
 	if(freezingTouchRolled && defender && !resolution.primaryFrozenBeforeHit
 		&& newHorizonsFrozen::canApply(*defender->acquireState(), battle.battleGetRound()))
 	{
