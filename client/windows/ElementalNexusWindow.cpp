@@ -28,20 +28,20 @@ namespace
 {
 using newHorizonsElementalNexus::Mode;
 
-std::string text(const std::string & id)
+std::string nexusText(const std::string & id)
 {
 	return GAME->translator().translate(id);
 }
 
 std::string modeName(Mode mode)
 {
-	return text(newHorizonsElementalNexus::modeNameTextId(mode));
+	return nexusText(newHorizonsElementalNexus::modeNameTextId(mode));
 }
 
 std::string modeEffect(Mode mode)
 {
 	if(mode == Mode::RAINBOW)
-		return text("new-horizons.conflux.nexus.effect.rainbow");
+		return nexusText("new-horizons.conflux.nexus.effect.rainbow");
 	auto effect = MetaString::createFromTextID("new-horizons.conflux.nexus.effect.focused");
 	effect.replaceRawString(modeName(mode));
 	return effect.toString(&GAME->translator());
@@ -79,7 +79,7 @@ public:
 		icon = std::make_shared<CPicture>(modeIcon(mode), Point(2, 2));
 		frame = std::make_shared<TransparentFilledRectangle>(Rect(0, 0, WIDTH, 74), ColorRGBA(0, 0, 0, 0), Colors::METALLIC_GOLD, 2);
 		highlight = std::make_shared<TransparentFilledRectangle>(Rect(0, 0, WIDTH, 74), ColorRGBA(0, 0, 0, 0), Colors::YELLOW, 2);
-		const auto title = current ? modeName(mode) + " " + text("new-horizons.conflux.nexus.current") : modeName(mode);
+		const auto title = current ? modeName(mode) + " " + nexusText("new-horizons.conflux.nexus.current") : modeName(mode);
 		name = std::make_shared<CLabel>(WIDTH / 2, 84, FONT_SMALL, ETextAlignment::CENTER,
 			current ? Colors::YELLOW : Colors::WHITE, title);
 	}
@@ -140,9 +140,9 @@ class ElementalNexusWindow final : public CWindowObject
 		auto result = line.toString(&GAME->translator());
 		if(!canChange && town.getOwner() == GAME->interface()->playerID
 			&& newHorizonsElementalNexus::changedThisWeek(town, newHorizonsElementalNexus::currentWeek(*GAME->interface()->cb)))
-			result += " " + text("new-horizons.conflux.nexus.status.changed");
+			result += " " + nexusText("new-horizons.conflux.nexus.status.changed");
 		else if(canChange)
-			result += " " + text("new-horizons.conflux.nexus.status.nextWeek");
+			result += " " + nexusText("new-horizons.conflux.nexus.status.nextWeek");
 		return result;
 	}
 
@@ -157,7 +157,7 @@ public:
 		texture = std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, pos.w, pos.h));
 		heading = std::make_shared<CLabel>(WIDTH / 2, 22, FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW,
 			town.getTown()->buildings.at(BuildingID::SPECIAL_3)->getNameTranslated());
-		description = std::make_shared<CTextBox>(text("new-horizons.conflux.nexus.choose"), Rect(24, 38, WIDTH - 48, 34), 0,
+		description = std::make_shared<CTextBox>(nexusText("new-horizons.conflux.nexus.choose"), Rect(24, 38, WIDTH - 48, 34), 0,
 			FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
 
 		// Three icons on the first row and two centred beneath, on the hall icons' native 150x70 scale

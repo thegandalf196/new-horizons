@@ -19,7 +19,7 @@
 namespace
 {
 template<typename T>
-bool sameOwner(const std::shared_ptr<T> & left, const std::shared_ptr<T> & right)
+bool sameRecipientOwner(const std::shared_ptr<T> & left, const std::shared_ptr<T> & right)
 {
 	return left.get() == right.get() && !left.owner_before(right) && !right.owner_before(left);
 }
@@ -46,7 +46,7 @@ OwnedRecipientCaptureMetadata ClientPacketReceiveSession::captureRecipientMetada
 {
 	// Validate the REAL receive owner before any native virtual/source access.
 	if(!access.heldOnThisThread() || ENGINE.get() != engine || !activePacket
-		|| !sameOwner(handler.networkConnection, connection) || !sameOwner(handler.logicConnection, logic)
+		|| !sameRecipientOwner(handler.networkConnection, connection) || !sameRecipientOwner(handler.logicConnection, logic)
 		|| !client || handler.client.get() != client || !predictions || !world || !logic
 		|| handler.networkLagCompensator.get() != predictions || client->gameStatePtr().get() != world
 		|| handler.getState() != EClientState::GAMEPLAY
@@ -57,7 +57,7 @@ OwnedRecipientCaptureMetadata ClientPacketReceiveSession::captureRecipientMetada
 	const auto capabilities = logic->captureSpecialtySerializationContext(connection);
 	const auto codec = OwnedBonusCaptureCodec::fromSourceCapabilities(capabilities);
 	auto retainedWorld = sourceWorld.lock();
-	if(!retainedWorld || !sameOwner(retainedWorld, client->gameStatePtr()))
+	if(!retainedWorld || !sameRecipientOwner(retainedWorld, client->gameStatePtr()))
 		throw std::logic_error("Owned capture world ownership identity changed");
 	std::unique_lock<std::shared_mutex> stateAccess(CGameState::mutex);
 	auto pin = BattleRootLifetime::retain(retainedWorld); // state -> native -> root; SHORT copy only.

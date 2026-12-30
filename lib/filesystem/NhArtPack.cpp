@@ -23,7 +23,7 @@ constexpr ui64 MAX_ENTRIES = 1000000;
 constexpr ui64 MAX_INDEX_SIZE = 256 * 1024 * 1024;
 constexpr ui32 MAX_NAME_SIZE = 4096;
 
-void require(bool condition, const std::string & reason, const std::string & archiveName)
+void requireIntactPack(bool condition, const std::string & reason, const std::string & archiveName)
 {
 	if(!condition)
 		throw DataLoadingException("The artwork package '" + archiveName + "' is damaged or incomplete (" + reason
@@ -46,7 +46,7 @@ public:
 
 	std::span<const ui8> take(size_t count, const std::string & field)
 	{
-		require(count <= remaining(), "truncated " + field, archiveName);
+		requireIntactPack(count <= remaining(), "truncated " + field, archiveName);
 		const auto result = bytes.subspan(position, count);
 		position += count;
 		return result;
@@ -135,16 +135,16 @@ bool validName(const std::string & name)
 
 std::vector<ui8> readWholePack(const boost::filesystem::path & source, const std::string & archiveName)
 {
-	require(boost::filesystem::is_regular_file(source), "not an ordinary file", archiveName);
+	requireIntactPack(boost::filesystem::is_regular_file(source), "not an ordinary file", archiveName);
 #ifndef _WIN32
-	require(boost::filesystem::hard_link_count(source) == 1, "the file is hard-linked elsewhere", archiveName);
+	requireIntactPack(boost::filesystem::hard_link_count(source) == 1, "the file is hard-linked elsewhere", archiveName);
 #endif
 	const auto size = boost::filesystem::file_size(source);
-	require(size >= HEADER_SIZE, "missing header", archiveName);
-	require(size <= MAX_PACK_SIZE, "larger than 1 GiB", archiveName);
+	requireIntactPack(size >= HEADER_SIZE, "missing header", archiveName);
+	requireIntactPack(size <= MAX_PACK_SIZE, "larger than 1 GiB", archiveName);
 	std::vector<ui8> bytes(static_cast<size_t>(size));
 	CFileInputStream stream(source);
-	require(stream.getSize() == static_cast<si64>(size) && stream.read(bytes.data(), stream.getSize()) == static_cast<si64>(size),
+	requireIntactPack(stream.getSize() == static_cast<si64>(size) && stream.read(bytes.data(), stream.getSize()) == static_cast<si64>(size),
 		"the file could not be read completely", archiveName);
 	return bytes;
 }
@@ -153,7 +153,7 @@ std::vector<nhart::Record> readIndex(std::span<const ui8> bytes, const std::stri
 {
 	const auto check = [&archiveName](bool condition, const std::string & reason)
 	{
-		require(condition, reason, archiveName);
+		requireIntactPack(condition, reason, archiveName);
 	};
 	constexpr std::array<ui8, 8> expectedMagic{'N', 'H', 'A', 'R', 'T', '\r', '\n', 0x1a};
 	Cursor header(bytes, archiveName);
@@ -204,7 +204,7 @@ void verifyManifest(std::span<const ui8> bytes, const std::vector<nhart::Record>
 {
 	const auto check = [&archiveName](bool condition, const std::string & reason)
 	{
-		require(condition, reason, archiveName);
+		requireIntactPack(condition, reason, archiveName);
 	};
 	const auto metadata = std::find_if(records.begin(), records.end(), [](const auto & record) { return record.name == nhart::MANIFEST_NAME; });
 	check(metadata != records.end() && metadata->size <= MAX_INDEX_SIZE, "missing or oversized embedded manifest");
@@ -241,7 +241,7 @@ VerifiedPack::VerifiedPack(const boost::filesystem::path & source)
 	bytes = readWholePack(source, archiveName); // lifetime-checked: bytes is the owning member, the vector is moved in
 	records = readIndex(bytes, archiveName);
 	for(const auto & record : records)
-		require(sha256(payload(record)) == record.digest, "checksum mismatch in " + record.name, archiveName);
+		requireIntactPack(sha256(payload(record)) == record.digest, "checksum mismatch in " + record.name, archiveName);
 	verifyManifest(bytes, records, archiveName);
 }
 
@@ -261,7 +261,7 @@ static std::shared_ptr<const VerifiedPack> openShared(const boost::filesystem::p
 	auto & opened = openedPacks[source];
 	if(auto pack = opened.lock())
 	{
-		require(pack->fileSize() == boost::filesystem::file_size(source) && pack->getLastWriteTime() == boost::filesystem::last_write_time(source),
+		requireIntactPack(pack->fileSize() == boost::filesystem::file_size(source) && pack->getLastWriteTime() == boost::filesystem::last_write_time(source),
 			"it changed while the game was starting", source.filename().string());
 		return pack;
 	}

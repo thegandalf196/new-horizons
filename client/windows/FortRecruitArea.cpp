@@ -25,7 +25,7 @@
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 
-static std::optional<newHorizonsCreatures::CreatureCategoryView> currentCreatureCategory(const CCreature * creature)
+static std::optional<newHorizonsCreatures::CreatureCategoryView> recruitAreaCategory(const CCreature * creature)
 {
 	if(!creature || !GAME || !GAME->interface() || !GAME->interface()->cb)
 		return std::nullopt;
@@ -164,7 +164,7 @@ void CFortScreen::RecruitArea::createCreaturePresentation()
 		new CCreaturePic(creatureX, creatureY, getMyCreature(), false);
 	new CLabel(rankedLayout ? cardWidth / 2 : 78, rankedLayout ? compactTitleCenterY : 11, rankedLayout ? FONT_TINY : FONT_SMALL,
 		ETextAlignment::CENTER, Colors::WHITE, getMyCreature()->getNamePluralTranslated(), rankedLayout ? cardWidth - 8 : 152);
-	const auto category = currentCreatureCategory(getMyCreature());
+	const auto category = recruitAreaCategory(getMyCreature());
 	const auto categoryName = newHorizonsCreatureCategoryUI::name(category, GAME ? &GAME->translator() : nullptr);
 	if(!rankedLayout && category && !categoryName.empty())
 		categoryLabel = std::make_shared<CLabel>(78, 28, FONT_TINY, ETextAlignment::CENTER,

@@ -50,7 +50,7 @@
 // Layout constants
 // ─────────────────────────────────────────────────────────────────────────────
 
-static constexpr int MARGIN = 4;
+static constexpr int CREATURE_PAGE_MARGIN = 4;
 static constexpr int GAP    = 10;
 static constexpr int CELL_L = 4;
 static constexpr int CELL_T = 2;
@@ -110,7 +110,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 		if(!desc.empty())
 		{
 			auto label = std::make_shared<CMultiLineLabel>(
-				Rect(MARGIN, curY, W - MARGIN * 2, 4000),
+				Rect(CREATURE_PAGE_MARGIN, curY, W - CREATURE_PAGE_MARGIN * 2, 4000),
 				FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, desc);
 			label->pos.h = label->textSize.y;
 			curY += label->textSize.y + GAP;
@@ -213,22 +213,22 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 		stats.push_back({tr("vcmi.wiki.creature.stat.aivalue"),    std::to_string(creature->getAIValue())});
 		stats.push_back({tr("vcmi.wiki.creature.stat.fightvalue"), std::to_string(creature->getFightValue())});
 
-		const int tableW = W - MARGIN * 2;
+		const int tableW = W - CREATURE_PAGE_MARGIN * 2;
 		const int rowH   = 18;
 		const int colLbl = tableW / 2;
 		const int rowCnt = static_cast<int>(stats.size());
 
-		widgets.push_back(std::make_shared<WikiTableGrid>(MARGIN, curY, tableW, std::vector<int>{colLbl, tableW - colLbl}, 0, rowH, rowCnt, blueStyle));
+		widgets.push_back(std::make_shared<WikiTableGrid>(CREATURE_PAGE_MARGIN, curY, tableW, std::vector<int>{colLbl, tableW - colLbl}, 0, rowH, rowCnt, blueStyle));
 
 		for(int i = 0; i < rowCnt; ++i)
 		{
 			const int ry = curY + i * rowH;
 			widgets.push_back(std::make_shared<CLabel>(
-				MARGIN + CELL_L, ry + CELL_T,
+				CREATURE_PAGE_MARGIN + CELL_L, ry + CELL_T,
 				FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
 				stats[i].label));
 			widgets.push_back(std::make_shared<CLabel>(
-				MARGIN + colLbl + CELL_L, ry + CELL_T,
+				CREATURE_PAGE_MARGIN + colLbl + CELL_L, ry + CELL_T,
 				FONT_SMALL, ETextAlignment::TOPLEFT,
 				blueStyle ? ColorRGBA(160, 210, 255, 255) : Colors::YELLOW,
 				stats[i].value));
@@ -248,7 +248,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 				FONT_MEDIUM, ETextAlignment::CENTER, Colors::YELLOW,
 				LIBRARY->generaltexth->translate("vcmi.wiki.creature.section.cost")));
 			curY += 20;
-			widgets.push_back(std::make_shared<WikiResourceCost>(cost, MARGIN, curY, W - MARGIN * 2));
+			widgets.push_back(std::make_shared<WikiResourceCost>(cost, CREATURE_PAGE_MARGIN, curY, W - CREATURE_PAGE_MARGIN * 2));
 			curY += 18 + GAP;
 		}
 	}
@@ -287,7 +287,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 
 			const int iconW  = 36;
 			const int rowH   = 36;
-			const int tableW = W - MARGIN * 2;
+			const int tableW = W - CREATURE_PAGE_MARGIN * 2;
 			const ColorRGBA bdr = wikiBorderColor(blueStyle);
 
 			for(const CCreature * rel : list)
@@ -295,17 +295,17 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 				if(!rel) continue;
 
 				auto rowBg = std::make_shared<GraphicalPrimitiveCanvas>(
-					Rect(MARGIN, curY, tableW, rowH));
+					Rect(CREATURE_PAGE_MARGIN, curY, tableW, rowH));
 				rowBg->addRectangle(Point(0,0), Point(tableW, rowH), bdr);
 				widgets.push_back(rowBg);
 
 				widgets.push_back(std::make_shared<CAnimImage>(
 					AnimationPath::builtin("CPRSMALL"),
 					rel->getIconIndex(), 0,
-					MARGIN + 2, curY + 2));
+					CREATURE_PAGE_MARGIN + 2, curY + 2));
 
 				widgets.push_back(std::make_shared<CLabel>(
-					MARGIN + iconW + CELL_L, curY + rowH / 2 - 5,
+					CREATURE_PAGE_MARGIN + iconW + CELL_L, curY + rowH / 2 - 5,
 					FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
 					rel->getNameSingularTranslated()));
 
@@ -315,7 +315,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 					lclick = [navigateCallback, relJsonKey](){ navigateCallback(relJsonKey); };
 				const CreatureID relId(rel->getIndex());
 				widgets.push_back(std::make_shared<WikiClickable>(
-					Rect(MARGIN, curY, tableW, rowH),
+					Rect(CREATURE_PAGE_MARGIN, curY, tableW, rowH),
 					std::move(lclick),
 					[relId](){
 						ENGINE->windows().createAndPushWindow<CStackWindow>(
@@ -389,13 +389,13 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 
 			static constexpr int ICON_SIZE = 51;
 			static constexpr int ICON_COL  = ICON_SIZE + 4;
-			const int tableW = W - MARGIN * 2;
+			const int tableW = W - CREATURE_PAGE_MARGIN * 2;
 			const ColorRGBA bdr = wikiBorderColor(blueStyle);
 
 			for(const auto & ab : abilityRows)
 			{
 				const bool hasIcon = !ab.icon.empty();
-				const int  textX   = MARGIN + (hasIcon ? ICON_COL : 0) + CELL_L;
+				const int  textX   = CREATURE_PAGE_MARGIN + (hasIcon ? ICON_COL : 0) + CELL_L;
 				const int  textW   = tableW - (hasIcon ? ICON_COL : 0) - CELL_L * 2;
 
 				auto textLabel = std::make_shared<CMultiLineLabel>(
@@ -409,21 +409,21 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 				textLabel->pos.h = rowH - CELL_T * 2;
 
 				auto rowBorder = std::make_shared<GraphicalPrimitiveCanvas>(
-					Rect(MARGIN, curY, tableW, rowH));
+					Rect(CREATURE_PAGE_MARGIN, curY, tableW, rowH));
 				rowBorder->addRectangle(Point(0, 0), Point(tableW, rowH), bdr);
 				widgets.push_back(rowBorder);
 
 				if(hasIcon)
 					widgets.push_back(std::make_shared<CPicture>(
 						ab.icon,
-						MARGIN + 2,
+						CREATURE_PAGE_MARGIN + 2,
 						curY + (rowH - ICON_SIZE) / 2));
 
 				widgets.push_back(textLabel);
 
 				const std::string popupText = ab.text;
 				widgets.push_back(std::make_shared<WikiClickable>(
-					Rect(MARGIN, curY, tableW, rowH),
+					Rect(CREATURE_PAGE_MARGIN, curY, tableW, rowH),
 					nullptr,
 					[popupText](){ CRClickPopup::createAndPush(popupText); },
 					blueStyle, clipRect));
@@ -484,7 +484,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 			static constexpr int DW_ICON_W = 42;
 			static constexpr int DW_ICON_H = 42;
 
-			const int tableW = W - MARGIN * 2;
+			const int tableW = W - CREATURE_PAGE_MARGIN * 2;
 			const ColorRGBA bdr = wikiBorderColor(blueStyle);
 
 			for(const auto & dw : dwellings)
@@ -492,7 +492,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 				const int nameW = tableW - DW_ICON_W - CELL_L * 2;
 
 				auto nameLabel = std::make_shared<CMultiLineLabel>(
-					Rect(MARGIN + DW_ICON_W + CELL_L, curY + CELL_T, nameW, 4000),
+					Rect(CREATURE_PAGE_MARGIN + DW_ICON_W + CELL_L, curY + CELL_T, nameW, 4000),
 					FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
 					dw.handler->getNameTranslated());
 				const int textH = nameLabel->textSize.y;
@@ -502,7 +502,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 				nameLabel->pos.h = rowH - CELL_T * 2;
 
 				auto rowBg = std::make_shared<GraphicalPrimitiveCanvas>(
-					Rect(MARGIN, curY, tableW, rowH));
+					Rect(CREATURE_PAGE_MARGIN, curY, tableW, rowH));
 				rowBg->addRectangle(Point(0, 0), Point(tableW, rowH), bdr);
 				widgets.push_back(rowBg);
 
@@ -510,7 +510,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 				if(!dw.icon.empty())
 					widgets.push_back(std::make_shared<CAnimImage>(
 						dw.icon, 0,
-						Rect(MARGIN + 2, curY + (rowH - DW_ICON_H) / 2, DW_ICON_W - 4, DW_ICON_H),
+						Rect(CREATURE_PAGE_MARGIN + 2, curY + (rowH - DW_ICON_H) / 2, DW_ICON_W - 4, DW_ICON_H),
 						0, CShowableAnim::MAP_OBJECT_MODE));
 
 				widgets.push_back(nameLabel);

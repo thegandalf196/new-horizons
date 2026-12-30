@@ -8,7 +8,7 @@
 #include <algorithm>
 namespace
 {
-int32_t integer(const JsonNode & value, int32_t minimum, int32_t maximum)
+int32_t dreadCavalryInteger(const JsonNode & value, int32_t minimum, int32_t maximum)
 {
 	if(value.getType() != JsonNode::JsonType::DATA_INTEGER
 		|| value.Integer() < minimum || value.Integer() > maximum)
@@ -97,7 +97,7 @@ DreadCavalryState DreadCavalryState::fromJson(const JsonNode & node)
 		if(key != "version" && key != "used" && key != "pending" && key != "victim" && key != "controller"
 			&& key != "remainingMovement" && key != "damagePercent" && key != "sharedTailCap" && key != "independentVanish")
 			throw std::runtime_error("Unknown Dread Cavalry state field");
-	integer(node["version"], 1, 1);
+	dreadCavalryInteger(node["version"], 1, 1);
 	if(!node["used"].isBool() || (node.Struct().contains("pending") && !node["pending"].isBool()))
 		throw std::runtime_error("Dread Cavalry state flags must be boolean");
 	result.usedThisActivation = node["used"].Bool();
@@ -105,12 +105,12 @@ DreadCavalryState DreadCavalryState::fromJson(const JsonNode & node)
 	if(result.pending)
 	{
 		const auto maximum = std::numeric_limits<int32_t>::max();
-		result.victimId = integer(node["victim"], 0, maximum);
-		result.controller = static_cast<BattleSide>(integer(node["controller"], 0, 1));
-		result.remainingMovement = integer(node["remainingMovement"], 0, maximum);
-		result.damagePercent = integer(node["damagePercent"], 1, 100);
-		result.sharedTailCap = integer(node["sharedTailCap"], 0, maximum);
-		result.independentVanish = integer(node["independentVanish"], 0, maximum);
+		result.victimId = dreadCavalryInteger(node["victim"], 0, maximum);
+		result.controller = static_cast<BattleSide>(dreadCavalryInteger(node["controller"], 0, 1));
+		result.remainingMovement = dreadCavalryInteger(node["remainingMovement"], 0, maximum);
+		result.damagePercent = dreadCavalryInteger(node["damagePercent"], 1, 100);
+		result.sharedTailCap = dreadCavalryInteger(node["sharedTailCap"], 0, maximum);
+		result.independentVanish = dreadCavalryInteger(node["independentVanish"], 0, maximum);
 	}
 	else
 		for(const auto key : {"victim", "controller", "remainingMovement", "damagePercent", "sharedTailCap", "independentVanish"})

@@ -12,7 +12,7 @@ namespace newHorizonsHeroes
 {
 namespace
 {
-const char * rowName(LearningExchangeSpecialtyKind kind)
+const char * learningExchangeRowName(LearningExchangeSpecialtyKind kind)
 {
 	switch(kind)
 	{
@@ -34,9 +34,9 @@ void validateLearningExchangeSpecialtiesSerialization(const JsonNode & developme
 	detail::require(detail::integer(table["version"], 1, 1), "learning exchange specialty version");
 	for(const auto kind : {LearningExchangeSpecialtyKind::ECUMENICAL_SCHOLAR, LearningExchangeSpecialtyKind::OCCULT_SCHOLAR})
 	{
-		if(!table.Struct().contains(rowName(kind)))
+		if(!table.Struct().contains(learningExchangeRowName(kind)))
 			continue;
-		const auto & row = table[rowName(kind)];
+		const auto & row = table[learningExchangeRowName(kind)];
 		detail::fields(row, {"learningPercentPerLevel", "learningMaximumPercent"});
 		detail::require(detail::integer(row["learningPercentPerLevel"], 0, 1000), "exchange learning percentage per level");
 		detail::require(detail::integer(row["learningMaximumPercent"], 0, 200), "exchange learning maximum percentage");
@@ -49,9 +49,9 @@ std::optional<LearningExchangeSpecialtyRules> learningExchangeSpecialtyRules(
 	if(!usesRules(development) || !development["learningExchangeSpecialties"].isStruct())
 		return std::nullopt;
 	const auto & table = development["learningExchangeSpecialties"];
-	if(!table.Struct().contains(rowName(kind)))
+	if(!table.Struct().contains(learningExchangeRowName(kind)))
 		return std::nullopt;
-	const auto & row = table[rowName(kind)];
+	const auto & row = table[learningExchangeRowName(kind)];
 	LearningExchangeSpecialtyRules result;
 	result.learningPercentPerLevel = static_cast<int>(row["learningPercentPerLevel"].Integer());
 	result.learningMaximumPercent = static_cast<int>(row["learningMaximumPercent"].Integer());

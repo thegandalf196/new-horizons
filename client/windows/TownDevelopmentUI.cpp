@@ -26,7 +26,7 @@
 
 namespace
 {
-std::string text(const char * id)
+std::string townDevelopmentText(const char * id)
 {
 	return GAME->translator().translate(id);
 }
@@ -49,7 +49,7 @@ class TownLevelHelp final : public CIntObject
 			return;
 
 		const auto level = numberText("new-horizons.town.level.help", newHorizonsTowns::developmentLevel(town));
-		const auto explanation = text("new-horizons.town.level.explanation");
+		const auto explanation = townDevelopmentText("new-horizons.town.level.explanation");
 		std::string experience;
 		if(town.getOwner() == GAME->interface()->playerID && newHorizonsGovernors::enabled(*town.cb))
 			if(const auto * governor = newHorizonsEstates::townSteward(town))
@@ -146,11 +146,11 @@ class TownTitle final : public CIntObject
 			const auto message = owned
 				? "new-horizons.town.specialization.hoverOwned" : "new-horizons.town.specialization.hover";
 			nameHover->hoverText = specialtyName.empty()
-				? text(message) : (specialtyName + " — " + text(message));
+				? townDevelopmentText(message) : (specialtyName + " — " + townDevelopmentText(message));
 		}
 		else
 		{
-			nameHover->hoverText = owned ? text("new-horizons.town.rename.hover") : "";
+			nameHover->hoverText = owned ? townDevelopmentText("new-horizons.town.rename.hover") : "";
 		}
 		return true;
 	}

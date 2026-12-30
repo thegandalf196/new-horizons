@@ -35,7 +35,7 @@
 #include "../../lib/entities/hero/NewHorizonsCapabilityRules.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 
-static std::optional<newHorizonsCreatures::CreatureCategoryView> currentCreatureCategory(const CCreature * creature)
+static std::optional<newHorizonsCreatures::CreatureCategoryView> purchaseCardCategory(const CCreature * creature)
 {
 	if(!creature || !GAME || !GAME->interface() || !GAME->interface()->cb)
 		return std::nullopt;
@@ -88,7 +88,7 @@ void CreaturePurchaseCard::switchCreatureLevel()
 	picture = std::make_shared<CCreaturePic>(picture->pos.x - pos.x, picture->pos.y - pos.y, creatureOnTheCard);
 	creatureClickArea = std::make_shared<CCreatureClickArea>(Point(picture->pos.x - pos.x, picture->pos.y - pos.y), picture, creatureOnTheCard, parent->recruitmentContext());
 	if(categoryLabel)
-		categoryLabel->setText(newHorizonsCreatureCategoryUI::name(currentCreatureCategory(creatureOnTheCard),
+		categoryLabel->setText(newHorizonsCreatureCategoryUI::name(purchaseCardCategory(creatureOnTheCard),
 			GAME ? &GAME->translator() : nullptr));
 	parent->updateAllSliders();
 	cost->set(parent->recruitmentCost(creatureOnTheCard->getId(), slider->getValue(), this));
@@ -162,7 +162,7 @@ void CreaturePurchaseCard::initView()
 	picture = std::make_shared<CCreaturePic>(pos.x, pos.y, creatureOnTheCard);
 	background = std::make_shared<CPicture>(ImagePath::builtin("QuickRecruitmentWindow/CreaturePurchaseCard.png"), pos.x-4, pos.y-50);
 	creatureClickArea = std::make_shared<CCreatureClickArea>(Point(pos.x, pos.y), picture, creatureOnTheCard, parent->recruitmentContext());
-	const auto category = currentCreatureCategory(creatureOnTheCard);
+	const auto category = purchaseCardCategory(creatureOnTheCard);
 	const auto categoryName = newHorizonsCreatureCategoryUI::name(category, GAME ? &GAME->translator() : nullptr);
 	if(!categoryName.empty())
 		categoryLabel = std::make_shared<CLabel>(pos.x + 51, pos.y + 132, FONT_TINY,

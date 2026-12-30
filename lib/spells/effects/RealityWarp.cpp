@@ -25,7 +25,7 @@ namespace spells::effects
 {
 namespace
 {
-bool enabled(const Mechanics * mechanics)
+bool realityWarpEnabled(const Mechanics * mechanics)
 {
 	return mechanics && mechanics->battle() && mechanics->usesNewHorizonsMagicV3()
 		&& mechanics->getSpell() && mechanics->getSpell()->getJsonKey() == newHorizonsRealityWarp::SPELL_KEY
@@ -35,7 +35,7 @@ bool enabled(const Mechanics * mechanics)
 
 bool RealityWarpEffect::validPair(const Mechanics * mechanics, const Target & target) const
 {
-	if(!enabled(mechanics) || !mechanics->getHeroCaster()
+	if(!realityWarpEnabled(mechanics) || !mechanics->getHeroCaster()
 		|| target.size() != 2 || !target[0].unitValue || !target[1].unitValue
 		|| target[0].unitValue->unitId() == target[1].unitValue->unitId())
 		return false;
@@ -74,7 +74,7 @@ void RealityWarpEffect::adjustAffectedHexes(BattleHexArray & hexes, const Mechan
 
 bool RealityWarpEffect::applicableGeneral(Problem & problem, const Mechanics * mechanics) const
 {
-	if(enabled(mechanics))
+	if(realityWarpEnabled(mechanics))
 	{
 		const auto units = mechanics->battle()->battleGetAllUnits(false);
 		for(size_t first = 0; first < units.size(); ++first)

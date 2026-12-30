@@ -27,7 +27,7 @@ namespace
 using newHorizonsGovernors::ProjectType;
 constexpr size_t MAX_HOLDING_QUOTES = 32;
 constexpr size_t MAX_SPELL_QUOTES = 32;
-bool ranksHigher(const GovernorProjectDecision & left, const GovernorProjectDecision & right)
+bool ranksProjectHigher(const GovernorProjectDecision & left, const GovernorProjectDecision & right)
 {
 	if(left.score != right.score)
 		return left.score > right.score;
@@ -103,7 +103,7 @@ std::vector<GovernorProjectDecision> planGovernorProjects(const Nullkiller & ai,
 			if(value <= cost)
 				return;
 			candidate.score = (value - cost) * 1000 / cost;
-			if(!best || ranksHigher(candidate, *best))
+			if(!best || ranksProjectHigher(candidate, *best))
 				best = candidate;
 		};
 		if(expansionHoldings != 0)

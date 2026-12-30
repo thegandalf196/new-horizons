@@ -14,9 +14,7 @@
 
 namespace
 {
-using namespace caravans;
-
-void moveAlongRoute(Journey & journey, const std::vector<CaravanRouteStep> & route, int dailyMovement)
+void moveAlongRoute(caravans::Journey & journey, const std::vector<CaravanRouteStep> & route, int dailyMovement)
 {
 	int allowance = dailyMovement;
 	auto next = route.begin();
@@ -30,41 +28,41 @@ void moveAlongRoute(Journey & journey, const std::vector<CaravanRouteStep> & rou
 	journey.remainingDays = estimateCaravanRouteDays(std::span(next, route.end()), dailyMovement);
 }
 
-void sendMovement(CGameHandler & handler, const Journey & previous, const Journey & journey)
+void sendMovement(CGameHandler & handler, const caravans::Journey & previous, const caravans::Journey & journey)
 {
 	CaravanUpdate update;
-	update.type = Update::Move;
+	update.type = caravans::Update::Move;
 	update.journeys.push_back(journey);
 	++update.journeys.back().revision;
 	update.previousJourneys.push_back(previous);
 	handler.sendAndApply(update);
 }
 
-void advanceCaravan(CGameHandler & handler, const Caravan & caravan)
+void advanceCaravan(CGameHandler & handler, const caravans::Caravan & caravan)
 {
-	if(caravan.status == Status::AwaitingRedirection
+	if(caravan.status == caravans::Status::AwaitingRedirection
 		|| caravan.revision >= std::numeric_limits<uint64_t>::max() - 1)
 		return;
 
 	const auto & state = handler.gameState();
-	const int dailyMovement = governorDailyMovement(state, caravan);
+	const int dailyMovement = caravans::governorDailyMovement(state, caravan);
 	const auto * target = state.getTown(caravan.destination);
-	Journey next = caravan;
-	if(!isFriendlyTown(state, caravan.owner, target) || target->getOwner() != caravan.destinationOwner)
+	caravans::Journey next = caravan;
+	if(!caravans::isFriendlyTown(state, caravan.owner, target) || target->getOwner() != caravan.destinationOwner)
 	{
-		next.status = Status::AwaitingRedirection;
+		next.status = caravans::Status::AwaitingRedirection;
 		next.remainingDays = -1;
 	}
 	else if(const auto route = governorRoute(state, caravan, state))
 	{
-		next.status = Status::Travelling;
+		next.status = caravans::Status::Travelling;
 		moveAlongRoute(next, *route, dailyMovement);
 		if(next.position == target->visitablePos())
 		{
 			if(auto placements = planDelivery(caravan, *target))
 			{
 				CaravanUpdate update;
-				update.type = Update::Deliver;
+				update.type = caravans::Update::Deliver;
 				update.journeys.push_back(next);
 				++update.journeys.back().revision;
 				update.previousJourneys.push_back(caravan);
@@ -72,12 +70,12 @@ void advanceCaravan(CGameHandler & handler, const Caravan & caravan)
 				handler.sendAndApply(update);
 				return;
 			}
-			next.status = Status::AwaitingGarrisonSpace;
+			next.status = caravans::Status::AwaitingGarrisonSpace;
 		}
 	}
 	else
 	{
-		next.status = Status::Blocked;
+		next.status = caravans::Status::Blocked;
 		next.remainingDays = -1;
 	}
 
@@ -94,22 +92,22 @@ bool CGameHandler::redirectCaravan(const CaravanCommand & command)
 	const auto * player = state.getPlayerState(command.player, false);
 	const auto * target = state.getTown(command.destination);
 	if(!player || player->status != EPlayerStatus::INGAME || at == state.caravans.end()
-		|| at->second.owner != command.player || !isFriendlyTown(state, command.player, target)
-		|| !command.expectedJourney || *command.expectedJourney != static_cast<const Journey &>(at->second)
+		|| at->second.owner != command.player || !caravans::isFriendlyTown(state, command.player, target)
+		|| !command.expectedJourney || *command.expectedJourney != static_cast<const caravans::Journey &>(at->second)
 		|| at->second.revision >= std::numeric_limits<uint64_t>::max() - 1)
 	{
 		complain("Select an owned caravan and a friendly destination town.");
 		return false;
 	}
 
-	Journey journey = at->second;
+	caravans::Journey journey = at->second;
 	journey.setDestination(target->id, target->getOwner());
-	const int dailyMovement = governorDailyMovement(state, journey);
+	const int dailyMovement = caravans::governorDailyMovement(state, journey);
 	// The answer to an order tells only what the owner knows; the road itself shows whether the way is open.
 	const auto route = plannedRoute(state, journey);
-	journey.status = route ? Status::Travelling : Status::Blocked;
+	journey.status = route ? caravans::Status::Travelling : caravans::Status::Blocked;
 	journey.remainingDays = route ? std::max(1, estimateCaravanRouteDays(*route, dailyMovement)) : -1;
-	if(journey == static_cast<const Journey &>(at->second))
+	if(journey == static_cast<const caravans::Journey &>(at->second))
 	{
 		complain("The caravan already follows this route.");
 		return false;

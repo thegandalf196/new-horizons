@@ -22,16 +22,16 @@ const std::function<float(const int3 &, const int3 &)> Path::DEFAULT_MOVEMENT_FU
 
 //A* priority queue
 using TDistance = std::pair<int3, float>;
-struct NodeComparer
+struct PathQueueComparer
 {
 	bool operator()(const TDistance & lhs, const TDistance & rhs) const
 	{
 		return (rhs.second < lhs.second);
 	}
 };
-boost::heap::priority_queue<TDistance, boost::heap::compare<NodeComparer>> createPriorityQueue()
+boost::heap::priority_queue<TDistance, boost::heap::compare<PathQueueComparer>> createPriorityQueue()
 {
-	return boost::heap::priority_queue<TDistance, boost::heap::compare<NodeComparer>>();
+	return boost::heap::priority_queue<TDistance, boost::heap::compare<PathQueueComparer>>();
 }
 
 Path::Path(const Area & area): dArea(&area)

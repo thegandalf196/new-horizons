@@ -7,8 +7,8 @@ namespace scripting::nativeMap::legacy
 {
 namespace
 {
-JsonNode opcode(int code) { JsonNode result; result["op"].Integer() = code; return result; }
-int64_t variable(const JsonNode & value)
+JsonNode actionOpcode(int code) { JsonNode result; result["op"].Integer() = code; return result; }
+int64_t actionVariable(const JsonNode & value)
 {
 	if(value["kind"].String() != "index" || value["text"].String() != "Vars" || value["args"].Vector().size() != 1) unsupported("variable target");
 	return integer(value["args"].Vector().at(0));
@@ -52,7 +52,7 @@ JsonNode action(const JsonNode & value, const std::string & bucket)
 	const auto & args = value["args"].Vector();
 	if(kind == "if")
 	{
-		auto result = opcode(1);
+		auto result = actionOpcode(1);
 		for(const auto & branch : value["branches"].Vector())
 		{
 			JsonNode item; item["condition"] = condition(branch["condition"]); item["body"] = actions(branch["body"], bucket);
@@ -72,7 +72,7 @@ JsonNode action(const JsonNode & value, const std::string & bucket)
 		const auto & first = statements.Vector().front();
 		requireCall(first, "server:setMapVariable", 2);
 		requireName(first["args"].Vector()[1], "__i");
-		auto result = opcode(28); result["variable"].Integer() = variable(first["args"].Vector().at(0));
+		auto result = actionOpcode(28); result["variable"].Integer() = actionVariable(first["args"].Vector().at(0));
 		statements.Vector().erase(statements.Vector().begin()); result["body"] = actions(statements, bucket);
 		result["from"] = expression(value["from"]); result["to"] = expression(value["to"]); return result;
 	}
@@ -80,21 +80,21 @@ JsonNode action(const JsonNode & value, const std::string & bucket)
 	validateActionCall(value, bucket);
 	if(name == "server:setMapVariable")
 	{
-		auto result = opcode(3); result["variable"].Integer() = variable(args.at(0)); result["mode"].Integer() = 2; result["value"] = expression(args.at(1)); return result;
+		auto result = actionOpcode(3); result["variable"].Integer() = actionVariable(args.at(0)); result["mode"].Integer() = 2; result["value"] = expression(args.at(1)); return result;
 	}
-	if(name.compare(0, 4, "Map:") == 0) { auto result = opcode(24); result["handler"].String() = name.substr(4); return result; }
+	if(name.compare(0, 4, "Map:") == 0) { auto result = actionOpcode(24); result["handler"].String() = name.substr(4); return result; }
 	if(name == "server:removeObject" || name == "server:finishQuestOrRemoveObject")
 	{
-		auto result = opcode(5); result["quest"].Bool() = name == "server:finishQuestOrRemoveObject"; result["town"].Bool() = bucket == "townEvents"; return result;
+		auto result = actionOpcode(5); result["quest"].Bool() = name == "server:finishQuestOrRemoveObject"; result["town"].Bool() = bucket == "townEvents"; return result;
 	}
-	if(name == "server:showMessage") { requireCall(args[2], "toComponents", 1); auto result = opcode(29); result["text"].String() = text(args[1]); result["images"] = images(args[2]); return result; }
-	if(name == "server:showRewardsMessage") { auto result = opcode(6); result["text"].String() = text(args.at(1)); result["body"] = actions(body(args.at(2)), bucket); return result; }
+	if(name == "server:showMessage") { requireCall(args[2], "toComponents", 1); auto result = actionOpcode(29); result["text"].String() = text(args[1]); result["images"] = images(args[2]); return result; }
+	if(name == "server:showRewardsMessage") { auto result = actionOpcode(6); result["text"].String() = text(args.at(1)); result["body"] = actions(body(args.at(2)), bucket); return result; }
 	if(name == "server:showQuestion")
 	{
 		requireRecord(args[0], {"text", "images", "onYes", "onNo"}, {"onCancel"});
 		const auto & fields = args.at(0)["fields"];
 		requireArray(fields["images"]);
-		auto result = opcode(12); result["text"].String() = text(fields["text"]); result["images"] = images(fields["images"]);
+		auto result = actionOpcode(12); result["text"].String() = text(fields["text"]); result["images"] = images(fields["images"]);
 		result["yes"] = actions(body(fields["onYes"]), bucket); result["no"] = actions(body(fields["onNo"]), bucket);
 		if(!fields["onCancel"].isNull()) result["cancel"] = actions(body(fields["onCancel"]), bucket);
 		return result;
@@ -103,7 +103,7 @@ JsonNode action(const JsonNode & value, const std::string & bucket)
 	{
 		requireRecord(args[4], {"proposal", "progression", "completion", "hint", "condition", "reward"});
 		const auto & fields = args.at(4)["fields"];
-		auto result = opcode(7); result["town"].Bool() = bucket == "townEvents";
+		auto result = actionOpcode(7); result["town"].Bool() = bucket == "townEvents";
 		for(const auto key : {"proposal", "progression", "completion", "hint"}) result[key].String() = text(fields[key]);
 		const auto & predicate = body(fields["condition"]).Vector();
 		if(predicate.size() != 1 || predicate[0]["kind"].String() != "return") unsupported("quest condition closure");
@@ -112,18 +112,18 @@ JsonNode action(const JsonNode & value, const std::string & bucket)
 	if(name == "setQuestHint")
 	{
 		requireCall(args[4], "toComponents", 1);
-		auto result = opcode(11); result["town"].Bool() = bucket == "townEvents"; result["text"].String() = text(args.at(3));
+		auto result = actionOpcode(11); result["town"].Bool() = bucket == "townEvents"; result["text"].String() = text(args.at(3));
 		result["images"] = images(args.at(4)); result["showInLog"].Bool() = booleanLiteral(args[5]); return result;
 	}
 	if(name == "grantResources")
 	{
 		requireArray(args[2], 7);
-		auto result = opcode(4); for(const auto & item : args.at(2)["args"].Vector()) result["amounts"].Vector().push_back(expression(item)); return result;
+		auto result = actionOpcode(4); for(const auto & item : args.at(2)["args"].Vector()) result["amounts"].Vector().push_back(expression(item)); return result;
 	}
 	if(name == "server:startCombat")
 	{
 		requireArray(args[1], 7);
-		auto result = opcode(23);
+		auto result = actionOpcode(23);
 		for(const auto & slot : args.at(1)["args"].Vector())
 		{
 			requireArray(slot, 2);
@@ -139,7 +139,7 @@ JsonNode action(const JsonNode & value, const std::string & bucket)
 	if(name.compare(0, 7, "server:") != 0) unsupported("action call " + name);
 	const auto method = name.substr(7); const auto found = codes.find(method);
 	if(found == codes.end()) unsupported("action call " + name);
-	auto result = opcode(found->second); result["take"].Bool() = method.compare(0, 4, "take") == 0;
+	auto result = actionOpcode(found->second); result["take"].Bool() = method.compare(0, 4, "take") == 0;
 	switch(found->second)
 	{
 		case 9: case 25:

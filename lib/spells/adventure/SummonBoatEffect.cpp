@@ -31,7 +31,7 @@ bool isNoSummonBoatTarget(const int3 & pos)
 	return pos == noSummonBoatTarget;
 }
 
-bool isLegalNewHorizonsDestination(const IGameInfoCallback * cb, const CGHeroInstance * hero, const int3 & pos)
+bool isLegalNewHorizonsBoatDestination(const IGameInfoCallback * cb, const CGHeroInstance * hero, const int3 & pos)
 {
 	if(!cb || !hero)
 		return false;
@@ -61,7 +61,7 @@ int3 findFirstLegalNewHorizonsDestination(const IGameInfoCallback * cb, const CG
 	for(const auto & offset : offsets)
 	{
 		const int3 candidate = hero->visitablePos() + offset;
-		if(isLegalNewHorizonsDestination(cb, hero, candidate))
+		if(isLegalNewHorizonsBoatDestination(cb, hero, candidate))
 			return candidate;
 	}
 
@@ -130,7 +130,7 @@ bool SummonBoatEffect::isTargetInRange(const IGameInfoCallback * cb, const spell
 	if(!requiresExistingBoat(caster))
 		return true;
 
-	return isLegalNewHorizonsDestination(cb, caster->getHeroCaster(), pos);
+	return isLegalNewHorizonsBoatDestination(cb, caster->getHeroCaster(), pos);
 }
 
 bool SummonBoatEffect::canBeCastAtImpl(spells::Problem &, const IGameInfoCallback * cb, const spells::Caster * caster, const int3 & pos) const
@@ -141,12 +141,12 @@ bool SummonBoatEffect::canBeCastAtImpl(spells::Problem &, const IGameInfoCallbac
 	if(isNoSummonBoatTarget(pos))
 		return !isNoSummonBoatTarget(findFirstLegalNewHorizonsDestination(cb, caster->getHeroCaster()));
 
-	return isLegalNewHorizonsDestination(cb, caster->getHeroCaster(), pos);
+	return isLegalNewHorizonsBoatDestination(cb, caster->getHeroCaster(), pos);
 }
 
 std::string SummonBoatEffect::getCursorForTarget(const IGameInfoCallback * cb, const spells::Caster * caster, const int3 & pos) const
 {
-	if(requiresExistingBoat(caster) && isLegalNewHorizonsDestination(cb, caster->getHeroCaster(), pos))
+	if(requiresExistingBoat(caster) && isLegalNewHorizonsBoatDestination(cb, caster->getHeroCaster(), pos))
 		return "mapTurn1Sail";
 
 	return {};
@@ -222,7 +222,7 @@ ESpellCastResult SummonBoatEffect::applyAdventureEffects(SpellCastEnvironment * 
 			? findFirstLegalNewHorizonsDestination(env->getCb(), hero)
 			: parameters.pos;
 
-		if(!isLegalNewHorizonsDestination(env->getCb(), hero, summonPos))
+		if(!isLegalNewHorizonsBoatDestination(env->getCb(), hero, summonPos))
 			return ESpellCastResult::ERROR;
 	}
 

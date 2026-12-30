@@ -90,7 +90,7 @@ using PerkRow = const newHorizonsHeroes::PerkDefinition *;
 
 // 640-wide leather dialog: three rank columns, each with the Skill's own rank
 // effect above that rank's perks.  The height follows the tallest column.
-constexpr int WINDOW_WIDTH = 640;
+constexpr int PERK_BROWSER_WIDTH = 640;
 constexpr int COLUMN_LEFT = 12;
 constexpr int COLUMN_STRIDE = 208;
 constexpr int COLUMN_WIDTH = 200;
@@ -263,7 +263,7 @@ NewHorizonsPerkBrowser::NewHorizonsPerkBrowser(const CGHeroInstance & hero, cons
 		rows = std::max(rows, rankPerks.size());
 	const int perksTop = DESCRIPTION_TOP + (skill ? rankTextHeight(hero, skillId) : 0) + 14;
 	const int columnBottom = perksTop + static_cast<int>(rows) * PERK_ROW_HEIGHT + 4;
-	pos = Rect(0, 0, WINDOW_WIDTH, columnBottom + FOOTER_HEIGHT);
+	pos = Rect(0, 0, PERK_BROWSER_WIDTH, columnBottom + FOOTER_HEIGHT);
 	// The same tiled leather as the other New Horizons dialogs, cut to fit the
 	// content; BORDERED supplies the original player-coloured frame.
 	elements.push_back(std::make_shared<CFilledTexture>(ImagePath::builtin("DiBoxBck"), Rect(0, 0, pos.w, pos.h)));

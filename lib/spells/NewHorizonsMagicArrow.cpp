@@ -32,7 +32,7 @@ bool singlePrice(const JsonNode & costs)
 		&& std::ranges::all_of(costs.Vector(), [&first](const JsonNode & cost) { return cost == first; });
 }
 
-bool integer(const JsonNode & value, int32_t expected)
+bool magicArrowInteger(const JsonNode & value, int32_t expected)
 {
 	return value.getType() == JsonNode::JsonType::DATA_INTEGER && value.Integer() == expected;
 }
@@ -67,16 +67,16 @@ void validateMagicArrowSpellRow(const JsonNode & rules, std::string_view identit
 		return; // Earlier magic schemas do not contain this spell-specific profile.
 	const auto & marker = row["magicArrow"];
 	const auto formula = directDamageFormula(row, SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION);
-	if(identity != "core:magicArrow" || !integer(rules["rulesetVersion"], SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
-		|| !marker.isStruct() || marker.Struct().size() != 1 || !integer(marker["version"], 1)
-		|| !sorcery(row) || !integer(row["level"], 1) || !formula || !singlePrice(row["costs"]))
+	if(identity != "core:magicArrow" || !magicArrowInteger(rules["rulesetVersion"], SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
+		|| !marker.isStruct() || marker.Struct().size() != 1 || !magicArrowInteger(marker["version"], 1)
+		|| !sorcery(row) || !magicArrowInteger(row["level"], 1) || !formula || !singlePrice(row["costs"]))
 		throw std::runtime_error("Unsupported New Horizons Magic Arrow charge profile");
 }
 
 void validateMagicArrowChargeSerialization(const JsonNode & rules, bool supported)
 {
 	if(!requiresMagicArrowChargeRules(rules)
-		&& !(integer(rules["rulesetVersion"], SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
+		&& !(magicArrowInteger(rules["rulesetVersion"], SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 			&& arrowRow(rules).isStruct()))
 		return;
 	if(!supported)

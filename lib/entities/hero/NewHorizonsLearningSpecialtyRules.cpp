@@ -12,7 +12,7 @@ namespace newHorizonsHeroes
 {
 namespace
 {
-const char * rowName(LearningSpecialtyKind kind)
+const char * learningRowName(LearningSpecialtyKind kind)
 {
 	return kind == LearningSpecialtyKind::GRAVE_ARCHIVIST ? "graveArchivist" : "spiritTeacher";
 }
@@ -21,9 +21,9 @@ void validateLearningSpecialtyRows(const JsonNode & table)
 {
 	for(const auto kind : {LearningSpecialtyKind::GRAVE_ARCHIVIST, LearningSpecialtyKind::SPIRIT_TEACHER})
 	{
-		if(!table.Struct().contains(rowName(kind)))
+		if(!table.Struct().contains(learningRowName(kind)))
 			continue;
-		const auto & row = table[rowName(kind)];
+		const auto & row = table[learningRowName(kind)];
 		const bool archivist = kind == LearningSpecialtyKind::GRAVE_ARCHIVIST;
 		detail::fields(row, archivist
 			? std::initializer_list<std::string_view>{"learningPercentPerLevel", "learningMaximumPercent"}
@@ -42,9 +42,9 @@ std::optional<LearningSpecialtyRules> learningSpecialtyRules(const JsonNode & de
 	if(kind == LearningSpecialtyKind::GRAVE_ARCHIVIST && ancientOathsEnabled(development))
 		return std::nullopt;
 	const auto & table = development["additionalSpecialties"];
-	if(!table.Struct().contains(rowName(kind)))
+	if(!table.Struct().contains(learningRowName(kind)))
 		return std::nullopt;
-	const auto & row = table[rowName(kind)];
+	const auto & row = table[learningRowName(kind)];
 	LearningSpecialtyRules result;
 	result.learning = {static_cast<int>(row["learningPercentPerLevel"].Integer()),
 		static_cast<int>(row["learningMaximumPercent"].Integer())};

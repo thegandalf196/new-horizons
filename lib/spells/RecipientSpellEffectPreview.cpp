@@ -23,7 +23,7 @@ namespace newHorizonsMagic
 {
 namespace
 {
-RecipientSpellEffectPreview quantity(const std::string & label, int64_t value, int32_t scale = 1)
+RecipientSpellEffectPreview recipientQuantity(const std::string & label, int64_t value, int32_t scale = 1)
 {
 	return {{"new-horizons.spellbook.effect." + label,
 		"new-horizons.spellbook.effect." + label + ".short",
@@ -65,13 +65,13 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 		bool alreadyMagicShot = false;
 		for(const auto bonuses = recipient->getBonusesOfType(BonusType::MAGIC_SHOT); const auto & bonus : *bonuses)
 			if(!newHorizonsFocusMagic::isEnchantmentRecord(*bonus)) alreadyMagicShot = true;
-		result = quantity(alreadyMagicShot ? "focusShooter" : "focusConverted", ammo);
+		result = recipientQuantity(alreadyMagicShot ? "focusShooter" : "focusConverted", ammo);
 		result->effect.secondary = SpellEffectPreview::Quantity{
 			attack, 1, "new-horizons.spellbook.unit.number"};
 	}
 	else if(key == "new-horizons:hexOfPain")
 	{
-		result = quantity("hex", mechanics.adjustMetamagicMagnitude(mechanics.getHexOfPainFlatDamage(), recipient));
+		result = recipientQuantity("hex", mechanics.adjustMetamagicMagnitude(mechanics.getHexOfPainFlatDamage(), recipient));
 		result->effect.secondary = SpellEffectPreview::Quantity{
 			mechanics.getRecipientHexOfPainDamageSharePercent(recipient), 1, "new-horizons.spellbook.unit.number"};
 		result->effect.qualificationKey = "new-horizons.spellbook.hexTrigger";
@@ -80,20 +80,20 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 	{
 		const int64_t base = mechanics.getRecipientSoulChainEchoBasisPoints(recipient);
 		const int growth = newHorizonsHeroes::soulBinderEchoPercent(mechanics.getHeroCaster());
-		result = quantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
+		result = recipientQuantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
 	}
 	else if(key == "new-horizons:guardianSpirit")
-		result = quantity("restorationPool", mechanics.getGuardianSpiritHitPoints(recipient));
+		result = recipientQuantity("restorationPool", mechanics.getGuardianSpiritHitPoints(recipient));
 	else if(key == "new-horizons:frailty")
-		result = quantity("frailty", mechanics.getRecipientFrailtyPlan(recipient).totalBasisPoints, 100);
+		result = recipientQuantity("frailty", mechanics.getRecipientFrailtyPlan(recipient).totalBasisPoints, 100);
 	else if(key == "new-horizons:hydrasVitality")
-		result = quantity("hydra", mechanics.adjustMetamagicMagnitude(
+		result = recipientQuantity("hydra", mechanics.adjustMetamagicMagnitude(
 			std::clamp<int64_t>(mechanics.getEffectValue(), 25'000'000, 50'000'000), recipient), 1'000'000);
 	else if(key == "new-horizons:divineRetribution")
 	{
 		const auto * hero = mechanics.getHeroCaster();
 		const int rider = hero && hero->hasActivePerk("new-horizons:lightMagic", "new-horizons:lightMagic.retributionist") ? 120 : 100;
-		result = quantity("divineReflection", divineRetributionPayout(std::numeric_limits<int64_t>::max(),
+		result = recipientQuantity("divineReflection", divineRetributionPayout(std::numeric_limits<int64_t>::max(),
 			mechanics.getRecipientDivineRetributionCap(recipient), rider,
 			mechanics.getRecipientDivineRetributionPayoutBasisPoints(recipient).value_or(3000)));
 	}

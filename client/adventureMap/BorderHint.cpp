@@ -18,7 +18,7 @@
 
 namespace
 {
-bool write()
+bool writeBorderHint()
 {
 	ENGINE->statusbar()->write(LIBRARY->generaltexth->translate("vcmi.tournament.sealedLands.border"));
 	return true;
@@ -28,7 +28,7 @@ bool write()
 bool borderHint::writeForSpell(const CGHeroInstance * hero, const CSpell & spell, const int3 & target)
 {
 	return hero && spell.getAdventureMechanics().getEffectAs<DimensionDoorEffect>(hero)
-		&& GAME->interface()->cb->crossesProtectedBarrier(hero->getSightCenter(), target) && write();
+		&& GAME->interface()->cb->crossesProtectedBarrier(hero->getSightCenter(), target) && writeBorderHint();
 }
 
 bool borderHint::writeForFlight(const CGHeroInstance * hero, const int3 & target)
@@ -37,5 +37,5 @@ bool borderHint::writeForFlight(const CGHeroInstance * hero, const int3 & target
 	// The straight line is the quick answer; only a crossed barrier is worth the look at the whole map.
 	return hero && hero->getTurnInfo(0)->hasFlyingMovement() && cb.crossesProtectedBarrier(hero->visitablePos(), target)
 		&& !GAME->interface()->getPathsInfo(hero)->getPathInfo(target)->reachable()
-		&& cb.areSealedApart(hero->visitablePos(), target) && write();
+		&& cb.areSealedApart(hero->visitablePos(), target) && writeBorderHint();
 }

@@ -36,7 +36,7 @@ int64_t ratingTotal(const std::array<int, GameConstants::PRIMARY_SKILLS> & ratin
 	return std::accumulate(ratings.begin(), ratings.end(), int64_t{0});
 }
 
-void validateProfile(const PrimaryProfile & profile)
+void validatePrimaryProfile(const PrimaryProfile & profile)
 {
 	if(std::any_of(profile.starting.begin(), profile.starting.end(), [](int value) { return value < 0; }))
 		throw std::runtime_error("Invalid primary profile starting rating");
@@ -107,7 +107,7 @@ PrimaryProfile parsePrimaryProfile(const JsonNode & data)
 	result.starting = readRatings(data["starting"], 0, std::numeric_limits<int>::max());
 	// Each version has its own largest growth, which validateProfile checks.
 	result.growth = readRatings(data["growth"], 1, PRIMARY_PROFILE_V4_GROWTH_TOTAL);
-	validateProfile(result);
+	validatePrimaryProfile(result);
 	return result;
 }
 
@@ -115,7 +115,7 @@ std::array<int64_t, GameConstants::PRIMARY_SKILLS> PrimaryProfile::baseAtLevel(i
 {
 	if(level < 1)
 		throw std::runtime_error("Primary profile requires a positive hero level");
-	validateProfile(*this);
+	validatePrimaryProfile(*this);
 	if(progressionVersion == PRIMARY_PROFILE_VERSION_ROLLED_POINT && level > 1)
 		throw std::runtime_error("The points of a version 4 primary profile are rolled for each level");
 

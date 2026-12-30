@@ -11,7 +11,7 @@
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 namespace
 {
-bool publish(CGameHandler & gameHandler, const CBattleInfoCallback & battle,
+bool publishDefiantDenial(CGameHandler & gameHandler, const CBattleInfoCallback & battle,
 	const battle::Unit & attacker, const battle::Unit & target, newHorizonsArmorer::DefiantDenialCause cause,
 	const newHorizonsAerialSupremacy::Excursion * aerial = nullptr)
 {
@@ -37,13 +37,13 @@ bool consume(CGameHandler & gameHandler, const CBattleInfoCallback & battle,
 {
 	if(!battle.battleCanUseDefiant(attack, cause))
 		return false;
-	return publish(gameHandler, battle, *attack.attacker, *attack.defender, cause);
+	return publishDefiantDenial(gameHandler, battle, *attack.attacker, *attack.defender, cause);
 }
 bool consumeGaze(CGameHandler & handler, const CBattleInfoCallback & battle,
 	const battle::Unit & opponent, const battle::Unit & retaliator, bool ranged,
 	const newHorizonsAerialSupremacy::Excursion * aerial)
 {
 	return battle.battleCanUseGazeDefiant(&opponent, &retaliator, ranged, aerial)
-		&& publish(handler, battle, opponent, retaliator, newHorizonsArmorer::DefiantDenialCause::PARALYZING_GAZE, aerial);
+		&& publishDefiantDenial(handler, battle, opponent, retaliator, newHorizonsArmorer::DefiantDenialCause::PARALYZING_GAZE, aerial);
 }
 }

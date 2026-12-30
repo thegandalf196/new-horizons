@@ -53,7 +53,7 @@ bool containsCastleGateAction(const std::shared_ptr<const SpecialAction> & actio
 const uint64_t FirstActorMask = 1;
 const uint64_t MIN_ARMY_STRENGTH_FOR_CHAIN = 5000;
 const uint64_t MIN_ARMY_STRENGTH_FOR_NEXT_ACTOR = 1000;
-const uint64_t CHAIN_MAX_DEPTH = 4;
+const uint64_t EXCHANGE_CHAIN_MAX_DEPTH = 4;
 
 const bool DO_NOT_SAVE_TO_COMMITTED_TILES = false;
 
@@ -866,7 +866,7 @@ void HeroChainCalculationTask::calculateHeroChain(
 		if((node->actor->chainMask & chainMask) == 0 && (srcNode->actor->chainMask & chainMask) == 0)
 			continue;
 
-		if(node->actor->actorExchangeCount + srcNode->actor->actorExchangeCount > CHAIN_MAX_DEPTH)
+		if(node->actor->actorExchangeCount + srcNode->actor->actorExchangeCount > EXCHANGE_CHAIN_MAX_DEPTH)
 			continue;
 
 		if(node->action == EPathNodeAction::BATTLE

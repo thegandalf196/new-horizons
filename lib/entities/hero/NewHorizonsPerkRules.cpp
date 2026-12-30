@@ -34,20 +34,20 @@ bool crisisCommandProfileActive(const JsonNode &)
 
 namespace
 {
-void require(bool valid, const std::string & detail)
+void requirePerkRule(bool valid, const std::string & detail)
 {
 	if(!valid)
 		throw std::runtime_error("Invalid New Horizons perk rules: " + detail);
 }
 
-void fields(const JsonNode & node, std::initializer_list<std::string_view> allowed)
+void perkRuleFields(const JsonNode & node, std::initializer_list<std::string_view> allowed)
 {
-	require(node.isStruct(), "object required");
+	requirePerkRule(node.isStruct(), "object required");
 	for(const auto & [key, value] : node.Struct())
-		require(std::find(allowed.begin(), allowed.end(), key) != allowed.end(), "unknown field " + key);
+		requirePerkRule(std::find(allowed.begin(), allowed.end(), key) != allowed.end(), "unknown field " + key);
 }
 
-bool integer(const JsonNode & node, int minimum, int maximum)
+bool perkRuleInteger(const JsonNode & node, int minimum, int maximum)
 {
 	return node.isNumber() && std::isfinite(node.Float()) && node.Float() >= minimum && node.Float() <= maximum
 		&& std::floor(node.Float()) == node.Float();
@@ -82,7 +82,7 @@ bool scopedId(std::string_view id)
 
 void validateEffectParameters(const JsonNode & parameters)
 {
-	fields(parameters, {"commandBonus", "leadershipPercent", "coreLeadershipPercent",
+	perkRuleFields(parameters, {"commandBonus", "leadershipPercent", "coreLeadershipPercent",
 		"eliteChampionLeadershipPercent", "nativeFactionLeadershipPercent", "foreignFactionLeadershipPercent",
 		"meleeLeadershipPercent", "rangedLeadershipPercent", "regimentalLeadershipPercent",
 		"combinedArmsLeadershipPercent", "allStacksLeadershipPercent", "skeletonRequirementDiscountPercent",
@@ -94,20 +94,20 @@ void validateEffectParameters(const JsonNode & parameters)
 		"focusFireMeleeBonusPercent", "feintReductionBonusPP", "feintReductionCapPercent",
 		"slotGrades", "requiresActiveOrder", "attackDamagePercent", "maximumNegativeSpellRounds",
 		"retaliationsConsumed", "attackDamageReductionPercent", "beneficialDurationBonusRounds", "enemySpellCostBonus"});
-	require(!parameters.Struct().empty(), "nonempty effect parameters");
+	requirePerkRule(!parameters.Struct().empty(), "nonempty effect parameters");
 	for(const auto & [key, value] : parameters.Struct())
 	{
 		if(key == "requiresActiveOrder")
-			require(value.isBool() && value.Bool(), "requiresActiveOrder must be true");
+			requirePerkRule(value.isBool() && value.Bool(), "requiresActiveOrder must be true");
 		else if(key == "slotGrades")
 		{
-			require(value.isVector() && !value.Vector().empty() && value.Vector().size() <= 3, "slotGrades");
+			requirePerkRule(value.isVector() && !value.Vector().empty() && value.Vector().size() <= 3, "slotGrades");
 			std::set<std::string> grades;
 			for(const auto & grade : value.Vector())
 			{
-				require(grade.isString() && (grade.String() == "core" || grade.String() == "elite"
+				requirePerkRule(grade.isString() && (grade.String() == "core" || grade.String() == "elite"
 					|| grade.String() == "champion"), "slot grade");
-				require(grades.insert(grade.String()).second, "duplicate slot grade");
+				requirePerkRule(grades.insert(grade.String()).second, "duplicate slot grade");
 			}
 		}
 		else
@@ -115,7 +115,7 @@ void validateEffectParameters(const JsonNode & parameters)
 			const int maximum = key == "attackDamageReductionPercent" ? 100
 				: (key == "maximumNegativeSpellRounds" || key == "retaliationsConsumed"
 					|| key == "beneficialDurationBonusRounds") ? 1000 : 1000000;
-			require(value.getType() == JsonNode::JsonType::DATA_INTEGER && integer(value, 0, maximum),
+			requirePerkRule(value.getType() == JsonNode::JsonType::DATA_INTEGER && perkRuleInteger(value, 0, maximum),
 				"nonnegative integer effect parameter " + key);
 		}
 	}
@@ -123,38 +123,38 @@ void validateEffectParameters(const JsonNode & parameters)
 
 void validateEffect(const JsonNode & effect, const std::string & context)
 {
-	fields(effect, {"status", "description", "parameters"});
+	perkRuleFields(effect, {"status", "description", "parameters"});
 	if(effect.Struct().contains("parameters"))
 		validateEffectParameters(effect["parameters"]);
-	require(effect["status"].isString() && (effect["status"].String() == "active"
+	requirePerkRule(effect["status"].isString() && (effect["status"].String() == "active"
 		|| effect["status"].String() == "planned"), context + " effect status");
-	require(effect["description"].isString() && !effect["description"].String().empty(), context + " effect description");
+	requirePerkRule(effect["description"].isString() && !effect["description"].String().empty(), context + " effect description");
 }
 
 void validateDetails(const JsonNode & node, const std::string & context)
 {
 	if(node.Struct().contains("details"))
-		require(node["details"].isString() && !node["details"].String().empty(), context + " nonempty details");
+		requirePerkRule(node["details"].isString() && !node["details"].String().empty(), context + " nonempty details");
 }
 
 void validateRank(const JsonNode & rank, const std::string & context)
 {
-	fields(rank, {"description", "details", "effect", "mechanics"});
+	perkRuleFields(rank, {"description", "details", "effect", "mechanics"});
 	validateDetails(rank, context);
-	require(rank["description"].isString() && !rank["description"].String().empty(), context + " description");
+	requirePerkRule(rank["description"].isString() && !rank["description"].String().empty(), context + " description");
 	validateEffect(rank["effect"], context);
 }
 
 void validatePerk(const JsonNode & node, const std::string & skillId, const std::string & context,
 	std::set<std::string> & identities)
 {
-	fields(node, {"id", "name", "requires", "description", "details", "effect", "effects", "mechanics", "legacyIdentity"});
+	perkRuleFields(node, {"id", "name", "requires", "description", "details", "effect", "effects", "mechanics", "legacyIdentity"});
 	if(node.Struct().contains("effects"))
 	{
-		require(node["effects"].isStruct(), context + " effects object");
+		requirePerkRule(node["effects"].isStruct(), context + " effects object");
 		for(const auto & [effectKey, effectNode] : node["effects"].Struct())
 		{
-			require(!effectKey.empty() && effectNode.isStruct()
+			requirePerkRule(!effectKey.empty() && effectNode.isStruct()
 				&& effectNode["type"].isString() && !effectNode["type"].String().empty(),
 				context + " effect " + effectKey);
 		}
@@ -162,19 +162,19 @@ void validatePerk(const JsonNode & node, const std::string & skillId, const std:
 	if(node.Struct().contains("legacyIdentity"))
 	{
 		const auto & legacy = node["legacyIdentity"];
-		fields(legacy, {"id", "commandPolicyVersion"});
-		require(node["id"].isString() && node["id"].String() == "new-horizons:command.decisiveOrders"
+		perkRuleFields(legacy, {"id", "commandPolicyVersion"});
+		requirePerkRule(node["id"].isString() && node["id"].String() == "new-horizons:command.decisiveOrders"
 			&& legacy["id"].isString() && legacy["id"].String() == "new-horizons:command.seizeInitiative"
 			&& legacy["commandPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& legacy["commandPolicyVersion"].Integer() == 1, "released Grand Marshal identity mapping");
 	}
 	validateDetails(node, context);
 	for(const auto * key : {"id", "name", "requires", "description"})
-		require(node[key].isString() && !node[key].String().empty(), context + " nonempty " + key);
-	require(scopedId(node["id"].String()), context + " scoped id");
-	require(node["id"].String().starts_with(skillId + "."), context + " must belong to its skill");
-	require(identities.insert(node["id"].String()).second, context + " duplicate id");
-	require(node["requires"].String() == "basic" || node["requires"].String() == "advanced"
+		requirePerkRule(node[key].isString() && !node[key].String().empty(), context + " nonempty " + key);
+	requirePerkRule(scopedId(node["id"].String()), context + " scoped id");
+	requirePerkRule(node["id"].String().starts_with(skillId + "."), context + " must belong to its skill");
+	requirePerkRule(identities.insert(node["id"].String()).second, context + " duplicate id");
+	requirePerkRule(node["requires"].String() == "basic" || node["requires"].String() == "advanced"
 		|| node["requires"].String() == "expert", context + " prerequisite");
 	validateEffect(node["effect"], context);
 }
@@ -192,8 +192,8 @@ bool usesCommandAuthorityPolicy(const JsonNode & rules)
 	if(!rules.isStruct() || !rules.Struct().contains("commandAuthorityPolicy"))
 		return false;
 	const auto & policy = rules["commandAuthorityPolicy"];
-	fields(policy, {"version"});
-	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+	perkRuleFields(policy, {"version"});
+	requirePerkRule(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
 		&& policy["version"].Integer() == 1, "commandAuthorityPolicy version");
 	return true;
 }
@@ -203,10 +203,10 @@ bool usesWarcastPolicy(const JsonNode & rules)
 	if(!rules.isStruct() || !rules.Struct().contains("warcastPolicy"))
 		return false;
 	const auto & policy = rules["warcastPolicy"];
-	fields(policy, {"version"});
-	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+	perkRuleFields(policy, {"version"});
+	requirePerkRule(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
 		&& policy["version"].Integer() == 1, "warcastPolicy version");
-	require(usesCommandAuthorityPolicy(rules), "Warcasting requires the Command/Authority policy");
+	requirePerkRule(usesCommandAuthorityPolicy(rules), "Warcasting requires the Command/Authority policy");
 	return true;
 }
 
@@ -215,10 +215,10 @@ bool usesQuartermasterPolicy(const JsonNode & rules)
 	if(!rules.isStruct() || !rules.Struct().contains("quartermasterPolicy"))
 		return false;
 	const auto & policy = rules["quartermasterPolicy"];
-	fields(policy, {"version"});
-	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+	perkRuleFields(policy, {"version"});
+	requirePerkRule(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
 		&& policy["version"].Integer() == 1, "quartermasterPolicy version");
-	require(usesWarcastPolicy(rules), "Quartermaster requires the Warcasting policy");
+	requirePerkRule(usesWarcastPolicy(rules), "Quartermaster requires the Warcasting policy");
 	return true;
 }
 
@@ -246,8 +246,8 @@ bool usesHazardousBeastsPolicy(const JsonNode & rules)
 	if(!rules.isStruct() || !rules.Struct().contains("hazardousBeastsPolicy"))
 		return false;
 	const auto & policy = rules["hazardousBeastsPolicy"];
-	fields(policy, {"version"});
-	require(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
+	perkRuleFields(policy, {"version"});
+	requirePerkRule(policy["version"].getType() == JsonNode::JsonType::DATA_INTEGER
 		&& policy["version"].Integer() == 1, "hazardousBeastsPolicy version");
 	return true;
 }
@@ -269,23 +269,23 @@ size_t canonicalSkillCount(const JsonNode & rules)
 
 void validateSkillOfferWeightRow(const JsonNode & classWeights, const JsonNode & rules)
 {
-	require(classWeights.isStruct() && classWeights.Struct().size() == canonicalSkillCount(rules),
+	requirePerkRule(classWeights.isStruct() && classWeights.Struct().size() == canonicalSkillCount(rules),
 		"complete policy-specific skill offer table required");
-	require(classWeights.Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
+	requirePerkRule(classWeights.Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
 		"Authority offer row requires the Command/Authority policy");
-	require(classWeights.Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules),
+	requirePerkRule(classWeights.Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules),
 		"Warcasting offer row requires the Warcasting policy");
-	require(classWeights.Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
+	requirePerkRule(classWeights.Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
 		"Quartermaster offer row requires the Quartermaster policy");
 
 	std::set<int> seenSkills;
 	for(const auto & [skill, weight] : classWeights.Struct())
 	{
 		const auto skillId = detail::resolve(SecondarySkill::entityType(), skill);
-		require(seenSkills.insert(skillId).second, "duplicate skill offer skill");
-		require(integer(weight, 0, 100), "skill offer weight");
+		requirePerkRule(seenSkills.insert(skillId).second, "duplicate skill offer skill");
+		requirePerkRule(perkRuleInteger(weight, 0, 100), "skill offer weight");
 		if(skill == "new-horizons:authority")
-			require(integer(weight, 1, 100), "Authority must be offerable to every captured class");
+			requirePerkRule(perkRuleInteger(weight, 1, 100), "Authority must be offerable to every captured class");
 	}
 }
 
@@ -305,8 +305,8 @@ std::optional<int> quickStudyRerollInterval(const JsonNode & rules)
 	if(!rules.isStruct() || !rules.Struct().contains("connoisseurPolicy"))
 		return std::nullopt;
 	const auto & policy = rules["connoisseurPolicy"];
-	fields(policy, {"version"});
-	require(integer(policy["version"], 1, 1), "Connoisseur policy version");
+	perkRuleFields(policy, {"version"});
+	requirePerkRule(perkRuleInteger(policy["version"], 1, 1), "Connoisseur policy version");
 	return 1;
 }
 
@@ -314,7 +314,7 @@ bool usesResistancePreciseCasting(const JsonNode & rules)
 {
 	if(!rules.isStruct() || !rules.Struct().contains("spellcraftPolicyVersion"))
 		return false;
-	require(integer(rules["spellcraftPolicyVersion"], 2, 2), "spellcraftPolicyVersion");
+	requirePerkRule(perkRuleInteger(rules["spellcraftPolicyVersion"], 2, 2), "spellcraftPolicyVersion");
 	return true;
 }
 
@@ -336,12 +336,12 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	nhLoadProfile::Scope measured(nhLoadProfile::Metric::PerkValidation);
 	if(!usesPerkRules(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "sourceDocument", "sourceSha256",
+	perkRuleFields(rules, {"schemaVersion", "rulesetVersion", "sourceDocument", "sourceSha256",
 		"maxSkillChoices", "maxPerkChoices", "maxPerksPerSkill", "skills", "offerWeightPolicyVersion", "supportMachinePolicy",
 		"perkOfferNormalization", "perkProgressionPolicyVersion", "necromancyPolicy", "sylvanTacticsPolicy", "commandPolicyVersion", "elementalAttunementPolicy", "connoisseurPolicy",
 		"metamagicPolicy", "divineMandatePolicy", "demonicGatingPolicy", "bloodragePolicy", "commandAuthorityPolicy", "warcastPolicy", "quartermasterPolicy", "hazardousBeastsPolicy", "warfarePolicyVersion", "unifiedSkillProgressionVersion", "fourOfferProgressionVersion", "estatesPolicyVersion", "spellcraftPolicyVersion"});
 	if(rules.Struct().contains("supportMachinePolicy"))
-		require(rules["supportMachinePolicy"].getType() == JsonNode::JsonType::DATA_INTEGER
+		requirePerkRule(rules["supportMachinePolicy"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& rules["supportMachinePolicy"].Integer() == 2, "supportMachinePolicy");
 	usesResistancePreciseCasting(rules);
 	usesHazardousBeastsPolicy(rules);
@@ -351,64 +351,64 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 	quickStudyRerollInterval(rules);
 	if(usesCommandAuthorityPolicy(rules))
 	{
-		require(!rules.Struct().contains("commandPolicyVersion"), "finite Command policy conflicts with Command/Authority");
-		require(!rules.Struct().contains("necromancyPolicy")
+		requirePerkRule(!rules.Struct().contains("commandPolicyVersion"), "finite Command policy conflicts with Command/Authority");
+		requirePerkRule(!rules.Struct().contains("necromancyPolicy")
 			|| (rules["necromancyPolicy"].isStruct() && rules["necromancyPolicy"]["version"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& (rules["necromancyPolicy"]["version"].Integer() >= 2 && rules["necromancyPolicy"]["version"].Integer() <= 4)), "Command/Authority requires a supported Necromancy policy");
-		require(rules["warfarePolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
+		requirePerkRule(rules["warfarePolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& rules["warfarePolicyVersion"].Integer() == 1, "warfarePolicyVersion");
 	}
 	else
 	{
-		require(!rules.Struct().contains("warfarePolicyVersion"), "Warfare requires Command/Authority policy");
-		require(!rules["necromancyPolicy"].isStruct() || !rules["necromancyPolicy"]["version"].isNumber()
+		requirePerkRule(!rules.Struct().contains("warfarePolicyVersion"), "Warfare requires Command/Authority policy");
+		requirePerkRule(!rules["necromancyPolicy"].isStruct() || !rules["necromancyPolicy"]["version"].isNumber()
 			|| rules["necromancyPolicy"]["version"].Integer() != 3, "Necromancy policy3 requires Command/Authority");
-		require(rules["commandPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
+		requirePerkRule(rules["commandPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& rules["commandPolicyVersion"].Integer() == 1, "commandPolicyVersion");
 	}
 	newHorizonsElementalAttunement::validatePolicy(rules);
 	usesSylvanTactics(rules);
 	newHorizonsNecromancy::validatePolicy(rules);
-	require(integer(rules["schemaVersion"], PERK_SCHEMA_VERSION, PERK_SCHEMA_VERSION), "schemaVersion");
-	require(integer(rules["rulesetVersion"], PERK_MIN_RULESET_VERSION, PERK_RULESET_VERSION), "rulesetVersion");
+	requirePerkRule(perkRuleInteger(rules["schemaVersion"], PERK_SCHEMA_VERSION, PERK_SCHEMA_VERSION), "schemaVersion");
+	requirePerkRule(perkRuleInteger(rules["rulesetVersion"], PERK_MIN_RULESET_VERSION, PERK_RULESET_VERSION), "rulesetVersion");
 	if(rules.Struct().contains("offerWeightPolicyVersion"))
-		require(integer(rules["offerWeightPolicyVersion"], 1,
+		requirePerkRule(perkRuleInteger(rules["offerWeightPolicyVersion"], 1,
 			PERK_OFFER_WEIGHT_POLICY_VERSION), "offerWeightPolicyVersion");
 	if(rules["offerWeightPolicyVersion"].isNumber() && rules["offerWeightPolicyVersion"].Integer() == 2)
 	{
 		const auto & normalization = rules["perkOfferNormalization"];
-		fields(normalization, {"maximumPreferenceRatio", "mathVersion"});
+		perkRuleFields(normalization, {"maximumPreferenceRatio", "mathVersion"});
 		const auto & ratio = normalization["maximumPreferenceRatio"];
-		require(ratio.isNumber() && std::isfinite(ratio.Float()) && ratio.Float() >= 1.0,
+		requirePerkRule(ratio.isNumber() && std::isfinite(ratio.Float()) && ratio.Float() >= 1.0,
 			"finite maximumPreferenceRatio >= 1 required");
-		require(integer(normalization["mathVersion"], PERK_OFFER_NORMALIZATION_MATH_VERSION,
+		requirePerkRule(perkRuleInteger(normalization["mathVersion"], PERK_OFFER_NORMALIZATION_MATH_VERSION,
 			PERK_OFFER_NORMALIZATION_MATH_VERSION), "perk normalization mathVersion");
 	}
 	else
-		require(!rules.Struct().contains("perkOfferNormalization"), "normalization requires policy2");
+		requirePerkRule(!rules.Struct().contains("perkOfferNormalization"), "normalization requires policy2");
 	if(rules.Struct().contains("perkProgressionPolicyVersion"))
 	{
-		require(rules["perkProgressionPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
+		requirePerkRule(rules["perkProgressionPolicyVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& rules["perkProgressionPolicyVersion"].Integer() >= 1
 			&& rules["perkProgressionPolicyVersion"].Integer() <= PERK_PROGRESSION_POLICY_VERSION,
 			"perkProgressionPolicyVersion");
-		require(usesR2PerkOffers(rules), "strict perk progression requires captured weight policy2");
+		requirePerkRule(usesR2PerkOffers(rules), "strict perk progression requires captured weight policy2");
 	}
 	validateHeroProgressionPolicy(rules);
-	require(rules["sourceDocument"].isString() && !rules["sourceDocument"].String().empty(), "sourceDocument");
-	require(rules["sourceSha256"].isString() && rules["sourceSha256"].String().size() == 64, "sourceSha256");
+	requirePerkRule(rules["sourceDocument"].isString() && !rules["sourceDocument"].String().empty(), "sourceDocument");
+	requirePerkRule(rules["sourceSha256"].isString() && rules["sourceSha256"].String().size() == 64, "sourceSha256");
 	for(const auto c : rules["sourceSha256"].String())
-		require(std::isxdigit(static_cast<unsigned char>(c)) && !std::isupper(static_cast<unsigned char>(c)), "sourceSha256");
-	require(integer(rules["maxSkillChoices"], PERK_MAX_SKILL_CHOICES, PERK_MAX_SKILL_CHOICES), "maxSkillChoices");
-	require(integer(rules["maxPerkChoices"], PERK_MAX_PERK_CHOICES, PERK_MAX_PERK_CHOICES), "maxPerkChoices");
-	require(integer(rules["maxPerksPerSkill"], PERK_MAX_PERKS_PER_SKILL, PERK_MAX_PERKS_PER_SKILL),
+		requirePerkRule(std::isxdigit(static_cast<unsigned char>(c)) && !std::isupper(static_cast<unsigned char>(c)), "sourceSha256");
+	requirePerkRule(perkRuleInteger(rules["maxSkillChoices"], PERK_MAX_SKILL_CHOICES, PERK_MAX_SKILL_CHOICES), "maxSkillChoices");
+	requirePerkRule(perkRuleInteger(rules["maxPerkChoices"], PERK_MAX_PERK_CHOICES, PERK_MAX_PERK_CHOICES), "maxPerkChoices");
+	requirePerkRule(perkRuleInteger(rules["maxPerksPerSkill"], PERK_MAX_PERKS_PER_SKILL, PERK_MAX_PERKS_PER_SKILL),
 		"maxPerksPerSkill");
-	require(rules["skills"].isStruct() && rules["skills"].Struct().size() == canonicalSkillCount(rules),
+	requirePerkRule(rules["skills"].isStruct() && rules["skills"].Struct().size() == canonicalSkillCount(rules),
 		"complete skill coverage required");
-	require(rules["skills"].Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
+	requirePerkRule(rules["skills"].Struct().contains("new-horizons:authority") == usesCommandAuthorityPolicy(rules),
 		"Authority requires the Command/Authority policy");
-	require(rules["skills"].Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules), "Warcasting requires the Warcasting policy");
-	require(rules["skills"].Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
+	requirePerkRule(rules["skills"].Struct().contains("new-horizons:warcast") == usesWarcastPolicy(rules), "Warcasting requires the Warcasting policy");
+	requirePerkRule(rules["skills"].Struct().contains("new-horizons:quartermaster") == usesQuartermasterPolicy(rules),
 		"Quartermaster requires the Quartermaster policy");
 	std::set<std::string> skills;
 	std::set<std::string> identities;
@@ -416,28 +416,28 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 		nhLoadProfile::count(nhLoadProfile::Metric::SkillRows, rules["skills"].Struct().size());
 	for(const auto & [key, node] : rules["skills"].Struct())
 	{
-		fields(node, {"id", "name", "domain", "availability", "description", "details", "ranks", "perks"});
+		perkRuleFields(node, {"id", "name", "domain", "availability", "description", "details", "ranks", "perks"});
 		validateDetails(node, key);
-		require(scopedId(key), "scoped skill key");
-		require(node["id"].isString() && node["id"].String() == key, "skill key/id mismatch");
-		require(skills.insert(key).second, "duplicate skill id");
-		require(node["name"].isString() && !node["name"].String().empty(), "skill name");
+		requirePerkRule(scopedId(key), "scoped skill key");
+		requirePerkRule(node["id"].isString() && node["id"].String() == key, "skill key/id mismatch");
+		requirePerkRule(skills.insert(key).second, "duplicate skill id");
+		requirePerkRule(node["name"].isString() && !node["name"].String().empty(), "skill name");
 		static const std::set<std::string> domains = {"Martial", "Magic", "Hybrid", "Strategic", "Faction"};
 		static const std::set<std::string> availability = {"All heroes", "Might-exclusive", "Magic-exclusive",
 			"Castle heroes only", "Rampart heroes only", "Tower heroes only", "Dungeon heroes only",
 			"Inferno heroes only", "Necropolis heroes only", "Stronghold heroes only",
 			"Fortress heroes only", "Conflux heroes only"};
-		require(node["domain"].isString() && domains.contains(node["domain"].String()), "skill domain");
-		require(node["availability"].isString() && availability.contains(node["availability"].String()),
+		requirePerkRule(node["domain"].isString() && domains.contains(node["domain"].String()), "skill domain");
+		requirePerkRule(node["availability"].isString() && availability.contains(node["availability"].String()),
 			"skill availability");
-		require(node["description"].isString() && !node["description"].String().empty(), "skill description");
-		fields(node["ranks"], {"basic", "advanced", "expert"});
+		requirePerkRule(node["description"].isString() && !node["description"].String().empty(), "skill description");
+		perkRuleFields(node["ranks"], {"basic", "advanced", "expert"});
 		for(const auto * rank : {"basic", "advanced", "expert"})
 		{
 			validateRank(node["ranks"][rank], key + " rank " + rank);
 			nativeRules::validatePilotRankRow(key, rank, node["ranks"][rank], collector);
 		}
-		require(node["perks"].isVector() && node["perks"].Vector().size() == PERK_CANONICAL_POOL_SIZE,
+		requirePerkRule(node["perks"].isVector() && node["perks"].Vector().size() == PERK_CANONICAL_POOL_SIZE,
 			key + " must have ten perks");
 		if(nhLoadProfile::active())
 			nhLoadProfile::count(nhLoadProfile::Metric::PerkRows, node["perks"].Vector().size());
@@ -454,7 +454,7 @@ static void validatePerkRulesImpl(const JsonNode & rules, nativeRules::PreparedP
 			else
 				++counts[2];
 		}
-		require(counts[0] == PERK_BASIC_POOL_SIZE && counts[1] == PERK_ADVANCED_POOL_SIZE
+		requirePerkRule(counts[0] == PERK_BASIC_POOL_SIZE && counts[1] == PERK_ADVANCED_POOL_SIZE
 			&& counts[2] == PERK_EXPERT_POOL_SIZE, key + " must have four basic, four advanced and two expert perks");
 	}
 }
@@ -511,14 +511,14 @@ void validateWeightedPerkCapture(const JsonNode & development, const JsonNode & 
 {
 	if(!usesWeightedPerkOffers(perks))
 		return;
-	require(usesRules(development), "weighted perk capture requires hero rules");
+	requirePerkRule(usesRules(development), "weighted perk capture requires hero rules");
 	validateHeroRules(development, true);
-	require(development["skillOfferWeights"].isStruct(), "weighted perk capture requires the full skill offer table");
-	require(usesCommandAuthorityPolicy(development) == usesCommandAuthorityPolicy(perks),
+	requirePerkRule(development["skillOfferWeights"].isStruct(), "weighted perk capture requires the full skill offer table");
+	requirePerkRule(usesCommandAuthorityPolicy(development) == usesCommandAuthorityPolicy(perks),
 		"hero and perk Command/Authority markers must agree");
-	require(usesWarcastPolicy(development) == usesWarcastPolicy(perks),
+	requirePerkRule(usesWarcastPolicy(development) == usesWarcastPolicy(perks),
 		"hero and perk Warcasting markers must agree");
-	require(usesQuartermasterPolicy(development) == usesQuartermasterPolicy(perks),
+	requirePerkRule(usesQuartermasterPolicy(development) == usesQuartermasterPolicy(perks),
 		"hero and perk Quartermaster markers must agree");
 }
 

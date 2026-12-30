@@ -57,7 +57,7 @@ KeyBindingsWindow::KeyBindingsWindow()
 	}
 
 	slider = std::make_shared<CSlider>(Point(backgroundRect->pos.x - pos.x + backgroundRect->pos.w - 18, backgroundRect->pos.y - pos.y + 1), backgroundRect->pos.h - 3, [this](int pos){ fillList(pos); redraw(); }, MAX_LINES, count, 0, Orientation::VERTICAL, CSlider::BROWN);
-	slider->setPanningStep(LINE_HEIGHT);
+	slider->setPanningStep(KEY_BINDING_LINE_HEIGHT);
 	slider->setInertiaEnabled(true);
 	slider->setScrollBounds(Rect(-backgroundRect->pos.w + slider->pos.w, 0, slider->pos.x - pos.x + slider->pos.w, slider->pos.h));
 
@@ -150,10 +150,10 @@ KeyBindingElement::KeyBindingElement(std::string id, JsonNode keys, int elem, st
 
 	pos.x += 14;
 	pos.y += 56;
-	pos.y += elem * LINE_HEIGHT;
+	pos.y += elem * KEY_BINDING_LINE_HEIGHT;
 
 	pos.w = 455;
-	pos.h = LINE_HEIGHT;
+	pos.h = KEY_BINDING_LINE_HEIGHT;
 
 	addUsedEvents(SHOW_POPUP);
 
@@ -175,10 +175,10 @@ KeyBindingElement::KeyBindingElement(std::string id, JsonNode keys, int elem, st
 	}
 
 	labelName = std::make_shared<CLabel>(
-		0, LINE_HEIGHT / 2, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::WHITE, MetaString::createFromTextID("vcmi.keyBindings.keyBinding." + id).toString(&GAME->translator()), 245
+		0, KEY_BINDING_LINE_HEIGHT / 2, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::WHITE, MetaString::createFromTextID("vcmi.keyBindings.keyBinding." + id).toString(&GAME->translator()), 245
 	);
 	labelKeys = std::make_shared<CLabel>(
-		250, LINE_HEIGHT / 2, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::WHITE, keyBinding, 170
+		250, KEY_BINDING_LINE_HEIGHT / 2, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::WHITE, keyBinding, 170
 	);
 	buttonEdit = std::make_shared<CButton>(Point(422, 3), AnimationPath::builtin("settingsWindow/button32"), std::make_pair("", MetaString::createFromTextID("vcmi.keyBindings.editButton.help").toString(&GAME->translator())));
 	buttonEdit->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("settingsWindow/gear")));
@@ -189,7 +189,7 @@ KeyBindingElement::KeyBindingElement(std::string id, JsonNode keys, int elem, st
 		});
 	});
 	if(elem < MAX_LINES - 1)
-		seperationLine = std::make_shared<TransparentFilledRectangle>(Rect(0, LINE_HEIGHT, 456, 1), ColorRGBA(0, 0, 0, 64), ColorRGBA(128, 100, 75), 1);
+		seperationLine = std::make_shared<TransparentFilledRectangle>(Rect(0, KEY_BINDING_LINE_HEIGHT, 456, 1), ColorRGBA(0, 0, 0, 64), ColorRGBA(128, 100, 75), 1);
 }
 
 KeyBindingElement::KeyBindingElement(std::string group, int elem)
@@ -199,13 +199,13 @@ KeyBindingElement::KeyBindingElement(std::string group, int elem)
 
 	pos.x += 14;
 	pos.y += 56;
-	pos.y += elem * LINE_HEIGHT;
+	pos.y += elem * KEY_BINDING_LINE_HEIGHT;
 
 	labelName = std::make_shared<CLabel>(
-		0, LINE_HEIGHT / 2, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW, MetaString::createFromTextID("vcmi.keyBindings.group." + group).toString(&GAME->translator()), 300
+		0, KEY_BINDING_LINE_HEIGHT / 2, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW, MetaString::createFromTextID("vcmi.keyBindings.group." + group).toString(&GAME->translator()), 300
 	);
 	if(elem < MAX_LINES - 1)
-		seperationLine = std::make_shared<TransparentFilledRectangle>(Rect(0, LINE_HEIGHT, 456, 1), ColorRGBA(0, 0, 0, 64), ColorRGBA(128, 100, 75), 1);
+		seperationLine = std::make_shared<TransparentFilledRectangle>(Rect(0, KEY_BINDING_LINE_HEIGHT, 456, 1), ColorRGBA(0, 0, 0, 64), ColorRGBA(128, 100, 75), 1);
 }
 
 void KeyBindingElement::showPopupWindow(const Point & cursorPosition)

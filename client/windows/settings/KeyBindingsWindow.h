@@ -22,7 +22,7 @@ class CSlider;
 class CTextBox;
 
 const int MAX_LINES = 11;
-const int LINE_HEIGHT = 30;
+const int KEY_BINDING_LINE_HEIGHT = 30;
 
 class KeyBindingElement : public CIntObject
 {

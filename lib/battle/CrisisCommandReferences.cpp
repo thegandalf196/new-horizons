@@ -14,7 +14,7 @@ namespace newHorizonsCrisisCommand
 {
 namespace
 {
-bool sideValid(BattleSide side) { return side == BattleSide::ATTACKER || side == BattleSide::DEFENDER; }
+bool referencedSideValid(BattleSide side) { return side == BattleSide::ATTACKER || side == BattleSide::DEFENDER; }
 }
 
 void validateCrisisState(const State & state, const CrisisCommandReferences & battle,
@@ -37,7 +37,7 @@ void validateCrisisSerializedReferences(const State & state, const CrisisCommand
 	std::vector<uint32_t> unitIds;
 	for(const auto * unit : battle.getUnitsIf([](const battle::Unit *) { return true; }))
 	{
-		if(!unit || !unit->unitType() || !sideValid(unit->unitSide())
+		if(!unit || !unit->unitType() || !referencedSideValid(unit->unitSide())
 			|| std::find(unitIds.begin(), unitIds.end(), unit->unitId()) != unitIds.end())
 			throw std::runtime_error("Crisis Command requires unique valid unit descriptors");
 		unitIds.push_back(unit->unitId());

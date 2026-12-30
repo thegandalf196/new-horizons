@@ -25,8 +25,8 @@
 
 namespace
 {
-constexpr int WINDOW_WIDTH = 548;
-constexpr int WINDOW_HEIGHT = 322;
+constexpr int NEUTRAL_ARMY_WINDOW_WIDTH = 548;
+constexpr int NEUTRAL_ARMY_WINDOW_HEIGHT = 322;
 constexpr int BUTTON_ABOVE_BOTTOM = 59;
 constexpr int THREAT_TOP = 270;
 constexpr int THREAT_HEIGHT = 24;
@@ -34,7 +34,7 @@ constexpr int STACK_PITCH = 72;
 constexpr Point PORTRAIT(58, 64);
 constexpr int BUTTON_WIDTH = 100;
 
-std::string text(const std::string & key)
+std::string neutralArmyText(const std::string & key)
 {
 	return LIBRARY->generaltexth->translate("vcmi.neutralArmyWindow." + key);
 }
@@ -53,9 +53,9 @@ NeutralArmyWindow::NeutralArmyWindow(const CGHeroInstance & hero, const CGCreatu
 	, player(hero.getOwner())
 	, onFight(std::move(onFight))
 {
-	pos.w = WINDOW_WIDTH;
+	pos.w = NEUTRAL_ARMY_WINDOW_WIDTH;
 	const auto threat = threatText(hero, army);
-	pos.h = WINDOW_HEIGHT + (threat.empty() ? 0 : THREAT_HEIGHT);
+	pos.h = NEUTRAL_ARMY_WINDOW_HEIGHT + (threat.empty() ? 0 : THREAT_HEIGHT);
 	updateShadow();
 	center();
 
@@ -87,15 +87,15 @@ NeutralArmyWindow::NeutralArmyWindow(const CGHeroInstance & hero, const CGCreatu
 	const bool forced = settings["adventure"]["forceQuickCombat"].Bool();
 	const bool quickByDefault = forced || settings["adventure"]["quickCombat"].Bool();
 	const int gap = (pos.w - 3 * BUTTON_WIDTH) / 4;
-	const auto attack = addButton(gap, text("attack.hover"), text("attack.help"), [this]() { fight(false); });
-	const auto quick = addButton(2 * gap + BUTTON_WIDTH, LIBRARY->generaltexth->translate("core.genrltxt.574"), text("quickCombat.help"), [this]() { fight(true); });
-	const auto retreat = addButton(3 * gap + 2 * BUTTON_WIDTH, text("retreat.hover"), text("retreat.help"), [this]() { close(); });
+	const auto attack = addButton(gap, neutralArmyText("attack.hover"), neutralArmyText("attack.help"), [this]() { fight(false); });
+	const auto quick = addButton(2 * gap + BUTTON_WIDTH, LIBRARY->generaltexth->translate("core.genrltxt.574"), neutralArmyText("quickCombat.help"), [this]() { fight(true); });
+	const auto retreat = addButton(3 * gap + 2 * BUTTON_WIDTH, neutralArmyText("retreat.hover"), neutralArmyText("retreat.help"), [this]() { close(); });
 	if(forced)
 	{
-		attack->setTextOverlay(text("attack.hover"), FONT_SMALL, ColorRGBA(128, 128, 128));
+		attack->setTextOverlay(neutralArmyText("attack.hover"), FONT_SMALL, ColorRGBA(128, 128, 128));
 		attack->block(true);
 		// A blocked button takes no right click, so its explanation needs an area of its own.
-		controls.push_back(std::make_shared<LRClickableAreaWText>(Rect(attack->pos.topLeft() - pos.topLeft(), attack->pos.dimensions()), "", text("attack.blocked")));
+		controls.push_back(std::make_shared<LRClickableAreaWText>(Rect(attack->pos.topLeft() - pos.topLeft(), attack->pos.dimensions()), "", neutralArmyText("attack.blocked")));
 	}
 	retreat->assignedKey = EShortcut::GLOBAL_CANCEL;
 

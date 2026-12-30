@@ -23,7 +23,7 @@ namespace newHorizonsMagic
 {
 namespace
 {
-SpellEffectPreview quantity(const std::string & label, int64_t value, int32_t scale = 1)
+SpellEffectPreview utilityQuantity(const std::string & label, int64_t value, int32_t scale = 1)
 {
 	return {"new-horizons.spellbook.effect." + label, "new-horizons.spellbook.effect." + label + ".short",
 		SpellEffectPreview::Quantity{value, scale, "new-horizons.spellbook.unit.number"}, {},
@@ -44,7 +44,7 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 	{
 		if(!newHorizonsSorceryRevision::usesFocusEnchantment(rules)) return SpellEffectPreview{};
 		const int rank = hero.getEffectLevel(&spell);
-		auto result = quantity("focusConverted", newHorizonsFocusMagic::ammoForRank(rank));
+		auto result = utilityQuantity("focusConverted", newHorizonsFocusMagic::ammoForRank(rank));
 		result.secondary = SpellEffectPreview::Quantity{
 			newHorizonsSorceryRevision::focusRangedAttack(&hero, spell.getId(), rank), 1, "new-horizons.spellbook.unit.number"};
 		result.qualificationKey = "new-horizons.spellbook.focusRecipient";
@@ -54,10 +54,10 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 	{
 		const auto pool = newHorizonsSorceryRevision::livingArmorPool(rules, power,
 			std::max(1, hero.getEffectPowerDivisor(&spell)), coefficient, empower);
-		return pool > 0 ? quantity("livingArmor", pool) : SpellEffectPreview{};
+		return pool > 0 ? utilityQuantity("livingArmor", pool) : SpellEffectPreview{};
 	}
 	if(spell.getJsonKey() == SHADOW_VAMPIRISM_SPELL)
-		return quantity("vampirism", vampirismHealBasisPoints(power, coefficient, empower,
+		return utilityQuantity("vampirism", vampirismHealBasisPoints(power, coefficient, empower,
 			hero.hasActivePerk(std::string(SHADOW_MAGIC_SKILL), std::string(SHADOW_NIGHT_FEEDER_PERK))), 100);
 	if(spell.getJsonKey() == newHorizonsSoulChain::SPELL_ID)
 	{
@@ -67,39 +67,39 @@ std::optional<SpellEffectPreview> knownUtilitySpellEffectPreview(const CGHeroIns
 		const int growth = newHorizonsHeroes::soulBinderEchoPercent(&hero);
 		// Retain the ordinary basis-point quantity; only the captured specialty
 		// needs the additional precision of a percentage applied to that value.
-		auto result = quantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
+		auto result = utilityQuantity("soulChain", growth == 0 ? base : base * (100 + growth), growth == 0 ? 100 : 10000);
 		result.qualificationKey = "new-horizons.spellbook.soulChainRecipient";
 		return result;
 	}
 	if(spell.getJsonKey() == SHADOW_DOOM_SPELL)
 	{
-		auto result = quantity("doom", doomCripplingPenaltyPercent(power, coefficient, empower));
+		auto result = utilityQuantity("doom", doomCripplingPenaltyPercent(power, coefficient, empower));
 		result.qualificationKey = "new-horizons.spellbook.doomRecipient";
 		return result;
 	}
 	if(const auto count = quicksandPatchCount(rules, &hero, spell.getId(), power,
 		std::max(1, hero.getEffectPowerDivisor(&spell)), empower, additionalComponentPercent, coefficient))
-		return quantity("patches", *count);
+		return utilityQuantity("patches", *count);
 	if(const auto morale = sorrowMoralePenalty(rules, &hero, spell.getId(), power, empower, additionalComponentPercent, coefficient))
-		return quantity("morale", *morale);
+		return utilityQuantity("morale", *morale);
 	if(const auto duration = curseDurationRounds(rules, &hero, spell.getId()))
 	{
 		// The authoritative Curse path adds Extend only; it does not call the
 		// general duration adjustment.
 		const int32_t extraRounds = heroCastExtraRounds(hero, spell, callback);
-		return quantity("curse", *duration + extraRounds);
+		return utilityQuantity("curse", *duration + extraRounds);
 	}
 	if(const auto pool = reanimateBaseHealingPool(rules, &hero, spell.getId(),
 		std::max(hero.getEffectPower(&spell), 0), additionalComponentPercent, coefficient))
 	{
-		auto result = quantity("restoration", *pool);
+		auto result = utilityQuantity("restoration", *pool);
 		result.qualificationKey = "new-horizons.spellbook.reanimateRecipient";
 		return result;
 	}
 	if(spell.getJsonKey() == newHorizonsSorcery::PHANTOM_ARMY_SPELL)
 	{
 		const bool illusionist = hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist");
-		auto result = quantity("phantom", newHorizonsSorcery::phantomArmyPool(rules, 10000, power,
+		auto result = utilityQuantity("phantom", newHorizonsSorcery::phantomArmyPool(rules, 10000, power,
 			illusionist, coefficient, empower, hero.getNonDamageSpellSpecialtyBonusPercent(spell.getId())), 100);
 		result.qualificationKey = "new-horizons.spellbook.phantomRecipient";
 		return result;

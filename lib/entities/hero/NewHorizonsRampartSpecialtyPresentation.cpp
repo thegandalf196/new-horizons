@@ -30,7 +30,7 @@ std::string amountText(int value, Unit unit)
 	return std::to_string(value / divisor) + (divisor > 1 && !fraction.empty() ? "." + fraction : "") + "%";
 }
 
-std::string growthText(const LevelScaledValue & value, Unit unit)
+std::string rampartGrowthText(const LevelScaledValue & value, Unit unit)
 {
 	return " (" + amountText(value.base, unit) + " at hero level 1, +" + amountText(value.perLevel, unit)
 		+ " per further level, up to " + amountText(value.maximum, unit) + ")";
@@ -54,7 +54,7 @@ bool combatPresentation(const std::string & key, const RampartSpecialtyRules & r
 		result.summary = "Her stacks next to an obstacle or a castle wall gain +" + amountText(value.at(level), Unit::Permille)
 			+ " Melee and Ranged Resistance.";
 		result.description = "This hero's stacks gain +" + amountText(value.at(level), Unit::Permille)
-			+ " Melee and Ranged Resistance" + growthText(value, Unit::Permille) + " while they stand next to a battlefield "
+			+ " Melee and Ranged Resistance" + rampartGrowthText(value, Unit::Permille) + " while they stand next to a battlefield "
 			"obstacle or a standing castle wall. Each blow checks the position when it lands.";
 		return true;
 	}
@@ -66,7 +66,7 @@ bool combatPresentation(const std::string & key, const RampartSpecialtyRules & r
 		result.spell = SpellID(SpellID::decode("new-horizons:holyWrath"));
 		result.artwork = artwork(key, Family::Spell, "new-horizons:holyWrath");
 		result.summary = "His creatures deal " + current + " more damage for each rank the target is above them.";
-		result.description = "This hero's creatures deal " + current + " more damage" + growthText(value, Unit::Permille)
+		result.description = "This hero's creatures deal " + current + " more damage" + rampartGrowthText(value, Unit::Permille)
 			+ " for each rank the target is above the attacker (Core, Elite, Champion). His Holy Wrath deals "
 			+ current + " more for each rank its target is above Core.";
 		return true;
@@ -81,7 +81,7 @@ bool combatPresentation(const std::string & key, const RampartSpecialtyRules & r
 			+ amountText(value.at(level), Unit::Permille) + " more physical damage.";
 		result.description = "Each enemy stack this hero's Ice Bolt or Frost Ring hits loses its Defend. Until its next "
 			"activation it cannot Defend and takes " + amountText(value.at(level), Unit::Permille)
-			+ " more physical damage" + growthText(value, Unit::Permille) + ".";
+			+ " more physical damage" + rampartGrowthText(value, Unit::Permille) + ".";
 		return true;
 	}
 	if(key == "core:melodia" && rules.againstTheOdds)
@@ -101,7 +101,7 @@ bool combatPresentation(const std::string & key, const RampartSpecialtyRules & r
 	return false;
 }
 
-bool magicPresentation(const std::string & key, const RampartSpecialtyRules & rules, int level, SpecialtyPresentation & result)
+bool rampartMagicPresentation(const std::string & key, const RampartSpecialtyRules & rules, int level, SpecialtyPresentation & result)
 {
 	if(key == "core:uland" && rules.livingRemedy)
 	{
@@ -114,7 +114,7 @@ bool magicPresentation(const std::string & key, const RampartSpecialtyRules & ru
 			+ current + " of the stack's Health each round.";
 		result.description = "Each stack this hero Cures also regenerates for " + std::to_string(remedy.rounds)
 			+ " rounds: at the start of its activation it heals " + current + " of its full Health"
-			+ growthText(remedy.healingBasisPoints, Unit::BasisPoints) + ". Regeneration heals wounds only; it never "
+			+ rampartGrowthText(remedy.healingBasisPoints, Unit::BasisPoints) + ". Regeneration heals wounds only; it never "
 			"restores lost creatures.";
 		return true;
 	}
@@ -142,7 +142,7 @@ bool magicPresentation(const std::string & key, const RampartSpecialtyRules & ru
 		result.summary = "Pegasi and Silver Pegasi gain +" + std::to_string(current) + "% Magic Resistance"
 			+ (level >= 20 ? " and are immune to magical damage." : ".");
 		result.description = "Pegasi and Silver Pegasi gain +" + std::to_string(current) + "% Magic Resistance"
-			+ growthText(value, Unit::Percent) + ". From hero level 5, 10 and 15 they gain Spell Grounding 1, 2 and 3; "
+			+ rampartGrowthText(value, Unit::Percent) + ". From hero level 5, 10 and 15 they gain Spell Grounding 1, 2 and 3; "
 			"from hero level 20 they are immune to magical damage. Other effects of spells still apply.";
 		return true;
 	}
@@ -172,7 +172,7 @@ bool adventurePresentation(const std::string & key, const RampartSpecialtyRules 
 		result.summary = "The first time each week she enters each of her towns, she collects "
 			+ amountText(value.at(level), Unit::Permille) + " of its daily income.";
 		result.description = "The first time each week this hero enters each town her player owns, she collects "
-			+ amountText(value.at(level), Unit::Permille) + " of that town's daily income" + growthText(value, Unit::Permille)
+			+ amountText(value.at(level), Unit::Permille) + " of that town's daily income" + rampartGrowthText(value, Unit::Permille)
 			+ ", rounded down for each resource.";
 		return true;
 	}
@@ -224,7 +224,7 @@ bool resolveRampartSpecialtyPresentation(const CHero & hero, const JsonNode & de
 	const auto rules = rampartSpecialtyRules(development);
 	const std::string key = hero.getJsonKey();
 	const int level = capturedHero ? std::max(1, static_cast<int>(capturedHero->level)) : 1;
-	return combatPresentation(key, rules, level, result) || magicPresentation(key, rules, level, result)
+	return combatPresentation(key, rules, level, result) || rampartMagicPresentation(key, rules, level, result)
 		|| adventurePresentation(key, rules, level, result) || changedPresentation(key, rules, level, result);
 }
 }

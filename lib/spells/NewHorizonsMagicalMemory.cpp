@@ -14,7 +14,7 @@ namespace newHorizonsMetamagic
 {
 namespace
 {
-constexpr const char * identity = "new-horizons:metamagic.magicalMemory";
+constexpr const char * MAGICAL_MEMORY_IDENTITY = "new-horizons:metamagic.magicalMemory";
 // Raw exported helpers are compatibility boundaries; live packets use the
 // battle-owned typed table below and never resolve identities per bonus.
 BonusSourceID rawSource()
@@ -25,7 +25,7 @@ BonusSourceID rawSource()
 bool marker(const Bonus & bonus, BonusSourceID source)
 {
 	return bonus.type == BonusType::NONE && bonus.source == BonusSource::SECONDARY_SKILL
-		&& bonus.sid == source && bonus.stacking == identity && bonus.duration == BonusDuration::ONE_BATTLE
+		&& bonus.sid == source && bonus.stacking == MAGICAL_MEMORY_IDENTITY && bonus.duration == BonusDuration::ONE_BATTLE
 		&& bonus.subtype.as<SpellID>().hasValue() && (bonus.val == 1 || bonus.val == 2);
 }
 
@@ -35,7 +35,7 @@ Bonus makeMarker(SpellID family, ResolutionKind removedKind, BonusSourceID sourc
 		throw std::invalid_argument("Magical Memory requires an exact spell family");
 	Bonus result(BonusDuration::ONE_BATTLE, BonusType::NONE, BonusSource::SECONDARY_SKILL,
 		removedKind == ResolutionKind::OFFENSE ? 1 : 2, source, BonusSubtypeID(family));
-	result.stacking = identity;
+	result.stacking = MAGICAL_MEMORY_IDENTITY;
 	result.hidden = true;
 	return result;
 }

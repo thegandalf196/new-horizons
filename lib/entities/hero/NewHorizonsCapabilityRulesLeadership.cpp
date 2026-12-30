@@ -14,29 +14,29 @@ namespace newHorizonsHeroes
 {
 namespace
 {
-void require(bool condition, const std::string & detail)
+void requireCapabilityRule(bool condition, const std::string & detail)
 {
 	if(!condition)
 		throw std::runtime_error("Invalid New Horizons capability rules: " + detail);
 }
-int resolveCreature(const std::string & key)
+int resolveCapabilityCreature(const std::string & key)
 {
 	const auto separator = key.find(':');
-	require(separator != std::string::npos && separator > 0 && separator + 1 < key.size(), "scoped creature");
+	requireCapabilityRule(separator != std::string::npos && separator > 0 && separator + 1 < key.size(), "scoped creature");
 	const auto id = LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), CreatureID::entityType(), key, true);
-	require(id.has_value() && *id >= 0, "unknown creature " + key);
+	requireCapabilityRule(id.has_value() && *id >= 0, "unknown creature " + key);
 	return *id;
 }
 }
 
 LeadershipCapacity capabilityLeadership(const JsonNode & rules, int level, int leadershipRank, uint64_t used)
 {
-	require(usesRules(rules), "resolved snapshot required for capability arithmetic");
+	requireCapabilityRule(usesRules(rules), "resolved snapshot required for capability arithmetic");
 	if(!usesLeadershipEfficiency(rules)) validateResolvedCapabilityRules(rules);
 	if(!usesLegacyLeadership(rules))
 		return {};
-	require(leadershipRank >= 0 && leadershipRank <= 3, "skill rank outside NONE..EXPERT");
-	require(rules["rulesetVersion"].Integer() == 1, "aggregate Leadership is legacy v1 only");
+	requireCapabilityRule(leadershipRank >= 0 && leadershipRank <= 3, "skill rank outside NONE..EXPERT");
+	requireCapabilityRule(rules["rulesetVersion"].Integer() == 1, "aggregate Leadership is legacy v1 only");
 	return leadershipCapacity(rules["profile"]["base"].Integer(), rules["profile"]["perLevel"].Integer(),
 		level, rules["leadership"]["skillBonusPercent"].Vector()[leadershipRank].Integer(), used,
 		rules["leadership"]["minimumMovementPercent"].Integer());
@@ -49,8 +49,8 @@ int capabilityLeadershipRating(const JsonNode & rules, int level)
 	if(!usesLeadershipEfficiency(rules)) validateResolvedCapabilityRules(rules);
 	if(!usesLegacyLeadership(rules))
 		return 0;
-	require(rules["rulesetVersion"].Integer() >= 2, "per-slot Leadership requires ruleset v2+");
-	require(level >= 1, "hero level");
+	requireCapabilityRule(rules["rulesetVersion"].Integer() >= 2, "per-slot Leadership requires ruleset v2+");
+	requireCapabilityRule(level >= 1, "hero level");
 	const int64_t unscaled = static_cast<int64_t>(rules["profile"]["base"].Integer())
 		+ static_cast<int64_t>(rules["profile"]["perLevel"].Integer()) * (level - 1);
 	const int64_t scaled = unscaled * rules["leadership"]["globalScalePercent"].Integer() / 100;
@@ -64,7 +64,7 @@ int capabilityLeadershipPerLevel(const JsonNode & rules)
 	if(!usesLeadershipEfficiency(rules)) validateResolvedCapabilityRules(rules);
 	if(!usesLegacyLeadership(rules))
 		return 0;
-	require(rules["rulesetVersion"].Integer() >= 2, "per-slot Leadership requires ruleset v2+");
+	requireCapabilityRule(rules["rulesetVersion"].Integer() >= 2, "per-slot Leadership requires ruleset v2+");
 	const int64_t scaled = static_cast<int64_t>(rules["profile"]["perLevel"].Integer())
 		* rules["leadership"]["globalScalePercent"].Integer() / 100;
 	return static_cast<int>(std::min<int64_t>(scaled, std::numeric_limits<int>::max()));
@@ -89,11 +89,11 @@ int capabilityCreatureLeadershipRequirement(const JsonNode & rules, CreatureID c
 		return 0;
 	const auto & requirements = rules["leadership"]["creatureRequirements"];
 	for(const auto & [key, value] : requirements.Struct())
-		if(resolveCreature(key) == creature.getNum())
+		if(resolveCapabilityCreature(key) == creature.getNum())
 			return value.Integer();
 	for(const auto & [key, value] : requirements.Struct())
 	{
-		const auto * base = CreatureID(resolveCreature(key)).toCreature();
+		const auto * base = CreatureID(resolveCapabilityCreature(key)).toCreature();
 		if(base && vstd::contains(base->upgrades, creature))
 		{
 			const int64_t numerator = static_cast<int64_t>(value.Integer())

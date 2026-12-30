@@ -52,7 +52,8 @@ Policy readPolicy(const JsonNode & row)
 
 void validateLeadershipFields(const JsonNode & row)
 {
-	using namespace newHorizonsHeroes::detail;
+	using newHorizonsHeroes::detail::integer;
+	using newHorizonsHeroes::detail::require;
 	if(row["version"].Integer() == 3)
 	{
 		require(!row.Struct().contains("skeletonLeadershipReductionPercent")
@@ -76,7 +77,9 @@ std::optional<Policy> policy(const JsonNode & capturedPerkRules)
 	if(!capturedPerkRules.isStruct() || !capturedPerkRules.Struct().contains(POLICY_KEY))
 		return std::nullopt;
 
-	using namespace newHorizonsHeroes::detail;
+	using newHorizonsHeroes::detail::fields;
+	using newHorizonsHeroes::detail::integer;
+	using newHorizonsHeroes::detail::require;
 	const auto & row = capturedPerkRules[POLICY_KEY];
 	fields(row, {"version", "skeletonLeadershipReductionPercent",
 		"lordOfTheDeadLeadershipReductionPercent", "deathMarchSpeed",

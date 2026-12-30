@@ -35,7 +35,7 @@ const CastleAdventureSpecialties * capturedRules(const CGHeroInstance & hero)
 	return rules ? &*rules : nullptr;
 }
 
-int heroLevel(const CGHeroInstance & hero)
+int castleAdventureHeroLevel(const CGHeroInstance & hero)
 {
 	return static_cast<int>(hero.level);
 }
@@ -119,7 +119,7 @@ int forcedMarchMovementPercent(const CGHeroInstance & hero, int turn)
 	if(!rules || !rules->forcedMarchMovementPercent || !hero.cb || !castleAdventureIsHero(hero, SYLVIA))
 		return 0;
 	const auto day = hero.cb->getCalendar(hero.cb->getCalendar().getCurrentDay() + std::max(0, turn));
-	return day.getDayOfWeek() == 1 ? rules->forcedMarchMovementPercent->at(heroLevel(hero)) : 0;
+	return day.getDayOfWeek() == 1 ? rules->forcedMarchMovementPercent->at(castleAdventureHeroLevel(hero)) : 0;
 }
 
 bool isForcedMarchMoralePenalty(const Bonus & bonus)
@@ -148,7 +148,7 @@ int wellConnectedDiscountPermille(const CGHeroInstance * buyer)
 		return 0;
 	const auto * rules = capturedRules(*buyer);
 	return rules && rules->wellConnectedDiscountPermille && castleAdventureIsHero(*buyer, HAART)
-		? rules->wellConnectedDiscountPermille->at(heroLevel(*buyer)) : 0;
+		? rules->wellConnectedDiscountPermille->at(castleAdventureHeroLevel(*buyer)) : 0;
 }
 
 int wellConnectedCombinedCapPercent(const CGHeroInstance * buyer)
@@ -160,7 +160,7 @@ int wellConnectedCombinedCapPercent(const CGHeroInstance * buyer)
 int almsOfTheFaithfulPercent(const CGHeroInstance & hero)
 {
 	const auto * rules = capturedRules(hero);
-	return rules && rules->almsDonationPercent && castleAdventureIsHero(hero, CAITLIN) ? rules->almsDonationPercent->at(heroLevel(hero)) : 0;
+	return rules && rules->almsDonationPercent && castleAdventureIsHero(hero, CAITLIN) ? rules->almsDonationPercent->at(castleAdventureHeroLevel(hero)) : 0;
 }
 
 int almsOfTheFaithfulDonation(const CGHeroInstance & hero, int declinedGold)
@@ -186,7 +186,7 @@ bool resolveCastleAdventurePresentation(const CHero & hero, const JsonNode & dev
 	if(!rules)
 		return false;
 	const auto current = [capturedHero](const LevelScaledValue & value)
-	{ return value.at(capturedHero ? heroLevel(*capturedHero) : 1); };
+	{ return value.at(capturedHero ? castleAdventureHeroLevel(*capturedHero) : 1); };
 	if(key == SYLVIA && rules->forcedMarchMovementPercent)
 	{
 		const auto & value = *rules->forcedMarchMovementPercent;

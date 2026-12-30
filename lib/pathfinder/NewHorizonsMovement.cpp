@@ -22,7 +22,9 @@ void validateDailyMovementRules(const JsonNode & development)
 {
 	if(!development.isStruct() || !development.Struct().contains("dailyMovement"))
 		return;
-	using namespace newHorizonsHeroes::detail;
+	using newHorizonsHeroes::detail::fields;
+	using newHorizonsHeroes::detail::integer;
+	using newHorizonsHeroes::detail::require;
 	const auto & policy = development["dailyMovement"];
 	fields(policy, {"version", "pointsPerLevel"});
 	require(integer(policy["version"], 1, 1), "daily Movement version");
@@ -61,7 +63,7 @@ int ceilRational(const int64_t numerator, const int64_t denominator)
 	return static_cast<int>(std::min<int64_t>(value, std::numeric_limits<int>::max()));
 }
 
-int64_t saturatingAdd(const int64_t lhs, const int64_t rhs)
+int64_t movementSaturatingAdd(const int64_t lhs, const int64_t rhs)
 {
 	if(rhs > 0 && lhs > std::numeric_limits<int64_t>::max() - rhs)
 		return std::numeric_limits<int64_t>::max();
@@ -70,7 +72,7 @@ int64_t saturatingAdd(const int64_t lhs, const int64_t rhs)
 	return lhs + rhs;
 }
 
-int64_t saturatingMultiply(const int64_t lhs, const int64_t rhs)
+int64_t movementSaturatingMultiply(const int64_t lhs, const int64_t rhs)
 {
 	if(lhs == 0 || rhs == 0)
 		return 0;
@@ -98,8 +100,8 @@ int64_t saturatingMultiply(const int64_t lhs, const int64_t rhs)
 
 int64_t applyPercentageRoundDown(const int64_t base, const int64_t percentage)
 {
-	const int64_t factor = saturatingAdd(100, percentage);
-	return saturatingMultiply(base, factor) / 100;
+	const int64_t factor = movementSaturatingAdd(100, percentage);
+	return movementSaturatingMultiply(base, factor) / 100;
 }
 }
 
@@ -117,7 +119,7 @@ int maximumDailyMovement(const int64_t baseValue, const int64_t percentageToBase
 	// movement pool is produced.  Percentages below -100 naturally floor a
 	// positive base at zero; there is no arbitrary authoring-range rejection.
 	int64_t total = applyPercentageRoundDown(baseValue, percentageToBase);
-	total = saturatingAdd(total, additive);
+	total = movementSaturatingAdd(total, additive);
 	total = applyPercentageRoundDown(total, percentageToAll);
 	return static_cast<int>(std::clamp<int64_t>(total, 0, std::numeric_limits<int>::max()));
 }

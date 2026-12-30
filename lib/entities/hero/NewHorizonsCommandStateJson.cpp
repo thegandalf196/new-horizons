@@ -9,13 +9,13 @@ namespace newHorizonsHeroes
 {
 namespace
 {
-int64_t integer(const JsonNode & node, int64_t minimum, int64_t maximum)
+int64_t commandStateInteger(const JsonNode & node, int64_t minimum, int64_t maximum)
 {
 	if(node.getType() != JsonNode::JsonType::DATA_INTEGER || node.Integer() < minimum || node.Integer() > maximum)
 		throw std::runtime_error("Invalid Command acquisition JSON integer");
 	return node.Integer();
 }
-void fields(const JsonNode & node, std::initializer_list<std::string_view> keys)
+void commandStateFields(const JsonNode & node, std::initializer_list<std::string_view> keys)
 {
 	if(!node.isStruct() || node.Struct().size() != keys.size())
 		throw std::runtime_error("Invalid Command acquisition JSON fields");
@@ -58,20 +58,20 @@ CommandState CommandState::fromJson(const JsonNode & node, const std::optional<C
 			throw std::runtime_error("Captured army Command hero is missing acquisition history");
 		return result;
 	}
-	fields(node, {"version", "highestCommand", "lastCaptureLevel", "awards"});
-	integer(node["version"], 1, 1);
-	result.highestCommand = integer(node["highestCommand"], 0, std::numeric_limits<int64_t>::max());
-	result.lastCaptureLevel = static_cast<uint32_t>(integer(node["lastCaptureLevel"], 0, std::numeric_limits<uint32_t>::max()));
+	commandStateFields(node, {"version", "highestCommand", "lastCaptureLevel", "awards"});
+	commandStateInteger(node["version"], 1, 1);
+	result.highestCommand = commandStateInteger(node["highestCommand"], 0, std::numeric_limits<int64_t>::max());
+	result.lastCaptureLevel = static_cast<uint32_t>(commandStateInteger(node["lastCaptureLevel"], 0, std::numeric_limits<uint32_t>::max()));
 	if(!node["awards"].isVector())
 		throw std::runtime_error("Command acquisition JSON awards must be an array");
 	for(const auto & row : node["awards"].Vector())
 	{
-		fields(row, {"milestone", "recipient", "acquisitionLevel", "enhancement", "contribution"});
+		commandStateFields(row, {"milestone", "recipient", "acquisitionLevel", "enhancement", "contribution"});
 		CommandEnhancementAward award;
-		award.milestone = integer(row["milestone"], 6, std::numeric_limits<int64_t>::max());
-		award.recipient = static_cast<CommandRecipient>(integer(row["recipient"], 0, 4));
-		award.acquisitionLevel = static_cast<uint32_t>(integer(row["acquisitionLevel"], 1, std::numeric_limits<uint32_t>::max()));
-		award.contribution = integer(row["contribution"], 0, std::numeric_limits<int64_t>::max());
+		award.milestone = commandStateInteger(row["milestone"], 6, std::numeric_limits<int64_t>::max());
+		award.recipient = static_cast<CommandRecipient>(commandStateInteger(row["recipient"], 0, 4));
+		award.acquisitionLevel = static_cast<uint32_t>(commandStateInteger(row["acquisitionLevel"], 1, std::numeric_limits<uint32_t>::max()));
+		award.contribution = commandStateInteger(row["contribution"], 0, std::numeric_limits<int64_t>::max());
 		if(!row["enhancement"].isNull())
 		{
 			if(!row["enhancement"].isString())

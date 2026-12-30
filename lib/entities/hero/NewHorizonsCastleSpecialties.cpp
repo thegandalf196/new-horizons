@@ -29,7 +29,7 @@ constexpr auto ADELAIDE = "core:adelaide";
 constexpr auto SANYA = "core:sanya";
 constexpr auto LOYNIS = "core:loynis";
 
-bool isHero(const CGHeroInstance * hero, const char * key)
+bool isCastleHero(const CGHeroInstance * hero, const char * key)
 {
 	return hero && hero->getHeroType() && hero->getHeroType()->getJsonKey() == key;
 }
@@ -39,7 +39,7 @@ int heroLevel(const CGHeroInstance * hero)
 	return hero ? std::max(1, static_cast<int>(hero->level)) : 1;
 }
 
-int integer(const JsonNode & row, const char * key)
+int castleRowInteger(const JsonNode & row, const char * key)
 {
 	return static_cast<int>(row[key].Integer());
 }
@@ -53,9 +53,9 @@ void requirePercent(const JsonNode & row, const char * key, int maximum, const s
 LevelPercent percentRow(const JsonNode & row, const char * base, const char * perLevel, const char * maximum)
 {
 	LevelPercent result;
-	result.basePermille = base ? integer(row, base) * 10 : 0;
-	result.permillePerLevel = integer(row, perLevel) * 10;
-	result.maximumPermille = integer(row, maximum) * 10;
+	result.basePermille = base ? castleRowInteger(row, base) * 10 : 0;
+	result.permillePerLevel = castleRowInteger(row, perLevel) * 10;
+	result.maximumPermille = castleRowInteger(row, maximum) * 10;
 	return result;
 }
 
@@ -77,7 +77,7 @@ const std::optional<T> & ruleFor(const CGHeroInstance * hero, const char * key,
 	std::optional<T> CastleSpecialtyRules::*member)
 {
 	static const std::optional<T> none;
-	if(!isHero(hero, key))
+	if(!isCastleHero(hero, key))
 		return none;
 	const auto * rules = compiled(hero);
 	return rules ? rules->castleSpecialties.*member : none;
@@ -179,19 +179,19 @@ CastleSpecialtyRules castleSpecialtyRules(const JsonNode & development)
 	if(const auto * row = castleRow(development, "sermon"))
 		result.sermon = percentRow(*row, nullptr, "potencyPercentPerLevel", "maximumPotencyPercent");
 	if(const auto * row = castleRow(development, "pariah"))
-		result.pariah = PariahRules{integer(*row, "morale"),
+		result.pariah = PariahRules{castleRowInteger(*row, "morale"),
 			percentRow(*row, "shadowPowerPercent", "shadowPowerPercentPerLevel", "maximumShadowPowerPercent")};
 	if(const auto * row = castleRow(development, "frostMantle"))
 		result.frostMantle = FrostMantleRules{
 			percentRow(*row, "returnedPercent", "returnedPercentPerLevel", "maximumReturnedPercent"),
-			integer(*row, "rounds"), integer(*row, "initiativePenaltyPercent"), integer(*row, "chillRounds")};
+			castleRowInteger(*row, "rounds"), castleRowInteger(*row, "initiativePenaltyPercent"), castleRowInteger(*row, "chillRounds")};
 	if(const auto * row = castleRow(development, "quickStudy"))
 	{
 		QuickStudyRules study;
-		study.spellPower.basePermille = integer(*row, "spellPowerPercent") * 10;
-		study.spellPower.permillePerLevel = integer(*row, "spellPowerPermillePerLevel");
-		study.spellPower.maximumPermille = integer(*row, "maximumSpellPowerPercent") * 10;
-		study.secondUseLevel = integer(*row, "secondUseLevel");
+		study.spellPower.basePermille = castleRowInteger(*row, "spellPowerPercent") * 10;
+		study.spellPower.permillePerLevel = castleRowInteger(*row, "spellPowerPermillePerLevel");
+		study.spellPower.maximumPermille = castleRowInteger(*row, "maximumSpellPowerPercent") * 10;
+		study.secondUseLevel = castleRowInteger(*row, "secondUseLevel");
 		result.quickStudy = study;
 	}
 	return result;

@@ -32,9 +32,7 @@ struct PreparedCaravanUpdate::Data
 
 namespace
 {
-using namespace caravans;
-
-void require(bool condition, const char * message)
+void requireCaravan(bool condition, const char * message)
 {
 	if(!condition)
 		throw std::runtime_error(message);
@@ -45,45 +43,45 @@ CGTownInstance * townAt(CGameState & gs, ObjectInstanceID id)
 	return dynamic_cast<CGTownInstance *>(gs.getObjInstance(id));
 }
 
-CGTownInstance * destination(CGameState & gs, const Journey & journey)
+CGTownInstance * destination(CGameState & gs, const caravans::Journey & journey)
 {
 	auto * town = townAt(gs, journey.destination);
-	require(isFriendlyTown(gs, journey.owner, town) && town->getOwner() == journey.destinationOwner,
+	requireCaravan(caravans::isFriendlyTown(gs, journey.owner, town) && town->getOwner() == journey.destinationOwner,
 		"Ineligible caravan destination");
 	return town;
 }
 
-void validateJourney(const CGameState & gs, const Journey & journey)
+void validateJourney(const CGameState & gs, const caravans::Journey & journey)
 {
-	require(journey.id != 0 && gs.players.contains(journey.owner) && journey.owner.isValidPlayer()
+	requireCaravan(journey.id != 0 && gs.players.contains(journey.owner) && journey.owner.isValidPlayer()
 		&& journey.destinationOwner.isValidPlayer() && gs.isInTheMap(journey.position)
 		&& journey.origin != ObjectInstanceID::NONE && journey.destination != ObjectInstanceID::NONE
-		&& journey.status <= Status::AwaitingGarrisonSpace && journey.remainingDays >= -1
+		&& journey.status <= caravans::Status::AwaitingGarrisonSpace && journey.remainingDays >= -1
 		&& journey.revision > 0 && journey.revision < std::numeric_limits<uint64_t>::max()
-		&& validGovernorJourney(journey),
+		&& caravans::validGovernorJourney(journey),
 		"Invalid caravan journey");
 }
 
-std::map<uint32_t, Caravan> stageDispatch(CGameState & gs, const CaravanUpdate & pack,
-	GovernorDispatchState & reservations)
+std::map<uint32_t, caravans::Caravan> stageDispatch(CGameState & gs, const CaravanUpdate & pack,
+	caravans::GovernorDispatchState & reservations)
 {
-	std::map<uint32_t, Caravan> staged;
+	std::map<uint32_t, caravans::Caravan> staged;
 	const auto & first = pack.journeys.front();
 	uint32_t next = gs.nextCaravanId;
 	for(const auto & journey : pack.journeys)
 	{
 		const auto * origin = gs.getObjInstance(journey.origin);
-		require(journey.owner == first.owner && journey.destination == first.destination
+		requireCaravan(journey.owner == first.owner && journey.destination == first.destination
 			&& journey.id == next && next != std::numeric_limits<uint32_t>::max()
 			&& !gs.caravans.contains(next) && origin && origin->getOwner() == journey.owner
 			&& journey.position == origin->visitablePos() && journey.travelled == 0
-			&& journey.status == Status::Travelling && journey.remainingDays >= 0 && journey.revision == 1,
+			&& journey.status == caravans::Status::Travelling && journey.remainingDays >= 0 && journey.revision == 1,
 			"Stale or invalid caravan dispatch");
 		destination(gs, journey);
 		auto expected = journey;
-		reserveGovernorDispatch(gs, expected, reservations);
-		require(expected == journey, "Caravan Governor support disagrees with its dispatch reservation");
-		static_cast<Journey &>(staged.try_emplace(next++).first->second) = journey;
+		caravans::reserveGovernorDispatch(gs, expected, reservations);
+		requireCaravan(expected == journey, "Caravan Governor support disagrees with its dispatch reservation");
+		static_cast<caravans::Journey &>(staged.try_emplace(next++).first->second) = journey;
 	}
 	return staged;
 }
@@ -91,9 +89,9 @@ std::map<uint32_t, Caravan> stageDispatch(CGameState & gs, const CaravanUpdate &
 void prepareRecruit(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate::Data & data)
 {
 	auto staged = stageDispatch(gs, pack, data.governorDispatches);
-	std::map<ObjectInstanceID, Caravan *> origins;
+	std::map<ObjectInstanceID, caravans::Caravan *> origins;
 	for(auto & [id, caravan] : staged)
-		require(origins.emplace(caravan.origin, &caravan).second, "Duplicate caravan dwelling");
+		requireCaravan(origins.emplace(caravan.origin, &caravan).second, "Duplicate caravan dwelling");
 
 	auto & player = gs.players.at(pack.journeys.front().owner);
 	auto resources = player.resources;
@@ -103,26 +101,26 @@ void prepareRecruit(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate
 	{
 		auto * dwelling = dynamic_cast<CGDwelling *>(gs.getObjInstance(order.dwelling));
 		const auto * creature = order.creature.toCreature();
-		require(isExternalDwelling(dwelling) && origins.contains(order.dwelling)
+		requireCaravan(caravans::isExternalDwelling(dwelling) && origins.contains(order.dwelling)
 			&& order.count > 0 && order.row >= 0 && creature && creature->warMachine == ArtifactID::NONE
 			&& seen.emplace(order.dwelling, order.row, order.creature).second,
 			"Invalid caravan dwelling purchase");
 		const auto offer = townRecruitmentOffers::query(*dwelling, order.row, pack.journeys.front().owner);
-		require(offer && vstd::contains(offer->choices, order.creature), "Invalid caravan dwelling offer");
+		requireCaravan(offer && vstd::contains(offer->choices, order.creature), "Invalid caravan dwelling offer");
 		auto & stock = updatedStock.try_emplace({dwelling, order.row}, offer->available).first->second;
-		require(static_cast<uint32_t>(order.count) <= stock
+		requireCaravan(static_cast<uint32_t>(order.count) <= stock
 			&& dwelling->getRecruitmentAmount(order.creature, resources, order.count) >= order.count,
 			"Unaffordable caravan dwelling purchase or insufficient stock");
 		const auto cost = dwelling->getTotalRecruitmentCost(order.creature, order.count);
-		require(std::none_of(cost.begin(), cost.end(), [](auto value) { return value < 0; }) && resources.canAfford(cost),
+		requireCaravan(std::none_of(cost.begin(), cost.end(), [](auto value) { return value < 0; }) && resources.canAfford(cost),
 			"Invalid caravan purchase cost");
 		resources -= cost;
 		stock -= order.count;
 		origins.at(order.dwelling)->cargo.push_back(std::make_unique<CStackInstance>(&gs, order.creature, order.count));
 	}
-	require(player.resources - resources == pack.cost, "Caravan purchase payment disagrees with its orders");
+	requireCaravan(player.resources - resources == pack.cost, "Caravan purchase payment disagrees with its orders");
 	for(const auto & [id, caravan] : staged)
-		require(!caravan.cargo.empty(), "Empty dwelling caravan");
+		requireCaravan(!caravan.cargo.empty(), "Empty dwelling caravan");
 
 	data.stock = std::move(updatedStock);
 	data.resources = std::move(resources);
@@ -131,30 +129,30 @@ void prepareRecruit(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate
 
 void prepareTransfer(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate::Data & data)
 {
-	require(pack.journeys.size() == 1 && !pack.transfers.empty(), "Invalid town caravan transfer");
+	requireCaravan(pack.journeys.size() == 1 && !pack.transfers.empty(), "Invalid town caravan transfer");
 	auto staged = stageDispatch(gs, pack, data.governorDispatches);
 	auto & caravan = staged.begin()->second;
 	auto * origin = townAt(gs, caravan.origin);
-	require(origin && caravan.origin != caravan.destination && isTownGarrisonAvailable(*origin), "Invalid town caravan origin");
+	requireCaravan(origin && caravan.origin != caravan.destination && caravans::isTownGarrisonAvailable(*origin), "Invalid town caravan origin");
 	std::set<SlotID> seen;
 	int emptied = 0;
 	for(const auto & order : pack.transfers)
 	{
 		const auto * stack = origin->getStackPtr(order.slot);
-		require(order.slot.validSlot() && seen.insert(order.slot).second && stack
+		requireCaravan(order.slot.validSlot() && seen.insert(order.slot).second && stack
 			&& stack->getCreatureID() == order.creature && order.count > 0 && order.count <= stack->getCount(),
 			"Invalid caravan garrison selection");
 		emptied += (order.count == stack->getCount());
 	}
-	require(!origin->needsLastStack() || emptied < origin->stacksCount(), "Town must keep its last stack");
+	requireCaravan(!origin->needsLastStack() || emptied < origin->stacksCount(), "Town must keep its last stack");
 	data.staged = std::move(staged);
 	data.army = caravans::PreparedCaravanArmy::prepareTransfer(*origin, data.staged.begin()->second, pack.transfers);
 }
 
-Caravan & existing(CGameState & gs, const Journey & journey)
+caravans::Caravan & existing(CGameState & gs, const caravans::Journey & journey)
 {
 	const auto found = gs.caravans.find(journey.id);
-	require(found != gs.caravans.end() && found->second.owner == journey.owner
+	requireCaravan(found != gs.caravans.end() && found->second.owner == journey.owner
 		&& found->second.origin == journey.origin && found->second.originName == journey.originName
 		&& found->second.travelled <= journey.travelled
 		&& found->second.governorSponsor == journey.governorSponsor
@@ -172,11 +170,11 @@ void prepareMovement(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdat
 	for(const auto & journey : staged)
 	{
 		const auto & caravan = existing(gs, journey);
-		require(seen.insert(journey.id).second, "Duplicate caravan update");
+		requireCaravan(seen.insert(journey.id).second, "Duplicate caravan update");
 		if(journey.destination != caravan.destination || journey.destinationOwner != caravan.destinationOwner)
-			require(journey.position == caravan.position && journey.travelled == caravan.travelled,
+			requireCaravan(journey.position == caravan.position && journey.travelled == caravan.travelled,
 				"Caravan redirection may not change position");
-		if(journey.status != Status::AwaitingRedirection)
+		if(journey.status != caravans::Status::AwaitingRedirection)
 			destination(gs, journey);
 	}
 	data.movement = std::move(staged);
@@ -184,13 +182,13 @@ void prepareMovement(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdat
 
 void prepareDelivery(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdate::Data & data)
 {
-	require(pack.journeys.size() == 1, "Invalid caravan delivery");
+	requireCaravan(pack.journeys.size() == 1, "Invalid caravan delivery");
 	const auto & journey = pack.journeys.front();
 	auto & caravan = existing(gs, journey);
 	auto * town = destination(gs, journey);
-	require(caravan.status != Status::AwaitingRedirection && caravan.destination == journey.destination
+	requireCaravan(caravan.status != caravans::Status::AwaitingRedirection && caravan.destination == journey.destination
 		&& caravan.destinationOwner == journey.destinationOwner && journey.position == town->visitablePos()
-		&& isTownGarrisonAvailable(*town) && pack.deliverySlots.size() == caravan.cargo.size(), "Invalid caravan arrival");
+		&& caravans::isTownGarrisonAvailable(*town) && pack.deliverySlots.size() == caravan.cargo.size(), "Invalid caravan arrival");
 
 	struct ProjectedStack
 	{
@@ -204,19 +202,19 @@ void prepareDelivery(CGameState & gs, CaravanUpdate & pack, PreparedCaravanUpdat
 	std::vector<size_t> order;
 	for(bool equippedFirst : {true, false})
 		for(size_t i = 0; i < caravan.cargo.size(); ++i)
-			if(requiresEmptySlot(*caravan.cargo[i]) == equippedFirst)
+			if(caravans::requiresEmptySlot(*caravan.cargo[i]) == equippedFirst)
 				order.push_back(i);
 	for(size_t i : order)
 	{
 		const auto slot = pack.deliverySlots[i];
 		const auto & stack = *caravan.cargo[i];
-		require(slot.validSlot(), "Invalid caravan delivery slot");
+		requireCaravan(slot.validSlot(), "Invalid caravan delivery slot");
 		auto [entry, inserted] = projected.try_emplace(slot,
 			ProjectedStack{stack.getCreatureID(), stack.getCount(), stack.getTrainingReceipt()});
 		if(!inserted)
 		{
 			auto & target = entry->second;
-			require(!requiresEmptySlot(stack) && target.creature == stack.getCreatureID()
+			requireCaravan(!caravans::requiresEmptySlot(stack) && target.creature == stack.getCreatureID()
 				&& target.count + stack.getCount() <= std::numeric_limits<int32_t>::max(),
 				"Caravan delivery cannot fit the destination garrison");
 			target.count += stack.getCount();
@@ -232,11 +230,11 @@ PreparedCaravanUpdate::PreparedCaravanUpdate(CGameState & state, const CaravanUp
 {
 	auto & gs = data->gs;
 	auto & pack = data->pack;
-	require(gs.getCaravanSettings().enabled && !pack.journeys.empty(), "Invalid or disabled caravan transaction");
+	requireCaravan(gs.getCaravanSettings().enabled && !pack.journeys.empty(), "Invalid or disabled caravan transaction");
 	for(const auto & journey : pack.journeys)
 		validateJourney(gs, journey);
 	const bool dispatch = pack.type == caravans::Update::Recruit || pack.type == caravans::Update::Transfer;
-	require(dispatch ? pack.previousJourneys.empty() : pack.previousJourneys.size() == pack.journeys.size(),
+	requireCaravan(dispatch ? pack.previousJourneys.empty() : pack.previousJourneys.size() == pack.journeys.size(),
 		"Missing caravan predecessor state");
 	if(!dispatch)
 		for(size_t index = 0; index < pack.journeys.size(); ++index)
@@ -244,11 +242,11 @@ PreparedCaravanUpdate::PreparedCaravanUpdate(CGameState & state, const CaravanUp
 			const auto & before = pack.previousJourneys[index];
 			const auto & after = pack.journeys[index];
 			const auto found = gs.caravans.find(after.id);
-			require(found != gs.caravans.end()
+			requireCaravan(found != gs.caravans.end()
 				&& before == static_cast<const caravans::Journey &>(found->second)
 				&& after.revision == before.revision + 1,
 				"Stale caravan predecessor state");
-			require(pack.type != caravans::Update::Move || before != after, "Empty caravan movement update");
+			requireCaravan(pack.type != caravans::Update::Move || before != after, "Empty caravan movement update");
 		}
 	if(recordReplay)
 	{
