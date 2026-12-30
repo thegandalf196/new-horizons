@@ -13,7 +13,7 @@ using detail::fields;
 using detail::integer;
 using detail::require;
 
-constexpr int MAXIMUM_FAITH_BONUS = 100;
+constexpr int MAXIMUM_FAITH_BONUS = 20;
 
 bool faithBonus(const JsonNode & value)
 {
