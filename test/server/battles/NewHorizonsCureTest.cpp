@@ -690,7 +690,7 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceCleansesFullHealthAndPreservesRe
 	EXPECT_FALSE(newHorizonsFrozen::canApply(*target, roundBefore));
 	EXPECT_TRUE(target->hasBonus(Selector::type()(BonusType::STACKS_SPEED)
 		.And(Selector::source(BonusSource::CREATURE_ABILITY, BonusSourceID(ice)))));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 2);
 	// Exercise the receiver, not only the read-only eligibility predicate: Cure
 	// must not permit another same-round receipt to re-freeze the recipient.
 	EXPECT_THROW(battle()->addUnitBonus(target->unitId(), {
@@ -983,7 +983,7 @@ TEST_F(NewHorizonsCureTest, V3PoisonUsesTheComposedSchoolAndSpellcraftCoefficien
 	EXPECT_TRUE(poisonEnemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(poison)))->empty());
 	EXPECT_EQ(poisonEnemy->getAvailableHealth(), healthBefore);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 7);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 4);
 }
 
 TEST_F(NewHorizonsCureTest, V3PoisonCastTicksOnThreeRealActivationsAndExpires)

@@ -206,7 +206,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, PyromancerDamageIsLatchedForLaterFireWall
 	ASSERT_NE(foe, nullptr);
 	const auto healthBefore = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
-	EXPECT_EQ(healthBefore - foe->getAvailableHealth(), 96)
+	EXPECT_EQ(healthBefore - foe->getAvailableHealth(), 92)
 		<< "The stored cast-time value must not receive Pyromancer again at the later trigger";
 }
 

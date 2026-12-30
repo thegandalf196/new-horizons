@@ -453,8 +453,8 @@ TEST_F(NewHorizonsStormOfDaggersTest, SavedSorceryRankScalesOnlySpellPowerTerm)
 
 	attackerSideHero->setSecSkillLevel(sorcery, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
-	spells::BattleCast half(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
-	EXPECT_EQ(spell.toSpell()->battleMechanics(&half)->getStormOfDaggersDamagePerTarget(1), 47);
+	spells::BattleCast onePoint(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+	EXPECT_EQ(spell.toSpell()->battleMechanics(&onePoint)->getStormOfDaggersDamagePerTarget(1), 75);
 }
 
 TEST_F(NewHorizonsStormOfDaggersTest, AuthoritativeCastDamagesEveryChosenEnemyWithPerTargetResistance)

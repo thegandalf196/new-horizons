@@ -133,10 +133,10 @@ TEST_F(NewTwoHandedItemsTest, HarvestCountsEveryStackOnce)
 	kill(mine, 100);
 	settle();
 	settle();
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), 16);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 13);
 	kill(second, 100);
 	settle();
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 16);
 }
 
 TEST_F(NewTwoHandedItemsTest, VigilRaisesTheLivingOnly)
@@ -222,12 +222,12 @@ TEST_F(NewTwoHandedItemsTest, ThinMoonShinesOnTheFirstSpell)
 {
 	wear("new-horizons:thinMoonStaff");
 	const auto power = [this] { return itemSpellRules::spellPowerRating(*attackerSideHero, *spell("core:magicArrow"), 50); };
-	EXPECT_EQ(power(), 70);
+	EXPECT_EQ(power(), 1060) << "a rating of 20 for each of 50 points and 3 of the staff";
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*attackerSideHero), 2500);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*defenderSideHero), 0);
 	battle()->getSide(BattleSide::ATTACKER).usedSpellsHistory.push_back(spell("core:magicArrow")->getId());
 	settle();
-	EXPECT_EQ(power(), 50);
+	EXPECT_EQ(power(), 1000);
 	EXPECT_EQ(itemSpellRules::firstSpellPenetration(*attackerSideHero), 0);
 }
 

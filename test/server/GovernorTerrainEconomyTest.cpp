@@ -195,12 +195,12 @@ TEST_F(GovernorTerrainEconomyTest, CisternRecoveryUsesSandAndOnlyFillsNormalMana
 	map()->getTile(position).terrainType = ETerrainId::SAND;
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);
 	ASSERT_NO_FATAL_FAILURE(camp(handler, position));
-	EXPECT_EQ(cisternManaRecovery(*governor), 10);
+	EXPECT_EQ(cisternManaRecovery(*governor), 5);
 	governor->setNormalSpellPoints(0);
 	const auto improved = newHorizonsHeroes::dailySpellPointRecovery(*governor, true);
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 0);
 	const auto ordinary = newHorizonsHeroes::dailySpellPointRecovery(*governor, true);
-	EXPECT_EQ(improved.normal, std::min(governor->manaLimit(), ordinary.normal + 10));
+	EXPECT_EQ(improved.normal, std::min(governor->manaLimit(), ordinary.normal + 5));
 	EXPECT_EQ(improved.bufferGain, ordinary.bufferGain);
 	const auto incompleteDawn = newHorizonsHeroes::dailySpellPointRecovery(*governor, false);
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);

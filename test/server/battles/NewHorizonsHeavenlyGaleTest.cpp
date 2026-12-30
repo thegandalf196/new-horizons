@@ -301,7 +301,7 @@ TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedBu
 		std::pair{towerBefore, galeTower}})
 	{
 		ASSERT_GT(before, 0);
-		EXPECT_NEAR(static_cast<double>(after), static_cast<double>(before) * 7000 / 10000, 1.0);
+		EXPECT_NEAR(static_cast<double>(after), static_cast<double>(before) * 6900 / 10000, 1.0); // 25% and 2% for each of 3 points
 	}
 	EXPECT_EQ(galeMelee, meleeBefore);
 	EXPECT_EQ(galeSpellLike, spellLikeBefore);

@@ -1228,8 +1228,8 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTar
 	action.spell = spell->getId();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 41);
-	EXPECT_EQ(adjacentBefore - adjacent->getAvailableHealth(), 41);
+	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 40);
+	EXPECT_EQ(adjacentBefore - adjacent->getAvailableHealth(), 40);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
 }
@@ -2414,7 +2414,7 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	const auto defenderBuffer = defenderSideHero->getBufferSpellPoints();
 	const auto defenderTemporary = battle()->getSide(BattleSide::DEFENDER).temporaryBufferRemaining;
 	const auto defenderLedger = battle()->getHeroActionAllowances(BattleSide::DEFENDER);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 4);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 2);
 	const auto casterLedger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	const auto round = battle()->battleGetRound();
 	ASSERT_EQ(casterLedger.remainingCounts(round).heroActions, 1u);

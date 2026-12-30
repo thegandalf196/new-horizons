@@ -223,11 +223,11 @@ TEST_F(NewBodyAndHeadItemsTest, CrownRaisesOneFallenUndeadStack)
 	EXPECT_FALSE(second->alive()) << "once in a battle";
 }
 
-TEST_F(NewBodyAndHeadItemsTest, LinenGivesTheLargerOfItsTwoAmounts)
+TEST_F(NewBodyAndHeadItemsTest, LinenRecoversFiveMoreMana)
 {
 	startGame();
 	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	const int before = attackerSideHero->manaRegain();
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("new-horizons:linenVestment")), ArtifactPosition::TORSO);
-	EXPECT_EQ(attackerSideHero->manaRegain(), std::max(before + 8, attackerSideHero->manaLimit() * 8 / 100));
+	EXPECT_EQ(attackerSideHero->manaRegain(), before + 5);
 }

@@ -100,16 +100,16 @@ TEST_F(AcademyAdventureSpecialtyTest, WellspringOfWealthPaysGoldFromHerManaInste
 {
 	ASSERT_NO_FATAL_FAILURE(startAcademy("core:aine"));
 	EXPECT_EQ(heroSpecialtyIncome(*specialist, EGameResID::GOLD), 0) << "The flat 350 Gold is retired";
-	setTestSpellPointTotal(specialist, 40);
-	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 40 * 1575 / 1000) << "x1.575 at level 1";
+	setTestSpellPointTotal(specialist, 30);
+	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 30 * 3150 / 1000) << "x3.15 at level 1";
 	const auto withMana = specialist->dailyIncome()[EGameResID::GOLD];
 	setTestSpellPointTotal(specialist, 0);
-	EXPECT_EQ(withMana - specialist->dailyIncome()[EGameResID::GOLD], 63) << "Her own income carries it; spent Mana is income lost";
+	EXPECT_EQ(withMana - specialist->dailyIncome()[EGameResID::GOLD], 94) << "Her own income carries it; spent Mana is income lost";
 	specialist->level = 20;
-	setTestSpellPointTotal(specialist, 40);
-	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 120) << "x3 from level 20";
+	setTestSpellPointTotal(specialist, 30);
+	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 180) << "x6 from level 20";
 	specialist->level = 30;
-	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 120);
+	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 180);
 	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*ordinary), 0);
 	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Wellspring of Wealth");
 }

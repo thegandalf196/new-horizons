@@ -544,14 +544,14 @@ TEST_F(NewHorizonsMassShadowTest, AcceptedMassCurseMatchesDetachedForecastAndKee
 
 TEST_F(NewHorizonsMassShadowTest, AcceptedMassSorrowMatchesDetachedForecastWithRankedPenaltyAndMalediction)
 {
-	prepareHero(true, MasteryLevel::EXPERT, 100, MasteryLevel::EXPERT);
+	prepareHero(true, MasteryLevel::EXPERT, 120, MasteryLevel::EXPERT);
 	prepareBattle();
 	const auto rules = battle()->getBattle()->getMagicRules();
 	const auto penalty = newHorizonsMagic::sorrowMoralePenalty(
-		rules, attackerSideHero, massSorrowSpell(), 100);
+		rules, attackerSideHero, massSorrowSpell(), 120);
 	ASSERT_TRUE(penalty.has_value());
 	EXPECT_EQ(*penalty, 3)
-		<< "Expert Shadow scales 100 Spell Power to 145 before floor(scaled power / 70)";
+		<< "Expert Shadow scales a rating of 120 to 174 before 1 + floor(scaled rating / 80)";
 	const auto duration = newHorizonsMagic::sorrowDurationRounds(
 		rules, attackerSideHero, massSorrowSpell());
 	ASSERT_TRUE(duration.has_value());

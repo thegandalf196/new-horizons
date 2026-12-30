@@ -260,7 +260,7 @@ TEST_F(NewHorizonsGlyphsOfFearTest, ActualBattleMoraleReceivesAuraAndNativeSiege
 	EXPECT_EQ(view.battleGetMorale(unit), unit->moraleValWithBonus(-1));
 	const auto & bonuses = fortress->getTown()->buildings.at(BuildingID::SPECIAL_3)->defendingHeroBonuses;
 	EXPECT_EQ(bonuses.valOfBonuses(Selector::typeSubtype(BonusType::PRIMARY_SKILL,
-		BonusSubtypeID(PrimarySkill::DEFENSE))), 20);
+		BonusSubtypeID(PrimarySkill::DEFENSE))), 3);
 }
 
 TEST_F(NewHorizonsGlyphsOfFearTest, CapturedLegacyAndReinitNeverAdoptCurrentAura)

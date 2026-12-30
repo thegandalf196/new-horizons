@@ -124,7 +124,7 @@ TEST_F(NewHorizonsSanctuaryTest, LoadedSanctuaryCastAppliesVisibleSpellSourcedMa
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(submit(sanctified, heroSpell(BattleSide::ATTACKER, sanctuary, second)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 5);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
 	EXPECT_TRUE(hasSanctuary(second));
 	const auto status = second->getBonuses(Selector::type()(BonusType::SANCTIFIED));
 	ASSERT_EQ(status->size(), 1u);

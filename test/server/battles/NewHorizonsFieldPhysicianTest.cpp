@@ -136,7 +136,7 @@ protected:
 	}
 	void castAndExpect(int64_t expected)
 	{
-		ASSERT_NO_FATAL_FAILURE(injure(patient, 120));
+		ASSERT_NO_FATAL_FAILURE(injure(patient, 140));
 		const auto health = patient->getAvailableHealth();
 		const auto count = patient->getCount();
 		spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::CURE).toSpell());

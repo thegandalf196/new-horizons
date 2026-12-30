@@ -60,7 +60,7 @@ protected:
 		const int commandId = SecondarySkill::decode(COMMAND_SKILL);
 		ASSERT_GE(commandId, 0);
 		const auto command = SecondarySkill(commandId);
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 95, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(command, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({COMMAND_SKILL, AGGRESSIVE_COMMANDER});
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(COMMAND_SKILL, AGGRESSIVE_COMMANDER));
@@ -112,9 +112,9 @@ TEST_F(NewHorizonsCombinedArmsTest, MeleeOnlyFocusFireUsesHalfOfTheOddFrozenBonu
 	const auto mark = battle()->battleGetFocusFireState(BattleSide::ATTACKER);
 	ASSERT_TRUE(mark);
 	ASSERT_EQ(mark->targetUnitId, target->unitId());
-	ASSERT_EQ(mark->rangedDamagePercent, 25);
+	ASSERT_EQ(mark->rangedDamagePercent, 35);
 	ASSERT_TRUE(std::binary_search(mark->recipientUnitIds.begin(), mark->recipientUnitIds.end(), melee->unitId()));
-	EXPECT_DOUBLE_EQ(heroCommands::combinedArmsFocusFirePercent(mark->rangedDamagePercent, *attackerSideHero), 12.5);
+	EXPECT_DOUBLE_EQ(heroCommands::combinedArmsFocusFirePercent(mark->rangedDamagePercent, *attackerSideHero), 17.5);
 
 	// Membership is frozen at issue: a later melee arrival cannot borrow the Order.
 	auto * lateMelee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(leftHex + 3), 100);
@@ -178,7 +178,7 @@ TEST_F(NewHorizonsCombinedArmsTest, FlankRangedDamageUsesOnlyHalfTheAttackTermAn
 
 	const auto & formula = battle()->getHeroCommandRules()["commands"]["flank"]["effects"]["meleeDamagePercent"];
 	const auto combinedArms = heroCommands::combinedArmsFlankPercent(formula, *attackerSideHero);
-	EXPECT_DOUBLE_EQ(combinedArms, 7.98); // 0.12 * 95 Attack * 140% efficiency / 2
+	EXPECT_DOUBLE_EQ(combinedArms, 0.84); // 0.12 * 10 Attack * 140% efficiency / 2
 	EXPECT_NE(combinedArms, heroCommands::coefficient(formula, *attackerSideHero) / 2.0);
 
 	const auto marked = battle()->calculateDmgRange(BattleAttackInfo(shooter, target, 0, true));

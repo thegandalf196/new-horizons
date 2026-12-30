@@ -197,7 +197,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedB
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
-	ASSERT_EQ(battle()->getMagicRules()["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 20);
+	ASSERT_EQ(battle()->getMagicRules()["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 40);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(holyWrath().toSpell()), 10);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast baseCast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());

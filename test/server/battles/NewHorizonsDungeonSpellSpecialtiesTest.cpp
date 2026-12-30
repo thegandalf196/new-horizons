@@ -175,13 +175,13 @@ TEST_F(DungeonSpellSpecialtiesTest, DeemerLearnsMeteorShowerAtTenAndSpellPolicyI
 TEST_F(DungeonSpellSpecialtiesTest, SephinrothThresholdPreservesHalfManaAndCombatCap)
 {
 	specialist("core:sephinroth", 2, false);
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 19), 0);
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 20), 1);
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 39), 2);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 9), 0);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 10), 1);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 20), 2);
 	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, std::numeric_limits<int64_t>::max()), 5);
 	attackerSideHero->level = 30;
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 49), 4);
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 50), 5);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 24), 4);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(attackerSideHero, 25), 5);
 }
 TEST_F(DungeonSpellSpecialtiesTest, MindtapRequiresKnownSpellAndUsesPaidCostWithoutChangingCaster)
 {

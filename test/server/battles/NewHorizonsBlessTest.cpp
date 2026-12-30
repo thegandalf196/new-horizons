@@ -12,6 +12,7 @@
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/entities/hero/CHero.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/BattleSpellMechanics.h"
@@ -190,6 +191,9 @@ TEST_F(NewHorizonsBlessTest, V3LightRanksUseTheSavedCoefficientAtTheirSpellPower
 	prepare(1, MasteryLevel::NONE);
 	const int64_t thresholdNumerator = static_cast<int64_t>(
 		newHorizonsMagic::BLESS_SPELL_POWER_DURATION_DIVISOR) * 100;
+	// Spell Power comes in whole points, so a threshold is crossed at the next point.
+	constexpr int point = heroAttributes::RATING_PER_POINT;
+	const auto crossingRating = [](int threshold) { return (threshold + point - 1) / point * point; };
 	const auto light = SecondarySkill(SecondarySkill::decode(lightMagicSkill));
 	for(const auto & [rank, coefficient] : ranks)
 	{
@@ -197,10 +201,10 @@ TEST_F(NewHorizonsBlessTest, V3LightRanksUseTheSavedCoefficientAtTheirSpellPower
 		const int threshold = static_cast<int>((thresholdNumerator + coefficient - 1) / coefficient);
 		EXPECT_EQ(newHorizonsMagic::spellPowerCoefficientPercent(
 			battle()->getMagicRules(), attackerSideHero, bless->getId()), coefficient);
-		setSpellPowerRating(attackerSideHero, threshold - 1);
+		setSpellPowerRating(attackerSideHero, crossingRating(threshold) - point);
 		EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_BASE_DURATION)
 			<< "rank " << static_cast<int>(rank) << " remains below its first duration threshold";
-		setSpellPowerRating(attackerSideHero, threshold);
+		setSpellPowerRating(attackerSideHero, crossingRating(threshold));
 		EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 1)
 			<< "rank " << static_cast<int>(rank) << " crosses its first duration threshold";
 	}
@@ -210,7 +214,7 @@ TEST_F(NewHorizonsBlessTest, V3LightRanksUseTheSavedCoefficientAtTheirSpellPower
 		battle()->getMagicRules(), attackerSideHero, bless->getId());
 	ASSERT_EQ(expertCoefficient, 145);
 	const int capThreshold = static_cast<int>((2 * thresholdNumerator + expertCoefficient - 1) / expertCoefficient);
-	setSpellPowerRating(attackerSideHero, capThreshold);
+	setSpellPowerRating(attackerSideHero, crossingRating(capThreshold));
 	EXPECT_EQ(ordinaryDuration(), newHorizonsMagic::BLESS_MAX_DURATION)
 		<< "school-scaled duration is still capped at four before bonuses";
 }

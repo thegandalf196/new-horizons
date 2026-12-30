@@ -698,6 +698,8 @@ TEST_F(NewHorizonsCorpsePreservationTest, DeathLordSpecialPoolExcludesDisintegra
 TEST_F(NewHorizonsCorpsePreservationTest, PartialResurrectionConsumesNewestMixedCasualtiesFirst)
 {
 	prepareBattle(false, 100);
+	// The fixed 100 Health alone restores fewer than Magic Arrow kills.
+	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(shoot(shooter, target));
 	ASSERT_EQ(battle()->getRound(), 1);
 	const int32_t physicalKills = target->getKilled();

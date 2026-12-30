@@ -350,7 +350,7 @@ TEST_F(NewHorizonsVengefulVinesTest, NatureRankScalesOnlyDamageAndTheFixedSpeedP
 	const auto movementBefore = enemy->getMovementRange();
 	const auto initiativeBefore = enemy->getInitiative();
 	ASSERT_TRUE(castVines());
-	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 179);
+	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 165);
 	EXPECT_EQ(enemy->getMovementRange(), movementBefore - 2)
 		<< "School rank and hero Spell Duration do not rewrite the fixed Speed penalty or duration.";
 	EXPECT_EQ(enemy->getInitiative(), initiativeBefore);

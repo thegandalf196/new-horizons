@@ -197,11 +197,11 @@ TEST_F(NewHorizonsGlyphsSiegeDefenseTest, BuiltGlyphsGrantTwentyDefenseOnlyToDef
 	ASSERT_NO_FATAL_FAILURE(startBattleAtTown(true));
 	ASSERT_EQ(battle()->getDefendedTown(), fortressTown);
 	ASSERT_EQ(battle()->getSideHero(BattleSide::DEFENDER), defenderSideHero);
-	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), defenderDefense + 20);
+	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), defenderDefense + 3);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), attackerDefense);
 	const auto granted = defendingHeroDefenseBonuses(*defenderSideHero, source);
 	ASSERT_EQ(granted.size(), 1u);
-	EXPECT_EQ(granted.front()->val, 20);
+	EXPECT_EQ(granted.front()->val, 3);
 	EXPECT_TRUE(Bonus::OneBattle(granted.front()));
 	EXPECT_TRUE(defendingHeroDefenseBonuses(*attackerSideHero, source).empty());
 

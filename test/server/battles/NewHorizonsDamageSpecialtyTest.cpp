@@ -149,7 +149,7 @@ protected:
 
 TEST(NewHorizonsDamageSpecialtyFormulaTest, BoostsOnlyTheSpellPowerComponentAndRoundsOnce)
 {
-	const newHorizonsMagic::DirectDamageFormula formula{20, 7};
+	const newHorizonsMagic::DirectDamageFormula formula{20, 14};
 	EXPECT_EQ(formula.evaluateBasisPoints(0, 4, 10000, 0, 15), 20)
 		<< "At zero Spell Power, the fixed base is unchanged";
 	EXPECT_EQ(formula.evaluateBasisPoints(1, 4, 10000, 0, 0), 21);
