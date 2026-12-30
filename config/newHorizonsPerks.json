@@ -1223,7 +1223,7 @@
 						"status": "active",
 						"description": "Friendly stacks benefiting from your Orders treat negative Morale as 0 until their Order benefit is spent or broken."
 					},
-					"details": "Friendly stacks benefiting from your hero's Orders treat negative Morale as 0. The protection ends as soon as that stack's Order benefit is spent or broken.\n\nFor example, it ends when a stack under Hold the Line moves, or when Second Wind's extra activation ends. An Order remaining on record until round end does not extend this protection."
+					"details": "Friendly stacks benefiting from your hero's Orders treat negative Morale as 0. The protection ends as soon as that stack's Order benefit is spent or broken.\n\nFor example, it ends when the round of Focus Fire is over, or when Second Wind's extra activation ends. An Order remaining on record until round end does not extend this protection."
 				},
 				{
 					"id": "new-horizons:command.crisisCommand",
