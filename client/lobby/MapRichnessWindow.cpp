@@ -6,6 +6,7 @@
 #include "../render/Colors.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/Images.h"
+#include "../widgets/MiscWidgets.h"
 #include "../widgets/TextControls.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
@@ -19,6 +20,18 @@ constexpr int ROW = 34;
 constexpr int FIRST_COLUMN = 160;
 constexpr int COLUMN = 84;
 constexpr int FOOTER = 44;
+
+/// Levels of the same rank stand in the same column. The column also numbers the button in its group, which keeps
+/// negative numbers for itself.
+int columnOf(rmg::RichnessLevel level)
+{
+	return static_cast<int>(level) - static_cast<int>(rmg::RichnessLevel::NONE);
+}
+
+rmg::RichnessLevel levelIn(int column)
+{
+	return static_cast<rmg::RichnessLevel>(column + static_cast<int>(rmg::RichnessLevel::NONE));
+}
 
 std::string richnessText(const std::string & key)
 {
@@ -72,23 +85,24 @@ void MapRichnessWindow::addRow(const rmg::MapRichness::Row & row, const rmg::Ric
 	const auto name = richnessText(row.name);
 	const auto help = "{" + name + "}\n\n" + richnessText(row.name + ".help");
 	labels.push_back(std::make_shared<CLabel>(MARGIN, y, FONT_SMALL, ETextAlignment::CENTERLEFT, Colors::YELLOW, name, FIRST_COLUMN - MARGIN - 6));
+	helps.push_back(std::make_shared<LRClickableAreaWText>(Rect(MARGIN, y - 16, FIRST_COLUMN - MARGIN - 6, 32), name, help));
 	auto group = std::make_shared<CToggleGroup>(nullptr);
 	for(const auto & [level, levelName] : row.levels)
 	{
-		const int column = static_cast<int>(level) - static_cast<int>(rmg::RichnessLevel::NONE);
+		const int column = columnOf(level);
 		const auto text = richnessText("level." + levelName);
 		auto button = std::make_shared<CToggleButton>(Point(FIRST_COLUMN + column * COLUMN, y - 16), AnimationPath::builtin("buttonBlue80"),
 			CButton::tooltip(name + ": " + text, help));
 		button->setTextOverlay(text, FONT_SMALL, Colors::WHITE);
 		button->block(!rules.allows(row.option, level));
-		group->addToggle(static_cast<int>(level), button);
+		group->addToggle(column, button);
 	}
-	group->addCallback([this, option = row.option](int level) { chosen.set(option, static_cast<rmg::RichnessLevel>(level)); });
+	group->addCallback([this, option = row.option](int column) { chosen.set(option, levelIn(column)); });
 	groups[row.option] = group;
 }
 
 void MapRichnessWindow::select(const rmg::MapRichness & richness)
 {
 	for(const auto & [option, group] : groups)
-		group->setSelected(static_cast<int>(richness.get(option)));
+		group->setSelected(columnOf(richness.get(option)));
 }

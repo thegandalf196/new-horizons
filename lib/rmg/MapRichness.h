@@ -13,7 +13,6 @@
 class CRmgTemplate;
 class JsonNode;
 class JsonSerializeFormat;
-enum class ETemplateZoneType;
 
 /// What the player wants more or less of on a random map. Every choice changes what the template asks for, never the
 /// layout of its zones. The normal level of every option leaves the template as it is.
@@ -69,12 +68,10 @@ public:
 
 	/// The zones of the template with the mines and the amount of treasure of these choices.
 	Zones zonesOf(const CRmgTemplate & source) const;
-	/// The mines of a start zone stand around its town instead of all over the zone.
-	bool gathersMines(ETemplateZoneType zone) const;
 	bool guardsMines() const;
 	/// The option that decides how often objects of this category are chosen as treasure, if any.
 	static std::optional<RichnessOption> optionOf(ObjectConfig::EObjectCategory category);
-	/// Percent of the usual chance that a treasure of this kind is chosen. 0 removes the kind.
+	/// How often a treasure is of this kind, in percent of the usual. Below 100 the place of the missing ones stays empty.
 	int chancePercent(RichnessOption option) const;
 
 	bool operator==(const MapRichness & other) const = default;

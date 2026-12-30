@@ -376,6 +376,28 @@ TEST_F(SealedLandsGeneratorTest, TheSameSeedMakesTheSameMap)
 	EXPECT_EQ(first.map->getProtectedAdventureMobilityTiles(), second.map->getProtectedAdventureMobilityTiles());
 }
 
+/// Kinds the player does not want leave their places empty. Before, a map without artifacts and banks had dozens of
+/// Black Markets instead.
+TEST_F(SealedLandsGeneratorTest, KindsSetToNoneAreMissingAndNothingTakesTheirPlace)
+{
+	rmg::MapRichness none;
+	for(const auto & row : rmg::MapRichness::rows())
+		if(row.levels.front().first == rmg::RichnessLevel::NONE)
+			none.set(row.option, rmg::RichnessLevel::NONE);
+	const auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_LARGE, 4711, none);
+	std::map<int, int> count;
+	for(const auto * object : made.map->getObjects())
+		++count[object->ID.getNum()];
+	for(const auto kind : {Obj::CREATURE_GENERATOR1, Obj::CREATURE_GENERATOR4, Obj::CREATURE_BANK, Obj::CRYPT, Obj::DRAGON_UTOPIA,
+		Obj::RANDOM_TREASURE_ART, Obj::RANDOM_MINOR_ART, Obj::RANDOM_MAJOR_ART, Obj::RANDOM_RELIC_ART, Obj::SPELL_SCROLL, Obj::PANDORAS_BOX,
+		Obj::SEER_HUT, Obj::ARENA, Obj::SCHOOL_OF_MAGIC, Obj::SCHOOL_OF_WAR, Obj::LEARNING_STONE, Obj::TREE_OF_KNOWLEDGE, Obj::WITCH_HUT,
+		Obj::SCHOLAR, Obj::TEMPLE, Obj::STABLES})
+		EXPECT_EQ(count[kind], 0) << "object kind " << kind;
+	EXPECT_LE(count[Obj::BLACK_MARKET], 8);
+	EXPECT_GT(count[Obj::TREASURE_CHEST], 20);
+	EXPECT_EQ(count[Obj::MINE], 14) << "mines of the template";
+}
+
 TEST_F(SealedLandsGeneratorTest, ASavedMapKeepsItsBorder)
 {
 	auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 7);

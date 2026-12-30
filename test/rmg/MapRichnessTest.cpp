@@ -140,7 +140,22 @@ TEST(MapRichness, ATemplateMayLimitTheLevelsAndSetItsOwn)
 	EXPECT_EQ(rmg::RichnessRules().usual(MapRichness::forTournament()), MapRichness::forTournament());
 }
 
-TEST(MapRichness, ChoicesSurviveSavesAndSettings)
+TEST(MapRichness, EveryLevelSurvivesASave)
+{
+	for(const auto & row : MapRichness::rows())
+		for(const auto & [level, name] : row.levels)
+		{
+			auto richness = with({{row.option, level}});
+			CMemorySerializer memory;
+			memory.oser & richness;
+			auto restored = MapRichness::forTournament();
+			memory.iser & restored;
+			EXPECT_EQ(restored, richness) << row.name << " " << name;
+		}
+}
+
+/// The options of a map look up templates and roads, so these need the original data.
+TEST_F(MapRichnessTemplateTest, ChoicesSurviveSavesAndSettings)
 {
 	const auto chosen = with({{RichnessOption::MINES, RichnessLevel::HIGHEST}, {RichnessOption::DWELLINGS, RichnessLevel::NONE},
 		{RichnessOption::CREATURE_BANKS, RichnessLevel::LOW}});
@@ -174,7 +189,7 @@ TEST(MapRichness, UnknownNamesInSettingsReadAsNormal)
 }
 
 /// The format before the option: a save of a map as the template wants it loads, any other is not written.
-TEST(MapRichness, OlderSavesReadAsNormal)
+TEST_F(MapRichnessTemplateTest, OlderSavesReadAsNormal)
 {
 	constexpr auto BEFORE = static_cast<ESerializationVersion>(static_cast<int32_t>(ESerializationVersion::NEW_HORIZONS_MAP_RICHNESS) - 1);
 	CMapGenOptions options;

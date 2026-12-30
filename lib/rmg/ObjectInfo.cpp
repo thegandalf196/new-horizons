@@ -36,6 +36,7 @@ ObjectInfo::ObjectInfo(const ObjectInfo & other)
 	secondaryID = other.secondaryID;
 	value = other.value;
 	probability = other.probability;
+	placedPercent = other.placedPercent;
 	maxPerZone = other.maxPerZone;
 	generateObject = other.generateObject;
 	destroyObject = other.destroyObject;
@@ -51,6 +52,7 @@ ObjectInfo & ObjectInfo::operator=(const ObjectInfo & other)
 	secondaryID = other.secondaryID;
 	value = other.value;
 	probability = other.probability;
+	placedPercent = other.placedPercent;
 	maxPerZone = other.maxPerZone;
 	generateObject = other.generateObject;
 	destroyObject = other.destroyObject;

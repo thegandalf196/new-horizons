@@ -503,8 +503,8 @@
 		{
 			"name": "buttonRichness",
 			"type": "button",
-			"position": {"x": 280, "y": 452},
-			"image": "settingsWindow/button100",
+			"position": {"x": 251, "y": 463},
+			"image": "GSPButton2Arrow",
 			"help": "vcmi.mapRichness.button",
 			"callback": "openRichness",
 			"items": [

@@ -7,6 +7,7 @@
 class CButton;
 class CLabel;
 class CToggleGroup;
+class LRClickableAreaWText;
 class FilledTexturePlayerColored;
 
 /// How rich a random map is: one row for each option of rmg::MapRichness, with the normal levels in one column.
@@ -18,6 +19,7 @@ class MapRichnessWindow final : public CWindowObject
 	rmg::MapRichness chosen;
 	std::shared_ptr<FilledTexturePlayerColored> backgroundTexture;
 	std::vector<std::shared_ptr<CLabel>> labels;
+	std::vector<std::shared_ptr<LRClickableAreaWText>> helps;
 	std::map<rmg::RichnessOption, std::shared_ptr<CToggleGroup>> groups;
 	std::shared_ptr<CButton> buttonDefault;
 	std::shared_ptr<CButton> buttonOk;

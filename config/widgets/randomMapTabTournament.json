@@ -321,12 +321,24 @@
 			"callback": "setMonsterStrength"
 		},
 		{
+			"name": "labelRichness",
+			"type": "label",
+			"font": "small",
+			"alignment": "left",
+			"color": "white",
+			"text": "vcmi.mapRichness.title",
+			"position": {
+				"x": 68,
+				"y": 331
+			}
+		},
+		{
 			"name": "buttonRichness",
 			"type": "button",
-			"image": "settingsWindow/button100",
+			"image": "GSPButton2Arrow",
 			"position": {
-				"x": 172,
-				"y": 330
+				"x": 251,
+				"y": 329
 			},
 			"help": "vcmi.mapRichness.button",
 			"callback": "openRichness",
@@ -346,18 +358,18 @@
 			"color": "blue",
 			"rect": {
 				"x": 64,
-				"y": 370,
+				"y": 351,
 				"w": 316,
-				"h": 150
+				"h": 168
 			}
 		},
 		{
 			"type": "boxWithNoBackground",
 			"rect": {
 				"x": 64,
-				"y": 370,
+				"y": 351,
 				"w": 316,
-				"h": 150
+				"h": 168
 			}
 		},
 		{
@@ -369,9 +381,9 @@
 			"text": "vcmi.tournament.sealedLands.about",
 			"rect": {
 				"x": 74,
-				"y": 377,
+				"y": 359,
 				"w": 298,
-				"h": 137
+				"h": 154
 			}
 		},
 		{

@@ -239,12 +239,6 @@ MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source) const
 	return result;
 }
 
-bool MapRichness::gathersMines(ETemplateZoneType zone) const
-{
-	return get(RichnessOption::MINES_NEAR_TOWN) == RichnessLevel::HIGH
-		&& (zone == ETemplateZoneType::PLAYER_START || zone == ETemplateZoneType::CPU_START);
-}
-
 bool MapRichness::guardsMines() const
 {
 	return get(RichnessOption::MINE_GUARDS) != RichnessLevel::NONE;

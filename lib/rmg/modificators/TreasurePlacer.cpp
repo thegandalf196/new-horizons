@@ -713,8 +713,9 @@ bool TreasurePlacer::isGuardNeededForTreasure(int value)
 	return zone.monsterStrength != EMonsterStrength::ZONE_NONE && value > minGuardedValue;
 }
 
-std::vector<ObjectInfo*> TreasurePlacer::prepareTreasurePile(const CTreasureInfo& treasureInfo)
+std::vector<ObjectInfo*> TreasurePlacer::prepareTreasurePile(const CTreasureInfo& treasureInfo, bool & leftOut)
 {
+	leftOut = false;
 	std::vector<ObjectInfo*> objectInfos;
 	int maxValue = treasureInfo.max;
 	int minValue = treasureInfo.min;
@@ -729,26 +730,33 @@ std::vector<ObjectInfo*> TreasurePlacer::prepareTreasurePile(const CTreasureInfo
 		auto * oi = getRandomObject(desiredValue, currentValue, !hasLargeObject);
 		if(!oi) //fail
 			break;
-		
-		bool visitableFromTop = true;
-		for(auto & t : oi->templates)
-			if(!t->isVisitableFromTop())
-				visitableFromTop = false;
-		
-		if(visitableFromTop)
+		// The player wants fewer of these. Its place stays empty but counts, so the other kinds keep their numbers.
+		if(oi->placedPercent < 100 && zone.getRand().nextInt(1, 100) > oi->placedPercent)
 		{
-			objectInfos.push_back(oi);
+			leftOut = true;
 		}
 		else
 		{
-			objectInfos.insert(objectInfos.begin(), oi); //large object shall at first place
-			hasLargeObject = true;
+			bool visitableFromTop = true;
+			for(auto & t : oi->templates)
+				if(!t->isVisitableFromTop())
+					visitableFromTop = false;
+
+			if(visitableFromTop)
+			{
+				objectInfos.push_back(oi);
+			}
+			else
+			{
+				objectInfos.insert(objectInfos.begin(), oi); //large object shall at first place
+				hasLargeObject = true;
+			}
+
+			//remove from possible objects
+			assert(oi->maxPerZone);
+			oi->maxPerZone--;
 		}
-		
-		//remove from possible objects
-		assert(oi->maxPerZone);
-		oi->maxPerZone--;
-		
+
 		currentValue += oi->value;
 
 		if (currentValue >= minValue)
@@ -996,7 +1004,13 @@ void TreasurePlacer::createTreasures(ObjectManager& manager)
 		size_t emergencyLoopFinish = 0;
 		while(treasures.size() < count && emergencyLoopFinish < count)
 		{
-			auto treasurePileInfos = prepareTreasurePile(*t);
+			bool leftOut = false;
+			auto treasurePileInfos = prepareTreasurePile(*t, leftOut);
+			if (treasurePileInfos.empty() && leftOut)
+			{
+				--count;
+				continue;
+			}
 			if (treasurePileInfos.empty())
 			{
 				emergencyLoopFinish++; //Exit potentially infinite loop for bad settings
@@ -1249,10 +1263,14 @@ void TreasurePlacer::ObjectPool::applyRichness(const rmg::MapRichness & richness
 		const auto option = trainsHeroes(id) ? std::optional(rmg::RichnessOption::TRAINING) : rmg::MapRichness::optionOf(getObjectCategory(id));
 		return option ? richness.chancePercent(*option) : 100;
 	};
-	vstd::erase_if(possibleObjects, [&](const ObjectInfo & object) { return percentFor(object) == 0; });
 	for(auto & object : possibleObjects)
-		if(const int percent = percentFor(object); percent != 100)
-			object.probability = static_cast<ui16>(std::clamp<int>(object.probability * percent / 100, std::min<int>(object.probability, 1), std::numeric_limits<ui16>::max()));
+	{
+		const int percent = percentFor(object);
+		if(percent > 100)
+			object.probability = static_cast<ui16>(std::min<int>(object.probability * percent / 100, std::numeric_limits<ui16>::max()));
+		else
+			object.placedPercent = static_cast<ui8>(percent);
+	}
 }
 
 std::vector<ObjectInfo> & TreasurePlacer::ObjectPool::getPossibleObjects()

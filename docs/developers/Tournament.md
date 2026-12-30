@@ -77,12 +77,14 @@ row, its texts under `vcmi.mapRichness` and one place in the generator that asks
 
 - **Mines** multiplies the mines of each zone. Gold grows only at the highest level.
 - **Mines near the town** moves one mine of each rare resource from the neighbouring zones into the start zone
-  and the nearest Gold mine into a neighbour, then places the mines of the start zone around the town. A mine
-  that several start zones could claim stays, and each of them gets one.
+  and the nearest Gold mine into a neighbour. A mine that several start zones could claim stays, and each of
+  them gets one. Inside the start zone the mines are spread as usual: packed around the town, they and their
+  guards would close it in.
 - **Mine guards** at None places mines without troops beside them. Guards between zones remain.
 - **Treasure** changes how many piles each zone gets, not what one is worth.
-- The other options change the chance of their kind when treasures are chosen (`optionOf()`,
-  `ObjectPool::applyRichness()`). An object the template bans stays banned. Taverns, Sanctuaries, markets and
+- The other options change how often a treasure is of their kind (`optionOf()`, `ObjectPool::applyRichness()`).
+  Many raises the chance that it is chosen. None and Few leave the place of a chosen one empty: if another
+  kind took it, a map without artifacts would fill up with Black Markets. An object the template bans stays banned. Taverns, Sanctuaries, markets and
   shrines belong to no option.
 
 A template may start from other levels and allow only some of them
