@@ -151,7 +151,9 @@ protected:
 	/// The damage of an obstacle of the attacker's side to the target that enters it.
 	int64_t obstacleDamage(SpellID left, const char * trigger, CObstacleInstance::EObstacleType type, const JsonNode & captured) const
 	{
-		SpellCreatedObstacle obstacle;
+		// The trigger casts only from an obstacle that lies on the field.
+		const auto placed = std::make_shared<SpellCreatedObstacle>();
+		auto & obstacle = *placed;
 		obstacle.obstacleType = type;
 		obstacle.ID = left.getNum();
 		obstacle.trigger = SpellID(SpellID::decode(trigger));
@@ -168,8 +170,11 @@ protected:
 		obstacle.hidden = false;
 		obstacle.capturedMdrPenetration = captured;
 		const auto state = target->acquireState();
+		battle()->obstacles.push_back(placed);
 		EXPECT_TRUE(obstacleTriggers::withCast(*battle(), *state, obstacle, [](spells::BattleCast &, const battle::Target &) {})) << trigger;
-		return obstacleTriggers::strike(*battle(), *state, obstacle);
+		const auto dealt = obstacleTriggers::strike(*battle(), *state, obstacle);
+		battle()->obstacles.pop_back();
+		return dealt;
 	}
 
 	void ground()

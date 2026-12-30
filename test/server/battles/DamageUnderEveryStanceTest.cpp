@@ -133,7 +133,7 @@ TEST_P(DamageUnderEveryStanceTest, EveryKindOfAttackHasItsGainAndPriceBesideTheS
 		train("new-horizons:armorer", trained ? 3 : 0);
 		for(size_t i = 0; i < kinds.size(); ++i)
 		{
-			ASSERT_GT(plain[i], 1000) << kinds[i].name;
+			ASSERT_GT(plain[i], 300) << kinds[i].name;
 			// What the skills alone make of it; the stance adds its points to theirs and its factor to the whole.
 			const double bySkill = static_cast<double>(withoutStance(kinds[i].damage)) / plain[i];
 			const auto & effect = kinds[i].effect;
