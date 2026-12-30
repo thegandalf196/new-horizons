@@ -116,6 +116,7 @@ inline constexpr std::string_view SPELLCRAFT_GRAND_FORMULA = "new-horizons:spell
 inline constexpr std::string_view SPELLCRAFT_COUNTERPRESSURE = "new-horizons:spellcraft.counterpressure";
 constexpr int SPELLCRAFT_COUNTERPRESSURE_BONUS_PERCENT = 20;
 inline constexpr std::string_view SPELLCRAFT_EMPOWER_SPELL = "new-horizons:spellcraft.empowerSpell";
+/// Written cost; the listedCostPercent of the rules scales it like the cost of a spell.
 constexpr int SPELLCRAFT_EMPOWER_MANA_THRESHOLD = 6;
 constexpr int SPELLCRAFT_EMPOWER_BONUS_PERCENT = 25;
 inline constexpr std::string_view NATURE_POISON_SPELL = "new-horizons:poison";
@@ -421,7 +422,13 @@ DLL_LINKAGE std::vector<SecondarySkill> spellSchoolSkills(const JsonNode & rules
 DLL_LINKAGE bool hasSchoolProficiency(const CGHeroInstance * hero, SpellID spell);
 DLL_LINKAGE std::vector<SpellSchool> spellSchools(const JsonNode & rules, SpellID spell);
 DLL_LINKAGE int spellLevel(const JsonNode & rules, SpellID spell);
+/// The listed Mana cost of a hero's spell before any discount: the written cost of a combat spell at the
+/// listedCostPercent of the rules, and that of an adventure spell as listedAdventureCost gives it.
 DLL_LINKAGE int spellCost(const JsonNode & rules, SpellID spell, int mastery);
+/// A written Mana cost at the listedCostPercent of the rules, rounded up. Rules without that setting keep the written cost.
+DLL_LINKAGE int scaledListedCost(const JsonNode & rules, int64_t writtenCost);
+/// The written cost of adventure movement magic. The percentage counts only with listedCostAppliesToAdventureSpells.
+DLL_LINKAGE int listedAdventureCost(const JsonNode & rules, int writtenCost);
 /// Applies canonical Wisdom to an ordinary spell's listed cost. Multipliers
 /// (for example a Mass variant) are applied before the percentage discount.
 DLL_LINKAGE int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int wisdomRank);

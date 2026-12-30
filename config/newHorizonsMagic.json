@@ -1,6 +1,8 @@
 {
 	"schemaVersion": 1,
 	"rulesetVersion": 3,
+	"listedCostPercent": 300,
+	"listedCostAppliesToAdventureSpells": false,
 	"pointBlankPreservesAdjacentExemption": true,
 	"heroLuck": {
 		"luckyDayChanceScalePercent": 100,

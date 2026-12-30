@@ -469,6 +469,7 @@ protected:
 		forceRealHeroScale = true;
 		usePerks = true;
 		authoredRules = savedV3Formula();
+		authoredRules.Struct().erase("listedCostPercent"); // The written costs are the costs here.
 		selectedSpellKey = "core:lightningBolt";
 		authoredRules["spells"][selectedSpellKey]["directDamage"]["base"].Integer() = 20;
 		authoredRules["spells"][selectedSpellKey]["directDamage"]["powerCoefficient"].Integer() = 20;
@@ -518,7 +519,7 @@ protected:
 		prepare();
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), expectedVersion);
-		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
+		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 
 		auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"),
 			BattleHex(rightHex - 1), 1000);
@@ -557,7 +558,7 @@ protected:
 		EXPECT_EQ(adjacent->getAvailableHealth(), adjacentHealthBefore);
 		EXPECT_EQ(target->getMovementRange(), movementBefore - (legacySlow ? 2u : 0u));
 		EXPECT_EQ(target->getInitiative(), initiativeBefore);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	}
 
 	void configure(spells::BattleCast & cast, std::optional<int64_t> value)
@@ -820,7 +821,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowUsesTheSamePredictionAndA
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(before - target->getAvailableHealth(), 194);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTenPointsOfHostileResistanceAndMatchesPrediction)
@@ -1148,7 +1149,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPower
 	selectedSpellKey = "core:lightningBolt";
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 	auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	const auto healthBefore = target->getAvailableHealth();
 	const auto adjacentBefore = adjacent->getAvailableHealth();
@@ -1161,7 +1162,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPower
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), 170);
 	EXPECT_EQ(adjacent->getAvailableHealth(), adjacentBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTargetAndAdjacentOnly)
@@ -1187,7 +1188,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTar
 	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 40);
 	EXPECT_EQ(adjacentBefore - adjacent->getAvailableHealth(), 40);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamagesOnlyTheSurroundingRing)
@@ -1227,7 +1228,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamages
 	for(size_t index = 0; index < ring.size(); ++index)
 		EXPECT_EQ(ringBefore[index] - ring[index]->getAvailableHealth(), expectedDamage) << "ring index " << index;
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 12);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCanonicalFormula)
@@ -1254,7 +1255,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCan
 	EXPECT_EQ(innerBefore - inner->getAvailableHealth(), 95);
 	EXPECT_EQ(outerBefore - outer->getAvailableHealth(), 95);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 7);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 21);
 }
 
 TEST_P(NewHorizonsControlledBlastDamageTest, AcceptedCenteredCastSpareOnlyItsFriendlyCenter)
@@ -1536,10 +1537,10 @@ protected:
 		action.side = BattleSide::ATTACKER;
 		action.spell = spell->getId();
 		action.aimToUnit(target);
-		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
+		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 		EXPECT_EQ(before - target->getAvailableHealth(), expectedDamage);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	}
 };
 
@@ -1629,10 +1630,10 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrow)
 	ASSERT_GE(wisdomId, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(wisdomId), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
-	// Magic Arrow is listed at two Mana. Expert Wisdom discounts it to 1.
-	ASSERT_EQ(attackerSideHero->getListedSpellCost(spell), 2);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 1);
-	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 1);
+	// Magic Arrow is listed at six Mana. Expert Wisdom discounts it to 4.
+	ASSERT_EQ(attackerSideHero->getListedSpellCost(spell), 6);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 4);
+	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 4);
 
 	const auto mana = attackerSideHero->getManaAvailable();
 	BattleAction action;
@@ -1641,7 +1642,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrow)
 	action.spell = spell->getId();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 1);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
 }
 
 
@@ -2249,7 +2250,7 @@ TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund
 	prepareLuckySpell();
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 2);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 6);
 	const auto beforeRandom = randomizerBytes();
 	auto invalid = spellAction();
 	invalid.setTarget(battle::Target{spells::Destination(BattleHex::INVALID)});
@@ -2328,7 +2329,7 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	const auto defenderBuffer = defenderSideHero->getBufferSpellPoints();
 	const auto defenderTemporary = battle()->getSide(BattleSide::DEFENDER).temporaryBufferRemaining;
 	const auto defenderLedger = battle()->getHeroActionAllowances(BattleSide::DEFENDER);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 2);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 6);
 	const auto casterLedger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	const auto round = battle()->battleGetRound();
 	ASSERT_EQ(casterLedger.remainingCounts(round).heroActions, 1u);
@@ -2379,7 +2380,7 @@ TEST_F(HeroLuckSpellTest, PaidRefundRestoresNormalBeforePermanentAndTemporaryBuf
 {
 	selectedSpellKey = "core:lightningBolt"; // one Mana from each of the three
 	prepareLuckySpell(1, 1, 1);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);

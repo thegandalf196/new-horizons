@@ -327,11 +327,11 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SandroPaidReanimateUsesCapturedH
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(spell, ally)));
 	EXPECT_EQ(ally->getAvailableHealth(), 4000 + heroPool);
 	EXPECT_EQ(passiveTarget->getAvailableHealth(), 4000);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 24);
 	passive.cast(gameHandler->spellcastEnvironment(), {spells::Destination(passiveTarget)});
 	EXPECT_EQ(passiveTarget->getAvailableHealth(), 4000 + passivePool);
 	EXPECT_EQ(ally->getAvailableHealth(), 4000 + heroPool);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 24);
 }
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SchoolIconsRequireTheirCapturedPolicy)

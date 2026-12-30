@@ -92,11 +92,11 @@ TEST_F(MagicArrowTwinArrowTest, CostsHalfOfIceBoltAndDealsThreeFifthsOfItsDamage
 		EXPECT_EQ(mechanics(SpellID::ICE_BOLT)->getEffectValue(), ice) << power;
 		EXPECT_EQ(mechanics(SpellID::LIGHTNING_BOLT)->getEffectValue(), lightning) << power;
 	}
-	ASSERT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::ICE_BOLT).toSpell(), attackerSideHero), 3);
+	ASSERT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::ICE_BOLT).toSpell(), attackerSideHero), 9);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto health = target->getAvailableHealth();
 	ASSERT_TRUE(shoot());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 2) << "one price";
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 6) << "one price";
 	EXPECT_EQ(health - target->getAvailableHealth(), 147);
 }
 
@@ -118,7 +118,7 @@ TEST_F(MagicArrowTwinArrowTest, IgnoresMagicResistanceButNoImmunityOrGrounding)
 	EXPECT_FALSE(mechanics()->isReceptive(nearest)) << "an immunity to the level of the spell holds";
 }
 
-TEST(MagicArrowRulesTest, TheRetiredOverchargeMarkerIsRefused)
+TEST_F(MagicArrowTwinArrowTest, TheRetiredOverchargeMarkerIsRefused)
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(rules));
@@ -147,7 +147,7 @@ TEST_F(MagicArrowTwinArrowTest, TheSecondArrowHitsTheNearestEnemyForHalfAndTheFo
 	EXPECT_EQ(count - nearest->getCount(), second->killed);
 	EXPECT_EQ(distant->getAvailableHealth(), away) << "no third arrow";
 	EXPECT_EQ(battle()->getCastSpells(ARROW_SIDE), castsBefore + 1) << "the second arrow is no cast";
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 2);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 6);
 }
 
 TEST_F(MagicArrowTwinArrowTest, WithoutThePerkOrAHeroesOwnCastThereIsNoSecondArrow)
@@ -252,4 +252,41 @@ TEST_F(MagicArrowTwinArrowTest, ASecondArrowThatKillsDoesNotSpillAndTheSpillGoes
 	EXPECT_FALSE(target->alive());
 	EXPECT_FALSE(nearest->alive());
 	EXPECT_EQ(away - distant->getAvailableHealth(), spill->damageIfLands) << "only the spill of the first arrow";
+}
+
+TEST(ListedSpellCostTest, ThePercentageScalesTheWrittenCostRoundedUp)
+{
+	JsonNode rules;
+	EXPECT_EQ(newHorizonsMagic::scaledListedCost(rules, 13), 13) << "rules without the setting keep the written cost";
+	rules["listedCostPercent"].Integer() = 300;
+	EXPECT_EQ(newHorizonsMagic::scaledListedCost(rules, 0), 0);
+	EXPECT_EQ(newHorizonsMagic::scaledListedCost(rules, 13), 39);
+	EXPECT_EQ(newHorizonsMagic::listedAdventureCost(rules, 25), 25);
+	rules["listedCostAppliesToAdventureSpells"].Bool() = true;
+	EXPECT_EQ(newHorizonsMagic::listedAdventureCost(rules, 25), 75);
+	rules["listedCostPercent"].Integer() = 150;
+	EXPECT_EQ(newHorizonsMagic::scaledListedCost(rules, 3), 5);
+}
+
+TEST_F(MagicArrowTwinArrowTest, SpellsCostThreeTimesTheWrittenManaBeforeWisdom)
+{
+	ASSERT_NO_FATAL_FAILURE(caster(false));
+	ASSERT_NO_FATAL_FAILURE(board());
+	const auto cost = [this](SpellID spell) { return battle()->battleGetSpellCost(spell.toSpell(), attackerSideHero); };
+	EXPECT_EQ(cost(SpellID::ICE_BOLT), 9);
+	EXPECT_EQ(cost(SpellID::ARMAGEDDON), 36);
+	EXPECT_EQ(attackerSideHero->getSpellCost(SpellID(SpellID::TOWN_PORTAL).toSpell()), 25) << "adventure spells keep the written cost";
+	const SecondarySkill wisdom(SecondarySkill::decode("new-horizons:wisdom"));
+	attackerSideHero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(cost(SpellID::ARMAGEDDON), 32) << "90% of 36, rounded; three times the discounted 12 would be 33";
+	attackerSideHero->setSecSkillLevel(wisdom, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
+
+	setTestSpellPointTotal(attackerSideHero, 8);
+	const auto health = target->getAvailableHealth();
+	EXPECT_FALSE(shoot(SpellID::ICE_BOLT)) << "8 Mana do not pay for 9";
+	EXPECT_EQ(target->getAvailableHealth(), health);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 8);
+	setTestSpellPointTotal(attackerSideHero, 9);
+	EXPECT_TRUE(shoot(SpellID::ICE_BOLT));
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
 }

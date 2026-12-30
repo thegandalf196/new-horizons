@@ -132,9 +132,9 @@ TEST_F(NewHorizonsRealityWarpTest, PaidRegisteredReciprocalBundlesPreserveStreng
 		ASSERT_EQ(item.reason, newHorizonsRealityWarp::StayReason::MOVED);
 	const auto mana = attackerSideHero->getManaAvailable();
 	EXPECT_EQ(spell().toSpell()->getLevel(), 4);
-	EXPECT_EQ(battle()->battleGetSpellCost(spell().toSpell(), attackerSideHero), 8);
+	EXPECT_EQ(battle()->battleGetSpellCost(spell().toSpell(), attackerSideHero), 24);
 	ASSERT_TRUE(cast(friendly, enemy));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 24);
 	ASSERT_NO_FATAL_FAILURE(expectCommitted(*planned.exchange, friendly, enemy));
 	EXPECT_FALSE(cast(friendly, enemy)) << "Accepted cast spends the hero action";
 }
@@ -190,7 +190,7 @@ TEST_F(NewHorizonsRealityWarpTest, RealityBreakerAllowsDistinctFriendlyPairAndSt
 	EXPECT_FALSE(cast(friendly, friendly));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	ASSERT_TRUE(cast(friendly, other));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 24);
 	ASSERT_NO_FATAL_FAILURE(expectCommitted(*planned.exchange, friendly, other));
 }
 

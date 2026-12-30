@@ -273,7 +273,7 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	auto * target = prepareBattleWithSpellFamiliarity(MasteryLevel::EXPERT);
 	ASSERT_NE(target, nullptr);
 	const auto * magicArrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	ASSERT_EQ(attackerSideHero->getListedSpellCost(magicArrow), 2);
+	ASSERT_EQ(attackerSideHero->getListedSpellCost(magicArrow), 6);
 	const auto wisdomCost = newHorizonsMagic::wisdomAdjustedCost(
 		attackerSideHero->getListedSpellCost(magicArrow), 1, MasteryLevel::EXPERT);
 	ASSERT_EQ(wisdomCost, 1);

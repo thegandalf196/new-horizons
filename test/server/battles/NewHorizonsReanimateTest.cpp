@@ -127,7 +127,7 @@ TEST_F(NewHorizonsReanimateTest, SavedV3IdentityAndRawSpellPowerUseOneSchoolSpel
 	ASSERT_TRUE(newHorizonsMagic::reanimateEnabled(rules, spell));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 4);
 	for(int mastery = 0; mastery < 4; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 8);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 24);
 
 	JsonNode savedV2 = rules;
 	savedV2["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;

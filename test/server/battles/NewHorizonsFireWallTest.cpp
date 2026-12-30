@@ -188,7 +188,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, ServerBuildsThreeHexLineAndRejectsInvalid
 	EXPECT_EQ(wall->turnsRemaining, 3); // canonical Fire Wall lasts three full rounds
 
 	// Canonical New Horizons Fire Wall is level 3 and costs 6 Mana.
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 }
 
 TEST_F(NewHorizonsFireWallRuntimeTest, PyromancerDamageIsLatchedForLaterFireWallTriggers)

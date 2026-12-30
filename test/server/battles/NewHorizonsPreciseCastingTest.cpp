@@ -652,7 +652,7 @@ TEST_F(NewHorizonsPreciseCastingTest, PurifyPickerAIAndPaidValidationExcludeCent
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 	action.spellPurifyChoices = {{static_cast<int32_t>(ally->unitId()), SpellID(SpellID::SLOW)}};
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 24);
 	EXPECT_TRUE(newHorizonsPurify::spellEffectGroupBonuses(ally, SpellID(SpellID::SLOW)).empty());
 	EXPECT_EQ(newHorizonsPurify::spellEffectGroupBonuses(center, SpellID(SpellID::SLOW)).size(), 1u);
 }

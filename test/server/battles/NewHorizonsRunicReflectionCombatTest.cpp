@@ -16,24 +16,24 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, KeptOutDamageReturnsWithOnePaymentA
 	ASSERT_TRUE(castArrow());
 	EXPECT_EQ(dwarf->getAvailableHealth(), nativeHealth - 13); // 20 less 35% Magic Resistance.
 	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - 7);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound()).heroActions, 0u);
 	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), command);
-	const auto casts = server.castsOf(SpellID::MAGIC_ARROW);
+	const auto casts = server.castsOf(SpellID::LIGHTNING_BOLT);
 	ASSERT_EQ(casts.size(), 1u);
 	EXPECT_TRUE(casts.front().announcement.reflectedCres.empty());
 	EXPECT_TRUE(casts.front().announcement.resistedCres.empty());
 	EXPECT_EQ(wire(*gameHandler->randomizer), generator);
 }
 
-// Elemental Conduit raises the arrow from 20 to 23 after Magic Resistance, and so the return from 7 to 8.
+// Elemental Conduit raises the bolt from 20 to 23 after Magic Resistance, and so the return from 7 to 8.
 TEST_F(NewHorizonsRunicReflectionCombatTest, TheReturnTakesTheMultipliersOfTheFinalDamage)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(0, false, true));
-	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto * bolt = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	auto * plain = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(16, 9), 100);
-	spells::BattleCast open(battle(), attackerSideHero, spells::Mode::HERO, arrow);
-	ASSERT_EQ(arrow->battleMechanics(&open)->adjustEffectValue(plain), 23);
+	spells::BattleCast open(battle(), attackerSideHero, spells::Mode::HERO, bolt);
+	ASSERT_EQ(bolt->battleMechanics(&open)->adjustEffectValue(plain), 23);
 	const auto ownHealth = casterArmy->getAvailableHealth();
 	ASSERT_TRUE(castArrow());
 	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - 8);
@@ -104,7 +104,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, CreatureCastReturnsWithoutChargingT
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	casterArmy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
-		BonusType::SPELLCASTER, BonusSource::CREATURE_ABILITY, 1, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::MAGIC_ARROW))));
+		BonusType::SPELLCASTER, BonusSource::CREATURE_ABILITY, 1, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::LIGHTNING_BOLT))));
 	casterArmy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::CASTS, BonusSource::CREATURE_ABILITY, 1, BonusSourceID()));
 	ASSERT_EQ(casterArmy->casts.available(), 1);
@@ -114,7 +114,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, CreatureCastReturnsWithoutChargingT
 	const auto command = battle()->getCommandResources(BattleSide::ATTACKER);
 	const battle::Target destination{battle::Destination(dwarf)};
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeCreatureSpellcast(casterArmy, destination, SpellID::MAGIC_ARROW)));
+		BattleAction::makeCreatureSpellcast(casterArmy, destination, SpellID::LIGHTNING_BOLT)));
 	EXPECT_EQ(dwarf->getAvailableHealth(), nativeHealth - 13);
 	EXPECT_EQ(casterArmy->getAvailableHealth(), ownHealth - 7);
 	EXPECT_EQ(casterArmy->casts.available(), 0);
@@ -122,5 +122,5 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, CreatureCastReturnsWithoutChargingT
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowance);
 	EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), command);
-	ASSERT_EQ(server.castsOf(SpellID::MAGIC_ARROW).size(), 1u);
+	ASSERT_EQ(server.castsOf(SpellID::LIGHTNING_BOLT).size(), 1u);
 }

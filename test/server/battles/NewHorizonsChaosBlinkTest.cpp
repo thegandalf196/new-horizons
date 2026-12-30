@@ -268,7 +268,7 @@ TEST_F(NewHorizonsChaosBlinkTest, FriendlyBlinkIgnoresResistanceAndMirrorAndOnly
 	EXPECT_EQ(friendly->counterAttacks.available(), attacksBefore);
 	EXPECT_FALSE(friendly->hasBonus(entangleBindSelector));
 	EXPECT_TRUE(friendly->hasBonus(classicBindSelector));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 6);
 	EXPECT_EQ(enemy->getPosition(), BattleHex(14, 5)) << "A friendly Mirror must not reflect Blink.";
 }
 
@@ -319,7 +319,7 @@ TEST_F(NewHorizonsChaosBlinkTest, HostileMagicMirrorReflectsBlinkOntoTheFriendly
 	EXPECT_EQ(enemy->getPosition(), enemyOrigin);
 	EXPECT_NE(friendly->getPosition(), friendlyOrigin)
 		<< "A reflected hostile cast should resolve on the caster's friendly stack.";
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 6);
 }
 
 TEST_F(NewHorizonsChaosBlinkTest, EmptySelectedLandingRingRejectsBeforeManaOrHeroAction)

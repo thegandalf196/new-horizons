@@ -397,7 +397,7 @@ TEST_F(NewHorizonsConfusionApplicationTest, ManaDrainAndPhysicalPoisonRunOnceOnF
 	const auto activationBefore = server.stackActivations.size();
 	const auto roundBefore = battle()->getRound();
 	ASSERT_NO_FATAL_FAILURE(advanceUntil([this]() { return !pending(target); }));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 7);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 21);
 	EXPECT_EQ(target->drainedMana, battle()->getRound() == roundBefore)
 		<< "afterNewRound resets the per-round Mana Drain flag";
 	EXPECT_EQ(target->getAvailableHealth(), hp - 2);

@@ -245,7 +245,7 @@ never relabel or reinterpret saved historical perks with current defaults.
 
 The Chosen has its own `new-horizons:theChosen` spell identity. Current magic
 configuration keeps historical Crusade inactive rather than reusing its ID.
-The Chosen is a level-5 Light spell costing 13 Mana, granting native additional
+The Chosen is a level-5 Light spell costing 39 Mana, granting native additional
 attack, unlimited retaliations, flight and jousting to one eligible recipient
 per original army. Its captured profile supplies a nominal 2–4-round duration;
 with Expert Light's coefficient, raw Spell Power 6 and 12 reach 3 and 4 rounds.

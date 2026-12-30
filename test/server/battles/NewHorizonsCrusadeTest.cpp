@@ -236,7 +236,7 @@ TEST_F(NewHorizonsCrusadeTest, AuthoritativeCastEmpowersAlliesAndUsesOneHeroActi
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = crusadeSpell();
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 12);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 36);
 
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	const auto initiativeBefore = friendly->getInitiative();
@@ -246,7 +246,7 @@ TEST_F(NewHorizonsCrusadeTest, AuthoritativeCastEmpowersAlliesAndUsesOneHeroActi
 	ASSERT_LT(friendly->moraleVal(), 0);
 
 	ASSERT_TRUE(castCrusade());
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 12);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 36);
 	EXPECT_EQ(friendly->moraleVal(), 0);
 	EXPECT_EQ(friendly->getInitiative(), initiativeBefore + 1)
 		<< "Crusade contributes flat Initiative without changing movement Speed";

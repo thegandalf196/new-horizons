@@ -174,7 +174,7 @@ TEST_F(NewHorizonsVampirismTest, SavedV3RegistersCanonicalLevelFourSpellAndOldPr
 	EXPECT_TRUE(newHorizonsMagic::vampirismEnabled(rules, spell));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 4);
 	for(int mastery = 0; mastery < 4; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 8);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 24);
 
 	JsonNode savedV2 = rules;
 	savedV2["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;

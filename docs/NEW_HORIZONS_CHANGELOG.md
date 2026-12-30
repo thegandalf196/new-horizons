@@ -31,7 +31,10 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   the Defense of every creature in the army, war machines and town towers included. Orders use the same points as before.
 - **One point is worth about what twenty were before.** Spells, Orders, Faith, towns and items were fitted to the small
   numbers. Items and buildings that gave 15 to 20 points now mostly give 1.
-- **Knowledge gives 10 Mana a point, and spells cost about half as much.** A hero recovers 1 Mana a day for each point
+- **Combat spells cost much more Mana.** Level 1 spells cost 6 to 9 Mana, level 2 mostly 12, level 3 mostly 18, level 4
+  about 24 and level 5 from 33 to 45. Discounts apply to the new cost. Empower Spell works on spells that cost 18 or
+  more. Adventure spells, the Boots of Levitation and the Angel Wings keep their prices.
+- **Knowledge gives 10 Mana a point.** A hero recovers 1 Mana a day for each point
   of Knowledge. Mysticism doubles that, and items that recover Mana add to it.
 - **A hero can have 0 in an Attribute.** Without Knowledge there is no Mana. Without Spell Power only the
   fixed part of a spell works, and a spell with a duration lasts one round.
@@ -50,7 +53,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Loading a save no longer changes what a hero is offered.** The Skills and perks of a hero's next level could
   differ when you loaded the game and did other things first. They are now settled when the
   game begins, for every hero and every level.
-- **Magic Arrow has no Overcharge any more.** It is an ordinary spell with one price. It costs 2 Mana, deals 60% of the
+- **Magic Arrow has no Overcharge any more.** It is an ordinary spell with one price. It costs 6 Mana, deals 60% of the
   damage of Ice Bolt, and ignores Magic Resistance. Immunities and Spell Grounding still stop it. Creatures that cast
   it use the same damage as a hero with their Spell Power, so theirs hits harder than before.
 - **The Sorcery perk Overcharger is now Twin Arrow.** Magic Arrow also strikes the enemy stack nearest to the target for
@@ -60,6 +63,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   machines. It no longer adds damage to walls.
 - **The Havoc perk Meteorologist adds 75% to the damage of Meteor Shower to walls** and fortifications instead of 25%.
 - **Astral begins with Basic Sorcery Magic and Twin Arrow** instead of Basic Spellcraft and Concentration.
+  Cyra begins with the perk Temporalist instead of Overcharger.
 - **A two-hex creature no longer gets stuck on top of another.** With Shroud of Malassa or
   Passing Lines, a creature walks through other units. A Dendroid could root a two-hex one while its back half was
   still on another unit, and that unit could then not be attacked. A creature now draws no attack of

@@ -491,7 +491,7 @@
 			"core:rissa": [{"skill": "new-horizons:estates", "perk": "new-horizons:estates.supervisor"}],
 			"core:theodorus": [{"skill": "new-horizons:metamagic", "perk": "new-horizons:metamagic.manaSiphon"}],
 			"core:solmyr": [{"skill": "new-horizons:havocMagic", "perk": "new-horizons:havocMagic.stormcaller"}],
-			"core:cyra": [{"skill": "new-horizons:sorceryMagic", "perk": "new-horizons:sorceryMagic.twinArrow"}],
+			"core:cyra": [{"skill": "new-horizons:sorceryMagic", "perk": "new-horizons:sorceryMagic.temporalist"}],
 			"core:rashka": [{"skill": "new-horizons:demonicGating", "perk": "new-horizons:demonicGating.hellfireArrival"}],
 			"core:marius": [{"skill": "new-horizons:armorer", "perk": "new-horizons:armorer.ironDiscipline"}],
 			"core:octavia": [{"skill": "new-horizons:estates", "perk": "new-horizons:estates.taxCollector"}],

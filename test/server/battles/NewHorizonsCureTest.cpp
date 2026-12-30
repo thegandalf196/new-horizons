@@ -690,7 +690,7 @@ TEST_F(NewHorizonsCureTest, FrozenPhysicalChoiceCleansesFullHealthAndPreservesRe
 	EXPECT_FALSE(newHorizonsFrozen::canApply(*target, roundBefore));
 	EXPECT_TRUE(target->hasBonus(Selector::type()(BonusType::STACKS_SPEED)
 		.And(Selector::source(BonusSource::CREATURE_ABILITY, BonusSourceID(ice)))));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 6);
 	// Exercise the receiver, not only the read-only eligibility predicate: Cure
 	// must not permit another same-round receipt to re-freeze the recipient.
 	EXPECT_THROW(battle()->addUnitBonus(target->unitId(), {
@@ -928,7 +928,7 @@ TEST_F(NewHorizonsCureTest, CanonicalPoisonIsAvailableAsLevelTwoNatureAtFourMana
 	EXPECT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, poison));
 	EXPECT_TRUE(vstd::contains(newHorizonsMagic::preferredSchools(rules, FactionID::RAMPART), schools.front()));
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, poison, rank), 4);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, poison, rank), 12);
 
 	constexpr std::array<int, 4> coefficients{100, 115, 130, 145};
 	constexpr std::array<int64_t, 4> baseDamage{70, 77, 85, 92};
@@ -983,7 +983,7 @@ TEST_F(NewHorizonsCureTest, V3PoisonUsesTheComposedSchoolAndSpellcraftCoefficien
 	EXPECT_TRUE(poisonEnemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(poison)))->empty());
 	EXPECT_EQ(poisonEnemy->getAvailableHealth(), healthBefore);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 12);
 }
 
 TEST_F(NewHorizonsCureTest, V3PoisonCastTicksOnThreeRealActivationsAndExpires)
@@ -1141,7 +1141,7 @@ TEST_F(NewHorizonsCureTest, CanonicalProfileOptsIntoOnlyPoisonAndDiseaseAtTwoMan
 	const auto & cure = rules["spells"][cureKey];
 	ASSERT_EQ(cure["costs"].Vector().size(), 4u);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::CURE, rank), 2);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::CURE, rank), 6);
 	ASSERT_EQ(cure["cureAfflictions"].Vector().size(), 2u);
 	EXPECT_EQ(cure["cureAfflictions"].Vector()[0].String(), "core:poison");
 	EXPECT_EQ(cure["cureAfflictions"].Vector()[1].String(), "core:disease");
@@ -1221,7 +1221,7 @@ TEST_F(NewHorizonsCureTest, HealsByTwentyFivePlusFloorOnePointFiveSpellPower)
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
 	EXPECT_EQ(target->getAvailableHealth() - before, 55);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 	EXPECT_EQ(target->getCount(), 10);
 }
 
@@ -1280,7 +1280,7 @@ TEST_F(NewHorizonsCureTest, FullHealthTargetCleansesSolePoison)
 		cureAction(target)));
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 }
 
 TEST_F(NewHorizonsCureTest, CureRemovesSolePhysicalPoison)
@@ -1305,7 +1305,7 @@ TEST_F(NewHorizonsCureTest, CureRemovesSolePhysicalPoison)
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
 	EXPECT_EQ(target->physicalPoisonSourceStackId, -1);
 	EXPECT_EQ(target->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 }
 
 TEST_F(NewHorizonsCureTest, CureRemovesEveryPartOfTheSolePoisonAffliction)
@@ -1321,7 +1321,7 @@ TEST_F(NewHorizonsCureTest, CureRemovesEveryPartOfTheSolePoisonAffliction)
 	EXPECT_EQ(target->physicalPoisonBaseDamage, 0);
 	EXPECT_EQ(target->physicalPoisonActivationsRemaining, 0);
 	EXPECT_EQ(target->physicalPoisonSourceStackId, -1);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 }
 
 TEST_F(NewHorizonsCureTest, FullHealthSurvivorCanRestoreOriginalCasualties)
@@ -1332,7 +1332,7 @@ TEST_F(NewHorizonsCureTest, FullHealthSurvivorCanRestoreOriginalCasualties)
 	ASSERT_EQ(target->getFirstHPleft(), target->getMaxHealth());
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 	EXPECT_EQ(target->getCount(), 2);
 	EXPECT_EQ(target->getFirstHPleft(), target->getMaxHealth());
 }
@@ -1422,7 +1422,7 @@ TEST_F(NewHorizonsCureTest, SuccessfulCurePreservesStoneGazeAndOtherMagicalCondi
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 	for(const auto spell : {SpellID::STONE_GAZE, SpellID::CURSE, SpellID::SLOW, SpellID::BERSERK})
 		EXPECT_TRUE(hasSource(spell));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 }
 
 TEST_F(NewHorizonsCureTest, StaleSelectorIsRejectedBeforeManaAndHeroActionAreSpent)
@@ -1450,7 +1450,7 @@ TEST_F(NewHorizonsCureTest, StackOnlyActionCleansesAndHealsWithoutASelection)
 	ASSERT_NO_FATAL_FAILURE(injure(2));
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cureAction(target)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 2);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 	EXPECT_FALSE(hasSource(SpellID::POISON));
 }
 

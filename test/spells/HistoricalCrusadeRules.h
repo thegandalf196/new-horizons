@@ -39,7 +39,7 @@ inline JsonNode historicalCrusadeRules(JsonNode rules, int version = 3)
 	{
 		// These clauses did not exist in the requested captured policy. Keep the
 		// production validator strict instead of disguising modern rules as v1/v2.
-		for(const auto * key : {"schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent",
+		for(const auto * key : {"schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "listedCostPercent", "listedCostAppliesToAdventureSpells",
 			"morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"})
 			rules.Struct().erase(key);
 		for(auto & [name, row] : rules["spells"].Struct())

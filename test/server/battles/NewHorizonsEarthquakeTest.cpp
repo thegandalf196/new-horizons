@@ -315,7 +315,7 @@ TEST_F(NewHorizonsEarthquakeTest, ActualFieldCastHitsGroundUnitsCreatesTerrainAn
 	EXPECT_EQ(hostileFlyer->getAvailableHealth(), flyingHealth);
 	EXPECT_EQ(friendlyImmune->getAvailableHealth(), immuneHealth);
 	EXPECT_EQ(distant->getAvailableHealth(), distantHealth);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 	EXPECT_EQ(cost, 6);
 	EXPECT_EQ(battle()->battleActiveUnit(), active);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
@@ -389,7 +389,7 @@ TEST_F(NewHorizonsEarthquakeTest, SiegeCastSelectsNearestDistinctSectionsAndUses
 	ASSERT_EQ(cost, 6);
 	advanceToAttackerAction();
 	ASSERT_TRUE(castField(selectedHex));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 
 	int32_t damagedSections = 0;
 	for(const auto & [part, hpBefore] : before)

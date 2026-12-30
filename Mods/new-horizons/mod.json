@@ -447,6 +447,8 @@
 			"newHorizons": {
 				"schemaVersion": 1,
 				"rulesetVersion": 3,
+				"listedCostPercent": 300,
+				"listedCostAppliesToAdventureSpells": false,
 				"pointBlankPreservesAdjacentExemption": true,
 				"heroLuck": {
 					"luckyDayChanceScalePercent": 100,
@@ -4534,7 +4536,7 @@
 						"core:cyra": [
 							{
 								"skill": "new-horizons:sorceryMagic",
-								"perk": "new-horizons:sorceryMagic.twinArrow"
+								"perk": "new-horizons:sorceryMagic.temporalist"
 							}
 						],
 						"core:rashka": [
@@ -10557,10 +10559,10 @@
 								"id": "new-horizons:spellcraft.empowerSpell",
 								"name": "Empower Spell",
 								"requires": "advanced",
-								"description": "Spells whose final Wisdom-adjusted Mana cost is 6 or higher receive +25% to their Spell Power-derived numerical component.",
+								"description": "Combat spells whose final Wisdom-adjusted Mana cost is 18 or higher receive +25% to their Spell Power-derived numerical component.",
 								"effect": {
 									"status": "active",
-									"description": "Spells whose final Wisdom-adjusted Mana cost is 6 or higher receive +25% to their Spell Power-derived numerical component."
+									"description": "Combat spells whose final Wisdom-adjusted Mana cost is 18 or higher receive +25% to their Spell Power-derived numerical component."
 								}
 							},
 							{

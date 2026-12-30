@@ -268,7 +268,7 @@ TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusTwentyTimesSpellP
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = vengefulVinesSpell();
 	ASSERT_TRUE(newHorizonsVengefulVines::enabled(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 3);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 9);
 
 	spells::BattleCast castContext(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&castContext);
@@ -299,7 +299,7 @@ TEST_F(NewHorizonsVengefulVinesTest, NormalDamageUsesTwentyPlusTwentyTimesSpellP
 	EXPECT_EQ(enemy->getInitiative(), initiativeBefore);
 	ASSERT_EQ(vinesMovementBonuses(enemy)->size(), 1u);
 	EXPECT_EQ(vinesMovementBonuses(enemy)->front()->turnsRemain, 2);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 3);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 9);
 	EXPECT_TRUE(vinesMovementBonuses(friendly)->empty());
 }
 

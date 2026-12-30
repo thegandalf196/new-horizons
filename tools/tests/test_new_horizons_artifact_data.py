@@ -14,12 +14,15 @@ class ArtifactPoolDataTest(unittest.TestCase):
         overlay = load('Mods/new-horizons/Content/' + path)
         self.assertIn(path, load('Mods/new-horizons/mod.json')['artifacts'])
         self.assertEqual(set(overlay), {'core:bootsOfLevitation', 'core:angelWings'})
-        # The prices are constants of the game code; the texts must name the same numbers.
+        # The prices are constants of the game code, scaled only when the rules say so; the texts must name the result.
+        magic = load('config/newHorizonsMagic.json')
+        percent = magic['listedCostPercent'] if magic['listedCostAppliesToAdventureSpells'] else 100
         source = (ROOT / 'lib/mapObjects/CGHeroInstance.cpp').read_text(encoding='utf-8')
         for artifact, spell, constant in (
                 ('core:bootsOfLevitation', 'Water Walk', 'bootsOfLevitationWaterWalkCost'),
                 ('core:angelWings', 'Fly', 'angelWingsFlyCost')):
-            cost = re.search(r'constexpr int32_t %s = (\d+);' % constant, source)[1]
+            written = int(re.search(r'constexpr int32_t %s = (\d+);' % constant, source)[1])
+            cost = (written * percent + 99) // 100
             with self.subTest(artifact=artifact):
                 self.assertEqual(set(overlay[artifact]), {'text'})
                 text = overlay[artifact]['text']['description']

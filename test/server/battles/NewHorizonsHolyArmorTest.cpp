@@ -107,7 +107,7 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 	const auto spell = holyArmorSpell();
 	ASSERT_NE(spell, SpellID::NONE);
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 4);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 12);
 
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
 	ASSERT_TRUE(lightMagic.hasValue());
@@ -120,7 +120,7 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), holyArmorAction(friendly)));
-	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 12);
 
 	const auto applied = holyArmorBonuses(friendly);
 	ASSERT_EQ(applied->size(), 1u);

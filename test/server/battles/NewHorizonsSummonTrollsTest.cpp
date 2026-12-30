@@ -212,7 +212,7 @@ TEST_F(NewHorizonsSummonTrollsTest, CastMatchesPreviewAndKeepsTheChosenTemporary
 	EXPECT_EQ(forecast->unitsDelta, 4);
 
 	ASSERT_TRUE(castAt(firstSummonHex));
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 5);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 15);
 	const auto summoned = temporaryTrolls();
 	ASSERT_EQ(summoned.size(), 1u);
 	EXPECT_EQ(summoned.front()->getPosition(), firstSummonHex);

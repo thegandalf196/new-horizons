@@ -65,6 +65,14 @@
 			],
 			"description": "Spell Power coefficient multiplier by school rank: no rank, Basic, Advanced, Expert. Fixed spell base values remain unchanged."
 		},
+		"listedCostPercent": {
+			"type": "integer", "not": {"type": "null"}, "minimum": 1, "maximum": 10000,
+			"description": "The written Mana cost of every combat spell of a hero is taken at this percentage, rounded up, before any discount. Omission keeps the written costs."
+		},
+		"listedCostAppliesToAdventureSpells": {
+			"type": "boolean",
+			"description": "Whether listedCostPercent also counts for adventure spells and for the prices of the Boots of Levitation and the Angel Wings. Omission means no."
+		},
 		"spellcraftEfficiencyPercent": {
 			"type": "array",
 			"minItems": 4,

@@ -148,11 +148,11 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AuthoritativeCastCoversTheFriendlyArmyAtThir
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = heavenlyGaleSpell();
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 7);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 21);
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(cast(spell, friendly));
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 7);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 21);
 	for(const auto * unit : {friendly, secondFriendly})
 	{
 		const auto applied = galeBonuses(unit);

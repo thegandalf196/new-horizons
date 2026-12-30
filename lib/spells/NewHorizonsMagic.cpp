@@ -876,7 +876,11 @@ void validateRules(const JsonNode & rules)
 {
 	if(legacy(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale", "listedCostPercent", "listedCostAppliesToAdventureSpells"});
+	if(rules.Struct().contains("listedCostAppliesToAdventureSpells"))
+		require(rules["listedCostAppliesToAdventureSpells"].getType() == JsonNode::JsonType::DATA_BOOL, "listedCostAppliesToAdventureSpells");
+	if(rules.Struct().contains("listedCostPercent"))
+		require(integer(rules["listedCostPercent"], 1, 10000), "listedCostPercent");
 	newHorizonsHeroLuck::validateRules(rules);
 	resistance::validateRules(rules);
 	newHorizonsProtectedMobility::validateRulesSerialization(rules);
@@ -1478,7 +1482,7 @@ int empowerSpellBonusPercent(const JsonNode & rules, const CGHeroInstance * hero
 	const int wisdom = wisdomRank(hero);
 	const int wisdomAdjustedCost = newHorizonsMagic::wisdomAdjustedCost(
 		listedCost, listedCostMultiplier, wisdom);
-	return wisdomAdjustedCost >= SPELLCRAFT_EMPOWER_MANA_THRESHOLD
+	return wisdomAdjustedCost >= scaledListedCost(rules, SPELLCRAFT_EMPOWER_MANA_THRESHOLD)
 		? SPELLCRAFT_EMPOWER_BONUS_PERCENT : 0;
 }
 
@@ -1750,11 +1754,23 @@ int spellCost(const JsonNode & rules, SpellID spell, int mastery)
 {
 	require(spellAllowedBySavedRoster(rules, spell), "spell cost requested outside saved roster");
 	if(isAdventureSpell(rules, spell))
-		return adventureSpellCost(rules, spell);
+		return listedAdventureCost(rules, adventureSpellCost(rules, spell));
 	mastery = std::clamp(mastery, 0, 3);
 	if(legacy(rules) || entry(rules, spell)["costs"].isNull())
 		return spell.toSpell()->getCost(mastery);
-	return entry(rules, spell)["costs"].Vector().at(mastery).Integer();
+	return scaledListedCost(rules, entry(rules, spell)["costs"].Vector().at(mastery).Integer());
+}
+
+int scaledListedCost(const JsonNode & rules, const int64_t writtenCost)
+{
+	const auto & percent = rules["listedCostPercent"];
+	const int64_t scaled = percent.isNull() ? writtenCost : (writtenCost * percent.Integer() + 99) / 100;
+	return static_cast<int>(std::min<int64_t>(scaled, std::numeric_limits<int32_t>::max()));
+}
+
+int listedAdventureCost(const JsonNode & rules, const int writtenCost)
+{
+	return rules["listedCostAppliesToAdventureSpells"].Bool() ? scaledListedCost(rules, writtenCost) : writtenCost;
 }
 
 int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int rank)
@@ -1919,7 +1935,7 @@ int warMachineDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstanc
 	if(!hero || !rulesActive(rules) || !target.hasBonusOfType(BonusType::SIEGE_WEAPON)
 		|| !hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_DEMOLITIONIST)))
 		return 0;
-	static const SpellSchool havoc(SpellSchool::decode("new-horizons:havoc"));
+	const SpellSchool havoc(SpellSchool::decode("new-horizons:havoc"));
 	return vstd::contains(spellSchools(rules, spell), havoc) ? HAVOC_DEMOLITIONIST_DAMAGE_BONUS_PERCENT : 0;
 }
 

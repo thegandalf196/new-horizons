@@ -198,7 +198,7 @@ protected:
 		}
 		EXPECT_EQ(target->getAvailableHealth() - before, expectedPool);
 		EXPECT_EQ(target->getHealth().getResurrected(), target->getCount() - countBefore);
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 24);
 		EXPECT_LE(target->getCount(), 100);
 	}
 };

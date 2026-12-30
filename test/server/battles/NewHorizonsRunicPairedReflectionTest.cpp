@@ -37,7 +37,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, SoulChainResistsWithoutCreatingAnIl
 	EXPECT_EQ(dwarf->save(), firstBefore);
 	EXPECT_EQ(second->save(), secondBefore);
 	EXPECT_EQ(casterArmy->save(), ownBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 	const auto casts = server.castsOf(spell);
 	ASSERT_EQ(casts.size(), 1u);
 	EXPECT_TRUE(casts.front().announcement.reflectedCres.empty());
@@ -68,7 +68,7 @@ TEST_F(NewHorizonsRunicReflectionCombatTest, RealityWarpResistsWithoutFabricatin
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(dwarf->save(), firstBefore);
 	EXPECT_EQ(casterArmy->save(), ownBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 24);
 	const auto casts = server.castsOf(spell);
 	ASSERT_EQ(casts.size(), 1u);
 	EXPECT_TRUE(casts.front().announcement.reflectedCres.empty());

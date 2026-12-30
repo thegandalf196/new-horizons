@@ -355,8 +355,8 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	for(int rank = 0; rank < 4; ++rank)
 	{
 		attackerSideHero->setSecSkillLevel(light, rank, ChangeValueMode::ABSOLUTE);
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::RESURRECTION, rank), 11);
-		EXPECT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 11);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::RESURRECTION, rank), 33);
+		EXPECT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 33);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 		const auto mechanics = spell->battleMechanics(&cast);
 		ASSERT_TRUE(mechanics->isNewHorizonsResurrection());
@@ -441,7 +441,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	EXPECT_EQ(forecast.hpDelta, 340);
 	EXPECT_EQ(forecast.unitsDelta, 1);
 	const int manaBefore = attackerSideHero->getManaAvailable();
-	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 11);
+	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 33);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), resurrectionAction(friendly)));
@@ -450,7 +450,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	EXPECT_EQ(friendly->getCount(), 3);
 	EXPECT_LE(friendly->getCount(), friendly->unitBaseAmount()) << "Resurrection cannot exceed its battle-start count";
 	EXPECT_EQ(friendly->getHealth().getResurrected(), 0) << "Restored creatures are real, not one-battle casualties";
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_TRUE(friendly->hasBonus(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(SpellID(SpellID::CURSE))))) << "New Horizons Resurrection does not apply legacy magical dispel";
@@ -541,7 +541,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SmallWoundNeedsNoFullCreatureThres
 	EXPECT_EQ(friendly->getAvailableHealth(), healthBeforeDamage);
 	EXPECT_EQ(friendly->getCount(), friendly->unitBaseAmount());
 	EXPECT_EQ(friendly->getHealth().getResurrected(), 0);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 }
 
 TEST_F(NewHorizonsResurrectionFoundationTest, MarkerlessSavedV3SnapshotKeepsLegacyLevelCostAndEffect)

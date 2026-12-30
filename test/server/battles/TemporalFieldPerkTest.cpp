@@ -117,7 +117,7 @@ TEST_F(TemporalFieldPerkTest, MassSlowAffectsEveryEligibleEnemyAtSixtyPercentAnd
 	EXPECT_EQ(slow(friendly), nullptr);
 	EXPECT_EQ(enemyA->getMovementRange(), movementBefore);
 	EXPECT_EQ(enemyA->getInitiative(), initiativeBefore * 82 / 100);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 27);
 	EXPECT_TRUE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -146,7 +146,7 @@ TEST_F(TemporalFieldPerkTest, OrdinarySlowKeepsFullMagnitudeAndDoesNotConsumeTem
 	EXPECT_EQ(slow(enemyA)->val, -30);
 	EXPECT_EQ(slow(enemyA)->turnsRemain, 3);
 	EXPECT_EQ(slow(enemyB), nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -160,7 +160,7 @@ TEST_F(TemporalFieldPerkTest, ExpertOrdinarySlowCannotBypassTemporalFieldTradeof
 	EXPECT_EQ(slow(enemyA)->val, -31);
 	EXPECT_EQ(slow(enemyA)->turnsRemain, 3);
 	EXPECT_EQ(slow(enemyB), nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -249,5 +249,5 @@ TEST_F(TemporalFieldPerkTest, TripleListedCostPrecedesBattlefieldCostReduction)
 		BonusType::CHANGES_SPELL_COST_FOR_ALLY, BonusSource::OTHER, 2, BonusSourceID()));
 
 	ASSERT_TRUE(castSlow(true));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 7); // 3 * listed 3, then the 2-point reduction.
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 21); // 3 * listed 3, then the 2-point reduction.
 }

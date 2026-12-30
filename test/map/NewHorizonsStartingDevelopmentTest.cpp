@@ -1876,7 +1876,7 @@ TEST_F(BasicStartingDefaultsTest, AstralStartsWithTwoBasicSkillsAndOneAuthoredPe
 	ASSERT_NO_FATAL_FAILURE(prepare(towerStarts[0]));
 	ASSERT_NE(actor(), nullptr);
 	ASSERT_EQ(actor()->secSkills.size(), 2u);
-	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:spellcraft"), MasteryLevel::BASIC);
+	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:sorceryMagic"), MasteryLevel::BASIC);
 	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:metamagic"), MasteryLevel::BASIC);
 	const auto & perks = actor()->getPerkState();
 	ASSERT_EQ(perks.getSelected().size(), 1u);

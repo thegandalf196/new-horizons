@@ -158,7 +158,8 @@ def legacy_rules(rules):
         result.pop('physicalDamageReductionCapPercent', None)
         result.pop('schoolRankPowerCoefficientPercent', None)
         result.pop('spellcraftEfficiencyPercent', None)
-        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
+        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance',
+                    'listedCostPercent', 'listedCostAppliesToAdventureSpells'):
             result.pop(key, None)
         for name in ('core:waterWalk', 'core:fly'):
             result.get('adventureSpells', {}).get(name, {}).pop('requireLegalDayEnd', None)

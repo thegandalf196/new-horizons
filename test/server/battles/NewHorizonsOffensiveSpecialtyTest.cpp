@@ -234,7 +234,7 @@ protected:
 		const auto movement = target->getMovementRange();
 		const auto mana = attackerSideHero->getManaAvailable();
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 12);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 36);
 		EXPECT_EQ(target->getAvailableHealth(), hp);
 		EXPECT_EQ(target->getMovementRange(), movement);
 		expectValues(target, 100);

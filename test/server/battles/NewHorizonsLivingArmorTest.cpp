@@ -100,7 +100,7 @@ TEST_F(NewHorizonsLivingArmorTest, SelectedSummonMatchesExactHealthPreviewAndThr
 	EXPECT_EQ(preview->unitsDelta, 5);
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast(destination));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 3);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 9);
 	auto * unit = summoned();
 	ASSERT_NE(unit, nullptr);
 	EXPECT_EQ(unit->getPosition(), destination);

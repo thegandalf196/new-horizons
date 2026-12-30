@@ -788,7 +788,7 @@ TEST_F(NewHorizonsMagicStateTest, ActualSchoolRankCostAndServerCastUseSavedClass
 	EXPECT_EQ(attackerSideHero->getSpellSchools(haste), battle()->battleGetSpellSchools(haste->getId()));
 	EXPECT_EQ(attackerSideHero->getSpellLevel(haste), battle()->battleGetSpellLevel(haste->getId()));
 	const auto cost = attackerSideHero->getSpellCost(haste);
-	ASSERT_EQ(cost, newHorizonsMagic::spellCost(gameState()->getMagicRules(), haste->getId(), 3));
+	ASSERT_EQ(cost, newHorizonsMagic::spellCost(gameState()->getMagicRules(), haste->getId(), 9));
 	const auto speed = battle()->battleActiveUnit()->getMovementRange();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), heroAction(0)));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 100 - cost);

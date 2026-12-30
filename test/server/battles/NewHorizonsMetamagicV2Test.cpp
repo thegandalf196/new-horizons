@@ -429,7 +429,7 @@ TEST_F(MetamagicV2, TheRefundIsAQuarterAtTheCapAndNothingAtZero)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
 	bonus(*second, BonusType::MAGIC_RESISTANCE, 50);
-	auto event = cast(SpellID::MAGIC_ARROW);
+	auto event = cast(SpellID::LIGHTNING_BOLT);
 	auto mechanics = event.getSpell()->battleMechanics(&event);
 	ASSERT_EQ(resistanceManaRefund::metBasisPoints(*battle(), *mechanics, *second), 5000);
 	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(second)});

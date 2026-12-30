@@ -236,7 +236,7 @@ protected:
 		const auto mana = attackerSideHero->getManaAvailable();
 		const auto before = target->getDefense(false);
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 4);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 12);
 		expectMarker(target, 1600);
 		EXPECT_EQ(target->getDefense(false), before - target->unitType()->getBaseDefense() * 1600 / 10000);
 	}
@@ -276,7 +276,7 @@ TEST_F(NewHorizonsFrailtySpecialtyTest, MirlandaApprovedDefaultWitheringTouchFor
 	EXPECT_EQ(mechanics->getFrailtyDefenseLossBasisPoints(), 1914);
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 12);
 	expectMarker(target, 1914);
 }
 TEST_F(NewHorizonsFrailtySpecialtyTest, XsiDefaultStartAndPaidDefenseLoss) { expectNamedStart("core:xsi", SpellID::STONE_SKIN); }

@@ -131,7 +131,7 @@ TEST_F(NewHorizonsSoulReaperTest, SavedV3FormulaAddsFortyPercentMissingHealthAnd
 	ASSERT_TRUE(newHorizonsMagic::soulReaperEnabled(battle()->getMagicRules(), soulReaperSpell()));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(battle()->getMagicRules(), soulReaperSpell()), 5);
 	for(int mastery = MasteryLevel::NONE; mastery <= MasteryLevel::EXPERT; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(battle()->getMagicRules(), soulReaperSpell(), mastery), 11);
+		EXPECT_EQ(newHorizonsMagic::spellCost(battle()->getMagicRules(), soulReaperSpell(), mastery), 33);
 
 	damageStack(target, 600);
 	ASSERT_EQ(target->getShadowGiftMaximumHealth(), 1000);

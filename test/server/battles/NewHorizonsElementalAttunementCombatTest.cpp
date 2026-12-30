@@ -283,7 +283,7 @@ TEST_F(ElementalAttunementCombatTest, ConduitBookDamageAgreesWithNativeRecipient
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(82), 100);
 	const auto preview = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *arrow, battle());
 	ASSERT_TRUE(preview.primary);
-	EXPECT_EQ(preview.primary->value, 253); // (20 + 200) * 1.15, once.
+	EXPECT_EQ(preview.primary->value, 169); // (27 + 120) * 1.15, once.
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, arrow);
 	const auto mechanics = arrow->battleMechanics(&event);
 	EXPECT_EQ(mechanics->adjustEffectValue(target), preview.primary->value);

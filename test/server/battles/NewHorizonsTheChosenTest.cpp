@@ -144,7 +144,7 @@ TEST_F(NewHorizonsTheChosenTest, CastGrantsFourNativeAbilitiesAndSpendsOneAction
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast(first));
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 13);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 39);
 	EXPECT_EQ(first->getTotalAttacks(false), 2);
 	EXPECT_EQ(first->getTotalAttacks(true), 2);
 	EXPECT_TRUE(first->hasBonusOfType(BonusType::FLYING));

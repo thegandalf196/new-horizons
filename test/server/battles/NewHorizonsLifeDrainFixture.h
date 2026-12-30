@@ -423,7 +423,7 @@ protected:
 		ASSERT_EQ(expectedLedger.grants.size(), 1u);
 		ASSERT_TRUE(expectedLedger.consumeAllowance(allowance->grantId,
 			HeroActionAllowanceState::ActionKind::SPELL, round));
-		ASSERT_EQ(attackerSideHero->getSpellCost(lifeDrainSpell().toSpell()), 3);
+		ASSERT_EQ(attackerSideHero->getSpellCost(lifeDrainSpell().toSpell()), 9);
 		spells::BattleCast liveProbe(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
 		auto liveMechanics = lifeDrainSpell().toSpell()->battleMechanics(&liveProbe);
 		spells::detail::ProblemImpl problem;

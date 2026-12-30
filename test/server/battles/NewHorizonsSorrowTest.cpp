@@ -125,7 +125,7 @@ TEST_F(NewHorizonsSorrowTest, NewGamesRegisterLevelOneShadowSorrowForTwoMana)
 	ASSERT_EQ(schools.size(), 1u);
 	EXPECT_EQ(SpellSchool::encode(schools.front().getNum()), "shadow");
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::SORROW, rank), 2);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::SORROW, rank), 6);
 }
 
 TEST_F(NewHorizonsSorrowTest, SavedV3PenaltyUsesTheRankCoefficientBeforeOneFinalFloor)

@@ -129,7 +129,7 @@ TEST_F(NewHorizonsTeleportFreedomTest, UntrainedPaidCastCrossesActualStandingWal
 	ASSERT_TRUE(castAt(destination));
 	EXPECT_EQ(traveler->getPosition(), destination);
 	EXPECT_EQ(traveler->getAvailableHealth(), health);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 	EXPECT_GT(server.startedActions.size(), actions);
 	EXPECT_NE(battle()->battleCanCastSpell(attackerSideHero, spells::Mode::HERO), ESpellCastProblem::OK);
 }

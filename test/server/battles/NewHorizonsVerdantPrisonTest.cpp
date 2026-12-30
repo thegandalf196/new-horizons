@@ -239,7 +239,7 @@ TEST_F(NewHorizonsVerdantPrisonTest, FullRingGetsExactPoolAndOrdinaryTemporaryCr
 	EXPECT_EQ(forecast->unitType->getJsonKey(), dendroidGuardKey);
 
 	ASSERT_TRUE(castAt(enemy->getPosition()));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), 1000 - 6);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 1000 - 18);
 	const auto summoned = temporaryGuards();
 	ASSERT_EQ(summoned.size(), ring.size());
 	const auto maxHealth = summonedGuardMaxHealth();

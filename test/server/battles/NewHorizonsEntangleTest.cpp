@@ -194,7 +194,7 @@ TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsTwoAndOnlyRootsAnEnemyGrou
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = entangleSpell();
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 2);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 6);
 
 	spells::BattleCast castContext(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	spells::detail::ProblemImpl problem;
@@ -209,7 +209,7 @@ TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsTwoAndOnlyRootsAnEnemyGrou
 	const auto initiativeBefore = rooted->getInitiative();
 	const auto healthBefore = rooted->getAvailableHealth();
 	ASSERT_TRUE(castEntangle());
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 2);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 6);
 	ASSERT_EQ(entangleBonuses(rooted)->size(), 1u);
 	EXPECT_EQ(entangleBonuses(rooted)->front()->turnsRemain, 1);
 	EXPECT_EQ(rooted->getMovementRange(), 0);

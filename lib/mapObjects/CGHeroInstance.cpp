@@ -1949,10 +1949,10 @@ int32_t CGHeroInstance::getSpellCost(const spells::Spell * sp) const
 			const auto sources = getSourcesForSpell(sp->getId());
 			if(sp->getId() == waterWalkSpellID()
 				&& vstd::contains(sources, BonusSourceID(bootsOfLevitationArtifactID())))
-				return bootsOfLevitationWaterWalkCost;
+				return newHorizonsMagic::listedAdventureCost(rules, bootsOfLevitationWaterWalkCost);
 			if(sp->getId() == flySpellID()
 				&& vstd::contains(sources, BonusSourceID(angelWingsArtifactID())))
-				return angelWingsFlyCost;
+				return newHorizonsMagic::listedAdventureCost(rules, angelWingsFlyCost);
 		}
 		return listedCost;
 	}

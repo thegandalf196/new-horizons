@@ -337,7 +337,7 @@ protected:
 		ASSERT_EQ(expectedLedger.grants.size(), 1u);
 		ASSERT_TRUE(expectedLedger.consumeAllowance(allowance->grantId,
 			HeroActionAllowanceState::ActionKind::SPELL, round));
-		ASSERT_EQ(attackerSideHero->getSpellCost(stormOfDaggersSpell().toSpell()), 4);
+		ASSERT_EQ(attackerSideHero->getSpellCost(stormOfDaggersSpell().toSpell()), 12);
 		spells::BattleCast liveProbe(battle(), attackerSideHero, spells::Mode::HERO, stormOfDaggersSpell().toSpell());
 		auto liveMechanics = stormOfDaggersSpell().toSpell()->battleMechanics(&liveProbe);
 		ASSERT_TRUE(liveMechanics->setStormOfDaggersTargetCount(2));
@@ -407,7 +407,7 @@ TEST_F(NewHorizonsStormOfDaggersTest, SharedForecastMatchesCanonicalPoolAndEqual
 	const auto * spell = spellId.toSpell();
 	ASSERT_NE(spell, nullptr);
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spellId));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 4);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 12);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
 
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
@@ -478,7 +478,7 @@ TEST_F(NewHorizonsStormOfDaggersTest, AuthoritativeCastDamagesEveryChosenEnemyWi
 	EXPECT_EQ(beforeHealth[0] - selected[0]->getAvailableHealth(), 85);
 	EXPECT_EQ(beforeHealth[1] - selected[1]->getAvailableHealth(), resistedForecast);
 	EXPECT_EQ(beforeHealth[2] - selected[2]->getAvailableHealth(), 85);
-	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 12);
 	ASSERT_EQ(server.castsOf(stormOfDaggersSpell()).size(), 1u);
 	EXPECT_EQ(server.castsOf(stormOfDaggersSpell()).front().damage,
 		85 + resistedForecast + 85);

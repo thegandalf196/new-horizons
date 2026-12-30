@@ -32,7 +32,7 @@ TEST_F(NewHorizonsLifeDrainTest, CanonicalDamageAndHealingUseActualInflictedHeal
 	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 200);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 120);
 	EXPECT_EQ(friendly->getCount(), countBefore);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 3);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 9);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
 		return line.find("Life Drain restores 120") != std::string::npos;
@@ -284,7 +284,7 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorScalesWithoutAnEligibleEnemyLetTheDrainLa
 	const auto casts = server.castsOf(lifeDrainSpell()).size();
 	ASSERT_TRUE(cast(enemy, friendly));
 	EXPECT_NE(mirrorRecipientSnapshot(*battle()), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 9);
 	const auto completed = server.castsOf(lifeDrainSpell());
 	ASSERT_EQ(completed.size(), casts + 1);
 	EXPECT_TRUE(completed.back().announcement.reflectedCres.empty());

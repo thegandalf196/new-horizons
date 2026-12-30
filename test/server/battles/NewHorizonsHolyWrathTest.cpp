@@ -120,7 +120,7 @@ TEST_F(NewHorizonsHolyWrathTest, CanonicalRosterAndSchoolRankUseTheFortyPlusFort
 	const auto * spell = spellId.toSpell();
 	ASSERT_NE(spell, nullptr);
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spellId));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 6);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 18);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
 
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
@@ -155,7 +155,7 @@ TEST_F(NewHorizonsHolyWrathTest, AuthoritativeCastDamagesOrdinaryEnemyAndSpendsS
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), holyWrathAction(target)));
 	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), 280);
-	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 6);
+	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 18);
 	ASSERT_EQ(server.castsOf(holyWrathSpell()).size(), 1u);
 	EXPECT_EQ(server.castsOf(holyWrathSpell()).front().damage, 280);
 }

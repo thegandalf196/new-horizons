@@ -483,7 +483,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AcceptedUlandCureMatchesForecastAndDoesN
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, std::min(forecastHealing, missingHealth));
 	EXPECT_EQ(target->getCount(), countBefore) << "Cure heals survivors without resurrecting the casualty";
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 2);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 6);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 }
 
@@ -631,7 +631,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AlamarScalesOnlyResurrectionsPowerCompon
 	const auto healthBefore = target->getAvailableHealth();
 	const auto countBefore = target->getCount();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
-	ASSERT_EQ(battle()->battleGetSpellCost(resurrection, attackerSideHero), 11);
+	ASSERT_EQ(battle()->battleGetSpellCost(resurrection, attackerSideHero), 33);
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -640,7 +640,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AlamarScalesOnlyResurrectionsPowerCompon
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, forecast.hpDelta);
 	EXPECT_EQ(target->getCount() - countBefore, forecast.unitsDelta);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 }
 
 TEST_F(NewHorizonsHealingSpecialtyTest, JedditeRetainsTheMappedResurrectionSpecialtyAlias)
@@ -733,7 +733,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, HistoricalCureOnlyRulesKeepAlamarsResurr
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, forecast.hpDelta);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 }
 
 TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesOnlyItsLegacyDamageProducer)
