@@ -40,7 +40,7 @@ protected:
 		attackerSideHero->restoreChampionClass(champion);
 		ASSERT_EQ(attackerSideHero->getChampionClass() != nullptr, champion[0] != 0);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
+		attackerSideHero->addSpellToSpellbook(SpellID::BLESS);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		startBattle();
 	}
@@ -78,7 +78,9 @@ TEST_F(MarshalOrders, OneOrderEachRoundLeavesTheHeroAction)
 	EXPECT_EQ(left().orderActions, 0u);
 	const auto loaded = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	EXPECT_EQ(loaded->getHeroActionAllowances(SIDE), battle()->getHeroActionAllowances(SIDE));
-	ASSERT_TRUE(request(heroAction(0))) << "a spell in the same round";
+	auto bless = heroAction(0);
+	bless.spell = SpellID::BLESS;
+	ASSERT_TRUE(request(bless)) << "a spell in the same round";
 	EXPECT_EQ(left().heroActions, 0u);
 	EXPECT_FALSE(battle()->battleCanBeginHeroCommand(SIDE, HeroCommand::STAND_READY));
 	EXPECT_FALSE(issue(HeroCommand::STAND_READY, second));
@@ -142,7 +144,6 @@ protected:
 	void prepareGrovekeeper(const char * champion = "new-horizons:grovekeeper")
 	{
 		ASSERT_NO_FATAL_FAILURE(startAs("core:druid", champion));
-		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 		own("core:swordsman");
 		slow = enemy("core:pikeman");
 		fast = enemy("core:cavalier", 1);
@@ -344,6 +345,10 @@ TEST_F(SwordmageAttacks, ItsCreaturesAnswerPlainly)
 	withoutChance(target);
 	battle()->nodeHasChanged();
 	beginCombat();
+	if(battle()->battleActiveUnit()->unitId() == attacker->unitId())
+	{
+		ASSERT_TRUE(request(BattleAction::makeWait(attacker)));
+	}
 	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), target->unitId());
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
 		BattleAction::makeMeleeAttack(target, attacker, target->getPosition())));
