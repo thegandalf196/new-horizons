@@ -138,8 +138,11 @@ TEST_F(StancesAndOrdersTest, AStanceIsForTheWholeArmyAndForNobodyElse)
 	EXPECT_TRUE(benefits(HeroCommand::PRESS_THE_ATTACK, second));
 	EXPECT_FALSE(benefits(HeroCommand::PRESS_THE_ATTACK, machine));
 	EXPECT_FALSE(benefits(HeroCommand::PRESS_THE_ATTACK, enemy));
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::SPREAD_OUT, first->unitId())));
+	EXPECT_THROW(BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::SPREAD_OUT, first->unitId()), std::invalid_argument);
+	advanceRound();
+	auto aimed = BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::SPREAD_OUT);
+	aimed.aimToUnit(first);
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), aimed));
 }
 
 TEST_F(StancesAndOrdersTest, HoldTheLineTakesTheNewPlacesEveryRound)

@@ -330,8 +330,11 @@ protected:
 
 	bool issueCharge()
 	{
+		// The stance in force is not chosen again.
+		const auto stance = battle()->getStance(BattleSide::ATTACKER) == HeroCommand::PRESS_THE_ATTACK
+			? HeroCommand::HOLD_THE_LINE : HeroCommand::PRESS_THE_ATTACK;
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
+			BattleAction::makeHeroCommand(BattleSide::ATTACKER, stance));
 	}
 
 	bool castBless()

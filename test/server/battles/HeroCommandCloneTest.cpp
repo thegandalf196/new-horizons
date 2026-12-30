@@ -44,7 +44,7 @@ TEST_F(HeroCommandCloneTest, RealCloneDoesNotCopyExpiredOrderButReceivesSubseque
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(attackerSideHero->getEnchantPower(cloneSpell), 4);
 	const auto * original = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, original));
 	advanceRound();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;

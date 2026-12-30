@@ -65,8 +65,9 @@ TEST_F(NewHorizonsWarfareTest, OrdersUseOnlyOrdinaryActionAcrossMoreThanFormerMa
 	for(int round = 0; round < 12; ++round)
 	{
 		SCOPED_TRACE(round);
-		ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
-		EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
+		const bool press = round % 2 == 0;
+		ASSERT_TRUE(issue(press ? HeroCommand::PRESS_THE_ATTACK : HeroCommand::HOLD_THE_LINE));
+		EXPECT_FALSE(issue(HeroCommand::SPREAD_OUT));
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 		EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), newHorizonsCommand::ResourceState{});
 		advanceRound();

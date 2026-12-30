@@ -295,7 +295,7 @@ TEST_F(NewHorizonsConsecratedCastingTest, OnlyTheDivineMandateLightSpellFollowup
 	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	const auto status = battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER);
 	ASSERT_TRUE(status.pendingFollowup);
 	EXPECT_EQ(status.pendingFollowup->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);

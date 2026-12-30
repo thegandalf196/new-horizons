@@ -263,7 +263,8 @@ TEST_F(NewHorizonsMultipleOrdersTest, AStanceAndAnOrderAddTheirDamage)
 	startBattle();
 	clearStartingUnits();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
+	// The same creature: a difference of Attack and Defense would add to the same bonus.
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);
 	ASSERT_NE(defender, nullptr);
 	beginWith(attacker);
 	const BattleAttackInfo attackInfo(attacker, defender, 0, false);

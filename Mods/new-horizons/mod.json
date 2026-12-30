@@ -8655,10 +8655,10 @@
 								"id": "new-horizons:command.ironWill",
 								"name": "Iron Will",
 								"requires": "basic",
-								"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for the whole of it, Focus Fire until the stack has acted.",
+								"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted.",
 								"effect": {
 									"status": "active",
-									"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for the whole of it, Focus Fire until the stack has acted."
+									"description": "Stacks under an Order keep it into the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted."
 								}
 							},
 							{
@@ -12727,10 +12727,10 @@
 								"id": "new-horizons:warcast.unbrokenCommand",
 								"name": "Unbroken Command",
 								"requires": "expert",
-								"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until the stack has acted.",
+								"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted.",
 								"effect": {
 									"status": "active",
-									"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until the stack has acted."
+									"description": "An Order stays on its warcast stacks in the next round: Feint and Stand Ready for all of it, Focus Fire until they have acted."
 								},
 								"details": "The stacks an Order warcast keep it into the next round. Feint and Stand Ready last for the whole of that round, Focus Fire until each stack finishes its next Creature Activation. Stances and Second Wind keep their own durations."
 							}

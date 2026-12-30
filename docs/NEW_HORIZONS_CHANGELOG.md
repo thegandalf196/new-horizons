@@ -71,6 +71,11 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Charge, Riposte, Brace and Vanguard are gone.** The perks and items that named them now work with the nearest
   stance or Order. Spearhead and Shock Assault work under Press the Attack. Countercharge and Vengeance strengthen
   Stand Ready. Combined Arms adds 10 points to Focus Fire and to its maximum.
+- **Order perks and prayers belong to Orders, not to stances.** Veteran Commander, Decisive Orders, Unbroken Ranks,
+  Commanding Presence, the prayers of Consecrated Arms and Divine Mandate's gifts come with Second Wind, Focus Fire, Feint and
+  Stand Ready only. The bonuses for your first Order of a battle also wait for one of these.
+- **A stance counts against hero spells too.** Spread Out lowers the damage of every damage spell of the enemy hero,
+  and Volley raises it, whichever spell it is.
 - **An Order kept into the next round keeps all its parts.** With Iron Will, Unbroken Command or the Marshal's Panoply,
   Feint and Stand Ready last for the whole next round, also after the stack has acted. Focus Fire still ends for each
   stack when it has acted.

@@ -2308,7 +2308,6 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	prepareCommands();
 	auto * ours = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(74), 100);
-	// Charge applies to an attack after at least three hexes of movement.
 	const auto damage = [&] { return battle()->calculateDmgRange(BattleAttackInfo(ours, enemy, 3, false)).damage.min; };
 	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 0, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
@@ -2323,9 +2322,10 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
 	EXPECT_EQ(damage(), before);
 	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
-	EXPECT_GT(damage(), before);
+	const auto pressed = damage();
+	EXPECT_GT(pressed, before);
 	advanceRound();
-	EXPECT_EQ(damage(), before);
+	EXPECT_EQ(damage(), pressed) << "a stance lasts";
 	// Creature-specific hero specialties are not hero ratings and must survive.
 	auto specialty = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL,
 		BonusSource::HERO_SPECIAL, 5, BonusSourceID(attackerSideHero->getHeroTypeID()), BonusSubtypeID(PrimarySkill::ATTACK));
@@ -2333,8 +2333,8 @@ TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrd
 	limiter->setCreature(creatureByName("angel"));
 	specialty->limiter = limiter;
 	attackerSideHero->addNewBonus(specialty);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 10);
-	EXPECT_GT(damage(), before);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
+	EXPECT_GT(damage(), pressed);
 }
 
 TEST_F(NewHorizonsHeroGrowthTest, RealCurrentImplosionUsesHealthClauseAndPreservesRawRecipeAndPaidBudget)

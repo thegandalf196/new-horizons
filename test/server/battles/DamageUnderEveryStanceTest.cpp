@@ -57,6 +57,7 @@ protected:
 	void prepare()
 	{
 		startGame();
+		keepDefaultStance = true;
 		defenderSideHero->openingStance = GetParam().stance;
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::MAGIC_ARROW, SpellID::LIGHTNING_BOLT})

@@ -143,6 +143,8 @@ public:
 	/// Hero of the side that starts on the left of the battlefield, and its opponent.
 	CGHeroInstance * attackerSideHero = nullptr;
 	CGHeroInstance * defenderSideHero = nullptr;
+	/// A hero who chose nothing holds the line. Scenarios measure without a stance unless they set this.
+	bool keepDefaultStance = false;
 
 protected:
 	/// A battle runs real game logic, which the mocked services cannot answer.

@@ -244,6 +244,11 @@ void BattleTestFixture::startBattle(const CGTownInstance * town)
 	const std::string battlefieldName = "core:sand_shore";
 	BattleField battlefield(*LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "battlefield", battlefieldName));
 
+	if(!keepDefaultStance)
+		for(auto * hero : {attackerSideHero, defenderSideHero})
+			if(hero && hero->openingStance == HeroCommand::HOLD_THE_LINE)
+				hero->openingStance = HeroCommand::NONE;
+
 	BattleStart bs;
 	bs.info = BattleInfo::setupBattle(gameState().get(), tile, terrain, battlefield, armies, heroes, layout, town);
 	bs.battleID = BattleID(0);

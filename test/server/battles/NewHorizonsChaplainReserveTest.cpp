@@ -209,7 +209,7 @@ TEST_F(NewHorizonsChaplainReserveTest, FirstCompletedPairRecoversAfterSpellCostA
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), beforeSecondCast - blessCost);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
-	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), beforeSecondCast - blessCost);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 2);
 }

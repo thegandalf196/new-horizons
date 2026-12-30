@@ -145,7 +145,7 @@ TEST_F(NewHorizonsVengeanceTest, StandReadyGrantsTwoCountersAndTheThirdIsExhaust
 	EXPECT_EQ(ally->counterAttacks.total(), 2);
 	EXPECT_EQ(ally->counterAttacks.available(), 2);
 
-	// Stand Ready's own strike before each attack is a counter too: one more per attack.
+	// Stand Ready's own strike before an attack is no counter and uses none up.
 	const auto counterCount = [&]
 	{
 		return std::ranges::count_if(server.attacks, [ally](const auto & action)
@@ -154,13 +154,13 @@ TEST_F(NewHorizonsVengeanceTest, StandReadyGrantsTwoCountersAndTheThirdIsExhaust
 		});
 	};
 	ASSERT_TRUE(attack(firstEnemy, ally->getPosition()));
-	EXPECT_EQ(counterCount(), 2);
+	EXPECT_EQ(counterCount(), 1);
 	EXPECT_EQ(ally->counterAttacks.available(), 1);
 	ASSERT_TRUE(attack(secondEnemy, ally->getPosition()));
-	EXPECT_EQ(counterCount(), 4);
+	EXPECT_EQ(counterCount(), 2);
 	EXPECT_EQ(ally->counterAttacks.available(), 0);
 	ASSERT_TRUE(attack(thirdEnemy, ally->getPosition()));
-	EXPECT_EQ(counterCount(), 5) << "A third authoritative attack must not receive a retaliation";
+	EXPECT_EQ(counterCount(), 2) << "A third authoritative attack must not receive a retaliation";
 	EXPECT_EQ(ally->counterAttacks.available(), 0);
 	EXPECT_FALSE(ally->counterAttacks.canUse());
 	EXPECT_FALSE(issue(HeroCommand::STAND_READY, ally)) << "A second Order of the round must not duplicate Vengeance";

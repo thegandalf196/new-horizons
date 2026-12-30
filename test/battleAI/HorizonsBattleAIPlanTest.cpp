@@ -60,7 +60,11 @@ protected:
 		const horizonsCombat::RoundOutlook outlook(*view, *actor);
 		std::map<HeroCommand, double> result;
 		for(const auto & [order, value] : horizonsCombat::orderForecasts(*view, *actor, outlook, action))
-			result[order.command] = std::max(value, result.contains(order.command) ? result[order.command] : 0.0);
+		{
+			const auto [entry, added] = result.try_emplace(order.command, value);
+			if(!added)
+				entry->second = std::max(entry->second, value);
+		}
 		return result;
 	}
 };
@@ -68,6 +72,7 @@ protected:
 TEST_F(HorizonsBattleAIPlan, EngagedLinesHaveUseForEveryMeleeCommand)
 {
 	startGame();
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE); // more than the price of the stance
 	startBattle();
 	const auto swordsman = creatureByName("core:swordsman");
 	auto * infantry = addStack(BattleSide::ATTACKER, swordsman, BattleHex(leftHex), 50);
@@ -102,8 +107,8 @@ TEST_F(HorizonsBattleAIPlan, SpreadOutAnswersMassedShooters)
 	startGame();
 	startBattle();
 	auto * infantry = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(3, 5), 50);
-	addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(14, 3), 80);
-	addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(14, 7), 80);
+	addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(9, 3), 80);
+	addStack(BattleSide::DEFENDER, creatureByName("core:marksman"), BattleHex(9, 7), 80);
 	beginCombat();
 	const auto worth = worthOfOrders(infantry, BattleAction::makeDefend(infantry));
 	EXPECT_GT(worth.at(HeroCommand::SPREAD_OUT), 0.0);

@@ -85,7 +85,7 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		const auto & orders = loaded->getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS);
-		ASSERT_EQ(orders["rulesetVersion"].Integer(), 4);
+		ASSERT_EQ(orders["rulesetVersion"].Integer(), 5);
 		ASSERT_EQ(orders["warfarePolicyVersion"].Integer(), 1);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 		if(!useRestorationMarker)

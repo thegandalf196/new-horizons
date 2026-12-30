@@ -215,6 +215,9 @@ protected:
 		auto stalemateState = battle()->getStalemateState();
 		stalemateWriter.oser & stalemateState;
 		stalemateWriter.oser & battle()->tournamentFight; // Format 1221 appends the mark of a tournament fight.
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			stalemateWriter.oser & battle()->getSide(side).stance; // Format 1227: the stances and who has moved.
+		stalemateWriter.oser & battle()->unitsMovedThisRound;
 		const auto stalemate = stalemateWriter.extractBuffer();
 		if(bytes.size() < stalemate.size() || !std::equal(stalemate.rbegin(), stalemate.rend(), bytes.rbegin()))
 			throw std::logic_error("Unexpected battle stalemate serialized tail");

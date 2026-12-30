@@ -202,7 +202,7 @@ TEST_F(NewHorizonsDivineDisciplineTest, OrdinaryAndUnselectedFollowupsKeepOrdina
 	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 }
 
-TEST_F(NewHorizonsDivineDisciplineTest, FocusMarkSurvivesButOnlyOriginalShootersRemainEligible)
+TEST_F(NewHorizonsDivineDisciplineTest, FocusMarkSurvivesForTheStacksOfTheOrderOnly)
 {
 	prepare();
 	castLight();
@@ -211,7 +211,9 @@ TEST_F(NewHorizonsDivineDisciplineTest, FocusMarkSurvivesButOnlyOriginalShooters
 	advanceRound();
 	ASSERT_TRUE(battle()->battleGetFocusFireState(BattleSide::ATTACKER));
 	EXPECT_TRUE(battle()->battleIsTargetedRangedCommand(shooter, enemy, true, false));
-	EXPECT_FALSE(battle()->battleIsTargetedRangedCommand(friendly, enemy, true, false));
+	EXPECT_TRUE(battle()->battleIsTargetedRangedCommand(friendly, enemy, true, false));
+	const auto * late = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(20), 10);
+	EXPECT_FALSE(battle()->battleIsTargetedRangedCommand(late, enemy, true, false));
 }
 
 

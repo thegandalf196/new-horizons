@@ -4053,10 +4053,8 @@ bool CGameHandler::setTactics(ObjectInstanceID hid, bool enabled)
 
 bool CGameHandler::setOpeningStance(ObjectInstanceID hid, HeroCommand stance)
 {
-	if(!gameInfo().getHero(hid))
-		return complain("Cannot choose an opening stance for an unknown hero");
-	if(!heroCommands::isStance(stance))
-		return complain("Cannot open a battle with this command");
+	COMPLAIN_RET_FALSE_IF(!gameInfo().getHero(hid), "Cannot choose an opening stance for an unknown hero");
+	COMPLAIN_RET_FALSE_IF(!heroCommands::isStance(stance), "Cannot open a battle with this command");
 
 	ChangeOpeningStance change;
 	change.hid = hid;
