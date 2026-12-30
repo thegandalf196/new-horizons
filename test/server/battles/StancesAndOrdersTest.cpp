@@ -10,6 +10,8 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 
+#include <functional>
+
 /// The rules of stances and Orders. The heroes have no attributes, perks or opening stance of their own,
 /// so every value is the fixed part of its formula: 10% for the stances (Spread Out 15%), all at a price of 10%.
 class StancesAndOrdersTest : public HeroCommandFixture
@@ -367,6 +369,64 @@ TEST_F(StancesAndOrdersTest, TheValuesFollowTheAttributesUpToTheirCaps)
 	expectAll(90, 90, {{HeroCommand::HOLD_THE_LINE, 40}, {HeroCommand::PRESS_THE_ATTACK, 40}, {HeroCommand::SPREAD_OUT, 40},
 		{HeroCommand::VOLLEY, 40}, {HeroCommand::SECOND_WIND, 70}, {HeroCommand::FOCUS_FIRE, 50}, {HeroCommand::FEINT, 100},
 		{HeroCommand::STAND_READY, 100}});
+}
+
+/// The specialty points of a hero are in no list of bonuses, so a rule that added up the list would miss them.
+TEST_F(StancesAndOrdersTest, TereksValuesAreShownAndAppliedWithTheSpecialtyPoints)
+{
+	ASSERT_NO_FATAL_FAILURE(prepareCommands());
+	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:terek")));
+	attackerSideHero->level = 20;
+	setHero(6, 4);
+	lineUp();
+	const auto * ours = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(36), 1000);
+	const auto * theirs = addStack(BattleSide::DEFENDER, CreatureID::ARCHER, BattleHex(76), 1000);
+	const int attack = attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK);
+	const int defense = attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
+	first->movedThisRound = true;
+	const auto firstStrike = [&]
+	{
+		BattleAttackInfo strike(first, enemy, 0, false);
+		strike.bracePreemptive = true;
+		return static_cast<double>(battle()->calculateDmgRange(strike).damage.max);
+	};
+	const double dealt = blow(first, enemy);
+	const double taken = blow(enemy, first);
+	const double shotAt = shot(theirs, first);
+	const double fired = shot(ours, enemy);
+	struct Row
+	{
+		HeroCommand command;
+		int shown;
+		const CStack * target;
+		std::function<double()> applied;
+	};
+	const std::vector<Row> rows{
+		{HeroCommand::HOLD_THE_LINE, 10 + defense, nullptr, [&] { return 100 - blow(enemy, first) * 100 / taken; }},
+		{HeroCommand::PRESS_THE_ATTACK, 10 + attack, nullptr, [&] { return blow(first, enemy) * 100 / dealt - 100; }},
+		{HeroCommand::SPREAD_OUT, 15 + defense * 3 / 2, nullptr, [&] { return 100 - shot(theirs, first) * 100 / shotAt; }},
+		{HeroCommand::VOLLEY, 10 + attack, nullptr, [&] { return shot(ours, enemy) * 100 / fired - 100; }},
+		// Under Volley, which leaves melee attacks alone.
+		{HeroCommand::FOCUS_FIRE, 10 + attack * 3, enemy, [&] { return blow(first, enemy) * 100 / dealt - 100; }},
+		{HeroCommand::STAND_READY, 60 + defense * 5 / 2, first, [&] { return firstStrike() * 100 / dealt; }},
+	};
+	for(const auto & row : rows)
+	{
+		SCOPED_TRACE(heroCommands::key(row.command));
+		EXPECT_EQ(percent(row.command, row.target), row.shown);
+		ASSERT_TRUE(issue(row.command, row.target));
+		EXPECT_NEAR(row.applied(), row.shown, 1);
+		advanceRound();
+	}
+	first->movedThisRound = true;
+	for(const auto command : {HeroCommand::SECOND_WIND, HeroCommand::FEINT})
+	{
+		const int shown = percent(command, first);
+		ASSERT_TRUE(issue(command, first));
+		EXPECT_EQ(battle()->battleHeroCommandPercent(attackerSideHero, *own(command), first->unitId()), shown) << heroCommands::key(command);
+		EXPECT_NEAR(blow(first, enemy) * 100 / dealt, command == HeroCommand::FEINT ? 100 + shown : shown, 1) << heroCommands::key(command);
+		advanceRound();
+	}
 }
 
 TEST_F(StancesAndOrdersTest, TheArmyBeginsInTheHerosStanceAndTheHeroKeepsTheAction)
