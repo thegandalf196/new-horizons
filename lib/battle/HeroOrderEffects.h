@@ -51,6 +51,8 @@ DLL_LINKAGE void appendSustainingGrants(IssuedOrderGrants & grants, const CBattl
 DLL_LINKAGE IssuedOrderGrants prepareIssuedOrderGrants(const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order);
 DLL_LINKAGE void applyIssuedOrderGrants(IBattleState & state, const IssuedOrderGrants & grants);
+/// Stand Ready is of no use to a stack that cannot act or may not strike back.
+DLL_LINKAGE bool canStrikeFirst(const battle::Unit & unit);
 /// Second Wind is not for the same stack two rounds running: the stack carries a mark until then.
 DLL_LINKAGE bool hadSecondWind(const battle::Unit & unit);
 }

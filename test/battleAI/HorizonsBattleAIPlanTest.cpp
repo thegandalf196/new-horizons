@@ -93,6 +93,8 @@ TEST_F(HorizonsBattleAIPlan, StandReadyAwaitsEnemiesThatRunIn)
 	EXPECT_GT(worth.at(HeroCommand::STAND_READY), 0.0);
 	EXPECT_EQ(worth.at(HeroCommand::FEINT), 0.0) << "nobody of ours attacks";
 	EXPECT_GT(worth.at(HeroCommand::HOLD_THE_LINE), worth.at(HeroCommand::PRESS_THE_ATTACK)) << "ours stands and is attacked";
+	infantry->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::NO_RETALIATION, BonusSource::OTHER, 1, BonusSourceID()));
+	EXPECT_EQ(worthOfOrders(infantry, BattleAction::makeDefend(infantry)).at(HeroCommand::STAND_READY), 0.0) << "it cannot strike";
 }
 
 TEST_F(HorizonsBattleAIPlan, SpreadOutAnswersMassedShooters)

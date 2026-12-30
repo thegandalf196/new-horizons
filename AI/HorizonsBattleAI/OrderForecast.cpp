@@ -94,7 +94,7 @@ double standReady(const OrderQuestion & question, const StackOutlook & target)
 		if(enemy.mine || enemy.shoots || enemy.prey != target.unit)
 			continue;
 		const double chance = question.attackChance(enemy);
-		if(chance <= 0)
+		if(chance <= 0 || !view.battleStandReadyStrikesFirst(enemy.unit, target.unit))
 			continue;
 		BattleAttackInfo strike(target.unit, enemy.unit, 0, false);
 		strike.bracePreemptive = true;

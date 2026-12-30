@@ -4,6 +4,7 @@
 
 #include "../../../lib/battle/BattleAttackInfo.h"
 #include "../../../lib/battle/HeroOrderEffects.h"
+#include "../../../lib/battle/NewHorizonsFrozen.h"
 #include "../../../lib/json/JsonValidator.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
@@ -288,6 +289,41 @@ TEST_F(StancesAndOrdersTest, StandReadyStrikesFirstForItsOneStackFromAnyDistance
 	expectValid();
 	advanceRound();
 	EXPECT_FALSE(strikesFirst(first));
+}
+
+TEST_F(StancesAndOrdersTest, AStackThatCannotStrikeDoesNotStrikeFirst)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto expectReady = [&](bool expected, const char * why)
+	{
+		EXPECT_EQ(battle()->battleStandReadyStrikesFirst(enemy, first), expected) << why;
+		EXPECT_EQ(percent(HeroCommand::STAND_READY, first), expected ? 60 : 0) << why;
+	};
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, first));
+	expectReady(true, "free");
+	for(const auto type : {BonusType::NOT_ACTIVE, BonusType::NO_RETALIATION})
+	{
+		const auto bond = std::make_shared<Bonus>(BonusDuration::PERMANENT, type, BonusSource::OTHER, 1, BonusSourceID());
+		first->addNewBonus(bond);
+		expectReady(false, type == BonusType::NOT_ACTIVE ? "blinded or paralysed" : "may not strike back");
+		first->removeBonus(bond);
+	}
+	first->addNewBonus(std::make_shared<Bonus>(newHorizonsFrozen::makeFrozenMarker(BonusSourceID(), battle()->getRound())));
+	ASSERT_TRUE(newHorizonsFrozen::isFrozen(*first));
+	expectReady(false, "frozen");
+}
+
+TEST_F(StancesAndOrdersTest, TheServerLetsABlindedStackBeStruckFirst)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	ASSERT_TRUE(issue(HeroCommand::STAND_READY, first));
+	first->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::NOT_ACTIVE, BonusSource::OTHER, 1, BonusSourceID()));
+	server.attacks.clear();
+	battle()->activeStack = enemy->unitId();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
+		BattleAction::makeMeleeAttack(enemy, first, BattleHex(71), false)));
+	ASSERT_FALSE(server.attacks.empty());
+	EXPECT_EQ(server.attacks.front().stackAttacking, enemy->unitId());
 }
 
 TEST_F(StancesAndOrdersTest, SecondWindRestsForARound)

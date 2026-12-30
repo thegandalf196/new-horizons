@@ -9,6 +9,7 @@
 #include "IBattleState.h"
 #include "NewHorizonsCombatSkills.h"
 #include "NewHorizonsDiscipline.h"
+#include "NewHorizonsFrozen.h"
 #include "NewHorizonsOffense.h"
 #include "Unit.h"
 #include "NewHorizonsWarcast.h"
@@ -85,6 +86,12 @@ Bonus secondWindMark()
 	mark.stacking = SECOND_WIND_MARK;
 	return mark;
 }
+}
+
+bool canStrikeFirst(const battle::Unit & unit)
+{
+	return !unit.hasBonusOfType(BonusType::NOT_ACTIVE) && !unit.hasBonusOfType(BonusType::NO_RETALIATION)
+		&& !newHorizonsFrozen::isFrozen(unit);
 }
 
 bool hadSecondWind(const battle::Unit & unit)

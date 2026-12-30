@@ -160,6 +160,9 @@ std::optional<heroCommands::CommandValues> CBattleInfoCallback::battleGetCommand
 	heroCommands::CommandValues result;
 	result.percent = battleHeroCommandPercent(hero, *order,
 		command == HeroCommand::FOCUS_FIRE ? HeroOrderState::INVALID_UNIT_ID : target);
+	const auto * stack = command == HeroCommand::STAND_READY ? battleGetUnitByID(target) : nullptr;
+	if(stack && !heroCommands::canStrikeFirst(*stack))
+		result.percent = 0;
 	result.cap = heroCommands::finalCap(rules, *hero, command);
 	result.pricePercent = heroCommands::pricePercent(rules, command);
 	return result;

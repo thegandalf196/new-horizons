@@ -39,6 +39,7 @@
 #include "NewHorizonsParalyzingGaze.h"
 #include "../spells/IncomingMagicalDamage.h"
 #include "HeroCommandAdjacency.h"
+#include "HeroOrderEffects.h"
 #include "DamageCalculationTiming.h"
 #include "DamagePayloadPreparation.h"
 #include "CPlayerBattleCallback.h"
@@ -1115,7 +1116,8 @@ bool CBattleInfoCallback::battleStandReadyStrikesFirst(const battle::Unit * atta
 		return unit && unit->alive() && !unit->isGhost() && !unit->isTurret()
 			&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
 	};
-	if(!getBattle() || !eligible(attacker) || !eligible(defender) || battleGetOwner(attacker) == battleGetOwner(defender)
+	if(!getBattle() || !eligible(attacker) || !eligible(defender) || !heroCommands::canStrikeFirst(*defender)
+		|| battleGetOwner(attacker) == battleGetOwner(defender)
 		|| attacker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE))
 		return false;
 	const auto order = battleGetHeroOrderState(playerToSide(battleGetOwner(defender)), HeroCommand::STAND_READY);
