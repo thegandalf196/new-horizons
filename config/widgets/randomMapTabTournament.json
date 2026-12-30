@@ -321,23 +321,43 @@
 			"callback": "setMonsterStrength"
 		},
 		{
+			"name": "buttonRichness",
+			"type": "button",
+			"image": "settingsWindow/button100",
+			"position": {
+				"x": 172,
+				"y": 330
+			},
+			"help": "vcmi.mapRichness.button",
+			"callback": "openRichness",
+			"items": [
+				{
+					"type": "label",
+					"font": "small",
+					"alignment": "center",
+					"color": "white",
+					"text": "vcmi.mapRichness.button.hover"
+				}
+			]
+		},
+		{
 			"type": "texture",
 			"image": "DiBoxBck",
 			"color": "blue",
 			"rect": {
 				"x": 64,
-				"y": 328,
+				"y": 370,
 				"w": 316,
-				"h": 190
+				"h": 150
 			}
 		},
 		{
 			"type": "boxWithNoBackground",
 			"rect": {
 				"x": 64,
-				"y": 328,
+				"y": 370,
 				"w": 316,
-				"h": 190
+				"h": 150
 			}
 		},
 		{
@@ -349,9 +369,9 @@
 			"text": "vcmi.tournament.sealedLands.about",
 			"rect": {
 				"x": 74,
-				"y": 336,
+				"y": 377,
 				"w": 298,
-				"h": 176
+				"h": 137
 			}
 		},
 		{

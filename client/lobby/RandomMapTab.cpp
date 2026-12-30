@@ -123,6 +123,7 @@ RandomMapTab::RandomMapTab():
 	});
 
 	addCallback("setSealedLands", [this](bool on) { setSealedLands(on); });
+	addCallback("openRichness", [this](int) { openRichness(); });
 
 	for(const auto & road : LIBRARY->roadTypeHandler->objects)
 	{
@@ -675,6 +676,9 @@ void RandomMapTab::loadOptions()
 		handler.serializeStruct("lastSettings", *mapGenOptions);
 		if(tournament)
 			applyTournamentPlayers();
+		// Settings from before the option existed.
+		if(rmgSettings["lastSettings"]["richness"].isNull())
+			mapGenOptions->setRichness(usualRichness());
 
 		// Will check template and set other options as well
 		setTemplate(mapGenOptions->getMapTemplate());

@@ -9,6 +9,7 @@
 #include "TownPlacer.h"
 #include "ConnectionsPlacer.h"
 #include "../CMapGenerator.h"
+#include "../CMapGenOptions.h"
 #include "../RmgMap.h"
 #include "../../mapObjectConstructors/AObjectTypeHandler.h"
 #include "../../mapObjectConstructors/CObjectClassesHandler.h"
@@ -52,6 +53,7 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 	std::vector<std::shared_ptr<CGMine>> createdMines;
 
 	std::vector<std::pair<std::shared_ptr<CGObjectInstance>, ui32>> requiredObjects;
+	const bool gathered = map.getMapGenOptions().getRichness().gathersMines(zone.getType());
 
 	for(const auto & mineInfo : zone.getMinesInfo())
 	{
@@ -82,9 +84,9 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 			createdMines.push_back(mine);
 
 
-			if (!i && (res == EGameResID::WOOD || res == EGameResID::ORE))
+			if (gathered || (!i && (res == EGameResID::WOOD || res == EGameResID::ORE)))
 			{
-				//only first wood & ore mines are close
+				//only first wood & ore mines are close, unless the player wants all of them near the town
 				manager.addCloseObject(RequiredObjectInfo(mine, rmginfo.value));
 			}
 			else

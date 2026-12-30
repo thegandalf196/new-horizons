@@ -10,8 +10,11 @@
 #include "StdInc.h"
 
 #include "RandomMapTab.h"
+#include "MapRichnessWindow.h"
 
+#include "../CServerHandler.h"
 #include "../GameEngine.h"
+#include "../GameInstance.h"
 #include "../gui/WindowHandler.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/ComboBox.h"
@@ -58,6 +61,7 @@ void RandomMapTab::applyTournamentDefaults()
 	mapGenOptions->setWidth(CMapHeader::MAP_SIZE_LARGE);
 	mapGenOptions->setHeight(CMapHeader::MAP_SIZE_LARGE);
 	mapGenOptions->setSealedLands(true);
+	mapGenOptions->setRichness(usualRichness());
 	applyTournamentPlayers();
 	setMapGenOptions(mapGenOptions);
 }
@@ -68,6 +72,22 @@ void RandomMapTab::setSealedLands(bool on)
 	applyTournamentPlayers();
 	setMapGenOptions(mapGenOptions);
 	updateMapInfoByHost();
+}
+
+rmg::MapRichness RandomMapTab::usualRichness() const
+{
+	return tournament ? rmg::MapRichness::forTournament() : rmg::MapRichness();
+}
+
+void RandomMapTab::openRichness()
+{
+	if(GAME->server().isGuest())
+		return;
+	ENGINE->windows().createAndPushWindow<MapRichnessWindow>(mapGenOptions->getRichness(), usualRichness(), [this](const rmg::MapRichness & richness)
+	{
+		mapGenOptions->setRichness(richness);
+		updateMapInfoByHost();
+	});
 }
 
 void RandomMapTab::showSealedLands()

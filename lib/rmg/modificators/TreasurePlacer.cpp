@@ -11,6 +11,7 @@
 #include "StdInc.h"
 #include "TreasurePlacer.h"
 #include "../CRmgTemplate.h"
+#include "../CMapGenOptions.h"
 #include "../CMapGenerator.h"
 #include "../Functions.h"
 #include "ObjectManager.h"
@@ -62,6 +63,7 @@ void TreasurePlacer::process()
 	addAllPossibleObjects();
 	// Override with custom objects
 	objects.patchWithZoneConfig(zone, this);
+	objects.applyRichness(map.getMapGenOptions().getRichness());
 
 	auto * m = zone.getModificator<ObjectManager>();
 	if(m)
@@ -1222,6 +1224,17 @@ void TreasurePlacer::ObjectPool::patchWithZoneConfig(const Zone & zone, Treasure
 	}
 	*/
 	// TODO: Consider adding custom Pandora boxes with arbitrary content
+}
+
+void TreasurePlacer::ObjectPool::applyRichness(const rmg::MapRichness & richness)
+{
+	if(richness == rmg::MapRichness())
+		return;
+	const auto percentFor = [&](const ObjectInfo & object) { return richness.chancePercent(getObjectCategory(object.getCompoundID())); };
+	vstd::erase_if(possibleObjects, [&](const ObjectInfo & object) { return percentFor(object) == 0; });
+	for(auto & object : possibleObjects)
+		if(const int percent = percentFor(object); percent != 100)
+			object.probability = static_cast<ui16>(std::clamp<int>(object.probability * percent / 100, 1, std::numeric_limits<ui16>::max()));
 }
 
 std::vector<ObjectInfo> & TreasurePlacer::ObjectPool::getPossibleObjects()

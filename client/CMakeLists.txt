@@ -144,6 +144,7 @@ set(vcmiclientcommon_SRCS
 	lobby/OptionsTab.cpp
 	lobby/OptionsTabTooltip.cpp
 	lobby/OptionsTabBase.cpp
+	lobby/MapRichnessWindow.cpp
 	lobby/RandomMapTab.cpp
 	lobby/RandomMapTabTemplates.cpp
 	lobby/SelectionTab.cpp
@@ -607,6 +608,7 @@ set(vcmiclientcommon_HEADERS
 	lobby/TournamentOptions.h
 	lobby/OptionsTab.h
 	lobby/OptionsTabBase.h
+	lobby/MapRichnessWindow.h
 	lobby/RandomMapTab.h
 	lobby/SaveOpeningOrder.h
 	lobby/SaveReading.h

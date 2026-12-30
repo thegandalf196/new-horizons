@@ -336,8 +336,9 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_SMALL_ATTRIBUTES = 1226, // small hero attributes and the hero seed of the match, no saved Battle-Tested award; earlier saves are refused
 	NEW_HORIZONS_STANCES = 1227, // the stance of each side of a battle and the opening stance of a hero, with ruleset 5 of the Orders; earlier saves are refused
 	NEW_HORIZONS_CHAMPION_CLASSES = 1228, // the champion class of a hero and the source of its bonuses; earlier saves are refused
+	NEW_HORIZONS_MAP_RICHNESS = 1229, // how rich the player wants a random map to be: mines, dwellings and the like
 	MINIMAL = NEW_HORIZONS_CHAMPION_CLASSES,
-	CURRENT = NEW_HORIZONS_CHAMPION_CLASSES,
+	CURRENT = NEW_HORIZONS_MAP_RICHNESS,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

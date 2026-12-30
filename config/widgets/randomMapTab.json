@@ -501,6 +501,18 @@
 		},
 
 		{
+			"name": "buttonRichness",
+			"type": "button",
+			"position": {"x": 280, "y": 452},
+			"image": "settingsWindow/button100",
+			"help": "vcmi.mapRichness.button",
+			"callback": "openRichness",
+			"items": [
+				{ "type": "label", "font": "small", "alignment": "center", "color": "white", "text": "vcmi.mapRichness.button.hover" }
+			]
+		},
+
+		{
 			"name": "buttonShowRandomMaps",
 			"type": "button",
 			"position": {"x": 54, "y": 535},

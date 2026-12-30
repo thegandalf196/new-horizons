@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "SealedLands.h"
 
+#include "CMapGenOptions.h"
 #include "RmgMap.h"
 
 #include "../entities/ResourceTypeHandler.h"
@@ -132,16 +133,16 @@ std::map<TRmgTemplateZoneId, LandId> SealedLands::landsOf(const CRmgTemplate & s
 	return result;
 }
 
-std::map<LandId, LandContents> SealedLands::contentsOf(const CRmgTemplate & source)
+std::map<LandId, LandContents> SealedLands::contentsOf(const CRmgTemplate & source, const MapRichness & richness)
 {
 	std::map<LandId, LandContents> result;
 	const auto lands = landsOf(source);
-	for(const auto & [id, zone] : source.getZones())
+	for(const auto & [id, zone] : richness.zonesOf(source))
 	{
 		auto & contents = result[lands.at(id)];
-		for(const auto & towns : {zone->getPlayerTowns(), zone->getNeutralTowns()})
+		for(const auto & towns : {zone.getPlayerTowns(), zone.getNeutralTowns()})
 			contents.towns += towns.getTownCount() + towns.getCastleCount();
-		for(const auto & [resource, count] : zone->getMinesInfo())
+		for(const auto & [resource, count] : zone.getMinesInfo())
 			if(count)
 				contents.mines[resource] += count;
 	}
@@ -164,7 +165,7 @@ void SealedLands::validateTemplate(const CRmgTemplate & source)
 
 SealedLands::SealedLands(const RmgMap & map, const CRmgTemplate & source)
 	: size(map.width(), map.height(), map.levels())
-	, promised(contentsOf(source))
+	, promised(contentsOf(source, map.getMapGenOptions().getRichness()))
 {
 	const auto lands = landsOf(source);
 	tiles.reserve(static_cast<size_t>(size.x) * size.y * size.z);

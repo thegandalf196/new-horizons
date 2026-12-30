@@ -20,6 +20,11 @@ class RmgMap;
 class CMapGenerator;
 class ObjectConfig;
 
+namespace rmg
+{
+class MapRichness;
+}
+
 class TreasurePlacer: public Modificator
 {
 public:
@@ -68,6 +73,8 @@ protected:
 		void updateObject(MapObjectID id, MapObjectSubID subid, ObjectInfo info);
 		std::vector<ObjectInfo> & getPossibleObjects();
 		void patchWithZoneConfig(const Zone & zone, TreasurePlacer * tp);
+		/// Changes the chance of each kind of object to what the player wants, and drops the kinds without one.
+		void applyRichness(const rmg::MapRichness & richness);
 		void sortPossibleObjects();
 		void discardObjectsAboveValue(ui32 value);
 

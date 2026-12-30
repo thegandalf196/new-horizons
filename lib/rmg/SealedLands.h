@@ -4,6 +4,7 @@
 #include "../GameConstants.h"
 #include "../int3.h"
 #include "CRmgTemplate.h"
+#include "MapRichness.h"
 
 #include <map>
 #include <optional>
@@ -61,7 +62,7 @@ class DLL_LINKAGE SealedLands
 public:
 	/// Zones joined by real links form a land. Links that only shape the layout join nothing.
 	static std::map<TRmgTemplateZoneId, LandId> landsOf(const CRmgTemplate & source);
-	static std::map<LandId, LandContents> contentsOf(const CRmgTemplate & source);
+	static std::map<LandId, LandContents> contentsOf(const CRmgTemplate & source, const MapRichness & richness = {});
 	/// Throws unless the template has two lands with one player each, one level and no water.
 	static void validateTemplate(const CRmgTemplate & source);
 

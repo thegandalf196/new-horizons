@@ -14,6 +14,7 @@
 #include "../../lib/FunctionList.h"
 #include "../../lib/GameConstants.h"
 #include "../../lib/rmg/CRmgTemplate.h"
+#include "../../lib/rmg/MapRichness.h"
 #include "../gui/InterfaceObjectConfigurable.h"
 
 #include <optional>
@@ -52,6 +53,9 @@ private:
 	std::vector<const CRmgTemplate *> offeredTemplates() const;
 	void setSealedLands(bool on);
 	void showSealedLands();
+	void openRichness();
+	/// What this page starts with.
+	rmg::MapRichness usualRichness() const;
 	/// Two sides, whatever the options were before.
 	void applyTournamentPlayers();
 	void applyTournamentDefaults();

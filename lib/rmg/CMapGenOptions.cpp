@@ -905,6 +905,7 @@ void CMapGenOptions::serializeJson(JsonSerializeFormat & handler)
 	handler.serializeInt("waterContent", waterContent);
 	handler.serializeInt("monsterStrength", monsterStrength);
 	handler.serializeBool("sealedLands", sealedLands, false);
+	handler.serializeStruct("richness", richness);
 
 	std::string templateName;
 	if(mapTemplate && handler.saving)

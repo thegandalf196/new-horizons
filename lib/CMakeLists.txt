@@ -1399,6 +1399,7 @@ set(lib_MAIN_SRCS
 	tournament/FightSchedule.cpp
 	DifficultyChoices.cpp
 	rmg/SealedLands.cpp
+	rmg/MapRichness.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -2355,6 +2356,7 @@ set(lib_MAIN_HEADERS
 	rmg/ZonePlacementConfig.h
 	rmg/CRoadRandomizer.h
 	rmg/SealedLands.h
+	rmg/MapRichness.h
 	rmg/TileInfo.h
 	rmg/Zone.h
 	rmg/RmgMap.h

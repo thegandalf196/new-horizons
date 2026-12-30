@@ -14,6 +14,7 @@
 #include "../serializer/Serializeable.h"
 #include "../texts/MetaString.h"
 #include "CRmgTemplate.h"
+#include "MapRichness.h"
 
 #include <stdexcept>
 
@@ -150,6 +151,10 @@ public:
 	/// Also drops a template of the other kind and, when on, water and further levels.
 	void setSealedLands(bool value);
 
+	/// More or fewer mines, dwellings and the like than the template asks for.
+	const rmg::MapRichness & getRichness() const { return richness; }
+	void setRichness(const rmg::MapRichness & value) { richness = value; }
+
 	std::vector<const CRmgTemplate *> getPossibleTemplates() const;
 
 	/// Per-level map layer IDs. Always sized to match getLevels() - setLevels() pads/truncates it as needed.
@@ -204,6 +209,7 @@ private:
 	std::set<RoadId> enabledRoads;
 	bool customizedPlayers;
 	bool sealedLands = false;
+	rmg::MapRichness richness;
 	
 	const CRmgTemplate * mapTemplate;
 	
@@ -245,6 +251,13 @@ public:
 			h & sealedLands;
 		else if(h.saving && sealedLands)
 			throw std::runtime_error("A random map without contact between the sides needs a newer save format");
+
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_MAP_RICHNESS))
+			h & richness;
+		else if(h.saving && richness != rmg::MapRichness())
+			throw std::runtime_error("A random map with its own richness needs a newer save format");
+		else if(!h.saving)
+			richness = {};
 	}
 
 	void serializeJson(JsonSerializeFormat & handler);
