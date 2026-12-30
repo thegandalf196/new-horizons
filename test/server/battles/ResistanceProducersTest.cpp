@@ -487,7 +487,8 @@ TEST_F(ResistanceProducersTest, EveryWayAHeroSpellDealsDamageMeetsTheStanceAndNo
 		open.push_back(way.damage());
 		EXPECT_GT(open.back(), 0) << way.name;
 	}
-	for(const auto & [stance, percent] : {std::pair{HeroCommand::SPREAD_OUT, 85}, std::pair{HeroCommand::VOLLEY, 110}})
+	for(const auto & [stance, percent] : {std::pair{HeroCommand::SPREAD_OUT, 85}, std::pair{HeroCommand::VOLLEY, 110},
+		std::pair{HeroCommand::HOLD_THE_LINE, 100}, std::pair{HeroCommand::PRESS_THE_ATTACK, 100}})
 	{
 		ASSERT_NO_FATAL_FAILURE(defenderTakes(stance));
 		for(size_t i = 0; i < ways.size(); ++i)

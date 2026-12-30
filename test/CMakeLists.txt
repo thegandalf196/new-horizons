@@ -893,6 +893,7 @@ set(test_SRCS
 		server/battles/AcceptedHeroSpellAllowanceTest.cpp
 		server/battles/HeroCommandTest.cpp
 		server/battles/StancesAndOrdersTest.cpp
+		server/battles/DamageUnderEveryStanceTest.cpp
 		server/battles/NewHorizonsMultipleOrderPacketsTest.cpp
 		server/battles/NewHorizonsMultipleOrdersTest.cpp
 		server/battles/NewHorizonsDoubleCommandTest.cpp
