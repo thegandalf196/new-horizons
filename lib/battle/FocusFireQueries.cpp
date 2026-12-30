@@ -53,8 +53,9 @@ int CBattleInfoCallback::battleFocusFirePercent(BattleSide side, uint32_t attack
 		return 0;
 	const int value = order->crownAndAltarAppliesTo(attacker) ? order->crownAndAltarFocusFirePercent : mark->rangedDamagePercent;
 	const int potency = heroCommands::orderPotency(mark->rangedDamagePercent, value, *order, getBattle()->getMagicRules());
-	return std::min(heroCommands::percentCap(getBattle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE),
-		newHorizonsWarcast::scaled(potency, order->warcastPercentFor(attacker)));
+	const auto * hero = battleGetFightingHero(side);
+	return hero ? heroCommands::finalPercent(getBattle()->getHeroCommandRules(), *hero, HeroCommand::FOCUS_FIRE,
+		potency, order->warcastPercentFor(attacker)) : 0;
 }
 
 bool CBattleInfoCallback::battleIsTargetedRangedCommand(const battle::Unit * attacker,

@@ -46,7 +46,8 @@
 				"warfarePolicyVersion": 1,
 				"perkBonuses": {
 					"spearheadDamagePercent": 5,
-					"shieldMasterReductionPercent": 5
+					"shieldMasterReductionPercent": 5,
+					"combinedArmsDamagePercent": 10
 				},
 				"commands": {
 					"holdTheLine": {
@@ -8693,17 +8694,15 @@
 								"id": "new-horizons:command.combinedArms",
 								"name": "Combined Arms",
 								"requires": "advanced",
-								"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, up to 50%.",
+								"description": "Focus Fire grants 10 additional percentage points of damage, and its maximum rises by 10.",
 								"effect": {
 									"status": "active",
-									"description": "Focus Fire grants melee attacks half its damage bonus; Feint reduces retaliation damage by 5 additional percentage points, up to 50%.",
+									"description": "Focus Fire grants 10 additional percentage points of damage, and its maximum rises by 10.",
 									"parameters": {
-										"focusFireMeleeBonusPercent": 50,
-										"feintReductionBonusPP": 5,
-										"feintReductionCapPercent": 60
+										"focusFireDamageBonusPP": 10
 									}
 								},
-								"details": "Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%."
+								"details": "Your stacks deal 10 percentage points more damage to the target of Focus Fire, in melee and with shots. The most that the Order can give rises by the same 10, from 50% to 60%."
 							},
 							{
 								"id": "new-horizons:command.commandingPresence",

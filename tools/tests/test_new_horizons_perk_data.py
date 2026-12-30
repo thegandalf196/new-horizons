@@ -472,8 +472,8 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             ('armorer', 'shieldMaster', 'Shield Master', 'basic',
              'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 45%.'),
             ('command', 'combinedArms', 'Combined Arms', 'advanced',
-             'Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. '
-             'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%.'),
+             'Your stacks deal 10 percentage points more damage to the target of Focus Fire, in melee and with shots. '
+             'The most that the Order can give rises by the same 10, from 50% to 60%.'),
             ('lightMagic', 'crusader', 'Exalted Champion', 'expert',
              'The Chosen lasts 1 additional round, added after its nominal duration cap.'),
         )

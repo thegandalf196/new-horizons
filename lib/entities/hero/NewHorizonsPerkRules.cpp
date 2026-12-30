@@ -91,7 +91,7 @@ void validateEffectParameters(const JsonNode & parameters)
 		"efficiencyBonusPPPerMorale", "maximumEfficiencyBonusPP", "creatureAttack", "creatureDefense",
 		"maximumHealthPercent", "initiative", "battlefieldSpeed", "additionalRetaliations",
 		"magicalReductionPercent", "directAttackDamagePercent", "attackAndSpellReductionPercent",
-		"focusFireMeleeBonusPercent", "feintReductionBonusPP", "feintReductionCapPercent",
+		"focusFireDamageBonusPP",
 		"slotGrades", "requiresActiveOrder", "attackDamagePercent", "maximumNegativeSpellRounds",
 		"retaliationsConsumed", "attackDamageReductionPercent", "beneficialDurationBonusRounds", "enemySpellCostBonus"});
 	require(!parameters.Struct().empty(), "nonempty effect parameters");

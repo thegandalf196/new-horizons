@@ -227,7 +227,8 @@ class CommandAuthorityContentTest(unittest.TestCase):
         rules = load("config/newHorizonsCombat.json")["combat"]["heroCommands"]
         validator("newHorizonsCombatV5").validate(rules)
         self.assertEqual(rules["rulesetVersion"], 5)
-        self.assertEqual(rules["perkBonuses"], {"spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5})
+        self.assertEqual(rules["perkBonuses"], {"spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5,
+                                                "combinedArmsDamagePercent": 10})
         # base, for each point of Attack, for each point of Defense, cap; a stance also has its price.
         stances = {"holdTheLine": (10, 0, 1, 40), "pressTheAttack": (10, 1, 0, 40),
                    "spreadOut": (15, 0, 1.5, 40), "volley": (10, 1, 0, 40)}

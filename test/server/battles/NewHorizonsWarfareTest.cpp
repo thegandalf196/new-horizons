@@ -169,6 +169,25 @@ TEST_F(NewHorizonsWarfareTest, MasterAndBattlePlanScaleAttributesWithoutChanging
 	EXPECT_EQ(heroCommands::coefficient(formula, *attackerSideHero, prepared->divineMandateEfficiencyBonusPercent()), 17);
 }
 
+TEST_F(NewHorizonsWarfareTest, CombinedArmsStrengthensFocusFireAndLiftsItsCap)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.combinedArms", nullptr, "new-horizons:command.ironWill"));
+	const auto * melee = addStack(BattleSide::ATTACKER, CreatureID::PIKEMAN, BattleHex(70), 100);
+	const auto * shooter = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(104), 100);
+	const auto * target = addStack(BattleSide::DEFENDER, CreatureID::ANGEL, BattleHex(74), 100);
+	const auto values = [&](int attack)
+	{
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, attack, ChangeValueMode::ABSOLUTE);
+		return battle()->battleGetCommandValues(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, target->unitId());
+	};
+	EXPECT_EQ(values(90)->percent, 60);
+	EXPECT_EQ(values(90)->cap, 60);
+	EXPECT_EQ(values(2)->percent, 26);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, target));
+	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, melee->unitId()), 26);
+	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, shooter->unitId()), 26);
+}
+
 TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotAsAcceptedOrder)
 {
 	startGame();

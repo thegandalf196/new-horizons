@@ -10,7 +10,7 @@
 			"schemaVersion": 1,
 			"rulesetVersion": 5,
 			"warfarePolicyVersion": 1,
-			"perkBonuses": { "spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5 },
+			"perkBonuses": { "spearheadDamagePercent": 5, "shieldMasterReductionPercent": 5, "combinedArmsDamagePercent": 10 },
 			"commands": {
 				"holdTheLine": { "kind": "stance", "percent": { "base": 10, "attack": 0, "defense": 1, "cap": 40 }, "pricePercent": 10 },
 				"pressTheAttack": { "kind": "stance", "percent": { "base": 10, "attack": 1, "defense": 0, "cap": 40 }, "pricePercent": 10 },

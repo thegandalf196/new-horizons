@@ -76,6 +76,8 @@ int addedPercent(const JsonNode & rules, const CGHeroInstance & hero, HeroComman
 		result += static_cast<int>(rules["perkBonuses"]["spearheadDamagePercent"].Integer());
 	if(command == HeroCommand::HOLD_THE_LINE && hero.hasActivePerk(newHorizonsShieldMaster::SKILL, newHorizonsShieldMaster::PERK))
 		result += static_cast<int>(rules["perkBonuses"]["shieldMasterReductionPercent"].Integer());
+	if(command == HeroCommand::FOCUS_FIRE && hero.hasActivePerk("new-horizons:command", "new-horizons:command.combinedArms"))
+		result += static_cast<int>(rules["perkBonuses"]["combinedArmsDamagePercent"].Integer());
 	return result;
 }
 
@@ -85,7 +87,7 @@ void validateStanceRules(const JsonNode & rules)
 	requireInteger(rules["schemaVersion"], 1, 1);
 	requireInteger(rules["rulesetVersion"], CURRENT_RULESET_VERSION, CURRENT_RULESET_VERSION);
 	requireInteger(rules["warfarePolicyVersion"], 1, 1);
-	requireFields(rules["perkBonuses"], {"spearheadDamagePercent", "shieldMasterReductionPercent"});
+	requireFields(rules["perkBonuses"], {"spearheadDamagePercent", "shieldMasterReductionPercent", "combinedArmsDamagePercent"});
 	for(const auto & [name, value] : rules["perkBonuses"].Struct())
 		requireInteger(value, 0, 100);
 	const auto & commands = rules["commands"];

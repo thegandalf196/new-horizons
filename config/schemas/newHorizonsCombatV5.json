@@ -34,13 +34,14 @@
 		},
 		"perkBonuses": {
 			"type": "object",
-			"minProperties": 2,
+			"minProperties": 3,
 			"required": [
 				"spearheadDamagePercent",
-				"shieldMasterReductionPercent"
+				"shieldMasterReductionPercent",
+				"combinedArmsDamagePercent"
 			],
 			"additionalProperties": false,
-			"description": "Added to the value and to the cap: Spearhead to Press the Attack, Shield Master to Hold the Line.",
+			"description": "Added to the value and to the cap: Spearhead to Press the Attack, Shield Master to Hold the Line, Combined Arms to Focus Fire.",
 			"properties": {
 				"spearheadDamagePercent": {
 					"type": "integer",
@@ -48,6 +49,11 @@
 					"maximum": 100
 				},
 				"shieldMasterReductionPercent": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 100
+				},
+				"combinedArmsDamagePercent": {
 					"type": "integer",
 					"minimum": 0,
 					"maximum": 100
