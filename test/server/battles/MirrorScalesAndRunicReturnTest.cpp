@@ -214,7 +214,7 @@ TEST_F(MirrorScalesAndRunicReturnTest, TheTurnIsForecastOnTheReceiverAndLogged)
 	EXPECT_EQ(neighbour->getAvailableHealth() - health, forecast->hpDelta);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
-		return line.find("Mirror Scales of the") != std::string::npos && line.find("Magic Arrow") != std::string::npos
+		return line.find("Mirror Scales of the") != std::string::npos && line.find("Lightning Bolt") != std::string::npos
 			&& line.find("Pikemen") != std::string::npos;
 	}));
 }

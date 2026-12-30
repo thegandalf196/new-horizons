@@ -622,11 +622,13 @@ TEST_F(MetamagicV2UnderResistanceRules, AResistedSlowWithARetryLandsWithoutADraw
 	EXPECT_CALL(random, nextInt(testing::_, testing::_)).Times(0);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(primary)});
+	const auto refund = resistanceManaRefund::refund(*battle(), *mechanics, *primary, cost);
+	EXPECT_EQ(refund, 1) << "the retry leaves little of the 50 points";
 	mechanics->cast(&authority, {spells::Destination(primary)});
 	EXPECT_LT(primary->valOfBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))
 		.And(Selector::type()(BonusType::STACKS_INITIATIVE))), 0);
 	EXPECT_EQ(server.casts.size(), 1u);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), cost) << "a cast that lands refunds nothing";
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), cost - refund) << "only the resistance it met pays back";
 	EXPECT_FALSE(mechanics->wouldResist(primary));
 }
 TEST_F(MetamagicV2UnderResistanceRules, TheOverflowSpillIsNotResistedAndDrawsNothing)

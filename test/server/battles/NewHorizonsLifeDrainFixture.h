@@ -441,11 +441,12 @@ protected:
 		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), expected.units);
 		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), expected.random);
 		auto expectedResources = beforeResources;
-		expectedResources[1] -= 3; // The permanent Buffer pays before Normal Mana.
-		expectedResources[3] += 3;
+		expectedResources[1] -= 4; // The permanent Buffer pays before Normal Mana.
+		expectedResources[0] -= 5;
+		expectedResources[3] += 9;
 		if(scenario.triggeredHeroLuck)
 		{
-			expectedResources[1] += 1; // Half of the three, back to the Buffer that paid.
+			expectedResources[0] += 4; // Half of the nine, back to Normal Mana first.
 		}
 		EXPECT_EQ(mirrorResources(), expectedResources);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), expectedLedger);
@@ -459,7 +460,7 @@ protected:
 		EXPECT_TRUE(receipt.castByHero);
 		EXPECT_TRUE(receipt.activeCast);
 		EXPECT_EQ(receipt.heroLuck, expected.heroLuck);
-		EXPECT_EQ(receipt.paidHeroManaCost, 3);
+		EXPECT_EQ(receipt.paidHeroManaCost, 9);
 		EXPECT_EQ(receipt.reflectedCres, expected.reflected);
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
 		EXPECT_TRUE(receipt.resistedCres.empty());

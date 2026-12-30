@@ -186,7 +186,7 @@ protected:
 		const auto maximum = target->getMaxHealth();
 		const auto mana = attackerSideHero->getManaAvailable();
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), merist ? 8 : 4);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), merist ? 24 : 12);
 		EXPECT_EQ(target->getAvailableHealth(), hp);
 		if(merist)
 		{

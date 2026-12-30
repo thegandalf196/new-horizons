@@ -249,5 +249,5 @@ TEST_F(TemporalFieldPerkTest, TripleListedCostPrecedesBattlefieldCostReduction)
 		BonusType::CHANGES_SPELL_COST_FOR_ALLY, BonusSource::OTHER, 2, BonusSourceID()));
 
 	ASSERT_TRUE(castSlow(true));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 21); // 3 * listed 3, then the 2-point reduction.
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 25); // 3 * listed 9, then the 2-point reduction.
 }

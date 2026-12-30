@@ -316,7 +316,7 @@ TEST_F(NewHorizonsEarthquakeTest, ActualFieldCastHitsGroundUnitsCreatesTerrainAn
 	EXPECT_EQ(friendlyImmune->getAvailableHealth(), immuneHealth);
 	EXPECT_EQ(distant->getAvailableHealth(), distantHealth);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
-	EXPECT_EQ(cost, 6);
+	EXPECT_EQ(cost, 18);
 	EXPECT_EQ(battle()->battleActiveUnit(), active);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
@@ -386,7 +386,7 @@ TEST_F(NewHorizonsEarthquakeTest, SiegeCastSelectsNearestDistinctSectionsAndUses
 	const auto * spell = SpellID(SpellID::EARTHQUAKE).toSpell();
 	ASSERT_NE(spell, nullptr);
 	const auto cost = battle()->battleGetSpellCost(spell, attackerSideHero);
-	ASSERT_EQ(cost, 6);
+	ASSERT_EQ(cost, 18);
 	advanceToAttackerAction();
 	ASSERT_TRUE(castField(selectedHex));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);

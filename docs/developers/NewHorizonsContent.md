@@ -164,6 +164,11 @@ the spill land through `lib/spells/SecondarySpellHits` after the cast has resolv
 second arrow and then the spill, so neither counts as a cast. A spell with
 `ignoresMagicResistance` (Magic Arrow) ignores it for its own hits and the second arrow; the
 spill meets it (`resistance::magicHitForSpill`).
+The `costs` in `config/newHorizonsMagic.json` are the written Mana costs. `listedCostPercent`
+scales those of combat spells, rounded up, before Wisdom and every other modifier; displays, the
+server and the AI all read the scaled number. `listedCostAppliesToAdventureSpells` extends it to
+adventure spells, the Boots of Levitation and the Angel Wings. Rules without `listedCostPercent`
+keep the written costs.
 Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
 (Castle) and 22-row tables of earlier captures stay valid.
 

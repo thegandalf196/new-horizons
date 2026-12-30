@@ -238,7 +238,7 @@ TEST_F(NewHorizonsKnightlySequenceTest, OrderFirstReducesItsAcceptedLightFollowu
 	EXPECT_EQ(newHorizonsDivineMandate::knightlySequenceSpellCostReduction(attackerSideHero), 2);
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(wisdom()), MasteryLevel::EXPERT);
 	const int32_t normalCost = spellCost();
-	ASSERT_EQ(normalCost, 1) << "Expert Wisdom is included before Knightly Sequence's reduction";
+	ASSERT_EQ(normalCost, 4) << "Expert Wisdom is included before Knightly Sequence's reduction";
 	const int32_t expectedSequenceCost = std::max(1, normalCost - 2);
 	const int32_t normalMana = attackerSideHero->getNormalSpellPoints();
 	const int32_t bufferMana = attackerSideHero->getBufferSpellPoints();
@@ -250,7 +250,7 @@ TEST_F(NewHorizonsKnightlySequenceTest, OrderFirstReducesItsAcceptedLightFollowu
 	EXPECT_EQ(pending.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
 	const int32_t discountedCost = spellCost();
 	EXPECT_EQ(discountedCost, expectedSequenceCost);
-	EXPECT_EQ(discountedCost, 1) << "The Wisdom-adjusted Bless cost reaches the final one-Mana floor";
+	EXPECT_EQ(discountedCost, 2) << "The Sequence takes two from the Wisdom-adjusted Bless cost";
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), normalMana);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), bufferMana);
 

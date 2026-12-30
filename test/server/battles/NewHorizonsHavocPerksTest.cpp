@@ -516,6 +516,7 @@ TEST_F(NewHorizonsHavocPerksTest, DemolitionistAndCataclysmAddUp)
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 9), 1000);
 	const auto * machine = addStack(BattleSide::DEFENDER, creatureByName("core:ballista"), BattleHex(10, 5), 1);
+	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(12, 9), 1000); // A machine alone ends the battle.
 	ASSERT_NE(machine, nullptr);
 	beginScenario();
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, activeSpell);

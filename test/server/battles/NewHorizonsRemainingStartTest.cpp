@@ -232,7 +232,7 @@ TEST_P(NewHorizonsRemainingStartTest, HistoricalLightBookAndExplicitPaidCastKeep
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto hp = target->getAvailableHealth();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), halon() ? 4 : 12);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), halon() ? 12 : 36);
 	EXPECT_EQ(target->getAvailableHealth(), hp);
 	expectValues(target);
 	EXPECT_FALSE(paidCast());

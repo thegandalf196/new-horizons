@@ -289,7 +289,7 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorScalesWithoutAnEligibleEnemyLetTheDrainLa
 	ASSERT_EQ(completed.size(), casts + 1);
 	EXPECT_TRUE(completed.back().announcement.reflectedCres.empty());
 	EXPECT_FALSE(completed.back().announcement.affectedCres.empty());
-	EXPECT_EQ(completed.back().announcement.paidHeroManaCost, 3);
+	EXPECT_EQ(completed.back().announcement.paidHeroManaCost, 9);
 	EXPECT_TRUE(newHorizonsMirrorScales::ready(*enemy));
 }
 

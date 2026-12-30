@@ -208,9 +208,8 @@ TEST_F(HorizonsBattleAITest, TwinArrowDrawsTheArrowToTheStackWithAValuableNeighb
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), MasteryLevel::BASIC,
-		ChangeValueMode::ABSOLUTE);
-	attackerSideHero->applyPerkSelection({"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.twinArrow"});
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_SECOND_TARGET,
+		BonusSource::OTHER, 50, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::MAGIC_ARROW)))); // What Twin Arrow gives.
 	setTestSpellPointTotal(attackerSideHero, 100);
 	startBattle();
 	auto * ally = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(2, 5), 60);

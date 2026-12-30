@@ -1150,7 +1150,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPower
 	selectedSpellKey = "core:lightningBolt";
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
 	auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	const auto healthBefore = target->getAvailableHealth();
 	const auto adjacentBefore = adjacent->getAvailableHealth();
@@ -1163,7 +1163,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPower
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), 170);
 	EXPECT_EQ(adjacent->getAvailableHealth(), adjacentBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTargetAndAdjacentOnly)
@@ -1189,7 +1189,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTar
 	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 40);
 	EXPECT_EQ(adjacentBefore - adjacent->getAvailableHealth(), 40);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamagesOnlyTheSurroundingRing)
@@ -1256,7 +1256,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCan
 	EXPECT_EQ(innerBefore - inner->getAvailableHealth(), 95);
 	EXPECT_EQ(outerBefore - outer->getAvailableHealth(), 95);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 21);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 7);
 }
 
 TEST_P(NewHorizonsControlledBlastDamageTest, AcceptedCenteredCastSpareOnlyItsFriendlyCenter)
@@ -2275,7 +2275,7 @@ TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(randomizerBytes(), expectedWire.extractBuffer());
 	EXPECT_EQ(hp - target->getAvailableHealth(), 2 * baselineDamage);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 19); // Paid two, refunded one.
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17); // Paid six, refunded three.
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);
 	const auto casts = server.castsOf(spell->getId());
 	ASSERT_FALSE(casts.empty());
@@ -2284,12 +2284,12 @@ TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund
 	EXPECT_EQ(*receipt, *expectedReceipt);
 	EXPECT_TRUE(receipt->has(newHorizonsHeroLuck::Proc::ErraticMana));
 	EXPECT_TRUE(receipt->has(newHorizonsHeroLuck::Proc::DruidicLuck));
-	EXPECT_EQ(casts.back().announcement.paidHeroManaCost, 2);
+	EXPECT_EQ(casts.back().announcement.paidHeroManaCost, 6);
 }
 
 TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnlyOriginalPayer)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareLuckySpell(1, 3, 1, true));
+	ASSERT_NO_FATAL_FAILURE(prepareLuckySpell(1, 8, 1, true));
 	ASSERT_EQ(spell->getId(), SpellID::MAGIC_ARROW);
 	ASSERT_NE(walker, nullptr);
 	const auto preparedRound = battle()->battleGetRound();
@@ -2302,7 +2302,7 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	ASSERT_EQ(battle()->battleGetActionController(walker), PlayerColor(0));
 	ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, spell->getId()));
 	ASSERT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	ASSERT_EQ(attackerSideHero->getBufferSpellPoints(), 4);
+	ASSERT_EQ(attackerSideHero->getBufferSpellPoints(), 9);
 	ASSERT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 1);
 	ASSERT_FALSE(newHorizonsHeroLuck::hasLuckyDay(attackerSideHero));
 	ASSERT_TRUE(newHorizonsHeroLuck::hasErraticMana(attackerSideHero));
@@ -2357,14 +2357,14 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	EXPECT_EQ(*accepted.heroLuck, *receipt);
 	EXPECT_EQ(accepted.reflectedCres, std::set<uint32_t>{target->unitId()});
 	EXPECT_EQ(accepted.affectedCres, std::vector<uint32_t>{walker->unitId()});
-	EXPECT_EQ(accepted.paidHeroManaCost, 2);
+	EXPECT_EQ(accepted.paidHeroManaCost, 6);
 	EXPECT_EQ(accepted.side, BattleSide::ATTACKER);
 	EXPECT_TRUE(accepted.castByHero);
 	EXPECT_TRUE(accepted.activeCast);
-	// Paid 2 from temporary 1 and permanent 3; the refund of 1 goes to permanent,
+	// Paid 6 from temporary 1 and permanent 8; the refund of 3 goes to permanent,
 	// not temporary or the reflecting side. No Normal charge occurred.
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 3);
+	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 6);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 	EXPECT_EQ(defenderSideHero->getNormalSpellPoints(), defenderNormal);
 	EXPECT_EQ(defenderSideHero->getBufferSpellPoints(), defenderBuffer);
@@ -2379,11 +2379,11 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 
 TEST_F(HeroLuckSpellTest, PaidRefundRestoresNormalBeforePermanentAndTemporaryBuffers)
 {
-	selectedSpellKey = "core:lightningBolt"; // one Mana from each of the three
+	selectedSpellKey = "core:lightningBolt"; // one Mana from each Buffer, seven from Normal
 	prepareLuckySpell(1, 1, 1);
 	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 }
@@ -2391,10 +2391,10 @@ TEST_F(HeroLuckSpellTest, PaidRefundRestoresNormalBeforePermanentAndTemporaryBuf
 
 TEST_F(HeroLuckSpellTest, PaidRefundRestoresPermanentBufferBeforeTemporaryBuffer)
 {
-	prepareLuckySpell(1, 3, 1);
+	prepareLuckySpell(1, 8, 1);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 3);
+	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 6);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 }
 
@@ -2421,7 +2421,7 @@ TEST_P(NonpositiveHeroLuckSpellTest, InvalidAndAcceptedCastsDoNotDrawLuckOrProc)
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(randomizerBytes(), expectedWire.extractBuffer());
 	EXPECT_EQ(hp - target->getAvailableHealth(), damage);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 18);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14);
 	const auto casts = server.castsOf(spell->getId());
 	ASSERT_FALSE(casts.empty());
 	EXPECT_FALSE(casts.back().announcement.heroLuck);
@@ -2444,7 +2444,7 @@ TEST_F(HeroLuckSpellTest, PaidPlagueCapturesCriticalDamageForLaterNaturalActivat
 	const auto marker = markers->front();
 	EXPECT_EQ(marker->val, 2 * unboostedTick);
 	EXPECT_EQ(target->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17); // Six paid; three refunded.
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 11); // Eighteen paid; nine refunded.
 	ASSERT_TRUE(reachActivation(target));
 	const auto beforeCompletion = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
@@ -2484,7 +2484,7 @@ TEST_F(HeroLuckSpellTest, PaidFireWallCapturesCriticalDamageOnceAcrossWireAndMov
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeMove(walker, BattleHex(73))));
 	EXPECT_EQ(hp - walker->getAvailableHealth(), 2 * raw);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17); // Six paid; three refunded.
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 11); // Eighteen paid; nine refunded.
 	EXPECT_EQ(server.castsOf(spell->getId()).size(), 1u);
 }
 
@@ -2536,7 +2536,7 @@ TEST_F(HeroLuckSpellTest, PaidSoulChainKeepsAuthoredRatioAndCapturesIndependentD
 	decoded.parameters = std::make_shared<BonusParameters>(changed);
 	EXPECT_EQ(marker->parameters->toJsonNode()["damageMultiplierPercent"].Integer(), 200);
 	EXPECT_EQ(newHorizonsSoulChain::linkFor(secondary)->damageMultiplierPercent, 200);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 11);
 }
 
 TEST_F(HeroLuckSpellTest, PaidCriticalHexEffectCodecReplaysAfterAttackWithoutBranchMutation)

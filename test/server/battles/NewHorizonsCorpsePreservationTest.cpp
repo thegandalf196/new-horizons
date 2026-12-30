@@ -698,7 +698,7 @@ TEST_F(NewHorizonsCorpsePreservationTest, DeathLordSpecialPoolExcludesDisintegra
 
 TEST_F(NewHorizonsCorpsePreservationTest, PartialResurrectionConsumesNewestMixedCasualtiesFirst)
 {
-	prepareBattle(false, 100);
+	prepareBattle(false, 1000);
 	// The fixed 100 Health alone restores fewer than Ice Bolt kills.
 	defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(shoot(shooter, target));

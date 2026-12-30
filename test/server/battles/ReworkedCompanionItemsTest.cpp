@@ -50,8 +50,8 @@ TEST_F(ReworkedCompanionItemsTest, DragonFatherGuardsEveryCreatureOnce)
 	ASSERT_NO_FATAL_FAILURE(startBattleWearing("core:powerOfTheDragonFather", ArtifactPosition::TORSO));
 	const auto * men = own("core:swordsman");
 	const auto * dragon = own("core:fairieDragon", 1);
-	EXPECT_EQ(spellDamage("core:implosion", defenderSideHero, men), 500);
-	EXPECT_EQ(spellDamage("core:implosion", defenderSideHero, dragon), 500) << "the Shield inside adds nothing";
+	EXPECT_EQ(spellDamage("core:magicArrow", defenderSideHero, men), 500);
+	EXPECT_EQ(spellDamage("core:magicArrow", defenderSideHero, dragon), 500) << "the Shield inside adds nothing";
 	EXPECT_EQ(men->valOfBonuses(BonusType::LEVEL_SPELL_IMMUNITY), 0);
 }
 

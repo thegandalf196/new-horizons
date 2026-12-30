@@ -150,7 +150,7 @@ protected:
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		setTestSpellPointTotal(defenderSideHero, 1000);
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		defenderSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		defenderSideHero->addSpellToSpellbook(SpellID::LIGHTNING_BOLT);
 		if(withPriorSpell)
 		{
 			giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -399,7 +399,7 @@ TEST_F(IronDisciplineTest, MagicalReductionStacksWithOrdinaryReductionAndMatches
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 20, BonusSourceID(),
 		BonusSubtypeID(SpellSchool::ANY)));
 
-	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto * spell = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	spells::BattleCast event(battle(), defenderSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&event);
 	const auto savedStateBeforeForecast = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
@@ -417,7 +417,7 @@ TEST_F(IronDisciplineTest, MagicalReductionStacksWithOrdinaryReductionAndMatches
 		<< "Spell damage evaluation does not consume or mutate Hold state";
 
 	const int64_t healthBefore = held->getAvailableHealth();
-	ASSERT_TRUE(castOn(defenderSideHero, SpellID::MAGIC_ARROW, held));
+	ASSERT_TRUE(castOn(defenderSideHero, SpellID::LIGHTNING_BOLT, held));
 	EXPECT_EQ(healthBefore - held->getAvailableHealth(), forecastDamage)
 		<< "The authoritative cast and spell forecast use the shared adjustment";
 }

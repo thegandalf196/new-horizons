@@ -97,6 +97,7 @@ protected:
 			ASSERT_EQ(costs.size(), LEGACY_RESURRECTION_COSTS.size());
 			for(size_t index = 0; index < LEGACY_RESURRECTION_COSTS.size(); ++index)
 				costs[index].Integer() = LEGACY_RESURRECTION_COSTS[index];
+			rules.Struct().erase("listedCostPercent");
 			// This is an old resolved save snapshot, not a merge with current mod data.
 			rules.setOverrideFlag(true);
 		}
@@ -386,6 +387,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	oldRow["level"].Integer() = LEGACY_RESURRECTION_LEVEL;
 	for(size_t index = 0; index < LEGACY_RESURRECTION_COSTS.size(); ++index)
 		oldRow["costs"].Vector()[index].Integer() = LEGACY_RESURRECTION_COSTS[index];
+	oldSnapshot.Struct().erase("listedCostPercent");
 	oldSnapshot.setOverrideFlag(true);
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(oldSnapshot));
 	EXPECT_FALSE(newHorizonsMagic::resurrectionRestorationEnabled(oldSnapshot, SpellID::RESURRECTION));
