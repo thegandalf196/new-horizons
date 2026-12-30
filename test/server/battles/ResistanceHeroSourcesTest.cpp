@@ -119,8 +119,8 @@ TEST_P(ResistanceHoldTheLineCeilingTest, ShieldMasterLiftsTheCeilingOfHoldTheLin
 	const auto before = met(enemy, held);
 	ASSERT_EQ(before, master ? 500 : 0); // Armorer, Basic rank
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
-	// The cap of the stance is 40, or 45 with the perk; as a source of Resistance it gives 15, or 20.
-	EXPECT_EQ(met(enemy, held) - before, master ? 2000 : 1500);
+	// The cap of the stance is 40, or 45 with the perk; Armorer makes 50 of it, the cap of Resistance.
+	EXPECT_EQ(met(enemy, held) - before, master ? 4500 : 4000);
 }
 
 INSTANTIATE_TEST_SUITE_P(WithAndWithoutShieldMaster, ResistanceHoldTheLineCeilingTest, testing::Bool());
