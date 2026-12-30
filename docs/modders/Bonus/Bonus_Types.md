@@ -1009,6 +1009,18 @@ The affected creature deals more damage from the moment its hero casts a spell u
 
 - val: additional damage in percent
 
+### SPELL_OPENS_WOUNDS
+
+An enemy stack that a damaging spell of the affected hero has hurt takes more damage from the creatures of the hero until the round ends
+
+- val: additional damage in percent
+
+### SPELL_WOUND
+
+The mark that SPELL_OPENS_WOUNDS leaves on a stack. Only creatures of the player who cast the spell deal more damage
+
+- val: additional damage in percent
+
 ### ORDER_DAMAGE
 
 Adds to the percentage of a stance or an Order of the affected hero

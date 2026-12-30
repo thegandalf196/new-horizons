@@ -187,6 +187,17 @@ int castRoundDamage(const CBattleInfoCallback & battle, const battle::Unit & att
 		? attacker.valOfBonuses(BonusType::CAST_ROUND_DAMAGE) : 0;
 }
 
+/// What the attacker's owner opened on the defender with a spell.
+int spellWound(const battle::Unit & defender, PlayerColor attackersOwner)
+{
+	int result = 0;
+	const auto wounds = defender.getBonusesOfType(BonusType::SPELL_WOUND);
+	for(const auto & wound : *wounds)
+		if(wound->spellCasterOwner == attackersOwner)
+			result = std::max(result, wound->val);
+	return result;
+}
+
 void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAttackInfo & info, Facts & facts)
 {
 	const auto & attacker = *info.attacker;
@@ -216,6 +227,8 @@ void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAt
 		facts.hatedDepleted = attacker.valOfBonuses(BonusType::HATES_DEPLETED);
 	if(facts.attacker.has(BonusType::CAST_ROUND_DAMAGE))
 		facts.heroSpells += castRoundDamage(battle, attacker);
+	if(facts.defender.has(BonusType::SPELL_WOUND))
+		facts.heroSpells += spellWound(defender, battle.battleGetOwner(&attacker));
 	if(attacker.isTurret() && facts.defender.has(BonusType::FORTIFICATION_DAMAGE_RECEIVED))
 		facts.fortification = defender.valOfBonuses(BonusType::FORTIFICATION_DAMAGE_RECEIVED);
 	if(facts.attacker.has(BonusType::REVENGE))

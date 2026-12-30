@@ -799,8 +799,7 @@
 		"notImplemented": [
 			"new-horizons:marshal",
 			"new-horizons:grovekeeper",
-			"new-horizons:swordmage",
-			"new-horizons:primalist"
+			"new-horizons:swordmage"
 		],
 		"classes": {
 			"core:knight": [
@@ -1435,8 +1434,11 @@
 					"nameTextId": "new-horizons.championClass.primalist.name",
 					"descriptionTextId": "new-horizons.championClass.primalist.description",
 					"icon": "NH_champion_primalist",
-					"values": {
-						"damage": 20
+					"bonuses": {
+						"damage": {
+							"type": "SPELL_OPENS_WOUNDS",
+							"val": 20
+						}
 					}
 				},
 				{

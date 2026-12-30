@@ -52,6 +52,24 @@ void mendUndead(const nativeEvents::Context & context, BattleSide side, int64_t 
 	message.lines.push_back(std::move(line));
 	context.server.apply(message);
 }
+
+/// One mark holds until the round ends; a second hit in the same round adds nothing.
+void openWounds(const nativeEvents::Context & context, PlayerColor owner, int percent, std::span<const BattleStackAttacked> injuries)
+{
+	for(const auto & injury : injuries)
+	{
+		const auto * unit = context.battle.battleGetUnitByID(injury.stackAttacked);
+		if(injury.damageAmount <= 0 || percent <= 0 || !unit || !unit->alive() || unit->isGhost()
+			|| context.battle.battleGetOwner(unit) == owner || unit->hasBonusOfType(BonusType::SPELL_WOUND))
+			continue;
+		Bonus wound(BonusDuration::N_TURNS, BonusType::SPELL_WOUND, BonusSource::OTHER, percent, BonusSourceID());
+		wound.turnsRemain = 1;
+		wound.spellCasterOwner = owner;
+		wound.description.appendTextID("new-horizons.championClass.primalist.wound");
+		wound.description.replaceNumber(percent);
+		nativeEvents::addBonus(context, *unit, wound, false);
+	}
+}
 }
 
 void followUp(ServerCallback & server, const CBattleInfoCallback & battle, BattleSide side, std::span<const BattleStackAttacked> injuries)
@@ -70,5 +88,7 @@ void followUp(ServerCallback & server, const CBattleInfoCallback & battle, Battl
 	const nativeEvents::Context context{server, battle, nullptr, nullptr, parameters, payload};
 	if(hero->hasBonusOfType(BonusType::SPELL_DAMAGE_MENDS_UNDEAD))
 		mendUndead(context, side, dealt * hero->valOfBonuses(BonusType::SPELL_DAMAGE_MENDS_UNDEAD) / 100);
+	if(hero->hasBonusOfType(BonusType::SPELL_OPENS_WOUNDS))
+		openWounds(context, battle.sideToPlayer(side), hero->valOfBonuses(BonusType::SPELL_OPENS_WOUNDS), injuries);
 }
 }

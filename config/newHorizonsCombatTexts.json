@@ -52,6 +52,7 @@
 	"new-horizons.championClass.gravecaller.mending": "The Gravecaller's spell heals the %s for %d Health.",
 	"new-horizons.championClass.gravecaller.raising": "The Gravecaller's spell heals the %s for %d Health and raises %d of them.",
 	"new-horizons.championClass.warlord.gained": "Warlord: +%d%% damage for the rest of the battle.",
+	"new-horizons.championClass.primalist.wound": "Primalist: takes %d%% more damage from the enemy's creatures until the round ends.",
 	"new-horizons.championClass.fenwalker.mending": "The Fenwalker heals the %s for %d Health.",
 	"new-horizons.artifact.scytheMana": "The harvest gives %d Mana.",
 	"new-horizons.artifact.sweep": "The greatsword sweeps on: %d damage to the %s.",

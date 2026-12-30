@@ -2000,6 +2000,11 @@
 					"core:curse"
 				]
 			},
+			"lib/spells/HeroSpellDamageFollowUp.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "raises the physical damage of later attacks on a stack that a spell already hurt; the damage of the spell met Magic Resistance"
+			},
 			"lib/spells/MetamagicDoubleCastCompletion.cpp": {
 				"count": 1,
 				"status": "notYet",

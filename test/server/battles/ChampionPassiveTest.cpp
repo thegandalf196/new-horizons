@@ -533,6 +533,28 @@ const std::map<std::string, ChampionPassives::Check> & ChampionPassives::checks(
 			t.endRound();
 			t.expectPercent(id, t.dealt(t.swordsman, t.enemySwordsman), 0, "the next round");
 		}},
+		{"primalist", [](auto & t, const auto & id)
+		{
+			t.beginCombat();
+			const auto * other = t.enemy("core:swordsman", 3);
+			for(const char * chosen : {"", id.c_str()})
+			{
+				t.choose(chosen);
+				const double melee = t.damage(t.swordsman, t.enemySwordsman);
+				const double ranged = t.damage(t.archer, t.enemySwordsman, true);
+				const auto spared = t.damage(t.swordsman, other);
+				for(int cast = 0; cast < 2; ++cast)
+				{
+					t.castFreely("core:magicArrow", t.attackerSideHero, t.enemySwordsman);
+					EXPECT_NEAR(100 * t.damage(t.swordsman, t.enemySwordsman) / melee, *chosen ? 120 : 100, 0.6) << chosen << cast;
+					EXPECT_NEAR(100 * t.damage(t.archer, t.enemySwordsman, true) / ranged, *chosen ? 120 : 100, 0.6) << chosen << cast;
+				}
+				EXPECT_EQ(t.damage(t.swordsman, other), spared) << "a stack that no spell hit";
+				EXPECT_EQ(t.enemySwordsman->hasBonusOfType(BonusType::SPELL_WOUND), *chosen != 0);
+				t.endRound();
+				EXPECT_FALSE(t.enemySwordsman->hasBonusOfType(BonusType::SPELL_WOUND)) << "the next round";
+			}
+		}},
 	};
 	return result;
 }
@@ -547,7 +569,7 @@ TEST_P(ChampionPassives, ChangesTheNumberItNames)
 INSTANTIATE_TEST_SUITE_P(All, ChampionPassives, testing::Values("paladin", "hierophant", "inquisitor", "bowmaster", "wayfinder",
 	"warmonger", "fireLord", "occultist", "dreadlord", "revenant", "deathweaver", "conqueror", "taskmaster", "sorcerer", "spellbreaker",
 	"khan", "spiritwalker", "ironhide", "riftwalker", "elementalLord", "hellBaron", "artificer", "summoner", "fenwalker",
-	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord", "warlord", "warsinger"),
+	"vizier", "archdruid", "hexweaver", "gravecaller", "archmage", "scalelord", "warlord", "warsinger", "primalist"),
 	[](const testing::TestParamInfo<const char *> & info) { return std::string(info.param); });
 
 /// A passive is either on the list of the rules or has a check above, never both and never neither.

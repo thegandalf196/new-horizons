@@ -94,6 +94,8 @@ inline double worthToHero(const Bonus & bonus, const CGHeroInstance & hero)
 			? bonus.val * 0.4 : 0;
 	case BonusType::SPELL_STREAK_EFFECTIVENESS: // the third spell of a battle is a usual one
 		return knows([](const CSpell &) { return true; }) ? bonus.val : 0;
+	case BonusType::SPELL_OPENS_WOUNDS:
+		return knows(damages) ? bonus.val * 0.4 : 0;
 	default:
 		return 0;
 	}
