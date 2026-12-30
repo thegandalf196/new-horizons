@@ -64,4 +64,7 @@ public:
 
 	/// Activates battle mode in which timer displays only timer of specific player
 	TurnTimerWidget(const Point & position, PlayerColor player);
+
+	/// Whether the battle timer has a line for the unit timer, which only runs in battles between people
+	static bool showsUnitTimer();
 };

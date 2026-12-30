@@ -6,6 +6,7 @@
 #include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
+#include "../../../server/battles/BattleActivationEffects.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../server/battles/BattleSpecialtyProcs.h"
 
@@ -35,18 +36,19 @@ protected:
 		return result;
 	}
 
-	/// Everybody defends until the condition holds; false when two rounds bring nothing.
-	bool passTurnsUntil(const std::function<bool()> & done)
+	/// The Health that Poison takes at the beginning of a turn; the cast itself takes none.
+	int64_t laterPoison()
 	{
-		const auto last = battle()->getRound() + 2;
-		while(!done())
-		{
-			const auto * active = battle()->battleActiveUnit();
-			if(battle()->getRound() > last || !active || !gameHandler->battles->makePlayerBattleAction(BattleID(0),
-				battle()->sideToPlayer(active->unitSide()), BattleAction::makeDefend(active)))
-				return false;
-		}
-		return true;
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:natureMagic")), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		// Unlike most spells, Poison fails for a hero that does not know it.
+		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::decode("new-horizons:poison")));
+		castFreely("new-horizons:poison", attackerSideHero, enemySwordsman);
+		EXPECT_GT(enemySwordsman->physicalPoisonBaseDamage, 0);
+		EXPECT_FALSE(enemySwordsman->hasBonusOfType(BonusType::SPELL_WOUND));
+		const auto before = enemySwordsman->getAvailableHealth();
+		battleActivationEffects::apply(gameHandler.get(), *battle(), enemySwordsman, BattleUnitTurnReason::TURN_QUEUE);
+		return before - enemySwordsman->getAvailableHealth();
 	}
 
 	static int gained(const battle::Unit & unit) { return unit.valOfBonuses(BonusType::GENERAL_DAMAGE_PREMY); }
@@ -99,18 +101,23 @@ TEST_F(ChampionPassiveInteractionTest, ABattleKeepsTheMarkOfThePrimalistAndTheGa
 	blockRetaliation(victim);
 	ASSERT_TRUE(attack(fighter, victim->getPosition()));
 	ASSERT_EQ(gained(*fighter), 5);
+	ASSERT_TRUE(enemySwordsman->hasBonusOfType(BonusType::SPELL_WOUND)) << "still the same round";
 
 	const auto loaded = saved();
-	const auto * marked = loaded->battleGetUnitByID(enemySwordsman->unitId());
-	ASSERT_TRUE(marked);
-	const auto wound = marked->getBonus(Selector::type()(BonusType::SPELL_WOUND));
+	// The stacks carry both as bonuses of their own.
+	const auto carried = [&loaded](const CStack * stack, BonusType type)
+	{
+		const auto * copy = loaded->getStack(stack->unitId(), false);
+		const auto & own = copy->getExportedBonusList();
+		const auto found = std::ranges::find_if(own, [type](const auto & bonus) { return bonus->type == type; });
+		return found == own.end() ? std::shared_ptr<Bonus>() : *found;
+	};
+	const auto wound = carried(enemySwordsman, BonusType::SPELL_WOUND);
 	ASSERT_TRUE(wound);
 	EXPECT_EQ(wound->val, 20);
 	EXPECT_EQ(wound->turnsRemain, 1);
 	EXPECT_EQ(wound->spellCasterOwner, PlayerColor(0));
-	const auto * killer = loaded->battleGetUnitByID(fighter->unitId());
-	ASSERT_TRUE(killer);
-	const auto held = killer->getBonus(Selector::type()(BonusType::GENERAL_DAMAGE_PREMY));
+	const auto held = carried(fighter, BonusType::GENERAL_DAMAGE_PREMY);
 	ASSERT_TRUE(held);
 	EXPECT_EQ(held->val, 5);
 }
@@ -130,13 +137,11 @@ TEST_F(ChampionPassiveInteractionTest, TheWarlordCountsTheKillsOfARetaliation)
 TEST_F(ChampionPassiveInteractionTest, TheWarlordCountsTheKillsAmongSecondaryTargets)
 {
 	ASSERT_NO_FATAL_FAILURE(begin("new-horizons:warlord"));
-	auto * fighter = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(8, 3), 40);
-	fighter->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::ATTACKS_ALL_ADJACENT, BonusSource::OTHER, 1, BonusSourceID()));
-	const auto around = fighter->getPosition().getNeighbouringTiles();
-	auto * primary = addStack(BattleSide::DEFENDER, creatureByName("core:azureDragon"), fighter->getPosition().cloneInDirection(BattleHex::RIGHT), 50);
-	auto * secondary = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), fighter->getPosition().cloneInDirection(BattleHex::LEFT), 100);
-	ASSERT_TRUE(around.contains(secondary->getPosition()));
-	blockRetaliation(primary);
+	// A Chaos Hydra strikes everybody around it, and nobody strikes back.
+	const auto * fighter = addStack(BattleSide::ATTACKER, creatureByName("core:chaosHydra"), BattleHex(8, 3), 3);
+	const auto place = fighter->getPosition();
+	const auto * primary = addStack(BattleSide::DEFENDER, creatureByName("core:ancientBehemoth"), place.cloneInDirection(BattleHex::RIGHT), 50);
+	const auto * secondary = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), place.cloneInDirection(BattleHex::TOP_RIGHT), 100);
 	ASSERT_TRUE(attack(fighter, primary->getPosition()));
 	ASSERT_EQ(primary->getCount(), 50);
 	ASSERT_LT(secondary->getCount(), 100);
@@ -186,27 +191,21 @@ TEST_F(ChampionPassiveInteractionTest, TheHexweaverStrengthensAHarmfulSpellWitho
 	EXPECT_NEAR(100.0 * stronger / plain, 120, 100.0 / plain + 0.5);
 }
 
-TEST_F(ChampionPassiveInteractionTest, TheGravecallerAndThePrimalistFollowTheLaterHitsOfALastingSpell)
+TEST_F(ChampionPassiveInteractionTest, TheGravecallerHealsFromTheLaterHitsOfALastingSpell)
 {
-	for(const std::string champion : {"new-horizons:gravecaller", "new-horizons:primalist"})
-	{
-		SCOPED_TRACE(champion);
-		ASSERT_NO_FATAL_FAILURE(begin(champion.c_str()));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
-		loseCreatures(skeleton, 50);
-		castFreely("new-horizons:poison", attackerSideHero, enemySwordsman);
-		// From the next round on only the poison itself hurts the stack.
-		endRound();
-		const auto enemyBefore = enemySwordsman->getAvailableHealth();
-		const auto ownBefore = skeleton->getAvailableHealth();
-		EXPECT_FALSE(enemySwordsman->hasBonusOfType(BonusType::SPELL_WOUND));
-		ASSERT_TRUE(passTurnsUntil([&] { return enemySwordsman->getAvailableHealth() < enemyBefore; })) << "the poison never hurt";
-		const auto lost = enemyBefore - enemySwordsman->getAvailableHealth();
-		if(champion == "new-horizons:gravecaller")
-			EXPECT_EQ(skeleton->getAvailableHealth() - ownBefore, lost * 15 / 100);
-		else
-			EXPECT_EQ(enemySwordsman->valOfBonuses(BonusType::SPELL_WOUND), 20);
-	}
+	ASSERT_NO_FATAL_FAILURE(begin("new-horizons:gravecaller"));
+	loseCreatures(skeleton, 50);
+	const auto before = skeleton->getAvailableHealth();
+	const auto lost = laterPoison();
+	ASSERT_GT(lost, 0);
+	EXPECT_EQ(skeleton->getAvailableHealth() - before, lost * 15 / 100);
+}
+
+TEST_F(ChampionPassiveInteractionTest, ThePrimalistMarksWithTheLaterHitsOfALastingSpell)
+{
+	ASSERT_NO_FATAL_FAILURE(begin("new-horizons:primalist"));
+	ASSERT_GT(laterPoison(), 0);
+	EXPECT_EQ(enemySwordsman->valOfBonuses(BonusType::SPELL_WOUND), 20);
 }
 
 TEST_F(ChampionPassiveInteractionTest, TheGravecallerCountsOnlyTheHealthThatALethalSpellTook)

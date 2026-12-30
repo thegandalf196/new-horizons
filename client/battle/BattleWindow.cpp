@@ -1387,7 +1387,7 @@ int BattleWindow::outsideColumnHeight() const
 		timerOffset = 6 + bigFontHeight - 4;
 		if(turnTimers.battleTimer != 0)
 			timerOffset += bigFontHeight;
-		if(!turnTimers.accumulatingUnitTimer && turnTimers.unitTimer != 0)
+		if(TurnTimerWidget::showsUnitTimer())
 			timerOffset += bigFontHeight;
 		timerOffset += outsideTimerGap;
 	}

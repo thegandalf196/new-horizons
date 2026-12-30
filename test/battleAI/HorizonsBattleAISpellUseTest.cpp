@@ -17,6 +17,7 @@
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/callback/CBattleGameInterface.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/army/CStackBasicDescriptor.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -312,20 +313,26 @@ TEST_F(HorizonsBattleAISpellUse, AHealingSpellIsWorthLessWhereTheNextRoundHealsA
 	bonus->parameters = std::make_shared<BonusParameters>(3);
 	attackerSideHero->addNewBonus(bonus);
 	battle()->nodeHasChanged();
+	// A stack of the army; one from addStack() counts as summoned, and its fallen never return.
+	const auto id = battle()->battleNextUnitId();
+	battle()->generateNewStack(id, CStackBasicDescriptor(creatureByName("core:swordsman"), 40), BattleSide::ATTACKER, SlotID(0), BattleHex(3, 3));
+	auto * regulars = battle()->getStack(id);
+	regulars->localInit(battle());
+	battle()->nodeHasChanged();
 	int64_t wound = 10;
-	infantry->damage(wound);
+	regulars->damage(wound);
 	const auto value = [&](const CStack * aim)
 	{
 		const CPlayerBattleCallback view(battle(), PlayerColor(0));
-		const horizonsCombat::RoundOutlook outlook(view, *infantry);
+		const horizonsCombat::RoundOutlook outlook(view, *regulars);
 		spells::BattleCast cast(&view, attackerSideHero, spells::Mode::HERO, &cure);
 		return horizonsCombat::castFollowUps(view, *attackerSideHero, outlook, *cure.battleMechanics(&cast), {battle::Destination(aim)}, {100, 5});
 	};
-	EXPECT_LT(value(infantry), 0);
+	EXPECT_LT(value(regulars), 0);
 	EXPECT_DOUBLE_EQ(value(marksmen), 0) << "it has no wound";
-	wound = infantry->getMaxHealth() * 30;
-	infantry->damage(wound);
-	EXPECT_DOUBLE_EQ(value(infantry), 0) << "it needs both";
+	wound = regulars->getMaxHealth() * 30;
+	regulars->damage(wound);
+	EXPECT_DOUBLE_EQ(value(regulars), 0) << "it needs both";
 }
 
 TEST_F(HorizonsBattleAISpellUse, HolyArmorIsWorthItsManaAgainstAHostileHero)

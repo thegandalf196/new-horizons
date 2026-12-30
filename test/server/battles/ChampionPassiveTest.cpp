@@ -488,7 +488,9 @@ TEST_F(ChampionClassRulesTest, EveryPassiveIsCheckedOrListedAsNotImplemented)
 	{
 		const auto name = id.substr(id.find(':') + 1);
 		if(!checkedElsewhere.contains(name))
+		{
 			EXPECT_EQ(champion.definition.implemented, ChampionPassives::checks().contains(name)) << id;
+		}
 		EXPECT_EQ(champion.level, 15) << id;
 	}
 }
