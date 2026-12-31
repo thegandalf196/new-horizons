@@ -21,7 +21,10 @@ namespace battleCartEffectsPresentation
 namespace
 {
 constexpr uint32_t PUSH_SLIDE_DURATION_MS = 180;
-constexpr float PULL_SLIDE_BASE_MS = 500.f;
+/// A spell that pulls closes in on its target for the first two fifths of its effect, then bursts.
+constexpr float PULL_SHARE_OF_EFFECT = 0.4f;
+/// Without an effect to follow, a pull takes as long as a walk of one hex.
+constexpr float PULL_ALONE_MS = 500.f;
 constexpr uint32_t BURN_PULSE_PERIOD_MS = 1100;
 
 /// Carries a stack straight to its new hex. Its count box is hidden meanwhile, as in a walk.
@@ -33,10 +36,24 @@ class PushSlideAnimation final : public BattleStackAnimation
 	bool pulled;
 	uint32_t elapsed = 0;
 
-public:
-	PushSlideAnimation(BattleInterface & owner, const CStack * stack, BattleHex destHex, uint32_t duration, bool pulled)
-		: BattleStackAnimation(owner, stack), duration(duration), pulled(pulled)
+	/// The stacks arrive as the spell effect that has just begun turns from collapse to burst.
+	uint32_t pullDuration()
 	{
+		float effect = 0;
+		for(const auto * animation : pendingAnimations())
+			if(const auto * running = dynamic_cast<const EffectAnimation *>(animation))
+				effect = std::max(effect, running->duration());
+		const float result = effect > 0 ? effect * PULL_SHARE_OF_EFFECT
+			: PULL_ALONE_MS / AnimationControls::getAnimationSpeedFactor();
+		return static_cast<uint32_t>(std::max(1.f, result));
+	}
+
+public:
+	PushSlideAnimation(BattleInterface & owner, const CStack * stack, BattleHex destHex, bool pulled)
+		: BattleStackAnimation(owner, stack), duration(PUSH_SLIDE_DURATION_MS), pulled(pulled)
+	{
+		if(pulled)
+			duration = pullDuration();
 		startPos = myAnim ? myAnim->pos.topLeft() : Point();
 		endPos = owner.stacksController->getStackPositionAtHex(destHex, stack);
 	}
@@ -67,12 +84,6 @@ public:
 		delete this;
 	}
 };
-
-/// As long as a walk of one hex takes at the chosen animation speed.
-uint32_t pullSlideDuration()
-{
-	return static_cast<uint32_t>(std::max(1.f, PULL_SLIDE_BASE_MS / AnimationControls::getAnimationSpeedFactor()));
-}
 
 void drawBurningHexGlow(Canvas & canvas, const Rect & hexRect, double pulse)
 {
@@ -135,7 +146,7 @@ void stackPushed(BattleInterface & owner, const CStack * stack, const BattleHexA
 	const BattleHex destination = destHex.back();
 	owner.addToAnimationStage(EAnimationEvents::MOVEMENT, [&owner, stack, destination]()
 	{
-		owner.stacksController->addNewAnim(new PushSlideAnimation(owner, stack, destination, PUSH_SLIDE_DURATION_MS, false));
+		owner.stacksController->addNewAnim(new PushSlideAnimation(owner, stack, destination, false));
 	});
 	owner.executeStagedAnimations();
 	owner.waitForAnimations();
@@ -148,12 +159,12 @@ void stackPulled(BattleInterface & owner, const CStack * stack, const BattleHexA
 	const BattleHex origin = stack->getPosition();
 	const BattleHex destination = destHex.back();
 	owner.stacksController->holdStackHex(stack, origin);
-	// The cast that pulls is still queued here. Its driver plays this stage after the hit, all stacks at once.
-	owner.addToAnimationStage(EAnimationEvents::AFTER_HIT, [&owner, stack, origin, destination]()
+	// The cast that pulls is still queued here, its effect first in this stage. All stacks slide at once.
+	owner.addToAnimationStage(EAnimationEvents::HIT, [&owner, stack, origin, destination]()
 	{
 		// Drawn in front of both hexes it passes, like a walking stack.
 		owner.stacksController->holdStackHex(stack, std::max(origin, destination));
-		owner.stacksController->addNewAnim(new PushSlideAnimation(owner, stack, destination, pullSlideDuration(), true));
+		owner.stacksController->addNewAnim(new PushSlideAnimation(owner, stack, destination, true));
 	});
 }
 }

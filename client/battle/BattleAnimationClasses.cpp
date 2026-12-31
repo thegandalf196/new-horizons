@@ -939,6 +939,11 @@ bool EffectAnimation::init()
 	return true;
 }
 
+float EffectAnimation::duration() const
+{
+	return 1000.f * animation->size() / AnimationControls::getSpellEffectSpeed();
+}
+
 void EffectAnimation::tick(uint32_t msPassed)
 {
 	playEffect(msPassed);
