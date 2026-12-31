@@ -398,6 +398,23 @@ TEST_F(SealedLandsGeneratorTest, KindsSetToNoneAreMissingAndNothingTakesTheirPla
 	EXPECT_EQ(count[Obj::MINE], 14) << "mines of the template";
 }
 
+/// A zone holds one Temple, one Rally Flag and so on. "Many" has to allow a second one, or it changes nothing.
+TEST_F(SealedLandsGeneratorTest, ManyBonusPlacesAreMoreThanTheUsualOnes)
+{
+	const auto count = [this](const rmg::MapRichness & richness)
+	{
+		const auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_LARGE, 4711, richness);
+		int result = 0;
+		for(const auto * object : made.map->getObjects())
+			for(const auto kind : {Obj::TEMPLE, Obj::RALLY_FLAG, Obj::IDOL_OF_FORTUNE, Obj::STABLES, Obj::MAGIC_WELL})
+				result += object->ID == kind;
+		return result;
+	};
+	rmg::MapRichness many;
+	many.set(rmg::RichnessOption::BONUS_PLACES, rmg::RichnessLevel::HIGH);
+	EXPECT_GT(count(many) * 10, count(rmg::MapRichness()) * 12);
+}
+
 TEST_F(SealedLandsGeneratorTest, ASavedMapKeepsItsBorder)
 {
 	auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 7);

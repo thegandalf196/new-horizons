@@ -1257,17 +1257,22 @@ void TreasurePlacer::ObjectPool::applyRichness(const rmg::MapRichness & richness
 {
 	if(richness == rmg::MapRichness())
 		return;
-	const auto percentFor = [&](const ObjectInfo & object)
+	const auto optionFor = [&](const ObjectInfo & object)
 	{
 		const auto id = object.getCompoundID();
-		const auto option = trainsHeroes(id) ? std::optional(rmg::RichnessOption::TRAINING) : rmg::MapRichness::optionOf(getObjectCategory(id));
-		return option ? richness.chancePercent(*option) : 100;
+		return trainsHeroes(id) ? std::optional(rmg::RichnessOption::TRAINING) : rmg::MapRichness::optionOf(getObjectCategory(id));
 	};
 	for(auto & object : possibleObjects)
 	{
-		const int percent = percentFor(object);
+		const auto option = optionFor(object);
+		const int percent = option ? richness.chancePercent(*option) : 100;
 		if(percent > 100)
+		{
 			object.probability = static_cast<ui16>(std::min<int>(object.probability * percent / 100, std::numeric_limits<ui16>::max()));
+			// Most zones have their one Temple or Rally Flag already, so a better chance alone would not show.
+			if(*option == rmg::RichnessOption::BONUS_PLACES && object.maxPerZone < std::numeric_limits<ui16>::max())
+				object.maxPerZone *= 2;
+		}
 		else
 			object.placedPercent = static_cast<ui8>(percent);
 	}

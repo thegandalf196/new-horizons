@@ -83,9 +83,10 @@ row, its texts under `vcmi.mapRichness` and one place in the generator that asks
 - **Mine guards** at None places mines without troops beside them. Guards between zones remain.
 - **Treasure** changes how many piles each zone gets, not what one is worth.
 - The other options change how often a treasure is of their kind (`optionOf()`, `ObjectPool::applyRichness()`).
-  Many raises the chance that it is chosen. None and Few leave the place of a chosen one empty: if another
-  kind took it, a map without artifacts would fill up with Black Markets. An object the template bans stays banned. Taverns, Sanctuaries, markets and
-  shrines belong to no option.
+  Many raises the chance that it is chosen, and lets a zone hold two of a bonus place instead of one. None and
+  Few leave the place of a chosen one empty: if another kind took it, a map without artifacts would fill up with
+  Black Markets. An object the template bans stays banned. Taverns, Sanctuaries, markets and shrines belong to
+  no option.
 
 A template may start from other levels and allow only some of them
 ([Random_Map_Template.md](../modders/Random_Map_Template.md)). `RichnessRules` holds that. The window blocks the
