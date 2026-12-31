@@ -75,9 +75,9 @@ near the towns). The table `MapRichness::rows()` lists the options with their le
 (`client/lobby/MapRichnessWindow.h`), the settings and the saves all read that table, so a new option needs a
 row, its texts under `vcmi.mapRichness` and one place in the generator that asks for it.
 
-- **Mines** multiplies the mines of each zone. Gold grows only at the highest level. Few takes away every second
-  mine of a zone, but a start zone keeps its first Wood and Ore mine. The rule looks only at what a zone holds, so
-  both sides of a Tournament map lose the same.
+- **Mines** multiplies the mines of each zone. Gold grows only at the highest level. Few takes away
+  half of the mines of a zone, but a start zone keeps its first Wood and Ore mine. The seed of the map decides which
+  ones go, and zones that hold the same lose the same, so both sides of a Tournament map stay even.
 - **Mines near the town** moves one mine of each rare resource from the neighbouring zones into the start zone
   and the nearest Gold mine into a neighbour. A mine that several start zones could claim stays, and each of
   them gets one. Inside the start zone the mines are spread as usual: packed around the town, they and their

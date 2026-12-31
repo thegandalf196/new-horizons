@@ -3,8 +3,11 @@
 #include "MapRichness.h"
 
 #include "CRmgTemplate.h"
+#include "../CRandomGenerator.h"
 #include "../json/JsonNode.h"
 #include "../serializer/JsonSerializeFormat.h"
+
+#include <vstd/RNG.h>
 
 #include <stdexcept>
 
@@ -38,25 +41,28 @@ int mineFactor(const GameResID & resource, RichnessLevel level)
 	}
 }
 
-/// Takes away every second mine of a zone. A start zone keeps its first Wood and Ore mine.
-void halveMines(std::map<GameResID, ui16> & mines, bool start)
+/// Takes away half of the mines of a zone. A start zone keeps its first Wood and Ore mine. The seed of the map decides
+/// which mines go, and zones that hold the same lose the same: neither side of a map is better off.
+void halveMines(std::map<GameResID, ui16> & mines, bool start, int seed)
 {
-	bool keep = true;
+	auto mixed = static_cast<uint32_t>(seed);
+	std::vector<GameResID> single;
 	for(auto & [resource, count] : mines)
 	{
+		mixed = (mixed * 31 + static_cast<uint32_t>(resource.getNum())) * 31 + count;
 		if(start && !isRare(resource) && resource != GameResID(EGameResID::GOLD))
 		{
 			count = static_cast<ui16>((count + 1) / 2);
 			continue;
 		}
-		ui16 kept = 0;
-		for(int i = 0; i < count; ++i)
-		{
-			kept += keep ? 1 : 0;
-			keep = !keep;
-		}
-		count = kept;
+		single.insert(single.end(), count, resource);
+		count = 0;
 	}
+	CRandomGenerator random(static_cast<int>(mixed));
+	RandomGeneratorUtil::randomShuffle(single, random);
+	single.resize((single.size() + 1) / 2);
+	for(const auto & resource : single)
+		++mines.at(resource);
 	std::erase_if(mines, [](const auto & entry) { return entry.second == 0; });
 }
 
@@ -237,7 +243,7 @@ void MapRichness::set(RichnessOption option, RichnessLevel level)
 		choices[option] = level;
 }
 
-MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source) const
+MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source, int seed) const
 {
 	Mines mines;
 	for(const auto & [id, zone] : source.getZones())
@@ -246,7 +252,7 @@ MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source) const
 		for(auto & [resource, count] : mines.at(id))
 			count = static_cast<ui16>(count * mineFactor(resource, get(RichnessOption::MINES)));
 		if(get(RichnessOption::MINES) == RichnessLevel::LOW)
-			halveMines(mines.at(id), isStart(*zone));
+			halveMines(mines.at(id), isStart(*zone), seed);
 	}
 	if(get(RichnessOption::MINES_NEAR_TOWN) == RichnessLevel::HIGH)
 		MineGathering(source, mines).run();

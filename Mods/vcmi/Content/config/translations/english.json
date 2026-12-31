@@ -1211,7 +1211,7 @@
 	"vcmi.mapRichness.mineGuards": "Mine guards",
 	"vcmi.mapRichness.mineGuards.help": "None: no troops stand beside a mine.\nWeak: half as many troops.\nNormal: neutral troops guard the more valuable mines, as strong as the strength of monsters says.\nStrong: twice as many troops.\nThe guards of the ways between zones remain.",
 	"vcmi.mapRichness.mines": "Mines",
-	"vcmi.mapRichness.mines.help": "Few: every second mine is missing, but the zone where a side starts keeps a Wood and an Ore mine.\nNormal: the mines of the template.\nMany: twice as many mines, but no more Gold mines.\nAbundant: three times as many mines, and twice as many Gold mines.",
+	"vcmi.mapRichness.mines.help": "Few: about half of the mines are missing, others on each map, but the zone where a side starts keeps a Wood and an Ore mine.\nNormal: the mines of the template.\nMany: twice as many mines, but no more Gold mines.\nAbundant: three times as many mines, and twice as many Gold mines.",
 	"vcmi.mapRichness.minesNearTown": "Mines near the town",
 	"vcmi.mapRichness.minesNearTown.help": "Normal: mines stand where the template puts them, some of them far away.\nNear: a mine of each rare resource from the neighboring zones stands in the zone where a side starts, and the nearest Gold mine is one zone closer.",
 	"vcmi.mapRichness.ok": "OK",

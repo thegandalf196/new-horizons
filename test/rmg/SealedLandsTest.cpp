@@ -399,6 +399,23 @@ TEST_F(SealedLandsGeneratorTest, KindsSetToNoneAreMissingAndNothingTakesTheirPla
 	EXPECT_EQ(count[Obj::MINE], 14) << "mines of the template";
 }
 
+/// The seed decides which mines are missing, and both sides miss the same.
+TEST_F(SealedLandsGeneratorTest, FewMinesAreTheSameForBothSidesAndTheSameSeed)
+{
+	rmg::MapRichness few;
+	few.set(rmg::RichnessOption::MINES, rmg::RichnessLevel::LOW);
+	auto first = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 99, few);
+	auto second = generate("Twin Vales", CMapHeader::MAP_SIZE_MIDDLE, 99, few);
+	EXPECT_TRUE(savedParts(first) == savedParts(second)) << "an object or a tile differs";
+	std::map<GameResID, int> mines;
+	for(const auto * object : first.map->getObjects())
+		if(const auto * mine = dynamic_cast<const CGMine *>(object))
+			++mines[mine->producedResource];
+	EXPECT_EQ(mines.size(), 5) << "Wood, Ore, Gold and two rare resources";
+	for(const auto & [resource, count] : mines)
+		EXPECT_EQ(count, 2) << "one for each side, resource " << resource.getNum();
+}
+
 TEST_F(SealedLandsGeneratorTest, ResourcesOrTreasureSetToNoneAreMissing)
 {
 	const auto count = [](rmg::RichnessOption option)

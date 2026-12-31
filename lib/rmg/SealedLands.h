@@ -62,12 +62,12 @@ class DLL_LINKAGE SealedLands
 public:
 	/// Zones joined by real links form a land. Links that only shape the layout join nothing.
 	static std::map<TRmgTemplateZoneId, LandId> landsOf(const CRmgTemplate & source);
-	static std::map<LandId, LandContents> contentsOf(const CRmgTemplate & source, const MapRichness & richness = {});
+	static std::map<LandId, LandContents> contentsOf(const CRmgTemplate & source, const MapRichness & richness = {}, int seed = 0);
 	/// Throws unless the template has two lands with one player each, one level and no water.
 	static void validateTemplate(const CRmgTemplate & source);
 
 	/// Must be made while the generator still knows the zone of every tile.
-	SealedLands(const RmgMap & map, const CRmgTemplate & source);
+	SealedLands(const RmgMap & map, const CRmgTemplate & source, int seed);
 	SealedLands(const int3 & size, std::vector<LandId> landOfTile, std::map<LandId, LandContents> promised);
 
 	LandId landAt(const int3 & tile) const { return tiles[index(tile)]; }

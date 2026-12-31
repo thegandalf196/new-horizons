@@ -233,16 +233,29 @@ TEST_F(MapRichnessTemplateTest, MoreMinesMultiplyWhatTheTemplateAsksFor)
 	}
 }
 
-TEST_F(MapRichnessTemplateTest, FewTakesEverySecondMineButLeavesTheStartItsWoodAndOre)
+TEST_F(MapRichnessTemplateTest, FewTakesHalfOfTheMinesButLeavesTheStartItsWoodAndOre)
 {
 	const auto few = with({{RichnessOption::MINES, RichnessLevel::LOW}});
-	const auto zones = few.zonesOf(*templateNamed("Twin Vales"));
-	for(const int start : {1, 5})
+	std::map<GameResID, int> maps;
+	constexpr int SEEDS = 200;
+	for(int seed = 0; seed < SEEDS; ++seed)
 	{
-		EXPECT_EQ(zones.at(start).getMinesInfo(), (MineCounts{{WOOD, 1}, {ORE, 1}}));
-		EXPECT_EQ(zones.at(start + 1).getMinesInfo(), (MineCounts{{MERCURY, 1}}));
-		EXPECT_EQ(zones.at(start + 2).getMinesInfo(), (MineCounts{{CRYSTAL, 1}}));
-		EXPECT_EQ(zones.at(start + 3).getMinesInfo(), (MineCounts{{GOLD, 1}}));
+		const auto zones = few.zonesOf(*templateNamed("Twin Vales"), seed);
+		for(int id = 1; id <= 4; ++id)
+			EXPECT_EQ(zones.at(id).getMinesInfo(), zones.at(id + 4).getMinesInfo()) << "both sides, seed " << seed;
+		EXPECT_EQ(zones.at(1).getMinesInfo(), (MineCounts{{WOOD, 1}, {ORE, 1}}));
+		EXPECT_EQ(zones.at(2).getMinesInfo().size(), 1);
+		EXPECT_EQ(zones.at(3).getMinesInfo().size(), 1);
+		EXPECT_EQ(zones.at(4).getMinesInfo(), (MineCounts{{GOLD, 1}}));
+		for(const int id : {2, 3})
+			for(const auto & [resource, count] : zones.at(id).getMinesInfo())
+				++maps[resource];
+		EXPECT_EQ(few.zonesOf(*templateNamed("Twin Vales"), seed).at(2).getMinesInfo(), zones.at(2).getMinesInfo());
+	}
+	for(const auto & resource : {MERCURY, SULFUR, CRYSTAL, GEMS})
+	{
+		EXPECT_GT(maps[resource], SEEDS / 3) << "no rare resource is favoured, " << resource.getNum();
+		EXPECT_LT(maps[resource], SEEDS * 2 / 3);
 	}
 	for(const auto * source : LIBRARY->tplh->getTemplates())
 	{

@@ -133,11 +133,11 @@ std::map<TRmgTemplateZoneId, LandId> SealedLands::landsOf(const CRmgTemplate & s
 	return result;
 }
 
-std::map<LandId, LandContents> SealedLands::contentsOf(const CRmgTemplate & source, const MapRichness & richness)
+std::map<LandId, LandContents> SealedLands::contentsOf(const CRmgTemplate & source, const MapRichness & richness, int seed)
 {
 	std::map<LandId, LandContents> result;
 	const auto lands = landsOf(source);
-	for(const auto & [id, zone] : richness.zonesOf(source))
+	for(const auto & [id, zone] : richness.zonesOf(source, seed))
 	{
 		auto & contents = result[lands.at(id)];
 		for(const auto & towns : {zone.getPlayerTowns(), zone.getNeutralTowns()})
@@ -163,9 +163,9 @@ void SealedLands::validateTemplate(const CRmgTemplate & source)
 		throw std::runtime_error("Sealed lands need maps without water");
 }
 
-SealedLands::SealedLands(const RmgMap & map, const CRmgTemplate & source)
+SealedLands::SealedLands(const RmgMap & map, const CRmgTemplate & source, int seed)
 	: size(map.width(), map.height(), map.levels())
-	, promised(contentsOf(source, map.getMapGenOptions().getRichness()))
+	, promised(contentsOf(source, map.getMapGenOptions().getRichness(), seed))
 {
 	const auto lands = landsOf(source);
 	tiles.reserve(static_cast<size_t>(size.x) * size.y * size.z);

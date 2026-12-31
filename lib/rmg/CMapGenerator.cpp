@@ -170,7 +170,7 @@ void CMapGenerator::startOver()
 
 void CMapGenerator::sealLands()
 {
-	const rmg::SealedLands lands(*map, *mapGenOptions.getMapTemplate());
+	const rmg::SealedLands lands(*map, *mapGenOptions.getMapTemplate(), randomSeed);
 	auto & finished = map->getMap(this);
 	finished.setProtectedAdventureMobilityTiles(lands.borderTiles());
 	if(const auto fault = lands.findFault(finished))

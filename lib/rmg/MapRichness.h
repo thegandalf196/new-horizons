@@ -67,7 +67,8 @@ public:
 	void set(RichnessOption option, RichnessLevel level);
 
 	/// The zones of the template with the mines and the amount of treasure of these choices.
-	Zones zonesOf(const CRmgTemplate & source) const;
+	/// `seed` is that of the map. It decides which mines are missing when there are few.
+	Zones zonesOf(const CRmgTemplate & source, int seed = 0) const;
 	/// How many troops guard a mine, in percent of the usual. A mine that is usually free stays free.
 	int mineGuardPercent() const;
 	/// The option that decides how often objects of this category are chosen as treasure, if any.
