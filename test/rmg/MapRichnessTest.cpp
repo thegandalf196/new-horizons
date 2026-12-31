@@ -233,6 +233,42 @@ TEST_F(MapRichnessTemplateTest, MoreMinesMultiplyWhatTheTemplateAsksFor)
 	}
 }
 
+TEST_F(MapRichnessTemplateTest, FewTakesEverySecondMineButLeavesTheStartItsWoodAndOre)
+{
+	const auto few = with({{RichnessOption::MINES, RichnessLevel::LOW}});
+	const auto zones = few.zonesOf(*templateNamed("Twin Vales"));
+	for(const int start : {1, 5})
+	{
+		EXPECT_EQ(zones.at(start).getMinesInfo(), (MineCounts{{WOOD, 1}, {ORE, 1}}));
+		EXPECT_EQ(zones.at(start + 1).getMinesInfo(), (MineCounts{{MERCURY, 1}}));
+		EXPECT_EQ(zones.at(start + 2).getMinesInfo(), (MineCounts{{CRYSTAL, 1}}));
+		EXPECT_EQ(zones.at(start + 3).getMinesInfo(), (MineCounts{{GOLD, 1}}));
+	}
+	for(const auto * source : LIBRARY->tplh->getTemplates())
+	{
+		const auto fewer = few.zonesOf(*source);
+		for(const auto & [id, zone] : source->getZones())
+		{
+			const auto before = zone->getMinesInfo();
+			const auto after = fewer.at(id).getMinesInfo();
+			const bool start = zone->getType() == ETemplateZoneType::PLAYER_START || zone->getType() == ETemplateZoneType::CPU_START;
+			for(const auto & [resource, count] : before)
+			{
+				const int left = after.contains(resource) ? after.at(resource) : 0;
+				EXPECT_LE(left, count);
+				EXPECT_TRUE(!start || count == 0 || left > 0 || (resource != WOOD && resource != ORE)) << source->getName() << " " << id;
+			}
+		}
+	}
+}
+
+TEST(MapRichness, GuardsOfMinesFollowTheirLevel)
+{
+	for(const auto & [level, percent] : std::vector<std::pair<RichnessLevel, int>>{
+		{RichnessLevel::NONE, 0}, {RichnessLevel::LOW, 50}, {RichnessLevel::NORMAL, 100}, {RichnessLevel::HIGH, 200}})
+		EXPECT_EQ(with({{RichnessOption::MINE_GUARDS, level}}).mineGuardPercent(), percent);
+}
+
 TEST_F(MapRichnessTemplateTest, NearMovesMinesTowardTheTownAndAddsNone)
 {
 	const auto & source = *templateNamed("Twin Vales");
@@ -253,7 +289,7 @@ TEST_F(MapRichnessTemplateTest, NearMovesMinesTowardTheTownAndAddsNone)
 TEST_F(MapRichnessTemplateTest, BothSidesOfASealedMapGetTheSameAtEveryLevel)
 {
 	for(const std::string name : {"Twin Vales", "Sundered Marches", "Long Watch"})
-		for(const auto mines : {RichnessLevel::NORMAL, RichnessLevel::HIGH, RichnessLevel::HIGHEST})
+		for(const auto mines : {RichnessLevel::LOW, RichnessLevel::NORMAL, RichnessLevel::HIGH, RichnessLevel::HIGHEST})
 			for(const auto near : {RichnessLevel::NORMAL, RichnessLevel::HIGH})
 			{
 				const auto richness = with({{RichnessOption::MINES, mines}, {RichnessOption::MINES_NEAR_TOWN, near}});
@@ -270,7 +306,7 @@ TEST_F(MapRichnessTemplateTest, BothSidesOfASealedMapGetTheSameAtEveryLevel)
 TEST_F(MapRichnessTemplateTest, TreasureChangesHowManyPilesButNotTheirWorth)
 {
 	const auto & source = *templateNamed("Twin Vales");
-	for(const auto & [level, percent] : std::vector<std::pair<RichnessLevel, int>>{{RichnessLevel::LOW, 60}, {RichnessLevel::HIGH, 150}})
+	for(const auto & [level, percent] : std::vector<std::pair<RichnessLevel, int>>{{RichnessLevel::NONE, 0}, {RichnessLevel::LOW, 60}, {RichnessLevel::HIGH, 150}})
 	{
 		const auto zones = with({{RichnessOption::TREASURE, level}}).zonesOf(source);
 		for(const auto & [id, zone] : source.getZones())

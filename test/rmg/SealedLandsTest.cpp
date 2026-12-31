@@ -16,6 +16,7 @@
 #include "../../lib/gameState/CGameState.h"
 #include "../../lib/mapObjectConstructors/AObjectTypeHandler.h"
 #include "../../lib/mapObjectConstructors/CObjectClassesHandler.h"
+#include "../../lib/mapObjects/CGCreature.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
@@ -382,7 +383,7 @@ TEST_F(SealedLandsGeneratorTest, KindsSetToNoneAreMissingAndNothingTakesTheirPla
 {
 	rmg::MapRichness none;
 	for(const auto & row : rmg::MapRichness::rows())
-		if(row.levels.front().first == rmg::RichnessLevel::NONE)
+		if(row.levels.front().first == rmg::RichnessLevel::NONE && row.option != rmg::RichnessOption::TREASURE && row.option != rmg::RichnessOption::RESOURCES)
 			none.set(row.option, rmg::RichnessLevel::NONE);
 	const auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_LARGE, 4711, none);
 	std::map<int, int> count;
@@ -396,6 +397,63 @@ TEST_F(SealedLandsGeneratorTest, KindsSetToNoneAreMissingAndNothingTakesTheirPla
 	EXPECT_LE(count[Obj::BLACK_MARKET], 8);
 	EXPECT_GT(count[Obj::TREASURE_CHEST], 20);
 	EXPECT_EQ(count[Obj::MINE], 14) << "mines of the template";
+}
+
+TEST_F(SealedLandsGeneratorTest, ResourcesOrTreasureSetToNoneAreMissing)
+{
+	const auto count = [](rmg::RichnessOption option)
+	{
+		rmg::MapRichness none;
+		none.set(option, rmg::RichnessLevel::NONE);
+		const auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_LARGE, 4711, none);
+		std::map<int, int> result;
+		for(const auto * object : made.map->getObjects())
+			++result[object->ID.getNum()];
+		return result;
+	};
+	auto withoutResources = count(rmg::RichnessOption::RESOURCES);
+	for(const auto kind : {Obj::TREASURE_CHEST, Obj::CAMPFIRE, Obj::WINDMILL, Obj::RANDOM_RESOURCE})
+		EXPECT_EQ(withoutResources[kind], 0) << "object kind " << kind;
+	EXPECT_GT(withoutResources[Obj::RANDOM_MINOR_ART], 5);
+	auto withoutTreasure = count(rmg::RichnessOption::TREASURE);
+	for(const auto kind : {Obj::TREASURE_CHEST, Obj::CAMPFIRE, Obj::RANDOM_MINOR_ART, Obj::CREATURE_BANK, Obj::CREATURE_GENERATOR1, Obj::TEMPLE})
+		EXPECT_EQ(withoutTreasure[kind], 0) << "object kind " << kind;
+	EXPECT_EQ(withoutTreasure[Obj::MINE], 14) << "mines of the template";
+}
+
+/// The same seed makes the same map, so the guards can be compared one by one.
+TEST_F(SealedLandsGeneratorTest, WeakAndStrongMineGuardsAreTheSameTroopsInOtherNumbers)
+{
+	const auto guards = [](rmg::RichnessLevel level)
+	{
+		rmg::MapRichness richness;
+		richness.set(rmg::RichnessOption::MINE_GUARDS, level);
+		const auto made = generate("Twin Vales", CMapHeader::MAP_SIZE_LARGE, 4711, richness);
+		std::map<int3, std::pair<int, int>> result;
+		for(const auto * object : made.map->getObjects())
+			if(const auto * guard = dynamic_cast<const CGCreature *>(object))
+				result[guard->anchorPos()] = {guard->getCreatureID().getNum(), guard->getStackCount(SlotID(0))};
+		return result;
+	};
+	const auto weak = guards(rmg::RichnessLevel::LOW);
+	const auto normal = guards(rmg::RichnessLevel::NORMAL);
+	const auto strong = guards(rmg::RichnessLevel::HIGH);
+	ASSERT_EQ(weak.size(), normal.size());
+	ASSERT_EQ(strong.size(), normal.size());
+	int changed = 0;
+	for(const auto & [place, guard] : normal)
+	{
+		ASSERT_TRUE(weak.contains(place) && strong.contains(place));
+		EXPECT_EQ(weak.at(place).first, guard.first);
+		EXPECT_EQ(strong.at(place).first, guard.first);
+		if(strong.at(place).second == guard.second)
+			continue;
+		++changed;
+		EXPECT_EQ(strong.at(place).second, guard.second * 2);
+		EXPECT_EQ(weak.at(place).second, std::max(1, (guard.second + 1) / 2));
+	}
+	EXPECT_GE(changed, 2);
+	EXPECT_LE(changed, 14) << "only the guards of mines change";
 }
 
 /// A zone holds one Temple, one Rally Flag and so on. "Many" has to allow a second one, or it changes nothing.

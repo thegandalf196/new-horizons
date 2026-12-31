@@ -38,11 +38,35 @@ int mineFactor(const GameResID & resource, RichnessLevel level)
 	}
 }
 
+/// Takes away every second mine of a zone. A start zone keeps its first Wood and Ore mine.
+void halveMines(std::map<GameResID, ui16> & mines, bool start)
+{
+	bool keep = true;
+	for(auto & [resource, count] : mines)
+	{
+		if(start && !isRare(resource) && resource != GameResID(EGameResID::GOLD))
+		{
+			count = static_cast<ui16>((count + 1) / 2);
+			continue;
+		}
+		ui16 kept = 0;
+		for(int i = 0; i < count; ++i)
+		{
+			kept += keep ? 1 : 0;
+			keep = !keep;
+		}
+		count = kept;
+	}
+	std::erase_if(mines, [](const auto & entry) { return entry.second == 0; });
+}
+
 /// Piles of treasure of a zone, in percent of what the template asks for.
 int treasurePercent(RichnessLevel level)
 {
 	switch(level)
 	{
+		case RichnessLevel::NONE:
+			return 0;
 		case RichnessLevel::LOW:
 			return 60;
 		case RichnessLevel::HIGH:
@@ -169,14 +193,13 @@ const std::vector<MapRichness::Row> & MapRichness::rows()
 	using Level = RichnessLevel;
 	using Option = RichnessOption;
 	using Levels = std::vector<std::pair<Level, std::string>>;
-	static const Levels FEW_TO_MANY{{Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}};
 	static const Levels NONE_TO_MANY{{Level::NONE, "none"}, {Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}};
 	static const std::vector<Row> ROWS{
-		{Option::MINES, "mines", {{Level::NORMAL, "normal"}, {Level::HIGH, "many"}, {Level::HIGHEST, "abundant"}}},
+		{Option::MINES, "mines", {{Level::LOW, "few"}, {Level::NORMAL, "normal"}, {Level::HIGH, "many"}, {Level::HIGHEST, "abundant"}}},
 		{Option::MINES_NEAR_TOWN, "minesNearTown", {{Level::NORMAL, "normal"}, {Level::HIGH, "near"}}},
-		{Option::MINE_GUARDS, "mineGuards", {{Level::NONE, "none"}, {Level::NORMAL, "normal"}}},
-		{Option::TREASURE, "treasure", FEW_TO_MANY},
-		{Option::RESOURCES, "resources", FEW_TO_MANY},
+		{Option::MINE_GUARDS, "mineGuards", {{Level::NONE, "none"}, {Level::LOW, "weak"}, {Level::NORMAL, "normal"}, {Level::HIGH, "strong"}}},
+		{Option::TREASURE, "treasure", NONE_TO_MANY},
+		{Option::RESOURCES, "resources", NONE_TO_MANY},
 		{Option::ARTIFACTS, "artifacts", NONE_TO_MANY},
 		{Option::SPELL_SCROLLS, "spellScrolls", NONE_TO_MANY},
 		{Option::PANDORA_BOXES, "pandoraBoxes", NONE_TO_MANY},
@@ -222,6 +245,8 @@ MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source) const
 		mines[id] = zone->getMinesInfo();
 		for(auto & [resource, count] : mines.at(id))
 			count = static_cast<ui16>(count * mineFactor(resource, get(RichnessOption::MINES)));
+		if(get(RichnessOption::MINES) == RichnessLevel::LOW)
+			halveMines(mines.at(id), isStart(*zone));
 	}
 	if(get(RichnessOption::MINES_NEAR_TOWN) == RichnessLevel::HIGH)
 		MineGathering(source, mines).run();
@@ -239,9 +264,19 @@ MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source) const
 	return result;
 }
 
-bool MapRichness::guardsMines() const
+int MapRichness::mineGuardPercent() const
 {
-	return get(RichnessOption::MINE_GUARDS) != RichnessLevel::NONE;
+	switch(get(RichnessOption::MINE_GUARDS))
+	{
+		case RichnessLevel::NONE:
+			return 0;
+		case RichnessLevel::LOW:
+			return 50;
+		case RichnessLevel::HIGH:
+			return 200;
+		default:
+			return 100;
+	}
 }
 
 std::optional<RichnessOption> MapRichness::optionOf(ObjectConfig::EObjectCategory category)

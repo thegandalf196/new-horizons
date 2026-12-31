@@ -68,7 +68,8 @@ public:
 
 	/// The zones of the template with the mines and the amount of treasure of these choices.
 	Zones zonesOf(const CRmgTemplate & source) const;
-	bool guardsMines() const;
+	/// How many troops guard a mine, in percent of the usual. A mine that is usually free stays free.
+	int mineGuardPercent() const;
 	/// The option that decides how often objects of this category are chosen as treasure, if any.
 	static std::optional<RichnessOption> optionOf(ObjectConfig::EObjectCategory category);
 	/// How often a treasure is of this kind, in percent of the usual. Below 100 the place of the missing ones stays empty.

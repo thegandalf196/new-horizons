@@ -254,8 +254,8 @@
 					"type" : "object",
 					"additionalProperties" : false,
 					"properties" : {
-						"default" : { "type" : "string", "enum" : [ "normal", "many", "abundant" ] },
-						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "normal", "many", "abundant" ] } }
+						"default" : { "type" : "string", "enum" : [ "few", "normal", "many", "abundant" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "few", "normal", "many", "abundant" ] } }
 					}
 				},
 				"minesNearTown" : {
@@ -270,24 +270,24 @@
 					"type" : "object",
 					"additionalProperties" : false,
 					"properties" : {
-						"default" : { "type" : "string", "enum" : [ "none", "normal" ] },
-						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "normal" ] } }
+						"default" : { "type" : "string", "enum" : [ "none", "weak", "normal", "strong" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "weak", "normal", "strong" ] } }
 					}
 				},
 				"treasure" : {
 					"type" : "object",
 					"additionalProperties" : false,
 					"properties" : {
-						"default" : { "type" : "string", "enum" : [ "few", "normal", "many" ] },
-						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "few", "normal", "many" ] } }
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
 					}
 				},
 				"resources" : {
 					"type" : "object",
 					"additionalProperties" : false,
 					"properties" : {
-						"default" : { "type" : "string", "enum" : [ "few", "normal", "many" ] },
-						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "few", "normal", "many" ] } }
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
 					}
 				},
 				"artifacts" : {
