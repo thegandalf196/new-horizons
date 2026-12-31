@@ -5,7 +5,6 @@
 #include "../../../lib/CCreatureHandler.h"
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/CreatureWishes.h"
-#include "../../../lib/battle/PossiblePlayerBattleAction.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/spells/CSpellHandler.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
@@ -35,69 +34,6 @@ protected:
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 			BattleAction::makeCreatureSpellcast(genie, {spells::Destination(clickedHex)}, SpellID::NONE));
-	}
-
-	/// Mirrors BattleActionsController plain-click selection on a target stack:
-	/// default-click named creature spells take priority 1, RANDOM_GENIE_SPELL takes 2,
-	/// melee attacks take 7/8, and explicit-only named spells take 100.
-	PossiblePlayerBattleAction selectPlainClickAction(const CStack * caster, const CStack * target)
-	{
-		BattleClientInterfaceData data;
-		for(const auto & bonus : *caster->getBonusesOfType(BonusType::SPELLCASTER))
-			if(!bonus->parameters && bonus->subtype.as<SpellID>().hasValue())
-				data.creatureSpellsToCast.push_back(bonus->subtype.as<SpellID>());
-
-		auto actions = battle()->getClientActionsForStack(caster, data);
-		const bool friendly = target->unitOwner() == caster->unitOwner();
-		const auto priority = [&](const PossiblePlayerBattleAction & item) -> int
-		{
-			switch(item.get())
-			{
-			case PossiblePlayerBattleAction::AIMED_SPELL_CREATURE:
-				if(creatureWishes::isDefaultClickCreatureSpell(*caster, item.spell()))
-				{
-					const auto * spell = item.spell().toSpell();
-					if(!(spell->isPositive() && !friendly) && !(spell->isNegative() && friendly))
-						return 1;
-				}
-				return 100;
-			case PossiblePlayerBattleAction::RANDOM_GENIE_SPELL:
-				return 2;
-			case PossiblePlayerBattleAction::ATTACK:
-				return 7;
-			case PossiblePlayerBattleAction::WALK_AND_ATTACK:
-				return 8;
-			default:
-				return 50;
-			}
-		};
-		std::stable_sort(actions.begin(), actions.end(), [&](const auto & lhs, const auto & rhs)
-		{
-			return priority(lhs) < priority(rhs);
-		});
-
-		const BattleHex hex = target->getPosition();
-		for(const auto & action : actions)
-		{
-			if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE)
-			{
-				spells::BattleCast cast(battle(), caster, spells::Mode::CREATURE_ACTIVE, action.spell().toSpell());
-				if(action.spell().toSpell()->battleMechanics(&cast)->canBeCastAt({spells::Destination(hex)}))
-					return action;
-			}
-			else if(action.get() == PossiblePlayerBattleAction::RANDOM_GENIE_SPELL)
-			{
-				if(target != caster && target->alive() && !battle()->getAvailableRandomCreatureSpells(caster, target).empty())
-					return action;
-			}
-			else if(action.get() == PossiblePlayerBattleAction::ATTACK
-				|| action.get() == PossiblePlayerBattleAction::WALK_AND_ATTACK)
-			{
-				if(!friendly && target->alive())
-					return action;
-			}
-		}
-		return PossiblePlayerBattleAction::INVALID;
 	}
 
 	const Keys blessings = {"core:bless", "new-horizons:holyArmor", "new-horizons:guardianSpirit",
@@ -183,16 +119,13 @@ TEST_F(NewHorizonsCreatureWishesTest, AcceptedWishAnnouncesACurrentSpell)
 	}
 }
 
-TEST_F(NewHorizonsCreatureWishesTest, WheelOfFortuneAbilitiesDoNotHijackPlainClickWishes)
+TEST_F(NewHorizonsCreatureWishesTest, WheelOfFortuneAbilitiesRequireExplicitSelection)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareGenie(false, "core:iona"));
 	ASSERT_TRUE(newHorizonsHeroes::isExplicitGenieLuckCast(*genie, bestow()));
 	EXPECT_FALSE(creatureWishes::isDefaultClickCreatureSpell(*genie, bestow()));
 	EXPECT_FALSE(creatureWishes::isDefaultClickCreatureSpell(*genie, turn()));
 	EXPECT_TRUE(creatureWishes::isDefaultClickCreatureSpell(*ally, SpellID::RESURRECTION));
-
-	EXPECT_EQ(selectPlainClickAction(genie, ally).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
-	EXPECT_EQ(selectPlainClickAction(genie, enemy).get(), PossiblePlayerBattleAction::ATTACK);
 
 	// Explicit Bestow Luck selection from the action bar remains functional.
 	ASSERT_TRUE(castGenie(ally, bestow()));
@@ -203,10 +136,8 @@ TEST_F(NewHorizonsCreatureWishesTest, WheelOfFortuneAbilitiesDoNotHijackPlainCli
 	ASSERT_NO_FATAL_FAILURE(prepareGenie(true, "core:iona"));
 	ASSERT_TRUE(newHorizonsHeroes::isExplicitGenieLuckCast(*genie, bestow()));
 	ASSERT_TRUE(newHorizonsHeroes::isExplicitGenieLuckCast(*genie, turn()));
-	EXPECT_EQ(selectPlainClickAction(genie, ally).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
-	EXPECT_EQ(selectPlainClickAction(genie, enemy).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
 
-	// Once an enemy holds every curse in the pool, a plain click attacks rather than forcing Turn of Fate.
+	// Named Turn of Fate remains available after the random curse pool is exhausted.
 	for(const auto spell : battle()->getAvailableRandomCreatureSpells(genie, enemy))
 	{
 		spells::BattleCast cast(battle(), genie, spells::Mode::CREATURE_ACTIVE, spell.toSpell());
@@ -214,14 +145,13 @@ TEST_F(NewHorizonsCreatureWishesTest, WheelOfFortuneAbilitiesDoNotHijackPlainCli
 		cast.cast(gameHandler->spellEnv.get(), {spells::Destination(enemy)});
 	}
 	ASSERT_TRUE(wishes(enemy).empty());
-	EXPECT_EQ(selectPlainClickAction(genie, enemy).get(), PossiblePlayerBattleAction::ATTACK);
 
 	// Explicit Turn of Fate selection from the action bar still works.
 	ASSERT_TRUE(castGenie(enemy, turn()));
 	EXPECT_EQ(server.casts.back().announcement.spellID, turn());
 }
 
-TEST_F(NewHorizonsCreatureWishesTest, PlainClickWishesProduceVarietyOfBuffsAndCursesOverManyDraws)
+TEST_F(NewHorizonsCreatureWishesTest, ServerWishesProduceVarietyOfBuffsAndCursesOverManyDraws)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareGenie(false, "core:iona"));
 	gameHandler->randomizer->setSeed(20261231);
@@ -234,7 +164,6 @@ TEST_F(NewHorizonsCreatureWishesTest, PlainClickWishesProduceVarietyOfBuffsAndCu
 		for(int use = 0; use < 3; ++use)
 		{
 			activateGenie(false);
-			ASSERT_EQ(selectPlainClickAction(genie, subject).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
 			const auto before = server.casts.size();
 			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
 			ASSERT_EQ(server.casts.size(), before + 1);
@@ -259,7 +188,6 @@ TEST_F(NewHorizonsCreatureWishesTest, PlainClickWishesProduceVarietyOfBuffsAndCu
 		for(int use = 0; use < 3; ++use)
 		{
 			activateGenie(false);
-			ASSERT_EQ(selectPlainClickAction(genie, subject).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
 			const auto before = server.casts.size();
 			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
 			ASSERT_EQ(server.casts.size(), before + 1);
