@@ -11,6 +11,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 - **Implosion visibly pulls.** The stacks it draws in now slide towards the target together as the spell strikes. They no
   longer vanish and reappear one hex closer.
+- **Implosion has a new battle animation.** A violet whirl is dragged into a black ball over the target, crushed to a
+  point, and bursts in white and violet.
 
 ## 0.98.0-beta.1 — Released 2026-12-31
 

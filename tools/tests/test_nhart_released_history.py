@@ -46,6 +46,7 @@ LATER_ADDITIONS = {
     'reworkedArtifactArtwork': (544,), 'weeklyStructureArtwork': (37,),
     'cabirBreathingArtwork': (14,), 'gameModeMenuArtwork': (12,), 'stanceOrderIconArtwork': (10,),
     'championClassArtwork': (76,), 'magiSmallIconCrop': (0,), 'cabirMapDwelling': (1,),
+    'implosionEffectArtwork': (21,),
 }
 
 

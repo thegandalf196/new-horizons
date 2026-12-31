@@ -30189,6 +30189,69 @@
         "selectionRecordSha256": "6e0e4e654151bbd5225d20438bc7cd175e6a5b9dc176b8c8ac0a33f1d2c32e0b"
       },
       "approval": "A picked by the owner 2026-12-30, enlarged afterwards at the coordinator's request; the enlarged version is not final. Rendered check recorded separately."
+    },
+    {
+      "baselineArchiveSha256": "f741a92e21fe41d7b049bcaf8cf60965881aca32b75cd8ded1869fedd3495d75",
+      "baselineManifestSha256": "31419a8b8170f0a7bf41567ef7cf19eab4a7e175760afc8ab633738e9ac90068",
+      "baselineEntriesSha256": "6c9a940e05ce93d601b2624834cc0c1266300ba546373a648d685647ebb0511e",
+      "baselineHeaderSha256": "394c060fac1334ae81e00a6554db604208840c0c4e6faf347fb9666ae1c51a40",
+      "baselineCount": 8339,
+      "entryCount": 8360,
+      "newArchiveSha256": "a492e44ef1faad00fc365ff58d17f23752d5ff40262e35463cc78af8b7b5e4c2",
+      "resources": [
+        "SPRITES/NH_implosionBlast.json",
+        "SPRITES/NH_implosionBlast/00.png",
+        "SPRITES/NH_implosionBlast/01.png",
+        "SPRITES/NH_implosionBlast/02.png",
+        "SPRITES/NH_implosionBlast/03.png",
+        "SPRITES/NH_implosionBlast/04.png",
+        "SPRITES/NH_implosionBlast/05.png",
+        "SPRITES/NH_implosionBlast/06.png",
+        "SPRITES/NH_implosionBlast/07.png",
+        "SPRITES/NH_implosionBlast/08.png",
+        "SPRITES/NH_implosionBlast/09.png",
+        "SPRITES/NH_implosionBlast/10.png",
+        "SPRITES/NH_implosionBlast/11.png",
+        "SPRITES/NH_implosionBlast/12.png",
+        "SPRITES/NH_implosionBlast/13.png",
+        "SPRITES/NH_implosionBlast/14.png",
+        "SPRITES/NH_implosionBlast/15.png",
+        "SPRITES/NH_implosionBlast/16.png",
+        "SPRITES/NH_implosionBlast/17.png",
+        "SPRITES/NH_implosionBlast/18.png",
+        "SPRITES/NH_implosionBlast/19.png"
+      ],
+      "replacedEntries": [],
+      "perks": [],
+      "statuses": [],
+      "implosionEffectArtwork": {
+        "family": "implosion-spell-effect",
+        "resources": [
+          "SPRITES/NH_implosionBlast.json",
+          "SPRITES/NH_implosionBlast/00.png",
+          "SPRITES/NH_implosionBlast/01.png",
+          "SPRITES/NH_implosionBlast/02.png",
+          "SPRITES/NH_implosionBlast/03.png",
+          "SPRITES/NH_implosionBlast/04.png",
+          "SPRITES/NH_implosionBlast/05.png",
+          "SPRITES/NH_implosionBlast/06.png",
+          "SPRITES/NH_implosionBlast/07.png",
+          "SPRITES/NH_implosionBlast/08.png",
+          "SPRITES/NH_implosionBlast/09.png",
+          "SPRITES/NH_implosionBlast/10.png",
+          "SPRITES/NH_implosionBlast/11.png",
+          "SPRITES/NH_implosionBlast/12.png",
+          "SPRITES/NH_implosionBlast/13.png",
+          "SPRITES/NH_implosionBlast/14.png",
+          "SPRITES/NH_implosionBlast/15.png",
+          "SPRITES/NH_implosionBlast/16.png",
+          "SPRITES/NH_implosionBlast/17.png",
+          "SPRITES/NH_implosionBlast/18.png",
+          "SPRITES/NH_implosionBlast/19.png"
+        ],
+        "selectionRecordSha256": "5ad1a59f5cec5b1af05824f2ae83ff2298eeddc5742e98fe690115a52fd53e83"
+      },
+      "approval": "Owner-selected 2026-12-31 from three previews; selected, not final: the owner judges it in the playable build. Rendered check recorded separately."
     }
   ]
 }
