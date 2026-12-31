@@ -46,8 +46,10 @@
 #include "../../lib/entities/hero/CHero.h"
 #include "../../lib/entities/hero/CHeroClass.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
+#include "../../lib/entities/hero/HeroStartingProjection.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/entities/faction/CTownHandler.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -509,8 +511,8 @@ void BattleOnlyModeHeroSelector::selectHero()
 
 		parent.startInfo->selectedHero[id] = heroes[index];
 
-		for(size_t i=0; i<GameConstants::PRIMARY_SKILLS; i++)
-			parent.startInfo->primSkillLevel[id][i] = heroes[index].toHeroType()->heroClass->primarySkillInitial[i];
+		parent.startInfo->primSkillLevel[id] = newHorizonsHeroes::projectStartingHero(*heroes[index].toHeroType(),
+			newHorizonsHeroes::startingHeroContext(*LIBRARY->engineSettings())).primary;
 
 		for(size_t i=0; i<8; i++)
 			if(heroes[index].toHeroType()->secSkillsInit.size() > i)
@@ -833,7 +835,7 @@ void BattleOnlyModeHeroSelector::selectArtifact(int slot, ArtifactID artifactId)
 
 		auto artifactId = artifacts.at(index);
 		std::shared_ptr<CComponent> comp = std::make_shared<CComponent>(ComponentType::ARTIFACT, artifactId);
-		CRClickPopup::createAndPush(artifactId.toArtifact()->getDescriptionTranslated(), CInfoWindow::TCompsInfo(1, comp));
+		CRClickPopup::createAndPush(artifactPopupText::describe(*artifactId.toArtifact()), CInfoWindow::TCompsInfo(1, comp));
 	};
 	ENGINE->windows().pushWindow(window);
 }
@@ -872,7 +874,7 @@ void BattleOnlyModeHeroSelector::setArtifactIcons()
 				return;
 
 			std::shared_ptr<CComponent> comp = std::make_shared<CComponent>(ComponentType::ARTIFACT, artId);
-			CRClickPopup::createAndPush(artId.toArtifact()->getDescriptionTranslated(), CInfoWindow::TCompsInfo(1, comp));
+			CRClickPopup::createAndPush(artifactPopupText::describe(*artId.toArtifact()), CInfoWindow::TCompsInfo(1, comp));
 		});
 	}
 }
@@ -973,7 +975,7 @@ void BattleOnlyModeTab::startBattle()
 	auto mapInfo = std::make_shared<CMapInfo>();
 	mapInfo->mapInit("Maps/BattleOnlyMode");
 	GAME->server().setMapInfo(mapInfo);
-	ExtraOptionsInfo extraOptions;
+	ExtraOptionsInfo extraOptions = GAME->server().si->extraOptionsInfo;
 	extraOptions.unlimitedReplay = true;
 	GAME->server().setExtraOptionsInfo(extraOptions);
 	GAME->server().sendStartGame(false, false);

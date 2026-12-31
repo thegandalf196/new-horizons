@@ -93,8 +93,8 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(entangleSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -189,12 +189,12 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsFourAndOnlyRootsAnEnemyGroundStack)
+TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsTwoAndOnlyRootsAnEnemyGroundStack)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = entangleSpell();
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 4);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 6);
 
 	spells::BattleCast castContext(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	spells::detail::ProblemImpl problem;
@@ -209,7 +209,7 @@ TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsFourAndOnlyRootsAnEnemyGro
 	const auto initiativeBefore = rooted->getInitiative();
 	const auto healthBefore = rooted->getAvailableHealth();
 	ASSERT_TRUE(castEntangle());
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 6);
 	ASSERT_EQ(entangleBonuses(rooted)->size(), 1u);
 	EXPECT_EQ(entangleBonuses(rooted)->front()->turnsRemain, 1);
 	EXPECT_EQ(rooted->getMovementRange(), 0);
@@ -219,7 +219,7 @@ TEST_F(NewHorizonsEntangleTest, AuthoritativeCastCostsFourAndOnlyRootsAnEnemyGro
 
 TEST_F(NewHorizonsEntangleTest, SchoolRankScalesOnlyTheCappedSpellPowerTerm)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(75));
+	ASSERT_NO_FATAL_FAILURE(prepare(80));
 	const auto nature = SecondarySkill(SecondarySkill::decode(natureMagicSkill));
 	ASSERT_TRUE(nature.hasValue());
 	attackerSideHero->setSecSkillLevel(nature, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
@@ -227,7 +227,7 @@ TEST_F(NewHorizonsEntangleTest, SchoolRankScalesOnlyTheCappedSpellPowerTerm)
 	ASSERT_TRUE(castEntangle());
 	ASSERT_EQ(entangleBonuses(rooted)->size(), 1u);
 	EXPECT_EQ(entangleBonuses(rooted)->front()->turnsRemain, 2)
-		<< "Expert Nature's 145% coefficient raises only the 75 / 100 Spell Power term across its floor";
+		<< "Expert Nature's 145% coefficient raises only the 80 / 100 Spell Power term across its floor";
 }
 
 TEST_F(NewHorizonsEntangleTest, RootcallerAddsOneAfterTheBaseCap)

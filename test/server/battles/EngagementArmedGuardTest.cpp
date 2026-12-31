@@ -157,7 +157,7 @@ TEST_F(EngagementArmedGuardTest, VicariousRedemptionShieldsTheStruckUnitAndAComm
 	ASSERT_TRUE(attacker);
 	calm(attacker, defender);
 	using consecratedArms::Perk;
-	const consecratedArms::Policy communion{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 50, 100};
+	const consecratedArms::Policy communion{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 3, 5};
 	for(const auto * unit : {defender, ally})
 	{
 		auto prayer = consecratedArms::orderEffects(*battle(), BattleSide::DEFENDER, {unit->unitId()},
@@ -197,7 +197,8 @@ TEST_F(EngagementFuryGuardTest, DivineFuryCastsHolyWrathAfterABlow)
 		auto [attacker, defender] = place("core:crusader", 30, "core:swordsman", 40);
 		ASSERT_TRUE(attacker && defender);
 		HeroOrderState order;
-		order.command = HeroCommand::RIPOSTE;
+		order.command = HeroCommand::FEINT;
+		order.primaryTargetUnitId = attacker->unitId();
 		order.issuedRound = battle()->getRound();
 		order.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{3,
 			static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY)};
@@ -208,37 +209,6 @@ TEST_F(EngagementFuryGuardTest, DivineFuryCastsHolyWrathAfterABlow)
 	}
 	EXPECT_FALSE(server.castsOf(holyWrath).empty()) << "the server cast Holy Wrath";
 	EXPECT_EQ(leftOut(), "Divine Fury");
-}
-
-TEST_F(EngagementArmedGuardTest, ChargeSpentByTheFirstBlowEndsItsRidersForTheSecond)
-{
-	begin();
-	auto [attacker, defender] = place("core:crusader", 30, "core:swordsman", 40, BattleHex(2, 5));
-	ASSERT_TRUE(attacker && defender);
-	HeroOrderState order;
-	order.command = HeroCommand::CHARGE;
-	order.issuedRound = battle()->getRound();
-	order.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1,
-		static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::KNIGHTLY_VALOR)};
-	battle()->setHeroOrderState(BattleSide::ATTACKER, order);
-	ASSERT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), attacker).meleeDamagePercent, 10);
-	const BattleHex from(5, 5);
-	const auto distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
-	ASSERT_GE(distance, 3);
-	guarded(battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {from, distance, 0}),
-		attacker, defender, [&]
-		{
-			battle()->activeStack = attacker->unitId();
-			return gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(attacker->unitSide()),
-				BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
-		});
-	EXPECT_EQ(std::ranges::count_if(server.attacks, [&](const BattleAttack & blow) { return blow.stackAttacking == attacker->unitId(); }), 2)
-		<< "the attacker struck twice";
-	const auto spent = battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
-	ASSERT_TRUE(spent);
-	EXPECT_TRUE(spent->containsConsumed(attacker->unitId())) << "the server spent the Charge";
-	EXPECT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), attacker).meleeDamagePercent, 0);
-	EXPECT_EQ(leftOut(), "") << "the walk spends Charge on its own Order copy and matches the server";
 }
 
 TEST_F(EngagementArmedGuardTest, RebirthRaisesADefenderTheFirstBlowWiped)

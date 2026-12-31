@@ -12,7 +12,7 @@ void forEachPropagatingSourceRecord(const BonusGraphQuery & graph, const CBonusS
 	for(const auto & bonus : exports(source))
 		if(bonus->propagator)
 			visit(bonus);
-	TCNodes ancestors;
+	TCNodesVector ancestors;
 	bonusRedAncestors(graph, source, ancestors);
 	for(const auto * ancestor : ancestors)
 		for(const auto & bonus : exports(*ancestor))

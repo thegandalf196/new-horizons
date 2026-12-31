@@ -47,6 +47,11 @@ int3 CZonePlacer::cords(const float3 & f) const
 	return int3(static_cast<si32>(std::max(0.f, (f.x * map.width()) - 1)), static_cast<si32>(std::max(0.f, (f.y * map.height() - 1))), f.z);
 }
 
+bool ZoneIdLess::operator()(const std::shared_ptr<Zone> & left, const std::shared_ptr<Zone> & right) const
+{
+	return left->getId() < right->getId();
+}
+
 float CZonePlacer::getDistance (float distance) const
 {
 	return (distance ? distance * distance : 1e-6f);
@@ -55,8 +60,6 @@ float CZonePlacer::getDistance (float distance) const
 void CZonePlacer::findPathsBetweenZones()
 {
 	auto zones = map.getZones();
-
-	std::set<std::shared_ptr<Zone>> zonesToCheck;
 
 	// Iterate through each pair of nodes in the graph
 
@@ -145,8 +148,8 @@ void CZonePlacer::placeZones(vstd::RNG * rand)
 
 	// prepareZones prescales sizes in place, so every attempt must start from the original size -
 	// otherwise sizes compound across attempts.
-	std::map<std::shared_ptr<Zone>, float3> pristineCenter;
-	std::map<std::shared_ptr<Zone>, int> pristineSize;
+	TForceVector pristineCenter;
+	std::map<std::shared_ptr<Zone>, int, ZoneIdLess> pristineSize;
 	for(const auto & zone : zones)
 	{
 		pristineCenter[zone.second] = zone.second->getCenter();
@@ -156,8 +159,8 @@ void CZonePlacer::placeZones(vstd::RNG * rand)
 	CZoneGridPlacer gridPlacer(map, distancesBetweenZones, config.playerRepulsion, playerStartZones, participatingPlayerZones);
 
 	// Winning layout across all attempts (positions and per-attempt prescaled sizes).
-	std::map<std::shared_ptr<Zone>, float3> winningCenters;
-	std::map<std::shared_ptr<Zone>, int> winningSizes;
+	TForceVector winningCenters;
+	std::map<std::shared_ptr<Zone>, int, ZoneIdLess> winningSizes;
 	int winningScore = std::numeric_limits<int>::max();
 	float winningFitness = std::numeric_limits<float>::max();
 
@@ -179,7 +182,7 @@ void CZonePlacer::placeZones(vstd::RNG * rand)
 		prepareZones(zones, zonesVector, mapLevels);
 		gridPlacer.placeOnGrid(zones, rand);
 
-		std::map<std::shared_ptr<Zone>, float3> bestSolution;
+		TForceVector bestSolution;
 
 		TForceVector forces;
 		TForceVector totalForces; //  both attraction and pushback, overcomplicated?
@@ -663,7 +666,7 @@ void CZonePlacer::separateOverlappingZones(TZoneMap &zones, TForceVector &forces
 	}
 }
 
-CZonePlacer::ConnectivityCounts CZonePlacer::classifyConnections(const TZoneMap & zones, const std::map<std::shared_ptr<Zone>, float3> & solution) const
+CZonePlacer::ConnectivityCounts CZonePlacer::classifyConnections(const TZoneMap & zones, const TForceVector & solution) const
 {
 	//Predict from geometry alone - this is the signal placement can influence, the real outcome is
 	//decided later by ConnectionsPlacer.

@@ -412,10 +412,13 @@ public:
 			return;
 		}
 
-		const int64_t baseDamage = mechanics->scaleHeroLuckDamage(newHorizonsMagic::poisonBaseDamageBasisPoints(
-			mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(),
-			mechanics->getEmpowerSpellBonusPercent(),
-			newHorizonsMagic::poisonBaseBonusPercent(mechanics->getHeroCaster())));
+		const auto * cast = mechanics->getMetamagicCastProfile();
+		const auto baseDamage = mechanics->scaleHeroLuckDamage(newHorizonsMagic::poisonDamage(
+			mechanics->battle()->getBattle()->getMagicRules(), mechanics->getEffectPower(),
+			mechanics->getStatusDamageSpellPowerCoefficientBasisPoints(), mechanics->getEmpowerSpellBonusPercent(),
+			newHorizonsMagic::poisonBaseBonusPercent(mechanics->getHeroCaster()),
+			newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(cast) + (cast ? cast->factionSpellDamageBonus : 0)));
+		const bool bonusesCounted = newHorizonsSpellDamage::bonusesAdd(mechanics->battle()->getBattle()->getMagicRules());
 		for(const auto & destination : target)
 		{
 			const auto * unit = destination.unitValue;
@@ -426,8 +429,8 @@ public:
 			if(!state)
 				continue;
 			server->recordResolvedSpellRecipient(unit->unitId());
-			const int64_t recipientDamage = newHorizonsMetamagic::outgoingDamageMagnitude(
-				baseDamage, mechanics->getMetamagicCastProfile(), unit);
+			const int64_t recipientDamage = bonusesCounted ? baseDamage
+				: newHorizonsMetamagic::outgoingDamageMagnitude(baseDamage, cast, unit);
 			const bool applied = physicalPoison::apply(state.get(), recipientDamage, -1);
 			if(applied)
 			{

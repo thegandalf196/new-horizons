@@ -73,7 +73,7 @@ TEST_P(NewHorizonsElementalOrbAITest, MatchingCastableSpellValuesOrbAboveWeakerE
 	const auto * incumbent = attackerSideHero->getArt(ArtifactPosition::MISC1);
 	ASSERT_NE(orb, nullptr);
 	ASSERT_NE(incumbent, nullptr);
-	EXPECT_EQ(NK2AI::getArtifactScoreForHero(attackerSideHero, orb), 25 * 120);
+	EXPECT_EQ(NK2AI::getArtifactScoreForHero(attackerSideHero, orb), 20 * 120);
 	EXPECT_GT(NK2AI::getArtifactScoreForHero(attackerSideHero, orb),
 		NK2AI::getArtifactScoreForHero(attackerSideHero, incumbent));
 	gameState()->getMap().allowedSpells.erase(spellID);

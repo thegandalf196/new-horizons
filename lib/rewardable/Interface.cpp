@@ -256,7 +256,14 @@ void Rewardable::Interface::grantRewardAfterLevelup(IGameEventCallback & gameEve
 		gameEvents.grantBufferSpellPoints(hero->id, info.reward.manaBuffer);
 
 	if(info.reward.movePoints != 0 || info.reward.movePercentage >= 0)
-		gameEvents.setMovePoints(hero->id, info.reward.calculateMovePoints(hero));
+	{
+		SetMovePoints change(hero->id, info.reward.calculateMovePoints(hero));
+		change.dailyLimitRefill = info.reward.refillsToDailyLimit();
+		if(change.dailyLimitRefill)
+			gameEvents.setMovePoints(&change);
+		else
+			gameEvents.setMovePoints(change.hid, change.val);
+	}
 
 	for(const auto & bonus : info.reward.heroBonuses)
 	{

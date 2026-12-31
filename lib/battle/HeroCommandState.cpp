@@ -10,15 +10,12 @@ bool heroCommands::sameIssuance(const HeroOrderState & previous, const HeroOrder
 	return previous.command == next.command
 		&& previous.issuedRound == next.issuedRound
 		&& previous.primaryTargetUnitId == next.primaryTargetUnitId
-		&& previous.secondaryTargetUnitId == next.secondaryTargetUnitId
-		&& previous.protectInterceptionLimit == next.protectInterceptionLimit
 		&& previous.anchors == next.anchors
 		&& previous.battlePlanEfficiencyBonusPercent == next.battlePlanEfficiencyBonusPercent
 		&& previous.heroicSpiritEfficiencyBonusPercent == next.heroicSpiritEfficiencyBonusPercent
 		&& previous.heroLuck == next.heroLuck && previous.heroMorale == next.heroMorale
 		&& previous.heroMoraleActionGrantId == next.heroMoraleActionGrantId
 		&& previous.passiveDivineMandate == next.passiveDivineMandate
-		&& previous.revision == next.revision
 		&& previous.sacredCommandEfficiencyBonusPercent == next.sacredCommandEfficiencyBonusPercent
 		&& previous.knightlySequenceEfficiencyBonusPercent == next.knightlySequenceEfficiencyBonusPercent
 		&& previous.staffbreakerEfficiencyBonusPercent == next.staffbreakerEfficiencyBonusPercent
@@ -65,25 +62,11 @@ void HeroOrderState::validateShape() const
 			|| knightlySequenceEfficiencyBonusPercent != 0)
 			throw std::runtime_error("Invalid mixed legacy/passive Divine Mandate Order snapshot");
 	}
-
-	if(revision)
-	{
-		revision->validate(command, issuedRound);
-		if(revision->crown.has_value() != !crownAndAltarRecipientUnitIds.empty())
-			throw std::runtime_error("Crown and Altar revised potency has no matching recipient provenance");
-		if(command == HeroCommand::VANGUARD
-			&& !std::includes(revision->recipientUnitIds.begin(), revision->recipientUnitIds.end(),
-				crownAndAltarRecipientUnitIds.begin(), crownAndAltarRecipientUnitIds.end()))
-			throw std::runtime_error("Crown and Altar Vanguard recipient is outside the original snapshot");
-		if(primaryTargetUnitId != INVALID_UNIT_ID || secondaryTargetUnitId != INVALID_UNIT_ID
-			|| !anchors.empty() || !flankTargets.empty())
-			throw std::runtime_error("Targetless revised Order contains targeted state");
-	}
-	if((command == HeroCommand::FEINT || command == HeroCommand::VANGUARD) != revision.has_value())
-		throw std::runtime_error("Missing or unexpected revised Order snapshot");
-	if(command == HeroCommand::VANGUARD && (ironWillLifetime || !divineDisciplineRecipientUnitIds.empty()))
-		throw std::runtime_error("Vanguard cannot carry round-only Order lifetime extensions");
-	if(ironWillLifetime && (command == HeroCommand::SECOND_WIND || divineDisciplineRecipientUnitIds.empty()))
+	if(!heroCommands::isActive(command))
+		throw std::runtime_error("Unknown or retired stance or Order");
+	if(heroCommands::needsTarget(command) != (primaryTargetUnitId != INVALID_UNIT_ID))
+		throw std::runtime_error("A stance has no target and an Order needs one");
+	if(ironWillLifetime && (command == HeroCommand::SECOND_WIND || heroCommands::isStance(command) || divineDisciplineRecipientUnitIds.empty()))
 		throw std::runtime_error("Invalid Iron Will Order carry");
 	validateWarcastShape();
 	const auto validIds = [](const auto & ids)
@@ -118,48 +101,23 @@ void HeroOrderState::validateShape() const
 		|| (knightlySequenceEfficiencyBonusPercent != 0 && knightlySequenceEfficiencyBonusPercent != 5)
 		|| holdMagicalReductionBasisPoints > MAX_HOLD_MAGICAL_REDUCTION_BASIS_POINTS
 		|| holdMagicalReductionBasisPoints % BASIS_POINTS_PER_PHYSICAL_PERCENT != 0
-		|| protectInterceptionLimit < 1 || protectInterceptionLimit > 2
-		|| protectInterceptionsConsumed > protectInterceptionLimit
 		|| (primaryTargetUnitId != INVALID_UNIT_ID && primaryTargetUnitId > maxWireId)
-		|| (secondaryTargetUnitId != INVALID_UNIT_ID && secondaryTargetUnitId > maxWireId)
-		|| !std::is_sorted(consumedUnitIds.begin(), consumedUnitIds.end())
-		|| std::adjacent_find(consumedUnitIds.begin(), consumedUnitIds.end()) != consumedUnitIds.end()
-		|| !std::is_sorted(braceTriggeredUnitIds.begin(), braceTriggeredUnitIds.end())
-		|| std::adjacent_find(braceTriggeredUnitIds.begin(), braceTriggeredUnitIds.end()) != braceTriggeredUnitIds.end()
 		|| !std::is_sorted(holdBrokenUnitIds.begin(), holdBrokenUnitIds.end())
 		|| std::adjacent_find(holdBrokenUnitIds.begin(), holdBrokenUnitIds.end()) != holdBrokenUnitIds.end())
 		throw std::runtime_error("Invalid New Horizons Hero Order state shape");
-	if(command != HeroCommand::PROTECT
-		&& (protectInterceptionsConsumed != 0 || protectInterceptionLimit != 1))
-		throw std::runtime_error("Non-Protect Hero Order contains Protect interception state");
 	if(command != HeroCommand::HOLD_THE_LINE && holdMagicalReductionBasisPoints != 0)
 		throw std::runtime_error("Non-Hold Hero Order contains Iron Discipline state");
-	for(const auto & id : consumedUnitIds)
-		if(id > maxWireId)
-			throw std::runtime_error("Invalid consumed Hero Order unit identity");
-	for(const auto & id : braceTriggeredUnitIds)
-		if(id > maxWireId)
-			throw std::runtime_error("Invalid Brace Hero Order unit identity");
 	for(const auto & id : holdBrokenUnitIds)
 		if(id > maxWireId)
 			throw std::runtime_error("Invalid Hold the Line Hero Order unit identity");
 	for(const auto & anchor : anchors)
 		if(anchor.unitId > maxWireId || anchor.position < 0 || anchor.position >= 2047)
 			throw std::runtime_error("Invalid Hold the Line anchor");
-	uint32_t previous = 0;
-	bool firstFlankTarget = true;
-	for(const auto & target : flankTargets)
-	{
-		if(target.unitId > maxWireId || target.sideMask > 0x3f || (!firstFlankTarget && target.unitId <= previous))
-			throw std::runtime_error("Invalid Flank target state");
-		previous = target.unitId;
-		firstFlankTarget = false;
-	}
 }
 
 void HeroOrderState::validateWarcastShape() const
 {
-	if(warcast.unbroken && (command == HeroCommand::SECOND_WIND || command == HeroCommand::VANGUARD
+	if(warcast.unbroken && (command == HeroCommand::SECOND_WIND
 		|| warcast.recipients.empty() || divineDisciplineRecipientUnitIds.empty()))
 		throw std::runtime_error("Invalid Unbroken Command Order carry");
 	for(size_t index = 0; index < warcast.recipients.size(); ++index)
@@ -179,16 +137,15 @@ bool HeroOrderState::standsInRound(int32_t currentRound) const
 {
 	if(issuedRound > currentRound)
 		return false;
-	if(command == HeroCommand::VANGUARD)
-		return hasScheduledRecipients(currentRound);
-	return issuedRound == currentRound || !divineDisciplineRecipientUnitIds.empty();
+	return issuedRound == currentRound || (!divineDisciplineRecipientUnitIds.empty()
+		&& (!carriedForWholeRound() || currentRound == issuedRound + 1));
 }
 
 bool HeroOrderState::completeDisciplineActivation(uint32_t unitId, int32_t currentRound)
 {
 	// Native multi-round Orders can be scheduled without any Divine carry.
 	// Only an explicitly captured carry recipient may enter its completion ledger.
-	if(currentRound <= issuedRound
+	if(currentRound <= issuedRound || carriedForWholeRound()
 		|| !std::binary_search(divineDisciplineRecipientUnitIds.begin(), divineDisciplineRecipientUnitIds.end(), unitId)
 		|| !scheduledFor(unitId, currentRound))
 		return false;

@@ -8,24 +8,30 @@
  *
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/FightingTroops.h"
+#include "../../lib/entities/hero/NecromancyItems.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "BattleDungeonRewards.h"
 #include "BattleWisdomRecovery.h"
 #include "BattleResultProcessor.h"
+#include "ItemOpenings.h"
+#include "ItemVictoryRewards.h"
 #include "BattleResultCreatureState.h"
+#include "WinnerArmy.h"
 #include "../../lib/entities/hero/NewHorizonsLearning.h"
 #include "NewHorizonsWellspringRecovery.h"
 #include "BattleAcademySpecialties.h"
 #include "BattleInfernoRewards.h"
 #include "StrongholdVictoryRewards.h"
 #include "../../lib/battle/StrongholdArmyCasualties.h"
-#include "ConfluxVictoryRewards.h"
 #include "NewHorizonsRaisedArmy.h"
 #include "../../lib/entities/hero/NewHorizonsReclaimer.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
 #include "battle/BattleInfo.h"
 
 #include "../CGameHandler.h"
+#include "../processors/TournamentProcessor.h"
+#include "../processors/TournamentReturn.h"
 #include "../TurnTimerHandler.h"
 #include "../processors/HeroPoolProcessor.h"
 #include "../queries/QueriesProcessor.h"
@@ -65,10 +71,10 @@ bool originalArmyContainsLivingChampion(const CArmedInstance * army,
 	if(!army)
 		return false;
 
-	for(const auto & entry : army->Slots())
+	for(const auto & [slot, fighting] : newHorizonsHeroes::fightingTroops(*army))
 	{
-		const auto & stack = entry.second;
-		if(!stack || stack->getCount() <= 0)
+		const auto * stack = army->getStackPtr(slot);
+		if(!stack || fighting <= 0)
 			continue;
 
 		const auto creatureId = stack->getCreatureID();
@@ -207,6 +213,9 @@ void BattleResultProcessor::endBattle(const CBattleInfoCallback & battle)
 		battleResult->exp[BattleSide::DEFENDER] = newHorizonsLearning::combatExperience(heroDefender,
 			battleResult->exp[BattleSide::DEFENDER], heroAttacker && heroDefeated && battleResult->winner == BattleSide::DEFENDER ? attackerTotalExperience : 0);
 
+	if(battle.getBattle()->isTournamentFight())
+		battleResult->exp = {};
+
 	auto attackerQuery = gameHandler->queries->topQuery(battle.sideToPlayer(BattleSide::ATTACKER));
 
 	QueryPtr battleQuery;
@@ -285,6 +294,12 @@ void BattleResultProcessor::endBattleConfirm(const CBattleInfoCallback & battle)
 	if(!typedBattleQuery)
 	{
 		logGlobal->trace("No battle query, battle end was confirmed by another player");
+		return;
+	}
+
+	if(battle.getBattle()->isTournamentFight())
+	{
+		gameHandler->queries->popIfTop(battleQueryPtr);
 		return;
 	}
 
@@ -440,7 +455,7 @@ bool BattleResultProcessor::applyNewHorizonsNecromancy(const BattleResult & resu
 	int32_t initialMana, const CGHeroInstance * winnerHero,
 	BattleResultsApplied & resultsApplied)
 {
-	if(!winnerHero || !winnerHero->usesNewHorizonsNecromancy())
+	if(!winnerHero || newHorizonsNecromancy::raisingRank(*winnerHero) == 0)
 		return false;
 	const auto * ownerState = gameHandler->gameInfo().getPlayerState(winnerHero->tempOwner);
 	const auto * activeBattle = gameHandler->gameState().getBattle(winnerHero->getOwner());
@@ -500,6 +515,14 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 		});
 	assert(battle != gameHandler->gameState().currentBattles.end());
 
+	if((*battle)->tournamentFight)
+	{
+		gameHandler->tournament->finishFight(**battle, result);
+		finishingBattles.erase(battleID);
+		battleResults.erase(battleID);
+		return;
+	}
+
 	const CGHeroInstance * winnerHero = nullptr;
 	const CGHeroInstance * loserHero = nullptr;
 
@@ -518,7 +541,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	{
 		winnerHero = (*battle)->battleGetFightingHero(finishingBattle->winnerSide);
 		loserHero = (*battle)->battleGetFightingHero(CBattleInfoEssentials::otherSide(finishingBattle->winnerSide));
-		winnerHasUnitsLeft = winnerHero ? winnerHero->stacksCount() > 0 || (winnerHero->getCommander() && winnerHero->getCommander()->alive) : true;
+		winnerHasUnitsLeft = !winnerHero || battleResults::hasArmyLeft(*winnerHero);
 	}
 
 	const auto strongholdDestroyed = finishingBattle->isDraw() ? 0
@@ -549,7 +572,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	if(winnerHero && winnerHasUnitsLeft)
 	{
 		// Eagle Eye handling
-		if(newHorizonsEagleEye::enabled(winnerHero))
+		if(newHorizonsEagleEye::learns(winnerHero))
 		{
 			if(const auto spells = newHorizonsEagleEye::selectSpells(winnerHero,
 				(*battle)->getUsedSpells(CBattleInfoEssentials::otherSide(result.winner))); !spells.empty())
@@ -600,7 +623,7 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 
 		// Necromancy handling.  New Horizons uses a count-based, server-owned
 		// resolver; legacy heroes retain the original health-weighted path.
-		if(winnerHero->usesNewHorizonsNecromancy())
+		if(newHorizonsNecromancy::raisingRank(*winnerHero) > 0)
 			applyNewHorizonsNecromancy(result, (*battle)->getCreatureCategoryRules(),
 				(*battle)->getSide(result.winner).initialMana, winnerHero, resultsApplied);
 		else
@@ -617,6 +640,8 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 					resultsApplied.raisedStack = CStackBasicDescriptor();
 			}
 		}
+		itemVictoryRewards::grant(*gameHandler, *winnerHero, result, (*battle)->getRound());
+		itemOpenings::keepLastSpell(*gameHandler, *winnerHero, (*battle)->getUsedSpells(finishingBattle->winnerSide));
 	}
 
 	if(loserHero)
@@ -765,7 +790,6 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 		{
 			battleInfernoRewards::grantCutpurse(*gameHandler, winnerHero, loserHero);
 			newHorizonsStrongholdCombat::grantVictoryRewards(*gameHandler, winnerHero, strongholdDestroyed);
-			newHorizonsConflux::grantBattleTested(*gameHandler, winnerHero);
 		}
 		battleAcademySpecialties::grantSpoilsOfAlchemy(*gameHandler, battleID, winnerHero,
 			result.casualties[CBattleInfoEssentials::otherSide(finishingBattle->winnerSide)]);
@@ -852,8 +876,18 @@ void BattleResultProcessor::battleFinalize(const BattleID & battleID, const Batt
 	ended.loser = finishingBattle->loser;
 	gameHandler->sendAndApply(ended);
 
+	tournamentReturn::bringHome(*gameHandler, attackerHero, attackerSide, defenderSide);
+	tournamentReturn::bringHome(*gameHandler, defenderHero, defenderSide, attackerSide);
+
 	//handle victory/loss of engaged players
-	gameHandler->checkVictoryLossConditions({finishingBattle->loser, finishingBattle->victor});
+	if(finishingBattle->isDraw())
+		gameHandler->checkVictoryLossConditions({finishingBattle->loser, finishingBattle->victor});
+	else
+	{
+		// The winner may have lost its hero too. The beaten side is judged first, so the winner is not taken for the loser.
+		gameHandler->checkVictoryLossConditions({finishingBattle->loser});
+		gameHandler->checkVictoryLossConditions({finishingBattle->victor});
+	}
 
 	finishingBattles.erase(battleID);
 	battleResults.erase(battleID);

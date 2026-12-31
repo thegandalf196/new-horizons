@@ -695,10 +695,10 @@
 					"status": "outside",
 					"reason": "The cast mode spells::Mode::MAGIC_MIRROR of the forecast for the stack Mirror Scales turn a spell onto, not the bonus."
 				},
-				"lib/battle/CBattleInfoCallback.cpp": {
-					"count": 2,
+				"lib/battle/CreatureWishes.cpp": {
+					"count": 1,
 					"status": "outside",
-					"reason": "The spell identifier SpellID::MAGIC_MIRROR in the list of beneficial spells a creature may cast, not the bonus."
+					"reason": "The spell identifier SpellID::MAGIC_MIRROR, not the bonus: a creature's random blessing leaves the spell out when the enemy has no hero. It reads no protection and rolls nothing."
 				},
 				"lib/battle/NewHorizonsCreatureAbilitySuppression.cpp": {
 					"count": 1,
@@ -754,6 +754,16 @@
 					"count": 1,
 					"status": "notYet",
 					"missing": "The overflow is withheld from a primary that bears the bonus because the roll may turn the spell; decided with the mirror's form without a roll."
+				},
+				"AI/Nullkiller2/ItemEffectScore.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The worth of an artifact that turns the first hostile spell; it reads no chance."
+				},
+				"Mods/new-horizons/Content/config/artifacts/newArtifacts.json": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The Still-Water Shield turns one single-target spell in each battle, always; there is no chance to draw."
 				}
 			}
 		},
@@ -821,22 +831,19 @@
 				"lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": 1,
 				"lib/spells/CSpell.cpp": 1,
 				"lib/spells/CSpell.h": 1,
-				"lib/spells/ConditionalSpellEffectPreview.cpp": 6,
-				"lib/spells/DirectSpellEffectPreview.cpp": 1,
 				"lib/spells/NewHorizonsDivineRetribution.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicCompletion.cpp": 1,
 				"lib/spells/NewHorizonsMetamagicOverflow.cpp": 1,
 				"lib/spells/NewHorizonsNaturesWrath.cpp": 1,
 				"lib/spells/NewHorizonsPandemonium.cpp": 1,
 				"lib/spells/ObstacleCasterProxy.cpp": 1,
-				"lib/spells/PlacementSpellEffectPreview.cpp": 1,
 				"lib/spells/RunicReturn.cpp": {
 					"count": 1,
 					"status": "migrated",
 					"note": "The return passes its resolved REFLECTED record, so the older fold does not run beside it."
 				},
-				"lib/spells/SpellRecipientDamage.cpp": 2,
-				"lib/spells/StormSpellEffectPreview.cpp": 1
+				"lib/spells/SpellDamageBonuses.cpp": 1,
+				"lib/spells/SpellRecipientDamage.cpp": 2
 			}
 		},
 		"applyLegacyMagicalDamageReduction": {
@@ -1200,7 +1207,8 @@
 			"status": "migrated",
 			"files": {
 				"lib/spells/MagicHitForCast.cpp": 2,
-				"lib/spells/MagicHitForCast.h": 2
+				"lib/spells/MagicHitForCast.h": 2,
+				"lib/spells/NewHorizonsMetamagicEffects.cpp": 1
 			}
 		},
 		"shownMagicResistance": {
@@ -1477,6 +1485,11 @@
 					"count": 2,
 					"status": "outside",
 					"reason": "Restricts ballista targeting and its follow-up. Ballistas are outside the bearer roster."
+				},
+				"server/battles/ItemOpenings.cpp": {
+					"count": 1,
+					"status": "outside",
+					"reason": "The cast mode of the Catapult shot before a siege; it strikes walls only."
 				}
 			}
 		},
@@ -1984,6 +1997,11 @@
 					"core:curse"
 				]
 			},
+			"lib/spells/HeroSpellDamageFollowUp.cpp": {
+				"count": 2,
+				"status": "outside",
+				"reason": "raises the physical damage of later attacks on a stack that a spell already hurt; the damage of the spell met Magic Resistance"
+			},
 			"lib/spells/MetamagicDoubleCastCompletion.cpp": {
 				"count": 1,
 				"status": "notYet",
@@ -2077,6 +2095,11 @@
 					"new-horizons:frailty"
 				]
 			},
+			"lib/spells/effects/native/SummonedHealth.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "an effect on the caster's own side (a buff, an order, an arrival or a summoned unit); Magic Resistance shrinks only hostile effects"
+			},
 			"lib/spells/effects/native/TimedApplication.cpp": {
 				"count": 4,
 				"status": "migrated",
@@ -2100,6 +2123,16 @@
 				"rows": [
 					"core:slow"
 				]
+			},
+			"lib/spells/ItemSpellRules.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "shortens the rounds of a hostile spell on the wearer's own army; it adds no effect"
+			},
+			"server/battles/ItemRoundEffects.cpp": {
+				"count": 1,
+				"status": "outside",
+				"reason": "Morale from what happens in the battle, not from magic: fear after heavy losses, and courage for the wearer's own army"
 			}
 		},
 		"recorders": {
@@ -2543,6 +2576,18 @@
 			"server/battles/BattleBroodArrival.cpp": {
 				"status": "outside",
 				"reason": "marks a brood on its own side; Magic Resistance shrinks only hostile effects"
+			},
+			"lib/spells/effects/native/DamageApplication.cpp": {
+				"status": "outside",
+				"reason": "the marker of a waiting echo, a share of the damage that Magic Resistance has already reduced"
+			},
+			"server/battles/ItemFallenEnemies.cpp": {
+				"status": "outside",
+				"reason": "counters, and Morale lost at the sight of an execution; not a magical effect"
+			},
+			"server/battles/ItemRoundEffects.cpp": {
+				"status": "outside",
+				"reason": "markers, removals, effects on the own side, and Morale lost through heavy losses; not magical effects"
 			}
 		}
 	}

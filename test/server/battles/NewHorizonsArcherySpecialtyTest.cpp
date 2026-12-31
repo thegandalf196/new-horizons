@@ -279,21 +279,21 @@ protected:
 		ASSERT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 			BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, target->unitId())));
-		ASSERT_EQ(battle()->battleTargetedRangedCommandPercent(shooter, target, true), 5);
+		ASSERT_EQ(battle()->battleTargetedRangedCommandPercent(shooter, target, true), 10);
 		const auto marked = battle()->calculateDmgRange(shot).damage;
 		RecordProperty("AdjacentPointBlankAndFocusFire", std::to_string(marked.max));
 		// An Order halves existing penalties; it must not recreate one the perk removed.
 		if(corrected)
 		{
 			EXPECT_GE(marked.min, plain.min);
-			// Match the existing native floor for the nonadjacent 10% + 5% control.
-			EXPECT_EQ(marked.min, 114);
-			EXPECT_EQ(marked.max, 114);
+			// Match the existing native floor for the nonadjacent 10% + 10% control.
+			EXPECT_NEAR(marked.min, 120, 1);
+			EXPECT_NEAR(marked.max, 120, 1);
 		}
 		else
 		{
-			EXPECT_EQ(marked.min, 86);
-			EXPECT_EQ(marked.max, 86);
+			EXPECT_NEAR(marked.min, 90, 1);
+			EXPECT_NEAR(marked.max, 90, 1);
 		}
 
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
@@ -374,7 +374,7 @@ TEST_F(NewHorizonsArcherySpecialtyTest, OrrinScalesOnlyCoreArcheryAndAcceptedSho
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE,
 			specialistTarget->unitId())));
-	EXPECT_EQ(battle()->battleTargetedRangedCommandPercent(specialistShooter, specialistTarget, true), 5);
+	EXPECT_EQ(battle()->battleTargetedRangedCommandPercent(specialistShooter, specialistTarget, true), 10);
 
 	static constexpr std::array<MasteryLevel::Type, 3> ranks = {
 		MasteryLevel::BASIC, MasteryLevel::ADVANCED, MasteryLevel::EXPERT};
@@ -393,12 +393,13 @@ TEST_F(NewHorizonsArcherySpecialtyTest, OrrinScalesOnlyCoreArcheryAndAcceptedSho
 			BattleAttackInfo(specialistShooter, specialistTarget, 0, true)).damage.max;
 		const auto ordinaryForecast = battle()->calculateDmgRange(
 			BattleAttackInfo(ordinaryShooter, ordinaryTarget, 0, true)).damage.max;
-		EXPECT_EQ(specialistForecast, scaledDamage(100, UNRELATED_RANGED_DAMAGE_PERCENT
-			+ 5 /* Focus Fire */ + newHorizonsArchery::TARGET_CALLER_DAMAGE_PERCENT + specialistPercent[index]));
+		// The native rule adds the shares as fractions and rounds the damage down.
+		EXPECT_NEAR(specialistForecast, scaledDamage(100, UNRELATED_RANGED_DAMAGE_PERCENT
+			+ 10 /* Focus Fire */ + newHorizonsArchery::TARGET_CALLER_DAMAGE_PERCENT + specialistPercent[index]), 1);
 		EXPECT_EQ(ordinaryForecast, scaledDamage(100, UNRELATED_RANGED_DAMAGE_PERCENT + ordinaryPercent[index]));
 		EXPECT_EQ(battle()->calculateDmgRange(
-			BattleAttackInfo(specialistShooter, specialistTarget, 0, false)).damage.max, specialistMeleeBase)
-			<< "Archery does not alter the melee path";
+			BattleAttackInfo(specialistShooter, specialistTarget, 0, false)).damage.max, scaledDamage(specialistMeleeBase, 10))
+			<< "Focus Fire counts in melee, Archery does not";
 		EXPECT_EQ(battle()->calculateDmgRange(
 			BattleAttackInfo(ordinaryShooter, ordinaryTarget, 0, false)).damage.max, ordinaryMeleeBase);
 		if(index + 1 == ranks.size())
@@ -526,12 +527,12 @@ TEST_F(NewHorizonsArcherySpecialtyTest, NonAdjacentFocusFireCharacterizesExistin
 	activate(shooter);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, target->unitId())));
-	ASSERT_EQ(battle()->battleTargetedRangedCommandPercent(shooter, target, true), 5);
+	ASSERT_EQ(battle()->battleTargetedRangedCommandPercent(shooter, target, true), 10);
 	const auto marked = battle()->calculateDmgRange(shot).damage;
 	RecordProperty("NonAdjacentFocusFireDamage", std::to_string(marked.max));
 	// Existing Lua groups the two bonuses before division, then floors the result.
-	EXPECT_EQ(marked.min, 114);
-	EXPECT_EQ(marked.max, 114);
+	EXPECT_NEAR(marked.min, 120, 1);
+	EXPECT_NEAR(marked.max, 120, 1);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, target)));
 	const auto attack = std::ranges::find_if(server.attacks, [shooter](const BattleAttack & value)

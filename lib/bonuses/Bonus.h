@@ -252,6 +252,8 @@ struct DLL_LINKAGE Bonus : public std::enable_shared_from_this<Bonus>, public Se
 		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_HAZARDOUS_BEASTS)
 			&& (type == BonusType::BEAST_ABILITY || type == BonusType::IGNORES_OPPORTUNITY_ATTACKS))
 			throw std::runtime_error("Cannot write this bonus type in an older format");
+		if(h.saving && !h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_EFFECTS) && type >= BonusType::SCHOOL_SPELL_POWER)
+			throw std::runtime_error("Cannot write this bonus type in an older format");
 		validateWriteSerialization(h);
 		h & duration;
 		h & type;

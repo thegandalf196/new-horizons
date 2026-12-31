@@ -32,7 +32,7 @@ constexpr auto warcastingSkill = "new-horizons:warcasting";
 constexpr auto metamagicSkill = "new-horizons:metamagic";
 constexpr auto sorcerySkill = "new-horizons:sorceryMagic";
 constexpr auto countermagePerk = "new-horizons:sorceryMagic.countermage";
-constexpr auto sorceryBasicPerk = "new-horizons:sorceryMagic.overcharger";
+constexpr auto sorceryBasicPerk = "new-horizons:sorceryMagic.twinArrow";
 
 std::shared_ptr<Bonus> ordinaryLuckMarker(BattleSide side)
 {
@@ -144,8 +144,8 @@ protected:
 		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
 		// Recovery restores Normal, not Buffer: give these casting fixtures real
 		// capacity instead of implicitly overcharging a zero-Knowledge hero.
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
-		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		setTestSpellPointTotal(defenderSideHero, 1000);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -294,7 +294,7 @@ TEST_F(NewHorizonsWarcastingTest, InjectedOrderOnlyGrantCannotIssueAfterHeroSpel
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto actions = server.startedActions.size();
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(side));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 
 	const auto & afterOrder = battle()->getSide(side);
 	EXPECT_EQ(afterOrder.heroActionAllowances, liveLedger);
@@ -351,7 +351,7 @@ TEST_F(NewHorizonsWarcastingTest, OrdinarySpellThenOrderSharesOneActionAndReject
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto actions = server.startedActions.size();
 	const auto history = battle()->getSide(BattleSide::ATTACKER).usedSpellsHistory;
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowances);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_EQ(server.startedActions.size(), actions);
@@ -362,7 +362,7 @@ TEST_F(NewHorizonsWarcastingTest, OrdinarySpellThenOrderSharesOneActionAndReject
 TEST_F(NewHorizonsWarcastingTest, OrdinaryOrderThenSpellSharesOneActionAndRejectsAtomically)
 {
 	prepareWarcasting();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto actions = server.startedActions.size();

@@ -203,17 +203,18 @@ TEST_F(NewHorizonsNecromancyCombatTest, BothSkeletonFormsGainMovementOnlyAndOneN
 	EXPECT_EQ(ordinary->getMovementRange(), ordinary->getInitiative());
 }
 
-TEST_F(NewHorizonsNecromancyCombatTest, ImmobilityAndFrozenActionLegalityPreserveDeathMarchAndLegacyInitiative)
+TEST_F(NewHorizonsNecromancyCombatTest, ImmobilityAndFrozenActionLegalityPreserveDeathMarchAndInitiative)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	// A private provider has Speed but no explicit Initiative, exercising the legacy fallback.
-	CBonusSystemNode speedOnly(BonusNodeType::STACK_BATTLE, true);
-	speedOnly.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::STACKS_SPEED,
-		BonusSource::OTHER, 5, BonusSourceID()));
-	battle::CUnitStateDetached fallback(skeleton, &speedOnly);
-	fallback.localInit(skeleton);
-	EXPECT_EQ(fallback.getInitiative(), 5);
-	EXPECT_EQ(fallback.getMovementRange(), 7u);
+	// Death March adds movement to equal Speed and Initiative.
+	CBonusSystemNode equalStats(BonusNodeType::STACK_BATTLE, true);
+	for(const auto type : {BonusType::STACKS_SPEED, BonusType::STACKS_INITIATIVE_BASE})
+		equalStats.addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, type,
+			BonusSource::OTHER, 5, BonusSourceID()));
+	battle::CUnitStateDetached marching(skeleton, &equalStats);
+	marching.localInit(skeleton);
+	EXPECT_EQ(marching.getInitiative(), 5);
+	EXPECT_EQ(marching.getMovementRange(), 7u);
 	const auto beforeInitiative = skeleton->getInitiative();
 	skeleton->addNewBonus(marker(BonusType::BIND_EFFECT));
 	EXPECT_EQ(skeleton->getMovementRange(), 0u);

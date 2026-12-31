@@ -115,6 +115,14 @@ void applyLevelUp(CGameState & state, CGHeroInstance & hero)
 	}
 }
 
+/// What the Attack or Defense of the commanding hero gives to a stack.
+int heroShare(const CStackInstance & stack, PrimarySkill skill)
+{
+	const auto * hero = dynamic_cast<const CGHeroInstance *>(stack.getArmy());
+	return hero ? hero->getPrimSkillLevel(skill) : 0;
+}
+
+/// Compares two stacks without the points that their heroes give to every creature.
 void expectStackDelta(const CStackInstance * specialized, const CStackInstance * control,
 	int speed, int initiative, int attack, int defense)
 {
@@ -122,8 +130,10 @@ void expectStackDelta(const CStackInstance * specialized, const CStackInstance *
 	ASSERT_NE(control, nullptr);
 	EXPECT_EQ(static_cast<int>(specialized->getMovementRange()) - static_cast<int>(control->getMovementRange()), speed);
 	EXPECT_EQ(specialized->getInitiative() - control->getInitiative(), initiative);
-	EXPECT_EQ(specialized->getAttack(false) - control->getAttack(false), attack);
-	EXPECT_EQ(specialized->getDefense(false) - control->getDefense(false), defense);
+	EXPECT_EQ(specialized->getAttack(false) - heroShare(*specialized, PrimarySkill::ATTACK),
+		control->getAttack(false) - heroShare(*control, PrimarySkill::ATTACK) + attack);
+	EXPECT_EQ(specialized->getDefense(false) - heroShare(*specialized, PrimarySkill::DEFENSE),
+		control->getDefense(false) - heroShare(*control, PrimarySkill::DEFENSE) + defense);
 }
 }
 
@@ -504,10 +514,9 @@ TEST_P(NewHorizonsFixedCreaturePackageTest, ActualPackageCanonicalAndLegacyThres
 			ASSERT_NE(stack, nullptr);
 			ASSERT_NE(controlStack, nullptr);
 			const bool affected = slot != 2;
-			const int legacyInitiative = stack->hasBonusOfType(BonusType::STACKS_INITIATIVE_BASE) ? 0 : package.speed;
 			expectStackDelta(stack, controlStack,
 				affected ? (canonical ? 1 : package.speed) : 0,
-				affected ? (canonical ? 1 : legacyInitiative) : 0,
+				affected ? (canonical ? 1 : 0) : 0,
 				affected ? (canonical ? attribute : package.attack) : 0,
 				affected ? (canonical ? attribute : package.defense) : 0);
 			EXPECT_EQ(stack->valOfBonuses(BonusType::CREATURE_DAMAGE) - controlStack->valOfBonuses(BonusType::CREATURE_DAMAGE),
@@ -921,7 +930,7 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, SharedCapturedAbsenceDoesNotReinterpret
 	EXPECT_EQ(heroSpecialtyPresentation(*hero).animation().getOriginalName(), "UN44");
 }
 
-TEST_F(NewHorizonsCreatureSpecialtyTest, ArcherLineSpeedFallbackAddsInitiativeOnlyOnce)
+TEST_F(NewHorizonsCreatureSpecialtyTest, ArcherLineGainsSpeedAndInitiativeOnce)
 {
 	startCastleSpecialtyMap();
 	auto * valeska = findHeroAt({5, 5, 0});
@@ -930,8 +939,6 @@ TEST_F(NewHorizonsCreatureSpecialtyTest, ArcherLineSpeedFallbackAddsInitiativeOn
 	ASSERT_NE(orrin, nullptr);
 	ASSERT_TRUE(valeska->getHeroType()->creatureLineSpecialtyAlias);
 	ASSERT_EQ(valeska->getHeroType()->creatureLineSpecialtyAlias->creature, creature("core:archer"));
-	ASSERT_FALSE(valeska->getStackPtr(SlotID(0))->hasBonusOfType(BonusType::STACKS_INITIATIVE_BASE));
-	ASSERT_FALSE(valeska->getStackPtr(SlotID(1))->hasBonusOfType(BonusType::STACKS_INITIATIVE_BASE));
 	ASSERT_EQ(valeska->level, 1);
 	applyLevelUp(*gameState(), *valeska);
 	applyLevelUp(*gameState(), *orrin);
@@ -1064,18 +1071,12 @@ protected:
 	void expectLine(CGHeroInstance & hero, CGHeroInstance & reference, bool wisp, bool oldMode = false)
 	{
 		const int attribute = oldMode ? 3 : std::min<ui32>(6, hero.level / 5);
-		// Original-mode stacks include their native hero primary attributes;
-		// retain those real heroes and account for that unrelated contribution.
-		const int primaryAttack = oldMode ? hero.getPrimSkillLevel(PrimarySkill::ATTACK)
-			- reference.getPrimSkillLevel(PrimarySkill::ATTACK) : 0;
-		const int primaryDefense = oldMode ? hero.getPrimSkillLevel(PrimarySkill::DEFENSE)
-			- reference.getPrimSkillLevel(PrimarySkill::DEFENSE) : 0;
 		for(int slot = 0; slot < 5; ++slot)
 		{
 			const bool selected = wisp ? slot < 2 : slot == 2 || slot == 3;
 			expectStackDelta(hero.getStackPtr(SlotID(slot)), reference.getStackPtr(SlotID(slot)),
 				selected && !oldMode ? 1 : 0, selected && !oldMode ? 1 : 0,
-				(selected ? attribute : 0) + primaryAttack, (selected ? attribute : 0) + primaryDefense);
+				selected ? attribute : 0, selected ? attribute : 0);
 		}
 	}
 };

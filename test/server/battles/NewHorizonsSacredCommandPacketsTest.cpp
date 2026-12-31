@@ -19,7 +19,7 @@ namespace
 HeroOrderState chargeOrder(int32_t sacredCommandPercent)
 {
 	HeroOrderState result;
-	result.command = HeroCommand::CHARGE;
+	result.command = HeroCommand::PRESS_THE_ATTACK;
 	result.issuedRound = 3;
 	result.sacredCommandEfficiencyBonusPercent = sacredCommandPercent;
 	return result;
@@ -52,14 +52,14 @@ TEST(NewHorizonsSacredCommandPacketsTest, DirectStateRoundTripsAndOlderReadersDe
 	HeroOrderState restoredLegacy;
 	ASSERT_NO_THROW(legacy.iser & restoredLegacy);
 	EXPECT_EQ(restoredLegacy.sacredCommandEfficiencyBonusPercent, 0);
-	EXPECT_EQ(restoredLegacy.command, HeroCommand::CHARGE);
+	EXPECT_EQ(restoredLegacy.command, HeroCommand::PRESS_THE_ATTACK);
 }
 
 TEST(NewHorizonsSacredCommandPacketsTest, EnclosingAcceptedOrderPacketsRoundTripAndRejectUnsupportedDownsave)
 {
 	const auto order = chargeOrder(10);
 
-	StartAction startAction(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	StartAction startAction(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	startAction.battleID = BattleID(1);
 	startAction.orderState = order;
 	CMemorySerializer startWire;

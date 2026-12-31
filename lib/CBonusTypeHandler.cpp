@@ -14,6 +14,7 @@
 #include "CBonusTypeHandler.h"
 #include "battle/BattleReach.h"
 #include "battle/BattleInfo.h"
+#include "battle/CreatureAbilityChance.h"
 #include "CStack.h"
 #include "entities/hero/NewHorizonsFortressSpecialties.h"
 
@@ -32,6 +33,7 @@
 #include "texts/PercentageFormatting.h"
 #include "json/JsonUtils.h"
 #include "spells/CSpellHandler.h"
+#include "spells/CreatureSpellElements.h"
 
 ///CBonusType
 
@@ -74,6 +76,11 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	if(!bearer)
 		throw std::runtime_error("CBonusTypeHandler::bonusToString: invalid bonus system node!"); 
 
+	// It reaches the whole army and matters only to creatures that cast such a spell.
+	if(bonus->type == BonusType::ELEMENTAL_SPELL_DAMAGE
+		&& !spells::castsDamageOfElement(*bearer, static_cast<SpellDamageElement>(bonus->subtype.getNum())))
+		return "";
+
 	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
 		if(const auto * stack = dynamic_cast<const CStack *>(bearer); stack && stack->getBattle()
 			&& bonus->subtype == BonusSubtypeID(ScriptID(ScriptID::decode("core:deathStare")))
@@ -86,13 +93,20 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 			return combatScriptToString(bonus, magnitude);
 		}
 
-	return bonusToString(bonus, bonus->type == BonusType::LONG_REACH
-		? bearer->valOfBonuses(BonusType::LONG_REACH) : bearer->valOfBonuses(bonus->type, bonus->subtype));
+	if(creatureAbilityChance::isChance(*bonus))
+	{
+		const int chance = bearer->valOfBonuses(bonus->type, bonus->subtype);
+		return bonusToString(bonus, chance, creatureAbilityChance::amountText(*bearer, chance));
+	}
+
+	const int amount = bonus->type == BonusType::LONG_REACH
+		? bearer->valOfBonuses(BonusType::LONG_REACH) : bearer->valOfBonuses(bonus->type, bonus->subtype);
+	return bonusToString(bonus, amount, std::to_string(amount));
 }
 
 std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonus) const
 {
-	return bonusToString(bonus, bonus->val);
+	return bonusToString(bonus, bonus->val, std::to_string(bonus->val));
 }
 
 /// A json key on its own can name a creature and a spell at once, and an ordinary string parameter
@@ -145,12 +159,12 @@ std::string CBonusTypeHandler::combatScriptToString(const std::shared_ptr<Bonus>
 	return text;
 }
 
-std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonus, int bonusValue) const
+std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonus, int bonusValue, const std::string & magnitude) const
 {
 	// a scripted ability is described by its script - the bonus type is shared by all of them,
 	// so the type-level description and its hidden flag can not say anything useful here
 	if(bonus->type == BonusType::COMBAT_EVENT_TRIGGER)
-		return combatScriptToString(bonus, std::to_string(bonusValue));
+		return combatScriptToString(bonus, magnitude);
 
 	const CBonusType & bt = *bonusTypes.at(vstd::to_underlying(bonus->type));
 	if(bt.hidden)
@@ -180,7 +194,7 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 		boost::algorithm::replace_all(text, "${reach}", std::to_string(battleReach::maximumMeleeDistance(bonusValue)));
 
 	if (text.find("${val}") != std::string::npos)
-		boost::algorithm::replace_all(text, "${val}", std::to_string(bonusValue));
+		boost::algorithm::replace_all(text, "${val}", magnitude);
 
 	if (text.find("${subtype.creature}") != std::string::npos && bonus->subtype.as<CreatureID>().hasValue())
 		boost::algorithm::replace_all(text, "${subtype.creature}", bonus->subtype.as<CreatureID>().toCreature()->getNamePluralTranslated());
@@ -188,6 +202,27 @@ std::string CBonusTypeHandler::bonusToString(const std::shared_ptr<Bonus> & bonu
 	if (text.find("${subtype.spell}") != std::string::npos && bonus->subtype.as<SpellID>().hasValue())
 		boost::algorithm::replace_all(text, "${subtype.spell}", bonus->subtype.as<SpellID>().toSpell()->getNameTranslated());
 
+	return text;
+}
+
+std::string CBonusTypeHandler::itemEffectToString(const Bonus & bonus) const
+{
+	const CBonusType & bt = *bonusTypes.at(vstd::to_underlying(bonus.type));
+	const auto subtype = bt.itemEffectSubtypes.find(bonus.subtype.getNum());
+	std::string textID = subtype == bt.itemEffectSubtypes.end() ? bt.itemEffect : subtype->second;
+	if(bonus.valType == BonusValueType::INDEPENDENT_MIN && !bt.itemEffectLimit.empty())
+		textID = bt.itemEffectLimit;
+	if(textID.empty())
+		return {};
+
+	std::string text = LIBRARY->generaltexth->translate(textID);
+	const std::string sign = bonus.val < 0 ? "-" : "+";
+	const bool percent = bonus.valType == BonusValueType::PERCENT_TO_BASE || bonus.valType == BonusValueType::PERCENT_TO_ALL;
+	boost::algorithm::replace_all(text, "${val.signedBasisPoints}", sign + TextOperations::formatBasisPoints(std::abs(int64_t{bonus.val})));
+	boost::algorithm::replace_all(text, "${val.signed}", sign + std::to_string(std::abs(int64_t{bonus.val})) + (percent ? "%" : ""));
+	boost::algorithm::replace_all(text, "${val}", std::to_string(bonus.val));
+	if(text.find("${subtype.spell}") != std::string::npos && bonus.subtype.as<SpellID>().hasValue())
+		boost::algorithm::replace_all(text, "${subtype.spell}", bonus.subtype.as<SpellID>().toSpell()->getNameTranslated());
 	return text;
 }
 
@@ -281,6 +316,8 @@ void CBonusTypeHandler::loadItem(const JsonNode & source, CBonusType & dest, con
 	if (!dest.hidden)
 		LIBRARY->generaltexth->registerString( "vcmi", dest.getDescriptionTextID(), source["description"]);
 
+	loadItemEffect(source["itemEffect"], dest);
+
 	const JsonNode & graphics = source["graphics"];
 
 	if(!graphics.isNull())
@@ -318,6 +355,28 @@ void CBonusTypeHandler::loadItem(const JsonNode & source, CBonusType & dest, con
 		auto stringID = additionalDescription.first;
 		int value = std::stoi(additionalDescription.first);
 		dest.valueDescriptions[value] = stringID;
+	}
+}
+
+void CBonusTypeHandler::loadItemEffect(const JsonNode & source, CBonusType & dest) const
+{
+	const auto baseID = TextIdentifier("core", "bonus", dest.identifier, "itemEffect").get();
+	const auto registerText = [&](const std::string & textID, const JsonNode & text)
+	{
+		if(text.isNull())
+			return std::string();
+		LIBRARY->generaltexth->registerString("vcmi", textID, text);
+		return textID;
+	};
+	dest.itemEffect = registerText(baseID, source["text"]);
+	dest.itemEffectLimit = registerText(baseID + ".limit", source["limit"]);
+	for(const auto & subtype : source["subtypes"].Struct())
+	{
+		const auto textID = registerText(baseID + "." + subtype.first, subtype.second);
+		LIBRARY->identifiers()->requestIdentifier(subtype.second.getModScope(), subtype.first, [&dest, textID](int32_t index)
+		{
+			dest.itemEffectSubtypes[index] = textID;
+		});
 	}
 }
 

@@ -44,18 +44,18 @@ std::optional<SpellEffectPreview> timedMagnitudeSpellEffectPreview(const CGHeroI
 		result.qualificationKey = "new-horizons.spellbook.divineReflectionDamage";
 		return result;
 	}
-	const bool extend = callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3));
+	const int32_t extraRounds = heroCastExtraRounds(hero, spell, callback);
 
 	if(spell.getJsonKey() == "new-horizons:entangle")
 		return quantity("entangle", durationWithCastExtensions(entangleBaseDuration(power, coefficient, empower,
-			hero.hasActivePerk("new-horizons:natureMagic", "new-horizons:natureMagic.rootcaller")), extend, false));
+			hero.hasActivePerk("new-horizons:natureMagic", "new-horizons:natureMagic.rootcaller")), extraRounds, false));
 	if(spell.getId() == SpellID::MISFORTUNE)
 	{
 		const auto chance = misfortuneChanceMultiplier(power, coefficient, empower,
 			hero.hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.misfortuneWeaver"));
 		auto result = quantity("misfortune", static_cast<int64_t>(casterEnchantValue(&hero, spell.getId(), chance)), 100);
 		result.secondary = SpellEffectPreview::Quantity{durationWithCastExtensions(
-			misfortuneBaseDuration(power, coefficient, empower), extend, false), 1, "new-horizons.spellbook.unit.number"};
+			misfortuneBaseDuration(power, coefficient, empower), extraRounds, false), 1, "new-horizons.spellbook.unit.number"};
 		result.qualificationKey = "new-horizons.spellbook.misfortuneChance";
 		return result;
 	}

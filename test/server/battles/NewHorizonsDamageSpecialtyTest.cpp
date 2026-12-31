@@ -125,8 +125,8 @@ protected:
 	{
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 	}
 
@@ -149,7 +149,7 @@ protected:
 
 TEST(NewHorizonsDamageSpecialtyFormulaTest, BoostsOnlyTheSpellPowerComponentAndRoundsOnce)
 {
-	const newHorizonsMagic::DirectDamageFormula formula{20, 7};
+	const newHorizonsMagic::DirectDamageFormula formula{20, 14};
 	EXPECT_EQ(formula.evaluateBasisPoints(0, 4, 10000, 0, 15), 20)
 		<< "At zero Spell Power, the fixed base is unchanged";
 	EXPECT_EQ(formula.evaluateBasisPoints(1, 4, 10000, 0, 0), 21);
@@ -160,6 +160,7 @@ TEST(NewHorizonsDamageSpecialtyFormulaTest, BoostsOnlyTheSpellPowerComponentAndR
 
 TEST_F(NewHorizonsDamageSpecialtyTest, ZubinStartsAsHavocShamanWithFireballAndPaidDamageSpecialty)
 {
+	spellBonusesMultiply = true;
 	startSpecialistMap("core:zubin");
 	const auto fireball = SpellID(SpellID::FIREBALL).toSpell();
 	ASSERT_NE(fireball, nullptr);
@@ -174,7 +175,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, ZubinStartsAsHavocShamanWithFireballAndPa
 	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(spell("new-horizons:focusMagic")), 0);
 	EXPECT_TRUE(attackerSideHero->getHeroType()->nonDamageSpellSpecialtyProducers.empty());
 
-	prepareSpell(SpellID::FIREBALL, 10);
+	prepareSpell(SpellID::FIREBALL, 20);
 	startBattleAndBeginCombat();
 	auto * target = addStack(BattleSide::DEFENDER, creature("core:pikeman"), BattleHex(12, 4), 1000);
 	ASSERT_NE(target, nullptr);
@@ -221,6 +222,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, ZubinExplicitMapSpellbookAndSkillsRemainA
 
 TEST_F(NewHorizonsDamageSpecialtyTest, CieleMagicArrowForecastAndAcceptedCastUseOnlyThePowerComponent)
 {
+	spellBonusesMultiply = true;
 	startSpecialistMap("core:ciele");
 	ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:ciele");
 	ASSERT_EQ(attackerSideHero->getDamageSpellSpecialtyBonusPercent(SpellID::MAGIC_ARROW), 15);
@@ -236,7 +238,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, CieleMagicArrowForecastAndAcceptedCastUse
 	ASSERT_NE(prototypeBonus, attackerSideHero->getHeroType()->specialty.end());
 	ASSERT_EQ((*prototypeBonus)->val, 50);
 
-	prepareSpell(SpellID::MAGIC_ARROW, 10);
+	prepareSpell(SpellID::MAGIC_ARROW, 20);
 	// An unrelated authored bonus must continue to scale the complete damage
 	// result after Ciele's old whole-result bonus is suppressed.
 	auto unrelatedBonus = std::make_shared<Bonus>(BonusDuration::PERMANENT,
@@ -304,7 +306,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, DeemerMeteorShowerIsIndependentOfHeroLeve
 	startSpecialistMap("core:deemer");
 	ASSERT_EQ(attackerSideHero->getHeroType()->getJsonKey(), "core:deemer");
 	EXPECT_EQ(attackerSideHero->getDamageSpellSpecialtyBonusPercent(SpellID::METEOR_SHOWER), 15);
-	prepareSpell(SpellID::METEOR_SHOWER, 10);
+	prepareSpell(SpellID::METEOR_SHOWER, 20);
 
 	const auto spell = SpellID(SpellID::METEOR_SHOWER).toSpell();
 	ASSERT_NE(spell, nullptr);
@@ -322,8 +324,9 @@ TEST_F(NewHorizonsDamageSpecialtyTest, DeemerMeteorShowerIsIndependentOfHeroLeve
 	ASSERT_NE(highTier, nullptr);
 	// Keep the attacker as this focused cast's controller. The target's tier
 	// must vary without its higher native Initiative changing who can act.
-	highTier->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, 1, BonusSourceID()));
+	for(const auto bound : {BonusValueType::INDEPENDENT_MIN, BonusValueType::INDEPENDENT_MAX})
+		highTier->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
+			BonusType::STACKS_INITIATIVE_BASE, BonusSource::OTHER, 1, BonusSourceID(), BonusSubtypeID(), bound));
 	beginCombat();
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 
@@ -361,7 +364,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, LunaFireWallBoostIsLatchedOnceAndNotRepea
 	EXPECT_EQ(attackerSideHero->getDamageSpellSpecialtyBonusPercent(triggerSpell), 0)
 		<< "The trigger is not an independent spell-power bonus producer";
 
-	prepareSpell(SpellID::FIRE_WALL, 43);
+	prepareSpell(SpellID::FIRE_WALL, 40);
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(),
 		BonusSubtypeID(SpellSchool::ANY)));
@@ -383,7 +386,7 @@ TEST_F(NewHorizonsDamageSpecialtyTest, LunaFireWallBoostIsLatchedOnceAndNotRepea
 	ASSERT_TRUE(wall->damageSnapshot);
 	EXPECT_EQ(wall->minimalDamage, expectedSnapshot);
 
-	auto * foe = addStack(BattleSide::DEFENDER, creature("core:pikeman"), BattleHex(70), 100);
+	auto * foe = addStack(BattleSide::DEFENDER, creature("core:pikeman"), BattleHex(70), 1000);
 	ASSERT_NE(foe, nullptr);
 	const auto healthBefore = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));

@@ -4,22 +4,29 @@
 #include "ArmyRefit.h"
 #include "Reinforcements.h"
 #include "Marketplace.h"
+#include "MatchPlan.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Strategy.h"
 #include "TownPlan.h"
 #include "TownVisits.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/IGameSettings.h"
+#include "../../lib/entities/ResourceTypeHandler.h"
 #include "../../lib/entities/faction/CTown.h"
+#include "../../lib/GameLibrary.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
+#include "../../lib/battle/ShooterRule.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/entities/hero/NewHorizonsCommandArmy.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/mapObjects/army/CStackInstance.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/mapObjects/EstatesArtifactQuote.h"
 #include "../../lib/mapObjects/TownRecruitmentOffers.h"
@@ -57,10 +64,13 @@ bool buySupportMachine(CCallback & cb, const CGTownInstance & town, const CGHero
 		// These Carts have an army-wide benefit even for an army without shooters.
 		const bool armyWide = faction == FactionID::CASTLE || faction == FactionID::STRONGHOLD || faction == FactionID::NECROPOLIS;
 		double supported = 0;
-		for(const auto & [id, stack] : hero.Slots())
-			if(!cart || armyWide || stack->hasBonusOfType(BonusType::SHOOTER)
+		for(const auto & [place, count] : newHorizonsHeroes::fightingTroops(hero))
+		{
+			const auto * stack = hero.getStackPtr(place);
+			if(!cart || armyWide || battle::shoots(*stack)
 				|| (faction == FactionID::CONFLUX && newHorizonsElementalAttunement::creatureFamilyMask(stack->getCreatureID())))
-				supported += stack->getPower();
+				supported += static_cast<double>(CCreatureSet::strengthOf(*stack, count, 0));
+		}
 		const double value = supported / std::max(1, cost);
 		if(supported > 0 && supported >= cost && value > bestValue)
 		{
@@ -85,7 +95,7 @@ bool hire(CCallback & cb, const CGTownInstance & town, Attempts & attempts, int 
 	const auto & settings = adventureSettings().heroes;
 	const auto cost = cb.getHeroRecruitmentGoldCost(town.getOwner(), &town);
 	// The second hero doubles what one turn can collect and scout, so it does not wait for a hall.
-	if(heroes >= static_cast<size_t>(settings.target(cb.getCalendar().getCurrentDay(), static_cast<int>(towns.size())))
+	if(heroes >= static_cast<size_t>(playLevel(cb).heroTarget(cb.getCalendar().getCurrentDay(), static_cast<int>(towns.size())))
 		|| cb.getResourceAmount(GameResID::GOLD) - (heroes < 2 ? 0 : reserve) < cost
 		|| cb.howManyHeroes(false) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP)
 		|| cb.howManyHeroes(true) >= cb.getSettings().getInteger(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP))
@@ -189,14 +199,14 @@ double reinforcementValue(CCallback & cb, const CGDwelling & dwelling, const CGH
 		if(const auto delivery = planDelivery(*town, hero, cb.getCalendar().getCurrentDay()))
 			gain = std::max(gain, delivery->value);
 		if(gain > 0)
-			return std::min({6000.0, room, gain});
+			return std::min({strategy.troopLimit(), room, gain});
 	}
 	// A visit may refill an empty external dwelling. Never create stock here.
 	// The server grant must arrive before recruitAt can spend real resources.
 	const auto & calendar = cb.getCalendar();
 	const auto week = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
 	const auto award = newHorizonsRecruitment::recruitersContactsAward(hero, dwelling, week);
-	return std::min(6000.0, nextRecruit(cb, dwelling, hero, {}, -1, award).power);
+	return std::min(strategy.troopLimit(), nextRecruit(cb, dwelling, hero, {}, -1, award).power);
 }
 
 bool recruitAt(CCallback & cb, const CGDwelling & dwelling, const CArmedInstance & army,
@@ -234,11 +244,39 @@ std::vector<BuildingID> missingFor(const CGTownInstance & town, BuildingID goal)
 		[&](const BuildingID & id){ return town.hasBuilt(id); });
 }
 
+/// The dwellings the town may still get, unless something they require is forbidden to it.
+std::vector<BuildOrder::Dwelling> readDwellings(const CGTownInstance & town, const BuildOrder & order)
+{
+	std::vector<BuildOrder::Dwelling> dwellings;
+	for(BuildingID id = BuildingID::DWELL_LVL_1; id <= BuildingID::DWELL_LVL_7; id.advance(1))
+	{
+		if(town.hasBuilt(id) || !town.getTown()->buildings.contains(id))
+			continue;
+		BuildOrder::Dwelling way{id, missingFor(town, id), {}, false};
+		if(!vstd::contains(way.steps, id))
+			way.steps.push_back(id);
+		const bool possible = std::ranges::all_of(way.steps, [&](const BuildingID & step)
+		{
+			const auto entry = std::ranges::find_if(order.entries, [&](const auto & each) { return each.wish.id == step; });
+			if(entry == order.entries.end() || (entry->state != EBuildingState::ALLOWED && entry->state != EBuildingState::PREREQUIRES
+				&& entry->state != EBuildingState::CANT_BUILD_TODAY))
+				return false;
+			way.price += entry->cost;
+			way.builtToday = way.builtToday || entry->state == EBuildingState::CANT_BUILD_TODAY;
+			return true;
+		});
+		if(possible)
+			dwellings.push_back(std::move(way));
+	}
+	return dwellings;
+}
+
 BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 {
 	BuildOrder order;
 	order.income = town.dailyIncome()[GameResID::GOLD];
-	order.hall = nextHall(cb,town);
+	const auto match = MatchPlan::read(cb);
+	order.hall = !match || match->hallPays() ? nextHall(cb,town) : BuildingID(BuildingID::NONE);
 	auto steps = missingFor(town,order.hall);
 	for(const auto & [id, building] : town.getTown()->buildings)
 	{
@@ -247,9 +285,12 @@ BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 		if(state == EBuildingState::NO_RESOURCES)
 			state = EBuildingState::ALLOWED;
 		const bool towardsHall = id == order.hall || vstd::contains(steps,id);
-		order.entries.push_back({{id, buildingPriority(id, towardsHall), towardsHall}, town.getBuildingCost(id), state,
+		const int usual = buildingPriority(id, towardsHall);
+		order.entries.push_back({{id, match ? match->buildingPriority(id, towardsHall, usual) : usual, towardsHall}, town.getBuildingCost(id), state,
 			building->mode == CBuilding::BUILD_GRAIL});
 	}
+	if(match)
+		order.dwellings = readDwellings(town, order);
 	if(order.hall == BuildingID::NONE)
 		return order;
 	if(steps.empty()) steps.push_back(order.hall);
@@ -264,6 +305,21 @@ BuildOrder readBuildOrder(CCallback & cb, const CGTownInstance & town)
 	return order;
 }
 
+/// Ranks of what a dwelling that is saved for requires: behind the steps towards a hall, and before them once it cannot wait.
+constexpr int dwellingStep = 115;
+constexpr int urgentStep = 140;
+
+/// Whether paying `cost` leaves the stock that is held for a dwelling, and the gold for a hall.
+bool leaves(const ResourceSet & cost, const ResourceSet & treasury, const ResourceSet & held, int reserve)
+{
+	auto kept = held;
+	kept[GameResID::GOLD] += reserve;
+	return std::ranges::all_of(LIBRARY->resourceTypeHandler->getAllObjects(), [&](const GameResID & resource)
+	{
+		return cost[resource] <= 0 || cost[resource] <= treasury[resource] - kept[resource];
+	});
+}
+
 /// Every structure of the build order the town may consider today, with its rank and state.
 template<typename Visitor>
 void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, TownLedger & ledger, Visitor && visit)
@@ -275,7 +331,12 @@ void forEachWish(CCallback & cb, const CGTownInstance & town, int reserve, TownL
 		if(entry.grail && (!town.getVisitingHero() || !town.getVisitingHero()->hasArt(ArtifactID::GRAIL))) continue;
 		// While the next step towards a hall is being saved for, nothing else may spend its gold.
 		if(!entry.wish.towardsHall && reserve > 0 && entry.cost[GameResID::GOLD] > spare) continue;
-		visit(entry.wish, entry.state == EBuildingState::ALLOWED && !entry.cost.canBeAfforded(treasury)
+		auto wish = entry.wish;
+		if(const auto & goal = ledger.goal; goal && goal->includes(town, wish.id))
+			wish.priority = std::max(wish.priority, goal->urgent ? urgentStep : dwellingStep);
+		else if(goal && (!wish.towardsHall || goal->urgent) && !leaves(entry.cost, treasury, goal->held, wish.towardsHall ? 0 : reserve))
+			continue;
+		visit(wish, entry.state == EBuildingState::ALLOWED && !entry.cost.canBeAfforded(treasury)
 			? EBuildingState::NO_RESOURCES : entry.state);
 	}
 }
@@ -319,7 +380,7 @@ int hallReserve(CCallback & cb, TownLedger & ledger)
 	for(const auto * town : cb.getTownsInfo())
 		income += ledger.of(cb,*town).income;
 	for(const auto * town : cb.getTownsInfo())
-		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, ledger.of(cb,*town).hallTotal, gold, income));
+		reserve = std::max(reserve, treasuryReserve(ledger.of(cb,*town).hallGold, ledger.of(cb,*town).hallTotal, gold, income, playLevel(cb).hallDays));
 	return reserve;
 }
 
@@ -371,11 +432,11 @@ double hireWorth(double troops, size_t heroes, bool freeSeat)
 		+ (freeSeat ? settings.heroes.seatWorth : 0);
 }
 
-int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome)
+int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome, double hallDays)
 {
 	// Hold the price of the next step back only while the hall, with all it still requires, is near:
 	// a Capitol weeks away would leave the dwellings unbuilt until then.
-	return stepCost > 0 && hallTotal - gold <= adventureSettings().goals.hallDays * std::max(0,dailyIncome) ? stepCost : 0;
+	return stepCost > 0 && hallTotal - gold <= hallDays * std::max(0,dailyIncome) ? stepCost : 0;
 }
 
 bool canSwapGarrisonHero(CCallback & cb, const CGTownInstance & town)
@@ -400,7 +461,8 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 {
 	const int savings = spending == Spending::POWER_FIRST ? 0 : hallReserve(cb,ledger);
 	// Troops that open the way to more land pay sooner than the hall does.
-	const int kept = spending == Spending::POWER ? static_cast<int>(savings * adventureSettings().goals.shortHallShare) : savings;
+	const int kept = (spending == Spending::POWER ? static_cast<int>(savings * adventureSettings().goals.shortHallShare) : savings)
+		+ (ledger.goal ? ledger.goal->held[GameResID::GOLD] : 0);
 	for(const auto * town : cb.getTownsInfo())
 	{
 		// Troops hired today still stand on the walls when the enemy comes; a new building does not.
@@ -422,16 +484,21 @@ bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & at
 				return true;
 			}
 		}
-		// A structure held up only by resources is traded for first, then built in the same turn.
-		if(!attempts.contains({town->id,-3}) && tradeForBuilding(cb,*town,reserve,attempts,ledger)) return true;
+		const auto construct = [&]
+		{
+			// A structure held up only by resources is traded for first, then built in the same turn.
+			return (!attempts.contains({town->id,-3}) && (tradeForBuilding(cb,*town,reserve,attempts,ledger) || tradeForDwelling(cb,*town,savings,attempts,ledger)))
+				|| build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id));
+		};
 		// Build before recruiting: recruitment would otherwise spend the gold of every hall upgrade.
-		if(build(cb,*town,attempts,reserve,ledger,needs.harbours.contains(town->id))) return true;
+		if(!needs.troopsFirst && construct()) return true;
 		const CArmedInstance * destination = supplied ? guest : nullptr;
 		if(!destination) destination = town->getUpperArmy();
 		if(destination && recruitAt(cb,*town,*destination,attempts,-1,troopReserve)) return true;
 		if(supplied || escort->second > 0)
 			if(refitVisitor(cb,*town,attempts,troopReserve,supplied ? std::numeric_limits<double>::max() : escort->second)) return true;
 		if(supplied && upgradeVisitor(cb,*town,attempts,troopReserve)) return true;
+		if(needs.troopsFirst && construct()) return true;
 		if(useBuilding(cb,*town,attempts)) return true;
 		if(const auto * visitor = town->getVisitingHero(); visitor && visitor->getOwner() == town->getOwner()
 			&& buySupportMachine(cb, *town, *visitor, attempts, reserve)) return true;

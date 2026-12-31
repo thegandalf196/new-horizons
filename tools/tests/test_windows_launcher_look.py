@@ -77,6 +77,43 @@ class WindowsLauncherLookSourceTest(unittest.TestCase):
             self.assertNotRegex(source, r'Add-Type\s+-(TypeDefinition|MemberDefinition)', name)
         self.assertIn('DefinePInvokeMethod', self.look['Add-NHNativeMethod'])
 
+    def test_taskbar_shows_the_game_or_setup_instead_of_powershell(self):
+        start = self.look['Start-NHFormLook']
+        self.assertIn('Set-NHTaskbarIdentity $sender })', start)
+        self.assertIn('add_HandleDestroyed({ param($sender, $e) Clear-NHTaskbarIdentity $sender })', start)
+        # Every form goes through Start-NHFormLook, so each one gets the identity.
+        for name in WINDOW_SCRIPTS:
+            for function, body in functions((WINDOWS / name).read_text()).items():
+                if 'New-Object Windows.Forms.Form\n' in body:
+                    self.assertIn('Start-NHFormLook $form', body, function)
+        identity = self.look['Get-NHTaskbarIdentity']
+        ids = re.findall(r"Id='([^']+)'", identity)
+        self.assertEqual(ids, ['NewHorizons.Game.Setup', 'NewHorizons.Game.Launcher'])
+        for value in ids:
+            self.assertRegex(value, r'^[A-Za-z.]{1,128}$')
+        # Command and name work only together; the ID comes last because it refreshes the taskbar.
+        apply = self.look['Set-NHTaskbarIdentity']
+        self.assertEqual(re.findall(r'@\{Id=(\d); Text=', apply), ['2', '4', '3', '5'])
+        self.assertIn(r"""'"' + $identity.Exe + '"'""", apply)
+        for name in ('Set-NHTaskbarIdentity', 'Clear-NHTaskbarIdentity'):
+            self.assertIn('} catch { Write-NHLookFault $_ } # Presentation only', self.look[name])
+        store = self.look['Get-NHPropertyStoreType']
+        self.assertIn('886d8eeb-8cf2-4446-8d02-cdba1dbdcf99', store)
+        self.assertEqual(re.findall(r"DefineMethod\('(\w+)'", store), ['GetCount', 'GetAt', 'GetValue', 'SetValue', 'Commit'])
+        self.assertIn('9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3', self.look['Set-NHWindowProperties'])
+        # Pinning names the installation the player opened, not an update's folder.
+        launcher = functions((WINDOWS / 'Player-Launcher.ps1').read_text())['Show-NHPlayerLauncher']
+        entry = "$env:NH_LAUNCHER_ENTRY = Join-Path (Split-Path -Parent $Original) 'new-horizons.exe'"
+        self.assertLess(launcher.index(entry), launcher.index('New-NHPlayerView'))
+
+    def test_system_dialogs_are_owned_by_a_window_with_the_identity(self):
+        source = (WINDOWS / 'Start-New-Horizons.ps1').read_text()
+        self.assertIn('$dialog.ShowDialog($owner)', source)
+        self.assertIn('MessageBox]::Show([Windows.Forms.IWin32Window]$owner, ', source)
+        self.assertEqual(source.count("$owner = New-NHDialogOwner 'New Horizons setup'"), 2)
+        self.assertEqual(source.count('if ($null -ne $owner) { $owner.Dispose() }'), 2)
+        self.assertIn('return $null', self.look['New-NHDialogOwner'])
+
     def test_launcher_mirrors_the_linux_window(self):
         linux = (ROOT / 'tools/linux/PortableLauncherWindow.py').read_text()
         palette = dict(re.findall(r"(\w+)='(#[0-9a-f]{6})'", self.progress))
@@ -203,7 +240,8 @@ $methods=@($first.GetMethods() | Where-Object { $_.DeclaringType -eq $first } | 
                                     timeout=180, check=False)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertEqual(json.loads(result.stdout), {
-            'methods': ['DwmSetWindowAttribute:True:True', 'SetProcessDPIAware:True:True', 'SetWindowTheme:True:True'],
+            'methods': ['DwmSetWindowAttribute:True:True', 'SetProcessDPIAware:True:True', 'SetWindowTheme:True:True',
+                        'SHChangeNotify:True:True', 'SHGetPropertyStoreForWindow:True:True'],
             'same': True, 'ready': True, 'dynamic': True})
 
 

@@ -4,6 +4,7 @@
 #include "../../lib/int3.h"
 #include "../../lib/constants/EntityIdentifiers.h"
 #include "ArmyRefit.h"
+#include "MatchPlan.h"
 #include "Regions.h"
 #include "RouteBook.h"
 #include "Threats.h"
@@ -76,11 +77,26 @@ public:
 	/// Looks at the enemy armies again when one appeared, moved or vanished or a town's garrison changed.
 	void watch(CCallback & cb);
 	const Threats & threats() const { return danger; }
+	/// What Tournament mode changes, or nullptr while it is off.
+	const MatchPlan * match() const { return tournament ? &*tournament : nullptr; }
+	/// The share of the hero's power that a guard may have. `army` is the hero's fieldStrength().
+	double acceptRatio(CCallback & cb, double army) const;
+	/// And the defenders of this place, which may be another player's hero or town.
+	double acceptRatio(CCallback & cb, double army, const CGObjectInstance & place) const;
+	/// What a visit to an object of this type is worth in this match, as a multiple of its row.
+	double weigh(MapObjectID type) const { return tournament ? tournament->weigh(type) : 1; }
+	/// Troops waiting for a hero are worth no more than this to it.
+	double troopLimit() const;
 	/// What a hero's army would gain from the troops an own town holds or sells.
 	double refitGain(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero) const { return refitLedger.gain(cb, town, hero); }
 	/// Where the hero can walk from here, worked out once until the next command changes the map.
 	const CPathsInfo & routes(CCallback & cb, const CGHeroInstance & hero) const { return routeBook.of(cb, hero); }
+	/// For readers that need only the way to one place, or how far it is: these look no further than they must.
+	const CPathsInfo & routesToward(CCallback & cb, const CGHeroInstance & hero, const int3 & tile) const { return routeBook.toward(cb, hero, tile); }
+	double daysTo(CCallback & cb, const CGHeroInstance & hero, const int3 & tile, double limit = RouteBook::unreachable) const { return routeBook.days(cb, hero, tile, limit); }
 	void forgetRoutes() { routeBook.clear(); }
+	/// Instead of forgetting them, after a command that left the map as it was.
+	void recheckRoutes(CCallback & cb) { routeBook.recheck(cb); }
 	/// Most valuable first.
 	const std::vector<Goal> & goals() const { return wanted; }
 	/// The goal that sends a hero to this object from outside: a blocker or a foreign town.
@@ -139,12 +155,14 @@ private:
 	int savings = 0;
 	std::map<int,double> keys;
 	std::map<int3,double> leads; ///< edge of the land the player reaches -> worth of what lies across the fog
+	std::map<ObjectInstanceID,bool> sealedTowns; ///< whether the map leaves no way to a town, by the towns asked about
 	std::vector<Voyage> crossings;
 	std::vector<bool> beachhead; ///< by tile: land the strongest army or a town of the player gets to
 	double passageWorth(const CGHeroInstance & hero, const Voyage & voyage) const;
 	std::optional<Gathering> gather;
 	KnownMap known{int3(0, 0, 0)};
 	Threats danger;
+	std::optional<MatchPlan> tournament;
 	std::vector<int64_t> enemies, towns; ///< what the threats were last worked out for
 	mutable RefitLedger refitLedger;
 	mutable RouteBook routeBook;
@@ -152,6 +170,7 @@ private:
 
 	/// Whether the goal was refused for so long that the expected guard decides, not the largest possible one.
 	bool overdue(CCallback & cb, ObjectInstanceID target) const;
+	bool outOfReach(CCallback & cb, const CGObjectInstance & town);
 	void followLeads(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
 	void priceKeys(CCallback & cb, const Regions & regions, const std::vector<const CGObjectInstance *> & visible, std::vector<double> & worth);
 	void appointSecond(CCallback & cb, const std::vector<const CGHeroInstance *> & heroes);

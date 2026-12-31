@@ -13,6 +13,7 @@
 
 #include "HeroCommandFixture.h"
 
+#include "../../../lib/battle/HeroCommandRules.h"
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/IGameSettings.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -159,9 +160,9 @@ protected:
 			selectPerk(attackerSideHero, MasteryLevel::ADVANCED, knightlySequencePerk);
 		attackerSideHero->setSecSkillLevel(wisdom(), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 50, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 20, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		const int32_t manaCapacity = attackerSideHero->manaLimit();
@@ -184,7 +185,7 @@ protected:
 	bool issueCharge()
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+			BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	}
 
 	bool castBless()
@@ -202,9 +203,9 @@ protected:
 		return battle()->battleGetSpellCost(SpellID(SpellID::BLESS).toSpell(), attackerSideHero);
 	}
 
-	const JsonNode & chargeFormula() const
+	const JsonNode & pressFormula() const
 	{
-		return battle()->getHeroCommandRules()["commands"]["charge"]["effects"]["meleeDamagePercent"];
+		return heroCommands::percentFormula(battle()->getHeroCommandRules(), HeroCommand::PRESS_THE_ATTACK);
 	}
 
 	int64_t chargeDamage() const
@@ -237,7 +238,7 @@ TEST_F(NewHorizonsKnightlySequenceTest, OrderFirstReducesItsAcceptedLightFollowu
 	EXPECT_EQ(newHorizonsDivineMandate::knightlySequenceSpellCostReduction(attackerSideHero), 2);
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(wisdom()), MasteryLevel::EXPERT);
 	const int32_t normalCost = spellCost();
-	ASSERT_GE(normalCost, 3) << "Expert Wisdom is included before Knightly Sequence's reduction";
+	ASSERT_EQ(normalCost, 4) << "Expert Wisdom is included before Knightly Sequence's reduction";
 	const int32_t expectedSequenceCost = std::max(1, normalCost - 2);
 	const int32_t normalMana = attackerSideHero->getNormalSpellPoints();
 	const int32_t bufferMana = attackerSideHero->getBufferSpellPoints();
@@ -249,7 +250,7 @@ TEST_F(NewHorizonsKnightlySequenceTest, OrderFirstReducesItsAcceptedLightFollowu
 	EXPECT_EQ(pending.pendingFollowup->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
 	const int32_t discountedCost = spellCost();
 	EXPECT_EQ(discountedCost, expectedSequenceCost);
-	EXPECT_EQ(discountedCost, 1) << "The Wisdom-adjusted Bless cost reaches the final one-Mana floor";
+	EXPECT_EQ(discountedCost, 2) << "The Sequence takes two from the Wisdom-adjusted Bless cost";
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), normalMana);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), bufferMana);
 
@@ -297,8 +298,8 @@ TEST_F(NewHorizonsKnightlySequenceTest, LightFirstKnightlyOrderComposesWithSacre
 	EXPECT_EQ(order->divineMandateEfficiencyBonusPercent(), 15);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 
-	const int sacredOnlyCoefficient = heroCommands::coefficient(chargeFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent);
-	const int combinedCoefficient = heroCommands::coefficient(chargeFormula(), *attackerSideHero, order->divineMandateEfficiencyBonusPercent());
+	const int sacredOnlyCoefficient = heroCommands::coefficient(pressFormula(), *attackerSideHero, order->sacredCommandEfficiencyBonusPercent);
+	const int combinedCoefficient = heroCommands::coefficient(pressFormula(), *attackerSideHero, order->divineMandateEfficiencyBonusPercent());
 	EXPECT_GT(combinedCoefficient, sacredOnlyCoefficient)
 		<< "Knightly Sequence contributes its distinct five percentage points alongside Sacred Command";
 

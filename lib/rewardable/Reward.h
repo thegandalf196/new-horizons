@@ -156,6 +156,8 @@ struct DLL_LINKAGE Reward final
 
 	si32 calculateManaPoints(const CGHeroInstance * h) const;
 	si32 calculateMovePoints(const CGHeroInstance * h) const;
+	/// Whether the hero's daily limit measures the Movement granted, rather than a fixed amount.
+	bool refillsToDailyLimit() const;
 
 	Reward();
 	~Reward();

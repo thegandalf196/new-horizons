@@ -22,7 +22,6 @@ void battle::ProjectedBattleWorldArena::Data::update(Slot & slot, const JsonNode
 	// Mirror the original BattleInfo root event, after load and before expiry.
 	if(changedStack->getPosition() != previousPosition)
 		graph->nodeHasChanged(source);
-	expireProtect();
 	if(healthDelta < 0)
 	{
 		graph->removeBonusesRecursive(*slot.original, Bonus::UntilBeingAttacked);

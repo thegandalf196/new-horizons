@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../../serializer/UndeadArmyMarks.h"
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/SideInBattle.h"
 #include "../../serializer/PreCaravanWorldFixture.h"
@@ -269,6 +270,7 @@ TEST_F(NewHorizonsCreatureCategoryStateTest, OldWorldIsAbsentButCurrentBattlePac
 	InstalledCategoryOverride installed(authoredRules, true);
 	startGame();
 	useHistoricalTavernPrices();
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;
 	old.iser.version = ESerializationVersion::NEW_HORIZONS_MASTERIES;

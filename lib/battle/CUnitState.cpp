@@ -1185,12 +1185,9 @@ CUnitState::CUnitState():
 	health(this),
 	shots(this),
 	initiativeBasePerTurn(this, Selector::type()(BonusType::STACKS_INITIATIVE_BASE), BonusCacheMode::VALUE),
-	initiativeBasePresencePerTurn(this, Selector::type()(BonusType::STACKS_INITIATIVE_BASE), BonusCacheMode::PRESENCE),
 	initiativePercentPerTurn(this, Selector::type()(BonusType::STACKS_INITIATIVE), BonusCacheMode::VALUE),
 	initiativeFlatPerTurn(this, Selector::type()(BonusType::STACKS_INITIATIVE_FLAT), BonusCacheMode::VALUE),
 	stackSpeedPerTurn(this, Selector::type()(BonusType::STACKS_SPEED), BonusCacheMode::VALUE),
-	initiativeSpeedWithoutSlowPerTurn(this, Selector::type()(BonusType::STACKS_SPEED)
-		.And(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW))).Not()), BonusCacheMode::VALUE),
 	movementRangePerTurn(this, Selector::type()(BonusType::STACKS_MOVEMENT_RANGE), BonusCacheMode::VALUE),
 	immobilizedPerTurn(this, Selector::type()(BonusType::SIEGE_WEAPON).Or(Selector::type()(BonusType::BIND_EFFECT)), BonusCacheMode::PRESENCE),
 	bonusCache(this),
@@ -1635,22 +1632,11 @@ int32_t CUnitState::getInitiative(int turn) const
 {
 	if(turn == 0 && hasBattleForm() && battleFormInitiativeSnapshotActive)
 		return battleFormInitiativeSnapshot;
-	const int64_t wagon = cartPassives().speed, speed = stackSpeedPerTurn.getValue(turn) // Wagon: Initiative once
-		+ (turn == 0 && env ? env->unitFortuneSpeed(this) : 0)
-		+ (env ? env->unitSpeedBonus(this) : 0) + wagon;
-	const bool explicitBase = initiativeBasePresencePerTurn.getValue(turn);
-	int64_t baseInitiative = explicitBase ? initiativeBasePerTurn.getValue(turn) : speed;
-	if(!explicitBase && env)
-	{
-		// Revised Slow must not feed its Speed penalty into the separate Initiative percentage.
-		const int64_t slowSpeedDifference = static_cast<int64_t>(initiativeSpeedWithoutSlowPerTurn.getValue(turn)) - stackSpeedPerTurn.getValue(turn);
-		if(slowSpeedDifference && env->unitSlowAffectsSpeed(this))
-			baseInitiative += slowSpeedDifference;
-	}
+	// Speed never enters here: an effect that moves the turn order names Initiative itself.
 	const int64_t percent = std::max<int64_t>(0, 100 + initiativePercentPerTurn.getValue(turn)
 		+ (turn == 0 && env ? env->unitSylvanTacticsInitiativePercent(this) : 0));
-	return static_cast<int32_t>(std::clamp<int64_t>(baseInitiative * percent / 100 + initiativeFlatPerTurn.getValue(turn)
-		+ (explicitBase ? wagon : 0), 0, std::numeric_limits<int32_t>::max()));
+	return static_cast<int32_t>(std::clamp<int64_t>(initiativeBasePerTurn.getValue(turn) * percent / 100
+		+ initiativeFlatPerTurn.getValue(turn) + cartPassives().speed, 0, std::numeric_limits<int32_t>::max()));
 }
 
 ui32 CUnitState::getMovementRange(int turn) const

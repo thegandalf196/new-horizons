@@ -22,9 +22,8 @@ class CAnimImage;
 class CToggleGroup;
 class RandomMapTab;
 class OptionsTab;
-class TurnOptionsTab;
-class ExtraOptionsTab;
-class NewHorizonsOptionsTab;
+class DifficultyCard;
+class MapFactsPanel;
 class SelectionTab;
 class BattleOnlyModeTab;
 class InfoCard;
@@ -62,10 +61,6 @@ public:
 
 	std::shared_ptr<CButton> buttonSelect;
 	std::shared_ptr<CButton> buttonRMG;
-	std::shared_ptr<CButton> buttonOptions;
-	std::shared_ptr<CButton> buttonBattleMode;
-	std::shared_ptr<CButton> buttonExtraOptions;
-	std::shared_ptr<CButton> buttonNewHorizonsOptions;
 	std::shared_ptr<CButton> buttonStart;
 	std::shared_ptr<CButton> buttonBack;
 	std::shared_ptr<CButton> buttonSimturns;
@@ -74,15 +69,14 @@ public:
 
 	std::shared_ptr<SelectionTab> tabSel;
 	std::shared_ptr<OptionsTab> tabOpt;
-	std::shared_ptr<TurnOptionsTab> tabTurnOptions;
-	std::shared_ptr<ExtraOptionsTab> tabExtraOptions;
-	std::shared_ptr<NewHorizonsOptionsTab> tabNewHorizonsOptions;
 	std::shared_ptr<RandomMapTab> tabRand;
 	std::shared_ptr<BattleOnlyModeTab> tabBattleOnlyMode;
 	std::shared_ptr<CIntObject> curTab;
 
 	CSelectionBase(ESelectionScreen type);
 	virtual void toggleTab(std::shared_ptr<CIntObject> tab);
+	/// What a double click on the list presses.
+	virtual CButton & mainButton();
 	void keyPressed(EShortcut key) override;
 };
 
@@ -90,6 +84,13 @@ class InfoCard : public CIntObject
 {
 	std::shared_ptr<CPicture> playerListBg;
 	std::shared_ptr<CPicture> background;
+	/// Boxes of the scenario card over the original ones; the chat covers other places.
+	std::shared_ptr<CPicture> boxesMapStep;
+	std::shared_ptr<CPicture> boxesMatch;
+	std::shared_ptr<CPicture> boxesConditions;
+	/// Players and levels of the map under its name.
+	std::shared_ptr<CPicture> boxesSummary;
+	std::shared_ptr<CLabel> labelSummary;
 
 	std::shared_ptr<CAnimImage> iconsVictoryCondition;
 	std::shared_ptr<CAnimImage> iconsLossCondition;
@@ -101,15 +102,10 @@ class InfoCard : public CIntObject
 	std::shared_ptr<CLabel> labelScenarioDescription;
 	std::shared_ptr<CLabel> labelVictoryCondition;
 	std::shared_ptr<CLabel> labelLossCondition;
-	std::shared_ptr<CLabel> labelMapDiff;
-	std::shared_ptr<CLabel> labelPlayerDifficulty;
-	std::shared_ptr<CLabel> labelRating;
 	std::shared_ptr<CLabel> labelCampaignDescription;
 
 	std::shared_ptr<CLabel> mapName;
 	std::shared_ptr<CTextBox> mapDescription;
-	std::shared_ptr<CLabel> labelDifficulty;
-	std::shared_ptr<CLabel> labelDifficultyPercent;
 	std::shared_ptr<CLabel> labelVictoryConditionText;
 	std::shared_ptr<CLabel> labelLossConditionText;
 
@@ -118,13 +114,23 @@ class InfoCard : public CIntObject
 	std::shared_ptr<CButton> buttonOpenGlobalLobby;
 
 	std::shared_ptr<PvPBox> pvpBox;
+
+	/// Choosing the map of a new game shows the map; everything else shows the match.
+	bool mapStep = false;
+
+	void createScenarioCard();
+	void createConditions();
+	void showScenarioParts();
+	void showConditions(const CMapInfo & map);
+
 public:
 
 	bool showChat;
 	std::shared_ptr<CChatBox> chat;
 	std::shared_ptr<CFlagBox> flagbox;
 
-	std::shared_ptr<CToggleGroup> iconDifficulty;
+	std::shared_ptr<DifficultyCard> difficulty;
+	std::shared_ptr<MapFactsPanel> mapFacts;
 
 	InfoCard();
 	void disableLabelRedraws();
@@ -132,6 +138,7 @@ public:
 	void clearSelection();
 	void toggleChat();
 	void setChat(bool activateChat);
+	void showMapStep(bool on);
 };
 
 class CChatBox : public CIntObject
@@ -184,10 +191,12 @@ class CFlagBox : public CIntObject
 	std::shared_ptr<CLabel> labelEnemies;
 	std::vector<std::shared_ptr<CAnimImage>> flagsAllies;
 	std::vector<std::shared_ptr<CAnimImage>> flagsEnemies;
+	std::shared_ptr<CLabel> labelOneRival;
 
 public:
 	CFlagBox(const Rect & rect);
-	void recreate();
+	/// A tournament has two sides. Which seat is the rival is chosen after the map.
+	void recreate(bool mapStep);
 	void showPopupWindow(const Point & cursorPosition) override;
 	void showTeamsPopup();
 

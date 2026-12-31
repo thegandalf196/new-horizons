@@ -10,6 +10,7 @@
 #include "CBattleInfoCallback.h"
 #include "DamagePayloadPreparation.h"
 #include "IBattleState.h"
+#include "ItemStrikes.h"
 #include "CUnitState.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsArchery.h"
@@ -18,6 +19,7 @@
 #include "NewHorizonsShroud.h"
 #include "NewHorizonsBloodrage.h"
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../spells/NewHorizonsMagic.h"
 
 namespace
@@ -91,6 +93,7 @@ void CBattleInfoCallback::prepareAttackDamageContext(const BattleAttackInfo & in
 	p.payload.archeryRangedDamageMultiplierPercent = info.archeryRangedDamageMultiplierPercent;
 	if(info.shooting && info.physicalDamage && info.attacker && info.attacker->isBallista())
 		p.payload.rangedFollowUpDamagePercent = battleGetRangedFollowUpDamagePercent(info.attacker);
+	p.payload.enchantedDamagePercent = info.retaliation ? 0 : info.enchantedDamagePercent;
 	p.payload.relentlessAssaultDamagePercent = info.relentlessAssaultDamagePercent;
 	p.currentBattle = getBattle();
 	if(p.currentBattle)
@@ -260,6 +263,11 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 		if(ordinaryCreatureAttack && info.attacker->battlecraftWaitBonusAvailable())
 			p.payload.battlecraftWaitDamagePercent = newHorizonsBattlecraft::waitDamagePercent(
 				p.readAttackerHero(*this, info), dynamic_cast<const battle::CUnitState *>(info.attacker));
+		if(ordinaryCreatureAttack && info.attacker->hasBonusOfType(BonusType::WAIT_ATTACK_DAMAGE) && info.attacker->battlecraftWaitBonusAvailable())
+			p.payload.battlecraftWaitDamagePercent += info.attacker->valOfBonuses(BonusType::WAIT_ATTACK_DAMAGE, BonusSubtypeID(info.shooting
+				? BonusCustomSubtype::damageTypeRanged : BonusCustomSubtype::damageTypeMelee));
+		if(ordinaryCreatureAttack)
+			p.payload.battlecraftWaitDamagePercent += itemStrikes::firstMeleeDamagePercent(info) + itemStrikes::holdingRetaliationPercent(info);
 		if(ordinaryCreatureAttack)
 			p.payload.newHorizonsArmorerReductionPercent = newHorizonsCombatSkills::armorerReductionPercent(
 				p.readDefenderHero(*this, info));
@@ -285,6 +293,8 @@ void CBattleInfoCallback::preparePhysicalDamageModifiers(const BattleAttackInfo 
 				+ newHorizonsShroud::backstabDamagePercent(attackerHero)
 				+ newHorizonsShroud::ambusherDamagePercent(attackerHero, info.attacker);
 			p.payload.shroudFlankingDamagePercent += battleEncircledDoomDamagePercent(info);
+			if(newHorizonsShroud::rank(attackerHero) > 0 && homelandRegalia::worn(attackerHero))
+				p.payload.shroudFlankingDamagePercent += homelandRegalia::FLANKING_DAMAGE_PERCENT;
 			p.payload.meleeDefenseIgnorePercent += newHorizonsShroud::shadowAssaultDefenseIgnorePercent(
 				attackerHero, info.defender, playerToSide(p.readAttackerOwner(*this, info)));
 		}

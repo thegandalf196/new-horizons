@@ -1,0 +1,115 @@
+{
+	"library" : [
+		"config/widgets/turnOptionsDropdownLibrary.json",
+		"config/widgets/commonPrimitives.json",
+	],
+
+	"customTypes" : {
+		"labelTitle" : {
+			"type": "label",
+			"font": "small",
+			"alignment": "left",
+			"color": "yellow"
+		},
+		"labelDescription" : {
+			"type": "multiLineLabel",
+			"font": "tiny",
+			"alignment": "left",
+			"color": "white"
+		}
+	},
+
+	"items":
+	[
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.simturnsTitle",
+			"position": {"x": 370, "y": 83}
+		},
+		{
+			"type": "dropDownSimturns",
+			"name": "simturnsPresetSelector",
+			"position": {"x": 477, "y": 102},
+			"dropDownPosition": {"x": 0, "y": 20}
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.simturnsMin.hover",
+			"position": {"x": 370, "y": 139}
+		},
+		{
+			"type": "slider",
+			"name": "simturnsDurationMin",
+			"orientation": "horizontal",
+			"position": {"x": 477, "y": 137},
+			"size": 200,
+			"callback": "setSimturnDurationMin",
+			"items": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168],
+			"selected": 0,
+			"style": "blue",
+			"scrollBounds": {"x": 0, "y": 0, "w": 194, "h": 16},
+			"panningStep": 20
+		},
+		{
+			"type": "label",
+			"name": "labelSimturnsDurationValueMin",
+			"font": "small",
+			"alignment": "center",
+			"color": "white",
+			"text": "",
+			"position": {"x": 577, "y": 145}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 370, "y": 157, "w": 308, "h": 26},
+			"text": "vcmi.optionsTab.simturnsMin.help"
+		},
+		{
+			"type": "labelTitle",
+			"text": "vcmi.optionsTab.simturnsMax.hover",
+			"position": {"x": 370, "y": 201}
+		},
+		{
+			"type": "slider",
+			"name": "simturnsDurationMax",
+			"orientation": "horizontal",
+			"position": {"x": 477, "y": 199},
+			"size": 200,
+			"callback": "setSimturnDurationMax",
+			"items": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 21, 28, 35, 42, 49, 56, 84, 112, 140, 168, 1000000],
+			"selected": 0,
+			"style": "blue",
+			"scrollBounds": {"x": 0, "y": 0, "w": 194, "h": 16},
+			"panningStep": 20
+		},
+		{
+			"type": "label",
+			"name": "labelSimturnsDurationValueMax",
+			"font": "small",
+			"alignment": "center",
+			"color": "white",
+			"text": "",
+			"position": {"x": 577, "y": 207}
+		},
+		{
+			"type": "labelDescription",
+			"rect": {"x": 370, "y": 219, "w": 308, "h": 26},
+			"text": "vcmi.optionsTab.simturnsMax.help"
+		}
+	],
+
+	"variables":
+	{
+		"simturnsPresets" :
+		[
+			[   0,  0, false],
+			[ 999,  0, false],
+			[   7,  0, false],
+			[  14,  0, false],
+			[  28,  0, false],
+			[   7,  7, false],
+			[  14, 14, false],
+			[  28, 28, false]
+		]
+	}
+}

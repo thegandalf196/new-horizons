@@ -218,8 +218,9 @@ DamageEstimation fallbackScaledDealt(const Unit & target, const DamageEstimation
 
 Forecast estimateMelee(const CBattleInfoCallback & battle, const BattleAttackInfo & firstBlow, BattleHex aim)
 {
-	const auto engagement = meleeEngagement(battle, *firstBlow.attacker, *firstBlow.defender,
+	auto engagement = meleeEngagement(battle, *firstBlow.attacker, *firstBlow.defender,
 		{firstBlow.attackerPos, firstBlow.chargeDistance, firstBlow.voluntaryFlightDistance, aim});
+	enchant(engagement, firstBlow.enchantedDamagePercent);
 	std::string refusal = engagement.unsupported;
 	if(engagement.supported())
 	{
@@ -247,9 +248,10 @@ namespace
 {
 /// The envelope of a described volley; otherwise `shot`'s estimate repeated for every shot,
 /// with any ranged or Aerial Supremacy answer priced into `taken`.
-Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, const Engagement & engagement, const Unit & shooter,
+Forecast engagementVolleyForecast(const CBattleInfoCallback & battle, Engagement engagement, const Unit & shooter,
 	const Unit & target, const BattleAttackInfo & shot)
 {
+	enchant(engagement, shot.enchantedDamagePercent);
 	std::string refusal = engagement.unsupported;
 	if(engagement.supported())
 	{
@@ -314,16 +316,19 @@ std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, cons
 	return result;
 }
 
-Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target)
+Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, int enchantedPercent)
 {
-	return engagementVolleyForecast(battle, rangedEngagement(battle, shooter, target), shooter, target,
-		BattleAttackInfo(&shooter, &target, 0, true));
+	BattleAttackInfo shot(&shooter, &target, 0, true);
+	shot.enchantedDamagePercent = enchantedPercent;
+	return engagementVolleyForecast(battle, rangedEngagement(battle, shooter, target), shooter, target, shot);
 }
 
-Forecast estimateSkirmish(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg)
+Forecast estimateSkirmish(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target, const Leg & leg,
+	int enchantedPercent)
 {
 	BattleAttackInfo shot(&shooter, &target, leg.distance, true);
 	shot.attackerPos = leg.from;
+	shot.enchantedDamagePercent = enchantedPercent;
 	shot.archeryRangedDamageMultiplierPercent = newHorizonsArchery::SKIRMISHER_DAMAGE_PERCENT;
 	return engagementVolleyForecast(battle, skirmishEngagement(battle, shooter, target, leg), shooter, target, shot);
 }

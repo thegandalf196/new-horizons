@@ -25,7 +25,7 @@ enum class Perk : uint8_t
 	ArcaneVolley
 };
 constexpr int SPELL_MARKED_QUARRY_PERCENT = 125;
-constexpr int SPELL_CONDUIT_REDUCTION = 2;
+constexpr int SPELL_CONDUIT_REDUCTION = 1;
 constexpr int ARCANE_VOLLEY_PERCENT = 50;
 /// Runic Bolts: BattleAttackInfo/payload part of a split Ballista shot.
 constexpr uint8_t RUNIC_PHYSICAL_HALF = 1;
@@ -36,7 +36,7 @@ DLL_LINKAGE bool hasPerk(const CGHeroInstance * hero, Perk perk);
 DLL_LINKAGE const CGHeroInstance * commander(const CBattleInfoCallback & battle, const battle::Unit * ballista);
 /// Final multiplier percent of a Ballista shot at a stack carrying one of the hero's harmful spells.
 DLL_LINKAGE int spellMarkedQuarryPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack);
-/// Mana Bolts: 2 + Siege / 20, rounded down.
+/// Mana Bolts: 1 + Siege / 40, rounded down.
 DLL_LINKAGE int manaBoltsRecovery(const CGHeroInstance * hero);
 /// Spell Conduit: the caster's pending reduction for this round (cost 2 lower, minimum 1).
 DLL_LINKAGE int32_t conduitCost(const CBattleInfoCallback & battle, const CGHeroInstance * caster, int32_t cost);

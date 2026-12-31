@@ -22,6 +22,9 @@
 #include "NewHorizonsDivineMandate.h"
 #include "NewHorizonsIronWill.h"
 #include "BattleInfo.h"
+#include "HeroStance.h"
+#include "ItemBattleRounds.h"
+#include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsCartEffects.h"
 #include "../mapObjects/GovernorProjects.h"
 #include "BattleEntryEffects.h"
@@ -349,30 +352,11 @@ void BattleInfo::clearBloodrageStackDeath(uint32_t unitId)
 	bloodrageDestroyedUnits.erase(unitId);
 }
 
-bool BattleInfo::consumeHeroOrderUnit(BattleSide side, uint32_t unitId)
-{
-	auto * state = sides.at(side).findOrder(HeroCommand::CHARGE);
-	if(!state || state->containsConsumed(unitId))
-		return false;
-	state->consumedUnitIds.insert(std::lower_bound(state->consumedUnitIds.begin(), state->consumedUnitIds.end(), unitId), unitId);
-	return true;
-}
-
-bool BattleInfo::triggerHeroOrderBrace(BattleSide side, uint32_t unitId)
-{
-	const auto * state = sides.at(side).findOrder(HeroCommand::BRACE);
-	// Brace is a reaction to every qualifying incoming melee attack, not a
-	// once-per-unit/round charge. Keep the old entry point for callers while
-	// making the trigger itself stateless and therefore deterministic on clients.
-	(void)unitId;
-	return state != nullptr;
-}
-
 bool BattleInfo::breakHeroOrderHold(uint32_t unitId)
 {
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
-		auto * state = sides.at(side).findOrder(HeroCommand::HOLD_THE_LINE);
+		auto * state = sides.at(side).findAnchoredOrder();
 		if(!state || state->containsHoldBroken(unitId))
 			continue;
 		const auto * anchor = state->anchorFor(unitId);
@@ -384,18 +368,6 @@ bool BattleInfo::breakHeroOrderHold(uint32_t unitId)
 		}
 	}
 	return false;
-}
-
-bool BattleInfo::interceptHeroOrderProtect(BattleSide side)
-{
-	auto * state = sides.at(side).findOrder(HeroCommand::PROTECT);
-	if(!state || !state->scheduledFor(state->secondaryTargetUnitId, getRound())
-		|| !state->scheduledFor(state->primaryTargetUnitId, getRound())
-		|| state->protectInterceptionsConsumed >= battleHeroOrderProtectInterceptionLimit(side)
-		|| state->protectBroken)
-		return false;
-	++state->protectInterceptionsConsumed;
-	return true;
 }
 
 void BattleInfo::validateDoubleCommandStructure() const
@@ -492,6 +464,9 @@ void BattleInfo::setHeroOrderStates(BattleSide side, const std::vector<HeroOrder
 {
 	auto & sideState = sides.at(side);
 	sideState.replaceOrders(states);
+	for(const auto & state : states)
+		if(heroCommands::isStance(state.command))
+			sideState.stance = state.command;
 	sideState.activeOrder = sideState.orderStates.empty() ? HeroCommand::NONE : sideState.orderStates.back().command;
 }
 
@@ -500,6 +475,12 @@ void BattleInfo::setHeroOrderState(BattleSide side, const std::optional<HeroOrde
 	auto & sideState = sides.at(side);
 	if(state)
 	{
+		if(heroCommands::isStance(state->command))
+		{
+			if(sideState.stance != state->command)
+				heroStance::dropRecord(sideState);
+			sideState.stance = state->command;
+		}
 		sideState.upsertOrder(*state);
 		sideState.activeOrder = sideState.orderStates.back().command;
 	}
@@ -560,32 +541,6 @@ void BattleInfo::setPreCombatOrderState(BattleSide side, const PreCombatOrderSta
 	sideState.heroActionAllowances = std::move(nextAllowances);
 	sideState.preCombatOrderState = state;
 	sideState.validatePreCombatOrderState();
-}
-
-void BattleInfo::expireSeparatedHeroOrderProtect()
-{
-	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
-	{
-		auto * state = sides.at(side).findOrder(HeroCommand::PROTECT);
-		if(!state || state->protectBroken)
-			continue;
-		const auto * protector = getStack(static_cast<int>(state->primaryTargetUnitId), false);
-		const auto * ward = getStack(static_cast<int>(state->secondaryTargetUnitId), false);
-		if(battle::protectOrderIsSeparated(protector, ward))
-			state->protectBroken = true;
-	}
-}
-
-bool BattleInfo::recordHeroOrderFlankSide(BattleSide side, uint32_t targetUnitId, uint8_t sideMask)
-{
-	auto * state = sides.at(side).findOrder(HeroCommand::FLANK);
-	if(!state || sideMask == 0 || sideMask > 0x3f)
-		return false;
-	auto * target = state->flankFor(targetUnitId);
-	if(!target || (target->sideMask & sideMask) == sideMask)
-		return false;
-	target->sideMask |= sideMask;
-	return true;
 }
 
 bool BattleInfo::setHeroOrderSecondWindActive(BattleSide side, bool active)
@@ -737,6 +692,8 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 			currentBattle->sides[i].initialArmyValue.reset();
 			currentBattle->sides[i].initialArmyIsWandering = false;
 		}
+		if(heroes[i] && heroCommands::enabled(currentBattle->heroCommandRules))
+			currentBattle->sides[i].stance = heroes[i]->openingStance;
 		if(heroCommands::hasBattlePlan(heroes[i]))
 			currentBattle->sides[i].preCombatOrderState.phase = PreCombatOrderState::Phase::AVAILABLE;
 		if(heroes[i])
@@ -947,18 +904,16 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 	//battleStartpos read
 	for(BattleSide side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
-		int formationNo = armies[side]->stacksCount() - 1;
-		vstd::abetween(formationNo, 0, GameConstants::ARMY_SIZE - 1);
-
 		int k = 0; //stack serial
-		for(auto i = armies[side]->Slots().begin(); i != armies[side]->Slots().end(); i++, k++)
+		for(const auto & [slot, amount] : newHorizonsHeroes::fightingTroops(*armies[side]))
 		{
 			const BattleHex & pos = layout.units.at(side).at(k);
 
 			if (pos.isValid())
-				currentBattle->generateNewStack(currentBattle->nextUnitId(), *i->second, side, i->first, pos);
+				currentBattle->generateNewStack(currentBattle->nextUnitId(), armies[side]->getStack(slot), amount, side, slot, pos);
 			else
 				logMod->warn("Invalid battlefield layout! Failed to find position for unit %d for %s", k, side == BattleSide::ATTACKER ? "attacker" : "defender");
+			++k;
 		}
 	}
 
@@ -967,7 +922,7 @@ std::unique_ptr<BattleInfo> BattleInfo::setupBattle(IGameInfoCallback *cb, const
 	{
 		if (heroes[i] && heroes[i]->getCommander() && heroes[i]->getCommander()->alive)
 		{
-			currentBattle->generateNewStack(currentBattle->nextUnitId(), *heroes[i]->getCommander(), i, SlotID::COMMANDER_SLOT_PLACEHOLDER, layout.commanders.at(i));
+			currentBattle->generateNewStack(currentBattle->nextUnitId(), *heroes[i]->getCommander(), heroes[i]->getCommander()->getCount(), i, SlotID::COMMANDER_SLOT_PLACEHOLDER, layout.commanders.at(i));
 		}
 	}
 
@@ -1334,6 +1289,7 @@ void BattleInfo::nextRound()
 		sides.at(i).castSpellsCount = 0;
 		sides.at(i).moraleSuppression.nextRound();
 		sides.at(i).heroCommandUsed = false;
+		heroStance::dropRecord(sides.at(i));
 		std::erase_if(sides.at(i).orderStates, [this](const HeroOrderState & order)
 			{ return !order.hasScheduledRecipients(round + 1); });
 		sides.at(i).activeOrder = sides.at(i).orderStates.empty()
@@ -1347,15 +1303,24 @@ void BattleInfo::nextRound()
 	// are applied, so skip the decrement here to grant them their full configured duration
 	bool isFirstRound = round == 0;
 	round += 1;
+	unitsMovedThisRound.clear();
 	arcaneInspiration::advanceRound(*this, round);
 	seizeInitiative.nextRound(round);
+	itemBattleRounds::advance(*this);
 	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 	{
 		auto & spellResponse = sides.at(side).spellResponseState;
 		if(spellResponse.hasState() && !spellResponse.isReadyAt(round))
 			spellResponse = {};
-		if(heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE))
-			sides.at(side).heroActionAllowances.resetForRound(round);
+		if(heroCommands::enabled(heroCommandRules))
+		{
+			auto & allowances = sides.at(side).heroActionAllowances;
+			allowances.resetForRound(round);
+			if(const auto * hero = getSideHero(side))
+				for(int free = hero->valOfBonuses(BonusType::FREE_ORDERS); free > 0; --free)
+					allowances.grantAllowance(HeroActionAllowanceState::AllowanceKind::ORDER,
+						HeroActionAllowanceState::GrantSource::CHAMPION_CLASS, round);
+		}
 	}
 	metamagicDoubleCast::startRound(*this, round);
 
@@ -1393,6 +1358,7 @@ void BattleInfo::nextRound()
 	for(auto & stack : stacks)
 		if(!stack->hasBattleForm())
 			stack->removeBonusesRecursive(CSelector(battle::isPolymorphMarker));
+	renewStances();
 }
 
 
@@ -1548,6 +1514,8 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 	}
 	if(sta->getPosition() != destination)
 	{
+		if(!changedPlaceThisRound(id))
+			unitsMovedThisRound.insert(std::ranges::lower_bound(unitsMovedThisRound, id), id);
 		sta->sylvanAmbush.reveal(); // Being moved by any effect ends Sylvan Concealment.
 		// Entangle is a position effect: an accepted forced move or teleport
 		// removes only Entangle's own root marker. Unrelated BIND_EFFECT sources
@@ -1561,7 +1529,7 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 
 		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 		{
-			auto * state = sides.at(side).findOrder(HeroCommand::HOLD_THE_LINE);
+			auto * state = sides.at(side).findAnchoredOrder();
 			if(!state || state->containsHoldBroken(id))
 				continue;
 			if(const auto * anchor = state->anchorFor(id); anchor && anchor->position != destination.toInt())
@@ -1572,7 +1540,6 @@ void BattleInfo::moveUnit(uint32_t id, const BattleHex & destination)
 		}
 	}
 	sta->setPosition(destination);
-	expireSeparatedHeroOrderProtect();
 	//Bonuses can be limited by unit placement, so, change tree version
 	//to force updating a bonus. TODO: update version only when such bonuses are present
 	nodeHasChanged();

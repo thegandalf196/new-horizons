@@ -18,13 +18,13 @@
 #include "../json/JsonNode.h"
 #include "../constants/EntityIdentifiers.h"
 #include "NewHorizonsDirectDamage.h"
-#include "NewHorizonsMagicArrow.h"
 #include "../battle/BattleSide.h"
 
 class CGHeroInstance;
 class CBattleInfoCallback;
 class BattleHex;
 class ResourceSet;
+struct AccessibilityInfo;
 
 namespace battle
 {
@@ -48,12 +48,15 @@ constexpr int DIRECT_DAMAGE_RULESET_VERSION = 2;
 constexpr int SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION = 3;
 constexpr int CURRENT_RULESET_VERSION = SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION;
 constexpr int MORALE_RULESET_VERSION = 1;
-constexpr int SPELL_POINTS_RULESET_VERSION = 1;
+constexpr int SPELL_POINTS_RULESET_VERSION = 2;
 constexpr int MAGE_GUILD_GENERATION_RULESET_VERSION = 1;
 constexpr int SPELL_POWER_COEFFICIENT_BASIS_POINTS = 10'000;
 constexpr int SPELLCRAFT_ARCANE_FOCUS_BONUS_PERCENT = 20;
 constexpr int SPELLCRAFT_GRAND_FORMULA_MULTIPLIER_PERCENT = 150;
 constexpr int SPELL_POINTS_INTELLIGENCE_MAXIMUM_PERCENT = 130;
+constexpr int SPELL_POINTS_MANA_PER_KNOWLEDGE = 10;
+constexpr int SPELL_POINTS_RECOVERY_PER_KNOWLEDGE = 1;
+constexpr int SPELL_POINTS_MYSTICISM_RECOVERY_PERCENT = 200;
 constexpr int BLESS_BASE_DURATION = 2;
 constexpr int BLESS_MAX_DURATION = 4;
 constexpr int BLESS_SPELL_POWER_DURATION_DIVISOR = 80;
@@ -65,7 +68,7 @@ constexpr int DOOM_BASE_CRIPPLING_PERCENT = 35;
 constexpr int DOOM_MAX_CRIPPLING_PERCENT = 60;
 constexpr int DOOM_SPELL_POWER_TERM_NUMERATOR = 3;
 constexpr int DOOM_SPELL_POWER_TERM_DIVISOR = 20;
-constexpr int SORROW_SPELL_POWER_PER_MORALE = 70;
+constexpr int SORROW_SPELL_POWER_PER_MORALE = 80;
 constexpr int SORROW_BASE_MORALE_PENALTY = 1;
 constexpr int SORROW_MAX_MORALE_PENALTY = 3;
 constexpr int VAMPIRISM_BASE_DURATION_ROUNDS = 3;
@@ -84,7 +87,6 @@ constexpr int QUICKSAND_SPELL_POWER_PER_PATCH_V3 = 60;
 constexpr int DIRECT_DAMAGE_POWER_DIVISOR = 10;
 constexpr int RESURRECTION_RESTORATION_VERSION = 1;
 constexpr int RESURRECTION_LEVEL = 5;
-constexpr int RESURRECTION_MANA_COST = 22;
 constexpr int RESURRECTION_BASE_POOL_HP = 100;
 constexpr int RESURRECTION_SPELL_POWER_HP_PER_POINT = 4;
 inline constexpr std::string_view HAVOC_STORMCALLER = "new-horizons:havocMagic.stormcaller";
@@ -97,6 +99,8 @@ inline constexpr std::string_view HAVOC_CATACLYSM = "new-horizons:havocMagic.cat
 inline constexpr std::string_view HAVOC_CONDUCTOR = "new-horizons:havocMagic.conductor";
 inline constexpr std::string_view HAVOC_ANNIHILATOR = "new-horizons:havocMagic.annihilator";
 constexpr int HAVOC_PYROMANCER_DAMAGE_BONUS_PERCENT = 15;
+constexpr int HAVOC_DEMOLITIONIST_DAMAGE_BONUS_PERCENT = 30;
+constexpr int HAVOC_METEOROLOGIST_WALL_BONUS_PERCENT = 75;
 constexpr int HAVOC_CRYOMANCER_DAMAGE_BONUS_PERCENT = 20;
 inline constexpr std::string_view LIGHT_MAGIC_SKILL = "new-horizons:lightMagic";
 inline constexpr std::string_view LIGHT_BENEDICTION = "new-horizons:lightMagic.benediction";
@@ -112,7 +116,8 @@ inline constexpr std::string_view SPELLCRAFT_GRAND_FORMULA = "new-horizons:spell
 inline constexpr std::string_view SPELLCRAFT_COUNTERPRESSURE = "new-horizons:spellcraft.counterpressure";
 constexpr int SPELLCRAFT_COUNTERPRESSURE_BONUS_PERCENT = 20;
 inline constexpr std::string_view SPELLCRAFT_EMPOWER_SPELL = "new-horizons:spellcraft.empowerSpell";
-constexpr int SPELLCRAFT_EMPOWER_MANA_THRESHOLD = 12;
+/// Written cost; the listedCostPercent of the rules scales it like the cost of a spell.
+constexpr int SPELLCRAFT_EMPOWER_MANA_THRESHOLD = 6;
 constexpr int SPELLCRAFT_EMPOWER_BONUS_PERCENT = 25;
 inline constexpr std::string_view NATURE_POISON_SPELL = "new-horizons:poison";
 inline constexpr std::string_view NATURE_REGENERATION_SPELL = "new-horizons:regeneration";
@@ -164,6 +169,12 @@ DLL_LINKAGE void validateRules(const JsonNode & rules);
 DLL_LINKAGE bool spellPointRulesActive(const JsonNode & rules);
 /// Saved Intelligence capacity multiplier for the opted-in Spell Point rules.
 DLL_LINKAGE int32_t spellPointsIntelligenceMaximumPercent(const JsonNode & rules);
+/// Maximum Mana that a point of Knowledge gives, before Skills and perks.
+DLL_LINKAGE int32_t spellPointsManaPerKnowledge(const JsonNode & rules);
+/// Mana that a point of Knowledge recovers each day.
+DLL_LINKAGE int32_t spellPointsRecoveryPerKnowledge(const JsonNode & rules);
+/// The recovery from Knowledge with the Mysticism perk, percent of the ordinary one.
+DLL_LINKAGE int32_t spellPointsMysticismRecoveryPercent(const JsonNode & rules);
 /// True when the supplied saved battle snapshot uses New Horizons magic.
 /// This is intentionally state-backed; installed content alone must not alter
 /// legacy saves.
@@ -278,10 +289,13 @@ DLL_LINKAGE std::string spellDescriptionForHero(const CGHeroInstance * hero,
 	const spells::Spell * spell, int schoolLevel);
 /// Read only the supplied saved roster using the spell's canonical scoped key.
 /// Absent snapshots/rows/formulas return null; no installed definition fallback.
+constexpr int PAINWEAVER_POWER_PERCENT = 20;
 DLL_LINKAGE int64_t hexOfPainFlatDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, int32_t specialtyPercent, bool painweaver);
 DLL_LINKAGE int64_t plagueTickDamage(int32_t spellPower, int32_t coefficientBasisPoints,
 	int32_t specialtyPercent);
-DLL_LINKAGE std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity);
+/// `heroCast` is false for creatures and other casters without a hero: a spell may give them their own formula.
+DLL_LINKAGE std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity,
+	bool heroCast = true);
 /// Explicit saved-v3 opt-in to selected-section and field Earthquake behavior.
 DLL_LINKAGE bool earthquakeRulesEnabled(const JsonNode & rules, SpellID spell);
 /// Saved-v3 opt-in to the canonical Meteor Shower / Armageddon structural effects.
@@ -326,7 +340,7 @@ DLL_LINKAGE int spellPowerCoefficientBasisPoints(const JsonNode & rules, const C
 	SpellID spell, int additionalSpellPowerComponentPercent = 0);
 /// Saved-v3 Sorrow's positive Morale penalty magnitude, or nullopt for legacy,
 /// missing, or non-canonical saved spell rows. The School × Spellcraft factors,
-/// Empower scales raw Hero Spell Power before the final /70
+/// Empower scales raw Hero Spell Power before the final /80
 /// floor. Sorrow deliberately ignores the legacy primary-growth divisor.
 DLL_LINKAGE std::optional<int> sorrowMoralePenalty(const JsonNode & rules, const CGHeroInstance * hero,
 	SpellID spell, int32_t rawSpellPower,
@@ -341,12 +355,16 @@ DLL_LINKAGE std::optional<int> quicksandPatchCount(const JsonNode & rules, const
 /// True only when the saved v3 spell row opts into player-selected Quicksand
 /// placement. Markerless v3 snapshots retain their random legacy placement.
 DLL_LINKAGE bool quicksandSelectedPlacementEnabled(const JsonNode & rules, SpellID spell);
-/// Checks whether an available battlefield hex is empty, accessible ground
-/// suitable for an authoritative Quicksand patch placement.
-DLL_LINKAGE bool quicksandPlacementHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex);
+/// May a spell that is laid on chosen hexes (Land Mine, Fire Wall, placed Quicksand) be laid here?
+/// The hex must be empty, accessible ground; a moat or any other obstacle is not. The one rule for
+/// the server, the player's interface, the spells' own check and the computer's aims.
+/// Only obstacles the caster's side can see count: over a concealed enemy trap the spell is laid as well.
+/// Give the accessibility of the battle when asking about several hexes.
+DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex, BattleSide casterSide);
+DLL_LINKAGE bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex, BattleSide casterSide);
 /// Empower Spell's additive multiplier for this saved ordinary hero cast. The
 /// threshold uses only listed cost × the explicit variant × Wisdom, before
-/// battle creature auras, Metamagic reductions, or Overcharge are applied.
+/// battle creature auras or Metamagic reductions are applied.
 DLL_LINKAGE int empowerSpellBonusPercent(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
 	int listedCostMultiplier = 1);
 /// Regeneration's saved-rate snapshot. School rank affects only
@@ -380,6 +398,10 @@ DLL_LINKAGE int poisonBaseBonusPercent(const CGHeroInstance * hero);
 DLL_LINKAGE int64_t poisonBaseDamage(int32_t spellPower, int schoolRankCoefficientPercent);
 /// Basis-point counterpart preserving fractional School × Spellcraft products
 /// until Poison's normal integer Base floor, then applying any whole-Base bonus.
+/// The base damage of a hero's Poison. Where the bonuses to spell damage add, castBonusPercent is counted here;
+/// where they multiply, it is left to the caller.
+DLL_LINKAGE int64_t poisonDamage(const JsonNode & rules, int32_t spellPower, int coefficientBasisPoints,
+	int empowerSpellBonusPercent, int wholeBaseBonusPercent, int castBonusPercent);
 DLL_LINKAGE int64_t poisonBaseDamageBasisPoints(int32_t spellPower, int coefficientBasisPoints,
 	int empowerSpellBonusPercent = 0, int wholeBaseBonusPercent = 0);
 /// Saved Cure source identities whose complete SPELL_EFFECT source groups are
@@ -407,10 +429,15 @@ DLL_LINKAGE std::vector<SecondarySkill> spellSchoolSkills(const JsonNode & rules
 DLL_LINKAGE bool hasSchoolProficiency(const CGHeroInstance * hero, SpellID spell);
 DLL_LINKAGE std::vector<SpellSchool> spellSchools(const JsonNode & rules, SpellID spell);
 DLL_LINKAGE int spellLevel(const JsonNode & rules, SpellID spell);
+/// The listed Mana cost of a hero's spell before any discount: the written cost of a combat spell at the
+/// listedCostPercent of the rules, and that of an adventure spell as listedAdventureCost gives it.
 DLL_LINKAGE int spellCost(const JsonNode & rules, SpellID spell, int mastery);
+/// A written Mana cost at the listedCostPercent of the rules, rounded up. Rules without that setting keep the written cost.
+DLL_LINKAGE int scaledListedCost(const JsonNode & rules, int64_t writtenCost);
+/// The written cost of adventure movement magic. The percentage counts only with listedCostAppliesToAdventureSpells.
+DLL_LINKAGE int listedAdventureCost(const JsonNode & rules, int writtenCost);
 /// Applies canonical Wisdom to an ordinary spell's listed cost. Multipliers
 /// (for example a Mass variant) are applied before the percentage discount.
-/// Optional paid additions such as Overcharge are deliberately not passed here.
 DLL_LINKAGE int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int wisdomRank);
 /// Returns the canonical Wisdom rank only for a saved New Horizons ruleset.
 /// Legacy Wisdom never acquires New Horizons cost semantics.
@@ -459,6 +486,10 @@ DLL_LINKAGE int landMineHexCount(int32_t spellPower,
 /// fixed damage bases, durations, and creature casts are excluded.
 DLL_LINKAGE int spellPowerDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstance * hero,
 	const spells::Spell * spell);
+/// Demolitionist: what a Havoc spell of this hero deals more to a war machine, in percent of its damage without
+/// other perks. It adds to the percentage of spellPowerDamagePerkBonusPercent. Spells never reach town towers.
+DLL_LINKAGE int warMachineDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
+	const battle::Unit & target);
 /// Stormcaller enhances only the Spell Power-derived part of Lightning Bolt,
 /// Chain Lightning, and Master Chain Lightning. The saved-rules/perk check
 /// keeps legacy Solmyr and legacy spell damage unchanged.

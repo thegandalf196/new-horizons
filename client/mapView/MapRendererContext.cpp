@@ -24,6 +24,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/IBattleState.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/gameState/SightWatch.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapping/CMap.h"
@@ -131,6 +132,16 @@ bool MapRendererBaseContext::isVisible(const int3 & coordinates) const
 		return GAME->interface()->cb->isVisible(coordinates);
 }
 
+bool MapRendererBaseContext::showRememberedLand() const
+{
+	return !settingsSessionSpectate && GAME->interface()->cb->distinguishesRememberedLand();
+}
+
+TeamSight MapRendererBaseContext::getSight() const
+{
+	return GAME->interface()->cb->getTeamSight();
+}
+
 bool MapRendererBaseContext::isActiveHero(const CGObjectInstance * obj) const
 {
 	if(obj->ID == Obj::HERO)
@@ -176,13 +187,17 @@ const TerrainTile & MapRendererBaseContext::getMapTile(const int3 & coordinates)
 
 const MapRendererBaseContext::MapObjectsList & MapRendererBaseContext::getObjects(const int3 & coordinates) const
 {
-	assert(isInMap(coordinates));
 	return viewState.objects[coordinates];
+}
+
+int3 MapRendererBaseContext::nearestInMap(const int3 & coordinates) const
+{
+	return viewState.objects.nearestInMap(coordinates);
 }
 
 const CGObjectInstance * MapRendererBaseContext::getObject(ObjectInstanceID objectID) const
 {
-	return GAME->map().getMap()->getObject(objectID);
+	return viewState.find(objectID);
 }
 
 const CGPath * MapRendererBaseContext::currentPath() const
@@ -205,6 +220,10 @@ Point MapRendererBaseContext::objectImageOffset(ObjectInstanceID objectID, const
 
 double MapRendererBaseContext::objectTransparency(ObjectInstanceID objectID, const int3 & coordinates) const
 {
+	// The land there is dark already, so half would hide the flag.
+	if(viewState.isGhost(objectID))
+		return 0.75;
+
 	const CGObjectInstance * object = getObject(objectID);
 
 	if(object->ID == Obj::HERO)
@@ -328,6 +347,10 @@ size_t MapRendererAdventureContext::objectImageIndex(ObjectInstanceID objectID, 
 	if(groupSize == 0)
 		return 0;
 
+	// What is only remembered stands still.
+	if(viewState.isGhost(objectID) || (GAME->interface()->cb->answersFromMemory() && !GAME->interface()->cb->isSeenNow(getObject(objectID))))
+		return 0;
+
 	// usign objectID for frameCounter to add pseudo-random element per-object.
 	// Without it, animation of multiple visible objects of the same type will always be in sync
 	size_t baseFrameTime = 180;
@@ -356,7 +379,8 @@ MapTextOverlay MapRendererAdventureContext::overlayText(const int3 & coordinates
 	if(!isVisible(coordinates))
 		return {};
 
-	const auto & tile = getMapTile(coordinates);
+	const auto * known = GAME->interface()->cb->getTile(coordinates, false);
+	const auto & tile = known ? *known : getMapTile(coordinates);
 
 	if(!tile.visitable())
 		return {};
@@ -440,10 +464,7 @@ MapRendererAdventureFadingContext::MapRendererAdventureFadingContext(const MapRe
 
 bool MapRendererAdventureFadingContext::tileAnimated(const int3 & coordinates) const
 {
-	if(!isInMap(coordinates))
-		return false;
-
-	auto objects = getObjects(coordinates);
+	const auto & objects = getObjects(coordinates);
 	if(vstd::contains(objects, target))
 		return true;
 
@@ -475,10 +496,7 @@ size_t MapRendererAdventureMovingContext::objectGroupIndex(ObjectInstanceID obje
 
 bool MapRendererAdventureMovingContext::tileAnimated(const int3 & coordinates) const
 {
-	if(!isInMap(coordinates))
-		return false;
-
-	auto objects = getObjects(coordinates);
+	const auto & objects = getObjects(coordinates);
 	if(vstd::contains(objects, target))
 		return true;
 
@@ -514,6 +532,14 @@ size_t MapRendererAdventureMovingContext::objectImageIndex(ObjectInstanceID obje
 	return frameIndex;
 }
 
+/// Structures that take a flag and pay their owner every week.
+static size_t weeklyStructureOverlay(const ObjectPosInfo & object, EWeeklyWorldViewIcon icon)
+{
+	const int owner = object.owner.isValidPlayer() ? object.owner.getNum() : PlayerColor::PLAYER_LIMIT.getNum();
+	return static_cast<size_t>(EWorldViewIcon::ICONS_TOTAL)
+		+ static_cast<size_t>(owner) * static_cast<size_t>(EWeeklyWorldViewIcon::ICONS_PER_PLAYER) + static_cast<size_t>(icon);
+}
+
 size_t MapRendererWorldViewContext::selectOverlayImageForObject(const ObjectPosInfo & object) const
 {
 	size_t ownerIndex = PlayerColor::PLAYER_LIMIT.getNum() * static_cast<size_t>(EWorldViewIcon::ICONS_PER_PLAYER);
@@ -539,6 +565,12 @@ size_t MapRendererWorldViewContext::selectOverlayImageForObject(const ObjectPosI
 			return ownerIndex + static_cast<size_t>(EWorldViewIcon::MINE_WOOD) + object.subId;
 		case Obj::RESOURCE:
 			return ownerIndex + static_cast<size_t>(EWorldViewIcon::RES_WOOD) + object.subId;
+		case Obj::WINDMILL:
+			return weeklyStructureOverlay(object, EWeeklyWorldViewIcon::WINDMILL);
+		case Obj::WATER_WHEEL:
+			return weeklyStructureOverlay(object, EWeeklyWorldViewIcon::WATER_WHEEL);
+		case Obj::MYSTICAL_GARDEN:
+			return weeklyStructureOverlay(object, EWeeklyWorldViewIcon::MYSTICAL_GARDEN);
 	}
 	return std::numeric_limits<size_t>::max();
 }
@@ -560,6 +592,10 @@ size_t MapRendererWorldViewContext::overlayImageIndex(const int3 & coordinates) 
 
 	for(const auto & objectID : getObjects(coordinates))
 	{
+		// The icon says who is there now; the faded picture is enough for who was.
+		if(viewState.isGhost(objectID))
+			continue;
+
 		const auto * object = getObject(objectID);
 
 		if(!object || !object->visitableAt(coordinates))
@@ -597,6 +633,12 @@ bool MapRendererSpellViewContext::isVisible(const int3 & coordinates) const
 	if(showAllTerrain)
 		return isInMap(coordinates);
 	return MapRendererBaseContext::isVisible(coordinates);
+}
+
+bool MapRendererSpellViewContext::showRememberedLand() const
+{
+	// The spell shows the whole terrain, so no part of it is a memory.
+	return !showAllTerrain && MapRendererBaseContext::showRememberedLand();
 }
 
 size_t MapRendererSpellViewContext::overlayImageIndex(const int3 & coordinates) const
@@ -649,6 +691,11 @@ double MapRendererPuzzleMapContext::objectTransparency(ObjectInstanceID objectID
 bool MapRendererPuzzleMapContext::isVisible(const int3 & coordinates) const
 {
 	return GAME->interface()->cb->isInTheMap(coordinates);
+}
+
+bool MapRendererPuzzleMapContext::showRememberedLand() const
+{
+	return false;
 }
 
 bool MapRendererPuzzleMapContext::filterGrayscale() const

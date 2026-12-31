@@ -12,24 +12,9 @@ void CBattleInfoCallback::battleCaptureWarcastOrder(BattleSide side, HeroOrderSt
 {
 	const auto * hero = battleGetFightingHero(side);
 	std::vector<uint32_t> recipients;
-	if(result.command == HeroCommand::VANGUARD)
-	{
-		if(result.revision)
-			recipients = result.revision->recipientUnitIds;
-	}
-	else if(result.command == HeroCommand::SECOND_WIND)
-		recipients.push_back(result.primaryTargetUnitId);
-	else if(result.command != HeroCommand::PROTECT && result.command != HeroCommand::FLANK)
-		for(const auto * unit : battleAliveUnits())
-		{
-			if(battleOwnOrderUnitRejection(side, unit) != heroCommands::TargetRejection::NONE)
-				continue;
-			if(result.command == HeroCommand::FOCUS_FIRE && !battleIsFocusFireRecipient(unit, side)
-				&& !(heroCommands::hasCombinedArms(hero) && unit->isMeleeAttacker()
-					&& !unit->hasBonusOfType(BonusType::SPELL_LIKE_ATTACK)))
-				continue;
+	for(const auto * unit : battleAliveUnits())
+		if(result.covers(unit->unitId()) && battleOwnOrderUnitRejection(side, unit) == heroCommands::TargetRejection::NONE)
 			recipients.push_back(unit->unitId());
-		}
 	std::sort(recipients.begin(), recipients.end());
 	newHorizonsWarcast::capture(*this, side, result, recipients);
 	if(result.warcast.recipients.empty())
@@ -43,7 +28,8 @@ void CBattleInfoCallback::battleCaptureWarcastOrder(BattleSide side, HeroOrderSt
 			return order.warcast.meditation && order.issuedRound == result.issuedRound;
 		});
 	}
-	if(result.command != HeroCommand::VANGUARD && result.command != HeroCommand::SECOND_WIND
+	// A stance needs no carrying over: it stays by itself.
+	if(!heroCommands::isStance(result.command) && result.command != HeroCommand::SECOND_WIND
 		&& hero->hasActivePerk(newHorizonsWarcast::SKILL, newHorizonsWarcast::UNBROKEN_COMMAND))
 	{
 		// Same carry ledger as Divine Discipline and Iron Will: the Order stays on these

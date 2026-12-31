@@ -77,7 +77,9 @@ void convertValue(const Mechanics * mechanics, const std::string & key, const st
 JsonMap Timed::convert(const Mechanics * mechanics) const
 {
 	const auto key = newHorizonsMagic::effectSpellForCast(*mechanics)->getJsonKey();
-	const auto duration = specialDuration(mechanics, key);
+	auto duration = specialDuration(mechanics, key);
+	if(duration && mechanics->getExactEffectDuration())
+		duration = mechanics->getExactEffectDuration();
 	const int fallback = duration ? 0 : mechanics->getEffectDuration();
 	JsonMap result = parameters["bonus"].Struct();
 	if(key == "core:poison") newHorizonsSpecialtyProcs::scaleNativePoisonForCast(*mechanics, result);

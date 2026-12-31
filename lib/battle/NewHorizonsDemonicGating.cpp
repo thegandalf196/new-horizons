@@ -4,8 +4,10 @@
 #include "BattleAction.h"
 #include "BattleInfo.h"
 #include "CBattleInfoCallback.h"
+#include "KnownObstacles.h"
 #include "Unit.h"
 #include "../entities/creature/NewHorizonsCreatureCategoryRules.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../json/JsonNode.h"
 #include "../mapObjects/CGHeroInstance.h"
 
@@ -99,7 +101,7 @@ TQuantity summonedCount(const CGHeroInstance & hero, TQuantity count)
 {
 	if(count <= 0)
 		return 0;
-	const int percent = perk(hero, "endlessLegion") ? 50 : 30;
+	const int percent = (perk(hero, "endlessLegion") ? 50 : 30) + (homelandRegalia::worn(&hero) ? homelandRegalia::GATE_POINTS : 0);
 	return static_cast<TQuantity>(std::max<int64_t>(1, static_cast<int64_t>(count) * percent / 100));
 }
 
@@ -108,10 +110,10 @@ int placementRange(const CGHeroInstance & hero)
 	return perk(hero, "wideGate") ? 5 : 3;
 }
 
-bool footprintHasObstacle(const CBattleInfoCallback & battle, BattleHex position, bool doubleWide, BattleSide side)
+bool footprintHasKnownObstacle(const CBattleInfoCallback & battle, BattleHex position, bool doubleWide, BattleSide side)
 {
 	for(const auto & hex : battle::Unit::getHexes(position, doubleWide, side))
-		if(hex.isAvailable() && !battle.battleGetAllObstaclesOnPos(hex, false).empty())
+		if(hex.isAvailable() && !knownObstacles::on(battle, hex, side).empty())
 			return true;
 	return false;
 }
@@ -169,7 +171,7 @@ std::optional<GatePlan> plan(const CBattleInfoCallback & battle, const BattleAct
 		|| (gatedTail.isValid() && (gatedTail == sourcePosition || gatedTail == tail))
 		|| BattleHex::getDistance(sourcePosition, target) > placementRange(*hero)
 		|| battle.battleGetUnitByPos(target, true)
-		|| footprintHasObstacle(battle, target, creature->isDoubleWide(), action.side)
+		|| footprintHasKnownObstacle(battle, target, creature->isDoubleWide(), action.side)
 		|| !battle.getAccessibility().accessible(target, creature->isDoubleWide(), action.side))
 		return std::nullopt;
 	GatePlan result;

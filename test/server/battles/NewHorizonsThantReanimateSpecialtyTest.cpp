@@ -107,7 +107,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		isolateHistoricalAdventurePolicies(*loaded);
 	}
-	void prepare(const std::string & actor = "core:thant", int rawSpellPower = 67)
+	void prepare(const std::string & actor = "core:thant", int rawSpellPower = 60)
 	{
 		const CreatureID pikeman(CreatureID::decode("core:pikeman"));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -126,7 +126,7 @@ protected:
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawSpellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawSpellPower);
 		for(const auto skill : {newHorizonsMagic::SHADOW_MAGIC_SKILL, newHorizonsMagic::SPELLCRAFT_SKILL})
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(skill))),
 				MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
@@ -198,7 +198,7 @@ protected:
 		}
 		EXPECT_EQ(target->getAvailableHealth() - before, expectedPool);
 		EXPECT_EQ(target->getHealth().getResurrected(), target->getCount() - countBefore);
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 16);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 24);
 		EXPECT_LE(target->getCount(), 100);
 	}
 };
@@ -214,7 +214,7 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, AuthoredDefaultStartPaysForSpecia
 	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(SpellID::ANIMATE_DEAD), 0);
 	EXPECT_EQ(attackerSideHero->getPerkSkillRank(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL)), 0);
 	EXPECT_TRUE(attackerSideHero->canCastThisSpell(reanimate().toSpell()));
-	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(622));
+	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(580));
 }
 
 TEST_F(NewHorizonsThantReanimateSpecialtyTest, OrdinaryCasterPaidResultRemainsExactlyTheOriginalFormula)
@@ -222,21 +222,21 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, OrdinaryCasterPaidResultRemainsEx
 	ASSERT_NO_FATAL_FAILURE(prepare("core:aislinn"));
 	attackerSideHero->addSpellToSpellbook(reanimate());
 	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(reanimate()), 0);
-	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(555));
+	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(520));
 }
 
 TEST_F(NewHorizonsThantReanimateSpecialtyTest, OrdinaryCasterIgnoresExplicitZeroEffectValueOverride)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:aislinn"));
 	attackerSideHero->addSpellToSpellbook(reanimate());
-	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(555, 0));
+	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(520, 0));
 }
 
 TEST_F(NewHorizonsThantReanimateSpecialtyTest, OrdinaryCasterIgnoresExplicitNonzeroEffectValueOverride)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("core:aislinn"));
 	attackerSideHero->addSpellToSpellbook(reanimate());
-	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(555, 1));
+	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(520, 1));
 }
 
 TEST_F(NewHorizonsThantReanimateSpecialtyTest, SchoolFloorFixedBaseAndReanimatorCompositionRemainSeparate)
@@ -295,7 +295,7 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, LegacyOptOutRetainsOriginalInscri
 TEST_F(NewHorizonsThantReanimateSpecialtyTest, CurrentWorldRoundtripPreservesStartMarkerAndTemporaryCasualties)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(622));
+	ASSERT_NO_FATAL_FAILURE(expectPaidRestore(580));
 	const auto heroID = attackerSideHero->id;
 	CGameState restored;
 	restored.preInit(LIBRARY);
@@ -304,7 +304,7 @@ TEST_F(NewHorizonsThantReanimateSpecialtyTest, CurrentWorldRoundtripPreservesSta
 	ASSERT_NE(loaded, nullptr);
 	EXPECT_TRUE(loaded->spellbookContainsSpell(reanimate()));
 	EXPECT_EQ(loaded->getNonDamageSpellSpecialtyBonusPercent(reanimate()), 20);
-	EXPECT_EQ(newHorizonsMagic::reanimateBaseHealingPool(loaded->getMagicRules(), loaded, reanimate(), 67), 622);
+	EXPECT_EQ(newHorizonsMagic::reanimateBaseHealingPool(loaded->getMagicRules(), loaded, reanimate(), 60), 580);
 	EXPECT_NE(loaded->getSpecialtyDescriptionTranslated().find("healing component"), std::string::npos);
 	const auto saved = target->save();
 	auto restoredUnit = target->acquireState();

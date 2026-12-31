@@ -35,11 +35,11 @@ TEST(NewHorizonsAdventureMagicTest, CanonicalRosterIsNeutralAndHasFixedCosts)
 		int rareResourceUnlockCost;
 	};
 	const std::array<ExpectedAdventureSpell, 5> expected = {{
-		{"core:summonBoat", 1, 20, 2500, 1},
-		{"core:waterWalk", 2, 30, 5000, 2},
-		{"core:townPortal", 3, 50, 10000, 4},
-		{"core:fly", 4, 60, 15000, 6},
-		{"core:dimensionDoor", 5, 80, 25000, 10},
+		{"core:summonBoat", 1, 10, 2500, 1},
+		{"core:waterWalk", 2, 15, 5000, 2},
+		{"core:townPortal", 3, 25, 10000, 4},
+		{"core:fly", 4, 30, 15000, 6},
+		{"core:dimensionDoor", 5, 40, 25000, 10},
 	}};
 
 	for(const auto & entry : expected)

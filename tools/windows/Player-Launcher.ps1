@@ -237,6 +237,7 @@ function Complete-NHPlayerInstall($View, [string]$Original) {
     foreach ($track in @('stable','beta')) { $View.State.Runtimes[$track] = Get-NHTrackRuntime $Original $track }
     $View.State.Runtime = $View.State.Runtimes[$View.State.Track]
     Update-NHPlayerVersion $View
+    Update-NHPlayerBanner $View
     $View.Status.Text = 'Update installed. Select Play to start.'
 }
 
@@ -352,7 +353,7 @@ function Invoke-NHPlayerGame($View, [bool]$Setup) {
     $View.State.Launches++
     Set-NHPlayerBusy $View $true
     try {
-        $View.Status.Text = if ($Setup) { 'Selecting original game files...' } else { 'Preparing game artwork and starting New Horizons...' }
+        $View.Status.Text = if ($Setup) { 'Selecting original game files...' } else { 'Starting New Horizons...' }
         $arguments = @()
         if ($Setup) { $arguments = @('-SelectAssets','-SetupOnly') }
         $runtime = $View.State.Runtime
@@ -485,6 +486,37 @@ function Read-NHPlayerBanner([string]$CodeRoot) {
         } finally { $stream.Dispose() }
     } catch { Write-NHLauncherLog ('Banner not shown: ' + $_.Exception.Message) }
     return $null
+}
+
+function Get-NHNewestLauncherRoot($View) {
+    # The newest of this launcher's package and the installed tracks: the package whose
+    # launcher, and so whose artwork, opens next time.
+    $newest = $View.State.Code
+    $version = Get-NHProductVersion $newest
+    foreach ($track in @('stable','beta')) {
+        $runtime = $View.State.Runtimes[$track]
+        if ($null -eq $runtime) { continue }
+        $installed = Get-NHProductVersion $runtime
+        if ($installed -gt $version) { $newest = $runtime; $version = $installed }
+    }
+    return $newest
+}
+
+function Update-NHPlayerBanner($View) {
+    # After an installation, shows the artwork the window would open with next time.
+    # Artwork that is missing or damaged keeps the one shown.
+    if (-not $View.PSObject.Properties['Banner'] -or $null -eq $View.Banner) { return }
+    try {
+        $root = Get-NHNewestLauncherRoot $View
+        if ($root -ceq $View.State.Code) { return }
+        $image = Read-NHPlayerBanner $root
+        if ($null -eq $image) { return }
+        $previous = $View.Banner.Tag
+        $View.Banner.Tag = $image
+        $View.Banner.Invalidate($true) # The status and version labels paint the artwork behind them.
+        if ($previous -is [IDisposable]) { $previous.Dispose() }
+        Write-NHLauncherLog 'Banner of the installed update shown'
+    } catch { Write-NHLauncherLog ('Banner not refreshed: ' + $_.Exception.Message) }
 }
 
 function Write-NHPlayerBanner($Banner, $Paint) {
@@ -729,6 +761,8 @@ function Test-NHLauncherAutoCheck([string]$Track = 'stable') {
 function Show-NHPlayerLauncher([string]$Original, [string]$CodeRoot = '') {
     # CodeRoot is this launcher's own package; it differs from Original after a hand-over.
     if (-not $CodeRoot) { $CodeRoot = $Original }
+    # Pinning any window of this launcher or of the setup and game it starts pins this EXE.
+    $env:NH_LAUNCHER_ENTRY = Join-Path (Split-Path -Parent $Original) 'new-horizons.exe'
     Start-NHLauncherSession $CodeRoot
     # The launcher opens on the track the player last started the game on when this
     # installation has it, else on the track the installation was published on.

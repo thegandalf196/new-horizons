@@ -78,7 +78,6 @@ struct ProjectedBattleWorldArena::Data
 	int32_t summonCapacity(const UnitInfo & info);
 	const CUnitStateDetached & add(uint32_t id, const JsonNode & data);
 	void initializeAdded(Slot & slot, const UnitInfo & info);
-	void expireProtect();
 	void update(Slot & slot, const JsonNode & data, int64_t healthDelta);
 	struct PacketCandidates
 	{

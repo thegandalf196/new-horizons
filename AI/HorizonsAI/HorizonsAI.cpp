@@ -8,6 +8,7 @@
 #include "Reinforcements.h"
 #include "Retreat.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "Governance.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/ScopeGuard.h"
@@ -35,6 +36,8 @@ void HorizonsAI::initGameInterface(std::shared_ptr<Environment> environment, std
 	cb = std::move(callback);
 	cbc = cb;
 	playerID = *cb->getPlayerID();
+	// Also in a loaded match, whose save may say nothing about the piece.
+	logAi->info("Computer player %s plays as the %s", playerID.toString(), difficultyChoices::key(horizons::computerPlay(*cb)));
 }
 
 std::string HorizonsAI::getBattleAIName() const
@@ -68,6 +71,7 @@ void HorizonsAI::yourTurn(QueryID id)
 	for(const auto * hero : cb->getHeroesInfo())
 		dawn[hero->id] = {hero->visitablePos(), hero->movementPointsRemaining()};
 	horizons::reportKingdom(*cb, "start");
+	exitsDue = true;
 	reply(id, 0);
 	if(pending.empty())
 		advance();
@@ -162,6 +166,13 @@ void HorizonsAI::playerBlocked(int reason, bool start)
 		advance();
 }
 
+AutocombatPreferences HorizonsAI::battlePreferences() const
+{
+	AutocombatPreferences result;
+	result.play = horizons::computerPlay(*cb);
+	return result;
+}
+
 void HorizonsAI::battleStart(const BattleID & battle, const CCreatureSet * attacker, const CCreatureSet * defender, int3 tile,
 	const CGHeroInstance * attackerHero, const CGHeroInstance * defenderHero, BattleSide side, bool replayAllowed)
 {
@@ -175,8 +186,8 @@ void HorizonsAI::battleStart(const BattleID & battle, const CCreatureSet * attac
 
 void HorizonsAI::activeStack(const BattleID & battle, const CStack * stack)
 {
-	// Asked once: a refused retreat comes back as a prompt for the battle controller.
-	if(const auto view = cbc->getBattle(battle); !fled.contains(battle) && view && horizons::fleesFrom(*view, !cb->getTownsInfo().empty()))
+	// Asked once: a refused retreat comes back as a prompt for the battle controller. In Tournament mode a hero that leaves is as lost as a beaten one.
+	if(const auto view = cbc->getBattle(battle); !fled.contains(battle) && view && !horizons::MatchPlan::read(*cb) && horizons::fleesFrom(*view, !cb->getTownsInfo().empty()))
 	{
 		fled.insert(battle);
 		logAi->debug("HorizonsAI player %s flees from battle %d", playerID.toString(), battle.getNum());
@@ -263,7 +274,7 @@ void HorizonsAI::reviewStrategy()
 
 horizons::Spending HorizonsAI::spending() const
 {
-	return powerFirst ? horizons::Spending::POWER_FIRST
+	return powerFirst || (strategy.match() && strategy.match()->troopsFirst()) ? horizons::Spending::POWER_FIRST
 		: strategy.shortOfPower() ? horizons::Spending::POWER : horizons::Spending::GROWTH;
 }
 
@@ -288,8 +299,15 @@ bool HorizonsAI::developTowns()
 	if(townOutlook() == settledTowns)
 		return false;
 	settledTowns.clear();
-	strategy.saveForHall(horizons::hallReserve(*cb, ledger));
+	const int reserve = horizons::hallReserve(*cb, ledger);
+	auto goal = horizons::dwellingGoal(*cb, ledger, reserve);
+	if(goal && (!ledger.goal || ledger.goal->town != goal->town || ledger.goal->dwelling != goal->dwelling))
+		logAi->debug("HorizonsAI town %d saves for dwelling %d: %d steps in %d days%s, holding %s", goal->town->id.getNum(), goal->dwelling.getNum(),
+			static_cast<int>(goal->steps.size()), goal->days, goal->urgent ? " at the latest" : "", goal->held.toString());
+	ledger.goal = std::move(goal);
+	strategy.saveForHall(reserve + (ledger.goal ? ledger.goal->held[GameResID::GOLD] : 0));
 	horizons::TownNeeds needs;
+	needs.troopsFirst = strategy.match() && strategy.match()->troopsFirst();
 	for(const auto & [town, invasion] : strategy.threats().invasions())
 		needs.besieged.insert(town);
 	const auto towns = cb->getTownsInfo();
@@ -303,17 +321,30 @@ bool HorizonsAI::developTowns()
 		if(const auto * visitor = town->getVisitingHero(); visitor && !strategy.commands(*visitor))
 			needs.escorts.emplace(visitor->id, strategy.troopRoom(*cb, *visitor));
 	if(horizons::developTowns(*cb, townAttempts, spending(), needs, ledger) || shareArtifacts()
-		|| horizons::sendCaravan(*cb, strategy, townAttempts, spending() == horizons::Spending::GROWTH ? horizons::hallReserve(*cb, ledger) : 0))
+		|| horizons::sendCaravan(*cb, strategy, townAttempts, spending() == horizons::Spending::GROWTH ? reserve : 0))
 		return true;
 	settledTowns = townOutlook();
+	return false;
+}
+
+bool HorizonsAI::developTownsOnly()
+{
+	samePaths = true; // Until the command's effects say otherwise.
+	if(developTowns())
+		return true;
+	samePaths = false;
 	return false;
 }
 
 bool HorizonsAI::shareArtifacts()
 {
 	for(const auto * hero : cb->getHeroesInfo())
-		if(!hero->artifactsInBackpack.empty() && townAttempts.emplace(hero->id, -9).second && horizons::equip(*cb, *hero, nullptr))
+	{
+		// Once a day for each number of items: a hero looks again after a find.
+		const int items = static_cast<int>(hero->artifactsWorn.size() + hero->artifactsInBackpack.size());
+		if(townAttempts.emplace(hero->id, -10 - items).second && horizons::equip(*cb, *hero, nullptr))
 			return true;
+	}
 	for(const auto * town : cb->getTownsInfo())
 	{
 		const auto * guest = town->getVisitingHero();
@@ -335,7 +366,10 @@ void HorizonsAI::advance()
 	submittingAdventure = this;
 	const auto reset = vstd::makeScopeGuard([&](){ submittingAdventure = nullptr; submitting = false; });
 	reconcileMove();
-	strategy.forgetRoutes();
+	if(std::exchange(samePaths, false))
+		strategy.recheckRoutes(*cb);
+	else
+		strategy.forgetRoutes();
 	if(cb->getPlayerStatus(playerID) != EPlayerStatus::INGAME)
 	{
 		playing = false;
@@ -354,7 +388,13 @@ void HorizonsAI::advance()
 	if(++actions <= maximumActions)
 	{
 		reviewStrategy();
-		if(developTowns())
+		if(std::exchange(exitsDue, false))
+		{
+			horizons::reportExits(*cb, strategy, "start");
+			if(const auto * match = strategy.match())
+				match->report(*cb, strategy);
+		}
+		if(developTownsOnly())
 			return;
 		if(!skipGovernors)
 		{
@@ -371,7 +411,7 @@ void HorizonsAI::advance()
 		if(!powerFirst && strategy.shortOfPower() && everyoneIdle())
 		{
 			powerFirst = true;
-			if(developTowns())
+			if(developTownsOnly())
 			{
 				resting.clear();
 				return;
@@ -381,6 +421,7 @@ void HorizonsAI::advance()
 	if(landTraveler())
 		return;
 	reportIdleHeroes();
+	horizons::reportExits(*cb, strategy, "end");
 	horizons::reportKingdom(*cb, "end");
 	ending = true;
 	sent.reset();
@@ -445,6 +486,13 @@ void HorizonsAI::dispatch(const CGHeroInstance & hero)
 {
 	origin = hero.visitablePos();
 	movingHero = hero.id;
+	if(const auto army = route->uncounted)
+	{
+		// The number decides whether the fight is still wanted. No step was made, so the objective stays open.
+		route.reset();
+		cb->inspectNeutralArmy(*army);
+		return;
+	}
 	std::vector<int3> path;
 	for(const auto & tile : route->steps)
 		path.push_back(hero.convertFromVisitablePos(tile));

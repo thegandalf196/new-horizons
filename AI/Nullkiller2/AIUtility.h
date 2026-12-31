@@ -211,6 +211,8 @@ bool compareHeroStrength(const CGHeroInstance * h1, const CGHeroInstance * h2);
 bool compareArmyStrength(const CArmedInstance * a1, const CArmedInstance * a2);
 int64_t getArtifactScoreForHero(const CGHeroInstance * hero, const CArtifactInstance * artifact);
 int64_t getPotentialArtifactScore(const CArtifact * art);
+/// Movement a straight step on plain ground costs this hero, on the scale the hero uses.
+int straightStepCost(const CGHeroInstance & hero);
 bool townHasFreeTavern(const CGTownInstance * town);
 
 uint64_t getHeroArmyStrengthWithCommander(const CGHeroInstance * hero, const CCreatureSet * heroArmy, int fortLevel = 0);

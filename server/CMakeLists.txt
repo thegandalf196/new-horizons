@@ -1,6 +1,7 @@
 set(vcmiservercommon_SRCS
 		CommandArmyAdmission.cpp
 		HardLeadershipGate.cpp
+		HeroOutfitCommands.cpp
 		StackPrimitives.cpp
 		HardLeadershipTransfers.cpp
 		LegacyArmyJoin.cpp
@@ -76,8 +77,6 @@ set(vcmiservercommon_SRCS
 	battles/BattleInfernoRewards.h
 	battles/StrongholdVictoryRewards.cpp
 	battles/StrongholdVictoryRewards.h
-	battles/ConfluxVictoryRewards.cpp
-	battles/ConfluxVictoryRewards.h
 	battles/BattleRampartSpecialtyCasts.h
 	battles/BattleInfernoSpecialtyCasts.h
 	battles/BattleDungeonRewards.h
@@ -88,6 +87,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleBroodArrival.h
 	battles/BattleLivingStone.h
 	battles/BattleResultCreatureState.h
+	battles/WinnerArmy.h
 	battles/BattleAcademySpecialties.h
 	battles/BattlePrimaryAttackCasting.cpp
 	battles/BattleStunActivation.cpp
@@ -105,6 +105,7 @@ set(vcmiservercommon_SRCS
 	battles/BattleOpportunityAttack.cpp
 	battles/NewHorizonsParalyzingGaze.cpp
 	battles/NewHorizonsAerialSupremacy.cpp
+		battles/BattleEnchantedAttack.cpp
 		battles/DefiantDenial.cpp
 		battles/NoQuarterAftermath.cpp
 		battles/NewHorizonsLivingInferno.cpp
@@ -140,6 +141,8 @@ set(vcmiservercommon_SRCS
 		processors/PlayerMessageProcessor.cpp
 		processors/PlayerMessageLeadershipCheat.cpp
 		processors/TurnOrderProcessor.cpp
+		processors/TournamentProcessor.cpp
+		processors/TournamentReturn.cpp
 
 		CGameHandler.cpp
 		SpellLearningRewards.cpp
@@ -174,6 +177,7 @@ set(vcmiservercommon_SRCS
 		TownSpecializationVisit.cpp
 		TownSpecializationVisit.h
 		GovernorExpansionService.h
+		ItemVisits.h
 		GovernorFactionService.h
 		TownSpellTeaching.cpp
 		HeroChoiceProgression.cpp
@@ -192,9 +196,18 @@ set(vcmiservercommon_SRCS
 	LobbyExtraOptions.cpp
 		TurnTimerHandler.cpp
 		TurnStartVisitScheduler.cpp
+	battles/ItemRoundEffects.cpp
+	battles/BattleRoundEntangle.cpp
+	battles/ItemOpenings.cpp
+	battles/ItemVictoryRewards.cpp
+		ItemVisits.cpp
+	battles/ItemFallenEnemies.cpp
+		LentPerkChoice.cpp
+		processors/WeeklyDeliveryReport.cpp
 )
 
 set(vcmiservercommon_HEADERS
+		processors/WeeklyDeliveryReport.h
 		CommandArmyAdmission.h
 		HardLeadershipGate.h
 		StdInc.h
@@ -226,6 +239,7 @@ set(vcmiservercommon_HEADERS
 	battles/BattleRangedFollowup.h
 	battles/BattleBallistaPerks.h
 	battles/NewHorizonsParalyzingGaze.h
+		battles/BattleEnchantedAttack.h
 		battles/DefiantDenial.h
 		battles/NoQuarterAftermath.h
 		battles/NewHorizonsLivingInferno.h
@@ -234,6 +248,11 @@ set(vcmiservercommon_HEADERS
 		battles/BattleProcessor.h
 		battles/BattleWisdomRecovery.h
 	battles/BattleResultProcessor.h
+	battles/ItemRoundEffects.h
+	battles/BattleRoundEntangle.h
+	battles/ItemFallenEnemies.h
+	battles/ItemOpenings.h
+	battles/ItemVictoryRewards.h
 		battles/NewHorizonsRaisedArmy.h
 		battles/NewHorizonsWellspringRecovery.h
 
@@ -252,6 +271,8 @@ set(vcmiservercommon_HEADERS
 		processors/NewTurnProcessor.h
 		processors/PlayerMessageProcessor.h
 		processors/TurnOrderProcessor.h
+		processors/TournamentProcessor.h
+		processors/TournamentReturn.h
 
 		CGameHandler.h
 		NewHorizonsScholar.h

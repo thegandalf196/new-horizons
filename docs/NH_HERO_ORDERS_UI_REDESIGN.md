@@ -20,7 +20,7 @@ paint labels into a generated screenshot or expose fictitious editable operation
 ## Actual integration surfaces
 
 Inspect `client/windows/CHeroWindow.cpp`,
-`client/windows/HeroGrowthWindow.cpp`, `client/battle/BattleWindow.cpp` and
+`client/windows/HeroClassOddsWindow.cpp`, `client/battle/BattleWindow.cpp` and
 `client/battle/BattleHeroActionWindow.cpp` before changing routing.
 These are source entry points, not a claim that the entire redesign is finished.
 Separate spellbook and Orders admission deliberately; replacing an image alone

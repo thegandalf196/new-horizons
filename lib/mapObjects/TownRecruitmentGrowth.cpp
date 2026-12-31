@@ -74,6 +74,21 @@ void addSettlementGrowth(GrowthInfo & growth, const CGTownInstance & town, int l
 		specialty && specialty->weeklyGrowth > 0 && vstd::contains(town.getTown()->creatures.at(level), specialty->creature))
 		growth.entries.emplace_back(specialty->weeklyGrowth, "\n" + newHorizonsTowns::specialization(town)->name + " +" + std::to_string(specialty->weeklyGrowth));
 }
+
+/// The strongest growth bonus for this creature among the heroes of the player.
+std::shared_ptr<const Bonus> heroCreatureGrowth(const PlayerState & player, CreatureID creature)
+{
+	std::shared_ptr<const Bonus> result;
+	for(const auto * hero : player.getHeroes())
+		if(hero && hero->hasBonusOfType(BonusType::CREATURE_WEEKLY_GROWTH))
+		{
+			const auto rows = hero->getBonuses(Selector::typeSubtype(BonusType::CREATURE_WEEKLY_GROWTH, BonusSubtypeID(creature)));
+			for(const auto & row : *rows)
+				if(row->val > (result ? result->val : 0))
+					result = row;
+		}
+	return result;
+}
 }
 
 GrowthInfo CGTownInstance::getGrowthInfo(int level) const
@@ -140,6 +155,11 @@ GrowthInfo CGTownInstance::getGrowthInfo(int level) const
 		ret.entries.emplace_back(LIBRARY->generaltexth->allTexts[591], dwellingBonus); // \nExternal dwellings %+d
 
 	addSettlementGrowth(ret, *this, level, creature->getId());
+
+	if(const auto * player = tempOwner.isValidPlayer() ? cb->getPlayerState(tempOwner, false) : nullptr)
+		if(const auto bonus = heroCreatureGrowth(*player, creature->getId()))
+			if(const int added = (ret.totalGrowth() * bonus->val + 99) / 100) // Up, or the final scale of all growth would swallow it.
+				ret.entries.emplace_back(added, "\n" + bonus->description.toString(LIBRARY->generaltexth.get()) + " +" + std::to_string(added));
 
 	if(hasBuilt(BuildingID::GRAIL)) //grail - +50% to ALL (so far added) growth
 		ret.entries.emplace_back(subID, BuildingID::GRAIL, ret.totalGrowth() / 2);

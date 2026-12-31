@@ -11,29 +11,6 @@
 #include "../spells/CSpell.h"
 #include <type_traits>
 
-namespace
-{
-bool orderUnitsAdjacent(const battle::Unit * first, const battle::Unit * second)
-{
-	if(!first || !second)
-		return false;
-	for(const auto & firstHex : first->getHexes())
-	{
-		if(!firstHex.isValid())
-			continue;
-		for(const auto & secondHex : second->getHexes())
-			if(secondHex.isValid() && BattleHex::getDistance(firstHex, secondHex) == 1)
-				return true;
-	}
-	return false;
-}
-}
-
-bool battle::protectOrderIsSeparated(const Unit * protector, const Unit * ward)
-{
-	return !protector || !ward || !protector->alive() || !ward->alive() || !orderUnitsAdjacent(protector, ward);
-}
-
 void battle::clearReducedActivationForUnit(ReducedExtraActivationState & state, uint32_t id)
 {
 	static_assert(std::is_nothrow_copy_assignable_v<ReducedExtraActivationState>);

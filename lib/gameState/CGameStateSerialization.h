@@ -10,6 +10,7 @@
 #pragma once
 
 #include "CGameState.h"
+#include "../serializer/WorldWriteChecks.h"
 
 template <typename Handler>
 inline void CGameState::serialize(Handler &h)
@@ -18,6 +19,10 @@ inline void CGameState::serialize(Handler &h)
 	nhLoadProfile::Scope measured(h.saving ? nhLoadProfile::Metric::WorldWrite : nhLoadProfile::Metric::WorldRead);
 	validateWorldWriteCompatibility(h);
 	validateWorldTownWriteCompatibility(h);
+	// From here on the map need not repeat the checks the world just ran on it.
+	std::optional<WorldWriteScope<Handler>> checkedWorld;
+	if(h.saving)
+		checkedWorld.emplace(h, map.get());
 	h & scenarioOps;
 	std::optional<nativeRules::CapturedRuleWireScope<Handler>> rulesScope;
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_SHARED_CAPTURED_RULES))
@@ -69,6 +74,18 @@ void CGameState::serializeWorldOptions(Handler & h)
 	if(!h.saving)
 		leadershipMode = leadershipModes::fromWire(leadershipWire);
 	h & daysMarchEnabled;
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMEMBERED_OBJECTS))
+		h & fogOfWarEnabled;
+	else if(h.saving && fogOfWarEnabled)
+		throw std::runtime_error("Cannot write the New Horizons Fog of War rule to an older format");
+	else if(!h.saving)
+		fogOfWarEnabled = false;
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOURNAMENT))
+		h & tournamentMatch;
+	else if(h.saving && tournamentMatch)
+		throw std::runtime_error("Cannot write a New Horizons Tournament to an older format");
+	else if(!h.saving)
+		tournamentMatch.reset();
 	if(h.hasFeature(Handler::Version::NEW_HORIZONS_ASTROLOGY_PREVIEW))
 		h & nextAstrologyWeek;
 	else if(h.saving && nextAstrologyWeek.known())
@@ -100,6 +117,12 @@ void CGameState::serializeWorldMapAndReplay(Handler & h)
 		h & nextBattleID;
 		h & replayLog;
 	}
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_REMEMBERED_OBJECTS))
+		h & rememberedObjects;
+	if(h.hasFeature(Handler::Version::NEW_HORIZONS_HERO_SIGHTINGS))
+		h & heroSightings;
+	else if(!h.saving)
+		heroSightings = {};
 }
 
 template <typename Handler>
@@ -107,19 +130,12 @@ void CGameState::serializeWorldCommandRules(Handler & h)
 {
 	if(h.hasFeature(Handler::Version::HERO_COMMANDS))
 	{
-		if(h.saving)
-			heroCommands::validateRevisedRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
 		h & heroCommandRules;
 		if(!h.saving)
 		{
-			heroCommands::validateRevisedRulesSerialization(heroCommandRules,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_REVISED_ORDERS));
 			newHorizonsCommand::validateRulesSerialization(heroCommandRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		heroCommands::validateRules(heroCommandRules);
 			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
@@ -241,8 +257,6 @@ void CGameState::serializeWorldCapabilitiesAndMasteries(Handler & h)
 			nativeRules::CapturedRuleRef<nativeRules::CapturedRuleKind::WorldCapability> candidate;
 			h & candidate;
 			newHorizonsHeroes::validateArmyCommandSerialization(candidate);
-			newHorizonsHeroes::validateArtifactManaRegenerationSerialization(candidate,
-				h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 			newHorizonsHeroes::validateGlyphsOfFearSerialization(candidate,
 				h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 			newHorizonsHeroes::validateCapabilityRules(candidate, false);

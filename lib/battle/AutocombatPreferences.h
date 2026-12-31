@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Unit.h"
+#include "../DifficultyChoices.h"
 
 struct AutocombatPreferences
 {
@@ -25,6 +26,8 @@ struct AutocombatPreferences
 	bool enableCatapultUsage = true;
 	bool enableBallistaUsage = true;
 	bool enableFirstAidTentUsage = true;
+	/// How well a computer player fights. Wandering creatures and a human's automatic combat keep the default, full ability.
+	EComputerPlay play = difficultyChoices::DEFAULT_PLAY;
 
 	/// Delegation policy only; does not grant eligibility for a manually controlled turn.
 	bool controlsUnit(const battle::Unit & unit, Mode mode) const

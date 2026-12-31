@@ -42,7 +42,7 @@ enum class BlowGate : uint8_t
 enum class Preempt : uint8_t
 {
 	NONE,
-	BRACE, ///< the Brace Order: not a retaliation, at full damage
+	BRACE, ///< the Stand Ready Order: not a retaliation, at the Order's damage
 	BATTLECRAFT ///< Battlecraft's Pre-emptive Strike: once a round for a Defending stack
 };
 
@@ -75,9 +75,7 @@ struct Blow
 	bool defiant = false;
 	/// An answer the attacker's Fearless Advance may prevent: one chance roll.
 	bool fearless = false;
-	/// Protect redirected this blow from `ward` to its protector, the victim; once the protector
-	/// is gone the blow strikes the ward.
-	uint32_t ward = 0;
+	int enchantedPercent = 0; ///< what an enchanted attack adds to it (`enchant`)
 	int cleavePercent = 0; ///< Cleave's blow on an enemy beside one the blow before destroyed
 	int pathStep = -1; ///< OVERWATCH: the pause of `Leg::path` at which the shot strikes the mover
 
@@ -342,6 +340,8 @@ DLL_LINKAGE Engagement rangedEngagement(const CBattleInfoCallback & battle, cons
 /// A Skirmisher's move to `leg.from` and its volley from there, at the perk's damage.
 DLL_LINKAGE Engagement skirmishEngagement(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
 	const Leg & leg);
+/// The attack is enchanted: every blow of the attacker's own adds `percent`, no answer does.
+DLL_LINKAGE void enchant(Engagement & engagement, int percent);
 /// The only conversion from a blow to the facts its damage is calculated from.
 DLL_LINKAGE BattleAttackInfo blowInfo(const Blow & blow, const Unit & actor, const Unit & victim);
 /// Plays the blows on copies of the engagement's two units; the battle is not changed.
@@ -367,7 +367,8 @@ DLL_LINKAGE Forecast estimateMelee(const CBattleInfoCallback & battle, const Bat
 	BattleHex aim = BattleHex::INVALID);
 /// A volley forecast: the engagement's envelope when it is described, otherwise one shot's
 /// estimate repeated for every shot the shooter has, up to what the target has left.
-DLL_LINKAGE Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target);
+DLL_LINKAGE Forecast estimateVolley(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
+	int enchantedPercent = 0);
 /// What an attack not described yet deals beside its target, as it was estimated before
 /// descriptions: one blow of `hit`'s attacker on each further unit its area strikes at `aim`.
 DLL_LINKAGE std::vector<SharedRange> estimateShares(const CBattleInfoCallback & battle, const BattleAttackInfo & hit,
@@ -376,7 +377,7 @@ DLL_LINKAGE std::vector<SharedRange> estimateShares(const CBattleInfoCallback & 
 /// A Skirmisher forecast: the engagement's envelope when it is described, otherwise one shot's
 /// estimate from `leg.from` repeated for every shot.
 DLL_LINKAGE Forecast estimateSkirmish(const CBattleInfoCallback & battle, const Unit & shooter, const Unit & target,
-	const Leg & leg);
+	const Leg & leg, int enchantedPercent = 0);
 }
 
 VCMI_LIB_NAMESPACE_END

@@ -149,7 +149,7 @@ HeroChoiceQueue HeroChoiceQueue::fromJson(const JsonNode & node)
 	if(choice.isNull())
 		return result;
 	HeroChoice current;
-	current.kind = static_cast<HeroChoiceKind>(integer(choice["kind"], 0, static_cast<int>(HeroChoiceKind::COMMANDER)));
+	current.kind = static_cast<HeroChoiceKind>(integer(choice["kind"], 0, static_cast<int>(HeroChoiceKind::CHAMPION_CLASS)));
 	current.gained = levelFromJson(choice["gained"]);
 	for(const auto & skill : choice["skills"].Vector())
 		current.skills.push_back(skillFromJson(skill));

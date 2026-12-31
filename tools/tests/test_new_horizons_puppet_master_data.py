@@ -21,7 +21,7 @@ class PuppetMasterDataTest(unittest.TestCase):
         self.assertEqual(spell["school"], {"new-horizons:chaos": True})
         self.assertEqual(spell["level"], 4)
         self.assertEqual(spell["targetType"], "CREATURE")
-        self.assertEqual(spell["levels"]["base"]["cost"], 16)
+        self.assertEqual(spell["levels"]["base"]["cost"], 8)
         self.assertEqual(spell["levels"]["base"]["range"], "0")
         self.assertTrue(spell["levels"]["base"]["targetModifier"]["smart"])
         self.assertEqual(spell["levels"]["base"]["battleEffects"]["control"]["type"],
@@ -29,7 +29,7 @@ class PuppetMasterDataTest(unittest.TestCase):
         for rank in ("none", "basic", "advanced", "expert"):
             self.assertEqual(spell["levels"][rank], {})
         self.assertEqual(self.rules["spells"]["new-horizons:puppetMaster"], {
-            "schools": ["new-horizons:chaos"], "level": 4, "costs": [16] * 4,
+            "schools": ["new-horizons:chaos"], "level": 4, "costs": [8] * 4,
         })
 
     def test_lucidity_is_internal_and_only_explicit_control_spells_are_tagged(self):

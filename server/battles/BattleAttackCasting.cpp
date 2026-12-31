@@ -40,11 +40,11 @@ bool rollSpellAfterAttack(CGameHandler & gameHandler, BattleProcessor & owner, c
 			if(obeliskChanceBP % 100 == 0)
 				return gameHandler.randomizer->rollCombatAbility(ownerArmy,
 					gameHandler.randomizer->prepareFavorableCreatureAbilityChance(attacker, obeliskChanceBP / 100));
-			return gameHandler.getRandomGenerator().nextInt(0, 9999) < obeliskChanceBP;
+			return gameHandler.getRandomGenerator().nextInt(0, 9999) < attacker.raisedAbilityChance(obeliskChanceBP);
 		};
 		return spell.isNegative() && hostileTarget
 			? owner.resolveAdverseCombatRoll(battle.getBattle()->getBattleID(), defenderSide,
-				obeliskChanceBP > 0 && obeliskChanceBP < 10000, true, drawGaze)
+				obeliskChanceBP > 0 && attacker.raisedAbilityChance(obeliskChanceBP) < 10000, true, drawGaze)
 			: drawGaze();
 	}
 	if(spell.isNegative() && hostileTarget)

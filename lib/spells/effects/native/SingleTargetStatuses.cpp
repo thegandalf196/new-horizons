@@ -27,7 +27,7 @@ class SingleStatus final : public UnitEffect
 	}
 	bool enemy(const Mechanics * mechanics, const battle::Unit * unit) const
 	{
-		return unit && unit->alive() && unit->isValidTarget(false) && unit->unitSide() != mechanics->getCasterSide();
+		return unit && unit->alive() && unit->isValidTarget(false) && unit->unitSide() != mechanics->getEffectCasterSide();
 	}
 	bool recipient(const Mechanics * mechanics, const battle::Unit * unit) const
 	{
@@ -51,9 +51,11 @@ public:
 	{
 		return enabled(mechanics) && target.size() == 1 && recipient(mechanics, target.front().unitValue) ? true : status::reject(mechanics, &problem);
 	}
-	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target &) const override
+	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target & target) const override
 	{
-		return enabled(mechanics) && aim.size() == 1 && aim.front().unitValue ? aim : Target{};
+		if(!enabled(mechanics) || aim.size() != 1) return {};
+		auto result = transformByRange(mechanics, aim, target);
+		return result.size() == 1 && recipient(mechanics, result.front().unitValue) ? result : Target{};
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{
@@ -87,7 +89,7 @@ void SingleStatus::applyDoom(const nativeEvents::Context & context, const Mechan
 	};
 	add("GENERAL_ATTACK_REDUCTION", penalty, "ADDITIVE_VALUE");
 	add("STACKS_SPEED", -penalty, "PERCENT_TO_ALL");
-	if(!unit.getBonusesOfType(BonusType::STACKS_INITIATIVE_BASE)->empty()) add("STACKS_INITIATIVE", -penalty, "ADDITIVE_VALUE");
+	add("STACKS_INITIATIVE", -penalty, "ADDITIVE_VALUE");
 	add("MORALE", -3, "ADDITIVE_VALUE");
 	if(context.server.describeChanges())
 	{

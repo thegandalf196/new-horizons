@@ -50,31 +50,32 @@ ForecastEngagement::Forecast battleForecastCache::melee(const CPlayerBattleCallb
 	key.insert(key.end(), {hit.attacker->unitId(), hit.defender->unitId(), hit.attackerPos.toInt(), hit.defenderPos.toInt(),
 		aim.toInt(), hit.chargeDistance, hit.voluntaryTravelDistance, hit.defenderVoluntaryTravelDistance,
 		hit.voluntaryFlightDistance, hit.sampledBaseDamage, hit.shooting, hit.physicalDamage, hit.magicShot,
-		hit.ordinaryAttackIndex, hit.dreadCavalryDamagePercent, hit.archeryRangedDamageMultiplierPercent});
+		hit.ordinaryAttackIndex, hit.dreadCavalryDamagePercent, hit.archeryRangedDamageMultiplierPercent,
+		hit.enchantedDamagePercent});
 	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateMelee(battle, hit, aim); });
 }
 
 ForecastEngagement::Forecast battleForecastCache::volley(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
-	const battle::Unit & target)
+	const battle::Unit & target, int enchantedPercent)
 {
 	static RememberedForecast slot;
 	auto key = forecastKeyFor(battle);
-	key.insert(key.end(), {shooter.unitId(), target.unitId()});
-	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateVolley(battle, shooter, target); });
+	key.insert(key.end(), {shooter.unitId(), target.unitId(), enchantedPercent});
+	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateVolley(battle, shooter, target, enchantedPercent); });
 }
 
 ForecastEngagement::Forecast battleForecastCache::skirmish(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
-	const battle::Unit & target, const ForecastEngagement::Leg & leg)
+	const battle::Unit & target, const ForecastEngagement::Leg & leg, int enchantedPercent)
 {
 	static RememberedForecast slot;
 	auto key = forecastKeyFor(battle);
-	key.insert(key.end(), {shooter.unitId(), target.unitId(), leg.from.toInt(), leg.distance, leg.voluntaryFlight,
+	key.insert(key.end(), {shooter.unitId(), target.unitId(), enchantedPercent, leg.from.toInt(), leg.distance, leg.voluntaryFlight,
 		leg.aim.toInt(), leg.returns, static_cast<int64_t>(leg.path.size()), static_cast<int64_t>(leg.hazards.size())});
 	for(const auto & hex : leg.path)
 		key.push_back(hex.toInt());
 	for(const auto & hazard : leg.hazards)
 		key.insert(key.end(), {hazard.obstacle, hazard.step, hazard.stops ? 1 : 0});
-	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateSkirmish(battle, shooter, target, leg); });
+	return rememberedForecast(slot, std::move(key), [&] { return ForecastEngagement::estimateSkirmish(battle, shooter, target, leg, enchantedPercent); });
 }
 
 int64_t battleForecastCache::computed()

@@ -88,7 +88,7 @@ protected:
 		attackerSideHero->setSecSkillLevel(SecondarySkill(decodedWarcasting), MasteryLevel::BASIC,
 			ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 
@@ -141,7 +141,7 @@ protected:
 
 	void issueOrderThenAdvanceRound()
 	{
-		ASSERT_TRUE(issue(HeroCommand::CHARGE));
+		ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 		advanceRound(); // A new round restores the shared ordinary Hero action.
 	}
 
@@ -258,7 +258,7 @@ TEST_F(WarcastingScriptSpellTest, CurrentRosterRejectsInscribedRetiredSacrificeW
 
 TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 {
-	constexpr int32_t spellPower = 43;
+	constexpr int32_t spellPower = 40;
 	prepare(spellPower, 1000);
 	const auto spell = phantomArmySpell();
 	ASSERT_EQ(attackerSideHero->getEffectPower(spell.toSpell()), spellPower);
@@ -267,7 +267,7 @@ TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 	// Under the Resistance rules a Phantom has double Integrity.
 	const auto expectedIntegrity = sourceHealth * basisPoints / 10000 * resistance::summonHealthFactor(battle()->getMagicRules());
 	ASSERT_EQ(sourceHealth, 10000);
-	ASSERT_EQ(basisPoints, 2645);
+	ASSERT_EQ(basisPoints, 2600);
 	issueOrderThenAdvanceRound();
 	ASSERT_TRUE(castAtUnit(spell, attacker));
 
@@ -282,13 +282,13 @@ TEST_F(WarcastingScriptSpellTest, PhantomArmyUsesPowerInItsIntegrityCoefficient)
 
 TEST_F(WarcastingScriptSpellTest, TransfigureMatterScalesItsPowerPoolButNotItsFixedTerms)
 {
-	constexpr int32_t spellPower = 41;
+	constexpr int32_t spellPower = 40;
 	prepare(spellPower);
 	const auto obstacle = addPhysicalObstacle(20, BattleHex(8, 5));
 	const auto footprint = static_cast<int64_t>(obstacle->getAffectedTiles().size());
 	ASSERT_GT(footprint, 1);
-	const auto expectedHealth = 80 + 2LL * spellPower + 50 * footprint;
-	ASSERT_EQ(expectedHealth, 162 + 50 * footprint);
+	const auto expectedHealth = 40 + 1LL * spellPower + 25 * footprint;
+	ASSERT_EQ(expectedHealth, 80 + 25 * footprint);
 	issueOrderThenAdvanceRound();
 	ASSERT_TRUE(castAtHex(transfigureMatterSpell(), obstacle->pos));
 

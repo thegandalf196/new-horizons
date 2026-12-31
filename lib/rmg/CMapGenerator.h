@@ -62,7 +62,12 @@ public:
 	
 	const CMapGenOptions& getMapGenOptions() const;
 	
+	/// A map with sealed lands is generated again when it fails its check, up to SEALED_LANDS_ATTEMPTS times.
+	/// Throws rmgException when no usable map came out.
 	std::unique_ptr<CMap> generate();
+	static constexpr int SEALED_LANDS_ATTEMPTS = 20;
+	/// How many maps the last generate() built.
+	int getAttempts() const { return attempts; }
 
 	/// Next unused two-way monolith subtype. Thread-safe; called from the parallel connection-placement phase.
 	int getNextMonlithIndex();
@@ -93,6 +98,8 @@ private:
 	std::optional<bool> governorsRequest;
 	std::unique_ptr<vstd::RNG> rand;
 	int randomSeed;
+	int attempts = 0;
+	IGameInfoCallback * callback;
 	CMapGenOptions& mapGenOptions;
 	Config config;
 	std::unique_ptr<RmgMap> map;
@@ -124,4 +131,9 @@ private:
 	void addHeaderInfo();
 	void genZones();
 	void fillZones();
+	/// Forgets everything of a refused map except the options, which are final.
+	void startOver();
+	std::unique_ptr<CMap> generateOnce();
+	/// Closes the border between the lands and checks the finished map. Throws rmgException on a fault.
+	void sealLands();
 };

@@ -43,7 +43,7 @@ protected:
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(attackerSideHero->manaLimit(), 20);
 		ASSERT_NO_FATAL_FAILURE(emptyField());
 		ally = place(BattleSide::ATTACKER, "core:pikeman", BattleHex(1, 5), 100, 1000);

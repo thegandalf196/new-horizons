@@ -10,6 +10,7 @@
 #include "HistoricalOrderFixture.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/entities/hero/NewHorizonsAdditionalSpecialties.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -100,7 +101,7 @@ protected:
 		FAIL() << "Missing attacker in the loaded fixture map";
 	}
 
-	void prepare(bool selected = true, const char * hero = nullptr, int power = 50)
+	void prepare(bool selected = true, const char * hero = nullptr, int power = 60)
 	{
 		fixtureHero = hero;
 		startGame();
@@ -115,13 +116,13 @@ protected:
 			select(perkId, MasteryLevel::EXPERT);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		attackerSideHero->initializeSpellPoints(attackerSideHero->manaLimit(), 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		for(const auto key : {"new-horizons:holyArmor", "new-horizons:heavenlyGale", "core:cure"})
 			attackerSideHero->addSpellToSpellbook(SpellID(SpellID::decode(key)));
 		startBattle();
@@ -185,8 +186,8 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualSpellThenOrderCapturesOnlyFirstRecipi
 	prepare();
 	ASSERT_FALSE(newHorizonsDivineMandate::hasSharedPurposePerk(attackerSideHero));
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto order = current(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
+	const auto order = current(HeroCommand::HOLD_THE_LINE);
 	EXPECT_EQ(order.crownAndAltarRecipientUnitIds, std::vector<uint32_t>{friendly->unitId()});
 	EXPECT_FALSE(ward->hasBonus(CSelector(newHorizonsDivineMandate::isSharedPurposeMoraleBonus)));
 	EXPECT_FALSE(friendly->hasBonus(CSelector(newHorizonsDivineMandate::isSharedPurposeMoraleBonus)));
@@ -195,7 +196,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualSpellThenOrderCapturesOnlyFirstRecipi
 TEST_F(NewHorizonsCrownAndAltarTest, ActualOrderThenHolyArmorScalesPowerButPreservesFixedBase)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	const SpellID spell(SpellID::decode("new-horizons:holyArmor"));
 	spells::BattleCast query(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&query);
@@ -216,10 +217,9 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	const auto first = spell.toSpell()->battleMechanics(&firstQuery);
 	EXPECT_EQ(first->getCrownAndAltarBonusPercent(friendly), 0);
 	EXPECT_EQ(first->getGuardianSpiritHitPoints(friendly), 50
-		+ first->scaleSpellPowerComponentWithCoefficientBasisPoints(14, 1, first->getSpellPowerCoefficientBasisPoints()));
+		+ first->scaleSpellPowerComponentWithCoefficientBasisPoints(280, 1, first->getSpellPowerCoefficientBasisPoints()));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-			friendly->unitId(), ward->unitId())));
+		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FEINT, friendly->unitId())));
 	const auto allowance = battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, spell);
 	ASSERT_TRUE(allowance);
 	ASSERT_EQ(allowance->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
@@ -228,7 +228,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	const auto grant = std::find_if(grants.begin(), grants.end(), [&allowance](const auto & entry)
 		{ return entry.id == allowance->grantId; });
 	ASSERT_NE(grant, grants.end());
-	EXPECT_EQ(grant->divineMandateRecipients, (std::vector<uint32_t>{friendly->unitId(), ward->unitId()}));
+	EXPECT_EQ(grant->divineMandateRecipients, std::vector<uint32_t>{friendly->unitId()});
 	EXPECT_FALSE(vstd::contains(grant->divineMandateRecipients, shooter->unitId()));
 	spells::BattleCast secondQuery(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto second = spell.toSpell()->battleMechanics(&secondQuery);
@@ -237,10 +237,10 @@ TEST_F(NewHorizonsCrownAndAltarTest, GuardianSharedGetterPreservesRealCastleCrow
 	ASSERT_EQ(second->getSpellPowerCoefficientBasisPoints(), 15950);
 	EXPECT_EQ(second->getCrownAndAltarBonusPercent(shooter), 0);
 	EXPECT_EQ(attackerSideHero->getNonDamageSpellSpecialtyBonusPercent(spell), 0);
-	const auto expected = 50 + second->scaleRecipientSpellPowerComponent(14, 1, friendly);
+	const auto expected = 50 + second->scaleRecipientSpellPowerComponent(280, 1, friendly);
 	EXPECT_EQ(second->getGuardianSpiritHitPoints(friendly), expected);
 	EXPECT_EQ(second->getGuardianSpiritHitPoints(shooter), 50
-		+ second->scaleSpellPowerComponentWithCoefficientBasisPoints(14, 1, second->getSpellPowerCoefficientBasisPoints()));
+		+ second->scaleSpellPowerComponentWithCoefficientBasisPoints(280, 1, second->getSpellPowerCoefficientBasisPoints()));
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(cast("new-horizons:guardianSpirit", friendly));
 	EXPECT_EQ(friendly->guardianSpiritHitPoints, expected);
@@ -254,7 +254,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, RecipientAndSpecialtyArithmeticComposesBefo
 	prepare();
 	const SpellID spell(SpellID::decode("new-horizons:guardianSpirit"));
 	attackerSideHero->addSpellToSpellbook(spell);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	spells::BattleCast query(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&query);
 	ASSERT_EQ(mechanics->getCrownAndAltarBonusPercent(friendly), 20);
@@ -276,17 +276,16 @@ TEST_F(NewHorizonsCrownAndAltarTest, RecipientAndSpecialtyArithmeticComposesBefo
 	EXPECT_TRUE(observedPrematureFloorDifference);
 }
 
-TEST_F(NewHorizonsCrownAndAltarTest, ActualProtectThenArmySpellBoostsOnlyIntersectingRecipients)
+TEST_F(NewHorizonsCrownAndAltarTest, ActualFeintThenArmySpellBoostsOnlyIntersectingRecipients)
 {
 	prepare();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-			friendly->unitId(), ward->unitId())));
+		BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FEINT, friendly->unitId())));
 	const SpellID spell(SpellID::decode("new-horizons:heavenlyGale"));
 	spells::BattleCast query(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&query);
 	EXPECT_EQ(mechanics->getCrownAndAltarBonusPercent(friendly), 20);
-	EXPECT_EQ(mechanics->getCrownAndAltarBonusPercent(ward), 20);
+	EXPECT_EQ(mechanics->getCrownAndAltarBonusPercent(ward), 0);
 	EXPECT_EQ(mechanics->getCrownAndAltarBonusPercent(shooter), 0);
 	const auto expected = [&](const CStack * unit)
 	{
@@ -297,21 +296,21 @@ TEST_F(NewHorizonsCrownAndAltarTest, ActualProtectThenArmySpellBoostsOnlyInterse
 	ASSERT_GT(matched, unmatched);
 	ASSERT_TRUE(cast("new-horizons:heavenlyGale", friendly));
 	EXPECT_EQ(friendly->valOfBonuses(BonusType::HEAVENLY_GALE), matched);
-	EXPECT_EQ(ward->valOfBonuses(BonusType::HEAVENLY_GALE), matched);
+	EXPECT_EQ(ward->valOfBonuses(BonusType::HEAVENLY_GALE), unmatched);
 	EXPECT_EQ(shooter->valOfBonuses(BonusType::HEAVENLY_GALE), unmatched);
 }
 
 TEST_F(NewHorizonsCrownAndAltarTest, FirstActionIsNeverRetroactivelyStrengthened)
 {
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 100);
+	attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), 20);
 	ASSERT_TRUE(cast("new-horizons:holyArmor", friendly));
 	const int original = friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(friendly->valOfBonuses(BonusType::SPELL_DAMAGE_REDUCTION), original);
-	const auto state = current(HeroCommand::RIPOSTE);
-	const auto & formula = battle()->getHeroCommandRules()["commands"]["riposte"]["effects"]["retaliationDamagePercent"];
+	const auto state = current(HeroCommand::HOLD_THE_LINE);
+	const auto & formula = battle()->getHeroCommandRules()["commands"]["holdTheLine"]["percent"];
 	EXPECT_GT(heroCommands::coefficient(newHorizonsDivineMandate::crownOrderFormula(formula, true),
 		*attackerSideHero, state.divineMandateEfficiencyBonusPercent()),
 		heroCommands::coefficient(formula, *attackerSideHero,
@@ -322,15 +321,15 @@ TEST_F(NewHorizonsCrownAndAltarTest, UnsupportedRecipientAndUnselectedPerkDoNotG
 {
 	prepare(false);
 	castLight();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).crownAndAltarRecipientUnitIds.empty());
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
+	EXPECT_TRUE(current(HeroCommand::HOLD_THE_LINE).crownAndAltarRecipientUnitIds.empty());
 	EXPECT_FALSE(newHorizonsDivineMandate::hasCrownAndAltarPerk(attackerSideHero));
 }
 
 TEST_F(NewHorizonsCrownAndAltarTest, SecondActionFriendlyControllerAndPreparedCaptureStayIndependentOfPayment)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	const SpellID spell(SpellID::decode("new-horizons:holyArmor"));
 	spells::BattleCast query(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto mechanics = spell.toSpell()->battleMechanics(&query);
@@ -377,7 +376,7 @@ TEST(NewHorizonsCrownAndAltarProtocolTest, CapturedIntersectionRoundTripAndOldWr
 TEST_F(NewHorizonsCrownAndAltarTest, ActualCureKeepsFixedHealingAndBoostsOnlyCapturedPowerComponent)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	auto injured = friendly->acquireState();
 	int64_t injury = friendly->getMaxHealth() - 1;
 	injured->damage(injury);
@@ -418,7 +417,7 @@ TEST_F(NewHorizonsCrownAndAltarTest, RionCrownCurePreservesFixedSpecialtyAtZeroS
 	ASSERT_EQ(first->getEffectValue(), 50);
 	ASSERT_EQ(first->getRecipientEffectValue(friendly), 50);
 
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	spells::BattleCast secondQuery(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto second = spell.toSpell()->battleMechanics(&secondQuery);
 	ASSERT_EQ(second->getCrownAndAltarBonusPercent(friendly), 20);
@@ -452,7 +451,7 @@ TEST_P(NewHorizonsCureCrownControlsTest, PaidCureKeepsFixedPoolAndExistingSpecia
 {
 	const auto & [hero, rawPower, preOrderBudget, postOrderBudget, crownBudget] = GetParam();
 	ASSERT_NO_FATAL_FAILURE(prepare(true, hero, rawPower));
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), rawPower);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), rawPower / heroAttributes::RATING_PER_POINT);
 	ASSERT_EQ(newHorizonsHeroes::fieldPhysicianHealingPercent(attackerSideHero),
 		std::string(hero) == "core:rion" ? 100 : 0);
 	const SpellID spell(SpellID::CURE);
@@ -464,7 +463,7 @@ TEST_P(NewHorizonsCureCrownControlsTest, PaidCureKeepsFixedPoolAndExistingSpecia
 	ASSERT_EQ(ordinary->getEmpowerSpellBonusPercent(), 0);
 	EXPECT_EQ(ordinary->getEffectValue(), preOrderBudget);
 	EXPECT_EQ(ordinary->getRecipientEffectValue(friendly), preOrderBudget);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	spells::BattleCast crownQuery(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	const auto crown = spell.toSpell()->battleMechanics(&crownQuery);
 	ASSERT_EQ(crown->getCrownAndAltarBonusPercent(friendly), 20);
@@ -499,7 +498,7 @@ INSTANTIATE_TEST_SUITE_P(FixedSpecialtyAndOrdinaryControls, NewHorizonsCureCrown
 	// Crown then adds its independent1.2 SP multiplier before the same floor;
 	// Rion doubles the floored SP component and retains his separate fixed50.
 	// Tuple budgets: pre-Order / post-Order ordinary / post-Order Crown.
-	CureCrownControl{"core:rion", 1, 54, 54, 54},
-	CureCrownControl{"core:rion", 7, 80, 82, 90},
+	CureCrownControl{"core:rion", 0, 50, 50, 50},
+	CureCrownControl{"core:rion", 20, 136, 144, 164},
 	CureCrownControl{"core:orrin", 0, 25, 25, 25},
-	CureCrownControl{"core:orrin", 7, 40, 41, 45}));
+	CureCrownControl{"core:orrin", 20, 68, 72, 82}));

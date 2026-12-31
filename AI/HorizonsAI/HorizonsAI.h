@@ -37,9 +37,12 @@ class HorizonsAI final : public CAdventureAI
 	/// The player's goals. Worked out again when a battle, a capture or a hand-over changed what they rest on.
 	horizons::Strategy strategy;
 	bool strategyStale = true;
+	/// The last command was one for the towns, and nothing it did was reported to change where heroes can walk.
+	bool samePaths = false;
 	double reviewedTroops = 0; ///< the strongest army when the goals were last worked out
 	/// Every hero rests while a goal lacks power: the gold kept for halls buys troops today.
 	bool powerFirst = false;
+	bool exitsDue = false; ///< The report on where endangered heroes could go is still to be written this turn.
 	horizons::TownLedger ledger;
 	std::vector<int64_t> settledTowns; ///< the outlook with which the towns last found nothing to do
 	horizons::BattleRecord record;
@@ -67,6 +70,8 @@ class HorizonsAI final : public CAdventureAI
 	bool gatherForGoal(const CGHeroInstance & donor);
 	bool poolArmies();
 	bool handOver(const CGHeroInstance & donor, const CGHeroInstance & carrier);
+	/// Joiners that ask for Gold and have no room are fought, as the hero planned. The offer would stay open for ever.
+	bool refusesJoiners(const std::vector<Component> & components) const;
 	bool idle(const CGHeroInstance & hero) const;
 	bool everyoneIdle() const;
 	void reportIdleHeroes();
@@ -74,6 +79,8 @@ class HorizonsAI final : public CAdventureAI
 	/// What the towns' decisions rest on: treasury, garrisons and the heroes standing in them.
 	std::vector<int64_t> townOutlook() const;
 	bool developTowns();
+	/// The same, noting that a command for the towns leaves the heroes' routes as they are.
+	bool developTownsOnly();
 	/// Has a hero put on what it carries about, and what a hero in the same town can spare it.
 	bool shareArtifacts();
 	void dispatch(const CGHeroInstance & hero);
@@ -87,11 +94,13 @@ public:
 	void yourTurn(QueryID) override;
 	void heroChoicePending(const CGHeroInstance * hero) override;
 	void heroMoved(const TryMoveHero &, bool) override;
+	void invalidatePaths() override { samePaths = false; }
 	void requestSent(const CPackForServer *, int id) override;
 	void requestRealized(PackageApplied *) override;
 	void playerBlocked(int reason, bool start) override;
 	void battleEnded() override;
 	void activeStack(const BattleID &, const CStack *) override;
+	AutocombatPreferences battlePreferences() const override;
 	void battleStart(const BattleID &, const CCreatureSet *, const CCreatureSet *, int3, const CGHeroInstance *,
 		const CGHeroInstance *, BattleSide, bool) override;
 	void battleEnd(const BattleID &, const BattleResult *, QueryID) override;
@@ -103,6 +112,7 @@ public:
 		const newHorizonsHeroes::FourOfferProgressionOffer &, QueryID, bool, QueryID, int) override;
 	void heroGotMastery(const newHorizonsHeroes::MasteryOffer &, QueryID) override;
 	void heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhancementOffer &, QueryID) override;
+	void heroGotChampionClass(const CGHeroInstance * hero, QueryID id) override;
 	void commanderGotLevel(const CCommanderInstance *, std::vector<ui32>, QueryID id) override { reply(id,0); }
 	void showBlockingDialog(const std::string &,const std::vector<Component> &,QueryID,int,bool,bool,bool) override;
 	void showGarrisonDialog(const CArmedInstance *,const CGHeroInstance *,bool,QueryID id,const MetaString &) override { reply(id,0); }

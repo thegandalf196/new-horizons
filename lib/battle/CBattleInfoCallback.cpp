@@ -31,13 +31,15 @@
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
 #include "MetamagicDoubleCast.h"
 #include "CBattleInfoCallback.h"
+#include "../entities/hero/FightingTroops.h"
 #include "NewHorizonsDemonicGating.h"
 #include "BattleActivationPredicate.h"
+#include "CreatureWishes.h"
 #include "CurrentFireBasis.h"
 #include "NewHorizonsParalyzingGaze.h"
 #include "../spells/IncomingMagicalDamage.h"
 #include "HeroCommandAdjacency.h"
-#include "HeroCommandRoyalStandard.h"
+#include "HeroOrderEffects.h"
 #include "DamageCalculationTiming.h"
 #include "DamagePayloadPreparation.h"
 #include "CPlayerBattleCallback.h"
@@ -77,6 +79,7 @@
 #include "../spells/NewHorizonsFireWall.h"
 #include "../spells/NewHorizonsSorcery.h"
 #include "../spells/ISpellMechanics.h"
+#include "../spells/ItemSpellRules.h"
 #include "../spells/Problem.h"
 #include "../spells/CSpell.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -102,9 +105,8 @@ bool admitsBerserkTarget(const CBattleInfoCallback & callback, const battle::Uni
 		&& !(newHorizonsForestAmbush::protectsFromMelee(u) && callback.battleMatchOwner(berserker, u));
 }
 
-/// Order targeting is based on occupied hexes, not a unit's primary position.
-/// This matters for double-wide stacks: their rear hex may be the one actually
-/// touching the ward or presenting a flank.
+/// The sides of `defender` that `attacker` touches, by occupied hexes and not by the units' primary
+/// positions: the rear hex of a double-wide stack may be the one that touches.
 uint8_t orderContactingSideMask(const battle::Unit * attacker, const battle::Unit * defender,
 	const BattleHex & attackerPosition = BattleHex::INVALID, const BattleHex & defenderPosition = BattleHex::INVALID)
 {
@@ -365,7 +367,7 @@ static BattleHex WallPartToHex(EWallPart part)
 
 bool CBattleInfoCallback::battleUsesHeroCommands() const
 {
-	return getBattle() && heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), HeroCommand::CHARGE);
+	return getBattle() && heroCommands::enabled(getBattle()->getHeroCommandRules());
 }
 
 HeroCommand CBattleInfoCallback::battleGetActiveDoctrine(BattleSide side) const
@@ -402,7 +404,7 @@ bool CBattleInfoCallback::battleHeroCommandCommonAvailable(BattleSide side, Hero
 		return false;
 	const bool canonical = heroCommands::isCanonicalRules(getBattle()->getHeroCommandRules());
 	const auto sameOrder = canonical ? battleGetHeroOrderState(side, command) : std::nullopt;
-	const bool alreadyIssued = canonical
+	const bool alreadyIssued = heroCommands::isStance(command) ? battleGetStance(side) == command : canonical
 		? sameOrder && sameOrder->issuedRound == battleGetRound()
 		: battleGetActiveOrder(side) != HeroCommand::NONE;
 	if(battleTacticDist() || !battleGetFightingHero(side)
@@ -410,7 +412,7 @@ bool CBattleInfoCallback::battleHeroCommandCommonAvailable(BattleSide side, Hero
 		return false;
 	if(battleUsesHeroCommands())
 	{
-		const auto selected = battleGetOrderActionAllowance(side);
+		const auto selected = battleGetOrderActionAllowance(side, command);
 		if(!selected || (preCombatOrder.orderPending()
 			&& selected->source != HeroActionAllowanceState::GrantSource::BATTLE_PLAN))
 			return false;
@@ -423,26 +425,13 @@ bool CBattleInfoCallback::battleHeroCommandCommonAvailable(BattleSide side, Hero
 
 bool CBattleInfoCallback::battleCanUseHeroCommand(BattleSide side, HeroCommand command) const
 {
-	if(command == HeroCommand::FOCUS_FIRE || command == HeroCommand::PROTECT
-		|| command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND
-		|| !battleHeroCommandCommonAvailable(side, command))
-		return false;
-	for(const auto * unit : battleGetAllStacks())
-	{
-		if(unit->alive() && battleGetOwner(unit) == sideToPlayer(side)
-			&& !unit->isTurret() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-			&& (command != HeroCommand::VANGUARD || heroCommands::isVanguardCreature(unit)))
-			return true;
-	}
-	return false;
+	return !heroCommands::needsTarget(command) && battleHeroCommandCommonAvailable(side, command)
+		&& !battleStancePositions(side).empty();
 }
 
 bool CBattleInfoCallback::battleIsFocusFireRecipient(const battle::Unit * unit, BattleSide side) const
 {
-	return unit && unit->alive() && !unit->isGhost() && unit->isShooter()
-		&& battleGetOwner(unit) == sideToPlayer(side) && !unit->isTurret()
-		&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
+	return battleOwnOrderUnitRejection(side, unit) == heroCommands::TargetRejection::NONE;
 }
 
 bool CBattleInfoCallback::battleCanConfirmHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId) const
@@ -468,66 +457,31 @@ heroCommands::TargetRejection CBattleInfoCallback::battleFocusFireTargetRejectio
 		return Reason::INVULNERABLE;
 	if(battleGetOwner(target) == sideToPlayer(side))
 		return Reason::ENEMY_REQUIRED;
-	const auto * hero = battleGetFightingHero(side);
-	const bool combinedArms = getBattle()
-		&& heroCommands::isCanonicalRules(getBattle()->getHeroCommandRules())
-		&& heroCommands::hasCombinedArms(hero);
+	// Stacks that have already acted count too, and so do those that only fight hand to hand.
 	for(const auto * unit : battleAliveUnits())
-	{
-		// Shot legality is static: already-acted units do not disable issuing.
-		if(battleIsFocusFireRecipient(unit, side) && battleCanShoot(unit, target->getPosition()))
+		if(battleIsFocusFireRecipient(unit, side))
 			return Reason::NONE;
-		// Combined Arms also lets a melee-only army mark an enemy. Keep the
-		// same ordinary-unit exclusions as the saved cohort below.
-		if(combinedArms && unit && unit->alive() && !unit->isGhost() && unit->isMeleeAttacker()
-			&& battleGetOwner(unit) == sideToPlayer(side) && !unit->isTurret()
-			&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON)
-			&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER)
-			return Reason::NONE;
-	}
 	return Reason::NO_FOCUS_RECIPIENT;
 }
 
 std::vector<uint32_t> CBattleInfoCallback::battleGetHeroCommandTargets(BattleSide side, HeroCommand command) const
 {
 	std::vector<uint32_t> result;
-	if((command != HeroCommand::FOCUS_FIRE && command != HeroCommand::FLANK
-		&& command != HeroCommand::PROTECT && command != HeroCommand::SECOND_WIND)
-		|| !battleHeroCommandCommonAvailable(side, command))
+	if(!heroCommands::needsTarget(command) || !battleHeroCommandCommonAvailable(side, command))
 		return result;
 	for(const auto * unit : battleAliveUnits())
-	{
-		if(command == HeroCommand::PROTECT)
-		{
-			// This list is the legal candidate set for the two-step Protector -> Ward
-			// selector. Pair validation remains authoritative in battlePrepare...().
-			if(battleGetOwner(unit) == sideToPlayer(side) && !unit->isTurret()
-				&& !unit->hasBonusOfType(BonusType::SIEGE_WEAPON))
-				result.push_back(unit->unitId());
-		}
-		else if(command == HeroCommand::FOCUS_FIRE
+		if(command == HeroCommand::FOCUS_FIRE
 			? battleCanConfirmHeroCommand(side, command, unit->unitId())
-			: battlePrepareHeroOrderState(side, command, {unit->unitId()}).has_value())
+			: battleOwnStackOrderRejection(side, command, unit) == heroCommands::TargetRejection::NONE)
 			result.push_back(unit->unitId());
-	}
 	std::sort(result.begin(), result.end());
 	return result;
 }
 
 bool CBattleInfoCallback::battleCanBeginHeroCommand(BattleSide side, HeroCommand command) const
 {
-	if(command == HeroCommand::FOCUS_FIRE || command == HeroCommand::FLANK || command == HeroCommand::SECOND_WIND)
-		return !battleGetHeroCommandTargets(side, command).empty();
-	if(command == HeroCommand::PROTECT)
-	{
-		const auto candidates = battleGetHeroCommandTargets(side, command);
-		for(const auto protector : candidates)
-			for(const auto ward : candidates)
-				if(protector != ward && battlePrepareHeroOrderState(side, command, {protector, ward}))
-					return true;
-		return false;
-	}
-	return battleCanUseHeroCommand(side, command);
+	return heroCommands::needsTarget(command)
+		? !battleGetHeroCommandTargets(side, command).empty() : battleCanUseHeroCommand(side, command);
 }
 
 std::optional<FocusFireState> CBattleInfoCallback::battleGetFocusFireState(BattleSide side) const
@@ -1070,63 +1024,15 @@ heroCommands::TargetRejection CBattleInfoCallback::battleOwnOrderUnitRejection(
 }
 
 heroCommands::TargetRejection CBattleInfoCallback::battleGetHeroOrderTargetRejection(
-	BattleSide side, HeroCommand command, const std::vector<uint32_t> & targetUnitIds, bool selectingProtector) const
+	BattleSide side, HeroCommand command, const std::vector<uint32_t> & targetUnitIds) const
 {
 	using Reason = heroCommands::TargetRejection;
 	if(command == HeroCommand::FOCUS_FIRE)
 		return targetUnitIds.size() == 1
 			? battleFocusFireTargetRejection(side, command, targetUnitIds.front()) : Reason::TARGET_COUNT;
-	if(selectingProtector && command == HeroCommand::PROTECT)
-	{
-		if(!battleHeroCommandCommonAvailable(side, command))
-			return Reason::UNAVAILABLE;
-		if(targetUnitIds.size() != 1)
-			return Reason::TARGET_COUNT;
-		const auto id = targetUnitIds.front();
-		const auto ordinary = battleOwnOrderUnitRejection(side, battleGetUnitByID(id));
-		if(ordinary != Reason::NONE)
-			return ordinary;
-		const auto candidates = battleGetHeroCommandTargets(side, command);
-		if(std::ranges::find(candidates, id) == candidates.end())
-			return Reason::ORDINARY_REQUIRED;
-		for(const auto ward : candidates)
-			if(id != ward && battlePrepareHeroOrderState(side, command, {id, ward}))
-				return Reason::NONE;
-		return Reason::NO_ADJACENT_WARD;
-	}
 	Reason rejection;
 	battlePrepareHeroOrderStateImpl(side, command, targetUnitIds, rejection);
 	return rejection;
-}
-
-const battle::Unit * CBattleInfoCallback::battleResolveHeroOrderTarget(const battle::Unit * attacker,
-	const battle::Unit * defender, bool shooting) const
-{
-	if(shooting || !getBattle() || !attacker || !defender || !defender->alive()
-		|| battleGetOwner(attacker) == battleGetOwner(defender))
-		return defender;
-	const auto side = playerToSide(battleGetOwner(defender));
-	const auto state = battleGetHeroOrderState(side, HeroCommand::PROTECT);
-	if(!state || !state->scheduledFor(defender->unitId(), battleGetRound())
-		|| !state->scheduledFor(state->primaryTargetUnitId, battleGetRound())
-		|| state->protectInterceptionsConsumed >= battleHeroOrderProtectInterceptionLimit(side)
-		|| state->protectBroken || state->secondaryTargetUnitId != defender->unitId())
-		return defender;
-	const auto * protector = battleGetUnitByID(state->primaryTargetUnitId);
-	if(!protector || !protector->alive() || protector->isGhost()
-		|| !heroCommands::orderUnitsAdjacent(protector, defender))
-		return defender;
-	return protector;
-}
-
-int CBattleInfoCallback::battleHeroOrderProtectInterceptionLimit(BattleSide side) const
-{
-	if(side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		return newHorizonsShieldMaster::ORDINARY_PROTECT_INTERCEPTION_LIMIT;
-	const auto state = battleGetHeroOrderState(side, HeroCommand::PROTECT);
-	return state
-		? state->protectInterceptionLimit
-		: newHorizonsShieldMaster::ORDINARY_PROTECT_INTERCEPTION_LIMIT;
 }
 
 bool CBattleInfoCallback::battleIsForcedDisplacementImmune(const battle::Unit * unit,
@@ -1202,110 +1108,20 @@ int CBattleInfoCallback::battleGetPerkMagicalReductionBasisPoints(const battle::
 		+ newHorizonsWarcast::wardedRanksBasisPoints(*this, unit);
 }
 
-bool CBattleInfoCallback::battleCanTriggerHeroOrderBrace(const battle::Unit * attacker,
-	const battle::Unit * defender, int movementDistance, bool shooting, bool counter) const
+bool CBattleInfoCallback::battleStandReadyStrikesFirst(const battle::Unit * attacker,
+	const battle::Unit * defender) const
 {
-	if(shooting || counter || movementDistance < 3 || !getBattle() || !attacker || !defender
-		|| !attacker->alive() || !defender->alive() || attacker->isGhost() || defender->isGhost()
-		|| attacker->isTurret() || defender->isTurret()
-		|| attacker->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-		|| defender->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER
-		|| attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		|| defender->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		|| battleGetOwner(attacker) == battleGetOwner(defender))
+	const auto eligible = [](const battle::Unit * unit)
+	{
+		return unit && unit->alive() && !unit->isGhost() && !unit->isTurret()
+			&& unit->unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
+	};
+	if(!getBattle() || !eligible(attacker) || !eligible(defender) || !heroCommands::canStrikeFirst(*defender)
+		|| battleGetOwner(attacker) == battleGetOwner(defender)
+		|| attacker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE))
 		return false;
-	const auto side = playerToSide(battleGetOwner(defender));
-	const auto state = battleGetHeroOrderState(side, HeroCommand::BRACE);
-	return state && state->scheduledFor(defender->unitId(), battleGetRound())
-		&& !attacker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE)
-		&& !defender->isTurret() && !defender->hasBonusOfType(BonusType::SIEGE_WEAPON);
-}
-
-uint8_t CBattleInfoCallback::battleHeroOrderFlankSide(const battle::Unit * attacker,
-	const battle::Unit * defender, const BattleHex & attackerPosition, const BattleHex & defenderPosition) const
-{
-	if(!attacker || !defender
-		|| !(attackerPosition.isValid() || attacker->getPosition().isValid())
-		|| !(defenderPosition.isValid() || defender->getPosition().isValid()))
-		return 0;
-	if(battleHasFormationFightingProtection(defender, defenderPosition))
-		return 0;
-	return orderContactingSideMask(attacker, defender, attackerPosition, defenderPosition);
-}
-
-int CBattleInfoCallback::battleHeroOrderFlankMeleeDamagePercent(const BattleAttackInfo & attack) const
-{
-	const auto * currentBattle = getBattle();
-	if(!currentBattle || !heroCommands::isCanonicalRules(currentBattle->getHeroCommandRules())
-		|| !attack.attacker || !attack.defender || attack.shooting
-		|| attack.attacker->isGhost() || attack.defender->isGhost())
-		return 0;
-
-	const auto * attacker = attack.attacker;
-	if(!attacker->alive() || attacker->isTurret() || attacker->hasBonusOfType(BonusType::SIEGE_WEAPON)
-		|| attacker->unitSlot() == SlotID::COMMANDER_SLOT_PLACEHOLDER)
-		return 0;
-
-	const auto attackerSide = playerToSide(battleGetOwner(attacker));
-	if(attackerSide != BattleSide::ATTACKER && attackerSide != BattleSide::DEFENDER)
-		return 0;
-	const auto * hero = battleGetOwnerHero(attacker);
-	if(!hero)
-		return 0;
-	const auto state = battleGetHeroOrderState(attackerSide, HeroCommand::FLANK);
-	if(!state || !state->scheduledFor(attacker->unitId(), battleGetRound())
-		|| state->primaryTargetUnitId != attack.defender->unitId())
-		return 0;
-	const auto * flank = state->flankFor(attack.defender->unitId());
-	if(!flank || battleHasFormationFightingProtection(attack.defender, attack.defenderPos))
-		return 0;
-
-	const auto sideMask = battleHeroOrderFlankSide(attacker, attack.defender, attack.attackerPos, attack.defenderPos);
-	int distinctSides = 0;
-	for(auto bits = flank->sideMask; bits; bits &= static_cast<uint8_t>(bits - 1))
-		++distinctSides;
-	for(auto bits = static_cast<uint8_t>(sideMask & ~flank->sideMask); bits; bits &= static_cast<uint8_t>(bits - 1))
-		++distinctSides;
-	const int additionalSides = std::max(0, distinctSides - 1);
-	const auto & formula = currentBattle->getHeroCommandRules()["commands"]["flank"]["effects"]["meleeDamagePercent"];
-	const int intrinsicBaseDamagePercent = heroCommands::coefficient(formula, *hero,
-		state->divineMandateEfficiencyBonusPercent());
-	const int baseDamagePercent = heroCommands::coefficient(newHorizonsDivineMandate::crownOrderFormula(formula,
-		state->crownAndAltarAppliesTo(attacker->unitId())), *hero,
-		state->divineMandateEfficiencyBonusPercent());
-	const int additionalSidePercent = state->crownAndAltarAppliesTo(attacker->unitId())
-		&& !hero->hasActivePerk("new-horizons:offense", "new-horizons:offense.encirclement")
-		? heroCommands::coefficient(newHorizonsDivineMandate::crownOrderFormula(
-			currentBattle->getHeroCommandRules()["commands"]["flank"]["effects"]["additionalSidePercent"], true),
-			*hero, state->divineMandateEfficiencyBonusPercent())
-		: battleHeroOrderFlankAdditionalSidePercent(attackerSide,
-			state->divineMandateEfficiencyBonusPercent());
-	const int intrinsicAdditionalSidePercent = heroCommands::coefficient(
-		currentBattle->getHeroCommandRules()["commands"]["flank"]["effects"]["additionalSidePercent"],
-		*hero, state->divineMandateEfficiencyBonusPercent());
-	return heroCommands::orderPotency(intrinsicBaseDamagePercent + additionalSides * intrinsicAdditionalSidePercent,
-		baseDamagePercent + additionalSides * additionalSidePercent, *state, currentBattle->getMagicRules());
-}
-
-int CBattleInfoCallback::battleHeroOrderFlankAdditionalSidePercent(BattleSide side) const
-{
-	return battleHeroOrderFlankAdditionalSidePercent(side, 0);
-}
-
-int CBattleInfoCallback::battleHeroOrderFlankAdditionalSidePercent(BattleSide side,
-	int divineMandateEfficiencyBonusPercent) const
-{
-	const auto * battle = getBattle();
-	if(!battle || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER))
-		return 0;
-	const auto & formula = battle->getHeroCommandRules()["commands"]["flank"]["effects"]["additionalSidePercent"];
-	const auto * hero = battle->getSideHero(side);
-	if(hero && hero->hasActivePerk("new-horizons:offense", "new-horizons:offense.encirclement"))
-		return heroCommands::ENCIRCLEMENT_ADDITIONAL_SIDE_PERCENT;
-	if(hero)
-		return heroCommands::coefficient(formula, *hero,
-			divineMandateEfficiencyBonusPercent);
-	return heroCommands::coefficient(formula, 0, 0);
+	const auto order = battleGetHeroOrderState(playerToSide(battleGetOwner(defender)), HeroCommand::STAND_READY);
+	return order && order->scheduledFor(defender->unitId(), battleGetRound());
 }
 
 std::pair< BattleHexArray, int > CBattleInfoCallback::getPath(const BattleHex & start, const BattleHex & dest, const battle::Unit * stack) const
@@ -2496,7 +2312,7 @@ SpellEffectValUptr CBattleInfoCallback::getSpellEffectValue(
 
 DamageEstimation CBattleInfoCallback::estimateSpellLikeAttackDamage(const battle::Unit * shooter,
 																	const CSpell * spell,
-																	const BattleHex & aimHex) const
+																	const BattleHex & aimHex, int enchantedPercent) const
 {
 	RETURN_IF_NOT_BATTLE({});
 	if(!spell || !shooter || !aimHex.isValid())
@@ -2521,6 +2337,7 @@ DamageEstimation CBattleInfoCallback::estimateSpellLikeAttackDamage(const battle
 	{
 		BattleAttackInfo bai(shooter, u, 0, true);
 		bai.physicalDamage = false;
+		bai.enchantedDamagePercent = enchantedPercent;
 		bai.secondaryAttack = !primary || primary->unitId() != u->unitId();
 		DamageEstimation de = calculateDmgRange(bai);
 
@@ -3140,12 +2957,20 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 		const int32_t before = std::exchange(ret, newHorizonsHeroes::chosenSpecialtyAdjustedCost(ret, spellstorm));
 		recordStage(SpellCostStage::Kind::METAMAGIC_SPELLSTORM, before, ret);
 	}
+	if(sp->isCombat())
+		if(const int32_t before = std::exchange(ret, itemSpellRules::reducedCost(*caster, *sp, ret)); before != ret)
+			recordStage(SpellCostStage::Kind::ITEMS, before, ret);
 	const bool newHorizonsOrdinarySpell = newHorizonsMagic::rulesActive(caster->getMagicRules())
 		&& sp->isCommonHeroSpell() && sp->isCombat() && !sp->isAdventure();
 	const BattleSide casterSide = playerToSide(caster->tempOwner);
 	const bool ordinarySideHero = newHorizonsOrdinarySpell
 		&& (casterSide == BattleSide::ATTACKER || casterSide == BattleSide::DEFENDER)
 		&& getBattle()->getSideHero(casterSide) == caster;
+	if(const int32_t first = ordinarySideHero ? itemSpellRules::firstSpellCost(*caster, getBattle()->getWisdomCombatState(casterSide)) : 0)
+	{
+		const int32_t before = std::exchange(ret, std::max(1, ret + first));
+		recordStage(SpellCostStage::Kind::ITEMS, before, ret);
+	}
 	const auto spellAllowance = ordinarySideHero
 		? battleGetSpellActionAllowance(casterSide, sp->getId()) : std::nullopt;
 	if(spellAllowance
@@ -3177,15 +3002,23 @@ int32_t CBattleInfoCallback::calculateBattleSpellCost(const spells::Spell * sp, 
 	const int32_t afterAllies = ret - manaReduction;
 	if(manaReduction != 0)
 		recordStage(SpellCostStage::Kind::ALLIED_ARMY, ret, afterAllies);
-	const int32_t beforeMinimum = afterAllies + manaIncrease;
+	const int32_t afterEnemies = afterAllies + manaIncrease;
 	if(manaIncrease != 0)
-		recordStage(SpellCostStage::Kind::ENEMY_ARMY, afterAllies, beforeMinimum);
+		recordStage(SpellCostStage::Kind::ENEMY_ARMY, afterAllies, afterEnemies);
+	const auto * enemyHero = ordinarySideHero ? getBattle()->getSideHero(otherSide(casterSide)) : nullptr;
+	const int32_t enemyItems = enemyHero ? itemSpellRules::addedByEnemy(*enemyHero, battleGetSpellLevel(sp->getId()))
+		+ itemSpellRules::addedToFirstSpell(*enemyHero, getBattle()->getWisdomCombatState(casterSide), afterEnemies) : 0;
+	const int32_t beforeMinimum = afterEnemies + enemyItems;
+	if(enemyItems != 0)
+		recordStage(SpellCostStage::Kind::ENEMY_ITEMS, afterEnemies, beforeMinimum);
 	const int32_t minimum = newHorizonsOrdinarySpell ? 1 : 0;
 	int32_t finalCost = std::max(minimum, beforeMinimum);
 	if(finalCost != beforeMinimum)
 		recordStage(SpellCostStage::Kind::MINIMUM_COST, beforeMinimum, finalCost);
 	if(finalCost > 0 && newHorizonsRampart::sorceressCastIsFree(*this, *caster, *sp))
 		recordStage(SpellCostStage::Kind::SORCERESS_OF_ENROTH, std::exchange(finalCost, 0), 0);
+	if(finalCost > 0 && ordinarySideHero && itemSpellRules::castIsFree(*caster, *sp, getBattle()->getWisdomCombatState(casterSide)))
+		recordStage(SpellCostStage::Kind::REPEATED_SPELL, std::exchange(finalCost, 0), 0);
 
 	if(breakdown)
 		breakdown->finalCost = finalCost;
@@ -3227,148 +3060,7 @@ std::vector<SpellID> CBattleInfoCallback::getAvailableBeneficialSpells(const bat
 	RETURN_IF_NOT_BATTLE({});
 	if(!caster || !subject)
 		return {};
-	//This is complete list. No spells from mods.
-	//todo: this should be Spellbook of caster Stack
-	static const std::set<SpellID> allPossibleSpells =
-	{
-		SpellID::AIR_SHIELD,
-		SpellID::ANTI_MAGIC,
-		SpellID::BLESS,
-		SpellID::BLOODLUST,
-		SpellID::COUNTERSTRIKE,
-		SpellID::CURE,
-		SpellID::FIRE_SHIELD,
-		SpellID::FORTUNE,
-		SpellID::HASTE,
-		SpellID::MAGIC_MIRROR,
-		SpellID::MIRTH,
-		SpellID::PRAYER,
-		SpellID::PRECISION,
-		SpellID::PROTECTION_FROM_AIR,
-		SpellID::PROTECTION_FROM_EARTH,
-		SpellID::PROTECTION_FROM_FIRE,
-		SpellID::PROTECTION_FROM_WATER,
-		SpellID::SHIELD,
-		SpellID::SLAYER,
-		SpellID::STONE_SKIN
-	};
-	std::vector<SpellID> beneficialSpells;
-	newHorizonsPuppetMaster::ActionControllerCaster actionCaster(caster,
-		battleGetActionController(caster));
-
-	auto getAliveEnemy = [&](const std::function<bool(const CStack *)> & pred) -> const CStack *
-	{
-		auto stacks = battleGetStacksIf([&](const CStack * stack)
-		{
-			return pred(stack) && stack->unitOwner() != subject->unitOwner() && stack->isValidTarget(false);
-		});
-
-		if(stacks.empty())
-			return nullptr;
-		else
-			return stacks.front();
-	};
-
-	for(const SpellID& spellID : allPossibleSpells)
-	{
-		std::stringstream cachingStr;
-		cachingStr << "source_" << vstd::to_underlying(BonusSource::SPELL_EFFECT) << "id_" << spellID.num;
-
-		if(subject->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spellID)), cachingStr.str()))
-			continue;
-
-		auto spellPtr = spellID.toSpell();
-		spells::Target target;
-		target.emplace_back(subject);
-
-		spells::BattleCast cast(this, &actionCaster, spells::Mode::CREATURE_ACTIVE, spellPtr);
-		if(const auto ability = caster->getBonus(Selector::type()(BonusType::RANDOM_SPELLCASTER)))
-		{
-			int level = std::max(0, ability->val);
-			if(const auto spellAbility = caster->getBonus(Selector::typeSubtype(
-				BonusType::SPELLCASTER, BonusSubtypeID(spellID))))
-				vstd::amax(level, spellAbility->val);
-			if(spellPtr->getLevel() > 0)
-				vstd::amax(level, caster->valOfBonuses(BonusType::MAGIC_SCHOOL_SKILL, BonusSubtypeID(SpellSchool::ANY)));
-			cast.setSpellLevel(level);
-		}
-
-		auto m = spellPtr->battleMechanics(&cast);
-		if (!m->canBeCastAt(target))
-			continue;
-
-		switch (spellID.toEnum())
-		{
-		case SpellID::SHIELD:
-		case SpellID::FIRE_SHIELD: // not if all enemy units are shooters
-		{
-			const auto * walker = getAliveEnemy([&](const CStack * stack) //look for enemy, non-shooting stack
-			{
-				return !stack->canShoot();
-			});
-
-			if(!walker)
-				continue;
-		}
-			break;
-		case SpellID::AIR_SHIELD: //only against active shooters
-		{
-			const auto * shooter = getAliveEnemy([&](const CStack * stack) //look for enemy, non-shooting stack
-			{
-				return stack->canShoot();
-			});
-			if(!shooter)
-				continue;
-		}
-			break;
-		case SpellID::ANTI_MAGIC:
-		case SpellID::MAGIC_MIRROR:
-		case SpellID::PROTECTION_FROM_AIR:
-		case SpellID::PROTECTION_FROM_EARTH:
-		case SpellID::PROTECTION_FROM_FIRE:
-		case SpellID::PROTECTION_FROM_WATER:
-		{
-			const BattleSide enemySide = otherSide(subject->unitSide());
-			//todo: only if enemy has spellbook
-			if (!battleHasHero(enemySide)) //only if there is enemy hero
-				continue;
-		}
-			break;
-		case SpellID::CURE: //only damaged units
-		{
-			//do not cast on affected by debuffs
-			if(subject->getFirstHPleft() == subject->getMaxHealth())
-				continue;
-		}
-			break;
-		case SpellID::BLOODLUST:
-		{
-			if(subject->canShoot()) //TODO: if can shoot - only if enemy units are adjacent
-				continue;
-		}
-			break;
-		case SpellID::PRECISION:
-		{
-			if(!subject->canShoot())
-				continue;
-		}
-			break;
-		case SpellID::SLAYER://only if monsters are present
-		{
-			const auto * kingMonster = getAliveEnemy([&](const CStack * stack) -> bool //look for enemy, non-shooting stack
-			{
-				return stack->hasBonusOfType(BonusType::KING);
-			});
-
-			if (!kingMonster)
-				continue;
-		}
-			break;
-		}
-		beneficialSpells.push_back(spellID);
-	}
-
-	return beneficialSpells;
+	return creatureWishes::available(*this, *caster, *subject, creatureWishes::Kind::BLESSING);
 }
 
 std::vector<SpellID> CBattleInfoCallback::getAvailableRandomCreatureSpells(const battle::Unit * caster,
@@ -3386,35 +3078,7 @@ std::vector<SpellID> CBattleInfoCallback::getAvailableRandomCreatureSpells(const
 	if(policy.getType() != JsonNode::JsonType::DATA_INTEGER
 		|| policy.Integer() != RANDOM_CREATURE_HOSTILE_ENCHANTMENTS_POLICY)
 		return {};
-	// Temporary single-creature enchantments only. No damage, area effects,
-	// control transfer, or arbitrary newly installed spells enter the wish pool.
-	static const std::set<SpellID> curses = {
-		SpellID::CURSE, SpellID::WEAKNESS, SpellID::SLOW,
-		SpellID::MISFORTUNE, SpellID::SORROW, SpellID::FORGETFULNESS
-	};
-	std::vector<SpellID> result;
-	newHorizonsPuppetMaster::ActionControllerCaster actionCaster(caster, battleGetActionController(caster));
-	for(const auto id : curses)
-	{
-		if(subject->hasBonus(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(id))))
-			continue;
-		const auto * spell = id.toSpell();
-		if(!spell->isNegative() || spell->isDamage())
-			continue;
-		spells::BattleCast cast(this, &actionCaster, spells::Mode::CREATURE_ACTIVE, spell);
-		int level = std::max(0, ability->val);
-		if(const auto spellAbility = caster->getBonus(Selector::typeSubtype(
-			BonusType::SPELLCASTER, BonusSubtypeID(id))))
-			vstd::amax(level, spellAbility->val);
-		if(spell->getLevel() > 0)
-			vstd::amax(level, caster->valOfBonuses(BonusType::MAGIC_SCHOOL_SKILL, BonusSubtypeID(SpellSchool::ANY)));
-		cast.setSpellLevel(level);
-		const spells::Target target{spells::Destination(subject)};
-		const auto mechanics = spell->battleMechanics(&cast);
-		if(!mechanics->isMassive() && mechanics->canBeCastAt(target))
-			result.push_back(id);
-	}
-	return result;
+	return creatureWishes::available(*this, *caster, *subject, creatureWishes::Kind::CURSE);
 }
 
 SpellID CBattleInfoCallback::getRandomCreatureSpell(vstd::RNG & rand, const battle::Unit * caster,
@@ -3481,6 +3145,9 @@ int CBattleInfoCallback::battleGetSurrenderCost(const PlayerColor & Player) cons
 
 	for(const auto * unit : battleAliveUnits(side))
 		ret += unit->getRawSurrenderCost();
+	// Creatures that wait outside are saved with the army, so they are paid for too.
+	for(const auto & [slot, count] : newHorizonsHeroes::waitingTroops(*this, side))
+		ret += battleGetArmyObject(side)->getStack(slot).getType()->getRecruitCost(EGameResID::GOLD) * count;
 
 	//H3 - hero pays half of the recruit cost of his remaining army
 	double costDivisor = LIBRARY->engineSettings()->getDouble(EGameSettings::COMBAT_SURRENDER_COST_DIVISOR);
@@ -3534,38 +3201,25 @@ si8 CBattleInfoCallback::battleMaxSpellLevel(BattleSide side) const
 
 std::optional<BattleSide> CBattleInfoCallback::battleIsFinished() const
 {
-	auto units = battleGetUnitsIf([=](const battle::Unit * unit)
-	{
-		return unit->alive() && !unit->isTurret() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
-	});
-
-	BattleSideArray<bool> hasUnit = {false, false}; //index is BattleSide
-
-	for(auto & unit : units)
+	// Any living creature wins against nobody, also a summoned one that leaves with the battle.
+	// War machines and towers fight on for nobody.
+	const auto units = battleGetUnitsIf([](const battle::Unit * unit)
 	{
 		//todo: move SIEGE_WEAPON check to Unit state
-		hasUnit.at(unit->unitSide()) = true;
-
-		if(hasUnit[BattleSide::ATTACKER] && hasUnit[BattleSide::DEFENDER])
-			return std::nullopt;
-	}
-	
-	hasUnit = {false, false};
-
-	for(auto & unit : units)
+		return unit->alive() && !unit->isTurret() && !unit->hasBonusOfType(BonusType::SIEGE_WEAPON);
+	});
+	const auto stands = [&units](BattleSide side)
 	{
-		if(!unit->isClone() && !unit->acquireState()->summoned && !dynamic_cast <const CCommanderInstance *>(unit))
-		{
-			hasUnit.at(unit->unitSide()) = true;
-		}
-	}
+		return std::ranges::any_of(units, [side](const battle::Unit * unit) { return unit->unitSide() == side; });
+	};
+	const bool attacker = stands(BattleSide::ATTACKER);
+	const bool defender = stands(BattleSide::DEFENDER);
 
-	if(!hasUnit[BattleSide::ATTACKER] && !hasUnit[BattleSide::DEFENDER])
-		return BattleSide::NONE;
-	if(!hasUnit[BattleSide::DEFENDER])
+	if(attacker && defender)
+		return std::nullopt;
+	if(attacker)
 		return BattleSide::ATTACKER;
-	else
-		return BattleSide::DEFENDER;
+	return defender ? BattleSide::DEFENDER : BattleSide::NONE;
 }
 
 const scripting::Pool & CBattleInfoCallback::getScriptContextPool() const

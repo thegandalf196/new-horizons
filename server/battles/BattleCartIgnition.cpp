@@ -50,11 +50,11 @@ bool rollBasisPoints(CGameHandler & handler, BattleProcessor & processor, const 
 		if(remainder == 0)
 			return handler.randomizer->rollCombatAbility(armyId,
 				handler.randomizer->prepareFavorableCreatureAbilityChance(attacker, percent));
-		return handler.getRandomGenerator().nextInt(0, 9999) < basisPoints;
+		return handler.getRandomGenerator().nextInt(0, 9999) < attacker.raisedAbilityChance(basisPoints);
 	};
 	if(hostile)
 		return processor.resolveAdverseCombatRoll(battle.getBattle()->getBattleID(), defenderSide,
-			basisPoints > 0 && basisPoints < 10000, true, draw);
+			basisPoints > 0 && attacker.raisedAbilityChance(basisPoints) < 10000, true, draw);
 	return draw();
 }
 }

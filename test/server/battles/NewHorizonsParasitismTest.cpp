@@ -156,6 +156,36 @@ TEST_F(NewHorizonsParasitismTest, InfestedDeadHatchFliesIntoOneBroodAtTheNextAct
 	EXPECT_EQ(hatched->getCount(), 2 * first);
 }
 
+TEST_F(NewHorizonsParasitismTest, ABerserkStackChoosesItsAttackAfterTheFliesHatched)
+{
+	ASSERT_NO_FATAL_FAILURE(arena(1));
+	auto * flies = place(BattleSide::ATTACKER, "core:fireDragonFly", BattleHex(1, 9), 10, 100);
+	auto * ogres = place(BattleSide::DEFENDER, "core:ogre", BattleHex(10, 5), 100, 10);
+	auto * berserker = place(BattleSide::DEFENDER, "core:pikeman", BattleHex(10, 3), 100, 90);
+	ASSERT_TRUE(flies && ogres && berserker);
+	berserker->addNewBonus(std::make_shared<Bonus>(BonusDuration::UNTIL_OWN_ATTACK, BonusType::ATTACKS_NEAREST_CREATURE,
+		BonusSource::SPELL_EFFECT, 0, BonusSourceID(SpellID(SpellID::BERSERK))));
+	ASSERT_NO_FATAL_FAILURE(beginCombat());
+	ASSERT_EQ(battle()->battleActiveUnit(), flies);
+	ASSERT_NO_FATAL_FAILURE(infest(flies, ogres));
+	ASSERT_NO_FATAL_FAILURE(kill(ogres, 10));
+	const auto before = battle()->getBerserkForcedActions(berserker);
+	ASSERT_EQ(before.size(), 1u);
+	ASSERT_EQ(before.front().target, ogres);
+
+	// The berserk stack is next. Its activation hatches the flies on the very hex it would have attacked from.
+	server.attacks.clear();
+	ASSERT_TRUE(submit(BattleAction::makeDefend(flies)));
+	const auto * hatched = brood(BattleSide::ATTACKER);
+	ASSERT_NE(hatched, nullptr);
+	ASSERT_EQ(hatched->getPosition(), before.front().position);
+	const auto blow = std::ranges::find(server.attacks, berserker->unitId(), &BattleAttack::stackAttacking);
+	ASSERT_NE(blow, server.attacks.end()) << "the attack was refused and the activation lost";
+	ASSERT_FALSE(blow->bsa.empty());
+	EXPECT_EQ(blow->bsa.front().stackAttacked, hatched->unitId()) << "the flies are the nearest creatures now";
+	EXPECT_FALSE(berserker->hasBonusOfType(BonusType::ATTACKS_NEAREST_CREATURE));
+}
+
 TEST_F(NewHorizonsParasitismTest, LeechingParasitesBleedOnePerFlyUpToATenthOfTheHealth)
 {
 	ASSERT_NO_FATAL_FAILURE(arena(2));

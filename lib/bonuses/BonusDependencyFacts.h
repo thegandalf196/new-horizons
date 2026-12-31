@@ -37,7 +37,6 @@ struct Stage
 {
 	BonusEvaluationContext context;
 	bool currentUnitCount = false;
-	bool inheritedPrimaryRating = false;
 };
 struct Values
 {
@@ -86,7 +85,7 @@ public:
 	const std::shared_ptr<const Bonus> & outputRecord() const noexcept { return materialized; }
 };
 /// Cold binding only. All native collection stages must be represented, including
-/// source-only and primary-rating stages. Empty traces require no remaining updater;
+/// source-only stages. Empty traces require no remaining updater;
 /// never skip raw inheritance stages. No source pointers survive.
 /// Propagation-updated raw templates require a separate validated materialization.
 /// Batch overload preserves cross-root payload and repeated-record alias ownership.

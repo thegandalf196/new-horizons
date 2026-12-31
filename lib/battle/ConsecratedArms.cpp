@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "ConsecratedArms.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../json/JsonNode.h"
 #include <algorithm>
 #include <array>
@@ -11,6 +12,12 @@
 
 namespace consecratedArms
 {
+namespace
+{
+/// Faith for one more round of a prayer and one more point of Morale, Luck and Speed.
+constexpr int FAITH_PER_STEP = 8;
+}
+
 bool Policy::has(Perk perk) const
 {
 	return rank != 0 && (perks & static_cast<uint16_t>(perk)) != 0;
@@ -20,7 +27,7 @@ void Policy::validate() const
 {
 	if(rank < 0 || rank > 3 || (perks & ~uint16_t{0x3ff}) || (!rank && perks))
 		throw std::runtime_error("Invalid Consecrated Arms policy");
-	if(rankFaithBonus < 0 || rankFaithBonus > 100 || ferventAdditionalFaith < 0 || ferventAdditionalFaith > 100)
+	if(rankFaithBonus < 0 || rankFaithBonus > 20 || ferventAdditionalFaith < 0 || ferventAdditionalFaith > 20)
 		throw std::runtime_error("Invalid Consecrated Arms captured Faith bonuses");
 	if(std::popcount(static_cast<unsigned>(perks & 0x00f)) > 1
 		|| std::popcount(static_cast<unsigned>(perks & 0x0f0)) > 1
@@ -49,6 +56,8 @@ Policy capturePolicy(const CGHeroInstance * hero)
 	result.rank = std::clamp(hero->getPerkSkillRank(SKILL), 0, 3);
 	const auto & authored = hero->getPerkState().getRules()["divineMandatePolicy"];
 	result.rankFaithBonus = static_cast<int>(authored["potencyFaithBonusByRank"].Vector().at(result.rank).Integer());
+	if(result.rank && homelandRegalia::worn(hero))
+		result.rankFaithBonus += homelandRegalia::PRAYER_FAITH;
 	result.ferventAdditionalFaith = static_cast<int>(authored["ferventInvocationAdditionalFaith"].Integer());
 	result.chosen = chosenPrayers(hero->getPerkState().getRules());
 	static constexpr std::array<const char *, 10> keys = {
@@ -80,7 +89,7 @@ int potencyFaith(int faith, const Policy & policy)
 int duration(int faith, const Policy & policy)
 {
 	policy.validate();
-	return std::min(4, 2 + std::max(0, faith) / 150) + (policy.has(Perk::ENDURING_PRAYER) ? 1 : 0);
+	return std::min(4, 2 + std::max(0, faith) / FAITH_PER_STEP) + (policy.has(Perk::ENDURING_PRAYER) ? 1 : 0);
 }
 
 Values values(int faith, const Policy & policy, int distinctPrayers)
@@ -94,13 +103,13 @@ Values values(int faith, const Policy & policy, int distinctPrayers)
 		return static_cast<int>(std::min<int64_t>(cap, magnitude * accord / 100));
 	};
 	Values result;
-	result.attributes = amplify(1 + safeFaith / 150, 3);
+	result.attributes = amplify(1 + safeFaith / FAITH_PER_STEP, 3);
 	result.moraleLuck = result.attributes + (policy.has(Perk::JOYFUL_DEVOTION) ? 1 : 0);
-	result.retaliationReductionBP = amplify(2000 + safeFaith * 10, 6000);
-	result.resistanceBP = amplify(1000 + safeFaith * 5, 2500);
-	result.redemptionConversionBP = amplify(1000 + safeFaith * 10, 5000);
-	result.casualtyCeilingBP = 10000 - amplify(3000 + safeFaith * 5, 6000);
-	result.judgmentBP = amplify(500 + safeFaith * 5, 2500);
+	result.retaliationReductionBP = amplify(2000 + safeFaith * 200, 6000);
+	result.resistanceBP = amplify(1000 + safeFaith * 100, 2500);
+	result.redemptionConversionBP = amplify(1000 + safeFaith * 200, 5000);
+	result.casualtyCeilingBP = 10000 - amplify(3000 + safeFaith * 100, 6000);
+	result.judgmentBP = amplify(500 + safeFaith * 100, 2500);
 	return result;
 }
 

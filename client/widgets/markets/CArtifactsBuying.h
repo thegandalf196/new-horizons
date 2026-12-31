@@ -11,6 +11,8 @@
 
 #include "CMarketBase.h"
 
+struct MerchantReservation;
+
 class CArtifactsBuying : public CResourcesSelling, public CMarketTraderText
 {
 public:
@@ -21,6 +23,8 @@ public:
 
 private:
 	std::shared_ptr<CLabel> hoarderIndicator;
+	/// What the merchant of the town keeps this week for a combination artifact, while it is unsold.
+	const MerchantReservation * keptItem() const;
 	int quotedPrice(int resource, int basePrice) const;
 	void updateSubtitlesForBid(EMarketMode mode, int resource) override;
 	void refreshHoarderIndicator();

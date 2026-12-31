@@ -73,7 +73,7 @@ protected:
 		ASSERT_NE(spell, nullptr);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(doomSpell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(SHADOW_MAGIC))),
 			shadowRank, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(std::string(SPELLCRAFT))),
@@ -158,7 +158,7 @@ TEST_F(NewHorizonsDoomTest, SavedV3FormulaScalesOnlyTheSpellPowerTermAndCapsAtSi
 	ASSERT_TRUE(newHorizonsMagic::doomRulesEnabled(rules, doomSpell()));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, doomSpell()), 5);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, doomSpell(), rank), 25);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, doomSpell(), rank), 39);
 
 	const auto coefficient = [&](int shadowRank, int spellcraftRank)
 	{
@@ -231,29 +231,28 @@ TEST_F(NewHorizonsDoomTest, ExplicitInitiativeAndBothAttackModesAreReducedOnceWi
 		<< "A retaliation attack receives the same single penalty, not a compounded one";
 }
 
-TEST_F(NewHorizonsDoomTest, SpeedFallbackReducesMovementAndInitiativeOnceAndRefreshesThreeRounds)
+TEST_F(NewHorizonsDoomTest, CopiedInitiativeAndMovementAreReducedOnceAndRefreshesThreeRounds)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, MasteryLevel::NONE));
-	ASSERT_FALSE(target->hasBonus(Selector::type()(BonusType::STACKS_INITIATIVE_BASE)));
+	ASSERT_EQ(target->unitType()->getBaseInitiative(), target->unitType()->getBaseSpeed());
 	const auto movementBefore = target->getMovementRange();
 	const auto initiativeBefore = target->getInitiative();
-	ASSERT_EQ(initiativeBefore, movementBefore) << "This creature's Initiative falls back to Speed";
 
 	ASSERT_TRUE(castDoom(target));
 	EXPECT_EQ(target->getMovementRange(), movementBefore / 2);
 	EXPECT_EQ(target->getInitiative(), initiativeBefore / 2);
-	EXPECT_EQ(doomBonus(target, BonusType::STACKS_INITIATIVE), nullptr)
-		<< "The Speed-derived Initiative must not receive a second percentage bonus";
+	ASSERT_NE(doomBonus(target, BonusType::STACKS_INITIATIVE), nullptr);
+	EXPECT_EQ(doomBonus(target, BonusType::STACKS_INITIATIVE)->val, -50);
 	ASSERT_NE(doomBonus(target, BonusType::MORALE), nullptr);
 	EXPECT_EQ(doomBonus(target, BonusType::MORALE)->val, -3);
-	expectTimedDoomBonuses(target, 3, 3);
+	expectTimedDoomBonuses(target, 3, 4);
 
 	while(battle()->getRound() == 0)
 		advanceRound();
 	advanceRound();
-	expectTimedDoomBonuses(target, 2, 3);
+	expectTimedDoomBonuses(target, 2, 4);
 	ASSERT_TRUE(castDoom(target));
-	expectTimedDoomBonuses(target, 3, 3);
+	expectTimedDoomBonuses(target, 3, 4);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
 		return line.find("Doom") != std::string::npos && line.find("refreshed") != std::string::npos;
@@ -266,7 +265,7 @@ TEST_F(NewHorizonsDoomTest, SpeedFallbackReducesMovementAndInitiativeOnceAndRefr
 		if(remaining == 0)
 			EXPECT_TRUE(!bonuses || bonuses->empty());
 		else
-			expectTimedDoomBonuses(target, remaining, 3);
+			expectTimedDoomBonuses(target, remaining, 4);
 	}
 }
 

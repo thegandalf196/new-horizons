@@ -133,7 +133,7 @@ protected:
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 	void combat()
@@ -234,7 +234,7 @@ protected:
 		const auto movement = target->getMovementRange();
 		const auto mana = attackerSideHero->getManaAvailable();
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 24);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 36);
 		EXPECT_EQ(target->getAvailableHealth(), hp);
 		EXPECT_EQ(target->getMovementRange(), movement);
 		expectValues(target, 100);

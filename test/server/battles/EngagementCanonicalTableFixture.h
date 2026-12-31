@@ -2,7 +2,6 @@
 #pragma once
 
 #include "EngagementForecastFixture.h"
-#include "HistoricalOrderFixture.h"
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/HeroCommand.h"
@@ -22,18 +21,6 @@ class CanonicalTableFixture : public EngagementForecastFixture
 protected:
 	using BlowRole = battle::engagement::BlowRole;
 
-	/// The battle uses the original eight Orders, which still have Protect, instead of the current ones.
-	bool historicalOrders = false;
-
-	void mapLoaded(CMap * loaded) override
-	{
-		EngagementForecastFixture::mapLoaded(loaded);
-		if(!historicalOrders)
-			return;
-		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
-	}
-
 	struct Row
 	{
 		const char * attacker;
@@ -43,14 +30,12 @@ protected:
 		bool ranged = false;
 		/// The server's packets when the attacker strikes at its least and the defender at its
 		/// most: "A>D 120/3" is a blow of the attacker (A) on the defender (D) for 120 damage and
-		/// 3 kills; P is a protector. Then the same with the ends swapped.
+		/// 3 kills. Then the same with the ends swapped.
 		const char * low = "";
 		const char * high = "";
 		/// The blows the engagement plans, in order.
 		std::vector<BlowRole> roles;
 		bool firstStrike = false;
-		const char * protector = nullptr;
-		int protectors = 0;
 		/// The attacker gets no answer, and the rows end with the injuries sent back after the
 		/// blows ("D>A 35/1": the defender's Fire Shield on the attacker).
 		bool unanswered = false;
@@ -74,7 +59,6 @@ protected:
 	{
 		CStack * attacker = nullptr;
 		CStack * defender = nullptr;
-		CStack * protector = nullptr;
 		CStack * beside = nullptr;
 	};
 
@@ -106,32 +90,16 @@ protected:
 		}
 		if(row.prepare)
 			row.prepare(result.attacker, result.defender);
-		if(row.protector)
-		{
-			result.protector = addStack(BattleSide::DEFENDER, creatureByName(row.protector), BattleHex(7, 5), row.protectors);
-			if(result.protector)
-			{
-				calm(result.protector, result.defender);
-				HeroOrderState state;
-				state.command = HeroCommand::PROTECT;
-				state.issuedRound = battle()->getRound();
-				state.primaryTargetUnitId = result.protector->unitId();
-				state.secondaryTargetUnitId = result.defender->unitId();
-				battle()->setHeroOrderState(BattleSide::DEFENDER, state);
-			}
-		}
 		return result;
 	}
 
 	void clear(const Placed & placed)
 	{
-		for(const auto * further : {placed.protector, placed.beside})
+		if(placed.beside && battle()->battleGetUnitByID(placed.beside->unitId()))
 		{
-			if(!further || !battle()->battleGetUnitByID(further->unitId()))
-				continue;
 			BattleUnitsChanged pack;
 			pack.battleID = BattleID(0);
-			pack.changedStacks.emplace_back(further->unitId(), UnitChanges::EOperation::REMOVE);
+			pack.changedStacks.emplace_back(placed.beside->unitId(), UnitChanges::EOperation::REMOVE);
 			gameHandler->sendAndApply(pack);
 		}
 		remove(placed.attacker, placed.defender);
@@ -151,7 +119,7 @@ protected:
 			return 'D';
 		if(placed.beside && unit == placed.beside->unitId())
 			return 'B';
-		return placed.protector && unit == placed.protector->unitId() ? 'P' : '?';
+		return '?';
 	}
 
 	/// The attack resolved by the server with the attacker's blows at the top of their range
@@ -159,12 +127,12 @@ protected:
 	std::string serve(const Row & row, bool attackerHigh)
 	{
 		const auto placed = place(row);
-		if(!placed.attacker || !placed.defender || (row.protector && !placed.protector))
+		if(!placed.attacker || !placed.defender)
 		{
 			ADD_FAILURE() << "placing " << row.attacker << " and " << row.defender;
 			return {};
 		}
-		for(auto * stack : {placed.attacker, placed.defender, placed.protector, placed.beside})
+		for(auto * stack : {placed.attacker, placed.defender, placed.beside})
 		{
 			if(!stack)
 				continue;
@@ -265,15 +233,13 @@ protected:
 		EXPECT_EQ(full.taken.damage.max, takenLow.first);
 		EXPECT_EQ(full.taken.kills.min, takenHigh.second);
 		EXPECT_EQ(full.taken.kills.max, takenLow.second);
-		for(const auto & [further, letter] : {std::pair{placed.protector, 'P'}, std::pair{placed.beside, 'B'}})
+		if(placed.beside)
 		{
-			if(!further)
-				continue;
-			const auto onLow = total(row.low, 'A', letter);
-			const auto onHigh = total(row.high, 'A', letter);
+			const auto onLow = total(row.low, 'A', 'B');
+			const auto onHigh = total(row.high, 'A', 'B');
 			const auto shared = std::ranges::find_if(full.shared, [&](const auto & range)
-				{ return range.attackers && range.victim == further->unitId(); });
-			ASSERT_NE(shared, full.shared.end()) << "what the further unit " << letter << " takes";
+				{ return range.attackers && range.victim == placed.beside->unitId(); });
+			ASSERT_NE(shared, full.shared.end()) << "what the further unit takes";
 			EXPECT_EQ(shared->range.damage.min, onLow.first);
 			EXPECT_EQ(shared->range.damage.max, onHigh.first);
 			EXPECT_EQ(shared->range.kills.min, onLow.second);

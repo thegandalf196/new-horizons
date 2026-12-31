@@ -50,7 +50,7 @@ protected:
 		ASSERT_EQ(newHorizonsNecromancy::policy(hero->getPerkState().getRules())->version, GetParam() ? 2 : 1);
 		hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(newHorizonsNecromancy::SKILL_ID)),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 0);
 		ASSERT_GE(hero->manaLimit(), 50);
 		hero->applyPerkSelection({newHorizonsNecromancy::SKILL_ID, GetParam()
@@ -96,10 +96,10 @@ TEST_P(NewHorizonsNecromancyV2DeliveryTest, AcceptedFreshOutputAndFullArmyFallba
 		const auto captured = newHorizonsNecromancy::policy(hero->getPerkState().getRules());
 		ASSERT_TRUE(captured);
 		EXPECT_EQ(captured->boneCollectorRaiseBonusPercent, 25);
-		EXPECT_EQ(captured->soulHarvesterManaCap, 30);
+		EXPECT_EQ(captured->soulHarvesterManaCap, 15);
 		EXPECT_TRUE(initial.ordinary.boneCollector);
-		ASSERT_GT(initial.ordinary.skeletonsRaised, 30);
-		EXPECT_EQ(initial.ordinary.manaRecovered, 30);
+		ASSERT_GT(initial.ordinary.skeletonsRaised, 15);
+		EXPECT_EQ(initial.ordinary.manaRecovered, 15);
 	}
 	const auto * owner = gameState()->getPlayerState(PlayerColor(0));
 	auto accepted = newHorizonsNecromancy::selectRaisedArmyDelivery(*hero, owner, initial);

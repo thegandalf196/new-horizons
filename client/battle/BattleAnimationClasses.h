@@ -378,6 +378,9 @@ public:
 		tint = filter;
 	}
 
+	/// how long the whole effect plays at the chosen animation speed, in milliseconds
+	float duration() const;
+
 	/// invoked once when the animation reaches its last frame, before the effect is removed
 	std::function<void()> onFinished;
 

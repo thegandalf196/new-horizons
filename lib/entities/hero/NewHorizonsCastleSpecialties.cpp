@@ -350,8 +350,8 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 		result.name = "Anointed Ranks";
 		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "core:bless");
 		result.spell = SpellID(SpellID::BLESS);
-		result.summary = "A stack this hero Blesses also receives the prayer of her next Order.";
-		result.description = "After this hero casts Bless on a friendly stack, her next Order with a chosen Consecrated Arms "
+		result.summary = "A stack this hero Blesses also receives the prayer of her next Command.";
+		result.description = "After this hero casts Bless on a friendly stack, her next Command with a chosen Consecrated Arms "
 			"prayer also grants that prayer to the Blessed stack as a second recipient. "
 			+ scalingText(*rules.benedictionOfArms, "Prayer potency bonus")
 			+ currentText(capturedHero, rules.benedictionOfArms->permilleAt(level));
@@ -363,7 +363,7 @@ bool commandPresentation(const std::string & key, const CastleSpecialtyRules & r
 		result.artwork = detail::resolvedSpecialtyArtwork(key, detail::SpecialtyArtworkFamily::Spell, "new-horizons:crusade");
 		result.summary = "Each Light spell this hero casts also grants a chosen Consecrated Arms prayer to a friendly stack.";
 		result.description = "Each Light spell this hero casts also grants one chosen Consecrated Arms prayer to a friendly "
-			"stack, as an Order does, with the same Faith. " + scalingText(*rules.sermon, "Prayer potency bonus")
+			"stack, as a Command does, with the same Faith. " + scalingText(*rules.sermon, "Prayer potency bonus")
 			+ currentText(capturedHero, rules.sermon->permilleAt(level));
 		return true;
 	}

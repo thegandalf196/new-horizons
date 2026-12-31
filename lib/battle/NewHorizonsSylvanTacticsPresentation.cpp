@@ -8,19 +8,21 @@
 #include "IBattleState.h"
 #include "resistance/ResistanceAttackPreparation.h"
 #include "../combatScripts/IDamageCalculatorScript.h"
-#include "../entities/hero/NewHorizonsPerkRules.h"
+#include "../entities/hero/NewHorizonsPerkState.h"
 namespace newHorizonsSylvanTactics
 {
-std::string capturedSkillName(const JsonNode & rules)
+namespace
 {
-	const auto captured = newHorizonsHeroes::perkSkill(rules, "new-horizons:sylvanLuck");
+constexpr std::string_view SKILL = "new-horizons:sylvanLuck";
+
+std::string skillName(const std::optional<newHorizonsHeroes::SkillDefinition> & captured, const JsonNode & rules)
+{
 	if(captured) return captured->name;
 	return newHorizonsHeroes::usesSylvanTactics(rules) ? "Sylvan Tactics" : "Sylvan Luck";
 }
-std::string capturedRankDescription(const JsonNode & rules, int rank)
+
+std::string rankDescription(const std::optional<newHorizonsHeroes::SkillDefinition> & captured, const JsonNode & rules, int rank)
 {
-	if(rank < 1 || rank > 3) return {};
-	const auto captured = newHorizonsHeroes::perkSkill(rules, "new-horizons:sylvanLuck");
 	constexpr const char * ranks[] = {"basic", "advanced", "expert"};
 	if(captured)
 	{
@@ -35,6 +37,28 @@ std::string capturedRankDescription(const JsonNode & rules, int rank)
 		"+3 Luck total. Lucky Strike multiplier becomes 3.00x."};
 	return legacy[rank - 1];
 }
+}
+
+std::string capturedSkillName(const JsonNode & rules)
+{
+	return skillName(newHorizonsHeroes::perkSkill(rules, SKILL), rules);
+}
+
+std::string capturedSkillName(const newHorizonsHeroes::PerkState & state)
+{
+	return skillName(state.findSkill(SKILL), state.getRules());
+}
+
+std::string capturedRankDescription(const JsonNode & rules, int rank)
+{
+	return rank < 1 || rank > 3 ? std::string() : rankDescription(newHorizonsHeroes::perkSkill(rules, SKILL), rules, rank);
+}
+
+std::string capturedRankDescription(const newHorizonsHeroes::PerkState & state, int rank)
+{
+	return rank < 1 || rank > 3 ? std::string() : rankDescription(state.findSkill(SKILL), state.getRules(), rank);
+}
+
 std::vector<std::pair<std::string, int>> speedContributions(const CBattleInfoCallback & battle,
 	const battle::Unit * unit)
 {

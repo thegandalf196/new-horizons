@@ -55,6 +55,12 @@ void ApplyGhNetPackVisitor::visitDismissHero(DismissHero & pack)
 {
 	gh.throwIfWrongOwner(connection, &pack, pack.hid);
 	gh.throwIfPlayerNotActive(connection, &pack);
+	if(gh.gameInfo().getTournament())
+	{
+		gh.complain("The only hero of a tournament cannot be dismissed!");
+		result = false;
+		return;
+	}
 	result = gh.removeObject(gh.gameInfo().getObj(pack.hid), pack.player);
 }
 
@@ -75,6 +81,16 @@ void ApplyGhNetPackVisitor::visitMoveHero(MoveHero & pack)
 		// ignore remaining path (if any), but handle this as success - since at least part of path was legal & was applied
 		auto query = gh.queries->topQuery(pack.player);
 		if (query && query->blocksPack(&pack))
+		{
+			result = true;
+			return;
+		}
+
+		// The path was planned over what its player could see. An unseen hero or pile on the way stops
+		// the hero in front of it, and a fight there may be over at once and leave no query, or no hero.
+		// The rest of the path starts from a tile the hero does not stand on: ignore it in the same way.
+		const auto * hero = gh.gameInfo().getHero(pack.hid);
+		if(!hero || hero->anchorPos() != dest)
 		{
 			result = true;
 			return;
@@ -252,10 +268,18 @@ void ApplyGhNetPackVisitor::visitManageBackpackArtifacts(ManageBackpackArtifacts
 void ApplyGhNetPackVisitor::visitManageEquippedArtifacts(ManageEquippedArtifacts & pack)
 {
 	gh.throwIfWrongOwner(connection, &pack, pack.artHolder);
+	gh.throwIfPlayerNotActive(connection, &pack);
 	if(pack.saveCostume)
 		result = gh.saveArtifactsCostume(pack.player, pack.artHolder, pack.costumeIdx);
 	else
 		result = gh.switchArtifactsCostume(pack.player, pack.artHolder, pack.costumeIdx);
+}
+
+void ApplyGhNetPackVisitor::visitSwitchHeroOutfit(SwitchHeroOutfit & pack)
+{
+	gh.throwIfWrongOwner(connection, &pack, pack.hero);
+	gh.throwIfPlayerNotActive(connection, &pack);
+	result = gh.switchHeroOutfit(pack.player, pack.hero);
 }
 
 void ApplyGhNetPackVisitor::visitAssembleArtifacts(AssembleArtifacts & pack)
@@ -434,6 +458,14 @@ void ApplyGhNetPackVisitor::visitSetFormation(SetFormation & pack)
 	gh.throwIfPlayerNotActive(connection, &pack);
 
 	result = gh.setFormation(pack.hid, pack.formation);
+}
+
+void ApplyGhNetPackVisitor::visitSetOpeningStance(SetOpeningStance & pack)
+{
+	gh.throwIfWrongOwner(connection, &pack, pack.hid);
+	gh.throwIfPlayerNotActive(connection, &pack);
+
+	result = gh.setOpeningStance(pack.hid, pack.stance);
 }
 
 void ApplyGhNetPackVisitor::visitSetTactics(SetTactics & pack)

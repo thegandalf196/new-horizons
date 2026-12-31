@@ -7,8 +7,10 @@ The [Overrides migration](NH_OVERRIDE_MIGRATION.md) records the legacy transitio
 
 ## Accepted model
 
-Normal Spell Points have a maximum based on effective Knowledge. Intelligence
-uses floor(130% of effective Knowledge), including equipment Knowledge.
+Normal Spell Points have a maximum based on effective Knowledge. One
+point of effective Knowledge, equipment included, is worth 10 maximum Normal; with
+Intelligence it is worth 13. A new day restores 1 per point of Knowledge, or 2 with
+Mysticism, plus the amounts of Mana items.
 Buffer is a separate nonnegative pool with no implicit Normal refill.
 Total available is Normal plus Buffer; spending consumes Buffer first.
 Capacity increases do not refill Normal, and capacity corrections never discard
@@ -19,8 +21,8 @@ removal/change and loaded bonus-tree reconciliation. Do not poll on movement,
 rendering or timers. Equal-capacity swaps must not transiently truncate points.
 Load migration from an old scalar does not fabricate Buffer.
 
-Arcane Reservoir grants +50 Buffer once weekly; Magic Spring restores Normal and
-grants +25 Buffer under its visit rules. Ordinary restoration targets Normal only
+Arcane Reservoir grants +25 Buffer once weekly; Magic Spring restores Normal and
+grants +15 Buffer under its visit rules. Ordinary restoration targets Normal only
 unless explicitly specified. Permanent Buffer is distinct from combat-only grants;
 unused combat-only Buffer expires at combat end. Cancellation/retry restores the
 appropriate pre-battle provenance without erasing completed battle gains.

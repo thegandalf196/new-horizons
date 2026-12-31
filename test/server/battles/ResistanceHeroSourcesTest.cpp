@@ -82,18 +82,18 @@ TEST_F(ResistanceHeroSourcesTest, HoldTheLineAndArmorerOfARealHeroAreSourcesUnde
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(rightHex), 100);
 	ASSERT_EQ(met(enemy, held), 0);
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
-	// 10 + 0.20 x Defense 10 = 12, the first Order of the list and its only cause.
-	EXPECT_EQ(met(enemy, held), 1200);
-	// The enemy's own stacks are under no Order.
+	// 10 + Defense 10 = 20, its only cause.
+	EXPECT_EQ(met(enemy, held), 2000);
+	// The enemy's own stacks are in no stance.
 	EXPECT_EQ(met(held, enemy), 0);
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:armorer"), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(met(enemy, held), 1200 + 1500);
+	EXPECT_EQ(met(enemy, held), 2000 + 1500);
 	// Battlecraft on a Defending stack: the Expert rank, 15.
 	attackerSideHero->setSecSkillLevel(skill("new-horizons:battlecraft"), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(met(enemy, held), 1200 + 1500);
+	EXPECT_EQ(met(enemy, held), 2000 + 1500);
 	held->defending = true;
 	ASSERT_EQ(newHorizonsBattlecraft::defendReductionPercent(attackerSideHero), 15);
-	EXPECT_EQ(met(enemy, held), 1200 + 1500 + 1500);
+	EXPECT_EQ(met(enemy, held), 2000 + 1500 + 1500);
 }
 
 class ResistanceHoldTheLineCeilingTest : public ResistanceHeroSourcesTest, public testing::WithParamInterface<bool>
@@ -119,8 +119,8 @@ TEST_P(ResistanceHoldTheLineCeilingTest, ShieldMasterLiftsTheCeilingOfHoldTheLin
 	const auto before = met(enemy, held);
 	ASSERT_EQ(before, master ? 500 : 0); // Armorer, Basic rank
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
-	// 10 + 12 = 22 (27 with Shield Master) on the older payload: 15, or 20 with the perk.
-	EXPECT_EQ(met(enemy, held) - before, master ? 2000 : 1500);
+	// The cap of the stance is 40, or 45 with the perk; Armorer makes 50 of it, the cap of Resistance.
+	EXPECT_EQ(met(enemy, held) - before, master ? 4500 : 4000);
 }
 
 INSTANTIATE_TEST_SUITE_P(WithAndWithoutShieldMaster, ResistanceHoldTheLineCeilingTest, testing::Bool());

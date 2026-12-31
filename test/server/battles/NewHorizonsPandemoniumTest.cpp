@@ -35,7 +35,7 @@ TEST_F(NewHorizonsPandemoniumTest, PaidExpertCastDamagesBothSidesAndLeavesZeroDe
 	const auto mana = attackerSideHero->getManaAvailable();
 	EXPECT_EQ(spell().toSpell()->getLevel(), 5);
 	const auto cost = battle()->battleGetSpellCost(spell().toSpell(), attackerSideHero);
-	EXPECT_EQ(cost, 22);
+	EXPECT_EQ(cost, 33);
 	ASSERT_TRUE(cast());
 	EXPECT_EQ(enemyHP - enemy->getAvailableHealth(), newHorizonsPandemonium::rawPower(100, coefficient, 0, false, 2));
 	EXPECT_EQ(friendlyHP - friendly->getAvailableHealth(), newHorizonsPandemonium::rawPower(100, coefficient, 0, false, 1));
@@ -46,6 +46,7 @@ TEST_F(NewHorizonsPandemoniumTest, PaidExpertCastDamagesBothSidesAndLeavesZeroDe
 
 TEST_F(NewHorizonsPandemoniumTest, SelectedMasterScalesActualPaidDamage)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	enemy->addNewBonus(status("slow"));
 	const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(battle()->getMagicRules(), attackerSideHero, spell());

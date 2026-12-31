@@ -22,6 +22,7 @@
 #include "NewHorizonsMetamagicCore.h"
 #include "NewHorizonsMetamagicEnchantments.h"
 #include "NewHorizonsMetamagicOverflow.h"
+#include "SecondarySpellHits.h"
 #include "NewHorizonsMetamagicArea.h"
 #include "NewHorizonsMagicalMemory.h"
 #include "../battle/NewHorizonsSpecialtyProcs.h"
@@ -31,6 +32,10 @@
 #include "../battle/NewHorizonsForestAmbush.h"
 
 #include "BattleSpellMechanics.h"
+#include "ItemSpellRules.h"
+#include "BonusCaster.h"
+#include "../bonuses/BonusCustomTypes.h"
+#include "../bonuses/BonusSelector.h"
 #include "ArcaneInspirationCompletion.h"
 #include "../battle/PassiveDivineMandateInspiration.h"
 #include "CurePhysicalAffliction.h"
@@ -89,6 +94,48 @@ bool hasCounterpressurePerk(const CGHeroInstance * hero)
 {
 	return hero && hero->hasActivePerk(std::string(newHorizonsMagic::SPELLCRAFT_SKILL),
 		std::string(newHorizonsMagic::SPELLCRAFT_COUNTERPRESSURE));
+}
+
+/// A harmful spell has reached a side that an item protects from the first one.
+void spendFirstHostileSpell(ServerCallback & server, const CBattleInfoCallback & battle,
+	const battle::Units & recipients, PlayerColor caster)
+{
+	const auto waits = [&battle, caster](const battle::Unit * unit)
+	{
+		return battle.battleGetOwner(unit) != caster && unit->mayHaveBonusType(BonusType::FIRST_HOSTILE_SPELL)
+			&& itemSpellRules::firstHostileSpellWaits(*unit->getBonusBearer());
+	};
+	if(std::none_of(recipients.begin(), recipients.end(), waits))
+		return;
+	SetStackEffect spent;
+	spent.battleID = battle.getBattle()->getBattleID();
+	for(const auto * unit : battle.battleGetUnitsIf(waits))
+		spent.toAdd.emplace_back(unit->unitId(), std::vector<Bonus>{itemSpellRules::firstHostileSpellSpent()});
+	server.apply(spent);
+}
+
+/// An item lets the damaging spells of an element Slow the enemies that they hurt.
+void slowHurtEnemies(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Units & recipients,
+	const CGHeroInstance & hero, const CSpell & spell)
+{
+	const auto element = spell.getDamageElement();
+	if(element == SpellDamageElement::NONE || !spell.isDamage() || !hero.hasBonusOfType(BonusType::ELEMENT_SPELL_SLOW))
+		return;
+	const auto item = hero.getFirstBonus(Selector::typeSubtype(BonusType::ELEMENT_SPELL_SLOW,
+		BonusSubtypeID(BonusCustomSubtype(static_cast<int>(element)))));
+	if(!item)
+		return;
+	for(const auto * recipient : recipients)
+	{
+		const auto * unit = battle.battleGetUnitByID(recipient->unitId());
+		if(!unit || !unit->alive() || battle.battleGetOwner(unit) == hero.getOwner())
+			continue;
+		const BonusCaster slower(&hero, item);
+		BattleCast cast(&battle, &slower, Mode::PASSIVE, SpellID(SpellID::SLOW).toSpell());
+		cast.setSpellLevel(1);
+		cast.setExactEffectDuration(item->val);
+		cast.castIfPossible(&server, Target{Destination(unit)});
+	}
 }
 
 bool isLivingPhysicalPoisonTarget(const battle::Unit * unit)
@@ -208,6 +255,7 @@ public:
 		// another original cast or a source of excess.
 		if(mechanics.isGenuineHeroCast()) overflow.observe(damage);
 	}
+	void setSecondTarget(std::optional<uint32_t> unit) { secondTarget = unit; }
 	const std::optional<newHorizonsMetamagic::OverflowPreview> & overflowReceipt() const { return overflowPreview; }
 	void recordResolvedSpellRecipient(uint32_t id) override
 	{
@@ -225,6 +273,8 @@ public:
 	{
 		if(!acceptedManualCaster && !mechanics.isGenuineHeroCast())
 			publishDelayedHeroDamage();
+		if(secondTarget)
+			secondarySpellHits::strikeSecondTarget(delegate, battle, mechanics, *std::exchange(secondTarget, std::nullopt));
 		overflowPreview = newHorizonsMetamagic::completeOverflow(delegate, battle, mechanics, overflow, overflowOutcome);
 		if(!residualLifePublished && mechanics.isGenuineHeroCast()
 			&& residualLifeDamage > 0 && newHorizonsHeroes::residualLifeThreshold(mechanics.getHeroCaster()) > 0)
@@ -415,6 +465,7 @@ private:
 	mutable bool residualLifePublished = false;
 	newHorizonsMetamagic::OverflowProjectionOutcome overflowOutcome;
 	mutable std::optional<newHorizonsMetamagic::OverflowPreview> overflowPreview;
+	mutable std::optional<uint32_t> secondTarget;
 	PlayerColor casterOwner;
 	SpellID castSpellId;
 	SpellID effectSpellId;
@@ -1139,15 +1190,6 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 		&& !newHorizonsMagic::doomRulesEnabled(battle()->getBattle()->getMagicRules(), owner->getId()))
 		return adaptGenericProblem(problem);
 
-	// Overcharge is an action parameter, not a client-side damage hint.  Keep
-	// the legality gate in the authoritative mechanics path so malformed or
-	// stale requests cannot spend a hero action/mana with a different effect.
-	const auto & chargeRules = battle()->getBattle()->getMagicRules();
-	if(!newHorizonsMagic::magicArrowSelectionValid(chargeRules, owner->getId(),
-		dynamic_cast<const CGHeroInstance *>(caster), getEffectPower(), getOvercharge(),
-		mode == Mode::HERO && !getAutomaticHeroCast().automatic()))
-		return adaptGenericProblem(problem);
-
 	const bool selectiveDispel = isSelectiveDispel();
 	const bool massSlow = isMassSlow();
 	const auto * castingHero = dynamic_cast<const CGHeroInstance *>(caster);
@@ -1199,16 +1241,8 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 				genProblem = ESpellCastProblem::HERO_DOESNT_KNOW_SPELL;
 			else
 			{
-				int requiredMana = automatic.automatic() ? 0 : battle()->battleGetSpellCost(owner, castingHero,
+				const int requiredMana = automatic.automatic() ? 0 : battle()->battleGetSpellCost(owner, castingHero,
 					massSlow ? 3 : 1);
-				if(!automatic.automatic())
-				{
-					const auto chargedCost = newHorizonsMagic::magicArrowManaCost(chargeRules, owner->getId(),
-						requiredMana, getOvercharge());
-					if(!chargedCost)
-						return adaptGenericProblem(problem);
-					requiredMana = *chargedCost;
-				}
 				if(castingHero->getManaAvailable() < requiredMana) // target selection validates the exact fraction
 					genProblem = ESpellCastProblem::NOT_ENOUGH_MANA;
 			}
@@ -1245,9 +1279,17 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 	if(battle()->battleMaxSpellLevel(side) < getSpellLevel() || battle()->battleMinSpellLevel(side) > getSpellLevel())
 		return adaptProblem(ESpellCastProblem::SPELL_LEVEL_LIMIT_EXCEEDED, problem);
 
+	if(mode == Mode::HERO && castingHero && !automatic.automatic() && itemSpellRules::castAlready(*castingHero, *owner, *battle()))
+	{
+		MetaString text = MetaString::createFromTextID("new-horizons.combat.spell.onceInBattle");
+		text.replaceName(owner->getId());
+		problem.add(std::move(text), spells::Problem::NORMAL);
+		return false;
+	}
+
 	if(newHorizonsRegeneration)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1273,7 +1315,7 @@ bool BattleSpellMechanics::canBeCast(Problem & problem) const
 
 	if(newHorizonsHydrasVitality)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, castingHero))
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, castingHero))
 			return adaptGenericProblem(problem);
 		const bool availableTarget = std::ranges::any_of(battle()->battleGetAllUnits(false), [this](const battle::Unit * unit)
 		{
@@ -1563,7 +1605,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsHydrasVitality)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()) || target.size() != 1)
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, getHeroCaster()) || target.size() != 1)
 			return false;
 
 		// Human creature targeting can arrive as a hex-only destination. Generic
@@ -1604,7 +1646,7 @@ bool BattleSpellMechanics::canBeCastAt(const Target & target, Problem & problem)
 	}
 	if(newHorizonsRegeneration)
 	{
-		if(!tentActions::heroOrWitchHutCast(*battle(), mode, caster, getHeroCaster()))
+		if(!tentActions::heroItemOrWitchHutCast(*battle(), mode, caster, getHeroCaster()))
 			return false;
 		if(newHorizonsMassRegeneration)
 			return isMassive() && !target.empty();
@@ -1838,7 +1880,7 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		? battle()->battleGetDivineMandateStatus(casterSide).completedPairs : 0;
 	std::vector<uint32_t> sharedPurposeFirstRecipients;
 	if(mode == Mode::HERO && !getAutomaticHeroCast().automatic() && validHeroSide && battleRound >= 0
-		&& heroCommands::supportedByRules(battleInfo->getHeroCommandRules(), HeroCommand::CHARGE))
+		&& heroCommands::enabled(battleInfo->getHeroCommandRules()))
 	{
 		const auto & allowances = battleInfo->getHeroActionAllowances(casterSide);
 		if(allowances.currentRound == battleRound)
@@ -1896,6 +1938,8 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 		originalHeroCast && battleRound >= 0
 			&& (hasCounterpressurePerk(battleInfo->getSideHero(battle()->otherSide(originalCasterSide)))), true,
 		newHorizonsMetamagic::prepareOverflow(*this, target, effectsToApply, originalHeroCast));
+	if(originalHeroCast)
+		effectRecorder.setSecondTarget(secondarySpellHits::chooseSecondTarget(*this, target, effectsToApply));
 	doRemoveEffects(&effectRecorder, affectedUnits, std::bind(&BattleSpellMechanics::counteringSelector, this, _1));
 
 	// Wrath captures every conductor in route order, including blocked hops,
@@ -1976,7 +2020,11 @@ void BattleSpellMechanics::cast(ServerCallback * server, const Target & target)
 	evaluatedHeroInjuries = effectRecorder.heroInjuries();
 	evaluatedOverflow = effectRecorder.overflowReceipt();
 	const auto metamagicReceipt = effectRecorder.completeMetamagic();
+	if(originalHeroCast && owner->isNegative())
+		spendFirstHostileSpell(*server, *battle(), affectedUnits, caster->getCasterOwner());
 	spellRedemption.complete(*battle(), *server);
+	if(originalHeroCast && caster->getHeroCaster())
+		slowHurtEnemies(*server, *battle(), affectedUnits, *caster->getHeroCaster(), *owner);
 	if(originalHeroCast && !target.empty())
 		newHorizonsMetamagic::breakMatter(*server, *battle(), *this, spellRangeInHexes(target.front().hexValue));
 	// BattleSpellCast spends the typed grant before effects resolve. Publish the
@@ -2405,6 +2453,8 @@ void BattleSpellMechanics::castEval(ServerCallback * server, const Target & targ
 			projectedOriginalHeroCast
 				&& (hasCounterpressurePerk(projectedBattleInfo->getSideHero(battle()->otherSide(projectedCasterSide)))), false,
 			newHorizonsMetamagic::prepareOverflow(*this, target, effectsToApply, completedHeroProjection), overflowProjectionOutcome);
+		if(completedHeroProjection)
+			effectRecorder->setSecondTarget(secondarySpellHits::chooseSecondTarget(*this, target, effectsToApply));
 		effectServer = &*effectRecorder;
 	}
 

@@ -16,11 +16,17 @@
 
 namespace lobbyScreenLayout
 {
-/// NH Options takes the slot beside Show Advanced Options. Extra Options moves
-/// beside Random Map; network lobbies keep that slot for the chat toggle.
-const Point NEW_HORIZONS_OPTIONS_BUTTON(619, 510);
-const Point EXTRA_OPTIONS_BUTTON(619, 105);
-const Point EXTRA_OPTIONS_BUTTON_WITH_CHAT(619, 485);
+/// Two rows of buttons stand on the scenario card: a wide one at the left and a narrow one at the right.
+/// Choosing the map uses the upper row, and the description covers the place of the lower one.
+/// Everywhere else the lower row is used, and the upper place shows the size of the map in words.
+const Point UPPER_LEFT(411, 80);
+const Point UPPER_RIGHT(619, 80);
+const Point LOWER_LEFT(411, 105);
+const Point LOWER_RIGHT(619, 105);
+const Point CHAT_ON_MAP_STEP(619, 108); ///< in the heading line of the description
+constexpr int FULL_WIDTH = 336; ///< both places of a row together
+const Point MAIN_BUTTON(411, 535);
+const Point BACK_BUTTON(581, 535);
 
 inline void centerScenarioSelection(const std::vector<CIntObject *> & children, const std::shared_ptr<CPicture> & background)
 {

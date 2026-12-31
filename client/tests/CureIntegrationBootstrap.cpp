@@ -94,7 +94,8 @@ void validateLoaded()
 	loaded.exactMap = ResourcePath(start->mapname, EResType::MAP)
 		== ResourcePath(std::string(cureBootstrap::MAP), EResType::MAP);
 	loaded.newGame = start->mode == EStartMode::NEW_GAME;
-	loaded.normal = start->difficulty == 1;
+	loaded.normal = start->startingResources == EStartingResources::AMPLE
+		&& start->computerStartingResources == EStartingResources::MEAGRE;
 	for(const auto & [color, player] : start->playerInfos)
 	{
 		cureBootstrap::require(color.isValidPlayer(), "Invalid loaded player color");
@@ -178,7 +179,7 @@ void CureIntegrationBootstrap::update()
 			&& session["testsave"].String().empty(), "Conflicting Cure bootstrap session");
 		auto info = fixedMap();
 		fixture->authenticate(cureBootstrap::DIGEST); // fixedMap authenticated actual bytes/header first.
-		CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, false, false);
+		CMainMenu::openLobby(ESelectionScreen::newGame, true, {}, ELoadMode::NONE, NewGameMode::CLASSIC, false);
 		GAME->server().startMapAfterConnection(info);
 		std::cout << "Cure bootstrap ordinary44b24 requested once; initial menus omitted\n";
 	}

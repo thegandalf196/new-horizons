@@ -315,7 +315,7 @@ std::vector<PerkOfferCandidate> PerkState::prepareOffer(
 		{
 			const bool tierSelected = std::any_of(selected.begin(), selected.end(), [&](const auto & entry)
 			{
-				const auto existing = perkDefinition(rules, entry.skillId, entry.perkId);
+				const auto existing = findPerk(entry.skillId, entry.perkId);
 				return entry.skillId == skillId && existing
 					&& perkRequiredRank(existing->requiredRank) == nextTier;
 			});
@@ -341,7 +341,7 @@ std::vector<PerkOfferCandidate> PerkState::prepareOffer(
 				continue;
 			const bool tierOccupied = std::any_of(selected.begin(), selected.end(), [&](const auto & entry)
 			{
-				const auto existing = perkDefinition(rules, entry.skillId, entry.perkId);
+				const auto existing = findPerk(entry.skillId, entry.perkId);
 				return entry.skillId == skillId && existing
 					&& perkRequiredRank(existing->requiredRank) == requiredRank;
 			});
@@ -383,7 +383,7 @@ std::vector<PerkModifier> PerkState::project(
 	result.reserve(selected.size());
 	for(const auto & entry : selected)
 	{
-		const auto definition = perkDefinition(rules, entry.skillId, entry.perkId);
+		const auto definition = findPerk(entry.skillId, entry.perkId);
 		const int requiredRank = perkRequiredRank(definition->requiredRank);
 		result.push_back({entry.skillId, entry.perkId, requiredRank,
 			rankLookup(entry.skillId) >= requiredRank && definition->effect["status"].String() == "active",

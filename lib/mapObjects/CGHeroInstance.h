@@ -11,6 +11,8 @@
 
 #include "../bonuses/BonusSerializationContext.h"
 
+#include "ItemDay.h"
+#include "../entities/artifact/HeroOutfits.h"
 #include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
@@ -25,6 +27,7 @@
 #include "../entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../entities/hero/SpellPointState.h"
 #include "../spells/NewHorizonsMagic.h"
+#include "../serializer/WorldWriteChecks.h"
 
 #include <vcmi/spells/Caster.h>
 
@@ -51,6 +54,7 @@ class TurnInfo;
 
 struct TerrainTile;
 struct TurnInfoCache;
+enum class HeroCommand : int8_t;
 
 class DLL_LINKAGE CGHeroPlaceholder : public CGObjectInstance
 {
@@ -126,6 +130,8 @@ public:
 	//          765
 	ui8 moveDir;
 	bool tacticFormationEnabled;
+	/// The stance in which this hero begins every battle; the computer chooses its own for each battle.
+	HeroCommand openingStance;
 
 	//////////////////////////////////////////////////////////////////////////
 
@@ -201,7 +207,9 @@ public:
 	HeroTypeID getPortraitSource() const;
 	int32_t getIconIndex() const;
 
+	/// The champion class once chosen, otherwise the base class. Rules follow the base class alone, see getHeroClass.
 	std::string getClassNameTextID() const;
+	std::string getBaseClassNameTextID() const;
 
 	bool inBoat() const;
 	CGBoat * getBoat();
@@ -250,7 +258,8 @@ public:
 	bool hasNewHorizonsTerrainAffinity(TerrainId terrain,
 		const CCreatureSet * projectedArmy = nullptr) const;
 	int getLowestCreatureSpeed() const;
-	si32 manaRegain() const; //how many points of mana can hero regain "naturally" in one day
+	/// With completedDay, what a specialty adds at the end of a whole day counts too.
+	si32 manaRegain(bool completedDay = false) const; //how many points of mana can hero regain "naturally" in one day
 	/// Calculate next-day mana, optionally using the Movement limit captured before pool bonus expiry.
 	si32 getManaNewTurn(bool completedDay = true, std::optional<int> previousMovementLimit = std::nullopt) const;
 	int getCurrentLuck(int stack=-1, bool town=false) const;
@@ -345,11 +354,32 @@ public:
 	size_t captureCommandProgression();
 	void initializeCommandProgression();
 	void normalizeStartingCommandArmy();
+	/// What worn items added to today's Movement. Without a record every item worn now counts as worn since morning.
+	ItemDay getItemDay() const;
+	void recordItemDay(std::optional<ItemDay> day);
+	const HeroOutfits & getOutfits() const { return outfits; }
+	void setOutfits(HeroOutfits value) { outfits = std::move(value); }
+	bool wasWornAtDawn(ArtifactID item) const;
+	bool acceptsBonus(const Bonus & bonus) const override;
 	const HeroChoiceQueue & getChoices() const { return choices; }
 	/// For the packs that change the choices of every game state copy alike.
 	HeroChoiceQueue & accessChoices() { return choices; }
 	/// The level up to which this hero's choices have been opened; levels above it only wait in the queue.
 	int32_t openedLevel() const { return choices.openedLevel(static_cast<int32_t>(level)); }
+	/// The two champion classes of this hero's base class, or null under rules without them.
+	const newHorizonsHeroes::ChampionClassRules * getChampionClassRules() const;
+	/// The chosen champion class, or null.
+	const newHorizonsHeroes::ChampionClass * getChampionClass() const;
+	/// Whether the hero has reached the champion level and has not chosen yet.
+	bool canChooseChampionClass() const;
+	void chooseChampionClass(const std::string & id);
+	/// Scenario transfer: takes over an earlier choice, or none.
+	void restoreChampionClass(const std::string & id);
+	void validateChampionClass() const;
+	/// A hero whose level was set back below the champion level chooses again when it reaches that level.
+	void dropChampionClassBelowItsLevel();
+	/// Worn items, without the spellbook and war machines. A combined item counts as the number of its parts.
+	int wornItemCount() const;
 	JsonNode choicesToJson() const;
 	void restoreChoices(const JsonNode & node);
 	void beginCommandLevelEvent();
@@ -489,17 +519,6 @@ public:
 	TExpType getNewHorizonsLearningMentorExperiencePerLevel() const;
 	int32_t getNewHorizonsLandSurveyorLastWeek() const { return newHorizonsLandSurveyorLastWeek; }
 	int32_t getNewHorizonsHoarderLastWeek() const { return newHorizonsHoarderLastWeek; }
-	int32_t getBattleTestedSpellPower() const { return battleTestedSpellPower; }
-	void applyBattleTestedSpellPower(int32_t total);
-	void validateBattleTestedProgression(int32_t total) const;
-	template<class Handler> void serializeBattleTestedProgression(Handler & h)
-	{
-		int32_t candidate = battleTestedSpellPower;
-		h & candidate;
-		validateBattleTestedProgression(candidate);
-		if(!h.saving)
-			battleTestedSpellPower = candidate;
-	}
 	bool hasUsedNewHorizonsLandSurveyor(int32_t week) const { return newHorizonsLandSurveyorLastWeek == week; }
 	int32_t getNewHorizonsProspectorLastWeek() const { return newHorizonsProspectorLastWeek; }
 	bool hasUsedNewHorizonsProspector(int32_t week) const { return newHorizonsProspectorLastWeek == week; }
@@ -518,15 +537,19 @@ public:
 			|| newHorizonsMagnateVisitWeek < -1 || newHorizonsMagnateLastTown.getNum() < -1)
 			throw std::runtime_error("Invalid New Horizons Magnate visit receipt");
 	}
+	/// Peacemaker, or an item that does the same: one neutral army a week lets the hero pass.
+	bool mayPassNeutralArmies() const;
 	int32_t getNewHorizonsPeacemakerLastWeek() const { return newHorizonsPeacemakerLastWeek; }
 	ObjectInstanceID getNewHorizonsPacifiedCreatureId() const { return newHorizonsPacifiedCreatureId; }
+	/// Whether no passage is left now: once a week, or once a day with an item that says so.
+	bool hasSpentPassage(int32_t week) const;
 	bool hasUsedNewHorizonsPeacemaker(int32_t week) const { return week >= 0 && newHorizonsPeacemakerLastWeek == week; }
 	bool isNewHorizonsCreaturePacified(ObjectInstanceID creatureId, int32_t week) const
 	{
 		return week >= 0 && newHorizonsPeacemakerLastWeek == week
 			&& newHorizonsPacifiedCreatureId != ObjectInstanceID::NONE
 			&& newHorizonsPacifiedCreatureId == creatureId
-			&& hasActivePerk("new-horizons:diplomacy", "new-horizons:diplomacy.peacemaker");
+			&& mayPassNeutralArmies();
 	}
 	int32_t getNewHorizonsTributeLastWeek() const { return newHorizonsTributeLastWeek; }
 	bool hasUsedNewHorizonsTribute(int32_t week) const { return week >= 0 && newHorizonsTributeLastWeek == week; }
@@ -571,7 +594,6 @@ public:
 	/// Read-only projection for AI army exchanges; does not attach or transfer units.
 	std::optional<newHorizonsHeroes::LeadershipCapacity> getLeadershipCapacity(const CCreatureSet & army) const;
 	std::optional<newHorizonsHeroes::LeadershipSlotCapacity> getLeadershipSlotCapacity(CreatureID creature) const;
-	bool isPrimaryRatingNode() const override { return usesPrimaryGrowth(); }
 
 	/// Returns true if hero has free secondary skill slot.
 	bool canLearnSkill() const;
@@ -594,7 +616,10 @@ public:
 
 	std::unique_ptr<TurnInfo> getTurnInfo(int days, const CCreatureSet * projectedArmy = nullptr) const;
 
-	double getFightingStrength() const; // takes attack / defense skill into account
+	/// How much stronger the hero's army is for the Attack and Defense it receives from the hero.
+	double getArmyAttributeStrength() const;
+	double getOrderStrength() const; // the better of two stances, for a hero with New Horizons growth
+	double getFightingStrength() const; // Attack and Defense on the army and, with New Horizons growth, the stance
 	double getMagicStrength() const; // takes knowledge / spell power skill but also current mana, whether the hero owns a spell-book and whether that books contains anything into account
 	double getHeroStrength() const; // includes fighting and magic strength
 
@@ -602,6 +627,8 @@ public:
 	static bool compareCampaignValue(const CGHeroInstance * left, const CGHeroInstance * right);
 	uint64_t getValueForDiplomacy() const;
 	/// Army strength as seen by neutral creatures and Thieves Guild - may be scaled by artifacts such as Diplomat's Cloak
+	/// Only the creatures that would fight; see newHorizonsHeroes::fightingTroops.
+	ui64 getArmyStrength(int fortLevel = 0) const override;
 	uint64_t getArmyStrengthPerceivedByOthers() const;
 
 	ui64 getTotalStrength() const; // includes fighting strength and army strength
@@ -690,6 +717,8 @@ public:
 	int32_t getCasterUnitId() const override;
 	int32_t getSpellSchoolLevel(const spells::Spell * spell, SpellSchool * outSelectedSchool = nullptr) const override;
 	int64_t getSpellBonus(const spells::Spell * spell, int64_t base, const battle::Unit * affectedStack) const override;
+	/// The bonuses of getSpellBonus added up, for rules where the bonuses to spell damage add.
+	int32_t getSpellBonusPercent(const spells::Spell * spell, const battle::Unit * affectedStack) const;
 	int32_t getElementalSpellDamageBonus(SpellDamageElement element) const override;
 	int64_t getSpecificSpellBonus(const spells::Spell * spell, int64_t base) const override;
 
@@ -752,6 +781,13 @@ private:
 	/// The opened level still waits for its Skill or perk choice before it earns Command.
 	bool commandLevelEventPending = false;
 	HeroChoiceQueue choices;
+	std::optional<ItemDay> itemDay;
+	HeroOutfits outfits;
+	/// ChampionClass::id. Its bonuses are saved with the hero's other bonuses.
+	std::string championClass;
+	void refreshChampionBonuses();
+	/// Gives the passive that counts worn items its new amounts.
+	void wornItemsChanged();
 	bool masteryRulesCaptured = false;
 	newHorizonsHeroes::MasteryState masteryState;
 	bool perkRulesCaptured = false;
@@ -785,7 +821,6 @@ private:
 	LearningMentorRecipients newHorizonsLearningMentorRecipients{ObjectInstanceID::NONE, ObjectInstanceID::NONE};
 	int32_t newHorizonsLandSurveyorLastWeek = -1;
 	int32_t newHorizonsHoarderLastWeek = -1;
-	int32_t battleTestedSpellPower = 0;
 	int32_t newHorizonsProspectorLastWeek = -1;
 	ObjectInstanceID newHorizonsMagnateLastTown = ObjectInstanceID::NONE;
 	int32_t newHorizonsMagnateVisitWeek = -1;
@@ -821,14 +856,16 @@ public:
 	{
 		if(h.saving)
 		{
-			validateBattleTestedProgression(battleTestedSpellPower);
 			newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 			validateCommandSerialization();
 			validateDefaultCreatureLineSerialization();
 			validateHeroBonusSerialization(BonusSerializationContext::fromHandler(h));
 			validateRecoverySpecialtyStateSerialization();
-			newHorizonsMagic::validateCanonicalSpellClausesSerialization(getMagicRules(), true, true);
-			newHorizonsMagic::validateTravelDayEndSerialization(getMagicRules(), true, true);
+			if(heroMagicNeedsCheck(h, getMagicRules()))
+			{
+				newHorizonsMagic::validateCanonicalSpellClausesSerialization(getMagicRules(), true, true);
+				newHorizonsMagic::validateTravelDayEndSerialization(getMagicRules(), true, true);
+			}
 			validateProtectedAdventureMobilitySerialization();
 			validateRecruitmentTrainingSerialization();
 			validateNewHorizonsMagnateSerialization();
@@ -998,7 +1035,6 @@ public:
 		commandState.serialize(h, getArmyCommandRules());
 		h & newHorizonsHoarderLastWeek;
 		newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
-		serializeBattleTestedProgression(h);
 		if(h.hasFeature(Handler::Version::NEW_HORIZONS_PENDING_HERO_CHOICES))
 		{
 			h & choices;
@@ -1014,8 +1050,25 @@ public:
 			choices = {};
 			commandLevelEventPending = false;
 		}
+		// An older format has no record: every item worn now counts as worn since morning.
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_MOVEMENT))
+			h & itemDay;
+		else if(!h.saving)
+			itemDay.reset();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OUTFITS))
+			h & outfits;
+		else if(!h.saving)
+			outfits = {};
+		h & openingStance;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_CHAMPION_CLASSES))
+			h & championClass;
+		else if(!h.saving)
+			championClass.clear();
 		if(!h.saving)
+		{
 			validateCommandSerialization();
+			validateChampionClass();
+		}
 		rulesEnvelope.verify(*this);
 	}
 };

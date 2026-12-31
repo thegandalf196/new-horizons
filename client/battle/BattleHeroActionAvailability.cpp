@@ -5,148 +5,145 @@
 #include "BattleInterface.h"
 #include "NewHorizonsOrderPresentation.h"
 #include "../CPlayerInterface.h"
+#include "../GameInstance.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/TextControls.h"
+#include "../../lib/CCreatureHandler.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
-#include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/Unit.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/texts/MetaString.h"
 
 using namespace newHorizonsOrderPresentation;
 
 namespace
 {
-std::string commandUnavailableReason(BattleInterface & owner)
+/// Why the hero can choose nothing at the moment, whatever it has left to pay with.
+std::string unavailableReason(BattleInterface & owner)
 {
 	const auto callback = owner.getBattle();
-	const auto side = callback->battleGetMySide();
 	if(!callback->battleUsesHeroCommands())
-		return "Orders are not enabled in this battle.";
+		return text("reason.notEnabled");
 	if(!owner.currentHero())
-		return "No commanding hero is available.";
+		return text("reason.noHero");
 	if(owner.curInt->isAutoFightOn)
-		return "Autofight controls this battle.";
+		return text("reason.autofight");
 	if(owner.isInTacticsMode())
-		return "Orders are unavailable during tactics.";
+		return text("reason.tactics");
 	if(owner.actionsController->heroSpellcastingModeActive())
-		return "Finish or cancel spell targeting first.";
+		return text("reason.targeting");
 	if(!owner.makingTurn())
-		return "It is not your turn.";
-	if(callback->battleHeroActionAllowanceCounts(side).heroActions == 0)
-		return "The shared Hero Action has already been spent this round.";
+		return text("reason.notYourTurn");
 	return {};
+}
+
+std::string filled(const std::string & name, const std::vector<std::string> & values)
+{
+	auto result = MetaString::createFromTextID("new-horizons.combat.orders." + name);
+	for(const auto & value : values)
+		result.replaceRawString(value);
+	return result.toString(&GAME->translator());
+}
+
+/// Labels redraw the window whenever their text is set, and the window refreshes while it is drawn.
+void setText(CLabel & label, const std::string & value)
+{
+	if(label.getText() != value)
+		label.setText(value);
+}
+
+/// The box of the window: the last line tells of the Order that the hero has given this round.
+std::string orderOfThisRound(const CPlayerBattleCallback & callback, BattleSide side)
+{
+	for(const auto & order : callback.battleGetHeroOrderStates(side))
+	{
+		if(heroCommands::isStance(order.command) || order.issuedRound != callback.battleGetRound())
+			continue;
+		const auto * target = callback.battleGetUnitByID(order.primaryTargetUnitId);
+		if(target && target->unitType())
+			return filled("given", {name(order.command), target->unitType()->getNamePluralTranslated()});
+	}
+	return text("cost");
+}
+
+/// Second Wind needs such a stack, so none is the usual reason why it is closed early in a round.
+bool hasStackThatActed(const CBattleInfoEssentials & callback, BattleSide side)
+{
+	return !callback.battleGetUnitsIf([side](const battle::Unit * unit)
+	{
+		return unit->unitSide() == side && unit->alive() && unit->moved();
+	}).empty();
 }
 }
 
-bool BattleHeroActionWindow::refreshCommandButtons(const std::shared_ptr<BattleInterface> & owner,
-	const CGHeroInstance * hero)
+void BattleHeroActionWindow::refreshTile(Tile & tile, BattleInterface & owner, const std::string & commonReason)
 {
-	const auto callback = owner->getBattle();
+	const auto callback = owner.getBattle();
 	const auto side = callback->battleGetMySide();
-	const auto & rules = callback->getBattle()->getHeroCommandRules();
-	const auto commonReason = commandUnavailableReason(*owner);
-	const bool commonAvailable = commonReason.empty();
-	bool anyCommand = false;
-	for(size_t i = 0; i < commands.size(); ++i)
-	{
-		auto & entry = commands[i];
-		const bool supported = heroCommands::supportedByRules(rules, entry.first);
-		const bool targeted = isTargeted(entry.first);
-		// Resource and ordinary Hero Action checks precede target enumeration.
-		const bool targetReady = commonAvailable && supported && targeted
-			&& callback->battleCanBeginHeroCommand(side, entry.first);
-		const bool hasTargets = commonAvailable && supported && targeted
-			&& !callback->battleGetHeroCommandTargets(side, entry.first).empty();
-		const bool available = commonAvailable && supported
-			&& (targeted ? targetReady : callback->battleCanUseHeroCommand(side, entry.first));
-		const bool protectPairUnavailable = entry.first == HeroCommand::PROTECT && targeted && supported
-			&& commonAvailable && !targetReady;
-		entry.second->block(!available && !protectPairUnavailable);
-		entry.second->addUsedEvents(SHOW_POPUP);
-		anyCommand |= available;
-		std::string reason = commonReason;
-		if(reason.empty() && !supported)
-			reason = "This Order is not available in this battle.";
-		if(reason.empty() && !available)
-			reason = unavailableOrderReason(*callback, side, entry.first, hasTargets);
-		const auto revisedPreview = commonAvailable
-			? revisedOrderPreview(*callback, side, entry.first, hero) : RevisedOrderPreview{};
-		if(!revisedPreview.label.empty() && i < effectLabels.size()
-			&& effectLabels[i]->getText() != revisedPreview.label)
-			effectLabels[i]->setText(revisedPreview.label);
-		const auto & display = commandDisplay(entry.first);
-		const auto effect = i < effectLabels.size() ? effectLabels[i]->getText() : std::string{};
-		const auto coverage = targeted ? "\n\nTargets are checked again when you confirm."
-			: "\n\nOnly eligible troops present when the Order is issued receive it; later summons and clones do not inherit it.";
-		entry.second->setHelp(CButton::tooltip(display.name,
-			std::string(display.description) + (reason.empty() ? "\n\nReady: choose this Order." : "\n\nDisabled: " + reason)
-			+ (effect.empty() ? "" : "\n\nCurrent effect: " + effect)
-			+ revisedPreview.help
-			+ revisedActiveHelp(callback->battleGetHeroOrderState(side, entry.first), callback->battleGetRound())
-			+ formationFormulaHelp(rules, entry.first)
-			+ combinedArmsHelp(rules, entry.first, hero)
-			+ "\nUses the shared Hero Action; no Mana or Command is spent." + coverage));
-		const bool active = callback->battleGetHeroOrderState(side, entry.first).has_value();
-		// With Order cards, the card's gold frame alone marks the active Order.
-		entry.second->setBorderColor(protectPairUnavailable ? std::optional<ColorRGBA>(Colors::ORANGE)
-			: active && orderCards.empty() ? std::optional<ColorRGBA>(Colors::YELLOW)
-			: std::nullopt);
-		if(i < orderCards.size())
-			orderCards[i]->setState(active ? BattleOrderPanel::State::ACTIVE
-				: available || protectPairUnavailable ? BattleOrderPanel::State::READY
-				: BattleOrderPanel::State::UNAVAILABLE);
-	}
-	return anyCommand;
+	const bool stance = heroCommands::isStance(tile.command);
+	const bool stanceInForce = stance && callback->battleGetStance(side) == tile.command;
+	const auto given = stance ? std::nullopt : callback->battleGetHeroOrderState(side, tile.command);
+	const bool active = stanceInForce || (given && given->issuedRound == callback->battleGetRound());
+
+	// The free Order of a champion class pays for an Order, never for a stance.
+	auto reason = stanceInForce ? text("reason.inForce") : commonReason;
+	if(reason.empty() && !callback->battleGetOrderActionAllowance(side, tile.command))
+		reason = text("reason.spent");
+	if(reason.empty() && stance && !callback->battleCanUseHeroCommand(side, tile.command))
+		reason = text("reason.unavailable");
+	if(reason.empty() && !stance && !callback->battleCanBeginHeroCommand(side, tile.command))
+		reason = text(tile.command == HeroCommand::SECOND_WIND && !hasStackThatActed(*callback, side)
+			? "reason.noneActed" : "reason.noTarget");
+	const bool available = reason.empty();
+
+	const auto values = callback->battleGetCommandValues(side, tile.command);
+	setText(*tile.effect, values ? newHorizonsOrderPresentation::tile(tile.command, *values) : std::string{});
+	tile.button->setHelp(CButton::tooltip(newHorizonsOrderPresentation::hover(tile.command, values),
+		newHorizonsOrderPresentation::help(tile.command, values, available ? "" : stanceInForce ? reason : filled("notNow", {reason}))));
+
+	// The stance in force stays bright even after the Hero Action is spent; a click on it does nothing.
+	tile.button->block(!available && !stanceInForce);
+	tile.button->setSoundDisabled(stanceInForce);
+	tile.button->addUsedEvents(SHOW_POPUP);
+	const auto next = active ? BattleOrderPanel::State::ACTIVE
+		: available ? BattleOrderPanel::State::READY : BattleOrderPanel::State::UNAVAILABLE;
+	if(tile.panel->getState() == next)
+		return;
+	// What is in force keeps its bright picture, also while the button is blocked.
+	if(active)
+		tile.button->setImageOrder(3, 1, 3, 3);
+	else
+		tile.button->setImageOrder(0, 1, 2, 3);
+	tile.panel->setState(next);
 }
 
 void BattleHeroActionWindow::refresh()
 {
 	const auto owner = currentBattle();
-	if(cancel)
-		cancel->block(false);
 	if(!owner)
 	{
-		if(spellButton)
-			spellButton->block(true);
-		for(auto & entry : commands)
+		for(auto & tile : tiles)
 		{
-			entry.second->block(true);
-			entry.second->setBorderColor(std::nullopt);
-			entry.second->setHelp(CButton::tooltip(HeroCommandUI::name(entry.first),
-				"Battle no longer available. Close this window."));
+			tile.button->block(true);
+			tile.panel->setState(BattleOrderPanel::State::UNAVAILABLE);
 		}
-		for(auto & card : orderCards)
-			card->setState(BattleOrderPanel::State::UNAVAILABLE);
-		if(targetReadback && targetReadback->getText() != "Battle no longer available")
-			targetReadback->setText("Battle no longer available");
-		setStateText("Battle no longer available. Close this window.");
+		setText(*state, text("reason.closed"));
 		return;
 	}
 	const auto callback = owner->getBattle();
 	const auto side = callback->battleGetMySide();
-	const auto * hero = owner->currentHero();
-	const auto & rules = callback->getBattle()->getHeroCommandRules();
-	if(hero)
-	{
-		const auto preparedHold = callback->battlePrepareHeroOrderState(side, HeroCommand::HOLD_THE_LINE, {});
-		refreshEffects(*hero, rules,
-			preparedHold ? preparedHold->divineMandateEfficiencyBonusPercent() : 0);
-	}
-	const bool canAct = owner->makingTurn() && !owner->curInt->isAutoFightOn && !owner->isInTacticsMode()
-		&& !owner->actionsController->heroSpellcastingModeActive();
-	const auto spellProblem = hero ? callback->battleCanCastSpell(hero, spells::Mode::HERO) : ESpellCastProblem::INVALID;
-	const bool canSpell = hero && (spellProblem == ESpellCastProblem::OK
-		|| spellProblem == ESpellCastProblem::CASTS_PER_TURN_LIMIT);
-	if(spellButton)
-		spellButton->block(!canAct || !canSpell);
-	const bool anyCommand = refreshCommandButtons(owner, hero);
-	const auto order = callback->battleGetActiveOrder(side);
-	if(targetReadback)
-	{
-		const auto readback = activeOrderReadback(*callback, side, rules, order);
-		if(targetReadback->getText() != readback)
-			targetReadback->setText(readback);
-	}
-	const auto reason = commandUnavailableReason(*owner);
-	setStateText("Order: " + HeroCommandUI::name(order) + " | "
-		+ (!reason.empty() ? reason : anyCommand ? "Order available" : "No Order currently available"));
+	const auto stance = callback->battleGetStance(side);
+	const auto reason = unavailableReason(*owner);
+	const bool heroActionSpent = callback->battleHeroActionAllowanceCounts(side).heroActions == 0;
+	const auto paying = callback->battleGetOrderActionAllowance(side);
+	const bool freeOrder = paying && paying->source == HeroActionAllowanceState::GrantSource::CHAMPION_CLASS;
+	for(auto & tile : tiles)
+		refreshTile(tile, *owner, reason);
+
+	const auto values = callback->battleGetCommandValues(side, stance);
+	setText(*inForce, values ? newHorizonsOrderPresentation::inForce(stance, *values) : std::string{});
+	setText(*cost, orderOfThisRound(*callback, side));
+	setText(*state, filled("state", {stance == HeroCommand::NONE ? text("state.none") : name(stance),
+		heroActionSpent && !freeOrder ? text("reason.spent") : !reason.empty() ? reason
+			: heroActionSpent ? text("state.freeOrder") : freeOrder ? text("state.availableAndFree") : text("state.available")}));
 }

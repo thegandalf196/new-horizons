@@ -86,7 +86,8 @@ public:
 		if(!enabledForSavedV3(mechanics))
 			return std::nullopt;
 		const auto & rules = mechanics->battle()->getBattle()->getMagicRules();
-		const auto duration = newHorizonsMagic::curseDurationRounds(rules, mechanics->getHeroCaster(), mechanics->getSpellId());
+		const auto duration = mechanics->getExactEffectDuration() ? mechanics->getExactEffectDuration()
+			: newHorizonsMagic::curseDurationRounds(rules, mechanics->getHeroCaster(), mechanics->getSpellId());
 		if(!duration)
 			return std::nullopt;
 		Bonus result(BonusDuration::N_TURNS, BonusType::ALWAYS_MINIMUM_DAMAGE, BonusSource::SPELL_EFFECT,

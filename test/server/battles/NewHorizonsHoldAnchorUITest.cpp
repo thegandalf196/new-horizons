@@ -112,13 +112,15 @@ TEST_F(NewHorizonsHoldAnchorUITest, MovementBreaksAnchorAndReturningDoesNotResto
 	EXPECT_FALSE(shows(held->unitId()));
 }
 
-TEST_F(NewHorizonsHoldAnchorUITest, RoundExpiryRemovesAllAnchorPositions)
+TEST_F(NewHorizonsHoldAnchorUITest, ANewRoundAnchorsEveryStackWhereItStands)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareAnchors());
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
-	ASSERT_FALSE(newHorizonsHoldAnchor::activeAnchors(*battle()).empty());
+	moveTo(BattleHex(54));
+	ASSERT_FALSE(shows(held->unitId()));
 	advanceRound();
-	EXPECT_TRUE(newHorizonsHoldAnchor::activeAnchors(*battle()).empty());
+	EXPECT_TRUE(shows(held->unitId()));
+	EXPECT_TRUE(shows(single->unitId()));
 }
 
 TEST_F(NewHorizonsHoldAnchorUITest, CurrentControllerSuppressesAnchorUntilControlReturns)

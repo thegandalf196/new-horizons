@@ -85,6 +85,8 @@
 #include "../entities/building/CBuilding.h"
 #include "../entities/faction/CTown.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../mapObjects/ItemDay.h"
+#include "../mapObjects/TravelItems.h"
 #include "../mapObjects/NewHorizonsLevelUpOffer.h"
 #include "../mapObjects/CGMarket.h"
 #include "../mapObjects/CGTownInstance.h"
@@ -219,34 +221,14 @@ void validateHeroOrderStateMutation(const IBattleInfo & battle, BattleSide side,
 				&& (battle.getRound() <= after.issuedRound || battle.getActiveStackID() != static_cast<int32_t>(id)))
 				throw std::runtime_error("Divine Discipline completion is not the active carried recipient");
 		if(!preservesProgress(after.divineDisciplineCompletedUnitIds, before.divineDisciplineCompletedUnitIds)
-			|| !preservesProgress(after.consumedUnitIds, before.consumedUnitIds)
-			|| !preservesProgress(after.braceTriggeredUnitIds, before.braceTriggeredUnitIds)
-			|| !preservesProgress(after.holdBrokenUnitIds, before.holdBrokenUnitIds)
-			|| after.protectInterceptionsConsumed < before.protectInterceptionsConsumed
-			|| (before.protectBroken && !after.protectBroken)
-			|| after.flankTargets.size() != before.flankTargets.size())
+			|| !preservesProgress(after.holdBrokenUnitIds, before.holdBrokenUnitIds))
 			throw std::runtime_error("Canonical Hero Order state update reversed or discarded spent progress");
-		for(size_t targetIndex = 0; targetIndex < before.flankTargets.size(); ++targetIndex)
-		{
-			const auto & oldTarget = before.flankTargets[targetIndex];
-			const auto & newTarget = after.flankTargets[targetIndex];
-			if(oldTarget.unitId != newTarget.unitId
-				|| (newTarget.sideMask & oldTarget.sideMask) != oldTarget.sideMask)
-				throw std::runtime_error("Canonical Flank update changed its target or discarded side progress");
-		}
 
 		addReference(after.primaryTargetUnitId);
-		addReference(after.secondaryTargetUnitId);
-		for(const auto unitId : after.consumedUnitIds)
-			addReference(unitId);
-		for(const auto unitId : after.braceTriggeredUnitIds)
-			addReference(unitId);
 		for(const auto unitId : after.holdBrokenUnitIds)
 			addReference(unitId);
 		for(const auto & anchor : after.anchors)
 			addReference(anchor.unitId);
-		for(const auto & target : after.flankTargets)
-			addReference(target.unitId);
 	}
 
 	if(referencedUnitIds.empty())
@@ -503,6 +485,35 @@ void GameStatePackVisitor::reconcileSpellPointCapacity()
 			reconcile(gs.getHero(id));
 }
 
+void GameStatePackVisitor::equipmentChanges(const ObjectInstanceID & artHolder)
+{
+	auto * hero = gs.getHero(artHolder);
+	if(!hero || !hero->usesNewHorizonsMovement() || itemMovementBefore.contains(artHolder))
+		return;
+	// Before the change: what is worn now has served this hero, even if no dawn has passed yet.
+	newHorizonsItemDay::claimWorn(gs, *hero);
+	const auto day = hero->getItemDay();
+	itemMovementBefore.emplace(artHolder, newHorizonsItemDay::wornMovement(*hero, day.sea));
+	hero->recordItemDay(day);
+}
+
+void GameStatePackVisitor::settleItemDay()
+{
+	for(const auto & [id, before] : itemMovementBefore)
+	{
+		auto * hero = gs.getHero(id);
+		if(!hero)
+			continue;
+		newHorizonsItemDay::claimWorn(gs, *hero);
+		auto day = hero->getItemDay();
+		const int32_t lost = newHorizonsItemDay::settle(day, before, newHorizonsItemDay::wornMovement(*hero, day.sea));
+		hero->recordItemDay(std::move(day));
+		if(lost > 0)
+			hero->setMovementPoints(hero->movementPointsRemaining() - lost);
+	}
+	itemMovementBefore.clear();
+}
+
 void GameStatePackVisitor::visitSetPrimarySkill(SetPrimarySkill & pack)
 {
 	CGHeroInstance * hero = gs.getHero(pack.id);
@@ -594,6 +605,14 @@ void GameStatePackVisitor::visitChangeFormation(ChangeFormation & pack)
 void GameStatePackVisitor::visitChangeTactics(ChangeTactics & pack)
 {
 	gs.getHero(pack.hid)->tacticFormationEnabled = pack.enabled;
+}
+
+void GameStatePackVisitor::visitChangeOpeningStance(ChangeOpeningStance & pack)
+{
+	auto * hero = gs.getHero(pack.hid);
+	if(!hero || !heroCommands::isStance(pack.stance))
+		throw std::runtime_error("Invalid opening stance change");
+	hero->openingStance = pack.stance;
 }
 
 void GameStatePackVisitor::visitChangeTownName(ChangeTownName & pack)
@@ -785,6 +804,7 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 		// All provenance and amount checks precede either mutation.
 		hero->setMovementPoints(pack.val);
 		hero->setNewHorizonsPursuitMarchLastUseDay(*pack.pursuitMarchUseDay);
+		newHorizonsItemDay::recordRefill(*hero);
 		return;
 	}
 	assert(hero);
@@ -795,7 +815,12 @@ void GameStatePackVisitor::visitSetMovePoints(SetMovePoints & pack)
 		hero->setMovementPoints(pack.val);
 		return;
 	}
+	const int before = hero->movementPointsRemaining();
 	hero->setMovementPoints(pack.val);
+	if(pack.dailyLimitRefill)
+		newHorizonsItemDay::recordRefill(*hero);
+	else if(pack.val > before)
+		newHorizonsItemDay::recordGift(*hero, before);
 	newHorizonsMarchLeft::recordMarch(*hero, gs.getCalendar().getCurrentDay());
 }
 
@@ -918,6 +943,13 @@ void GameStatePackVisitor::visitChangeObjectVisitors(ChangeObjectVisitors & pack
 			gs.getPlayerTeam(gs.getHero(pack.hero)->tempOwner)->scoutedObjects.insert(pack.object);
 			break;
 	}
+}
+
+void GameStatePackVisitor::visitHeroOutfitChanged(HeroOutfitChanged & pack)
+{
+	auto * hero = gs.getHero(pack.hero);
+	assert(hero);
+	hero->setOutfits(pack.outfits);
 }
 
 void GameStatePackVisitor::visitChangeArtifactsCostume(ChangeArtifactsCostume & pack)
@@ -1146,6 +1178,9 @@ void GameStatePackVisitor::visitTryMoveHero(TryMoveHero & pack)
 
 	if (fromTile.getTerrainID() != destTile.getTerrainID())
 		h->nodeHasChanged(); // update bonuses with terrain limiter
+	// The Movement was rescaled to the daily limit of the other element.
+	if(pack.result == TryMoveHero::EMBARK || pack.result == TryMoveHero::DISEMBARK)
+		newHorizonsItemDay::recordRefill(*h);
 	newHorizonsMarchLeft::recordMarch(*h, gs.getCalendar().getCurrentDay());
 }
 
@@ -1271,6 +1306,7 @@ void GameStatePackVisitor::visitGiveHero(GiveHero & pack)
 
 	h->setOwner(pack.player);
 	h->setMovementPoints(h->movementPointsLimit());
+	newHorizonsItemDay::beginDay(*h);
 	h->setAnchorPos(h->convertFromVisitablePos(oldVisitablePos));
 	gs.getPlayerState(h->getOwner())->addOwnedObject(h);
 
@@ -1518,6 +1554,7 @@ void GameStatePackVisitor::visitGrowUpArtifact(GrowUpArtifact & pack)
 void GameStatePackVisitor::visitPutArtifact(PutArtifact & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.al.artHolder);
 	auto art = gs.getArtInstance(pack.id);
 	assert(!art->getParentNodes().empty());
 	auto hero = gs.getHero(pack.al.artHolder);
@@ -1532,6 +1569,7 @@ void GameStatePackVisitor::visitPutArtifact(PutArtifact & pack)
 void GameStatePackVisitor::visitBulkEraseArtifacts(BulkEraseArtifacts & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.artHolder);
 	const auto artSet = gs.getArtSet(pack.artHolder);
 	assert(artSet);
 
@@ -1543,8 +1581,15 @@ void GameStatePackVisitor::visitBulkEraseArtifacts(BulkEraseArtifacts & pack)
 	for(const auto & slot : pack.posPack)
 	{
 		const auto slotInfo = artSet->getSlot(slot);
+		if(!slotInfo) // The other slot of an artifact that is already gone.
+			continue;
 		const ArtifactInstanceID artifactID = slotInfo->artifactID;
 		const CArtifactInstance * artifact = gs.getArtInstance(artifactID);
+		if(const auto own = slotInfo->locked ? artSet->getArtPos(artifact) : ArtifactPosition(ArtifactPosition::PRE_FIRST); own != ArtifactPosition::PRE_FIRST)
+		{
+			gs.getMap().removeArtifactInstance(*artSet, own);
+			continue;
+		}
 		if(slotInfo->locked)
 		{
 			logGlobal->debug("Erasing locked artifact: %s", artifact->getType()->getNameTranslated());
@@ -1576,6 +1621,8 @@ void GameStatePackVisitor::visitBulkEraseArtifacts(BulkEraseArtifacts & pack)
 void GameStatePackVisitor::visitBulkMoveArtifacts(BulkMoveArtifacts & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.srcArtHolder);
+	equipmentChanges(pack.dstArtHolder);
 	const auto bulkArtsRemove = [this](std::vector<MoveArtifactInfo> & artsPack, CArtifactSet & artSet)
 	{
 		std::vector<ArtifactPosition> packToRemove;
@@ -1624,7 +1671,8 @@ void GameStatePackVisitor::visitDischargeArtifact(DischargeArtifact & pack)
 	auto artInst = gs.getArtInstance(pack.id);
 	assert(artInst);
 	artInst->discharge(pack.charges);
-	if(artInst->getType()->getRemoveOnDepletion() && artInst->getCharges() == 0 && pack.artLoc.has_value())
+	// The charges spent in a tournament fight come back, so an emptied artifact stays.
+	if(!gs.tournamentFightSnapshot && artInst->getType()->getRemoveOnDepletion() && artInst->getCharges() == 0 && pack.artLoc.has_value())
 	{
 		BulkEraseArtifacts ePack;
 		ePack.artHolder = pack.artLoc.value().artHolder;
@@ -1640,6 +1688,7 @@ void GameStatePackVisitor::visitDischargeArtifact(DischargeArtifact & pack)
 void GameStatePackVisitor::visitAssembledArtifact(AssembledArtifact & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.al.artHolder);
 	auto artSet = gs.getArtSet(pack.al.artHolder);
 	assert(artSet);
 	const auto transformedArt = artSet->getArt(pack.al.slot);
@@ -1710,6 +1759,7 @@ void GameStatePackVisitor::visitAssembledArtifact(AssembledArtifact & pack)
 void GameStatePackVisitor::visitDisassembledArtifact(DisassembledArtifact & pack)
 {
 	spellPointBonusGraphChanged = true;
+	equipmentChanges(pack.al.artHolder);
 	auto hero = gs.getHero(pack.al.artHolder);
 	assert(hero);
 	auto disassembledArtID = hero->getArtID(pack.al.slot);
@@ -1761,6 +1811,12 @@ void GameStatePackVisitor::visitSetAvailableArtifacts(SetAvailableArtifacts & pa
 	{
 		gs.getMap().townMerchantArtifacts = pack.arts;
 	}
+}
+
+void GameStatePackVisitor::visitSetMerchantReservation(SetMerchantReservation & pack)
+{
+	if(auto * town = gs.getTown(pack.town))
+		town->setMerchantReservation(pack.reservation);
 }
 
 void GameStatePackVisitor::visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack)
@@ -1854,8 +1910,11 @@ void GameStatePackVisitor::visitNewTurn(NewTurn & pack)
 	for(const auto & movePack : pack.heroesMovement)
 		if(auto * hero = gs.getHero(movePack.hid))
 			hero->setProtectedAdventureFlightLayer(EPathfindingLayer::LAND);
+	for(auto * hero : gs.getMap().getObjects<CGHeroInstance>())
+		newHorizonsItemDay::beginDay(*hero);
 
 	gs.heroesPool->onNewDay(pack.day > 1);
+	newHorizonsItemDay::beginServiceDay(gs);
 
 	for(auto & entry : pack.playerIncome)
 	{
@@ -1965,6 +2024,15 @@ void GameStatePackVisitor::visitBattleStart(BattleStart & pack)
 	if(pack.battleID != gs.nextBattleID)
 		throw std::runtime_error("BattleStart does not match the next battle identity");
 
+	// A retried fight keeps the snapshot of its first start: that is the morning it returns to.
+	if(pack.info->tournamentFight && !gs.tournamentFightSnapshot)
+	{
+		const auto * attacker = gs.getHero(pack.info->getSide(BattleSide::ATTACKER).heroID);
+		const auto * defender = gs.getHero(pack.info->getSide(BattleSide::DEFENDER).heroID);
+		if(!gs.tournamentMatch || !attacker || !defender)
+			throw std::runtime_error("Tournament fight without a tournament or a hero");
+		gs.tournamentFightSnapshot.emplace(gs, *attacker, *defender);
+	}
 	newHorizonsTraining::applyValidatedBatch(gs, pack.trainingEntry);
 	pack.info->battleID = gs.nextBattleID;
 	pack.info->localInit();
@@ -2387,7 +2455,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 					throw std::runtime_error("Order Luck proc differs from accepted draw");
 				expected->heroLuck = luck;
 			}
-			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			HeroActionAllowanceState projected;
 			if(newHorizonsHeroLuck::projectOrderAllowance(*battleContext, pack.ba.side, *expected,
 				pack.doubleCommandState ? &*pack.doubleCommandState : nullptr, projected))
@@ -2409,8 +2477,6 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 				}
 			}
 		}
-		if(expected)
-			heroCommands::finalizeRevisedOrderSnapshot(*expected, battleContext->getMagicRules());
 		if(!expected || expected != pack.orderState)
 			throw std::runtime_error("Invalid canonical Order StartAction snapshot");
 		const auto existingOrders = battleContext->getHeroOrderStates(pack.ba.side);
@@ -2430,7 +2496,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		if(previousDoubleCommand.orderPending())
 		{
 			const auto firstOrder = battleContext->getHeroOrderState(pack.ba.side, previousDoubleCommand.firstOrder);
-			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			if(!battleContext->battleHasPendingDoubleCommand(pack.ba.side) || !firstOrder
 				|| firstOrder->issuedRound != previousDoubleCommand.issuedRound
 				|| pack.ba.command == previousDoubleCommand.firstOrder
@@ -2440,7 +2506,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		}
 		else if(pack.doubleCommandState)
 		{
-			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = battleContext->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			const auto * anchor = battleContext->battleActiveUnit();
 			if(!selected || selected->allowance != HeroActionAllowanceState::AllowanceKind::HERO
 				|| !anchor || !pack.orderState)
@@ -2483,8 +2549,8 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 			throw std::runtime_error("Legacy or unsupported Hero Doctrine cannot be applied");
 		auto * commandBattle = gs.getBattle(pack.battleID);
 		auto & side = commandBattle->getSide(pack.ba.side);
-		const bool sharedActionBudget = heroCommands::supportedByRules(
-			commandBattle->getHeroCommandRules(), HeroCommand::CHARGE);
+		const bool sharedActionBudget = heroCommands::enabled(
+			commandBattle->getHeroCommandRules());
 		const auto nextCommandResources = newHorizonsCommand::acceptedOrderResources(
 			commandBattle->getHeroCommandRules(), side.commandResources);
 		std::optional<HeroActionAllowanceState::Receipt> orderReceipt;
@@ -2492,7 +2558,7 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 		auto nextAllowances = side.heroActionAllowances;
 		if(sharedActionBudget)
 		{
-			const auto selected = commandBattle->battleGetOrderActionAllowance(pack.ba.side);
+			const auto selected = commandBattle->battleGetOrderActionAllowance(pack.ba.side, pack.ba.command);
 			if(!selected)
 				throw std::runtime_error("Accepted Order has no eligible action allowance");
 			if(acceptedPreCombatOrderState
@@ -2500,6 +2566,8 @@ void GameStatePackVisitor::visitStartAction(StartAction & pack)
 					|| selected->source != HeroActionAllowanceState::GrantSource::BATTLE_PLAN))
 				throw std::runtime_error("Battle Plan Order has no selected dedicated allowance");
 			orderReceipt = orderActionTransition::consume(nextAllowances, *selected, commandBattle->getRound());
+			if(heroCommands::isStance(pack.ba.command))
+				nextAllowances.orderIssuedThisCombat = side.heroActionAllowances.orderIssuedThisCombat;
 			if(!orderReceipt)
 				throw std::runtime_error("Could not commit accepted Order action allowance");
 			const auto mandate = commandBattle->battleGetDivineMandateStatus(pack.ba.side);
@@ -3042,6 +3110,19 @@ void GameStatePackVisitor::visitBattleCancelled(BattleCancelled & pack)
 
 	assert(battleIter != gs.currentBattles.end());
 	gs.currentBattles.erase(battleIter);
+}
+
+void GameStatePackVisitor::visitTournamentFightEnded(TournamentFightEnded & pack)
+{
+	auto rootMutation = gs.battleRootLifetime.mutate();
+	const auto battle = std::ranges::find_if(gs.currentBattles, [&pack](const auto & candidate) { return candidate->battleID == pack.battleID; });
+	if(battle == gs.currentBattles.end() || !(*battle)->tournamentFight || !gs.tournamentMatch || !gs.tournamentFightSnapshot)
+		throw std::runtime_error("Tournament fight ended without having started");
+	spellPointBonusGraphChanged = true;
+	gs.tournamentMatch->record(pack.attempt);
+	gs.currentBattles.erase(battle);
+	gs.tournamentFightSnapshot->restore(gs);
+	gs.tournamentFightSnapshot.reset();
 }
 
 void GameStatePackVisitor::visitBattleResultsApplied(BattleResultsApplied & pack)

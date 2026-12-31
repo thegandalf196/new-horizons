@@ -12,6 +12,8 @@
 #include "CInfoBar.h"
 
 #include "AdventureMapInterface.h"
+#include "HeroExperienceReadout.h"
+#include "InfoBarLayout.h"
 
 #include "../windows/wiki/WikiWindow.h"
 #include "../widgets/CComponent.h"
@@ -19,6 +21,7 @@
 #include "../windows/CMessage.h"
 #include "../widgets/TextControls.h"
 #include "../widgets/MiscWidgets.h"
+#include "../windows/HeroReadouts.h"
 #include "../windows/InfoWindows.h"
 #include "../CPlayerInterface.h"
 #include "../PlayerLocalState.h"
@@ -53,15 +56,46 @@ CInfoBar::EmptyVisibleInfo::EmptyVisibleInfo()
 {
 }
 
-CInfoBar::VisibleHeroInfo::VisibleHeroInfo(const CGHeroInstance * hero)
+void CInfoBar::VisibleHeroInfo::createGrownBackground()
 {
 	OBJECT_CONSTRUCTION;
-	background = std::make_shared<CPicture>(ImagePath::builtin("ADSTATHR"));
+	using namespace infoBarLayout;
+	const Rect source = grownFrameSource();
+	const auto frame = std::make_shared<FilledTexturePlayerIndexed>(ImagePath::builtin("AdvMap.pcx"),
+		Rect(Point(0, 0) - PICTURE_ON_FRAME, source.dimensions()), source);
+	frame->setPlayerColor(GAME->interface()->playerID);
+	grownBackground.push_back(frame);
+
+	const auto picture = ImagePath::builtin("ADSTATHR");
+	const Rect header(0, 0, data_width, HEADER_HEIGHT);
+	const Rect army(0, HEADER_HEIGHT, data_width, PICTURE_HEIGHT - HEADER_HEIGHT);
+	grownBackground.push_back(std::make_shared<CFilledTexture>(picture, header, header));
+	grownBackground.push_back(std::make_shared<CFilledTexture>(picture, army + Point(0, ROW_HEIGHT), army));
+}
+
+CInfoBar::VisibleHeroInfo::VisibleHeroInfo(const CGHeroInstance * hero, infoBarLayout::Experience experiencePlace)
+{
+	OBJECT_CONSTRUCTION;
+	HeroTooltipSpace space;
+	if(experiencePlace == infoBarLayout::Experience::OWN_ROW)
+	{
+		createGrownBackground();
+		space.aboveArmy = infoBarLayout::ROW_HEIGHT;
+	}
+	else
+	{
+		background = std::make_shared<CPicture>(ImagePath::builtin("ADSTATHR"));
+		if(experiencePlace == infoBarLayout::Experience::IN_STOCK_BOX)
+			space.nameWidth = infoBarLayout::NAME_WIDTH;
+	}
 
 	if(settings["gameTweaks"]["infoBarCreatureManagement"].Bool())
-		heroTooltip = std::make_shared<CInteractableHeroTooltip>(Point(0,0), hero);
+		heroTooltip = std::make_shared<CInteractableHeroTooltip>(Point(0,0), hero, space);
 	else
-		heroTooltip = std::make_shared<CHeroTooltip>(Point(0,0), hero);
+		heroTooltip = std::make_shared<CHeroTooltip>(Point(0,0), hero, space);
+
+	if(experiencePlace != infoBarLayout::Experience::HIDDEN)
+		experience = std::make_shared<HeroExperienceReadout>(*hero, experiencePlace);
 
 	{
 		const std::string heroKey = hero->getHeroType()->getJsonKey();
@@ -265,6 +299,7 @@ void CInfoBar::reset()
 {
 	OBJECT_CONSTRUCTION;
 	state = EState::EMPTY;
+	setGrown(false);
 	visibleHeroInfoSource.reset();
 	visibleInfo = std::make_shared<EmptyVisibleInfo>();
 }
@@ -333,10 +368,11 @@ void CInfoBar::hover(bool on)
 		ENGINE->statusbar()->clear();
 }
 
-CInfoBar::CInfoBar(const Rect & position)
+CInfoBar::CInfoBar(const Rect & position, bool roomAbove)
 	: CIntObject(LCLICK | SHOW_POPUP | HOVER, position.topLeft()),
 	timerCounter(0),
 	state(EState::EMPTY),
+	roomAbove(roomAbove),
 	listener(settings.listen["gameTweaks"]["infoBarCreatureManagement"])
 {
 	OBJECT_CONSTRUCTION;
@@ -348,6 +384,31 @@ CInfoBar::CInfoBar(const Rect & position)
 
 CInfoBar::CInfoBar(const Point & position): CInfoBar(Rect(position.x, position.y, width, height))
 {
+}
+
+void CInfoBar::setGrown(bool on)
+{
+	if(grown == on)
+		return;
+	grown = on;
+	uncovered = !on;
+	const int change = on ? infoBarLayout::ROW_HEIGHT : -infoBarLayout::ROW_HEIGHT;
+	pos.y -= change;
+	pos.h += change;
+}
+
+int CInfoBar::frameTop() const
+{
+	return pos.y + CVisibleInfo::offset_y - infoBarLayout::PICTURE_ON_FRAME.y;
+}
+
+void CInfoBar::redrawBox()
+{
+	// The leather panel above belongs to the adventure map; a covered map is drawn again when it is uncovered.
+	if(uncovered && isActive())
+		ENGINE->windows().totalRedraw();
+	uncovered = false;
+	redraw();
 }
 
 void CInfoBar::OnInfoBarCreatureManagementChanged()
@@ -366,9 +427,10 @@ void CInfoBar::showDate()
 	OBJECT_CONSTRUCTION;
 	playNewDaySound();
 	state = EState::DATE;
+	setGrown(false);
 	visibleInfo = std::make_shared<VisibleDateInfo>();
 	setTimer(3000); // confirmed to match H3
-	redraw();
+	redrawBox();
 }
 
 void CInfoBar::pushComponents(const std::vector<Component> & components, std::string message, int timer)
@@ -495,10 +557,11 @@ void CInfoBar::popComponents(bool remove)
 	if(!componentsQueue.empty())
 	{
 		state = EState::COMPONENT;
+		setGrown(false);
 		const auto & extracted = componentsQueue.front();
 		visibleInfo = std::make_shared<VisibleComponentInfo>(extracted.first);
 		setTimer(extracted.second);
-		redraw();
+		redrawBox();
 		return;
 	}
 	showSelection();
@@ -519,8 +582,9 @@ void CInfoBar::startEnemyTurn(PlayerColor color)
 {
 	OBJECT_CONSTRUCTION;
 	state = EState::AITURN;
+	setGrown(false);
 	visibleInfo = std::make_shared<VisibleEnemyTurnInfo>(color);
-	redraw();
+	redrawBox();
 }
 
 void CInfoBar::showHeroSelection(const CGHeroInstance * hero)
@@ -529,7 +593,7 @@ void CInfoBar::showHeroSelection(const CGHeroInstance * hero)
 	if(!hero)
 	{
 		reset();
-		redraw();
+		redrawBox();
 		return;
 	}
 
@@ -538,6 +602,8 @@ void CInfoBar::showHeroSelection(const CGHeroInstance * hero)
 	const HeroInfoSource source{
 		hero->id,
 		InfoAboutHero(hero, InfoAboutHero::EInfoLevel::DETAILED),
+		hero->level,
+		hero->exp,
 		settings["gameTweaks"]["infoBarCreatureManagement"].Bool()
 	};
 
@@ -548,8 +614,10 @@ void CInfoBar::showHeroSelection(const CGHeroInstance * hero)
 
 	state = EState::HERO;
 	visibleHeroInfoSource = source;
-	visibleInfo = std::make_shared<VisibleHeroInfo>(hero);
-	redraw();
+	const auto experiencePlace = infoBarLayout::experiencePlace(heroReadouts::hasNewHorizonsView(*hero), roomAbove);
+	setGrown(experiencePlace == infoBarLayout::Experience::OWN_ROW);
+	visibleInfo = std::make_shared<VisibleHeroInfo>(hero, experiencePlace);
+	redrawBox();
 }
 
 void CInfoBar::showTownSelection(const CGTownInstance * town)
@@ -562,17 +630,19 @@ void CInfoBar::showTownSelection(const CGTownInstance * town)
 	else
 	{
 		state = EState::TOWN;
+		setGrown(false);
 		visibleInfo = std::make_shared<VisibleTownInfo>(town);
 	}
-	redraw();
+	redrawBox();
 }
 
 void CInfoBar::showGameStatus()
 {
 	OBJECT_CONSTRUCTION;
 	state = EState::GAME;
+	setGrown(false);
 	visibleInfo = std::make_shared<VisibleGameStatusInfo>();
 	setTimer(3000);
-	redraw();
+	redrawBox();
 }
 

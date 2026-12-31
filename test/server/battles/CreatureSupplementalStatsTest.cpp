@@ -246,11 +246,9 @@ TEST_F(CreatureSupplementalStatsTest, UnbrokenProtectionUsesCurrentBenefitOnceAf
 	activation.reason = BattleUnitTurnReason::TURN_QUEUE;
 	gameHandler->sendAndApply(activation);
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, subject));
 	EXPECT_EQ(readout().physicalReductionBasisPoints, 8400);
-	auto spent = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
-	spent.consumedUnitIds = {subject->unitId()};
-	battle()->setHeroOrderState(BattleSide::ATTACKER, spent);
+	battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
 	EXPECT_EQ(readout().physicalReductionBasisPoints, 8000);
 }
 

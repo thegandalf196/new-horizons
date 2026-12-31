@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "StructureCommon.h"
+#include "../../../battle/KnownObstacles.h"
 
 namespace spells::effects::native::structure
 {
@@ -14,12 +15,12 @@ bool clearOfWalls(const CBattleInfoCallback & battle, BattleHex hex)
 	return static_cast<int>(battle.battleGetWallState(part)) <= 0;
 }
 
-bool hexAvailable(const CBattleInfoCallback & battle, BattleHex hex, bool mustBeClear)
+bool hexAvailable(const CBattleInfoCallback & battle, BattleHex hex, bool mustBeClear, BattleSide casterSide)
 {
 	if(!hex.isAvailable()) return false;
 	if(!mustBeClear) return true;
 	if(battle.battleGetUnitByPos(hex, true)) return false;
-	for(const auto & obstacle : battle.battleGetAllObstaclesOnPos(hex, false))
+	for(const auto & obstacle : knownObstacles::on(battle, hex, casterSide))
 		if(obstacle->obstacleType != CObstacleInstance::MOAT) return false;
 	return clearOfWalls(battle, hex);
 }

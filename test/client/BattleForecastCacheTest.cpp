@@ -131,7 +131,7 @@ TEST_F(BattleForecastCacheTest, AHeroOrderComputesAnew)
 	hover();
 	// Issued through the server like a player's: the Order state reaches the battle as a pack.
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE)));
-	ASSERT_TRUE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE));
+		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK)));
+	ASSERT_TRUE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(computedBy([&] { hover(); }), 1);
 }

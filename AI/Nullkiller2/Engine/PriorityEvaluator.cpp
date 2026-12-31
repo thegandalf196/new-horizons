@@ -882,7 +882,7 @@ public:
 
 		Goals::StayAtTown& stayAtTown = dynamic_cast<Goals::StayAtTown&>(*task);
 
-		if (stayAtTown.getHero() != nullptr && stayAtTown.getHero()->movementPointsRemaining() < 100)
+		if (stayAtTown.getHero() != nullptr && stayAtTown.getHero()->movementPointsRemaining() < straightStepCost(*stayAtTown.getHero()))
 		{
 			return;
 		}
@@ -1233,7 +1233,7 @@ public:
 				for (auto hero : evaluationContext.evaluator.aiNk->cc->getHeroesInfo())
 				{
 					if(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER) + hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE) > hero->getPrimSkillLevel(PrimarySkill::ATTACK) + hero->getPrimSkillLevel(PrimarySkill::DEFENSE)
-						&& hero->manaLimit() > 30)
+						&& hero->manaLimit() > 15)
 						evaluationContext.armyReward += hero->getArmyCost();
 				}
 			}

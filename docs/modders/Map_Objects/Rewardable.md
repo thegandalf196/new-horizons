@@ -123,6 +123,13 @@ portion are additive.
 "variables" : {
 }
 
+// If present, the object takes the flag of its visitor. At every reset of "visitors" its owner receives the resources of the
+// first reward that the calendar allows, without a visit; other parts of the reward need a visit. It pays once per reset,
+// whoever holds it. "sightRadius" is how far the owner sees around it. Meant for "visitMode" : "once" with a weekly reset.
+"weeklyFlag" : {
+  "sightRadius" : 2
+},
+
 // If true, hero can not move to visitable tile of the object and will access this object from adjacent tile (e.g. Treasure Chest)
 "blockedVisitable" : true,
 
@@ -429,10 +436,11 @@ complete capacity, equipment and spending contract.
 ### Movement Points
 
 - Can be used as limiter. Hero must have at least specific movement points amount
-- Can be used as reward, to give movement points to hero. Movement points may go above mana pool limit.
+- Can be used as reward, to give movement points to hero. Movement points may go above the daily limit.
+- In New Horizons a straight step on plain ground costs 10 points and a starting hero has about 200 a day, a tenth of the original scale. `CI/check_movement_scale.py` rejects shipped flat amounts above 100.
 
 ```json
-"movePoints": 200,
+"movePoints": 40,
 ```
 
 - If giving move points puts hero above daily movement limit, any overflow will be multiplied by specified percentage. If set to 0, movement will not go above movement limit.

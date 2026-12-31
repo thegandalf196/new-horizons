@@ -57,6 +57,7 @@ public:
 	void visitBulkRebalanceStacks(BulkRebalanceStacks & pack) override;
 	void visitPutArtifact(PutArtifact & pack) override;
 	void visitBulkEraseArtifacts(BulkEraseArtifacts & pack) override;
+	void visitHeroOutfitChanged(HeroOutfitChanged & pack) override;
 	void visitBulkMoveArtifacts(BulkMoveArtifacts & pack) override;
 	void visitAssembledArtifact(AssembledArtifact & pack) override;
 	void visitDisassembledArtifact(DisassembledArtifact & pack) override;
@@ -82,12 +83,12 @@ public:
 	void visitHeroLevelGained(HeroLevelGained & pack) override;
 	void visitHeroChoiceUpdate(HeroChoiceUpdate & pack) override;
 	void visitHeroPerkChosen(HeroPerkChosen & pack) override;
-	void visitHeroMasteryOffer(HeroMasteryOffer & pack) override;
 	void visitHeroMasteryDialog(HeroMasteryDialog & pack) override;
-	void visitHeroMasteryChosen(HeroMasteryChosen & pack) override;
 	void visitHeroCommandProgression(HeroCommandProgression & pack) override;
 	void visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack) override;
 	void visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack) override;
+	void visitHeroChampionClassDialog(HeroChampionClassDialog & pack) override;
+	void visitHeroChampionClassChosen(HeroChampionClassChosen & pack) override;
 	void visitCommanderLevelUp(CommanderLevelUp & pack) override;
 	void visitBlockingDialog(BlockingDialog & pack) override;
 	void visitGarrisonDialog(GarrisonDialog & pack) override;
@@ -106,6 +107,7 @@ public:
 	void visitSetStackEffect(SetStackEffect & pack) override;
 	void visitBattleResultsApplied(BattleResultsApplied & pack) override;
 	void visitBattleEnded(BattleEnded & pack) override;
+	void visitTournamentFightEnded(TournamentFightEnded & pack) override;
 	void visitBattleUnitsChanged(BattleUnitsChanged & pack) override;
 	void visitBattleObstaclesChanged(BattleObstaclesChanged & pack) override;
 	void visitCatapultAttack(CatapultAttack & pack) override;
@@ -124,6 +126,7 @@ public:
 	void visitCenterView(CenterView & pack) override;
 	void visitNewObject(NewObject & pack) override;
 	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override;
+	void visitSetMerchantReservation(SetMerchantReservation & pack) override;
 	void visitEntitiesChanged(EntitiesChanged & pack) override;
 	void visitPlayerCheated(PlayerCheated & pack) override;
 	void visitChangeTownName(ChangeTownName & pack) override;

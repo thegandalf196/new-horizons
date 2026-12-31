@@ -26,7 +26,7 @@ std::optional<std::string> factionProgramEffect(newHorizonsGovernors::ProjectTyp
 		case ProjectType::FOUNTAIN_PILGRIMAGE:
 			return rank < 3 ? "Blessing lasts " + number(rank + 1) + " combats" : "Blessing gives +3 Luck";
 		case ProjectType::FIRE_ADEPTS:
-			return "Order of Fire +" + number(rank) + " Spell Power";
+			return rank < 3 ? "Leads to rank 3: Order of Fire +1 Spell Power" : "Order of Fire +1 Spell Power";
 		case ProjectType::INFERNAL_PACT:
 			return "Devilish Presence -" + number(rank) + " more Luck";
 		case ProjectType::AMPLIFIER_ATTUNEMENT:

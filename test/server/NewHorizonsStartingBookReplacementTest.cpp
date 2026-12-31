@@ -147,7 +147,7 @@ protected:
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare(row));
 		ASSERT_TRUE(attackerSideHero->spellbookContainsSpell(spell(row.to)));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startBattle();
 		BattleUnitsChanged remove;

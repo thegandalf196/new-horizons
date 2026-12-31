@@ -10,6 +10,7 @@
 #pragma once
 
 #include "callback/IGameRandomizer.h"
+#include "HeroLevelDraws.h"
 #include "CRandomGenerator.h"
 #include "../battle/NewHorizonsHeroLuck.h"
 
@@ -99,7 +100,10 @@ class DLL_LINKAGE GameRandomizer final : public IGameRandomizer
 	/// Stores number of times each artifact was placed on map via randomization
 	std::map<ArtifactID, int> allocatedArtifacts;
 
+	/// Decides the draws of every hero's levels (HeroLevelDraws.h). Fixed when the match begins.
+	int32_t heroSeed;
 	std::map<HeroTypeID, HeroSkillRandomizer> heroSkillSeed;
+	HeroSkillRandomizer & heroStream(const CGHeroInstance * hero);
 
 	std::map<ObjectInstanceID, RandomGeneratorWithBias> goodMoraleSeed;
 	std::map<ObjectInstanceID, RandomGeneratorWithBias> badMoraleSeed;
@@ -123,8 +127,8 @@ public:
 	std::vector<SecondarySkill> rollSecondarySkills(const CGHeroInstance * hero) override;
 	newHorizonsHeroes::FourOfferProgressionOffer rollFourOfferProgression(const CGHeroInstance * hero) override;
 
-	/// Fixes what a level gained now will offer, whenever its choice is opened.
-	int32_t drawHeroOfferSeed(const CGHeroInstance * hero);
+	/// Seed of one draw that this level of the hero decides, whenever it is made.
+	int32_t heroLevelSeed(heroLevelDraws::Kind kind, const CGHeroInstance * hero, int32_t level) const;
 	/// Every offer roll for this hero inside `generate` follows from the seed.
 	void withHeroOfferSeed(const CGHeroInstance * hero, int32_t offerSeed, const std::function<void()> & generate);
 
@@ -152,6 +156,7 @@ public:
 
 	vstd::RNG & getDefault() override;
 
+	/// Fixes every later draw of the match, those of the heroes' levels too.
 	void setSeed(int newSeed);
 
 	template<typename Handler>
@@ -179,5 +184,7 @@ public:
 			heroLuckSeed.clear();
 			heroMoraleSeed.clear();
 		}
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_SMALL_ATTRIBUTES))
+			h & heroSeed;
 	}
 };

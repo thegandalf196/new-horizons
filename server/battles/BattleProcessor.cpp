@@ -11,6 +11,7 @@
 #include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "BattleProcessor.h"
+#include "ItemFallenEnemies.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
 #include "../../lib/entities/creature/NewHorizonsMusterRules.h"
 #include "../../lib/battle/NewHorizonsOffense.h"
@@ -20,6 +21,7 @@
 #include "BattleResultProcessor.h"
 
 #include "../CGameHandler.h"
+#include "../processors/TournamentProcessor.h"
 #include "../queries/QueriesProcessor.h"
 #include "../queries/BattleQueries.h"
 
@@ -31,6 +33,8 @@
 #include "../../lib/battle/CObstacleInstance.h"
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/BattleLayout.h"
+#include "../../lib/battle/HeroCommand.h"
+#include "../../lib/battle/OpeningStance.h"
 #include "../../lib/bonuses/BonusSelector.h"
 #include "../../lib/entities/building/TownFortifications.h"
 #include "../../lib/gameState/CGameState.h"
@@ -225,7 +229,7 @@ void BattleProcessor::startBattle(const CArmedInstance *army1, const CArmedInsta
 		gameHandler->queries->addQuery(newBattleQuery);
 	}
 
-	if (!restarted)
+	if (!restarted && !battle->tournamentFight)
 	{
 		tryLearnEnemySpellsPreBattle(battle, BattleSide::ATTACKER);
 		tryLearnEnemySpellsPreBattle(battle, BattleSide::DEFENDER);
@@ -332,6 +336,13 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 	//send info about battles
 	BattleStart bs;
 	bs.info = BattleInfo::setupBattle(&gameHandler->gameInfo(), tile, terrain, battlefieldType, armies, heroes, layout, town);
+	// A person sets the opening stance in the hero window; the computer chooses it for each battle.
+	for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+	{
+		const auto * player = heroes[side] ? gameHandler->gameState().getPlayerState(heroes[side]->tempOwner, false) : nullptr;
+		if(player && !player->isHuman())
+			bs.info->setOpeningStance(side, openingStance::choose(*bs.info, side));
+	}
 	const auto trainingCalendar = gameHandler->gameInfo().getCalendar();
 	if(preservedTraining && !preservedTraining->empty())
 	{
@@ -364,6 +375,7 @@ BattleID BattleProcessor::setupBattle(int3 tile, BattleSideArray<const CArmedIns
 	bool isAttackerHuman = gameHandler->gameInfo().getPlayerState(bs.info->getSide(BattleSide::ATTACKER).color)->isHuman();
 
 	bool onlyOnePlayerHuman = isDefenderHuman != isAttackerHuman;
+	bs.info->tournamentFight = gameHandler->tournament->isFighting();
 	bs.info->replayAllowed = topBattleQuery == nullptr && onlyOnePlayerHuman;
 
 	gameHandler->sendAndApply(bs);
@@ -399,6 +411,8 @@ bool BattleProcessor::checkBattleStateChanges(const CBattleInfoCallback & battle
 
 	if (resultProcessor->battleIsEnding(battle))
 		return true;
+
+	itemFallenEnemies::settle(*gameHandler, battle);
 
 	//check if battle ended
 	if (auto result = battle.battleIsFinished())
@@ -484,6 +498,8 @@ bool BattleProcessor::makePlayerBattleAction(const BattleID & battleID, PlayerCo
 		&masterGateActivationContinuation);
 	if(!result)
 	{
+		const auto * actor = ba.isUnitAction() ? battle->battleGetStackByID(ba.stackNumber, false) : nullptr;
+		logGlobal->error("Refused battle action of %s: %s", actor ? actor->nodeName() : std::string("the hero"), ba.toString());
 		// A rejected action never crossed the authoritative action boundary. In
 		// particular, do not let a failed hero spell release Time Stop or let a
 		// failed stopped-stack request advance the queue a second time.
@@ -597,7 +613,8 @@ void BattleProcessor::expireStackActivationBonuses(const BattleID & battleID, co
 	std::vector<Bonus> bonuses;
 	if(expiring)
 		for(const auto & bonus : *expiring)
-			if(battle::timedEffects::activationEndExpires(*bonus, newHorizonsOffense::isNoQuarterMoralePenalty(bonus.get())))
+			if(battle::timedEffects::activationEndExpires(*bonus, newHorizonsOffense::isNoQuarterMoralePenalty(bonus.get()),
+				action.actionType == EActionType::WAIT))
 				bonuses.push_back(*bonus);
 	if(!bonuses.empty())
 	{

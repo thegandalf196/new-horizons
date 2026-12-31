@@ -70,7 +70,7 @@ int spellMarkedQuarryPercent(const CBattleInfoCallback & battle, const BattleAtt
 int manaBoltsRecovery(const CGHeroInstance * hero)
 {
 	const auto siege = hero ? hero->getSiegeCapabilities() : std::nullopt;
-	return 2 + std::max(0, siege ? siege->siegeRating : 0) / 20;
+	return 1 + std::max(0, siege ? siege->siegeRating : 0) / 40;
 }
 
 int32_t conduitCost(const CBattleInfoCallback & battle, const CGHeroInstance * caster, int32_t cost)

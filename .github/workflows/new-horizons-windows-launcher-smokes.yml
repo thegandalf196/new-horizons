@@ -3,7 +3,8 @@ name: New Horizons Windows launcher smokes
 # Windows PowerShell 5.1 smokes of the player launcher scripts, with synthetic
 # packages only: no compile, no game data, no GUI. The release workflow runs the
 # same smokes; running them on every beta push that touches the launcher catches
-# a broken launcher before a release tag is cut.
+# a broken launcher before a release tag is cut. A work branch pushed as
+# ci/<name> runs them when dispatched by hand.
 on:
   workflow_dispatch:
   push:
@@ -21,7 +22,7 @@ concurrency:
 
 jobs:
   smoke:
-    if: github.repository == 'thegandalf196/new-horizons' && github.ref == 'refs/heads/beta'
+    if: github.repository == 'thegandalf196/new-horizons' && (github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ci/'))
     runs-on: windows-2025-vs2026
     timeout-minutes: 20
     steps:

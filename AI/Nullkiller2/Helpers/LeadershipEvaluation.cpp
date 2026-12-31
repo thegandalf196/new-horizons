@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "LeadershipEvaluation.h"
+#include "../../../lib/entities/hero/FightingTroops.h"
 #include "../../../lib/entities/hero/NewHorizonsLeadership.h"
 #include "../../../lib/entities/hero/NewHorizonsNecromancyPolicy.h"
 #include "../../../lib/entities/hero/NewHorizonsPerkState.h"
@@ -67,14 +68,10 @@ uint64_t armyStrength(const CGHeroInstance * hero, const CCreatureSet * army, in
 		return army->getArmyStrength(fortLevel);
 	const auto composition = newHorizonsHeroes::captureLeadershipComposition(*hero, army);
 	long double adjusted = 0;
-	for(const auto & [slot, stack] : army->Slots())
+	for(const auto & [slot, fighting] : newHorizonsHeroes::fightingTroops(hero, *army))
 	{
-		auto power = stack->getPower();
-		if(fortLevel > 0 && !stack->hasBonusOfType(BonusType::FLYING))
-		{
-			power /= fortLevel;
-			if(!stack->hasBonusOfType(BonusType::SHOOTER)) power /= fortLevel;
-		}
+		const auto * stack = army->getStackPtr(slot);
+		const auto power = CCreatureSet::strengthOf(*stack, fighting, fortLevel);
 		const auto readout = newHorizonsHeroes::leadershipStackReadout(hero,
 			stack->getCreatureID(), stack->getCount(), &composition, army);
 		adjusted += powerWithEfficiency(power, readout.efficiency);

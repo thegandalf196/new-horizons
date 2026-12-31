@@ -20,12 +20,22 @@
 #include "../CPlayerInterface.h"
 #include "../render/Colors.h"
 
+#include "../../lib/spells/ItemGrimoire.h"
+#include "../../lib/bonuses/ItemEffects.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactFittingSet.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/mapObjects/ItemDay.h"
+#include "../../lib/mapObjects/TravelItems.h"
 #include "../../lib/networkPacks/ArtifactLocation.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
+#include "../../lib/GameLibrary.h"
+
+#include <vcmi/HeroType.h>
+#include <vcmi/HeroTypeService.h>
 
 CArtifactsOfHeroBase::CArtifactsOfHeroBase()
 	: curHero(nullptr)
@@ -276,6 +286,37 @@ void CArtifactsOfHeroBase::enableKeyboardShortcuts()
 	addUsedEvents(AEventsReceiver::KEYBOARD);
 }
 
+namespace
+{
+/// The status bar names what the hero loses at once when this worn item comes off, or that the
+/// item was put on too late to help today.
+std::string itemDayText(const CGHeroInstance & hero, const ArtifactPosition & slot)
+{
+	if(!ArtifactUtils::isSlotEquipment(slot))
+		return {};
+	const auto movement = newHorizonsItemDay::movementCostOfRemoval(hero, slot);
+	const auto mana = newHorizonsItemDay::manaCostOfRemoval(hero, slot);
+	std::string tomorrow;
+	if(const auto other = newHorizonsItemDay::servesAnother(hero, slot); other.hasValue())
+	{
+		auto text = MetaString::createFromTextID("new-horizons.artifact.servesAnother");
+		text.replaceTextID(other.toEntity(LIBRARY)->getNameTextID());
+		tomorrow = ". " + text.toString(&GAME->translator());
+	}
+	else if(newHorizonsItemDay::slotBeginsTomorrow(hero, slot))
+		tomorrow = ". " + MetaString::createFromTextID("new-horizons.artifact.beginsTomorrow").toString(&GAME->translator());
+	if(movement <= 0 && mana <= 0)
+		return tomorrow;
+	auto text = MetaString::createFromTextID(movement > 0 && mana > 0 ? "new-horizons.artifact.removalCost.both"
+		: movement > 0 ? "new-horizons.artifact.removalCost.movement" : "new-horizons.artifact.removalCost.mana");
+	if(movement > 0)
+		text.replaceNumber(movement);
+	if(mana > 0)
+		text.replaceNumber(mana);
+	return tomorrow + (tomorrow.empty() ? ". " : " ") + text.toString(&GAME->translator());
+}
+}
+
 void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosition & slot)
 {
 	// Spurious call from artifactMoved in attempt to update hidden backpack slot
@@ -294,9 +335,25 @@ void CArtifactsOfHeroBase::setSlotData(ArtPlacePtr artPlace, const ArtifactPosit
 		if(curArt->getType()->manufacturingFaction() != FactionID::NONE
 			&& (curArt->getType()->getWarMachine() == CreatureID::FIRST_AID_TENT
 				|| curArt->getType()->getWarMachine() == CreatureID::AMMO_CART))
-			artPlace->text = supportEquipmentPresentation::description(*curArt->getType(), curHero);
+			artPlace->text = supportEquipmentPresentation::popupText(*curArt->getType(), curHero);
 		if(slotInfo->locked)
 			return;
+		artPlace->hoverText += itemDayText(*curHero, slot);
+		if(const auto change = itemEffects::ownAttributeChange(*curHero, curArt->getTypeId()); !change.empty())
+		{
+			auto line = LIBRARY->generaltexth->translate("new-horizons.itemEffect.thisHero");
+			boost::replace_all(line, "%HERO%", GAME->translator().translate(curHero->getNameTextID()));
+			boost::replace_all(line, "%CHANGE%", change);
+			artPlace->text += "\n\n" + line;
+		}
+
+		if(const auto open = itemGrimoire::openSpell(*curHero); open.hasValue() && itemGrimoire::sourceOf(*curHero, open) == BonusSourceID(curArt->getTypeId()))
+		{
+			auto pages = MetaString::createFromTextID("new-horizons.artifact.openPage");
+			pages.replaceName(open);
+			pages.replaceName(itemGrimoire::openSpell(*curHero, 1));
+			artPlace->text += "\n\n" + pages.toString(&GAME->translator());
+		}
 
 		// If the artifact has charges, add charges information
 		if(curArt->getType()->isCharged())

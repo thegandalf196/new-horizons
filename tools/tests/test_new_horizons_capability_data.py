@@ -89,7 +89,7 @@ CANONICAL_LEADERSHIP_REQUIREMENTS = {
 
 REWORK_CLASS_PROFILES = {
     'core:knight': {'base': 1625, 'perLevel': 95},
-    'core:cleric': {'base': 875, 'perLevel': 45},
+    'core:cleric': {'base': 1025, 'perLevel': 55},
     'core:ranger': {'base': 1550, 'perLevel': 90},
     'core:druid': {'base': 725, 'perLevel': 35},
     'core:alchemist': {'base': 1250, 'perLevel': 70},
@@ -126,7 +126,7 @@ class CapabilityDataTest(unittest.TestCase):
         schema = json.loads((ROOT / 'config/schemas/newHorizonsCapabilities.json').read_text())
         validator = Draft4Validator(schema)
         policy = self.rules['leadership']['efficiencyPolicy']
-        self.assertEqual(policy['authorityRankBonusPercent'], [0, 15, 30, 45])
+        self.assertEqual(policy['authorityRankBonusPercent'], [0, 10, 20, 30])
         self.assertEqual(policy['authorityPerkBonusPercent'], {
             'massedRanks': 25, 'veteranCadre': 25, 'familiarStandards': 20,
             'foreignLegion': 30, 'officerCorps': 25, 'missileCommand': 25,

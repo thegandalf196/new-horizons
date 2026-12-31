@@ -7,6 +7,7 @@
 #include "CGHeroInstance.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../entities/artifact/CArtifactInstance.h"
+#include "../spells/ItemGrimoire.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 #include <vcmi/spells/Spell.h>
@@ -43,7 +44,8 @@ bool CGHeroInstance::canCastThisSpell(const spells::Spell * spell) const
 	// Inscription and equipped scrolls grant casting access, not ordinary learning.
 	// Physical Spellbook, mana, action and artifact completion rules still apply.
 	if(!inSpellBook && !newHorizonsMagic::hasSchoolProficiency(this, spell->getId())
-		&& !equippedScrollGrantsCasting(*this, *spell, cb->isAllowed(spell->getId())))
+		&& !equippedScrollGrantsCasting(*this, *spell, cb->isAllowed(spell->getId()))
+		&& !itemGrimoire::sourceOf(*this, spell->getId()))
 		return false;
 
 	if(spell->isSpecial())

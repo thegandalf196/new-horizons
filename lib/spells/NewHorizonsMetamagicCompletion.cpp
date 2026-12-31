@@ -132,7 +132,8 @@ int64_t dischargeDamage(const CBattleInfoCallback & battle, const CSpell & spell
 		return 0;
 	auto record = resistance::magicHitForCastRemainder(battle, spell, unit);
 	const auto damage = spell.adjustRawDamage(nullptr, &unit, pool, 0, 0, 100, true, true, false, 0, {}, record ? &*record : nullptr);
-	return record ? damage : newHorizonsCommand::mitigateIncomingDamage(battle, &unit, damage);
+	return battle.battleHeroSpellDamageAfterStance(&unit,
+		record ? damage : newHorizonsCommand::mitigateIncomingDamage(battle, &unit, damage));
 }
 
 void cancelDefend(ServerCallback & server, const CBattleInfoCallback & battle, const battle::Unit & unit)

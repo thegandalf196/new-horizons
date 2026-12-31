@@ -214,7 +214,7 @@ TEST_F(NewHorizonsBloodrageThresholdTest, LegalOffersUseEachSideSnapshotForExact
 	EXPECT_EQ(battle()->battleBloodrageSpeed(defender), 0);
 }
 
-TEST_F(NewHorizonsBloodrageThresholdTest, RealCasualtiesAddSpeedAndOnlyFallbackInitiative)
+TEST_F(NewHorizonsBloodrageThresholdTest, RealCasualtiesAddSpeedButNoInitiative)
 {
 	startGame();
 	selectUnrelenting(attackerSideHero, true);
@@ -222,39 +222,38 @@ TEST_F(NewHorizonsBloodrageThresholdTest, RealCasualtiesAddSpeedAndOnlyFallbackI
 	removeStartingUnits();
 	ASSERT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 12);
 
-	auto * fallback = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 10);
+	auto * ordinary = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(3, 5), 10);
 	auto * explicitInitiative = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 5), 10);
 	addBonus(explicitInitiative, BonusType::STACKS_INITIATIVE_BASE, 31);
 	std::vector<CStack *> victims;
 	for(int index = 0; index < 3; ++index)
 		victims.push_back(addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(11 + 2 * index, 7), 1));
 
-	ASSERT_EQ(battle()->battleBloodrageSpeed(fallback), 0);
+	ASSERT_EQ(battle()->battleBloodrageSpeed(ordinary), 0);
 	ASSERT_EQ(battle()->battleBloodrageSpeed(explicitInitiative), 0);
-	const auto fallbackMovement = fallback->getMovementRange(0);
+	const auto ordinaryMovement = ordinary->getMovementRange(0);
 	const auto explicitMovement = explicitInitiative->getMovementRange(0);
-	const auto fallbackInitiative = fallback->getInitiative(0);
+	const auto ordinaryInitiative = ordinary->getInitiative(0);
 	const auto explicitCurrentInitiative = explicitInitiative->getInitiative(0);
-	const auto fallbackNextInitiative = fallback->getInitiative(1);
+	const auto ordinaryNextInitiative = ordinary->getInitiative(1);
 	const auto explicitNextInitiative = explicitInitiative->getInitiative(1);
 
 	kill({victims[0]});
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 24);
-	EXPECT_EQ(battle()->battleBloodrageSpeed(fallback), 0);
+	EXPECT_EQ(battle()->battleBloodrageSpeed(ordinary), 0);
 	kill({victims[1]});
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 36);
-	EXPECT_EQ(battle()->battleBloodrageSpeed(fallback), 0);
+	EXPECT_EQ(battle()->battleBloodrageSpeed(ordinary), 0);
 	kill({victims[2]});
 	EXPECT_EQ(battle()->getBloodrageDamagePercent(BattleSide::ATTACKER), 48)
 		<< "The third actual qualifying death crosses the modified cap's half threshold";
-	EXPECT_EQ(battle()->battleBloodrageSpeed(fallback), 1);
+	EXPECT_EQ(battle()->battleBloodrageSpeed(ordinary), 1);
 	EXPECT_EQ(battle()->battleBloodrageSpeed(explicitInitiative), 1);
-	EXPECT_EQ(fallback->getMovementRange(0), fallbackMovement + 1);
+	EXPECT_EQ(ordinary->getMovementRange(0), ordinaryMovement + 1);
 	EXPECT_EQ(explicitInitiative->getMovementRange(0), explicitMovement + 1);
-	EXPECT_EQ(fallback->getInitiative(0), fallbackInitiative + 1)
-		<< "Fallback Initiative follows the Speed increase";
-	EXPECT_EQ(fallback->getInitiative(1), fallbackNextInitiative + 1)
-		<< "The battle-long Speed benefit also affects a future turn's fallback Initiative";
+	EXPECT_EQ(ordinary->getInitiative(0), ordinaryInitiative)
+		<< "Unrelenting gives Speed only";
+	EXPECT_EQ(ordinary->getInitiative(1), ordinaryNextInitiative);
 	EXPECT_EQ(explicitInitiative->getInitiative(0), explicitCurrentInitiative)
 		<< "An explicit initiative base is not increased by Unrelenting";
 	EXPECT_EQ(explicitInitiative->getInitiative(1), explicitNextInitiative)

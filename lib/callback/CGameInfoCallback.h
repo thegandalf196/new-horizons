@@ -12,8 +12,12 @@
 #include "MapInfoCallback.h"
 #include "../spells/SpellCostBreakdown.h"
 
+struct HeroSighting;
 struct SThievesGuildInfo;
 class ITranslator;
+class CPathfinder;
+class RememberedMap;
+class TeamSight;
 class Player;
 
 class DLL_LINKAGE CGameInfoCallback : public MapInfoCallback
@@ -22,6 +26,8 @@ protected:
 	const CMap * getMapConstPtr() const override;
 	bool hasAccess(std::optional<PlayerColor> playerId) const;
 	bool canGetFullInfo(const CGObjectInstance *obj) const; //true we player owns obj or ally owns obj or privileged mode
+	/// The map as the player's team knows it. None: whoever asks is answered from the live map.
+	const RememberedMap * knownMap() const;
 
 public:
 	using IGameInfoCallback::getGuardingCreatures;
@@ -34,6 +40,8 @@ public:
 	LeadershipMode getLeadershipMode() const override;
 	bool isDaysMarchEnabled() const override;
 	bool areCaravansEnabled() const override;
+	bool isFogOfWarEnabled() const override;
+	const tournament::Match * getTournament() const override;
 	const JsonNode & getHeroMasteryRules() const override;
 	const JsonNode & getHeroPerkRules() const override;
 	const nativeRules::CompiledCapabilityRules * getCompiledHeroCapabilityRules() const override;
@@ -65,7 +73,33 @@ public:
 	bool isVisibleFor(int3 pos, PlayerColor player) const override;
 	bool isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const override;
 	bool isVisible(const CGObjectInstance * obj) const;
+	/// Whether the barriers of the map keep these places apart for good, seen or not. The players are told at the
+	/// start of a match without contact between the sides.
+	bool areSealedApart(const int3 & from, const int3 & to) const;
+	/// Whether a flight or Dimension Door between the tiles would cross a protected barrier of the map.
+	bool crossesProtectedBarrier(const int3 & from, const int3 & to) const;
 	bool isVisible(int3 pos) const;
+	/// The picture tells explored land from the land seen at this moment. Otherwise isSeenNow() repeats isVisible().
+	bool distinguishesRememberedLand() const;
+	/// The player's team explored the tile and watches it now.
+	bool isSeenNow(int3 pos) const;
+	/// It watches any part of the object. Always true for the player's own.
+	bool isSeenNow(const CGObjectInstance * obj) const;
+	/// The same answers for many tiles. Asked only with distinguishesRememberedLand(); take a new one after every pack.
+	TeamSight getTeamSight() const;
+	/// Changes with every change of what any team sees now, so that a picture of it can be kept.
+	uint64_t getSightRevision() const;
+	/// Another number after every change of what the player remembers of objects out of sight; the same while
+	/// nothing is remembered. Routes found under another number are out of date.
+	uint64_t getMemoryRevision() const;
+	/// The player is told what the team remembers, which may differ from what is.
+	bool answersFromMemory() const;
+	/// Where the team last saw the rival heroes that it does not see now. Empty unless answersFromMemory().
+	const std::map<ObjectInstanceID, HeroSighting> & getHeroSightings() const;
+	/// Another number after every change of any team's sightings.
+	uint64_t getSightingsRevision() const;
+	/// Every object on the map, or those the player knows of as the team last saw them.
+	std::vector<const CGObjectInstance *> getKnownObjects() const;
 
 	//armed object
 
@@ -85,6 +119,8 @@ public:
 	//objects
 
 	const CGObjectInstance * getObj(ObjectInstanceID objId, bool verbose = true) const override; // Get with some checks and visibility checks. Raw get is MapInfoCallback::getObjInstance
+	/// Without the checks of getObj, but a player is still told only of what the team knows.
+	const CGObjectInstance * getObjInstance(ObjectInstanceID oid) const override;
 	std::vector<const CGObjectInstance *> getBlockingObjs(int3 pos) const;
 	std::vector<const CGObjectInstance *> getVisitableObjs(int3 pos, bool verbose = true) const;
 	std::vector<const CGObjectInstance *> getAllVisitableObjs() const;
@@ -105,6 +141,8 @@ public:
 	const TerrainTile * getTileUnchecked(int3 tile) const override;
 	void getVisibleTilesInRange(FowTilesType &tiles, int3 pos, int radious, int3::EDistanceFormula distanceFormula = int3::DIST_2D) const;
 	void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const override;
+	/// The same search, begun but not carried out: for a caller that stops it once it knows enough.
+	std::unique_ptr<CPathfinder> beginPaths(const std::shared_ptr<PathfinderConfig> & config) const;
 	EDiggingStatus getTileDigStatus(int3 tile, bool verbose = true) const override;
 	bool checkForVisitableDir(const int3 & src, const int3 & dst) const override;
 

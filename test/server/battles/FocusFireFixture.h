@@ -27,18 +27,9 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		HeroCommandFixture::mapLoaded(loaded);
-		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV2"));
+		const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
 		auto rules = file["combat"]["heroCommands"];
-		rules["rulesetVersion"].Integer() = heroCommands::TARGETED_RULESET_VERSION;
-		auto & focus = rules["commands"]["focusFire"];
-		focus["kind"].String() = "order";
-		focus["duration"].String() = "round";
-		focus["coverage"].String() = "ownOrdinaryShootersAtIssue";
-		focus["target"].String() = "enemyUnit";
-		auto & formula = focus["effects"]["rangedDamagePercent"];
-		formula["base"].Integer() = focusBase;
-		formula["attack"].Float() = 0.5;
-		formula["defense"].Integer() = 0;
+		rules["commands"]["focusFire"]["percent"]["base"].Integer() = focusBase;
 		heroCommands::validateRules(rules);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
 	}

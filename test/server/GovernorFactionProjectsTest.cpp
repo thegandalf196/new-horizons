@@ -104,13 +104,13 @@ TEST_F(GovernorFactionProjectsTest, LibraryResearchAndReservoirPauseWhenGovernor
 		map()->storeGovernorProjectRank(ProjectType::LIBRARY_OBSERVATORY, town->id, rank);
 		map()->storeGovernorProjectRank(ProjectType::ARCANE_RESERVOIR, town->id, rank);
 		EXPECT_EQ(factionResearchWorkBonusPercent(*town), 10 * rank);
-		EXPECT_EQ(factionReservoirBuffer(*town), 50 + 10 * rank);
+		EXPECT_EQ(factionReservoirBuffer(*town), 25 + 5 * rank);
 	}
 	EXPECT_FALSE(factionProjectQuote(*town, ProjectType::ARCANE_RESERVOIR));
 	EXPECT_FALSE(factionProjectQuote(*town, ProjectType::MYSTIC_POND));
 	ASSERT_NO_FATAL_FAILURE(depart(handler));
 	EXPECT_EQ(factionResearchWorkBonusPercent(*town), 0);
-	EXPECT_EQ(factionReservoirBuffer(*town), 50);
+	EXPECT_EQ(factionReservoirBuffer(*town), 25);
 }
 
 TEST_F(GovernorFactionProjectsTest, PondRanksAddRealWeeklyResourcesAndPreserveBaselineOutsideClaim)
@@ -148,13 +148,13 @@ TEST_F(GovernorFactionProjectsTest, ReservoirAwardAndDisplayUseOneExistingWeekly
 	const int before = governor->getBufferSpellPoints();
 	const int normalBefore = governor->getNormalSpellPoints();
 	ASSERT_TRUE(handler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
-	EXPECT_EQ(governor->getBufferSpellPoints(), before + 100);
+	EXPECT_EQ(governor->getBufferSpellPoints(), before + 50);
 	EXPECT_EQ(governor->getNormalSpellPoints(), normalBefore);
 	EXPECT_TRUE(reservoir->wasVisited(governor));
 	ASSERT_FALSE(reservoir->configuration.info.empty());
-	EXPECT_EQ(reservoir->configuration.info.front().reward.manaBuffer, 100);
+	EXPECT_EQ(reservoir->configuration.info.front().reward.manaBuffer, 50);
 	ASSERT_TRUE(handler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
-	EXPECT_EQ(governor->getBufferSpellPoints(), before + 100);
+	EXPECT_EQ(governor->getBufferSpellPoints(), before + 50);
 }
 
 TEST_F(GovernorFactionProjectsTest, ReservoirRetainsOrdinaryWeeklyGrantWithoutAnAppointedGovernor)
@@ -172,10 +172,10 @@ TEST_F(GovernorFactionProjectsTest, ReservoirRetainsOrdinaryWeeklyGrantWithoutAn
 	town->rewardableBuildings[BuildingID::SPECIAL_4] = std::move(building);
 	const int before = governor->getBufferSpellPoints();
 	ASSERT_TRUE(handler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
-	EXPECT_EQ(governor->getBufferSpellPoints(), before + 50);
+	EXPECT_EQ(governor->getBufferSpellPoints(), before + 25);
 	EXPECT_TRUE(reservoir->wasVisited(governor));
 	ASSERT_TRUE(handler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
-	EXPECT_EQ(governor->getBufferSpellPoints(), before + 50);
+	EXPECT_EQ(governor->getBufferSpellPoints(), before + 25);
 }
 
 // The Portal of Summoning teleports instead of recruiting (owner decision
@@ -233,7 +233,9 @@ TEST_F(GovernorFactionProjectsTest, StormcloudIncomeAndGrowthTracksQuoteTheirExa
 	ASSERT_TRUE(quote);
 	map()->storeGovernorProjectRank(ProjectType::STORMCLOUDS, town->id, 1);
 	EXPECT_EQ(town->dailyIncome()[GameResID::SULFUR], before[GameResID::SULFUR] + quote->dailyIncomeIncrease[GameResID::SULFUR]);
-	EXPECT_EQ(factionBrimstoneSpellPowerBonus(*town), 2);
+	EXPECT_EQ(factionBrimstoneSpellPowerBonus(*town), 0);
+	map()->storeGovernorProjectRank(ProjectType::STORMCLOUDS, town->id, 3);
+	EXPECT_EQ(factionBrimstoneSpellPowerBonus(*town), 1) << "a point only at the last rank";
 	ASSERT_NO_FATAL_FAILURE(depart(handler));
 	EXPECT_EQ(town->dailyIncome()[GameResID::SULFUR], before[GameResID::SULFUR]);
 }

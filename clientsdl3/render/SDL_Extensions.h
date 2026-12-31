@@ -85,6 +85,8 @@ SDL_Color toSDL(const ColorRGBA & color);
 	SDL_Surface * newSurface(const Point & dimensions); //creates new surface, with flags/format same as in screen surface
 
 	void convertToGrayscale(SDL_Surface * surf, const Rect & rect);
+	/// maskOrigin is the pixel of the mask that belongs to the top left corner of rect
+	void applyRememberedLandTone(SDL_Surface * surf, const Rect & rect, const SDL_Surface * mask, const Point & maskOrigin);
 	void convertToH2Scheme(SDL_Surface * surf, const Rect & rect);
 
 	void setColorKey(SDL_Surface * surface, SDL_Color color);

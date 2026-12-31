@@ -13,6 +13,7 @@
 #include "NewHorizonsWisdom.h"
 #include "NewHorizonsSorceryRevision.h"
 #include "ISpellMechanics.h"
+#include "ItemSpellRules.h"
 #include "HeroSpellCastContext.h"
 #include "NewHorizonsTimedUtility.h"
 #include "NewHorizonsMetamagicEffects.h"
@@ -203,10 +204,15 @@ int64_t Mechanics::getHexOfPainFlatDamage() const
 	if(getSpellId().toSpell()->getJsonKey() != "new-horizons:hexOfPain")
 		return 0;
 	const auto * hero = getHeroCaster();
-	return scaleHeroLuckDamage(newHorizonsMagic::hexOfPainFlatDamage(getEffectPower(), getDamageSpellPowerCoefficientBasisPoints(), getEmpowerSpellBonusPercent(),
-		hero ? hero->getDamageSpellSpecialtyBonusPercent(getSpellId()) : 0,
-		usesNewHorizonsMagicV3() && hero
-			&& hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver")));
+	static const JsonNode withoutRules;
+	const auto * state = battle() ? battle()->getBattle() : nullptr;
+	const bool painweaver = usesNewHorizonsMagicV3() && hero
+		&& hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver");
+	const auto power = newHorizonsSpellDamage::powerBonuses(state ? state->getMagicRules() : withoutRules,
+		getDamageSpellPowerCoefficientBasisPoints(), painweaver ? newHorizonsMagic::PAINWEAVER_POWER_PERCENT : 0,
+		getEmpowerSpellBonusPercent(), hero ? hero->getDamageSpellSpecialtyBonusPercent(getSpellId()) : 0);
+	return scaleHeroLuckDamage(newHorizonsMagic::hexOfPainFlatDamage(getEffectPower(), power.coefficientBasisPoints,
+		power.empowerPercent, power.specialtyPercent, false));
 }
 
 int32_t Mechanics::getSchoolRankPowerCoefficientPercent() const
@@ -513,11 +519,6 @@ BattleCast::OptionalValue BattleCast::getEffectDuration() const
 	return effectDuration;
 }
 
-BattleCast::OptionalValue BattleCast::getOvercharge() const
-{
-	return overcharge;
-}
-
 SpellID BattleCast::getCureAffliction() const
 {
 	return cureAffliction;
@@ -593,9 +594,10 @@ void BattleCast::setEffectDuration(BattleCast::Value value)
 	effectDuration = std::make_optional(value);
 }
 
-void BattleCast::setOvercharge(BattleCast::Value value)
+void BattleCast::setExactEffectDuration(BattleCast::Value value)
 {
-	overcharge = std::make_optional(value);
+	setEffectDuration(value);
+	effectDurationExact = true;
 }
 
 void BattleCast::setCureAffliction(SpellID value)
@@ -830,11 +832,14 @@ BaseMechanics::BaseMechanics(const IBattleCast * event):
 	initializeHeroCastContext(event);
 	initializeCastPower(event);
 	const auto * extendingHero = dynamic_cast<const CGHeroInstance *>(caster);
-	extendSpellEligible = mode == Mode::HERO && extendingHero && cb
-		&& newHorizonsMagic::heroCastExtendAvailable(*extendingHero, *owner, *cb, effectLevel);
+	if(mode == Mode::HERO && extendingHero && cb)
+		extraDurationRounds = newHorizonsMagic::itemDurationRounds(*extendingHero, *owner, effectLevel)
+			+ itemSpellRules::firstTimedSpellRounds(*extendingHero, *owner, *cb)
+			+ (newHorizonsMagic::heroCastExtendAvailable(*extendingHero, *owner, *cb, effectLevel) ? 1 : 0);
 
 	initializeEffectDuration(event);
-	overcharge = event->getOvercharge().value_or(0);
+	if(event->isEffectDurationExact())
+		exactEffectDuration = event->getEffectDuration();
 	cureAffliction = event->getCureAffliction();
 	curePhysicalAffliction = event->getCurePhysicalAffliction();
 	cureProjectionKind = event->getCureProjectionKind();
@@ -1127,11 +1132,7 @@ int32_t BaseMechanics::getDirectCreatureActivationDamagePercent() const
 	// Second Wind and earned Morale are separate genuine origins: the live
 	// activation transition clears Morale when beginning Second Wind, and the
 	// completion transition spends Second Wind before any earned Morale check.
-	return heroCommands::orderPotency(
-		heroCommands::secondWindPercent(*hero,
-			order->divineMandateEfficiencyBonusPercent()),
-		newHorizonsDivineMandate::crownSecondWindPercent(*hero, *order, unit->unitId()),
-		*order, callback->getBattle()->getMagicRules());
+	return callback->battleHeroCommandPercent(hero, *order, unit->unitId());
 }
 
 int32_t BaseMechanics::getCrownAndAltarBonusPercent(const battle::Unit * target) const
@@ -1167,6 +1168,15 @@ int64_t BaseMechanics::applySpellBonus(int64_t value, const battle::Unit * targe
 {
 	const auto ordinary = caster->getSpellBonus(owner, value, target);
 	return newHorizonsMetamagic::outgoingMagnitude(ordinary, getMetamagicCastProfile(), target);
+}
+
+int64_t BaseMechanics::spellBonusedEffectValue() const
+{
+	const auto * hero = getHeroCaster();
+	if(!hero || !newHorizonsSpellDamage::bonusesAdd(cb->getBattle()->getMagicRules()))
+		return applySpellBonus(getEffectValue(), nullptr);
+	return newHorizonsSpellDamage::increased(getEffectValue(), {effectValueBonusPart(), 100 * (hero->getSpellBonusPercent(owner, nullptr)
+		+ newHorizonsMetamagic::targetFreeEffectivenessBonusPercent(getMetamagicCastProfile()))});
 }
 
 int64_t BaseMechanics::applySpecificSpellBonus(int64_t value) const
@@ -1272,7 +1282,7 @@ IBattleCast::Value BaseMechanics::adjustEffectDuration(IBattleCast::Value baseDu
 	if(baseDuration > 0 && mode == Mode::HERO)
 		baseDuration = static_cast<int32_t>(std::min<int64_t>(std::numeric_limits<int32_t>::max(),
 			static_cast<int64_t>(baseDuration) + newHorizonsSorceryRevision::spellbinderBonus(getHeroCaster(), getSpellId())));
-	return newHorizonsMagic::durationWithCastExtensions(baseDuration, extendSpellEligible, false);
+	return newHorizonsMagic::durationWithCastExtensions(baseDuration, extraDurationRounds, false);
 }
 
 IBattleCast::Value64 BaseMechanics::getEffectValue() const
@@ -1285,11 +1295,6 @@ IBattleCast::Value64 BaseMechanics::getEffectValue() const
 	}
 
 	return effectValue;
-}
-
-IBattleCast::Value BaseMechanics::getOvercharge() const
-{
-	return overcharge;
 }
 
 bool BaseMechanics::isSelectiveDispel() const

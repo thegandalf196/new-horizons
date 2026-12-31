@@ -87,8 +87,8 @@ protected:
 		attackerSideHero->addSpellToSpellbook(misfortuneSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
 		defenderSideHero->addSpellToSpellbook(SpellID::DISPEL);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const SecondarySkill chaos(SecondarySkill::decode(std::string(CHAOS_MAGIC)));
 		const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
 		attackerSideHero->setSecSkillLevel(chaos, chaosRank, ChangeValueMode::ABSOLUTE);
@@ -165,7 +165,7 @@ TEST_F(NewHorizonsMisfortuneTest, SavedV3FormulaAddsFractionalChanceMultiplierAn
 
 TEST_F(NewHorizonsMisfortuneTest, SpellHelpExplainsTheCurrentMechanicAndSelectedWeaver)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(70, MasteryLevel::BASIC, MasteryLevel::NONE, true));
+	ASSERT_NO_FATAL_FAILURE(prepare(80, MasteryLevel::BASIC, MasteryLevel::NONE, true));
 	const auto help = newHorizonsMagic::spellDescriptionForHero(attackerSideHero,
 		misfortuneSpell().toSpell(), MasteryLevel::BASIC);
 	EXPECT_NE(help.find("Positive Luck cannot trigger"), std::string::npos);
@@ -176,7 +176,7 @@ TEST_F(NewHorizonsMisfortuneTest, SpellHelpExplainsTheCurrentMechanicAndSelected
 
 TEST_F(NewHorizonsMisfortuneTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTerms)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(70, MasteryLevel::BASIC, MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(prepare(80, MasteryLevel::BASIC, MasteryLevel::BASIC));
 	ASSERT_EQ(newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		attackerSideHero->getMagicRules(), attackerSideHero, misfortuneSpell()), 12650);
 	ASSERT_TRUE(castMisfortune(target));
@@ -185,32 +185,32 @@ TEST_F(NewHorizonsMisfortuneTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTerms
 	const auto * luckCap = misfortuneBonus(target, BonusType::MAXIMUM_LUCK);
 	ASSERT_NE(chance, nullptr);
 	ASSERT_NE(luckCap, nullptr);
-	EXPECT_EQ(chance->val, 5287)
+	EXPECT_EQ(chance->val, 4970)
 		<< "Only the floor(25 x Spell Power) term receives the 126.5% coefficient";
 	EXPECT_EQ(luckCap->val, 0) << "School and Spellcraft do not change Misfortune's fixed Luck cap";
-	EXPECT_EQ(chance->turnsRemain, 4) << "3 + floor(70 x 1.265 / 80)";
+	EXPECT_EQ(chance->turnsRemain, 4) << "3 + floor(80 x 1.265 / 80)";
 }
 
 TEST_F(NewHorizonsMisfortuneTest, UnselectedMisfortuneWeaverDoesNotChangeTheBaseCurve)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(70, MasteryLevel::BASIC));
+	ASSERT_NO_FATAL_FAILURE(prepare(80, MasteryLevel::BASIC));
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(CHAOS_MAGIC, MISFORTUNE_WEAVER));
 	ASSERT_TRUE(castMisfortune(target));
 	const auto * chance = misfortuneBonus(target, BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS);
 	ASSERT_NE(chance, nullptr);
-	EXPECT_EQ(chance->val, 5488) << "Unselected Weaver contributes no additional reduction";
-	EXPECT_EQ(target->favorableCreatureAbilityChanceBasisPoints(40), 2195);
+	EXPECT_EQ(chance->val, 5200) << "Unselected Weaver contributes no additional reduction";
+	EXPECT_EQ(target->favorableCreatureAbilityChanceBasisPoints(40), 2080);
 }
 
 TEST_F(NewHorizonsMisfortuneTest, SelectedMisfortuneWeaverSubtractsTenMultiplierPercentagePoints)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(70, MasteryLevel::BASIC, MasteryLevel::NONE, true));
+	ASSERT_NO_FATAL_FAILURE(prepare(80, MasteryLevel::BASIC, MasteryLevel::NONE, true));
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(CHAOS_MAGIC, MISFORTUNE_WEAVER));
 	ASSERT_TRUE(castMisfortune(target));
 	const auto * chance = misfortuneBonus(target, BonusType::FAVORABLE_CREATURE_CHANCE_MULTIPLIER_BASIS_POINTS);
 	ASSERT_NE(chance, nullptr);
-	EXPECT_EQ(chance->val, 4488) << "Basic Chaos Magic Weaver subtracts ten multiplier percentage points";
-	EXPECT_EQ(target->favorableCreatureAbilityChanceBasisPoints(40), 1795);
+	EXPECT_EQ(chance->val, 4200) << "Basic Chaos Magic Weaver subtracts ten multiplier percentage points";
+	EXPECT_EQ(target->favorableCreatureAbilityChanceBasisPoints(40), 1680);
 }
 
 TEST_F(NewHorizonsMisfortuneTest, SelectedMisfortuneWeaverCannotPushChanceMultiplierBelowTwentyFivePercent)
@@ -304,7 +304,7 @@ TEST_F(NewHorizonsMisfortuneTest, OrdinaryExpiryRemovesBothTimedEffects)
 
 TEST_F(NewHorizonsMisfortuneTest, SavedV2KeepsLegacyLuckPenaltyWithoutChanceMultiplier)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(70, MasteryLevel::BASIC, MasteryLevel::NONE, false, true));
+	ASSERT_NO_FATAL_FAILURE(prepare(80, MasteryLevel::BASIC, MasteryLevel::NONE, false, true));
 	addLuck(target, 2);
 	ASSERT_TRUE(castMisfortune(target));
 	EXPECT_NE(misfortuneBonus(target, BonusType::LUCK), nullptr);

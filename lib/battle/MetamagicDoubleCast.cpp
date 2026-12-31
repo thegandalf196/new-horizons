@@ -6,6 +6,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../nativeRules/CompiledMetamagicRules.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
@@ -109,7 +110,9 @@ int maximumUses(const CGHeroInstance * hero)
 	const bool halon = rules->isHalon(hero->getHeroTypeID()) && !newHorizonsHeroes::halonHoldsNullifyingShot(hero);
 	const auto weaver = halon ? newHorizonsHeroes::spellweaverAdditionalUses(hero) : std::nullopt;
 	const int uses = rules->maxUses(nativeRules::metamagicSkillRank(hero), nativeRules::doubleCastPerks(hero), halon && !weaver);
-	return weaver && uses > 0 ? uses + *weaver : uses;
+	if(uses <= 0)
+		return uses;
+	return uses + (weaver ? *weaver : 0) + (homelandRegalia::worn(hero) ? homelandRegalia::DOUBLE_CASTS : 0);
 }
 
 int remainingUses(const CGHeroInstance * hero, const MetamagicDoubleCastState & state)
@@ -201,7 +204,11 @@ int crescendoSpellPower(const CGHeroInstance & hero, const CBattleInfoCallback &
 	if(!doubleCastRules(&hero))
 		return 0;
 	const auto side = fightingSide(hero, battle);
-	return side ? crescendoSpellPower(*battle.getBattle(), *side, &hero) : 0;
+	if(!side)
+		return 0;
+	const bool secondSpell = homelandRegalia::worn(&hero)
+		&& battle.getBattle()->getMetamagicDoubleCastState(*side).offerOpen();
+	return crescendoSpellPower(*battle.getBattle(), *side, &hero) + (secondSpell ? homelandRegalia::SECOND_SPELL_POWER : 0);
 }
 
 int spellstormReductionPercent(const CBattleInfoCallback & battle, const CGHeroInstance & hero)

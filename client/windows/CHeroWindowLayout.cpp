@@ -9,10 +9,14 @@
  */
 #include "StdInc.h"
 #include "CHeroWindow.h"
+#include "ChampionClassPresentation.h"
+#include "HeroClassOddsWindow.h"
 #include "HeroExperienceBar.h"
+#include "HeroPerkSlotPresentation.h"
 #include "HeroWindowLabelText.h"
 #include "HeroStatRowLayout.h"
 #include "NewHorizonsPerkBrowser.h"
+#include "OpeningStanceControl.h"
 #include "NewHorizonsPerkHelp.h"
 #include "HeroTemporaryEffectsWindow.h"
 #include "wiki/WikiWindow.h"
@@ -22,6 +26,7 @@
 #include "../gui/TextAlignment.h"
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
+#include "../widgets/GraphicalPrimitiveCanvas.h"
 #include "../widgets/HeroChoiceMarker.h"
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
@@ -35,8 +40,17 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/CHeroHandler.h"
+#include "../../lib/entities/hero/ChampionClasses.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
+
+namespace
+{
+/// The centre and the width of the line with the level and the class, right of the portrait.
+constexpr Point CLASS_LINE(152, 57);
+constexpr int CLASS_LINE_WIDTH = 140;
+}
 
 void CHeroWindow::configureNewHorizonsLayout()
 {
@@ -46,9 +60,9 @@ void CHeroWindow::configureNewHorizonsLayout()
 	};
 	banner->disable();
 	move(name, Point(139, 32));
-	name->setMaxWidth(114);
-	move(title, Point(152, 57));
-	title->setMaxWidth(140);
+	name->setMaxWidth(heroWindowLabelText::HERO_NAME_WIDTH);
+	move(title, CLASS_LINE);
+	title->setMaxWidth(CLASS_LINE_WIDTH);
 	move(portraitImage, Point(16, 18));
 	move(portraitArea, Point(16, 18));
 	move(portraitWikiArea, Point(16, 18));
@@ -56,6 +70,8 @@ void CHeroWindow::configureNewHorizonsLayout()
 	move(backpackButton, Point(444, 480));
 	move(questlogButton, Point(502, 480));
 	move(dismissButton, Point(618, 480));
+	if(outfitButton)
+		move(outfitButton, Point(676, 480));
 	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(0, 608, 800, 16), 0, 608));
 
 	for(size_t i = 0; i < primSkillAreas.size(); ++i)
@@ -70,7 +86,6 @@ void CHeroWindow::configureNewHorizonsLayout()
 		move(labels[i], Point(center, 21));
 		labels[i]->setMaxWidth(heroHeaderRow::PRIMARY_WIDTH - 2);
 		labels[i]->setText(labels[i]->getText());
-		growthValues.push_back(std::make_shared<CLabel>(center + 13, 80, FONT_SMALL, ETextAlignment::CENTER, Colors::GREEN, "", 32));
 	}
 	primSkillImages[3]->disable();
 	move(primSkillImages[4], Point(156, 90));
@@ -152,7 +167,6 @@ void CHeroWindow::configureNewHorizonsLayout()
 		Colors::YELLOW, "Skills / learned perks", 376);
 	move(skillsHeading, Point(16, heroStatRow::SKILLS_TOP + 1));
 	labels.push_back(skillsHeading);
-	move(growthButton, Point(14 + static_cast<int>(skillsHeading->getWidth()), heroStatRow::SKILLS_TOP + 1));
 	for(size_t i = 0; i < secSkills.size(); ++i)
 	{
 		const int y = heroStatRow::SKILLS_TOP + 18 + static_cast<int>(i) * 38;
@@ -168,6 +182,10 @@ void CHeroWindow::configureNewHorizonsLayout()
 			move(area, Point(x, y));
 			area->disable();
 			provisionalAbilityAreas.push_back(area);
+			auto lentFrame = std::make_shared<TransparentFilledRectangle>(Rect(x, y, 98, 36), lentPerkLook::FILL, lentPerkLook::FRAME);
+			move(lentFrame, Point(x, y));
+			lentFrame->disable();
+			lentPerkFrames[i].push_back(lentFrame);
 			auto icon = std::make_shared<CAnimImage>(AnimationPath::builtin("NH_perk_neutral"), 0, Rect(x + 4, y + 4, 28, 28));
 			icon->setScale(Point(28, 28));
 			move(icon, Point(x + 4, y + 4));
@@ -187,6 +205,44 @@ void CHeroWindow::configureNewHorizonsLayout()
 			}
 		}
 	}
+}
+
+bool CHeroWindow::refreshClassLine(const std::string & fullTitle)
+{
+	championIcon.reset();
+	championLevel.reset();
+	const auto * champion = curHero->getChampionClass();
+	if(!newHorizonsLayout || !champion)
+	{
+		if(newHorizonsLayout)
+			title->moveTo(pos.topLeft() + CLASS_LINE);
+		const bool elided = heroWindowLabelText::setTitle(*title, fullTitle, newHorizonsLayout);
+		className->setHero(*curHero, *title);
+		return elided;
+	}
+
+	// The picture, and to its right the level above the class; together centred in the name panel.
+	OBJECT_CONSTRUCTION;
+	constexpr int ICON = static_cast<int>(championClassPresentation::IconSize::SMALL);
+	constexpr int TEXT_OFFSET = ICON + 7;
+	constexpr int LINE_DISTANCE = 17;
+	const bool elided = heroWindowLabelText::setFittingText(*title, championClassPresentation::name(*champion),
+		CLASS_LINE_WIDTH - TEXT_OFFSET, {FONT_MEDIUM, FONT_SMALL});
+	MetaString levelText;
+	levelText.appendTextID("new-horizons.championClass.battle.level");
+	levelText.replaceTokenNumber("%LEVEL%", curHero->level);
+	const std::string level = levelText.toString(&GAME->translator());
+
+	const int classWidth = static_cast<int>(ENGINE->renderHandler().loadFont(title->font)->getStringWidth(title->getText()));
+	const int levelWidth = static_cast<int>(ENGINE->renderHandler().loadFont(FONT_MEDIUM)->getStringWidth(level));
+	const int left = CLASS_LINE.x - (TEXT_OFFSET + std::max(classWidth, levelWidth)) / 2;
+	const Point levelCentre(left + TEXT_OFFSET + levelWidth / 2, CLASS_LINE.y - 2);
+	championIcon = championClassPresentation::icon(*champion, Point(left, CLASS_LINE.y - 10), championClassPresentation::IconSize::SMALL);
+	championLevel = std::make_shared<CLabel>(levelCentre.x, levelCentre.y, FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, level);
+	title->moveTo(pos.topLeft() + Point(left + TEXT_OFFSET + classWidth / 2, levelCentre.y + LINE_DISTANCE));
+	className->setHero(*curHero, *title);
+	className->pos = className->pos.include(championIcon->pos);
+	return elided;
 }
 
 void CHeroWindow::restoreLegacyLayout()
@@ -214,9 +270,8 @@ void CHeroWindow::restoreLegacyLayout()
 	move(banner, Point(606, 8));
 	move(name, Point(190, 38));
 	name->setMaxWidth(0);
-	move(title, Point(175, 61));
+	move(title, Point(190, 61));
 	title->setMaxWidth(180);
-	move(growthButton, Point(273, 49));
 	move(portraitImage, Point(19, 19));
 	move(portraitArea, Point(18, 18));
 	move(portraitWikiArea, Point(18, 18));
@@ -224,9 +279,13 @@ void CHeroWindow::restoreLegacyLayout()
 	move(backpackButton, Point(424, 429));
 	move(questlogButton, Point(314, 429));
 	move(dismissButton, Point(534, 429));
+	if(outfitButton)
+		move(outfitButton, Point(479, 429));
 	if(!settings["general"]["enableUiEnhancements"].Bool())
 	{
 		backpackButton->disable();
+		if(outfitButton)
+			outfitButton->disable();
 		move(dismissButton, Point(454, 429));
 		dismissLabel = std::make_shared<CTextBox>(LIBRARY->generaltexth->translate("core.jktext.8"), Rect(370, 430, 65, 35), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
 		questlogLabel = std::make_shared<CTextBox>(LIBRARY->generaltexth->translate("core.jktext.9"), Rect(510, 430, 65, 35), 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
@@ -240,6 +299,8 @@ void CHeroWindow::restoreLegacyLayout()
 	// not widget positioning. Recover the concrete button before moving it.
 	move(std::static_pointer_cast<CToggleButton>(formations->buttons.at(0)), Point(481, 483));
 	move(std::static_pointer_cast<CToggleButton>(formations->buttons.at(1)), Point(481, 519));
+	openingStance->showAsOneRow();
+	move(openingStance, Point(317, 18));
 	for(size_t i = 0; i < heroList.size(); ++i)
 		move(heroList[i], Point(612, 87 + static_cast<int>(i) * 54));
 	statusbar = CGStatusBar::create(std::make_shared<CPicture>(background->getSurface(), Rect(7, 559, 660, 19), 7, 559));
@@ -288,13 +349,14 @@ void CHeroWindow::restoreLegacyLayout()
 	}
 	for(size_t i = 7; i < labels.size(); ++i)
 		labels[i]->disable();
-	for(const auto & value : growthValues)
-		value->disable();
 	for(const auto & area : provisionalAbilityAreas)
 		area->disable();
 	for(const auto & icons : provisionalAbilityIcons)
 		for(const auto & icon : icons)
 			icon->disable();
+	for(const auto & frames : lentPerkFrames)
+		for(const auto & frame : frames)
+			frame->disable();
 	for(const auto & icon : capabilityIcons)
 		icon->disable();
 	if(movementArea)
@@ -383,6 +445,9 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 		backpackButton = std::make_shared<CButton>(Point(424, 429), AnimationPath::builtin("heroBackpack"), CButton::tooltipLocalized("vcmi.heroWindow.openBackpack"), [this](){ createBackpackWindow(); }, EShortcut::HERO_BACKPACK);
 		backpackButton->setOverlay(std::make_shared<CPicture>(ImagePath::builtin("heroWindow/backpackButtonIcon")));
 		dismissButton = std::make_shared<CButton>(Point(534, 429), AnimationPath::builtin("hsbtns2.def"), CButton::tooltip(LIBRARY->generaltexth->translate("core.heroscrn.28")), [this](){ dismissCurrent(); }, EShortcut::HERO_DISMISS);
+		outfitButton = std::make_shared<CButton>(Point(479, 429), AnimationPath::builtin("heroBackpack"),
+			std::make_pair(std::string(), LIBRARY->generaltexth->translate("new-horizons.outfit.help")),
+			[this](){ GAME->interface()->cb->switchHeroOutfit(curHero->id); }, EShortcut::HERO_SWITCH_OUTFIT);
 	}
 	else
 	{
@@ -403,6 +468,8 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 	formations = std::make_shared<CToggleGroup>(0);
 	formations->addToggle(0, std::make_shared<CToggleButton>(newHorizonsLayout ? Point(484, 544) : Point(481, 483), AnimationPath::builtin("hsbtns6.def"), std::make_pair(LIBRARY->generaltexth->translate("core.heroscrn.23"), LIBRARY->generaltexth->translate("core.heroscrn.29")), 0, EShortcut::HERO_TIGHT_FORMATION));
 	formations->addToggle(1, std::make_shared<CToggleButton>(newHorizonsLayout ? Point(484, 576) : Point(481, 519), AnimationPath::builtin("hsbtns7.def"), std::make_pair(LIBRARY->generaltexth->translate("core.heroscrn.24"), LIBRARY->generaltexth->translate("core.heroscrn.30")), 0, EShortcut::HERO_LOOSE_FORMATION));
+	// Without the New Horizons layout it stands in the place of the commander, whom these rules do not have.
+	openingStance = std::make_shared<OpeningStanceControl>(newHorizonsLayout ? Point(664, 545) : Point(317, 18), newHorizonsLayout);
 	if(newHorizonsLayout)
 	{
 		demonicReserveButton = std::make_shared<CButton>(Point(604, 544), AnimationPath::builtin("battleUnitAction"),
@@ -431,7 +498,7 @@ void CHeroWindow::createHeroControls(const CGHeroInstance * hero)
 			WikiWindow::Style::BROWN,
 			WikiEntryKey{WikiCategory::HERO, curHero->getHeroType()->getJsonKey()});
 	});
-	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(19, 19, 58, 64));
+	choiceMarker = std::make_shared<HeroChoiceMarker>(hero, Rect(19, 19, 58, 64), *portraitArea);
 }
 
 void CHeroWindow::createHeroSkillSlots(const CGHeroInstance * hero)

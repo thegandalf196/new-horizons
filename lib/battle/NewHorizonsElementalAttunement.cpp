@@ -5,6 +5,7 @@
 #include "IBattleState.h"
 #include "../CCreatureHandler.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../entities/hero/NewHorizonsCapabilityRules.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../json/JsonNode.h"
@@ -42,6 +43,11 @@ int stoneboundReductionBasisPoints(int finalSpellPower)
 	return static_cast<int>(std::min<int64_t>(1500, 25LL * std::max(0, finalSpellPower)));
 }
 
+int stoneboundReductionBasisPoints(const CGHeroInstance & hero)
+{
+	return stoneboundReductionBasisPoints(heroAttributes::rating(hero, PrimarySkill::SPELL_POWER));
+}
+
 int64_t stoneboundPhysicalDamage(int64_t ordinary, int reductionBasisPoints)
 {
 	if(ordinary <= 0) return ordinary;
@@ -63,7 +69,7 @@ Profile captureProfile(const CGHeroInstance * hero)
 	result.greaterEssence = selected(*hero, "greaterEssence");
 	result.stoneboundMagic = selected(*hero, "adaptiveElement");
 	result.stoneboundBasisPoints = result.stoneboundMagic
-		? stoneboundReductionBasisPoints(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)) : 0;
+		? stoneboundReductionBasisPoints(*hero) : 0;
 	result.primalVigilance = selected(*hero, "rebirthChain");
 	result.elementalCataclysm = selected(*hero, "elementalCataclysm");
 	result.validate();

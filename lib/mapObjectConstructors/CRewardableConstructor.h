@@ -22,9 +22,12 @@ class DLL_LINKAGE CRewardableConstructor : public AObjectTypeHandler
 	void initTypeData(const JsonNode & config) override;
 	
 	bool blockVisit = false;
+	/// Sight of the owner of an object that takes the flag of its visitor; nothing when the object takes no flag
+	std::optional<int> flagSightRadius;
 
 public:
 	bool hasNameTextID() const override;
+	std::optional<int> getFlagSightRadius() const;
 
 	std::shared_ptr<CGObjectInstance> create(IGameInfoCallback * cb, std::shared_ptr<const ObjectTemplate> tmpl = nullptr) const override;
 

@@ -48,7 +48,7 @@ constexpr std::string_view BLESS_SPECIALTY_SPELL = "core:bless";
 constexpr std::string_view CURE_SKILL_ID = "new-horizons:lightMagic";
 constexpr std::string_view SPELLCRAFT_SKILL_ID = "new-horizons:spellcraft";
 constexpr std::string_view HEALER_PERK_ID = "new-horizons:lightMagic.healer";
-constexpr int TEST_SPELL_POWER = 43;
+constexpr int TEST_SPELL_POWER = 40;
 
 HeroTypeID heroType(std::string_view identifier)
 {
@@ -297,7 +297,7 @@ protected:
 			if(!hero->getArt(ArtifactPosition::SPELLBOOK))
 				giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			hero->addSpellToSpellbook(spell);
-			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+			setSpellPowerRating(hero, spellPower);
 			setTestSpellPointTotal(hero, 100);
 		}
 	}
@@ -483,7 +483,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AcceptedUlandCureMatchesForecastAndDoesN
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, std::min(forecastHealing, missingHealth));
 	EXPECT_EQ(target->getCount(), countBefore) << "Cure heals survivors without resurrecting the casualty";
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 4);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 6);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 }
 
@@ -613,7 +613,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AlamarScalesOnlyResurrectionsPowerCompon
 	EXPECT_EQ(resurrection->battleMechanics(&fixedBaseCast)->getEffectValue(), 100)
 		<< "The 20% specialty does not scale Resurrection's fixed 100 HP pool";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, TEST_SPELL_POWER, ChangeValueMode::ABSOLUTE);
+	setSpellPowerRating(attackerSideHero, TEST_SPELL_POWER);
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast acceptedCast(battle(), attackerSideHero, spells::Mode::HERO, resurrection);
 	const auto mechanics = resurrection->battleMechanics(&acceptedCast);
@@ -631,7 +631,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AlamarScalesOnlyResurrectionsPowerCompon
 	const auto healthBefore = target->getAvailableHealth();
 	const auto countBefore = target->getCount();
 	const auto manaBefore = attackerSideHero->getManaAvailable();
-	ASSERT_EQ(battle()->battleGetSpellCost(resurrection, attackerSideHero), 22);
+	ASSERT_EQ(battle()->battleGetSpellCost(resurrection, attackerSideHero), 33);
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
@@ -640,7 +640,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AlamarScalesOnlyResurrectionsPowerCompon
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, forecast.hpDelta);
 	EXPECT_EQ(target->getCount() - countBefore, forecast.unitsDelta);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 }
 
 TEST_F(NewHorizonsHealingSpecialtyTest, JedditeRetainsTheMappedResurrectionSpecialtyAlias)
@@ -733,7 +733,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, HistoricalCureOnlyRulesKeepAlamarsResurr
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth() - healthBefore, forecast.hpDelta);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 }
 
 TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesOnlyItsLegacyDamageProducer)
@@ -804,28 +804,28 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 		<< "The fixed two-round duration is unchanged at zero Spell Power";
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_BASE_DURATION + 1)
-		<< "Adela's 20% applies to the SP/80 term before its floor";
-	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION)
-		<< "The ordinary control remains below the first duration threshold";
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_BASE_DURATION + 2)
+		<< "Adela's 20% applies to the round per four points before its floor";
+	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_BASE_DURATION + 1)
+		<< "The ordinary control remains below the second duration threshold";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(blessDuration(attackerSideHero), newHorizonsMagic::BLESS_MAX_DURATION);
 	EXPECT_EQ(blessDuration(ordinaryHero), newHorizonsMagic::BLESS_MAX_DURATION)
 		<< "The normal four-round cap remains authoritative";
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
-	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 67, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
+	ordinaryHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 7, ChangeValueMode::ABSOLUTE);
 	const auto * bless = SpellID(SpellID::BLESS).toSpell();
 	ASSERT_NE(bless, nullptr);
 	spells::BattleCast specialistCast(battle(), attackerSideHero, spells::Mode::HERO, bless);
 	const auto mechanics = bless->battleMechanics(&specialistCast);
 	spells::Target specialistAim;
 	specialistAim.emplace_back(target);
-	ASSERT_EQ(mechanics->getEffectDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 1);
+	ASSERT_EQ(mechanics->getEffectDuration(), newHorizonsMagic::BLESS_BASE_DURATION + 2);
 	ASSERT_TRUE(mechanics->canBeCastAt(specialistAim));
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
@@ -842,7 +842,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, AdelaScalesBlessPowerDurationAndRemovesO
 	spells::Target controlAim;
 	controlAim.emplace_back(controlTarget);
 	controlCast.applyEffects(gameHandler->spellcastEnvironment(), controlAim);
-	EXPECT_EQ(appliedBlessDuration(controlTarget), newHorizonsMagic::BLESS_BASE_DURATION);
+	EXPECT_EQ(appliedBlessDuration(controlTarget), newHorizonsMagic::BLESS_BASE_DURATION + 1);
 	EXPECT_EQ(controlTarget->valOfBonuses(BonusType::GENERAL_DAMAGE_PREMY), 5);
 	const auto adelaDamage = forecastDamage(target, controlTarget);
 	const auto ordinaryDamage = forecastDamage(controlTarget, target);
@@ -903,7 +903,7 @@ TEST_F(NewHorizonsHealingSpecialtyTest, HistoricalCureAndResurrectionListRetains
 	ASSERT_NE(loadedPrototype, nullptr);
 	EXPECT_TRUE(hasAdelaBlessDamageProducer(loadedAdela, loadedPrototype, prototypeValue));
 
-	prepareBlessDamageBattle(67);
+	prepareBlessDamageBattle(60);
 	const auto * bless = SpellID(SpellID::BLESS).toSpell();
 	ASSERT_NE(bless, nullptr);
 	spells::BattleCast specialistCast(battle(), attackerSideHero, spells::Mode::HERO, bless);

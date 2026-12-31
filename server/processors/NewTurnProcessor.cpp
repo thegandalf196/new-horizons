@@ -14,6 +14,7 @@
 #include "HeroPoolProcessor.h"
 #include "ForcedMarchWeek.h"
 
+#include "WeeklyDeliveryReport.h"
 #include "../CGameHandler.h"
 
 #include "../../lib/CPlayerState.h"
@@ -181,6 +182,7 @@ void NewTurnProcessor::onPlayerTurnStarted(PlayerColor which)
 	const auto * playerState = gameHandler->gameState().getPlayerState(which);
 
 	handleTimeEvents(which);
+	reportWeeklyDeliveries(*gameHandler, which);
 	for (const auto * t : playerState->getTowns())
 		handleTownEvents(t);
 

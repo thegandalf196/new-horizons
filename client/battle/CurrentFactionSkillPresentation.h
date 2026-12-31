@@ -62,9 +62,9 @@ inline std::optional<SkillStatusText> consecratedText(const consecratedArms::Pol
 	const auto rounds = consecratedArms::duration(faith, policy);
 	const bool two = policy.has(consecratedArms::Perk::ANTIPHONAL_PRAYER);
 	const std::string grant = policy.chosen
-		? std::string("Each issued Order grants ") + (two ? "two different prayers" : "one prayer")
-			+ " of your choice to one Order recipient you choose."
-		: std::string("Each issued Order grants ") + (two ? "two different random prayers" : "one random prayer")
+		? std::string("Each issued Command grants ") + (two ? "two different prayers" : "one prayer")
+			+ " of your choice to one Command recipient you choose."
+		: std::string("Each issued Command grants ") + (two ? "two different random prayers" : "one random prayer")
 			+ " to its recipients.";
 	std::string details = grant + " Reapplying a prayer refreshes it without stacking."
 		"\n\nCurrent Faith: " + std::to_string(faith) + ". Potency Faith: " + std::to_string(potency)

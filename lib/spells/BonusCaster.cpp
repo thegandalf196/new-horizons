@@ -23,13 +23,18 @@
 namespace spells
 {
 
-BonusCaster::BonusCaster(const Caster * actualCaster_, std::shared_ptr<Bonus> bonus_):
+BonusCaster::BonusCaster(const Caster * actualCaster_, std::shared_ptr<const Bonus> bonus_):
 	ProxyCaster(actualCaster_),
 	bonus(std::move(bonus_))
 {
 }
 
 BonusCaster::~BonusCaster() = default;
+
+bool BonusCaster::fromArtifact() const
+{
+	return bonus->source == BonusSource::ARTIFACT;
+}
 
 std::string BonusCaster::getCasterNameTextID() const
 {

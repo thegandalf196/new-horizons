@@ -87,6 +87,8 @@ class BattleStacksController
 		battle::ShieldSnapshot shields;
 	};
 	std::map<uint32_t, DisplayedStackSnapshot> displayedStackSnapshot;
+	/// where a pulled stack is still shown although the rules have already moved it
+	std::map<uint32_t, BattleHex> heldStackHex;
 	std::map<uint32_t, leadershipPresentation::ReadoutCache> leadershipReadouts;
 	struct FrozenShatterFeedback
 	{
@@ -117,6 +119,8 @@ class BattleStacksController
 	void showLeadershipEfficiency(Canvas & canvas, const CStack * stack,
 		const Point & boxPosition, int counterWidth, int counterHeight, int displayedCount);
 	BattleHex getStackCurrentPosition(const CStack * stack) const;
+	/// The hex a stack stands in on screen: its own, or the held one.
+	BattleHex getShownStackHex(const CStack * stack) const;
 
 	void lockStackAmountBox(const CStack * stack);
 	void unlockStackAmountBox(uint32_t stackID);
@@ -170,6 +174,9 @@ public:
 
 	void clearActiveStack();
 	void clearPresentationSnapshots();
+	/// Keep the stack's place on screen until its queued slide has carried it over.
+	void holdStackHex(const CStack * stack, const BattleHex & hex);
+	void releaseStackHex(const CStack * stack);
 
 	void deactivateStack(); //copy activeStack to stackToActivate, then set activeStack to nullptr to temporary disable current stack
 

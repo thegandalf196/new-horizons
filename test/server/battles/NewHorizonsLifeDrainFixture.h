@@ -140,7 +140,7 @@ protected:
 		ASSERT_NE(spell, SpellID::NONE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		const int shadowMagicId = SecondarySkill::decode(shadowMagicSkillId);
 		ASSERT_GE(shadowMagicId, 0);
 		const SecondarySkill shadowMagic(shadowMagicId);
@@ -205,7 +205,7 @@ protected:
 	{
 		for(auto * hero : {attackerSideHero, defenderSideHero})
 		{
-			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 			ASSERT_LE(hero->luckVal(), 0);
 		}
 		// Four permanent Buffer points exercise the normal-pool remainder charge.
@@ -378,7 +378,7 @@ protected:
 		}
 		expected.affected = {damageTarget->unitId(), healTarget->unitId()};
 		auto damaged = damageTarget->acquireState();
-		int64_t damage = scenario.bloodDrinker ? 232 : 205;
+		int64_t damage = scenario.bloodDrinker ? 226 : 200;
 		if(scenario.triggeredHeroLuck)
 			damage *= 2;
 		if(damageTarget == enemy ? scenario.enemyResistance : scenario.friendlyResistance)
@@ -423,7 +423,7 @@ protected:
 		ASSERT_EQ(expectedLedger.grants.size(), 1u);
 		ASSERT_TRUE(expectedLedger.consumeAllowance(allowance->grantId,
 			HeroActionAllowanceState::ActionKind::SPELL, round));
-		ASSERT_EQ(attackerSideHero->getSpellCost(lifeDrainSpell().toSpell()), 5);
+		ASSERT_EQ(attackerSideHero->getSpellCost(lifeDrainSpell().toSpell()), 9);
 		spells::BattleCast liveProbe(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
 		auto liveMechanics = lifeDrainSpell().toSpell()->battleMechanics(&liveProbe);
 		spells::detail::ProblemImpl problem;
@@ -441,13 +441,12 @@ protected:
 		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), expected.units);
 		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), expected.random);
 		auto expectedResources = beforeResources;
-		expectedResources[0] -= 1; // Four permanent Buffer, then one Normal.
-		expectedResources[1] -= 4;
-		expectedResources[3] += 5;
+		expectedResources[1] -= 4; // The permanent Buffer pays before Normal Mana.
+		expectedResources[0] -= 5;
+		expectedResources[3] += 9;
 		if(scenario.triggeredHeroLuck)
 		{
-			expectedResources[0] += 1; // Refund2: one Normal, then one permanent Buffer.
-			expectedResources[1] += 1;
+			expectedResources[0] += 4; // Half of the nine, back to Normal Mana first.
 		}
 		EXPECT_EQ(mirrorResources(), expectedResources);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), expectedLedger);
@@ -461,7 +460,7 @@ protected:
 		EXPECT_TRUE(receipt.castByHero);
 		EXPECT_TRUE(receipt.activeCast);
 		EXPECT_EQ(receipt.heroLuck, expected.heroLuck);
-		EXPECT_EQ(receipt.paidHeroManaCost, 5);
+		EXPECT_EQ(receipt.paidHeroManaCost, 9);
 		EXPECT_EQ(receipt.reflectedCres, expected.reflected);
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
 		EXPECT_TRUE(receipt.resistedCres.empty());
@@ -478,11 +477,11 @@ protected:
 			EXPECT_EQ(enemy->getCount(), beforeUnits.at(enemy->unitId()).second);
 			if(!scenario.friendlyResistance)
 			{
-				EXPECT_EQ(expected.healing, scenario.triggeredHeroLuck ? 246 : (scenario.bloodDrinker ? 174 : 123));
+				EXPECT_EQ(expected.healing, scenario.triggeredHeroLuck ? 240 : (scenario.bloodDrinker ? 169 : 120));
 				if(scenario.triggeredHeroLuck)
 				{
-					EXPECT_EQ(expected.damage, 410);
-					EXPECT_EQ(friendly->getAvailableHealth(), 40);
+					EXPECT_EQ(expected.damage, 400);
+					EXPECT_EQ(friendly->getAvailableHealth(), 50);
 					EXPECT_TRUE(friendly->alive());
 				}
 				EXPECT_LT(friendly->getCount(), beforeUnits.at(friendly->unitId()).second);
@@ -568,7 +567,7 @@ protected:
 				const auto preview = drain->getRecoveryChange(mechanics.get(), aim);
 				EXPECT_EQ(preview.hpDelta, expectedHealing);
 				EXPECT_EQ(preview.unitsDelta, 0);
-				EXPECT_EQ(drain->getHealthChange(mechanics.get(), aim).hpDelta, -(bloodDrinker ? 232 : 205));
+				EXPECT_EQ(drain->getHealthChange(mechanics.get(), aim).hpDelta, -(bloodDrinker ? 226 : 200));
 			}
 			return false;
 		});
@@ -578,7 +577,7 @@ protected:
 		EXPECT_EQ(enemy->getAvailableHealth(), enemyBefore);
 		EXPECT_EQ(friendly->getAvailableHealth(), allyBefore);
 		ASSERT_TRUE(cast(enemy, friendly));
-		EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), (bloodDrinker ? 232 : 205));
+		EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), (bloodDrinker ? 226 : 200));
 		EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, expectedHealing);
 	}
 

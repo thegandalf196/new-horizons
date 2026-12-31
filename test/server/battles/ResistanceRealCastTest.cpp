@@ -56,8 +56,8 @@ protected:
 		ASSERT_NE(chaos(), SpellID::NONE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(chaos());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		if(paradox)
 		{
@@ -139,14 +139,14 @@ TEST_F(ResistanceRealCastTest, AnOrdinaryShieldOfChaosIsMeleeResistanceThatPenet
 	ASSERT_TRUE(castShield(enemy));
 	const auto physical = shieldBonus(enemy, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	ASSERT_NE(physical, nullptr);
-	EXPECT_EQ(physical->val, 4250);
+	EXPECT_EQ(physical->val, 4100);
 	EXPECT_NE(physical->stacking, resistance::PARADOX_SHIELD_STACKING);
 	EXPECT_FALSE(resistance::ignoresPenetration(*enemy));
-	// Spell Power 50: 35 + 0.15 x 50 = 42.5 points.
-	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 4250);
-	EXPECT_EQ(blow(friendly, enemy).damage.max, resistance::applyToDamage(before.damage.max, 4250));
+	// Spell Power 2: 35 + 3 x 2 = 41 points.
+	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 4100);
+	EXPECT_EQ(blow(friendly, enemy).damage.max, resistance::applyToDamage(before.damage.max, 4100));
 	pierce(1000);
-	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 3250);
+	EXPECT_EQ(blow(friendly, enemy).resistanceUsedBasisPoints, 3100);
 	// The magic resolver: penetration of a magical hit lowers what the shield's spell-damage bonus gives.
 	resistance::MagicHit spellHit;
 	spellHit.target = enemy;

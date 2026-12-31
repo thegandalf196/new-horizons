@@ -10,11 +10,20 @@
 #pragma once
 
 #include "CGameInfoCallback.h"
+#include "../entities/artifact/ArtifactCollections.h"
 
 struct QuestInfo;
 struct ScenarioEventJournalEntry;
 
 class ResourceSet;
+
+/// One item for sale in the Artifact Merchants of a town.
+struct ArtifactMerchantOffer
+{
+	ArtifactID artifact;
+	int goldPrice = 0; ///< for the hero who buys, with the discounts of that hero
+	bool reserved = false; ///< kept this week for a combination artifact of the kingdom
+};
 
 class DLL_LINKAGE CPlayerSpecificInfoCallback : public CGameInfoCallback
 {
@@ -35,6 +44,12 @@ public:
 	virtual std::vector <const CGObjectInstance * > getMyObjects() const; //returns all objects flagged by belonging player
 	virtual std::vector <QuestInfo> getMyQuests() const;
 	virtual std::vector<ScenarioEventJournalEntry> getMyScenarioEventJournal() const;
+
+	/// What the Artifact Merchant of a town of this player sells now. Empty for other towns and without a merchant.
+	/// Without a buyer the prices are those without a discount.
+	std::vector<ArtifactMerchantOffer> getArtifactMerchantOffers(const CGTownInstance * town, const CGHeroInstance * buyer = nullptr) const;
+	/// The combination artifacts that the heroes of this player have started, the closest to completion first.
+	std::vector<artifactCollections::StartedCollection> getStartedCollections() const;
 
 	virtual int getResourceAmount(GameResID type) const;
 	virtual ResourceSet getResourceAmount() const;

@@ -86,6 +86,7 @@ void CArmedInstance::updateMoraleBonusFromArmy()
 	const auto * commander = moraleCommander();
 	const bool loyal = commander && commander->hasActivePerk(newHorizonsTraining::DIPLOMACY, newHorizonsTraining::LOYAL_MERCENARIES);
 	bool hasUndead = false;
+	bool onlyUndead = !Slots().empty();
 
 	for(const auto & slot : Slots())
 	{
@@ -95,11 +96,13 @@ void CArmedInstance::updateMoraleBonusFromArmy()
 		if(!loyal || !slot.second->getTrainingReceipt().recruitedBy(commander->id))
 			ordinaryFactions.insert(creature->getFactionID());
 
-		// Check for undead flag instead of faction (undead mummies are neutral)
-		if(!hasUndead)
+		// Check for undead flag instead of faction (undead mummies are neutral).
+		// The check is costly: leave it out once both answers are known.
+		if(!hasUndead || onlyUndead)
 		{
-			//this is costly check, let's skip it at first undead
-			hasUndead |= slot.second->hasBonusOfType(BonusType::UNDEAD);
+			const bool undead = slot.second->hasBonusOfType(BonusType::UNDEAD);
+			hasUndead |= undead;
+			onlyUndead &= undead;
 		}
 	}
 
@@ -161,6 +164,25 @@ void CArmedInstance::updateMoraleBonusFromArmy()
 	}
 	else if(undeadModifier)
 		removeBonus(undeadModifier);
+
+	markUndeadArmy(onlyUndead);
+}
+
+void CArmedInstance::markUndeadArmy(bool onlyUndead)
+{
+	const auto marker = getExportedBonusList().getFirst(Selector::type()(BonusType::UNDEAD_ARMY));
+	if(onlyUndead && !marker)
+		addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::UNDEAD_ARMY, BonusSource::ARMY, 0, BonusSourceID()));
+	else if(!onlyUndead && marker)
+		removeBonus(marker);
+}
+
+void CArmedInstance::renewUndeadArmyMark()
+{
+	markUndeadArmy(!Slots().empty() && std::all_of(Slots().begin(), Slots().end(), [](const auto & slot)
+	{
+		return slot.second->hasBonusOfType(BonusType::UNDEAD);
+	}));
 }
 
 void CArmedInstance::armyChanged()

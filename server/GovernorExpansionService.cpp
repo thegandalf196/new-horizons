@@ -1,6 +1,7 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "GovernorExpansionService.h"
+#include "ItemVisits.h"
 #include "CGameHandler.h"
 #include "GovernorFactionService.h"
 #include "TownSpecializationVisit.h"
@@ -42,6 +43,7 @@ void serveTownArrival(CGameHandler & handler, const CGTownInstance & town, const
 {
 	newHorizonsPatroness::collectOnArrival(handler, town, hero);
 	newHorizonsTowns::applyVeteransHallArrival(handler, town, hero);
+	itemVisits::townPays(handler, town, hero);
 	drillHero(handler, town, hero);
 	holdWarSeminar(handler, town, hero, false);
 }

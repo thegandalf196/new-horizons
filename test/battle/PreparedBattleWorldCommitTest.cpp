@@ -345,27 +345,6 @@ TEST_F(PreparedBattleWorldCommitTest, RepeatedIdIntermediateFormsKeepFinalHealth
 	EXPECT_EQ(first->doubleWide(), CreatureID(2).toCreature()->isDoubleWide());
 }
 
-TEST_F(PreparedBattleWorldCommitTest, PositionAndProtectSidecarTransferTogetherWithoutChangingIssuance)
-{
-	auto * protectedUnit = addStack(BattleSide::ATTACKER, CreatureID(0), BattleHex(leftHex + 2), 4);
-	HeroOrderState order;
-	order.command = HeroCommand::PROTECT;
-	order.issuedRound = 1;
-	order.primaryTargetUnitId = first->unitId();
-	order.secondaryTargetUnitId = protectedUnit->unitId();
-	battle()->setHeroOrderStates(BattleSide::ATTACKER, {order});
-	auto packet = defending();
-	packet.changedStacks[0].data["state"]["position"].Integer() = leftHex - 4;
-	auto owner = capture(packet);
-	const auto expected = owner->projected().orderStates(BattleSide::ATTACKER);
-	ASSERT_EQ(expected.size(), 1);
-	ASSERT_TRUE(expected[0].protectBroken);
-	prepare(*owner);
-	ASSERT_TRUE(owner->commitSimulation());
-	EXPECT_EQ(first->getPosition(), BattleHex(leftHex - 4));
-	EXPECT_EQ(battle()->getHeroOrderStates(BattleSide::ATTACKER), expected);
-}
-
 TEST_F(PreparedBattleWorldCommitTest, SingleUseRetainsActualWorldAndClosesPrivateQueries)
 {
 	const auto priorOwners = gameHandler->gs.use_count();

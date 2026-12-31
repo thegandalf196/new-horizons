@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "PhysicalPoison.h"
 
+#include "AfflictionDamage.h"
 #include "CUnitState.h"
 
 namespace physicalPoison
@@ -26,7 +27,9 @@ bool apply(battle::CUnitState * target, int64_t baseDamage, int32_t sourceStackI
 	return true;
 }
 
-int64_t tickDamage(const battle::CUnitState * target)
+namespace
+{
+int64_t fullTickDamage(const battle::CUnitState * target)
 {
 	if(!target || target->physicalPoisonBaseDamage <= 0
 		|| target->physicalPoisonActivationsRemaining <= 0)
@@ -41,6 +44,13 @@ int64_t tickDamage(const battle::CUnitState * target)
 		return base > std::numeric_limits<int64_t>::max() / 2
 		? std::numeric_limits<int64_t>::max() : base * 2;
 	return base;
+}
+}
+
+int64_t tickDamage(const battle::CUnitState * target)
+{
+	const auto damage = fullTickDamage(target);
+	return damage > 0 ? afflictionDamage::received(*target, damage) : damage;
 }
 
 void advance(battle::CUnitState * target)

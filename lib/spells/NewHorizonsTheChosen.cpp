@@ -5,6 +5,7 @@
 #include "StdInc.h"
 #include "NewHorizonsTheChosen.h"
 #include "NewHorizonsMagic.h"
+#include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "../battle/CBattleInfoCallback.h"
 #include "../battle/IBattleState.h"
@@ -12,6 +13,7 @@
 #include "../bonuses/BonusSelector.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/CHero.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
 
 namespace newHorizonsTheChosen
@@ -103,7 +105,7 @@ int32_t finishDuration(const Rules & rules, const CGHeroInstance * hero, SpellID
 int32_t nominalDuration(const Rules & rules, int32_t rawSpellPower, int32_t schoolPercent)
 {
 	const int64_t powerTerm = static_cast<int64_t>(std::max(0, rawSpellPower))
-		* std::max(0, schoolPercent) / (100LL * rules.spellPowerPerRound);
+		* std::max(0, schoolPercent) / (100LL * rules.spellPowerPerRound * heroAttributes::RATING_PER_POINT);
 	return static_cast<int32_t>(std::min<int64_t>(rules.maximumDuration, rules.baseDuration + powerTerm));
 }
 }
@@ -117,7 +119,7 @@ int32_t Mechanics::getTheChosenNominalDuration() const
 	if(!rules)
 		return 0;
 	const auto * hero = getHeroCaster();
-	const int32_t rawPower = hero ? hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER) : getEffectPower();
+	const int32_t rawPower = hero ? hero->getEffectPower(getSpellId().toSpell()) : getEffectPower();
 	return newHorizonsTheChosen::nominalDuration(*rules, rawPower, getSchoolRankPowerCoefficientPercent());
 }
 

@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "../../PerkStateFixture.h"
 #include "BattleTestFixture.h"
+#include "HiddenObstacleTestUtils.h"
 #include "../../../server/CGameHandler.h"
 #include "../../../server/battles/BattleProcessor.h"
 #include "../../../lib/battle/NewHorizonsDemonicGating.h"
@@ -17,6 +18,8 @@ namespace
 class NewHorizonsTemporaryDemonicGatingTest : public BattleTestFixture
 {
 protected:
+	int impCount = 12;
+
 	void mapLoaded(CMap * map) override
 	{
 		BattleTestFixture::mapLoaded(map);
@@ -32,7 +35,7 @@ protected:
 		startGame();
 		const auto imp = CreatureID(CreatureID::decode("core:imp"));
 		ASSERT_TRUE(gameHandler->changeStackType(StackLocation(attackerSideHero->id, SlotID(0)), imp.toCreature()));
-		ASSERT_TRUE(gameHandler->changeStackCount(StackLocation(attackerSideHero->id, SlotID(0)), 12, ChangeValueMode::ABSOLUTE));
+		ASSERT_TRUE(gameHandler->changeStackCount(StackLocation(attackerSideHero->id, SlotID(0)), impCount, ChangeValueMode::ABSOLUTE));
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:demonicGating")),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		auto & perks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
@@ -371,4 +374,84 @@ TEST_F(NewHorizonsTemporaryDemonicGatingTest, AbsentTemporaryPolicyKeepsHistoric
 	EXPECT_FALSE(side.pendingDemonicGates.front().temporary);
 	EXPECT_EQ(battle()->getStack(action.stackNumber)->getPosition(), action.target.front().hexValue);
 	EXPECT_TRUE(side.demonicReserve.empty());
+}
+
+/// Opens a Gate over an obstacle of the enemy and lets the round end.
+class NewHorizonsGateOverObstacleTest : public NewHorizonsTemporaryDemonicGatingTest
+{
+protected:
+	std::shared_ptr<SpellCreatedObstacle> obstacle;
+	BattleAction request;
+
+	NewHorizonsGateOverObstacleTest() { impCount = 400; }
+
+	void openOver(SpellID spell)
+	{
+		request = legalGate();
+		ASSERT_FALSE(request.target.empty());
+		obstacle = hiddenObstacles::place(*battle(), spell, BattleSide::DEFENDER, request.target.front().hexValue);
+	}
+
+	const CStack * gated() const
+	{
+		const auto & entries = battle()->getSide(BattleSide::ATTACKER).gatedDemonicStacks;
+		return entries.empty() ? nullptr : battle()->battleGetStackByID(entries.front().unitId, false);
+	}
+};
+
+TEST_F(NewHorizonsGateOverObstacleTest, ArrivalSetsOffAHiddenEnemyMineOnce)
+{
+	ASSERT_NO_FATAL_FAILURE(openOver(SpellID::LAND_MINE));
+	ASSERT_NO_FATAL_FAILURE(issue(request));
+	ASSERT_EQ(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.size(), 1u);
+	EXPECT_TRUE(hiddenObstacles::present(*battle(), obstacle));
+	ASSERT_NO_FATAL_FAILURE(endRound());
+
+	EXPECT_TRUE(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.empty());
+	const auto * arrived = gated();
+	ASSERT_NE(arrived, nullptr);
+	EXPECT_EQ(arrived->getPosition(), request.target.front().hexValue);
+	EXPECT_EQ(arrived->getTotalHealth() - arrived->getAvailableHealth(), hiddenObstacles::MINE_DAMAGE);
+	EXPECT_FALSE(hiddenObstacles::present(*battle(), obstacle));
+}
+
+TEST_F(NewHorizonsGateOverObstacleTest, AMineCanKillTheWholeArrivingStack)
+{
+	ASSERT_NO_FATAL_FAILURE(openOver(SpellID::LAND_MINE));
+	obstacle->minimalDamage = 100000;
+	ASSERT_NO_FATAL_FAILURE(issue(request));
+	ASSERT_NO_FATAL_FAILURE(endRound());
+
+	EXPECT_TRUE(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.empty());
+	const auto * arrived = gated();
+	EXPECT_TRUE(!arrived || !arrived->alive());
+	EXPECT_FALSE(hiddenObstacles::present(*battle(), obstacle));
+	ASSERT_NO_FATAL_FAILURE(endRound());
+}
+
+TEST_F(NewHorizonsGateOverObstacleTest, ArrivalRevealsHiddenQuicksand)
+{
+	ASSERT_NO_FATAL_FAILURE(openOver(SpellID::QUICKSAND));
+	ASSERT_NO_FATAL_FAILURE(issue(request));
+	ASSERT_NO_FATAL_FAILURE(endRound());
+
+	const auto * arrived = gated();
+	ASSERT_NE(arrived, nullptr);
+	EXPECT_EQ(arrived->getAvailableHealth(), arrived->getTotalHealth());
+	EXPECT_TRUE(obstacle->revealed);
+	EXPECT_TRUE(hiddenObstacles::present(*battle(), obstacle));
+}
+
+TEST_F(NewHorizonsGateOverObstacleTest, AnObstacleTheGatingSideSeesStillRefusesAndHoldsTheArrival)
+{
+	ASSERT_NO_FATAL_FAILURE(openOver(SpellID::LAND_MINE));
+	obstacle->revealed = true;
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), request));
+	EXPECT_TRUE(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.empty());
+	obstacle->revealed = false;
+	ASSERT_NO_FATAL_FAILURE(issue(request));
+	obstacle->revealed = true;
+	ASSERT_NO_FATAL_FAILURE(endRound());
+	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.size(), 1u);
+	EXPECT_EQ(gated(), nullptr);
 }

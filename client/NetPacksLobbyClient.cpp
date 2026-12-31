@@ -18,9 +18,6 @@
 
 #include "lobby/OptionsTab.h"
 #include "lobby/RandomMapTab.h"
-#include "lobby/TurnOptionsTab.h"
-#include "lobby/ExtraOptionsTab.h"
-#include "lobby/NewHorizonsOptionsTab.h"
 #include "lobby/SelectionTab.h"
 #include "lobby/CBonusSelection.h"
 #include "lobby/BattleOnlyModeTab.h"
@@ -139,9 +136,6 @@ void ApplyOnLobbyScreenNetPackVisitor::visitLobbyGuiAction(LobbyGuiAction & pack
 
 	switch(pack.action)
 	{
-	case LobbyGuiAction::NO_TAB:
-		lobby->toggleTab(lobby->curTab);
-		break;
 	case LobbyGuiAction::OPEN_OPTIONS:
 		lobby->toggleTab(lobby->tabOpt);
 		break;
@@ -151,17 +145,10 @@ void ApplyOnLobbyScreenNetPackVisitor::visitLobbyGuiAction(LobbyGuiAction & pack
 	case LobbyGuiAction::OPEN_RANDOM_MAP_OPTIONS:
 		lobby->toggleTab(lobby->tabRand);
 		break;
-	case LobbyGuiAction::OPEN_TURN_OPTIONS:
-		lobby->toggleTab(lobby->tabTurnOptions);
-		break;
-	case LobbyGuiAction::OPEN_EXTRA_OPTIONS:
-		lobby->toggleTab(lobby->tabExtraOptions);
-		break;
 	case LobbyGuiAction::BATTLE_MODE:
 		lobby->toggleTab(lobby->tabBattleOnlyMode);
 		break;
-	case LobbyGuiAction::OPEN_NEW_HORIZONS_OPTIONS:
-		lobby->toggleTab(lobby->tabNewHorizonsOptions);
+	default: // the options are one window of the host
 		break;
 	}
 }

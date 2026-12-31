@@ -15,6 +15,7 @@
 #include "../lib/pathfinder/NewHorizonsLighthouse.h"
 #include "../lib/pathfinder/NeutralEncounter.h"
 #include "GovernorExpansionService.h"
+#include "ItemVisits.h"
 #include "TownSpecializationVisit.h"
 #include "../lib/mapObjects/NewHorizonsAcademicStudy.h"
 #include "CGameHandler.h"
@@ -37,6 +38,7 @@
 #include "processors/NewTurnProcessor.h"
 #include "processors/PlayerMessageProcessor.h"
 #include "processors/TurnOrderProcessor.h"
+#include "processors/TournamentProcessor.h"
 #include "queries/BattleQueries.h"
 #include "queries/QueriesProcessor.h"
 #include "queries/MapEventQuery.h"
@@ -519,6 +521,7 @@ CGameHandler::CGameHandler(IGameServer & server)
 	, queries(std::make_unique<QueriesProcessor>())
 	, turnStartVisitScheduler(std::make_unique<TurnStartVisitScheduler>(*this, *queries))
 	, turnOrder(std::make_unique<TurnOrderProcessor>(this))
+	, tournament(std::make_unique<TournamentProcessor>(*this))
 	, turnTimerHandler(std::make_unique<TurnTimerHandler>(*this))
 	, newTurnProcessor(std::make_unique<NewTurnProcessor>(this))
 	, statistics(std::make_unique<StatisticDataSet>())
@@ -663,6 +666,10 @@ void CGameHandler::onNewTurn()
 
 	for (const auto & object : gameState().getMap().getObjects<CArmedInstance>())
 	{
+		// Darkness hides the land from the enemies of its owner; without an owner it serves nobody.
+		if(!object->getOwner().isValidPlayer())
+			continue;
+
 		if(!object->hasBonus(darknessSelector) && !object->hasBonus(fullMapDarknessSelector))
 			continue;
 
@@ -1005,7 +1012,9 @@ bool CGameHandler::moveHero(ObjectInstanceID hid, int3 dst, EMovementMode moveme
 				sendAndApply(forcedMarchState);
 
 				const int extraMovement = std::max(0, h->movementPointsLimit()) / 10;
-				setMovePoints(h->id, extraMovement);
+				SetMovePoints refill(h->id, extraMovement);
+				refill.dailyLimitRefill = true;
+				sendAndApply(refill);
 			}
 		}
 
@@ -3688,74 +3697,6 @@ bool CGameHandler::manageBackpackArtifacts(const PlayerColor & player, const Obj
 	return true;
 }
 
-bool CGameHandler::saveArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx)
-{
-	const auto * artSet = gameState().getArtSet(heroID);
-	COMPLAIN_RET_FALSE_IF(artSet == nullptr, "saveArtifactsCostume: wrong hero's ID");
-
-	ChangeArtifactsCostume costume(player, costumeIdx);
-	for(const auto & slot : ArtifactUtils::commonWornSlots())
-	{
-		if(const auto slotInfo = artSet->getSlot(slot); slotInfo != nullptr && !slotInfo->locked)
-			costume.costumeSet.emplace(slot, slotInfo->getArt()->getTypeId());
-	}
-
-	sendAndApply(costume);
-	return true;
-}
-
-bool CGameHandler::switchArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx)
-{
-	const auto * artSet = gameState().getArtSet(heroID);
-	COMPLAIN_RET_FALSE_IF(artSet == nullptr, "switchArtifactsCostume: wrong hero's ID");
-	const auto * playerState = gameInfo().getPlayerState(player);
-	COMPLAIN_RET_FALSE_IF(playerState == nullptr, "switchArtifactsCostume: wrong player");
-
-	if(auto costume = playerState->costumesArtifacts.find(costumeIdx); costume != playerState->costumesArtifacts.end())
-	{
-		CArtifactFittingSet artFittingSet(*artSet);
-		BulkMoveArtifacts bma(player, heroID, heroID, false);
-		auto costumeArtMap = costume->second;
-		auto estimateBackpackSize = artSet->artifactsInBackpack.size();
-
-		// First, find those artifacts that are already in place
-		for(const auto & slot : ArtifactUtils::commonWornSlots())
-		{
-			if(const auto * slotInfo = artFittingSet.getSlot(slot); slotInfo != nullptr && !slotInfo->locked)
-				if(const auto artPos = costumeArtMap.find(slot); artPos != costumeArtMap.end() && artPos->second == slotInfo->getArt()->getTypeId())
-				{
-					costumeArtMap.erase(artPos);
-					artFittingSet.removeArtifact(slot);
-				}
-		}
-
-		// Second, find the necessary artifacts for the costume
-		for(const auto & artPos : costumeArtMap)
-		{
-			if(const auto slot = artFittingSet.getArtPos(artPos.second, false, false); slot != ArtifactPosition::PRE_FIRST)
-			{
-				bma.artsPack0.emplace_back(artSet->getArtPos(artFittingSet.getArt(slot)), artPos.first);
-				artFittingSet.removeArtifact(slot);
-				if(ArtifactUtils::isSlotBackpack(slot))
-					estimateBackpackSize--;
-			}
-		}
-
-		// Third, put unnecessary artifacts into backpack
-		for(const auto & slot : ArtifactUtils::commonWornSlots())
-			if(artFittingSet.getArt(slot))
-			{
-				bma.artsPack0.emplace_back(slot, ArtifactPosition::BACKPACK_START);
-				estimateBackpackSize++;
-			}
-
-		const auto backpackCap = gameInfo().getSettings().getInteger(EGameSettings::HEROES_BACKPACK_CAP);
-		if((backpackCap < 0 || estimateBackpackSize <= backpackCap) && !bma.artsPack0.empty())
-			sendAndApply(bma);
-	}
-	return true;
-}
-
 /**
  * Assembles or disassembles a combination artifact.
  * @param heroID ID of hero holding the artifact(s).
@@ -4110,6 +4051,18 @@ bool CGameHandler::setTactics(ObjectInstanceID hid, bool enabled)
 	return true;
 }
 
+bool CGameHandler::setOpeningStance(ObjectInstanceID hid, HeroCommand stance)
+{
+	COMPLAIN_RET_FALSE_IF(!gameInfo().getHero(hid), "Cannot choose an opening stance for an unknown hero");
+	COMPLAIN_RET_FALSE_IF(!heroCommands::isStance(stance), "Cannot open a battle with this command");
+
+	ChangeOpeningStance change;
+	change.hid = hid;
+	change.stance = stance;
+	sendAndApply(change);
+	return true;
+}
+
 bool CGameHandler::setTownName(ObjectInstanceID tid, std::string & name)
 {
 	const CGTownInstance *t = gameInfo().getTown(tid);
@@ -4316,6 +4269,7 @@ void CGameHandler::objectVisited(const CGObjectInstance * visitedObject, const C
 	hv.player = h->tempOwner;
 	hv.starting = true;
 	sendAndApply(hv);
+	itemVisits::refreshOnTheRoad(*this, *visitedObject, *h);
 
 	std::string scriptHandler = visitedObject->getVisitScriptHandler();
 	auto * dispatcher = gameState().getMapEventDispatcher();
@@ -4784,7 +4738,7 @@ bool CGameHandler::validateLeadershipStack(const CArmedInstance * destination, C
 
 bool CGameHandler::validateLeadershipArmyAddition(const CGHeroInstance * destination, const CCreatureSet & incoming)
 {
-	// Capped Leadership takes what fits and leaves the rest for the exchange that follows.
+	// Hard Leadership takes what fits and leaves the rest for the exchange that follows.
 	return newHorizonsHeroes::hardLeadership::active(*destination)
 		|| newHorizonsHeroes::canMergeArmies(&incoming, destination, destination)
 		|| (complain("The army exceeds the receiving army limits."), false);

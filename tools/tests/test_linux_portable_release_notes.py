@@ -303,7 +303,8 @@ class WindowNotesTest(unittest.TestCase):
         state = SimpleNamespace(busy=False, channel='beta', package=None, packages={'stable': self.package, 'beta': None},
                                 offer={'version': '0.93.0', 'channel': 'beta'}, kind=None, ready=threading.Event(),
                                 cancel=threading.Event(), closed=False, original=self.package, play_after=False,
-                                started=0, get_application=Mock(), refresh_version=Mock(), update_progress=Mock(),
+                                started=0, get_application=Mock(), refresh_version=Mock(), refresh_banner=Mock(),
+                                update_progress=Mock(),
                                 **widgets)
         for name in ('set_busy', 'complete', 'install_clicked'):
             setattr(state, name, getattr(Window, name).__get__(state))

@@ -174,6 +174,38 @@ Without the opt-in bindings this case skips, which is not acceptance. Run
 `NewHorizonsTravelLandingAITest.*` separately for the adjacent landing controls.
 Neither suite establishes rendered travel or native Windows acceptance.
 
+### Hosted build of a work branch
+
+The `New Horizons Linux build` workflow compiles the game and `vcmitest` on a
+standard GitHub runner, for `beta` and for every pushed `ci/<name>` branch. Use it
+when a branch only has to be compiled and your own processor has better work,
+such as headless games. Build locally for short edit-and-compile cycles, for
+uncommitted changes, and for a measured comparison with another local build.
+
+The job runs in an Ubuntu 26.04 container and uses the options of an ordinary
+local build: Release at `-O1`, precompiled headers, Unity build, no launcher or
+editor. SDL3 comes from the sources pinned in `tools/ci/build_linux_sdl3.sh`.
+The binaries need the same Ubuntu release with the runtime libraries installed.
+
+Games and tests that need the original Heroes III files stay on your machine.
+Those files must never be uploaded, cached or added to a workflow. Fetch the
+finished build into a directory outside every checkout:
+
+```sh
+python3 tools/ci/fetch_hosted_linux_build.py ci/my-change --output "$HOSTED_BUILDS"
+```
+
+The tool needs the signed-in GitHub CLI. It takes only a successful run of
+exactly that commit. It checks every file against the build's manifest, checks
+that `ldd` resolves each library here, and freezes the game into a private
+[snapshot](../../tools/ci/LINUX_PLAYABLE_SNAPSHOT.md) without selecting it. The
+last line printed gives the snapshot's store, candidate and commit. `bin/` in the
+same directory has the layout of a local build's `bin/`, including `vcmitest`.
+Fetch with the tool of the checkout you built if its artwork differs.
+
+Builds are kept for seven days. The compiler cache passes from run to run as an
+artifact: a branch starts from its own newest run, otherwise from `beta`'s.
+
 ### Archiving the desktop launcher package
 
 Build the release with a system install prefix such as `/usr`. Use `DESTDIR`

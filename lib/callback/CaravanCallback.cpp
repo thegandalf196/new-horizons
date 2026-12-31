@@ -38,7 +38,7 @@ namespace
 std::optional<caravans::TravelEstimate> travelEstimate(const CGameState & state, const caravans::Journey & journey)
 {
 	const int dailyMovement = caravans::governorDailyMovement(state, journey);
-	const auto route = caravans::governorRoute(state, journey);
+	const auto route = caravans::plannedRoute(state, journey);
 	if(!route)
 		return std::nullopt;
 	uint64_t movement = 0;

@@ -128,7 +128,7 @@ protected:
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 	void combat()
@@ -186,7 +186,7 @@ protected:
 		const auto maximum = target->getMaxHealth();
 		const auto mana = attackerSideHero->getManaAvailable();
 		ASSERT_TRUE(paidCast());
-		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), merist ? 16 : 8);
+		EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), merist ? 24 : 12);
 		EXPECT_EQ(target->getAvailableHealth(), hp);
 		if(merist)
 		{
@@ -211,9 +211,9 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, MeristFixedBaseFractionFloorAndCapRema
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100, 2000})
+	for(const auto power : {0, 20, 100, 2000})
 	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, defensiveSpell(true).toSpell());
 		EXPECT_EQ(defensiveSpell(true).toSpell()->battleMechanics(&cast)->getEffectValue(),
 			std::min<int64_t>(50'000'000, 25'000'000 + 180'000LL * power));
@@ -224,14 +224,14 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenHealerThenFixedBas
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100})
+	for(const auto power : {0, 20, 100})
 	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		spells::BattleCast sample(battle(), attackerSideHero, spells::Mode::HERO, defensiveSpell(false).toSpell());
 		EXPECT_EQ(defensiveSpell(false).toSpell()->battleMechanics(&sample)->getGuardianSpiritHitPoints(),
 			50 + 2 * power * 120 / 100);
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:lightMagic", "new-horizons:lightMagic.healer"});
@@ -243,7 +243,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenHealerThenFixedBas
 	EXPECT_EQ(mechanics->getGuardianSpiritHitPoints(), 467); // 50+floor(348*1.2)
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 12);
 	EXPECT_EQ(target->guardianSpiritHitPoints, 467);
 }
 
@@ -251,14 +251,14 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenFixedBaseThenGuard
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(false));
 	ASSERT_NO_FATAL_FAILURE(combat());
-	for(const auto power : {0, 7, 100})
+	for(const auto power : {0, 20, 100})
 	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		spells::BattleCast sample(battle(), attackerSideHero, spells::Mode::HERO, defensiveSpell(false).toSpell());
 		EXPECT_EQ(defensiveSpell(false).toSpell()->battleMechanics(&sample)->getGuardianSpiritHitPoints(),
 			50 + 2 * power * 120 / 100);
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:lightMagic", "new-horizons:lightMagic.guardian"});
@@ -270,7 +270,7 @@ TEST_F(NewHorizonsDefensiveSpecialtyTest, LabethaSpecialtyThenFixedBaseThenGuard
 	EXPECT_EQ(mechanics->getGuardianSpiritHitPoints(), 497); // floor((50+348)*1.25)
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 12);
 	EXPECT_EQ(target->guardianSpiritHitPoints, 497);
 }
 

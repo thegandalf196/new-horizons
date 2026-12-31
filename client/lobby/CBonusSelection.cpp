@@ -48,6 +48,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/campaign/CampaignState.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CFaction.h"
@@ -147,6 +148,7 @@ CBonusSelection::CBonusSelection()
 
 	if(GAME->server().getState() != EClientState::GAMEPLAY && settings["general"]["enableUiEnhancements"].Bool())
 	{
+		requestFogOfWar();
 		tabExtraOptions = std::make_shared<ExtraOptionsTab>();
 		tabExtraOptions->recActions = UPDATE | SHOWALL | LCLICK | RCLICK_POPUP;
 		tabExtraOptions->recreate(true);
@@ -157,6 +159,17 @@ CBonusSelection::CBonusSelection()
 
 	// Ensure campaign map info is synchronized even if player doesn't click any region manually.
 	GAME->server().setCampaignMap(GAME->server().campaignMap);
+}
+
+void CBonusSelection::requestFogOfWar()
+{
+	// Every scenario of a campaign has its own lobby; the player's last choice goes with them.
+	const bool chosen = persistentStorage["startExtraOptions"]["campaign"]["fogOfWar"].Bool();
+	if(!GAME->server().isHost() || GAME->server().si->requestedFogOfWar() == chosen)
+		return;
+	auto info = GAME->server().si->extraOptionsInfo;
+	info.fogOfWar = chosen;
+	GAME->server().setExtraOptionsInfo(info);
 }
 
 void CBonusSelection::createBonusesIcons()
@@ -415,7 +428,7 @@ void CBonusSelection::createBonusesIcons()
 				{
 					const auto & bonusValue = bonus.getValue<CampaignBonusArtifact>();
 					bonusButton->addPopupCallback([bonusValue](){
-						CRClickPopup::createAndPush(bonusValue.artifact.toArtifact()->getDescriptionTranslated(), 
+						CRClickPopup::createAndPush(artifactPopupText::describe(*bonusValue.artifact.toArtifact()),
 							std::make_shared<CComponent>(ComponentType::ARTIFACT, bonusValue.artifact));
 					});
 					break;
@@ -445,7 +458,8 @@ void CBonusSelection::createBonusesIcons()
 				{
 					const auto & bonusValue = bonus.getValue<CampaignBonusSpellScroll>();
 					bonusButton->addPopupCallback([bonusValue](){
-						CRClickPopup::createAndPush(bonusValue.spell.toSpell()->getDescriptionTranslated(0), 
+						CRClickPopup::createAndPush(artifactPopupText::describe(*ArtifactID(ArtifactID::SPELL_SCROLL).toArtifact(), bonusValue.spell)
+							+ "\n\n" + bonusValue.spell.toSpell()->getDescriptionTranslated(0),
 							std::make_shared<CComponent>(ComponentType::SPELL_SCROLL, bonusValue.spell));
 					});
 					break;
@@ -587,7 +601,7 @@ void CBonusSelection::updateAfterStateChange()
 			difficultyIconAreas[i]->disable();
 		}
 	}
-	flagbox->recreate();
+	flagbox->recreate(false);
 	createBonusesIcons();
 }
 

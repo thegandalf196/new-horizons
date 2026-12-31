@@ -388,6 +388,8 @@ JsonNode CampaignState::crossoverSerialize(CGHeroInstance * hero) const
 		node["primaryGrowthRules"] = hero->primaryGrowthRules;
 	if(newHorizonsHeroes::usesRules(hero->capabilityRules))
 		node["capabilityRules"] = hero->capabilityRules;
+	if(const auto * champion = hero->getChampionClass())
+		node["championClass"].String() = champion->id;
 	if(!hero->getChoices().empty())
 		node["pendingChoices"] = hero->choicesToJson();
 	if(hero->getArmyCommandRules())
@@ -425,6 +427,8 @@ std::shared_ptr<CGHeroInstance> CampaignState::crossoverDeserialize(const JsonNo
 	hero->perkRulesCaptured = true;
 	hero->rebuildPreparedNativeRules();
 	hero->refreshMasteryBonuses();
+	hero->restoreChampionClass(node["championClass"].String());
+	hero->dropChampionClassBelowItsLevel();
 	hero->nodeHasChanged();
 	if (map)
 	{

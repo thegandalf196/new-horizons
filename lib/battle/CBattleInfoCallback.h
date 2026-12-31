@@ -129,7 +129,9 @@ enum class TargetRejection
 {
 	NONE, UNAVAILABLE, TARGET_COUNT, NO_STACK, NOT_LIVING, TARGET_UNAVAILABLE, FRIENDLY_REQUIRED,
 	ENEMY_REQUIRED, ORDINARY_REQUIRED, INVULNERABLE, NO_FOCUS_RECIPIENT,
-	NO_MELEE_RECIPIENT, SAME_STACK, NOT_ADJACENT, NO_ADJACENT_WARD, ACTIVATION_UNSPENT, NO_RECIPIENT
+	ACTIVATION_UNSPENT, NO_RECIPIENT,
+	/// Second Wind: not the same stack two rounds running.
+	RECENT_SECOND_WIND
 };
 }
 
@@ -205,8 +207,21 @@ public:
 	bool battleHasCommandingPresence(const battle::Unit * unit) const;
 	/// Flat Creature Attack/Defense from an active Veteran Commander benefit.
 	int battleWarfareStatBonus(const battle::Unit * unit) const;
-	/// Exact read-only captured formula seam for live damage and AI branches.
-	int battleSecondWindPercent(BattleSide side, const HeroOrderState & order, uint32_t recipient, bool crown = false) const;
+	/// The stance in force; known to both sides. NONE without a hero or without Order rules.
+	HeroCommand battleGetStance(BattleSide side) const;
+	/// The round's record of a stance that the hero did not choose in this round. The side needs a hero.
+	HeroOrderState battleStandingStance(BattleSide side, HeroCommand stance) const;
+	/// What a stance or an Order gives, and what a stance costs, with the hero's actual numbers: of the
+	/// command in force this round, else as if the hero chose it now. `target` is the friendly stack that a
+	/// stance or an Order for one friendly stack would help, or the enemy of Focus Fire; without it the
+	/// strength that single stacks draw from Warcasting is left out. Empty if the hero is hidden or the
+	/// rules lack the command. Whether it may be chosen at all: battleCanBeginHeroCommand and
+	/// battleGetHeroOrderTargetRejection.
+	std::optional<heroCommands::CommandValues> battleGetCommandValues(BattleSide side, HeroCommand command,
+		uint32_t target = HeroOrderState::INVALID_UNIT_ID) const;
+	/// The percentage that this stance or Order of the hero gives to one stack. Damage, queries and the AI
+	/// all read this one.
+	int battleHeroCommandPercent(const CGHeroInstance * hero, const HeroOrderState & order, uint32_t recipient) const;
 	/// Effective turn-start FEARFUL chance after the current controller's Fearless protection.
 	int battleGetFearChance(const battle::Unit * affected) const;
 	bool battleCanConfirmHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId) const;
@@ -286,22 +301,15 @@ public:
 	/// Validates target coverage and snapshots all transient state for a canonical Order.
 	std::optional<HeroOrderState> battlePrepareHeroOrderState(BattleSide side, HeroCommand command,
 		const std::vector<uint32_t> & targetUnitIds) const;
-	/// Same read-only validation as preparation (legacy Focus Fire uses its own
-	/// preparation API); Protect's first stage requires a legal adjacent Ward.
+	/// Why this target cannot be chosen for the command; NONE when it can. For Focus Fire the target is the enemy.
 	heroCommands::TargetRejection battleGetHeroOrderTargetRejection(BattleSide side, HeroCommand command,
-		const std::vector<uint32_t> & targetUnitIds, bool selectingProtector = false) const;
-	/// Returns the actual melee defender after a valid Protect interception, without consuming it.
-	const battle::Unit * battleResolveHeroOrderTarget(const battle::Unit * attacker,
-		const battle::Unit * defender, bool shooting) const;
-	/// Number of melee attacks Protect can redirect for this saved hero snapshot.
-	/// Ordinary Protect allows one; an active Shield Master perk allows two.
-	int battleHeroOrderProtectInterceptionLimit(BattleSide side) const;
-	/// Returns true only for an eligible unit still occupying its unbroken Hold anchor.
+		const std::vector<uint32_t> & targetUnitIds) const;
 	/// Deterministic current-controller protection; animation and hostility do not classify the cause.
 	bool battleIsForcedDisplacementImmune(const battle::Unit * unit, BattleDisplacementCause cause) const;
 	/// One endpoint, complete ordinary footprint and protection, without state mutation or RNG.
 	bool battleCanForciblyDisplace(const battle::Unit * unit, const BattleHex & destination,
 		BattleDisplacementCause cause) const;
+	/// Returns true only for an eligible unit still occupying its unbroken Hold or Volley anchor.
 	bool battleIsHoldTheLineRecipient(const HeroOrderState & state, const battle::Unit * unit) const;
 	/// Saved Iron Discipline reduction for an anchored, unbroken Hold recipient.
 	int battleGetHoldTheLineMagicalReductionBasisPoints(const battle::Unit * unit) const;
@@ -310,23 +318,18 @@ public:
 	virtual int battleGetPerkMagicalReductionBasisPoints(const battle::Unit * unit) const;
 	/// Whether this saved battle uses the New Horizons multiplicative magical-damage rules.
 	bool battleUsesNewHorizonsMultiplicativeMDR() const;
-	/// Returns whether Brace is armed for this defender and this qualifying incoming attack.
-	bool battleCanTriggerHeroOrderBrace(const battle::Unit * attacker, const battle::Unit * defender,
-		int movementDistance, bool shooting, bool counter) const;
-	/// Distinct side used by a melee attack against a Flank target, or zero when not adjacent.
-	/// Optional positions let forecasts use the same footprint geometry as the proposed attack.
-	uint8_t battleHeroOrderFlankSide(const battle::Unit * attacker, const battle::Unit * defender,
-		const BattleHex & attackerPosition = BattleHex::INVALID,
-		const BattleHex & defenderPosition = BattleHex::INVALID) const;
-	/// Exact ordinary melee damage-percent contribution from an active Flank Order for this attack.
-	/// Uses proposed positions when supplied and performs no state mutation.
-	int battleHeroOrderFlankMeleeDamagePercent(const BattleAttackInfo & attack) const;
-	/// Flank's per-additional-side bonus for this hero snapshot (Encirclement changes 4% to 7%).
-	int battleHeroOrderFlankAdditionalSidePercent(BattleSide side) const;
-	int battleHeroOrderFlankAdditionalSidePercent(BattleSide side,
-		int divineMandateEfficiencyBonusPercent) const;
+	/// Whether the defender strikes this melee attacker first under Stand Ready. The caller asks it for the
+	/// attacker's own first blow only.
+	bool battleStandReadyStrikesFirst(const battle::Unit * attacker, const battle::Unit * defender) const;
+	/// A hero's damaging spell after everything else, for a stack that spread out against it or that shoots from
+	/// close ranks: Spread Out's reduction and Volley's price.
+	int64_t battleHeroSpellDamageAfterStance(const battle::Unit * target, int64_t damage) const;
 	/// Target liveness/hostility, not permission to issue again or a promise of available shots.
 	bool battleIsFocusFireTargetActive(BattleSide side) const;
+	/// Whether Focus Fire strengthens this blow, melee or ranged.
+	bool battleIsFocusFireBlow(const battle::Unit * attacker, const battle::Unit * defender, bool secondaryAttack) const;
+	/// What Focus Fire adds to a blow of this recipient on the marked enemy.
+	int battleFocusFirePercent(BattleSide side, uint32_t attacker) const;
 	bool battleIsTargetedRangedCommand(const battle::Unit * attacker, const battle::Unit * defender,
 		bool shooting, bool secondaryAttack = false) const;
 	int battleTargetedRangedCommandPercent(const battle::Unit * attacker, const battle::Unit * defender,
@@ -463,7 +466,8 @@ public:
 	SpellEffectValUptr getSpellEffectValue(const CSpell * spell, const spells::Caster * caster, const spells::Mode spellMode, const BattleHex & targetHex) const;
 
 	/// damage estimation for spell-like-attack case, eg. Death Cloud
-	DamageEstimation estimateSpellLikeAttackDamage(const battle::Unit * shooter, const CSpell * spell,const BattleHex & aimHex) const;
+	DamageEstimation estimateSpellLikeAttackDamage(const battle::Unit * shooter, const CSpell * spell,const BattleHex & aimHex,
+		int enchantedPercent = 0) const;
 
 	int64_t getFirstAidHealValue(const CGHeroInstance * owner, const battle::Unit * target) const;
 
@@ -588,9 +592,9 @@ private:
 		bool hostileTarget, bool adjacentTarget, bool shooterFree) const;
 	void preparePhysicalDamageModifiers(const BattleAttackInfo &, DamagePayloadPreparation &) const;
 	void prepareDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &) const;
-	void prepareAttackerDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &, const JsonNode &,
+	void prepareAttackerDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &,
 		const CGHeroInstance *, BattleSide, const std::vector<HeroOrderState> &) const;
-	void prepareDefenderDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &, const JsonNode &,
+	void prepareDefenderDamageOrders(const BattleAttackInfo &, DamagePayloadPreparation &,
 		const CGHeroInstance *, const std::vector<HeroOrderState> &) const;
 	AttackableTiles getPotentiallyAttackableHexes(const battle::Unit * attacker,
 		const battle::Unit * defender, BattleHex destinationTile, BattleHex attackerPos,
@@ -621,9 +625,13 @@ protected:
 	heroCommands::TargetRejection battleOwnOrderUnitRejection(BattleSide side, const battle::Unit * unit) const;
 	/// Warcasting recipients, shares and riders of a committed Order (hero with the Skill only).
 	void battleCaptureWarcastOrder(BattleSide side, HeroOrderState & result) const;
-	void battleCaptureHeroOrderModifiers(BattleSide side, HeroOrderState & result) const;
-	std::optional<heroCommands::RevisedOrderSnapshot> battlePrepareRevisedOrderSnapshot(
-		BattleSide side, const HeroOrderState & order, bool crown = false) const;
+	/// `chosenNow`: also what strengthens only a command that the hero gives at this moment.
+	void battleCaptureHeroOrderModifiers(BattleSide side, HeroOrderState & result, bool chosenNow) const;
+	/// Where each stack of the army stands now, for the stances that help stacks that do not move.
+	std::vector<HeroOrderAnchor> battleStancePositions(BattleSide side) const;
+	/// Whether an Order for one friendly stack may be given to this one.
+	heroCommands::TargetRejection battleOwnStackOrderRejection(BattleSide side, HeroCommand command,
+		const battle::Unit * target) const;
 	std::optional<HeroOrderState> battleFinalizeHeroOrderState(BattleSide side, HeroOrderState result) const;
 	std::optional<HeroOrderState> battlePrepareHeroOrderStateImpl(BattleSide side, HeroCommand command,
 		const std::vector<uint32_t> & targetUnitIds, heroCommands::TargetRejection & rejection) const;

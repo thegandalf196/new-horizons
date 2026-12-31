@@ -241,6 +241,121 @@
 			"description" : "Optional, number of AI-only players",
 			"type": "string"
 		},
+		"sealedLands" : {
+			"description" : "The template has two groups of zones without a passage between them, each with one player. The generator closes the border for Fly and Dimension Door and checks the finished map. Such templates are offered only when the player asks for a map without contact",
+			"type": "boolean"
+		},
+		"richness" : {
+			"description" : "What the player may choose about the richness of the map: for each option the level the template starts with and the levels it allows. Options that are not listed are free",
+			"type": "object",
+			"additionalProperties" : false,
+			"properties" : {
+				"mines" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "few", "normal", "many", "abundant" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "few", "normal", "many", "abundant" ] } }
+					}
+				},
+				"minesNearTown" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "normal", "near" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "normal", "near" ] } }
+					}
+				},
+				"mineGuards" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "weak", "normal", "strong" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "weak", "normal", "strong" ] } }
+					}
+				},
+				"treasure" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"resources" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"artifacts" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"spellScrolls" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"pandoraBoxes" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"dwellings" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"creatureBanks" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"training" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"bonusPlaces" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				},
+				"seerHuts" : {
+					"type" : "object",
+					"additionalProperties" : false,
+					"properties" : {
+						"default" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] },
+						"levels" : { "type" : "array", "minItems" : 1, "items" : { "type" : "string", "enum" : [ "none", "few", "normal", "many" ] } }
+					}
+				}
+			}
+		},
 		"minSize" : {
 			"description" : "Minimal size of the map, e.g. 'm+u' or '120x120x1",
 			"type": "string"

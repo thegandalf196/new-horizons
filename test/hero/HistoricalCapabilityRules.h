@@ -78,7 +78,7 @@ inline JsonNode historicalCapabilityRulesV4()
 	return result;
 }
 
-/// Current capability rules with the V4 class and creature numbers. The Capped
+/// Current capability rules with the V4 class and creature numbers. The Hard
 /// Leadership mode limits stacks only under the current rules; the frozen
 /// numbers keep a test's authored limits independent of balance changes.
 inline JsonNode currentCapabilityRulesWithV4Numbers()
@@ -205,20 +205,6 @@ inline JsonNode historicalCapabilityRulesV5()
 			"core:rampart": "core:firstAidTent",
 			"core:necropolis": "core:firstAidTent",
 			"core:fortress": "core:firstAidTent"
-		}
-	},
-	"artifactManaRegeneration": {
-		"core:charmOfMana": {
-			"minimum": 5,
-			"percent": 5
-		},
-		"core:talismanOfMana": {
-			"minimum": 10,
-			"percent": 10
-		},
-		"core:mysticOrbOfMana": {
-			"minimum": 15,
-			"percent": 15
 		}
 	},
 	"glyphsOfFearAura": {

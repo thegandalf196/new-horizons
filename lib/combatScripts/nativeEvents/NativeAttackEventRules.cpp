@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt and AUTHORS. */
 #include "StdInc.h"
+#include "../../spells/SpellDamageBonuses.h"
 #include "../NativeAttackEventRules.h"
 #include "../../battle/CBattleInfoCallback.h"
 #include "../../battle/IBattleState.h"
@@ -90,11 +91,12 @@ int64_t delayedSpellDamage(const CBattleInfoCallback & battle, const CSpell & sp
 	// Damage of a stored effect: a hero spell when a hero's cast left the effect,
 	// a creature's cast otherwise, whoever lends it Spell Power now.
 	auto hit = resistance::magicHitForDelayed(battle, spell, &penetration, target);
+	const auto added = state ? newHorizonsSpellDamage::storedHitBonuses(state->getMagicRules(), caster, &penetration) : std::nullopt;
 	const auto ordinary = spell.adjustRawDamage(caster, &target, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
-		battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction, {}, hit ? &*hit : nullptr);
+		battle.battleUsesNewHorizonsMultiplicativeMDR(), fractional, true, perkReduction, {}, hit ? &*hit : nullptr, added ? &*added : nullptr);
 	return newHorizonsMetamagic::deferredSpellDamage(ordinary, &penetration,
-		battle, &target, caster->getCasterOwner(), hit.has_value());
+		newHorizonsMetamagic::storedDamageAuthor(&penetration), battle, &target, caster->getCasterOwner(), hit.has_value(), added.has_value());
 }
 
 std::string deathStareSituation(const CBattleInfoCallback & battle, const battle::Unit & self, const battle::Unit & other,

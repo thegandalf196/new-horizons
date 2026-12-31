@@ -6,12 +6,24 @@
 #include "NewHorizonsRecoverySpecialties.h"
 #include <algorithm>
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../spells/NewHorizonsMagic.h"
 namespace newHorizonsHeroes
 {
+int64_t knowledgeManaRecovery(const CGHeroInstance & hero)
+{
+	// A hero of the original rules recovers 1 Mana a day, which the Mysticism Skill replaces.
+	if(!hero.usesPrimaryGrowth())
+		return hero.hasBonus(Selector::type()(BonusType::MANA_REGENERATION)
+			.And(Selector::sourceTypeSel(BonusSource::SECONDARY_SKILL))) ? 0 : 1;
+	return int64_t{std::max(0, hero.getPrimSkillLevel(PrimarySkill::KNOWLEDGE))}
+		* newHorizonsMagic::spellPointsRecoveryPerKnowledge(hero.getMagicRules());
+}
 int64_t originalMysticismRecovery(const CGHeroInstance & hero)
 {
-	return hero.hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.mysticism")
-		? std::max<int64_t>(5, static_cast<int64_t>(hero.manaLimit()) / 10) : 0;
+	if(!hero.hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.mysticism"))
+		return 0;
+	return knowledgeManaRecovery(hero)
+		* (newHorizonsMagic::spellPointsMysticismRecoveryPercent(hero.getMagicRules()) - 100) / 100;
 }
 int64_t enhancedMysticismRecovery(const CGHeroInstance & hero, bool completedDay)
 {

@@ -91,7 +91,7 @@ protected:
 		attackerSideHero->level = 20;
 		ASSERT_NO_FATAL_FAILURE(restoreIntelligence(attackerSideHero, intelligence));
 		ASSERT_TRUE(attackerSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(normal, buffer);
 		if(!legacyMagic)
 		{
@@ -321,7 +321,7 @@ TEST_F(NewHorizonsManaFurnaceTest, BothEligibleHeroesRecoverIndependently)
 	ASSERT_NO_FATAL_FAILURE(restoreIntelligence(defenderSideHero, true));
 	ASSERT_TRUE(defenderSideHero->getPerkState().hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
 	defenderSideHero->level = 20;
-	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->initializeSpellPoints(9, 7);
 	startBattle();
 	pools(attackerSideHero, 45, 19);
@@ -341,7 +341,7 @@ TEST_F(NewHorizonsManaFurnaceTest, PureQueryBoundsZeroAndHugeLevelsWithoutChangi
 TEST_F(NewHorizonsManaFurnaceTest, CapacityIncreaseCreatesEmptySpaceAndEntryAddsOnlyItsOwnBudget)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(125, 19));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 200, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
 	pools(attackerSideHero, 125, 19, 260);
 	startBattle();
 	pools(attackerSideHero, 165, 19, 260);

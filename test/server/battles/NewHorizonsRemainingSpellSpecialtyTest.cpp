@@ -143,8 +143,8 @@ protected:
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
 		ASSERT_NE(defenderSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 	void combat()
@@ -252,8 +252,8 @@ protected:
 				{
 					EXPECT_EQ(effect->type, BonusType::COMBAT_EVENT_TRIGGER);
 					EXPECT_EQ(effect->val, selected == 1
-						? 15 + 7LL * power * coefficient * 115 / 10'000'000
-						: 25 + 8LL * power * coefficient * 115 / 10'000'000);
+						? 15 + 15LL * power * coefficient * 115 / 20'000'000
+						: 25 + 15LL * power * coefficient * 115 / 20'000'000);
 					EXPECT_EQ(effect->turnsRemain, 3);
 				}
 				else
@@ -446,7 +446,11 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, ModifiedNativeFortuneProducerIsNo
 }
 
 class ApprovedSpellSuccessors : public NewHorizonsRemainingSpellSpecialtyTest, public testing::WithParamInterface<int> {};
-TEST_P(ApprovedSpellSuccessors, ActualPaidDefaultWithPower) { paidControl(GetParam(), 100); }
+TEST_P(ApprovedSpellSuccessors, ActualPaidDefaultWithPower)
+{
+	spellBonusesMultiply = true;
+	paidControl(GetParam(), 100);
+}
 TEST_P(ApprovedSpellSuccessors, ActualPaidZeroPowerKeepsFixedTerms) { paidControl(GetParam(), 0); }
 TEST_P(ApprovedSpellSuccessors, ExplicitMapBookPreservedAndSpecialtyIndependent)
 {
@@ -540,8 +544,8 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, HexTriggerRetainsInitialSnapshotA
 	const auto effects = enemy->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));
 	ASSERT_EQ(effects->size(), 1u);
 	const int64_t captured = effects->front()->val;
-	ASSERT_EQ(captured, 95);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(captured, 101);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	server.attacks.clear();
 	server.injuries.clear();
 	ASSERT_TRUE(attack(enemy, friendly->getPosition()));
@@ -562,24 +566,25 @@ TEST_F(NewHorizonsRemainingSpellSpecialtyTest, HexTriggerRetainsInitialSnapshotA
 
 TEST_F(NewHorizonsRemainingSpellSpecialtyTest, PlagueTickAndChildReuseBoostedSnapshotWithoutRecalculation)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(3, 100));
 	ASSERT_NO_FATAL_FAILURE(combat());
 	auto * child = addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:pikeman")), BattleHex(13, 5), 1000);
 	ASSERT_NE(child, nullptr);
 	ASSERT_TRUE(paid());
 	const auto hp = enemy->getAvailableHealth();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	endRound();
 	const auto parentEffects = enemy->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));
 	const auto childEffects = child->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(targetSpell())));
 	ASSERT_EQ(parentEffects->size(), 1u);
 	ASSERT_EQ(childEffects->size(), 1u);
-	EXPECT_EQ(parentEffects->front()->val, 130);
-	EXPECT_EQ(childEffects->front()->val, 130);
+	EXPECT_EQ(parentEffects->front()->val, 124);
+	EXPECT_EQ(childEffects->front()->val, 124);
 	EXPECT_EQ(parentEffects->front()->turnsRemain, 2);
 	EXPECT_LE(childEffects->front()->turnsRemain, 3);
 	EXPECT_GE(childEffects->front()->turnsRemain, 2);
-	EXPECT_EQ(hp - enemy->getAvailableHealth(), 130);
+	EXPECT_EQ(hp - enemy->getAvailableHealth(), 124);
 }
 
 TEST(NewHorizonsRemainingSpecialtyFormulaTest, PhantomFractionBeforeCapAndFinalFloor)

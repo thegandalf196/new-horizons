@@ -21,7 +21,6 @@
 #include "BattleHero.h"
 #include "BattleInterface.h"
 #include "CreatureContinuationUI.h"
-#include "MagicArrowOverchargeWindow.h"
 #include "NewHorizonsBattleStatus.h"
 #include "NewHorizonsRealityWarpPreview.h"
 #include "BattleSiegeController.h"
@@ -55,6 +54,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
+#include "../../lib/battle/EnchantedAttack.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
@@ -129,7 +129,6 @@ std::optional<FriendlyFirePreview> buildFriendlyFirePreview(BattleInterface & ow
 
 	const auto target = action.getTarget(battle.get());
 	spells::BattleCast cast(battle.get(), hero, spells::Mode::HERO, spell);
-	cast.setOvercharge(action.spellOvercharge);
 	cast.setSelectiveDispel(action.spellSelectiveDispel);
 	cast.setCureAffliction(action.spellCureAffliction);
 	cast.setCurePhysicalAffliction(action.spellCurePhysicalAffliction);
@@ -252,35 +251,6 @@ BattleHex::EDir fireWallDirectionBetween(const BattleHex & start, const BattleHe
 		if(start.cloneInDirection(direction, false) == endpoint)
 			return direction;
 	return BattleHex::NONE;
-}
-
-bool canonicalLandMineHexIsEmpty(const CBattleInfoCallback & battle, const BattleHex & hex)
-{
-	if(!hex.isAvailable()
-		|| battle.battleGetUnitByPos(hex, true)
-		|| !battle.battleGetAllObstaclesOnPos(hex, false).empty())
-		return false;
-	return battle.getAccessibility()[hex.toInt()] == EAccessibility::ACCESSIBLE;
-}
-
-bool canonicalFireWallHexIsEmpty(const CBattleInfoCallback & battle, const BattleHex & hex)
-{
-	if(!canonicalLandMineHexIsEmpty(battle, hex))
-		return false;
-	if(!battle.hasFortifications())
-		return true;
-
-	const auto wallPart = battle.battleHexToWallPart(hex);
-	if(wallPart == EWallPart::INVALID)
-		return true;
-	if(wallPart == EWallPart::INDESTRUCTIBLE_PART
-		|| wallPart == EWallPart::INDESTRUCTIBLE_PART_OF_GATE
-		|| wallPart == EWallPart::BOTTOM_TOWER
-		|| wallPart == EWallPart::UPPER_TOWER)
-		return false;
-
-	const auto wallState = battle.battleGetWallState(wallPart);
-	return wallState == EWallState::NONE || wallState == EWallState::DESTROYED;
 }
 
 bool isTransfigureMatterObstacle(const CObstacleInstance * obstacle)
@@ -769,10 +739,7 @@ bool BattleActionsController::repeatedPlacementHexIsLegal(const BattleHex & hex)
 	if(!repeatedPlacementModeActive() || !owner.getBattle())
 		return false;
 
-	if(quicksandPlacementModeActive())
-		return newHorizonsMagic::quicksandPlacementHexIsLegal(*owner.getBattle(), hex);
-
-	return canonicalLandMineHexIsEmpty(*owner.getBattle(), hex);
+	return newHorizonsMagic::placedSpellHexIsLegal(*owner.getBattle(), hex, owner.getBattle()->battleGetMySide());
 }
 
 bool BattleActionsController::repeatedPlacementHexIsSelected(const BattleHex & hex) const
@@ -1518,7 +1485,7 @@ bool BattleActionsController::fireWallPlacementLineIsLegal(const BattleHex & sta
 	const auto & battle = *owner.getBattle();
 	for(int index = 0; index < 3; ++index)
 	{
-		if(!canonicalFireWallHexIsEmpty(battle, current))
+		if(!newHorizonsMagic::placedSpellHexIsLegal(battle, current, battle.battleGetMySide()))
 			return false;
 		if(index != 2)
 			current = current.cloneInDirection(direction, false);
@@ -2234,11 +2201,6 @@ BattleHexArray BattleActionsController::getVerdantPrisonTargetHexes(const CSpell
 	return mechanics ? mechanics->rangeInHexes(targetHex) : BattleHexArray{};
 }
 
-void BattleActionsController::setMagicArrowOverchargeFactory(MagicArrowOverchargeFactory factory)
-{
-	magicArrowOverchargeFactory = std::move(factory);
-}
-
 void BattleActionsController::setSelectiveDispelFactory(SelectiveDispelFactory factory)
 {
 	selectiveDispelFactory = std::move(factory);
@@ -2339,7 +2301,8 @@ bool BattleActionsController::isActiveStackSpellcaster() const
 	if (!casterStack)
 		return false;
 
-	bool spellcaster = casterStack->hasBonusOfType(BonusType::SPELLCASTER);
+	bool spellcaster = casterStack->hasBonusOfType(BonusType::SPELLCASTER)
+		|| casterStack->hasBonusOfType(BonusType::RANDOM_SPELLCASTER);
 	return (spellcaster && casterStack->canCast());
 }
 
@@ -2402,7 +2365,7 @@ void BattleActionsController::enterCreatureCastingMode()
 
 	auto actionFilterPredicate = [](const PossiblePlayerBattleAction x)
 	{
-		return !x.spellcast();
+		return !x.spellcast() && x.get() != PossiblePlayerBattleAction::RANDOM_GENIE_SPELL;
 	};
 
 	vstd::erase_if(possibleActions, actionFilterPredicate);
@@ -2799,6 +2762,7 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 	int distance = sortie ? *sortie : attacker->getPosition().isValid() ? owner.getBattle()->battleGetDistances(attacker, attacker->getPosition())[attackFromHex.toInt()] : 0;
 	BattleAttackInfo attackInfo(attacker, targetStack, distance, false);
 	attackInfo.attackerPos = attackFromHex;
+	attackInfo.enchantedDamagePercent = owner.actionsController->chosenEnchantment();
 	attackInfo.voluntaryFlightDistance = !sortie && attacker->hasBonusOfType(BonusType::FLYING) ? distance : 0;
 	const auto shown = battleForecastCache::melee(*owner.getBattle(), attackInfo, targetHex);
 	DamageEstimation estimation = shown.dealt, retaliation = shown.taken;
@@ -2811,27 +2775,13 @@ std::string BattleActionsController::meleeAttackStatusMessage(BattleInterface & 
 			estimation.kills.max += shared.range.kills.max;
 		}
 
-	std::string flankPrefix;
-	const auto battle = owner.getBattle();
-	const auto side = battle->battleGetMySide();
-	const auto activeFlank = battle->battleGetHeroOrderState(side, HeroCommand::FLANK);
-	if(activeFlank && attacker && battle->battleOrderBenefitAppliesTo(*activeFlank, side, attacker)
-		&& activeFlank->primaryTargetUnitId == targetStack->unitId()
-		&& attacker && attacker->alive() && !attacker->isGhost()
-		&& battle->playerToSide(battle->battleGetOwner(attacker)) == side
-		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attacker)
-		&& targetStack->alive() && !targetStack->isGhost())
-	{
-		const int flankPercent = owner.getBattle()->battleHeroOrderFlankMeleeDamagePercent(attackInfo);
-		flankPrefix = "Flank +" + std::to_string(flankPercent) + "% here (included): ";
-	}
 	auto & badges = owner.actionsController->forecastBadges;
 	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
-		return badges.attack = {}, flankPrefix + skipped;
+		return badges.attack = {}, skipped;
 	badges.attack = battleForecastBadges::attack({estimation.kills.min, estimation.kills.max},
 		retaliation.damage.max > 0, {retaliation.kills.min, retaliation.kills.max});
 	badges.attackTarget = targetStack->unitId();
-	return flankPrefix + formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect))
+	return formatMeleeAttack(estimation, targetStack->getName(), battleSpellHitPreview::chanceNote(shown.dealtTop, shown.dealtEffect))
 		+ "\n" + formatRetaliation(retaliation, enemyMayBeKilled, battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect))
 		+ creatureContinuationUI::attackPreview(creatureContinuationUI::read(*owner.getBattle(), attacker), &GAME->translator())
 		+ (sortie ? "\nSortie: through the Secret Tunnel and back to its starting hex." : battleMovementPreview::overwatchWarning(*owner.getBattle(), attacker, attackFromHex));
@@ -2847,12 +2797,12 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		assert(spellLikeAttackBonus != nullptr);
 		const CSpell * spell = spellLikeAttackBonus->subtype.as<SpellID>().toSpell();
 
-		DamageEstimation est = owner.getBattle()->estimateSpellLikeAttackDamage(shooter, spell, targetHex);
+		DamageEstimation est = owner.getBattle()->estimateSpellLikeAttackDamage(shooter, spell, targetHex, chosenEnchantment());
 		return formatRangedAttack(est, spell->getNameTranslated(), shooter->shots.available());
 	}
 
 	const int shots = battle::engagement::volleyShots(*owner.getBattle(), *shooter);
-	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack);
+	const auto shown = battleForecastCache::volley(*owner.getBattle(), *shooter, *targetStack, chosenEnchantment());
 	if(const auto skipped = battleSpellHitPreview::notForecastText(shown); !skipped.empty())
 		return forecastBadges.attack = {}, skipped;
 	const auto & estimation = shown.dealt, & retaliation = shown.taken;
@@ -2865,7 +2815,9 @@ std::string BattleActionsController::shotStatusMessage(const BattleHex & targetH
 		result += "\n" + formatRetaliation(retaliation, estimation.kills.max == targetStack->getCount(), battleSpellHitPreview::chanceNote(shown.takenTop, shown.takenEffect));
 	const auto & battle = *owner.getBattle();
 	result += pointBlankPresentation::status(battle, *shooter, targetHex);
-	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(BattleAttackInfo(shooter, targetStack, 0, true)), retaliation.damage.max > 0 ? 1 : shots);
+	BattleAttackInfo oneShot(shooter, targetStack, 0, true);
+	oneShot.enchantedDamagePercent = chosenEnchantment();
+	result += battleSpellHitPreview::volleyNote(battle.battleEstimateDamage(oneShot), retaliation.damage.max > 0 ? 1 : shots);
 	if(battle.battleHasPendingRangedFollowUp(shooter))
 		result += "\nMaster Gunner follow-up: "
 			+ std::to_string(battle.battleGetRangedFollowUpDamagePercent(shooter))
@@ -3018,6 +2970,7 @@ void BattleActionsController::realizeSkirmisher(const BattleHex & targetHex)
 		return;
 	BattleAction command = BattleAction::makeMeleeAttack(attacker, skirmisherTargetHex, targetHex, false);
 	command.archerySkirmisherAttack = true;
+	command.enchantedAttack = chosenEnchantment() > 0;
 	skirmisherTargetHex = BattleHex::INVALID;
 	invalidateSkirmisherTargetCache();
 	owner.sendCommand(command, attacker);
@@ -3067,21 +3020,6 @@ void BattleActionsController::realizeTargetedSpell(const PossiblePlayerBattleAct
 		if(const auto context = shadowGiftFactory(pending, targetHex, targetStack))
 		{
 			ENGINE->windows().createAndPushWindow<ShadowGiftWindow>(*context);
-			return;
-		}
-	}
-
-	// Magic Arrow's optional Overcharge is chosen only after its generic
-	// target selector accepts a legal enemy stack.
-	if(action.get() == PossiblePlayerBattleAction::AIMED_SPELL_CREATURE
-		&& heroSpellToCast
-		&& heroSpellToCast->spell == SpellID(SpellID::MAGIC_ARROW)
-		&& magicArrowOverchargeFactory)
-	{
-		const BattleAction pending = *heroSpellToCast;
-		if(const auto context = magicArrowOverchargeFactory(pending, targetHex, targetStack))
-		{
-			ENGINE->windows().createAndPushWindow<MagicArrowOverchargeWindow>(*context);
 			return;
 		}
 	}
@@ -3569,6 +3507,9 @@ void BattleActionsController::activateStack()
 	if(s)
 	{
 		tryActivateStackSpellcasting(s);
+		// The hero cannot pay for this stack: back to plain attacks.
+		if(enchantedAttack::payingHero(*owner.getBattle(), s) && chosenEnchantment() == 0)
+			enchantedAttacks = false;
 
 		possibleActions = getPossibleActionsForStack(s);
 		owner.windowObject->setPossibleActions(possibleActions);
@@ -3660,7 +3601,9 @@ bool BattleActionsController::creatureSpellcastingModeActive() const
 {
 	auto spellcastModePredicate = [](const PossiblePlayerBattleAction & action)
 	{
-		return action.spellcast() || action.get() == PossiblePlayerBattleAction::SHOOT; //for hotkey-eligible SPELL_LIKE_ATTACK creature should have only SHOOT action
+		return action.spellcast()
+			|| action.get() == PossiblePlayerBattleAction::RANDOM_GENIE_SPELL
+			|| action.get() == PossiblePlayerBattleAction::SHOOT; //for hotkey-eligible SPELL_LIKE_ATTACK creature should have only SHOOT action
 	};
 
 	return !possibleActions.empty() && std::all_of(possibleActions.begin(), possibleActions.end(), spellcastModePredicate);
@@ -3704,6 +3647,12 @@ bool BattleActionsController::currentActionUsesLongWeapon(const BattleHex & hove
 const std::vector<PossiblePlayerBattleAction> & BattleActionsController::getPossibleActions() const
 {
 	return possibleActions;
+}
+
+int BattleActionsController::chosenEnchantment() const
+{
+	return enchantedAttacks && owner.getBattle()
+		? enchantedAttack::damagePercent(*owner.getBattle(), owner.stacksController->getActiveStack()) : 0;
 }
 
 void BattleActionsController::setPriorityActions(const std::vector<PossiblePlayerBattleAction> & actions)

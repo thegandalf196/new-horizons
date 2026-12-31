@@ -16,6 +16,7 @@
 #include "../json/JsonNode.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../entities/hero/LeadershipModeContent.h"
+#include "../entities/hero/HeroAttributeScale.h"
 
 #include <limits>
 
@@ -29,10 +30,10 @@ bool remainsAdministrativeAtDawn(const Bonus * bonus)
 		|| ((Bonus::NDays(bonus) || Bonus::OneWeek(bonus)) && bonus->turnsRemain > 1);
 }
 
-int administrativePrimary(const CGHeroInstance & hero, PrimarySkill skill)
+int administrativePrimaryRating(const CGHeroInstance & hero, PrimarySkill skill)
 {
 	const auto selector = Selector::type()(BonusType::PRIMARY_SKILL).And(CSelector(remainsAdministrativeAtDawn));
-	return hero.getProjectedPrimSkillLevel(skill, *hero.getAllBonuses(selector));
+	return heroAttributes::rating(hero, hero.getProjectedPrimSkillLevel(skill, *hero.getAllBonuses(selector)));
 }
 
 int64_t administrativeRating(const CGHeroInstance & hero, BonusType type, int64_t current)
@@ -116,8 +117,8 @@ WorkRate workRate(const CGHeroInstance & hero, ProjectType type, SpellID spell)
 		case ProjectType::SCRIPTORIUM:
 			for(const auto skill : newHorizonsMagic::spellSchoolSkills(callback.getMagicRules(), spell))
 				rank = std::max(rank, static_cast<int>(hero.getSecSkillLevel(skill)));
-			attributeNumerator = 75LL * std::max(0, administrativePrimary(hero, PrimarySkill::KNOWLEDGE))
-				+ 25LL * std::max(0, administrativePrimary(hero, PrimarySkill::SPELL_POWER));
+			attributeNumerator = 75LL * std::max(0, administrativePrimaryRating(hero, PrimarySkill::KNOWLEDGE))
+				+ 25LL * std::max(0, administrativePrimaryRating(hero, PrimarySkill::SPELL_POWER));
 			attributeDenominator = 100000;
 			if(hero.hasActivePerk("new-horizons:learning", "new-horizons:learning.scholar"))
 				perkPercent = detail::balance(callback, "scholarBonusPercent", 20);

@@ -45,7 +45,7 @@ void ProjectedBonusGraph::validate() const
 				throw std::logic_error("Projected graph contains a cycle");
 			if(red)
 			{
-				TCNodes next;
+				TCNodesVector next;
 				bonusRedChildren(*this, *node, next);
 				for(const auto * child : next)
 					visit(child);

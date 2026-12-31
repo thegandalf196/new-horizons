@@ -203,14 +203,14 @@ static bool meetsMagicResistanceAlone(const DamageAttackInfo & info)
 	return !info.physicalDamage && info.resistanceFacts.prepared;
 }
 
-std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & facts)
+std::array<double, 25> factors(const DamageAttackInfo & info, const Facts & facts)
 {
 	const auto & attacker = facts.attacker;
 	const auto & defender = facts.defender;
-	std::array<double, 24> result{};
+	std::array<double, 25> result{};
 	result[0] = attackDefenseFactor(info, facts);
 	result[1] = (facts.damageBoost + (info.shooting ? info.targetedRangedCommandPercent : 0)
-		+ info.executionerDamagePercent + info.heroOrderDamagePercent + info.combinedArmsDamagePercent
+		+ info.executionerDamagePercent + info.heroOrderDamagePercent
 		+ info.bloodrageDamagePercent + info.elementalAttunementDamagePercent + info.shroudFlankingDamagePercent + info.shroudDeepFlankDamagePercent
 		+ info.newHorizonsArcheryDamagePercent + info.battlecraftWaitDamagePercent
 		+ info.relentlessAssaultDamagePercent + info.archeryCrossfireDamagePercent) / 100;
@@ -251,9 +251,15 @@ std::array<double, 24> factors(const DamageAttackInfo & info, const Facts & fact
 	if(defender.value(BonusType::VULNERABLE_FROM_BACK) != 0 && facts.toReverse)
 		result[21] = defender.value(BonusType::VULNERABLE_FROM_BACK) / 100;
 	result[22] = attacker.has(BonusType::HATES_TRAIT) ? facts.hatedTraits / 100 : 0;
+	if(attacker.has(BonusType::HATES_FACTION))
+		result[22] += facts.hatedFaction / 100;
+	if(attacker.has(BonusType::HATES_LEVEL))
+		result[22] += facts.hatedLevel / 100;
+	result[22] += facts.hatedDepleted / 100 + facts.heroSpells / 100 + info.enchantedDamagePercent / 100.0;
 	if(attacker.has(BonusType::REVENGE))
 		result[23] = std::sqrt((attacker.baseAmount + 1) * attacker.maxHealth
 			/ (attacker.availableHealth + attacker.maxHealth) - 1);
+	result[24] = facts.fortification / 100;
 	return result;
 }
 DamageModifierTotals foldDamageModifiers(const DamageAttackInfo & info, const Facts & facts, bool includeCommon)

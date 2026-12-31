@@ -114,16 +114,22 @@ double attackDamageMultiplier(const CBattleInfoCallback & battle, const BattleAt
 	return result;
 }
 
+int64_t holyWrathBonusPermille(const CBattleInfoCallback & battle, const CGHeroInstance * caster,
+	const spells::Spell & spell, const battle::Unit & target)
+{
+	const int perStep = newHorizonsHeroes::giantSlayerPermillePerStep(caster);
+	if(perStep <= 0 || spell.getJsonKey() != "new-horizons:holyWrath")
+		return 0;
+	return int64_t{perStep} * std::max(0, rank(battle, target));
+}
+
 int64_t holyWrathDamage(const CBattleInfoCallback & battle, const CGHeroInstance * caster,
 	const spells::Spell & spell, const battle::Unit & target, int64_t damage)
 {
-	const int perStep = newHorizonsHeroes::giantSlayerPermillePerStep(caster);
-	if(perStep <= 0 || damage <= 0 || spell.getJsonKey() != "new-horizons:holyWrath")
+	const int64_t bonus = damage > 0 ? holyWrathBonusPermille(battle, caster, spell, target) : 0;
+	if(bonus == 0)
 		return damage;
-	const int steps = std::max(0, rank(battle, target));
-	if(steps == 0)
-		return damage;
-	const int64_t factor = 1000 + int64_t{perStep} * steps;
+	const int64_t factor = 1000 + bonus;
 	if(damage > std::numeric_limits<int64_t>::max() / factor)
 		return std::numeric_limits<int64_t>::max();
 	return damage * factor / 1000;

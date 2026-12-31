@@ -63,12 +63,15 @@ public:
 	void visitBulkExchangeArtifacts(BulkExchangeArtifacts & pack) override;
 	void visitManageBackpackArtifacts(ManageBackpackArtifacts & pack) override;
 	void visitManageEquippedArtifacts(ManageEquippedArtifacts & pack) override;
+	void visitSwitchHeroOutfit(SwitchHeroOutfit & pack) override;
+	void visitChooseLentPerk(ChooseLentPerk & pack) override;
 	void visitAssembleArtifacts(AssembleArtifacts & pack) override;
 	void visitEraseArtifactByClient(EraseArtifactByClient & pack) override;
 	void visitBuyArtifact(BuyArtifact & pack) override;
 	void visitTradeOnMarketplace(TradeOnMarketplace & pack) override;
 	void visitSetFormation(SetFormation & pack) override;
 	void visitSetTactics(SetTactics & pack) override;
+	void visitSetOpeningStance(SetOpeningStance & pack) override;
 	void visitSetTownName(SetTownName & pack) override;
 	void visitHireHero(HireHero & pack) override;
 	void visitBuildBoat(BuildBoat & pack) override;

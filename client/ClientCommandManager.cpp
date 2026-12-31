@@ -485,9 +485,7 @@ void ClientCommandManager::handleBonusesCommand(std::istringstream & singleWordB
 		printCommandMessage(format(*GAME->interface()->localState->getCurrentArmy()->getAllBonuses(Selector::all)) + "\n");
 
 	printCommandMessage("\nInherited bonuses:\n");
-	TCNodes parents;
-		GAME->interface()->localState->getCurrentArmy()->getDirectParents(parents);
-	for(const CBonusSystemNode *parent : parents)
+	for(const CBonusSystemNode * parent : GAME->interface()->localState->getCurrentArmy()->getParentNodes())
 	{
 		printCommandMessage(std::string("\nBonuses from ") + typeid(*parent).name() + "\n" + format(*parent->getAllBonuses(Selector::all)) + "\n");
 	}

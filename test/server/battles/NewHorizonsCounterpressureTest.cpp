@@ -131,8 +131,8 @@ protected:
 			hero->addSpellToSpellbook(SpellID(SpellID::MAGIC_ARROW));
 			hero->addSpellToSpellbook(SpellID(SpellID::SLOW));
 			hero->addSpellToSpellbook(SpellID(SpellID::DISPEL));
-			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
-			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 			setTestSpellPointTotal(hero, 1000);
 		}
 		if(selectCounterpressure)
@@ -356,7 +356,7 @@ TEST_F(NewHorizonsCounterpressureTest, AcceptedOrderAndCreatureSpellDoNotConsume
 	ASSERT_TRUE(battle()->getSpellResponseState(BattleSide::ATTACKER).isReadyAt(battle()->getRound()));
 
 	activate(attackerCaster);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(battle()->getSpellResponseState(BattleSide::ATTACKER).isReadyAt(battle()->getRound()));
 
 	auto * creatureCaster = addStack(BattleSide::ATTACKER, creatureByName("core:imp"), BattleHex(leftHex + 4), 1);

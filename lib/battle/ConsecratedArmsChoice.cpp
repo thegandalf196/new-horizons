@@ -83,7 +83,7 @@ std::optional<std::string> choiceRefusal(const CBattleInfoCallback & battle,
 {
 	if(castleSpecialtyPrayers::sermonCast(battle, action))
 		return chosenRefusal(action, castleSpecialtyPrayers::sermonRecipients(battle, action.side), SERMON_PRAYERS);
-	const bool order = action.actionType == EActionType::HERO_COMMAND;
+	const bool order = action.actionType == EActionType::HERO_COMMAND && !heroCommands::isStance(action.command);
 	const bool sideOk = action.side == BattleSide::ATTACKER || action.side == BattleSide::DEFENDER;
 	const auto policy = order && sideOk && prepared
 		? capturePolicy(battle.battleGetFightingHero(action.side)) : Policy{};
@@ -107,7 +107,7 @@ ChoiceRequest choiceRequest(const CBattleInfoCallback & battle, const BattleActi
 		result.prayers = result.recipients.empty() ? 0 : SERMON_PRAYERS;
 		return result;
 	}
-	if(action.actionType != EActionType::HERO_COMMAND
+	if(action.actionType != EActionType::HERO_COMMAND || heroCommands::isStance(action.command)
 		|| (action.side != BattleSide::ATTACKER && action.side != BattleSide::DEFENDER))
 		return result;
 	result.policy = capturePolicy(battle.battleGetFightingHero(action.side));

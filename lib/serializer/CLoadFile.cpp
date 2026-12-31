@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CLoadFile.h"
+#include "SaveFormatError.h"
 
 template <typename From, typename To>
 struct static_caster
@@ -38,8 +39,12 @@ CLoadFile::CLoadFile(const boost::filesystem::path & fname, IGameInfoCallback * 
 
 	sfile.read(reinterpret_cast<char*>(&serializer.version), sizeof(serializer.version));
 
+	const int foundVersion = vstd::to_underlying(serializer.version);
+	if(foundVersion <= 0)
+		throw std::runtime_error("Error: '" + fname.string() + "' has no valid format version!");
+
 	if(serializer.version < ESerializationVersion::MINIMAL)
-		throw std::runtime_error("Error: this save predates the current New Horizons rules; start a new game. File: '" + fname.string() + "'.");
+		throw SaveTooOldError(fname.string(), foundVersion);
 
 	if(serializer.version > ESerializationVersion::CURRENT)
 	{
@@ -55,7 +60,7 @@ CLoadFile::CLoadFile(const boost::filesystem::path & fname, IGameInfoCallback * 
 			serializer.reverseEndianness = true;
 		}
 		else
-			throw std::runtime_error("Error: too new file format detected in '" + fname.string() + "'!");
+			throw SaveTooNewError(fname.string(), foundVersion);
 	}
 
 	if(!isSupportedNewHorizonsVersion(serializer.version))

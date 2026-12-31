@@ -14,8 +14,8 @@ void destinations(const CBonusSystemNode & node, const std::unordered_map<const 
 	if(bonusSourceOnly(node.getNodeType()))
 		throw std::invalid_argument("Owned form destination route must remain parent-only");
 	if(const auto found = indices.find(&node); found != indices.end()) route.push_back(found->second);
-	TCNodes next;
-	bonusRedChildren(liveBonusGraph(), node, next); // Native address order is converted NOW, never reconstructed on shells.
+	TCNodesVector next;
+	bonusRedChildren(liveBonusGraph(), node, next); // The native order is captured here, never reconstructed on shells.
 	for(const auto * destination : next) destinations(*destination, indices, route);
 }
 }

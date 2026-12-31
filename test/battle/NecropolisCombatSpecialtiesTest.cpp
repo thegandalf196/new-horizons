@@ -85,7 +85,7 @@ TEST(NecropolisCombatRulesTest, CapturesOptionalRowsAndPreservesLevelOneBases)
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	const auto typed = newHorizonsHeroes::necropolisCombatSpecialtyRules(rules);
 	ASSERT_TRUE(typed.residualLife && typed.earthboundDrain && typed.eternalServitude && typed.unyieldingBones);
-	EXPECT_EQ(typed.residualLife->damagePerBuffer, 50);
+	EXPECT_EQ(typed.residualLife->damagePerBuffer, 100);
 	EXPECT_EQ(typed.earthboundDrain->at(1), 5);
 	EXPECT_EQ(typed.earthboundDrain->at(20), 100);
 	EXPECT_EQ(typed.eternalServitude->at(1), 20);

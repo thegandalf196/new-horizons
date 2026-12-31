@@ -9,6 +9,7 @@
 #include "TownPlacer.h"
 #include "ConnectionsPlacer.h"
 #include "../CMapGenerator.h"
+#include "../CMapGenOptions.h"
 #include "../RmgMap.h"
 #include "../../mapObjectConstructors/AObjectTypeHandler.h"
 #include "../../mapObjectConstructors/CObjectClassesHandler.h"
@@ -51,7 +52,8 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 {
 	std::vector<std::shared_ptr<CGMine>> createdMines;
 
-	std::vector<std::pair<std::shared_ptr<CGObjectInstance>, ui32>> requiredObjects;
+	std::vector<RequiredObjectInfo> requiredObjects;
+	const int guardPercent = map.getMapGenOptions().getRichness().mineGuardPercent();
 
 	for(const auto & mineInfo : zone.getMinesInfo())
 	{
@@ -74,21 +76,22 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 
 			auto mineHandler = *RandomGeneratorUtil::nextItem(compatibleMineHandlers, zone.getRand());
 
-			const auto & rmginfo = mineHandler->getRMGInfo();
 			auto mine = std::dynamic_pointer_cast<CGMine>(mineHandler->create(map.mapInstance->cb, nullptr));
 			mine->producedResource = res;
 			mine->tempOwner = PlayerColor::NEUTRAL;
 			mine->producedQuantity = mine->defaultResProduction();
 			createdMines.push_back(mine);
 
+			RequiredObjectInfo info(mine, guardPercent > 0 ? mineHandler->getRMGInfo().value : 0);
+			info.guardPercent = guardPercent;
 
 			if (!i && (res == EGameResID::WOOD || res == EGameResID::ORE))
 			{
 				//only first wood & ore mines are close
-				manager.addCloseObject(RequiredObjectInfo(mine, rmginfo.value));
+				manager.addCloseObject(info);
 			}
 			else
-				requiredObjects.emplace_back(mine, rmginfo.value);
+				requiredObjects.push_back(info);
 		}
 	}
 
@@ -96,7 +99,7 @@ bool MinePlacer::placeMines(ObjectManager & manager)
 	RandomGeneratorUtil::randomShuffle(requiredObjects, zone.getRand());
 	for (const auto& obj : requiredObjects)
 	{
-		manager.addRequiredObject(RequiredObjectInfo(obj.first, obj.second));
+		manager.addRequiredObject(obj);
 	}
 
 	//create extra resources

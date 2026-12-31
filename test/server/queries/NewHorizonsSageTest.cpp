@@ -165,7 +165,7 @@ TEST_F(NewHorizonsSageTest, CurrentWisdomSageChangesKnowledgeWithoutRevealingGui
 	isolatedCatalog();
 	const auto knowledge = hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE);
 	select(true, false);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), knowledge + 50);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), knowledge + 2);
 	EXPECT_FALSE(newHorizonsSage::wisdomReveal(*hero, *town));
 	const auto ordinary = town->spells;
 	const auto counts = town->newHorizonsMageGuildVisibleSpells;

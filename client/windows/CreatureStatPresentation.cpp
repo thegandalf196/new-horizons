@@ -16,6 +16,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/BattleInfo.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
@@ -157,7 +158,7 @@ std::array<bool, creatureStatLayout::STAT_COUNT> CStackWindow::MainSection::used
 	const auto * battleStack = owner->info->stack;
 	const auto * armyStack = owner->info->stackNode;
 	const bool shooter = battleStack ? battleStack->isShooter()
-		: armyStack && armyStack->hasBonusOfType(BonusType::SHOOTER) && armyStack->valOfBonuses(BonusType::SHOTS);
+		: armyStack && battle::shoots(*armyStack);
 	const bool caster = battleStack ? battleStack->isCaster() && showsCasts(*battleStack) : armyStack && showsCasts(*armyStack);
 	const auto set = [&used](EStat stat, bool value) { used[static_cast<size_t>(stat)] = value; };
 	set(EStat::RANGED_ATTACK, shooter && resistance::rulesActive(statMagicRules(battleStack, owner->info->owner)));
@@ -371,7 +372,7 @@ void CStackWindow::MainSection::addUnitStats(const CCreature & creature, const C
 	}
 	else
 	{
-		const bool shooter = armyStack.hasBonusOfType(BonusType::SHOOTER) && armyStack.valOfBonuses(BonusType::SHOTS);
+		const bool shooter = battle::shoots(armyStack);
 		const bool caster = showsCasts(armyStack);
 
 		addAttackReadout(creature, armyStack, shooter);

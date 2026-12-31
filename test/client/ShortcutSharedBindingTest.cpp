@@ -19,6 +19,19 @@ TEST(ShortcutSharedBinding, AutocombatEndKeySharesItsBindingsOnly)
 	EXPECT_FALSE(shortcuts.sharesBinding(EShortcut::GLOBAL_CANCEL, EShortcut::BATTLE_END_WITH_AUTOCOMBAT));
 }
 
+TEST(ShortcutSharedBinding, NewGameEntriesHaveKeysOfTheirOwn)
+{
+	const ShortcutHandler shortcuts;
+	const std::vector entries{EShortcut::MAIN_MENU_SINGLEPLAYER, EShortcut::MAIN_MENU_TOURNAMENT, EShortcut::MAIN_MENU_BATTLE,
+		EShortcut::MAIN_MENU_CAMPAIGN, EShortcut::MAIN_MENU_BACK};
+	for(size_t first = 0; first < entries.size(); ++first)
+	{
+		EXPECT_TRUE(shortcuts.sharesBinding(entries[first], entries[first])) << first;
+		for(size_t second = first + 1; second < entries.size(); ++second)
+			EXPECT_FALSE(shortcuts.sharesBinding(entries[first], entries[second])) << first << " " << second;
+	}
+}
+
 // Escape and Enter accept a battle result; a replay discards it and has a key of its own.
 TEST(ShortcutSharedBinding, BattleReplayIsNeverOnTheKeysThatCloseAWindow)
 {

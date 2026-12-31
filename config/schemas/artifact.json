@@ -55,6 +55,11 @@
 				}
 			]
 		},
+		"alsoOccupies" : {
+			"description" : "Further slots of the hero that the worn artifact fills, for example LEFT_HAND for a two-handed weapon",
+			"type" : "array",
+			"items" : { "type" : "string" }
+		},
 		"class" : {
 			"type" : "string",
 			"enum" : [ "SPECIAL", "TREASURE", "MINOR", "MAJOR", "RELIC" ],

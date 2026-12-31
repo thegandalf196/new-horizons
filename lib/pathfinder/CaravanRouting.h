@@ -14,6 +14,7 @@
 #include <vector>
 
 class CGameState;
+class IGameInfoCallback;
 
 struct CaravanRouteStep
 {
@@ -21,10 +22,10 @@ struct CaravanRouteStep
 	int cost;
 };
 
-/// Validates the route on the present map. The steps exclude the origin and include the destination.
+/// Validates the route on the present map, or on the map as `known` tells it. The steps exclude the origin and include the destination.
 DLL_LINKAGE std::optional<std::vector<CaravanRouteStep>> findCaravanRoute(
 	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement,
-	ObjectInstanceID governorSponsor = ObjectInstanceID::NONE);
+	ObjectInstanceID governorSponsor = ObjectInstanceID::NONE, const IGameInfoCallback * known = nullptr);
 
 /// Counts daily allowances needed to complete a route without splitting a step across turns.
 DLL_LINKAGE int estimateCaravanRouteDays(std::span<const CaravanRouteStep> route, int dailyMovement);

@@ -392,6 +392,10 @@
 			"maximum" : 100,
 			"description" : "Magic Penetration the spell itself carries, in percent, beyond the cap on what a hero adds"
 		},
+		"ignoresMagicResistance" : {
+			"type" : "boolean",
+			"description" : "The Magic Resistance of the target does not reduce the damage of the spell. Immunities, Spell Grounding and protections against an element still apply"
+		},
 		"piercesImmunities" : {
 			"type" : "boolean",
 			"description" : "The spell reaches and fully damages stacks immune to it: spell and spell-level immunities, Spell Grounding and element immunity"

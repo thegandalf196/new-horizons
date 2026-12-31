@@ -85,6 +85,14 @@ CIdentifierStorage::CIdentifierStorage()
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "combatEventBeforeMove", static_cast<int>(CombatEventType::BEFORE_MOVE));
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "combatEventAfterMove", static_cast<int>(CombatEventType::AFTER_MOVE));
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "combatEventCast", static_cast<int>(CombatEventType::UNIT_SPELLCAST));
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellsHelpful", BonusCustomSubtype::spellsHelpful.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "spellsHarmful", BonusCustomSubtype::spellsHarmful.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "orderPressTheAttack", BonusCustomSubtype::orderPressTheAttack.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "orderStandReady", BonusCustomSubtype::orderStandReady.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentFirstRound", BonusCustomSubtype::momentFirstRound.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentAttackingTown", BonusCustomSubtype::momentAttackingTown.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentAgainstNeutral", BonusCustomSubtype::momentAgainstNeutral.getNum());
+	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "momentAgainstStronger", BonusCustomSubtype::momentAgainstStronger.getNum());
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "alignmentGood", static_cast<int>(EAlignment::GOOD));
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "alignmentEvil", static_cast<int>(EAlignment::EVIL));
 	registerObject(ModScope::scopeBuiltin(), "bonusSubtype", "alignmentNeutral", static_cast<int>(EAlignment::NEUTRAL));

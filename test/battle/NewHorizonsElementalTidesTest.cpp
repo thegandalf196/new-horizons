@@ -6,6 +6,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/NewHorizonsElementalAttunement.h"
 #include "../../lib/battle/NewHorizonsElementalTides.h"
+#include "../../lib/battle/TimedEffectValueTransitions.h"
 #include "../../lib/bonuses/Bonus.h"
 #include "../../lib/json/JsonNode.h"
 #include "../../lib/constants/StringConstants.h"
@@ -261,7 +262,6 @@ TEST(ElementalTidesDebuffTest, SlowAndEmberWakeLastUntilTheTargetsNextActivation
 	ASSERT_EQ(slow.size(), 2);
 	for(const auto & bonus : slow)
 	{
-		EXPECT_EQ(bonus.duration, BonusDuration::STACK_GETS_TURN);
 		EXPECT_EQ(bonus.source, BonusSource::OTHER);
 		EXPECT_EQ(bonus.val, -25);
 		EXPECT_TRUE(newHorizonsElementalTides::isTideDebuff(&bonus));
@@ -270,8 +270,12 @@ TEST(ElementalTidesDebuffTest, SlowAndEmberWakeLastUntilTheTargetsNextActivation
 	EXPECT_EQ(slow[0].type, BonusType::STACKS_SPEED);
 	EXPECT_EQ(slow[0].valType, BonusValueType::PERCENT_TO_ALL);
 	EXPECT_EQ(slow[1].type, BonusType::STACKS_INITIATIVE);
+	EXPECT_EQ(slow[1].duration, BonusDuration::STACK_GETS_TURN);
+	EXPECT_TRUE(battle::timedEffects::lastsThroughNextActivation(slow[0]));
+	EXPECT_FALSE(battle::timedEffects::lastsThroughNextActivation(slow[1]));
 	const auto ember = newHorizonsElementalTides::emberWakeBonuses(20);
 	ASSERT_EQ(ember.size(), 1);
+	EXPECT_EQ(ember[0].duration, BonusDuration::STACK_GETS_TURN);
 	EXPECT_EQ(ember[0].type, BonusType::PRIMARY_SKILL);
 	EXPECT_EQ(ember[0].subtype, BonusSubtypeID(PrimarySkill::DEFENSE));
 	EXPECT_EQ(ember[0].valType, BonusValueType::PERCENT_TO_ALL);

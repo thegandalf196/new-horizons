@@ -10,8 +10,14 @@
 #include "../../tools/native/SaveParityEvidence.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/GameSettings.h"
+#include "../../lib/bonuses/BonusParameters.h"
 #include "../../lib/bonuses/NativeBonusGraphAccess.h"
+#include "../../lib/bonuses/Propagators.h"
+#include "../../lib/bonuses/Updaters.h"
+#include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapping/CMap.h"
+#include "../../lib/mapping/HeroRuleDocuments.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/serializer/CMemorySerializer.h"
 #include "../../lib/serializer/CLoadFile.h"
@@ -139,6 +145,7 @@ struct RandomizerImage
 	std::map<HeroTypeID, HeroSkillImage> skills;
 	// goodMorale, badMorale, goodLuck, badLuck, combatAbility, heroLuck, heroMorale
 	std::array<std::map<ObjectInstanceID, RandomGeneratorWithBias>, 7> streams;
+	int32_t heroSeed = 77;
 	RandomizerImage()
 	{
 		skills.try_emplace(HeroTypeID(0));
@@ -152,6 +159,7 @@ struct RandomizerImage
 		h & skills;
 		for(auto & stream : streams)
 			h & stream;
+		h & heroSeed;
 	}
 	void install(GameRandomizer & target) const
 	{
@@ -288,6 +296,113 @@ TEST_F(SaveParityTest, OrdinaryEnvelopeDecodesAllServerStateWithoutChangingInput
 	EXPECT_EQ(first->world->getHeroPerkRules(), gameState()->getHeroPerkRules());
 }
 
+TEST_F(SaveParityTest, ALoadedGameIsSavedAgainByteForByte)
+{
+	TemporarySave first;
+	write(first);
+	saveParity::LoadedSave loaded;
+	CLoadFile input(first.path, loaded.world.get());
+	loaded.world->loadGame(input);
+	input.load(*loaded.handler);
+	TemporarySave second;
+	CSaveFile output;
+	loaded.world->saveGame(output);
+	output.save(*loaded.handler);
+	output.write(second.path);
+	const auto before = first.contents(), after = second.contents();
+	ASSERT_EQ(after.size(), before.size());
+	EXPECT_EQ(std::mismatch(before.begin(), before.end(), after.begin()).first - before.begin(), static_cast<std::ptrdiff_t>(before.size()))
+		<< "the first byte that differs";
+}
+
+TEST_F(SaveParityTest, CorruptedCapturedRulesAreRefusedBySavesAndSnapshots)
+{
+	const auto sound = gameState()->saveReplaySnapshot().bytes;
+	EXPECT_EQ(gameState()->saveReplaySnapshot().bytes, sound);
+	JsonNode corrupted;
+	corrupted["learningExchangeSpecialties"]["version"].Integer() = 1;
+	corrupted["learningExchangeSpecialties"]["unknown"].Integer() = 1;
+	map()->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, corrupted);
+	CSaveFile file;
+	EXPECT_THROW(gameState()->saveGame(file), std::runtime_error);
+	EXPECT_THROW(gameState()->saveReplaySnapshot(), std::runtime_error);
+}
+
+TEST_F(SaveParityTest, AMapWrittenAloneChecksItselfAlsoAfterARefusedWorld)
+{
+	JsonNode corrupted;
+	corrupted["learningExchangeSpecialties"]["version"].Integer() = 1;
+	corrupted["learningExchangeSpecialties"]["unknown"].Integer() = 1;
+	map()->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, corrupted);
+	CMemorySerializer memory;
+	EXPECT_THROW(memory.oser & *map(), std::runtime_error);
+	EXPECT_THROW(
+	{
+		WorldWriteScope scope(memory.oser, map());
+		throw std::runtime_error("a refused world");
+	}, std::runtime_error);
+	EXPECT_EQ(memory.oser.worldChecks, nullptr);
+	EXPECT_THROW(memory.oser & *map(), std::runtime_error);
+}
+
+TEST_F(SaveParityTest, OnlyTheWriteOfACheckedWorldSparesItsOwnMapAndRepeatedHeroRules)
+{
+	JsonNode first;
+	JsonNode second;
+	CMemorySerializer memory;
+	EXPECT_FALSE(worldCheckedMap(memory.oser, *map()));
+	EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+	EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+	{
+		WorldWriteScope scope(memory.oser, map());
+		EXPECT_TRUE(worldCheckedMap(memory.oser, *map()));
+		EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+		EXPECT_FALSE(heroMagicNeedsCheck(memory.oser, first));
+		EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, second));
+		{
+			WorldWriteScope other(memory.oser, nullptr);
+			EXPECT_FALSE(worldCheckedMap(memory.oser, *map()));
+			EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+		}
+		EXPECT_TRUE(worldCheckedMap(memory.oser, *map()));
+	}
+	EXPECT_FALSE(worldCheckedMap(memory.oser, *map()));
+	EXPECT_TRUE(heroMagicNeedsCheck(memory.oser, first));
+}
+
+TEST_F(SaveParityTest, EveryDifferentRulesDocumentOfTheHeroesIsCheckedOnce)
+{
+	JsonNode shared, changed, offMap;
+	shared.Integer() = 1;
+	changed.Integer() = 2;
+	offMap.Integer() = 3;
+	std::vector<std::shared_ptr<CGObjectInstance>> objects;
+	std::vector<std::shared_ptr<CGHeroInstance>> pool;
+	std::map<const CGHeroInstance *, const JsonNode *> held;
+	const auto add = [&](const JsonNode & document)
+	{
+		auto hero = std::make_shared<CGHeroInstance>(gameState().get());
+		held[hero.get()] = &document;
+		return hero;
+	};
+	objects.push_back(add(shared));
+	objects.push_back(nullptr);
+	objects.push_back(add(shared));
+	objects.push_back(add(changed));
+	pool.push_back(nullptr);
+	pool.push_back(add(offMap));
+	pool.push_back(add(shared));
+	const auto documentOf = [&](const CGHeroInstance & hero) -> const JsonNode & { return *held.at(&hero); };
+	std::vector<int64_t> seen;
+	checkHeroRuleDocuments(objects, pool, documentOf, [&](const JsonNode & rules) { seen.push_back(rules.Integer()); });
+	EXPECT_EQ(seen, (std::vector<int64_t>{1, 2, 3}));
+	EXPECT_THROW(checkHeroRuleDocuments(objects, pool, documentOf, [](const JsonNode & rules)
+	{
+		if(rules.Integer() == 3)
+			throw std::runtime_error("refused");
+	}), std::runtime_error);
+}
+
 TEST_F(SaveParityTest, AuthoredMapChunkIsInspectedWithoutExecutionButNormalLoadRejectsIt)
 {
 	map()->scriptSource = "error('NH_SAVE_PARITY_CHUNK_EXECUTED'); return {}";
@@ -405,7 +520,7 @@ TEST_F(SaveParityTest, TimedGamesAndPublicationAreRejected)
 
 TEST_F(SaveParityTest, EverySavedRandomizerStreamCounterAndBiasIsCompared)
 {
-	for(size_t field = 0; field < 12; ++field)
+	for(size_t field = 0; field < 13; ++field)
 	{
 		SCOPED_TRACE(field);
 		RandomizerImage image;
@@ -422,6 +537,8 @@ TEST_F(SaveParityTest, EverySavedRandomizerStreamCounterAndBiasIsCompared)
 			++image.skills.at(HeroTypeID(0)).magicSchoolCounter;
 		else if(field == 4)
 			++image.skills.at(HeroTypeID(0)).wisdomCounter;
+		else if(field == 12)
+			++image.heroSeed;
 		else
 			image.streams[field - 5].at(ObjectInstanceID(0)).roll(50, 100, 10);
 		image.install(*handler->randomizer);

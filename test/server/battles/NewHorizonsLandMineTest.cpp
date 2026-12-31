@@ -31,11 +31,11 @@ protected:
 		captureLegacyPerkOfferPolicy(*map);
 	}
 
-	void prepareLandMine(int32_t spellPower = 43)
+	void prepareLandMine(int32_t spellPower = 40)
 	{
 		prepareCommands(true);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
@@ -148,6 +148,42 @@ TEST_F(NewHorizonsLandMineRuntimeTest, ServerRejectsBattlefieldSpecificImpassabl
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 }
 
+TEST_F(NewHorizonsLandMineRuntimeTest, TheSpellTheServerAndTheInterfaceRefuseTheSameHexes)
+{
+	prepareLandMine();
+	auto moat = std::make_shared<SpellCreatedObstacle>();
+	moat->uniqueID = 731;
+	moat->ID = SpellID(SpellID::decode("core:rampartMoat"));
+	moat->obstacleType = CObstacleInstance::MOAT;
+	moat->casterSide = BattleSide::DEFENDER;
+	moat->passable = true;
+	moat->trap = true;
+	moat->pos = BattleHex(77);
+	for(const int hex : {61, 77, 111})
+		moat->customSize.insert(BattleHex(hex));
+	battle()->obstacles.push_back(moat);
+
+	const auto * spell = SpellID(SpellID::LAND_MINE).toSpell();
+	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
+	const auto mechanics = spell->battleMechanics(&cast);
+	ASSERT_EQ(mechanics->getNewHorizonsLandMinePatchCount(), 2);
+	const BattleHex clear(70);
+	int legal = 0;
+	for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
+	{
+		const BattleHex hex(index);
+		if(hex == clear)
+			continue;
+		const bool rule = newHorizonsMagic::placedSpellHexIsLegal(*battle(), hex, BattleSide::ATTACKER);
+		legal += rule;
+		EXPECT_EQ(mechanics->canBeCastAt({battle::Destination(clear), battle::Destination(hex)}), rule) << index;
+	}
+	EXPECT_GT(legal, 100);
+	EXPECT_FALSE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(77), BattleSide::ATTACKER));
+	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), landMineAction({77, 76})));
+	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), landMineAction({75, 76})));
+}
+
 TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHostileGroundTrigger)
 {
 	prepareLandMine();
@@ -157,7 +193,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHo
 	{
 		const auto * mine = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
 		ASSERT_NE(mine, nullptr);
-		EXPECT_EQ(mine->minimalDamage, 107); // 60 + floor(1.1 * 43)
+		EXPECT_EQ(mine->minimalDamage, 100); // 60 + 20 for each of 2 points
 		EXPECT_TRUE(mine->damageSnapshot);
 		EXPECT_TRUE(mine->hidden);
 		EXPECT_FALSE(mine->nativeVisible);
@@ -167,11 +203,11 @@ TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHo
 
 	// The creating hero's spell power may change after placement; the mine
 	// retains the direct-damage value captured by the cast.
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	const auto health = victim->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *victim));
-	EXPECT_EQ(health - victim->getAvailableHealth(), 107);
+	EXPECT_EQ(health - victim->getAvailableHealth(), 100);
 	EXPECT_EQ(battle()->obstacles.size(), 1u);
 
 	auto * protectedVictim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
@@ -179,7 +215,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, SelectedMinesSnapshotDamageAndConsumeOnHo
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	const auto protectedHealth = protectedVictim->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *protectedVictim));
-	EXPECT_EQ(protectedHealth - protectedVictim->getAvailableHealth(), 53);
+	EXPECT_EQ(protectedHealth - protectedVictim->getAvailableHealth(), 50);
 	EXPECT_TRUE(battle()->obstacles.empty());
 }
 
@@ -219,7 +255,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, InsightIsCapturedOnceForHiddenMinesAndSur
 	{
 		const auto * mine = dynamic_cast<const SpellCreatedObstacle *>(obstacle.get());
 		ASSERT_NE(mine, nullptr);
-		EXPECT_EQ(mine->minimalDamage, 107);
+		EXPECT_EQ(mine->minimalDamage, 100);
 		EXPECT_EQ(mine->capturedMdrPenetration["effectivenessBonusPercent"].Integer(), 25);
 		EXPECT_TRUE(mine->hidden);
 		EXPECT_FALSE(mine->nativeVisible);
@@ -228,7 +264,7 @@ TEST_F(NewHorizonsLandMineRuntimeTest, InsightIsCapturedOnceForHiddenMinesAndSur
 	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	const auto health = victim->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *victim));
-	EXPECT_EQ(health - victim->getAvailableHealth(), 133);
+	EXPECT_EQ(health - victim->getAvailableHealth(), 125);
 	EXPECT_EQ(battle()->obstacles.size(), 1u);
 	EXPECT_EQ(battle()->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::LAND_MINE), 1);
 }

@@ -59,6 +59,8 @@ struct MagicHit
 	bool piercesImmunities = false;
 	/// The hit ignores Magic Resistance altogether, whatever the penetration cap.
 	bool bypassesResistance = false;
+	/// Percent of its Magic Resistance that the target keeps in this battle.
+	int32_t keptPercent = 100;
 	/// Spell Grounding does not stop the hit either: a named full bypass.
 	bool passesGrounding = false;
 	/// Magic Resistance the battlefield adds for this hit: rows computed from the battle.

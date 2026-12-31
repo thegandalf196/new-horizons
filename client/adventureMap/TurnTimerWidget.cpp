@@ -61,6 +61,14 @@ void VerticalPercentBar::setFillColor(ColorRGBA fillColor)
 	redraw();
 }
 
+bool TurnTimerWidget::showsUnitTimer()
+{
+	const auto * start = GAME->interface()->cb->getStartInfo();
+	if(start->turnTimerInfo.unitTimer == 0 || start->turnTimerInfo.accumulatingUnitTimer)
+		return false;
+	return std::ranges::count_if(start->playerInfos, [](const auto & entry) { return entry.second.isControlledByHuman(); }) > 1;
+}
+
 TurnTimerWidget::TurnTimerWidget(const Point & position)
 	: TurnTimerWidget(position, PlayerColor::NEUTRAL)
 {}
@@ -97,7 +105,7 @@ TurnTimerWidget::TurnTimerWidget(const Point & position, PlayerColor player)
 			playerLabelsBattle[player] = std::make_shared<CLabel>(pos.w / 2, pos.h - 2, FONT_BIG, ETextAlignment::BOTTOMCENTER, graphics->playerColors[player.getNum()], "");
 		}
 
-		if (!timers.accumulatingUnitTimer && timers.unitTimer != 0)
+		if (showsUnitTimer())
 		{
 			pos.h += bigFontHeight;
 			playerLabelsUnit[player] = std::make_shared<CLabel>(pos.w / 2, pos.h - 2, FONT_BIG, ETextAlignment::BOTTOMCENTER, graphics->playerColors[player.getNum()], "");
@@ -183,7 +191,7 @@ void TurnTimerWidget::updateTextLabel(PlayerColor player, const TurnTimerInfo & 
 				battleLabel->setText("");
 		}
 
-		if (!timerSettings.accumulatingUnitTimer && timerSettings.unitTimer != 0)
+		if (showsUnitTimer())
 		{
 			auto unitLabel = playerLabelsUnit[player];
 			if (timer.unitTimer != 0)

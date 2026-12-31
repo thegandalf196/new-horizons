@@ -26,8 +26,6 @@ struct AttackFacts
 	/// The one reading of "the defender is Defending" that every source tied to
 	/// the Defend stance asks (see resistance::countsAsDefending).
 	bool defenderDefending = false;
-	/// Shield Master lifts the ceiling of Hold the Line!.
-	bool shieldMaster = false;
 	/// The defending hero's specialty is Armorer: the ceiling of the Skill is 20.
 	bool armorerSpecialist = false;
 	/// Level of the defending hero, for the specialties that grow with it.
@@ -43,12 +41,8 @@ struct AttackFacts
 
 	// Orders on the defender, percent.
 	int16_t holdTheLinePercent = 0;
-	int16_t ripostePercent = 0;
-	int16_t protectPercent = 0;
 	/// Shield of Faith, the Divine Mandate rider of an active Order.
 	int16_t shieldOfFaithPercent = 0;
-	/// Feint weakens the retaliation it provoked; not a Resistance.
-	int16_t feintPercent = 0;
 
 	/// The defender is a Phantom (Phantom Army).
 	bool phantomForm = false;

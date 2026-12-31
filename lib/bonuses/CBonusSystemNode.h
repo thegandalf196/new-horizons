@@ -21,7 +21,7 @@
 
 class PreparedBonusGraphStorage;
 
-using TNodes = std::set<CBonusSystemNode *>;
+/// Only for membership: it is ordered by address, which differs between runs.
 using TCNodes = std::set<const CBonusSystemNode *>;
 using TNodesVector = std::vector<CBonusSystemNode *>;
 using TCNodesVector = std::vector<const CBonusSystemNode *>;
@@ -82,19 +82,17 @@ private:
 	mutable RequestsMap cachedRequests;
 	mutable std::shared_mutex sync;
 
-	void getAllBonusesRec(BonusList &out, bool inherited = false) const;
+	void getAllBonusesRec(BonusList &out) const;
 	TConstBonusListPtr getAllBonusesWithoutCaching(const CSelector &selector) const;
 	TConstBonusListPtr getUnstackedBonusesWithoutCaching(const CSelector & selector) const;
 	void rebuildBonusCache() const;
 	std::shared_ptr<Bonus> getUpdatedBonus(const std::shared_ptr<Bonus> & b, const TUpdaterPtr & updater) const;
 	void limitBonuses(const BonusList &allBonuses, BonusList &out) const; //out will bo populed with bonuses that are not limited here
 
-	void getRedParents(TCNodes &out) const;  //retrieves list of red parent nodes (nodes bonuses propagate from)
 	/// Allows specialized nodes to reject propagated bonuses while retaining
 	/// the rest of their bonus graph.
 	virtual bool acceptsBonus(const Bonus & bonus) const { return true; }
-	void getRedAncestors(TCNodes &out) const;
-	void getRedChildren(TNodes &out);
+	TNodesVector getRedChildren() const;
 
 	void propagateBonus(const std::shared_ptr<Bonus> & b, const CBonusSystemNode & source);
 	void unpropagateBonus(const std::shared_ptr<Bonus> & b);
@@ -118,7 +116,8 @@ public:
 
 	TConstBonusListPtr getAllBonuses(const CSelector &selector, const std::string &cachingStr = "") const override;
 	TConstBonusListPtr getUnstackedBonuses(const CSelector & selector) const override;
-	void getDirectParents(TCNodes &out) const;  //retrieves list of parent nodes (nodes to inherit bonuses from),
+	/// The unstacked bonuses this node would have with one more bonus of its own. Changes nothing and is not cached.
+	TConstBonusListPtr getBonusesSupposing(const std::shared_ptr<Bonus> & supposed, const CSelector & selector) const;
 
 	/// Returns first bonus matching selector
 	std::shared_ptr<const Bonus> getFirstBonus(const CSelector & selector) const;
@@ -142,8 +141,6 @@ public:
 	void reduceBonusDurations(const CSelector &s);
 	virtual std::string bonusToString(const std::shared_ptr<Bonus>& bonus) const {return "";}; //description or bonus name
 	virtual std::string nodeName() const;
-	/// Expanded hero A/D ratings are not passive creature statistics.
-	virtual bool isPrimaryRatingNode() const { return false; }
 	bool isHypothetic() const { return isHypotheticNode; }
 
 	void validateExportedBonusSerialization(BonusSerializationContext context) const

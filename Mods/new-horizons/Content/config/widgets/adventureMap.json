@@ -1569,6 +1569,133 @@
 						"right": 19,
 						"width": 175,
 						"height": 168
+					},
+					"experienceRow": {
+						"heightMin": 681
+					}
+				}
+			]
+		},
+		{
+			"type": "adventureMapContainer",
+			"name": "tournamentCounterCompact",
+			"hideWhen": "worldViewMode",
+			"tournamentOnly": true,
+			"exists": {
+				"heightMin": 719,
+				"heightMax": 899
+			},
+			"area": {
+				"bottom": 210,
+				"right": 3,
+				"width": 190,
+				"height": 54
+			},
+			"items": [
+				{
+					"type": "adventureTournamentCounter",
+					"name": "tournamentCounter",
+					"area": {
+						"left": 0,
+						"right": 0,
+						"top": 0,
+						"bottom": 0
+					}
+				}
+			]
+		},
+		{
+			"type": "adventureMapContainer",
+			"name": "tournamentCounterCompactRail",
+			"hideWhen": "worldViewMode",
+			"tournamentOnly": true,
+			"exists": {
+				"heightMin": 722,
+				"heightMax": 899
+			},
+			"area": {
+				"bottom": 264,
+				"right": 3,
+				"width": 190,
+				"height": 3
+			},
+			"items": [
+				{
+					"type": "adventureMapImage",
+					"name": "tournamentCounterRail",
+					"image": "AdvMap.pcx",
+					"area": {
+						"left": 0,
+						"right": 0,
+						"top": 0,
+						"bottom": 0
+					},
+					"sourceArea": {
+						"left": 620,
+						"top": 388,
+						"width": 40,
+						"height": 3
+					}
+				}
+			]
+		},
+		{
+			"type": "adventureMapContainer",
+			"name": "tournamentCounterExpanded",
+			"hideWhen": "worldViewMode",
+			"tournamentOnly": true,
+			"exists": {
+				"heightMin": 942
+			},
+			"area": {
+				"bottom": 210,
+				"right": 3,
+				"width": 190,
+				"height": 54
+			},
+			"items": [
+				{
+					"type": "adventureTournamentCounter",
+					"name": "tournamentCounter",
+					"area": {
+						"left": 0,
+						"right": 0,
+						"top": 0,
+						"bottom": 0
+					}
+				}
+			]
+		},
+		{
+			"type": "adventureMapContainer",
+			"name": "tournamentCounterExpandedRail",
+			"hideWhen": "worldViewMode",
+			"tournamentOnly": true,
+			"exists": {
+				"heightMin": 942
+			},
+			"area": {
+				"bottom": 264,
+				"right": 3,
+				"width": 190,
+				"height": 3
+			},
+			"items": [
+				{
+					"type": "adventureMapImage",
+					"name": "tournamentCounterRail",
+					"image": "AdvMap.pcx",
+					"area": {
+						"left": 0,
+						"right": 0,
+						"top": 0,
+						"bottom": 0
+					},
+					"sourceArea": {
+						"left": 620,
+						"top": 388,
+						"width": 40,
+						"height": 3
 					}
 				}
 			]

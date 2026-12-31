@@ -101,13 +101,6 @@ ILimiter::EDecision decide(const Bonus & bonus, const BonusEvaluationContext & c
 	limitBonuses(input, accepted, context);
 	return accepted.empty() ? ILimiter::EDecision::DISCARD : ILimiter::EDecision::ACCEPT;
 }
-
-bool primaryRating(const Bonus & bonus)
-{
-	return bonus.type == BonusType::PRIMARY_SKILL
-		&& (bonus.subtype == BonusSubtypeID(PrimarySkill::ATTACK)
-			|| bonus.subtype == BonusSubtypeID(PrimarySkill::DEFENSE));
-}
 }
 bool detail::heroBaseManaRegeneration(const Bonus & raw)
 {
@@ -279,13 +272,6 @@ Recipe detail::captureCertified(const std::shared_ptr<const ownedBonusPayloads::
 		};
 		append(current->updater);
 		if(current->updater) current = current->updater->createUpdatedBonus(current, stage.context);
-		if(stage.inheritedPrimaryRating && primaryRating(*current)
-			&& decide(*current, stage.context) == ILimiter::EDecision::ACCEPT)
-		{
-			recipe.decision = ILimiter::EDecision::DISCARD;
-			recipe.materialized = current;
-			return recipe; // Same occurrence suppression as collectBonusGraph.
-		}
 	}
 	recipe.materialized = current;
 	if(peerMana)

@@ -504,24 +504,31 @@ TEST_F(EngagementStateGuardTest, ShroudFlankPerksLeaveTheUnitsAsTheServerDoes)
 	startBattle();
 	beginCombat();
 	// A rear attack: the attacker's ally stands on the target's other side.
-	for(const auto * striker : {"core:swordsman", "core:crusader"})
+	// Then the same with the Homeland Regalia, which guards the flanker.
+	for(const bool regalia : {false, true})
 	{
-		SCOPED_TRACE(striker);
-		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(81), 300);
-		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker), BattleHex(82), 10);
-		auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
-		ASSERT_TRUE(attacker && defender && ally);
-		calm(attacker, defender);
-		ASSERT_TRUE(battle()->battleIsShroudFlankingAttack(BattleAttackInfo(attacker, defender, 0, false)));
-		ASSERT_NO_FATAL_FAILURE(guard(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
-			{attacker->getPosition()}), attacker, defender, [&] { return attack(attacker, defender->getPosition()); }));
-		remove(attacker, defender);
-		BattleUnitsChanged pack;
-		pack.battleID = BattleID(0);
-		pack.changedStacks.emplace_back(ally->unitId(), UnitChanges::EOperation::REMOVE);
-		gameHandler->sendAndApply(pack);
+		if(regalia)
+			attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::HOMELAND_REGALIA,
+				BonusSource::ARTIFACT, 1, BonusSourceID()));
+		for(const auto * striker : {"core:swordsman", "core:crusader"})
+		{
+			SCOPED_TRACE(striker);
+			auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(81), 300);
+			auto * attacker = addStack(BattleSide::ATTACKER, creatureByName(striker), BattleHex(82), 10);
+			auto * ally = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
+			ASSERT_TRUE(attacker && defender && ally);
+			calm(attacker, defender);
+			ASSERT_TRUE(battle()->battleIsShroudFlankingAttack(BattleAttackInfo(attacker, defender, 0, false)));
+			ASSERT_NO_FATAL_FAILURE(guard(battle::engagement::meleeEngagement(*battle(), *attacker, *defender,
+				{attacker->getPosition()}), attacker, defender, [&] { return attack(attacker, defender->getPosition()); }));
+			remove(attacker, defender);
+			BattleUnitsChanged pack;
+			pack.battleID = BattleID(0);
+			pack.changedStacks.emplace_back(ally->unitId(), UnitChanges::EOperation::REMOVE);
+			gameHandler->sendAndApply(pack);
+		}
 	}
-	EXPECT_EQ(tally.guarded, 2);
+	EXPECT_EQ(tally.guarded, 4);
 }
 
 TEST_F(EngagementStateGuardTest, SoulHarvestAndFocusMagicLeaveTheUnitsAsTheServerDoes)

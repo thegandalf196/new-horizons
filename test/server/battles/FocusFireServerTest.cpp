@@ -23,16 +23,8 @@ protected:
 
 	void mapLoaded(CMap * loaded) override
 	{
-		TinyMapGameTest::mapLoaded(loaded);
-		// Keep the authored Focus Fire formula on a roster with a round-owned Order.
-		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV2"));
-		const JsonNode canonical(JsonPath::builtin("config/newHorizonsCombatV3"));
-		auto rules = canonical["combat"]["heroCommands"];
-		auto & focus = rules["commands"]["focusFire"];
-		focus = original["combat"]["heroCommands"]["commands"]["focusFire"];
-		focus["effects"]["rangedDamagePercent"]["base"].Integer() = focusBase;
-		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
-		historicalOrderTest::install(*loaded, rules);
+		FocusFireFixture::mapLoaded(loaded);
+		historicalOrderTest::install(*loaded);
 		if(ordinaryArcher)
 		{
 			// Choose the ordinary archer before specialty markers are created.
@@ -132,19 +124,13 @@ TEST_F(FocusFireServerTest, MarkedPrimaryShotLogsFocusFireWithResolvedDamage)
 	EXPECT_THAT(*causalLine, ::testing::HasSubstr(std::to_string(hit->damageAmount) + " damage"));
 }
 
-TEST_F(FocusFireServerTest, ShootingWarMachineCannotSupplyLegalityOrJoinFrozenCohort)
+TEST_F(FocusFireServerTest, ShootingWarMachineDoesNotJoinFrozenCohort)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFocus());
 	auto * machine = addStack(BattleSide::ATTACKER, creatureByName("core:ballista"),
 		BattleHex(leftHex + 2 * GameConstants::BFIELD_WIDTH), 1);
 	ASSERT_TRUE(machine->hasBonusOfType(BonusType::SIEGE_WEAPON));
 	ASSERT_TRUE(battle()->battleCanShoot(machine, target->getPosition()));
-	shooter->shots.use(1);
-	ASSERT_FALSE(shooter->canShoot());
-	EXPECT_FALSE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
-	EXPECT_FALSE(submit(focusAction(target->unitId())));
-	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
-	shooter->shots.reset(); // Fixture-only restoration, not an effect of issuing an Order.
 	ASSERT_TRUE(submit(focusAction(target->unitId())));
 	const auto mark = battle()->battleGetFocusFireState(BattleSide::ATTACKER);
 	ASSERT_TRUE(mark);
@@ -173,11 +159,6 @@ TEST_F(FocusFireServerTest, CommanderSlotAndTowerTypeAreExcludedAtIssue)
 	ASSERT_EQ(commander->unitSlot(), SlotID::COMMANDER_SLOT_PLACEHOLDER);
 	ASSERT_TRUE(battle()->battleCanShoot(commander, target->getPosition()));
 	ASSERT_TRUE(tower->isTurret());
-	shooter->shots.use(1);
-	EXPECT_FALSE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
-	EXPECT_FALSE(submit(focusAction(target->unitId())));
-	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
-	shooter->shots.reset();
 	ASSERT_TRUE(submit(focusAction(target->unitId())));
 	const auto mark = battle()->battleGetFocusFireState(BattleSide::ATTACKER);
 	ASSERT_TRUE(mark);
@@ -223,7 +204,7 @@ TEST_F(FocusFireServerTest, InternalStartActionRejectsForgedSnapshotsBeforeBudge
 	malformed[0].focusFire.reset();
 	malformed[1].focusFire->rangedDamagePercent++;
 	malformed[2].focusFire->issuedRound++;
-	malformed[3].ba.command = HeroCommand::CHARGE;
+	malformed[3].ba.command = HeroCommand::PRESS_THE_ATTACK;
 	malformed[4].battleID = BattleID();
 	malformed[5].battleID = BattleID(1);
 	ASSERT_EQ(gameState()->getBattle(malformed[4].battleID), nullptr);
@@ -375,22 +356,22 @@ TEST_F(FocusFireServerTest, StaticShotLegalityAllowsAlreadyActedButDoesNotGrantA
 	EXPECT_EQ(shooter->shots.available(), 1);
 }
 
-TEST_F(FocusFireServerTest, NoLegalAmmunitionRefusesBeforeStartAction)
+TEST_F(FocusFireServerTest, AnArmyWithoutAmmunitionCanStillMarkATargetForMelee)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFocus());
 	shooter->shots.use(1);
-	const auto before = server.startedActions.size();
-	EXPECT_FALSE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
-	EXPECT_FALSE(submit(focusAction(target->unitId())));
-	EXPECT_EQ(server.startedActions.size(), before);
-	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
+	ASSERT_FALSE(shooter->canShoot());
+	ASSERT_TRUE(submit(focusAction(target->unitId())));
 	EXPECT_EQ(shooter->shots.available(), 0);
+	EXPECT_EQ(battle()->calculateDmgRange(BattleAttackInfo(shooter, target, 0, false)).damage.min, 130);
+	EXPECT_EQ(battle()->calculateDmgRange(BattleAttackInfo(shooter, target, 0, false)).attackerOrderCause,
+		HeroCommand::FOCUS_FIRE);
 }
 
 TEST_F(FocusFireServerTest, SharedBudgetAndRoundExpiryKeepLegacyDoctrinesInactive)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareFocus());
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_FALSE(submit(focusAction(target->unitId())));
 	advanceRound();
 	ASSERT_TRUE(submit(focusAction(target->unitId())));
@@ -402,7 +383,8 @@ TEST_F(FocusFireServerTest, SharedBudgetAndRoundExpiryKeepLegacyDoctrinesInactiv
 	advanceRound();
 	EXPECT_FALSE(battle()->battleGetFocusFireState(BattleSide::ATTACKER));
 	EXPECT_FALSE(battle()->battleIsFocusFireTargetActive(BattleSide::ATTACKER));
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::PRESS_THE_ATTACK)
+		<< "The stance chosen in the first round is still in force";
 	EXPECT_EQ(battle()->battleGetActiveDoctrine(BattleSide::ATTACKER), HeroCommand::NONE);
 	EXPECT_EQ(battle()->battleTargetedRangedCommandPercent(shooter, target, true), 0);
 }

@@ -99,7 +99,6 @@ void BattleActionsController::updateChainLightningPreview(PossiblePlayerBattleAc
 	cacheKey.mode = static_cast<int32_t>(mode);
 	if(heroSpellToCast)
 	{
-		cacheKey.spellOvercharge = heroSpellToCast->spellOvercharge;
 		cacheKey.spellSelectiveDispel = heroSpellToCast->spellSelectiveDispel;
 		cacheKey.spellCureAffliction = heroSpellToCast->spellCureAffliction;
 		cacheKey.spellCurePhysicalAffliction = heroSpellToCast->spellCurePhysicalAffliction;
@@ -118,7 +117,6 @@ void BattleActionsController::updateChainLightningPreview(PossiblePlayerBattleAc
 	spells::BattleCast cast(battle.get(), caster, mode, spell);
 	if(heroSpellToCast && mode == spells::Mode::HERO)
 	{
-		cast.setOvercharge(heroSpellToCast->spellOvercharge);
 		cast.setSelectiveDispel(heroSpellToCast->spellSelectiveDispel);
 		cast.setCureAffliction(heroSpellToCast->spellCureAffliction);
 		cast.setCurePhysicalAffliction(heroSpellToCast->spellCurePhysicalAffliction);

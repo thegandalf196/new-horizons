@@ -11,31 +11,31 @@
 		"core:monere": "new-horizons:wisp"
 	},
 	"rulesetVersion": 1,
-	"powerDivisor": 10,
+	"powerDivisor": 1,
 	"maxPrimary": 10000,
 	"classProfiles": {
-		"core:knight": {"progressionVersion": 3, "starting": [30, 45, 10, 15], "growth": [6, 9, 2, 3]},
-		"core:cleric": {"progressionVersion": 3, "starting": [10, 15, 30, 45], "growth": [2, 3, 6, 9]},
-		"core:ranger": {"progressionVersion": 3, "starting": [35, 35, 15, 15], "growth": [7, 7, 3, 3]},
-		"core:druid": {"progressionVersion": 3, "starting": [5, 10, 30, 55], "growth": [1, 2, 6, 11]},
-		"core:alchemist": {"progressionVersion": 3, "starting": [30, 20, 20, 30], "growth": [6, 4, 4, 6]},
-		"core:wizard": {"progressionVersion": 3, "starting": [5, 5, 45, 45], "growth": [1, 1, 9, 9]},
-		"core:demoniac": {"progressionVersion": 3, "starting": [55, 20, 20, 5], "growth": [11, 4, 4, 1]},
-		"core:heretic": {"progressionVersion": 3, "starting": [20, 5, 50, 25], "growth": [4, 1, 10, 5]},
-		"core:deathknight": {"progressionVersion": 3, "starting": [45, 20, 30, 5], "growth": [9, 4, 6, 1]},
-		"core:necromancer": {"progressionVersion": 3, "starting": [5, 20, 50, 25], "growth": [1, 4, 10, 5]},
-		"core:overlord": {"progressionVersion": 3, "starting": [50, 25, 20, 5], "growth": [10, 5, 4, 1]},
-		"core:warlock": {"progressionVersion": 3, "starting": [15, 5, 60, 20], "growth": [3, 1, 12, 4]},
-		"core:barbarian": {"progressionVersion": 3, "starting": [55, 35, 5, 5], "growth": [11, 7, 1, 1]},
-		"core:battlemage": {"progressionVersion": 3, "starting": [45, 5, 30, 20], "growth": [9, 1, 6, 4]},
-		"core:beastmaster": {"progressionVersion": 3, "starting": [35, 55, 5, 5], "growth": [7, 11, 1, 1]},
-		"core:witch": {"progressionVersion": 3, "starting": [5, 15, 20, 60], "growth": [1, 3, 4, 12]},
-		"core:planeswalker": {"progressionVersion": 3, "starting": [35, 20, 30, 15], "growth": [7, 4, 6, 3]},
-		"core:elementalist": {"progressionVersion": 3, "starting": [5, 5, 60, 30], "growth": [1, 1, 12, 6]}
+		"core:knight": {"progressionVersion": 4, "starting": [2, 3, 0, 1], "growth": [30, 45, 10, 15]},
+		"core:cleric": {"progressionVersion": 4, "starting": [1, 1, 2, 2], "growth": [15, 20, 30, 35]},
+		"core:ranger": {"progressionVersion": 4, "starting": [2, 2, 1, 1], "growth": [35, 35, 15, 15]},
+		"core:druid": {"progressionVersion": 4, "starting": [0, 1, 2, 3], "growth": [5, 10, 30, 55]},
+		"core:alchemist": {"progressionVersion": 4, "starting": [2, 1, 1, 2], "growth": [30, 20, 20, 30]},
+		"core:wizard": {"progressionVersion": 4, "starting": [0, 0, 3, 3], "growth": [5, 5, 45, 45]},
+		"core:demoniac": {"progressionVersion": 4, "starting": [4, 1, 1, 0], "growth": [55, 20, 20, 5]},
+		"core:heretic": {"progressionVersion": 4, "starting": [1, 0, 3, 2], "growth": [20, 5, 50, 25]},
+		"core:deathknight": {"progressionVersion": 4, "starting": [3, 1, 2, 0], "growth": [45, 20, 30, 5]},
+		"core:necromancer": {"progressionVersion": 4, "starting": [0, 1, 3, 2], "growth": [5, 20, 50, 25]},
+		"core:overlord": {"progressionVersion": 4, "starting": [3, 2, 1, 0], "growth": [50, 25, 20, 5]},
+		"core:warlock": {"progressionVersion": 4, "starting": [1, 0, 4, 1], "growth": [15, 5, 60, 20]},
+		"core:barbarian": {"progressionVersion": 4, "starting": [4, 2, 0, 0], "growth": [55, 35, 5, 5]},
+		"core:battlemage": {"progressionVersion": 4, "starting": [3, 0, 2, 1], "growth": [45, 5, 30, 20]},
+		"core:beastmaster": {"progressionVersion": 4, "starting": [2, 4, 0, 0], "growth": [35, 55, 5, 5]},
+		"core:witch": {"progressionVersion": 4, "starting": [0, 1, 1, 4], "growth": [5, 15, 20, 60]},
+		"core:planeswalker": {"progressionVersion": 4, "starting": [2, 1, 2, 1], "growth": [35, 20, 30, 15]},
+		"core:elementalist": {"progressionVersion": 4, "starting": [0, 0, 4, 2], "growth": [5, 5, 60, 30]}
 	},
 	"skillOfferWeights": {
 		"core:knight": {"new-horizons:authority": 8, "new-horizons:offense": 4, "new-horizons:armorer": 6, "new-horizons:archery": 3, "new-horizons:battlecraft": 5, "new-horizons:warMachines": 5, "new-horizons:discipline": 5, "new-horizons:recruitment": 4, "new-horizons:command": 5, "new-horizons:warcasting": 4, "new-horizons:spellcraft": 2, "new-horizons:wisdom": 0, "new-horizons:lightMagic": 5, "new-horizons:shadowMagic": 1, "new-horizons:natureMagic": 1, "new-horizons:havocMagic": 1, "new-horizons:sorceryMagic": 4, "new-horizons:chaosMagic": 1, "new-horizons:logistics": 6, "new-horizons:diplomacy": 8, "new-horizons:estates": 7, "new-horizons:learning": 3, "new-horizons:luck": 5, "new-horizons:divineMandate": 10, "new-horizons:sylvanLuck": 0, "new-horizons:metamagic": 0, "new-horizons:demonicGating": 0, "new-horizons:necromancy": 0, "new-horizons:shroudOfMalassa": 0, "new-horizons:bloodrage": 0, "new-horizons:bulwarkOfTheMire": 0, "new-horizons:elementalRebirth": 0, "new-horizons:warcast": 8, "new-horizons:quartermaster": 3},
-		"core:cleric": {"new-horizons:authority": 3, "new-horizons:offense": 1, "new-horizons:armorer": 3, "new-horizons:archery": 1, "new-horizons:battlecraft": 2, "new-horizons:warMachines": 3, "new-horizons:discipline": 4, "new-horizons:recruitment": 2, "new-horizons:command": 0, "new-horizons:warcasting": 4, "new-horizons:spellcraft": 6, "new-horizons:wisdom": 7, "new-horizons:lightMagic": 8, "new-horizons:shadowMagic": 2, "new-horizons:natureMagic": 2, "new-horizons:havocMagic": 2, "new-horizons:sorceryMagic": 6, "new-horizons:chaosMagic": 2, "new-horizons:logistics": 4, "new-horizons:diplomacy": 8, "new-horizons:estates": 6, "new-horizons:learning": 7, "new-horizons:luck": 5, "new-horizons:divineMandate": 10, "new-horizons:sylvanLuck": 0, "new-horizons:metamagic": 0, "new-horizons:demonicGating": 0, "new-horizons:necromancy": 0, "new-horizons:shroudOfMalassa": 0, "new-horizons:bloodrage": 0, "new-horizons:bulwarkOfTheMire": 0, "new-horizons:elementalRebirth": 0, "new-horizons:warcast": 8, "new-horizons:quartermaster": 7},
+		"core:cleric": {"new-horizons:authority": 4, "new-horizons:offense": 1, "new-horizons:armorer": 3, "new-horizons:archery": 1, "new-horizons:battlecraft": 2, "new-horizons:warMachines": 3, "new-horizons:discipline": 4, "new-horizons:recruitment": 2, "new-horizons:command": 0, "new-horizons:warcasting": 4, "new-horizons:spellcraft": 6, "new-horizons:wisdom": 7, "new-horizons:lightMagic": 8, "new-horizons:shadowMagic": 2, "new-horizons:natureMagic": 2, "new-horizons:havocMagic": 2, "new-horizons:sorceryMagic": 6, "new-horizons:chaosMagic": 2, "new-horizons:logistics": 4, "new-horizons:diplomacy": 8, "new-horizons:estates": 6, "new-horizons:learning": 7, "new-horizons:luck": 5, "new-horizons:divineMandate": 10, "new-horizons:sylvanLuck": 0, "new-horizons:metamagic": 0, "new-horizons:demonicGating": 0, "new-horizons:necromancy": 0, "new-horizons:shroudOfMalassa": 0, "new-horizons:bloodrage": 0, "new-horizons:bulwarkOfTheMire": 0, "new-horizons:elementalRebirth": 0, "new-horizons:warcast": 9, "new-horizons:quartermaster": 7},
 		"core:ranger": {"new-horizons:authority": 8, "new-horizons:offense": 4, "new-horizons:armorer": 4, "new-horizons:archery": 6, "new-horizons:battlecraft": 5, "new-horizons:warMachines": 3, "new-horizons:discipline": 3, "new-horizons:recruitment": 2, "new-horizons:command": 4, "new-horizons:warcasting": 7, "new-horizons:spellcraft": 3, "new-horizons:wisdom": 0, "new-horizons:lightMagic": 5, "new-horizons:shadowMagic": 1, "new-horizons:natureMagic": 7, "new-horizons:havocMagic": 2, "new-horizons:sorceryMagic": 1, "new-horizons:chaosMagic": 1, "new-horizons:logistics": 9, "new-horizons:diplomacy": 5, "new-horizons:estates": 3, "new-horizons:learning": 4, "new-horizons:luck": 8, "new-horizons:divineMandate": 0, "new-horizons:sylvanLuck": 10, "new-horizons:metamagic": 0, "new-horizons:demonicGating": 0, "new-horizons:necromancy": 0, "new-horizons:shroudOfMalassa": 0, "new-horizons:bloodrage": 0, "new-horizons:bulwarkOfTheMire": 0, "new-horizons:elementalRebirth": 0, "new-horizons:warcast": 8, "new-horizons:quartermaster": 5},
 		"core:druid": {"new-horizons:authority": 2, "new-horizons:offense": 1, "new-horizons:armorer": 1, "new-horizons:archery": 2, "new-horizons:battlecraft": 1, "new-horizons:warMachines": 2, "new-horizons:discipline": 2, "new-horizons:recruitment": 2, "new-horizons:command": 0, "new-horizons:warcasting": 1, "new-horizons:spellcraft": 7, "new-horizons:wisdom": 8, "new-horizons:lightMagic": 7, "new-horizons:shadowMagic": 2, "new-horizons:natureMagic": 10, "new-horizons:havocMagic": 2, "new-horizons:sorceryMagic": 2, "new-horizons:chaosMagic": 2, "new-horizons:logistics": 5, "new-horizons:diplomacy": 5, "new-horizons:estates": 3, "new-horizons:learning": 8, "new-horizons:luck": 10, "new-horizons:divineMandate": 0, "new-horizons:sylvanLuck": 10, "new-horizons:metamagic": 0, "new-horizons:demonicGating": 0, "new-horizons:necromancy": 0, "new-horizons:shroudOfMalassa": 0, "new-horizons:bloodrage": 0, "new-horizons:bulwarkOfTheMire": 0, "new-horizons:elementalRebirth": 0, "new-horizons:warcast": 7, "new-horizons:quartermaster": 7},
 		"core:alchemist": {"new-horizons:authority": 6, "new-horizons:offense": 3, "new-horizons:armorer": 2, "new-horizons:archery": 3, "new-horizons:battlecraft": 4, "new-horizons:warMachines": 3, "new-horizons:discipline": 2, "new-horizons:recruitment": 1, "new-horizons:command": 5, "new-horizons:warcasting": 10, "new-horizons:spellcraft": 7, "new-horizons:wisdom": 0, "new-horizons:lightMagic": 1, "new-horizons:shadowMagic": 1, "new-horizons:natureMagic": 1, "new-horizons:havocMagic": 7, "new-horizons:sorceryMagic": 7, "new-horizons:chaosMagic": 1, "new-horizons:logistics": 5, "new-horizons:diplomacy": 4, "new-horizons:estates": 6, "new-horizons:learning": 7, "new-horizons:luck": 3, "new-horizons:divineMandate": 0, "new-horizons:sylvanLuck": 0, "new-horizons:metamagic": 10, "new-horizons:demonicGating": 0, "new-horizons:necromancy": 0, "new-horizons:shroudOfMalassa": 0, "new-horizons:bloodrage": 0, "new-horizons:bulwarkOfTheMire": 0, "new-horizons:elementalRebirth": 0, "new-horizons:warcast": 10, "new-horizons:quartermaster": 4},
@@ -71,7 +71,7 @@
 			"core:gurnisson": true, "core:jabarkas": true, "core:shiva": true,
 			"core:gretchin": true, "core:krellion": true, "core:tyraxor": true, "core:vey": true
 		},
-		"battleTested": {"spellPowerPerVictory": 1, "maximumSpellPowerPerLevel": 2},
+		"battleTested": {"levelStep": 4, "primaryPerStep": [0, 0, 1, 0]},
 		"ancientTomes": {"basePercent": 30, "percentPerLevel": 2, "maximumPercent": 90},
 		"goldNose": {"baseGoldBonusPermille": 500, "goldBonusPermillePerLevel": 25, "maximumGoldBonusPermille": 1000},
 		"wallOfFlame": {"damagePercentPerLevel": 3, "maximumDamagePercent": 60, "extraRounds": 1},
@@ -112,14 +112,14 @@
 		"hardened": {"hitPermille": 50, "totalPermille": 100, "totalPermillePerLevel": 5, "maximumTotalPermille": 200},
 		"spoilsOfAlchemy": {"goldPerMercury": 2000, "goldPerMercuryPerLevel": 50, "minimumGoldPerMercury": 1000, "maximumMercury": 10},
 		"spellSculptor": {"percent": 10, "percentPerLevel": 2, "maximumPercent": 50},
-		"wellspringOfWealth": {"goldPerManaPermille": 1500, "goldPerManaPermillePerLevel": 75, "maximumGoldPerManaPermille": 3000},
+		"wellspringOfWealth": {"goldPerManaPermille": 3000, "goldPerManaPermillePerLevel": 150, "maximumGoldPerManaPermille": 6000},
 		"stormLord": {"damagePercent": 3, "damagePercentPerLevel": 3, "maximumDamagePercent": 60, "chainLightningLevel": 10},
 		"serpentsEmbraceBound": {"damagePercent": 2, "damagePercentPerLevel": 2, "maximumDamagePercent": 40},
 		"goldStandardDiscount": {"discountPercent": 10, "discountPercentPerLevel": 1, "maximumDiscountPercent": 30},
 		"inexhaustibleKnowledge": {"manaPermille": 40, "manaPermillePerLevel": 2, "maximumManaPermille": 200, "minimumMana": 1},
 		"halonNullifyingShot": {"enabled": true},
 		"focusMagicSpecialty": {"rangedPermille": 100, "rangedPermillePerLevel": 5, "maximumRangedPermille": 200},
-		"sageOfTheAges": {"spellPowerPerLevel": 2, "knowledgePerLevel": 2},
+		"sageOfTheAges": {"levelStep": 6, "primaryPerStep": [0, 0, 1, 1]},
 		"cutpurse": {"basePercent": 5, "percentPerLevelBasisPoints": 50, "maximumPercent": 15},
 		"sulfurSense": {"baseSulfur": 1, "levelsPerAdditionalSulfur": 10},
 		"kindling": {"percentPerCast": 10, "capPermillePerLevel": 25, "maximumPercent": 50},
@@ -128,7 +128,7 @@
 		"burnAway": {"effects": 1, "levelsPerEffect": 10, "maximumEffects": 3},
 		"hellfireBattery": {"firePermille": 200, "firePermillePerLevel": 15, "maximumFirePermille": 500},
 		"hoardedPower": {"baseCapPercent": 10, "capPercentPerLevel": 1, "maximumCapPercent": 50},
-		"residualLife": {"damagePerBuffer": 50, "damagePerBufferReductionPerLevel": 1, "minimumDamagePerBuffer": 25, "maximumPerCombat": 20},
+		"residualLife": {"damagePerBuffer": 100, "damagePerBufferReductionPerLevel": 2, "minimumDamagePerBuffer": 50, "maximumPerCombat": 10},
 		"earthboundDrain": {"percentPerLevel": 5, "maximumPercent": 100},
 		"eternalServitude": {"basePercent": 20, "percentPerLevel": 2, "maximumPercent": 60},
 		"unyieldingBones": {"basePermille": 50, "permillePerLevel": 5, "maximumPermille": 150},
@@ -139,7 +139,7 @@
 		"soulBinder": {"levelsPerVictim": 5, "echoPercentPerLevel": 3, "maximumEchoPercent": 60},
 		"mindtap": {"manaPermille": 250, "manaPermillePerLevel": 25, "maximumManaPermille": 750},
 		"stonefall": {"damagePercentPerLevel": 3, "maximumDamagePercent": 60, "meteorShowerLevel": 10},
-		"crystallizedMana": {"manaPerCrystalPermille": 20000, "manaReductionPermillePerLevel": 500, "minimumManaPerCrystalPermille": 10000, "maximumCrystal": 5},
+		"crystallizedMana": {"manaPerCrystalPermille": 10000, "manaReductionPermillePerLevel": 250, "minimumManaPerCrystalPermille": 5000, "maximumCrystal": 5},
 		"ironAndShadow": {"damagePercent": 10, "damagePercentPerLevel": 1, "maximumDamagePercent": 30},
 		"goldSniffer": {"goldBonusPercent": 25, "goldBonusBasisPointsPerLevel": 125, "maximumGoldBonusPercent": 50, "otherResources": 1, "levelsPerAdditionalResource": 10},
 		"runningStart": {"movementStepPercent": 25, "speedPerStep": 1, "initiativePerStepPercent": 5, "initiativePerStepBasisPointsPerLevel": 50, "maximumInitiativePerStepPercent": 15},
@@ -150,7 +150,7 @@
 		"fireballPower": {"powerPermille": 150, "powerPermillePerLevel": 15, "maximumPowerPermille": 450},
 		"battleHungry": {"charges": 1, "levelsPerAdditionalCharge": 10, "maximumCharges": 3},
 		"vendetta": {"basePercent": 10, "percentPerLevel": 1, "maximumPercent": 30},
-		"strongman": {"primaryPointsPerBonus": 3},
+		"strongman": {"levelStep": 10, "primaryPerStep": [1, 1, 1, 1]},
 		"spiritTeacher": {"baseMentorPermille": 250, "mentorPermillePerLevel": 25, "maximumMentorPermille": 750},
 		"victorsMomentum": {"damagePercent": 5, "damagePermillePerLevel": 5, "maximumDamagePercent": 15},
 		"spoilsOfRage": {"maximumGems": 2, "levelsPerAdditionalGem": 5},
@@ -162,7 +162,7 @@
 		"hydraKeeper": {"healBasisPoints": 500, "healBasisPointsPerLevel": 25, "maximumHealBasisPoints": 1000},
 		"windWitch": {"speed": 1, "increasedSpeed": 2, "increasedFromLevel": 15, "seaMovementPercent": 20},
 		"mending": {"lossRestorePermille": 50, "lossRestorePermillePerLevel": 5, "maximumLossRestorePermille": 150},
-		"diligentStudent": {"knowledgePerLevel": 2, "increasedKnowledgePerLevel": 3, "increasedFromLevel": 10}
+		"diligentStudent": {"levelStep": 4, "primaryPerStep": [0, 0, 0, 1]}
 	},
 	"creatureLineSpecialties": {
 		"version": 1,
@@ -182,7 +182,7 @@
 	"arcanePreparationSpecialty": {"version": 1, "initialPercent": 25, "percentPerLevel": 5, "maximumPercent": 100},
 	"bottomlessMindSpecialty": {
 		"version": 1,
-		"pointsPerLevel": 2
+		"pointsPerLevel": 1
 	},
 	"masterSpellwardSpecialty": {
 		"version": 1,
@@ -273,7 +273,7 @@
 		"forestAmbush": {"enabled": true},
 		"aerialSupremacy": {"enabled": true},
 		"fieldPhysician": {"healingPercentPerLevel": 5, "healingMaximumPercent": 100},
-		"manaFurnace": {"restorePointsPerLevel": 2, "maximumRestorePoints": 40},
+		"manaFurnace": {"restorePointsPerLevel": 1, "maximumRestorePoints": 20},
 		"preparedCreatureSpecialties": {
 			"version": 1,
 			"heroes": {
@@ -438,7 +438,7 @@
 			"core:xyron": [{"skill": "new-horizons:havocMagic", "perk": "new-horizons:havocMagic.pyromancer"}],
 			"core:axsis": [{"skill": "new-horizons:wisdom", "perk": "new-horizons:wisdom.mysticism"}],
 			"core:ash": [{"skill": "new-horizons:chaosMagic", "perk": "new-horizons:chaosMagic.confounder"}],
-			"core:astral": [{"skill": "new-horizons:spellcraft", "perk": "new-horizons:spellcraft.concentration"}],
+			"core:astral": [{"skill": "new-horizons:sorceryMagic", "perk": "new-horizons:sorceryMagic.twinArrow"}],
 			"core:serena": [{"skill": "new-horizons:wisdom", "perk": "new-horizons:wisdom.spellFamiliarity"}],
 			"core:daremyth": [{"skill": "new-horizons:luck", "perk": "new-horizons:luck.fortuneSFavor"}],
 			"core:aine": [{"skill": "new-horizons:estates", "perk": "new-horizons:estates.merchantPrince"}],
@@ -491,7 +491,7 @@
 			"core:rissa": [{"skill": "new-horizons:estates", "perk": "new-horizons:estates.supervisor"}],
 			"core:theodorus": [{"skill": "new-horizons:metamagic", "perk": "new-horizons:metamagic.manaSiphon"}],
 			"core:solmyr": [{"skill": "new-horizons:havocMagic", "perk": "new-horizons:havocMagic.stormcaller"}],
-			"core:cyra": [{"skill": "new-horizons:sorceryMagic", "perk": "new-horizons:sorceryMagic.overcharger"}],
+			"core:cyra": [{"skill": "new-horizons:sorceryMagic", "perk": "new-horizons:sorceryMagic.temporalist"}],
 			"core:rashka": [{"skill": "new-horizons:demonicGating", "perk": "new-horizons:demonicGating.hellfireArrival"}],
 			"core:marius": [{"skill": "new-horizons:armorer", "perk": "new-horizons:armorer.ironDiscipline"}],
 			"core:octavia": [{"skill": "new-horizons:estates", "perk": "new-horizons:estates.taxCollector"}],
@@ -604,7 +604,7 @@
 		"core:xyron": {"skills": [{"skill": "new-horizons:demonicGating", "rank": 1}, {"skill": "new-horizons:havocMagic", "rank": 1}]},
 		"core:axsis": {"skills": [{"skill": "new-horizons:demonicGating", "rank": 1}, {"skill": "new-horizons:wisdom", "rank": 1}]},
 		"core:ash": {"skills": [{"skill": "new-horizons:demonicGating", "rank": 1}, {"skill": "new-horizons:chaosMagic", "rank": 1}]},
-		"core:astral": {"skills": [{"skill": "new-horizons:metamagic", "rank": 1}, {"skill": "new-horizons:spellcraft", "rank": 1}]},
+		"core:astral": {"skills": [{"skill": "new-horizons:metamagic", "rank": 1}, {"skill": "new-horizons:sorceryMagic", "rank": 1}]},
 		"core:serena": {"skills": [{"skill": "new-horizons:metamagic", "rank": 1}, {"skill": "new-horizons:wisdom", "rank": 1}]},
 		"core:daremyth": {"skills": [{"skill": "new-horizons:metamagic", "rank": 1}, {"skill": "new-horizons:luck", "rank": 1}]},
 		"core:aine": {"skills": [{"skill": "new-horizons:metamagic", "rank": 1}, {"skill": "new-horizons:estates", "rank": 1}]},
@@ -791,6 +791,674 @@
 		"might": {
 			"replacePosition": "second",
 			"singleSkillFallback": "append"
+		}
+	},
+	"championClasses": {
+		"version": 1,
+		"level": 15,
+		"notImplemented": [],
+		"classes": {
+			"core:knight": [
+				{
+					"id": "new-horizons:marshal",
+					"nameTextId": "new-horizons.championClass.marshal.name",
+					"descriptionTextId": "new-horizons.championClass.marshal.description",
+					"icon": "NH_champion_marshal",
+					"bonuses": {
+						"orders": {
+							"type": "FREE_ORDERS",
+							"val": 1
+						}
+					}
+				},
+				{
+					"id": "new-horizons:paladin",
+					"nameTextId": "new-horizons.championClass.paladin.name",
+					"descriptionTextId": "new-horizons.championClass.paladin.description",
+					"icon": "NH_champion_paladin",
+					"bonuses": {
+						"health": {
+							"type": "STACK_HEALTH",
+							"val": 15,
+							"valueType": "PERCENT_TO_BASE"
+						}
+					}
+				}
+			],
+			"core:cleric": [
+				{
+					"id": "new-horizons:hierophant",
+					"nameTextId": "new-horizons.championClass.hierophant.name",
+					"descriptionTextId": "new-horizons.championClass.hierophant.description",
+					"icon": "NH_champion_hierophant",
+					"bonuses": {
+						"cure": {
+							"type": "SPECIFIC_SPELL_DAMAGE",
+							"subtype": "cure",
+							"val": 50
+						},
+						"resurrection": {
+							"type": "SPECIFIC_SPELL_DAMAGE",
+							"subtype": "resurrection",
+							"val": 50
+						}
+					}
+				},
+				{
+					"id": "new-horizons:inquisitor",
+					"nameTextId": "new-horizons.championClass.inquisitor.name",
+					"descriptionTextId": "new-horizons.championClass.inquisitor.description",
+					"icon": "NH_champion_inquisitor",
+					"bonuses": {
+						"enemyMana": {
+							"type": "SPELL_COST_PERCENTAGE",
+							"val": 30,
+							"valueType": "ADDITIVE_VALUE",
+							"propagator": "BATTLE_WIDE",
+							"propagationUpdater": "BONUS_OWNER_UPDATER",
+							"limiters": [
+								"OPPOSITE_SIDE"
+							]
+						},
+						"magicResistance": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMagic",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE"
+						}
+					}
+				}
+			],
+			"core:ranger": [
+				{
+					"id": "new-horizons:bowmaster",
+					"nameTextId": "new-horizons.championClass.bowmaster.name",
+					"descriptionTextId": "new-horizons.championClass.bowmaster.description",
+					"icon": "NH_champion_bowmaster",
+					"bonuses": {
+						"ranged": {
+							"type": "PERCENTAGE_DAMAGE_BOOST",
+							"subtype": "damageTypeRanged",
+							"val": 25
+						}
+					}
+				},
+				{
+					"id": "new-horizons:wayfinder",
+					"nameTextId": "new-horizons.championClass.wayfinder.name",
+					"descriptionTextId": "new-horizons.championClass.wayfinder.description",
+					"icon": "NH_champion_wayfinder",
+					"bonuses": {
+						"land": {
+							"type": "MOVEMENT",
+							"subtype": "heroMovementLand",
+							"val": 15,
+							"valueType": "PERCENT_TO_BASE"
+						},
+						"sea": {
+							"type": "MOVEMENT",
+							"subtype": "heroMovementSea",
+							"val": 15,
+							"valueType": "PERCENT_TO_BASE"
+						},
+						"speed": {
+							"type": "STACKS_SPEED",
+							"val": 1
+						}
+					}
+				}
+			],
+			"core:druid": [
+				{
+					"id": "new-horizons:archdruid",
+					"nameTextId": "new-horizons.championClass.archdruid.name",
+					"descriptionTextId": "new-horizons.championClass.archdruid.description",
+					"icon": "NH_champion_archdruid",
+					"bonuses": {
+						"effect": {
+							"type": "SPELL_EFFECTIVENESS",
+							"subtype": "spellsHelpful",
+							"val": 25
+						},
+						"stay": {
+							"type": "HELPFUL_SPELLS_STAY",
+							"val": 1
+						}
+					}
+				},
+				{
+					"id": "new-horizons:grovekeeper",
+					"nameTextId": "new-horizons.championClass.grovekeeper.name",
+					"descriptionTextId": "new-horizons.championClass.grovekeeper.description",
+					"icon": "NH_champion_grovekeeper",
+					"bonuses": {
+						"rounds": {
+							"type": "ROUND_ENTANGLE",
+							"val": 1
+						}
+					}
+				}
+			],
+			"core:alchemist": [
+				{
+					"id": "new-horizons:swordmage",
+					"nameTextId": "new-horizons.championClass.swordmage.name",
+					"descriptionTextId": "new-horizons.championClass.swordmage.description",
+					"icon": "NH_champion_swordmage",
+					"bonuses": {
+						"damage": {
+							"type": "ENCHANTED_ATTACK",
+							"val": 20
+						}
+					}
+				},
+				{
+					"id": "new-horizons:artificer",
+					"nameTextId": "new-horizons.championClass.artificer.name",
+					"descriptionTextId": "new-horizons.championClass.artificer.description",
+					"icon": "NH_champion_artificer",
+					"bonuses": {
+						"damage": {
+							"type": "GENERAL_DAMAGE_PREMY",
+							"val": 1,
+							"perWornItemUpTo": 15
+						},
+						"health": {
+							"type": "STACK_HEALTH",
+							"val": 1,
+							"valueType": "PERCENT_TO_BASE",
+							"perWornItemUpTo": 15
+						}
+					}
+				}
+			],
+			"core:wizard": [
+				{
+					"id": "new-horizons:archmage",
+					"nameTextId": "new-horizons.championClass.archmage.name",
+					"descriptionTextId": "new-horizons.championClass.archmage.description",
+					"icon": "NH_champion_archmage",
+					"bonuses": {
+						"step": {
+							"type": "SPELL_STREAK_EFFECTIVENESS",
+							"val": 5,
+							"addInfo": 50
+						}
+					}
+				},
+				{
+					"id": "new-horizons:vizier",
+					"nameTextId": "new-horizons.championClass.vizier.name",
+					"descriptionTextId": "new-horizons.championClass.vizier.description",
+					"icon": "NH_champion_vizier",
+					"bonuses": {
+						"gold": {
+							"type": "CREATURE_RECRUITMENT_COST",
+							"subtype": "mage",
+							"val": -50
+						},
+						"growth": {
+							"type": "CREATURE_WEEKLY_GROWTH",
+							"subtype": "mage",
+							"val": 50
+						},
+						"goldArchMagi": {
+							"type": "CREATURE_RECRUITMENT_COST",
+							"subtype": "archMage",
+							"val": -50
+						},
+						"growthArchMagi": {
+							"type": "CREATURE_WEEKLY_GROWTH",
+							"subtype": "archMage",
+							"val": 50
+						}
+					}
+				}
+			],
+			"core:demoniac": [
+				{
+					"id": "new-horizons:hellBaron",
+					"nameTextId": "new-horizons.championClass.hellBaron.name",
+					"descriptionTextId": "new-horizons.championClass.hellBaron.description",
+					"icon": "NH_champion_hellBaron",
+					"bonuses": {
+						"damage": {
+							"type": "HATES_DEPLETED",
+							"val": 25
+						}
+					}
+				},
+				{
+					"id": "new-horizons:warmonger",
+					"nameTextId": "new-horizons.championClass.warmonger.name",
+					"descriptionTextId": "new-horizons.championClass.warmonger.description",
+					"icon": "NH_champion_warmonger",
+					"bonuses": {
+						"damage": {
+							"type": "CREATURE_DAMAGE",
+							"subtype": "creatureDamageBoth",
+							"val": 1
+						}
+					}
+				}
+			],
+			"core:heretic": [
+				{
+					"id": "new-horizons:fireLord",
+					"nameTextId": "new-horizons.championClass.fireLord.name",
+					"descriptionTextId": "new-horizons.championClass.fireLord.description",
+					"icon": "NH_champion_fireLord",
+					"bonuses": {
+						"fire": {
+							"type": "ELEMENTAL_SPELL_DAMAGE",
+							"subtype": "spellElementFire",
+							"val": 30
+						}
+					}
+				},
+				{
+					"id": "new-horizons:occultist",
+					"nameTextId": "new-horizons.championClass.occultist.name",
+					"descriptionTextId": "new-horizons.championClass.occultist.description",
+					"icon": "NH_champion_occultist",
+					"bonuses": {
+						"rounds": {
+							"type": "SPELL_DURATION",
+							"subtype": "spellsHarmful",
+							"val": 2
+						}
+					}
+				}
+			],
+			"core:deathknight": [
+				{
+					"id": "new-horizons:dreadlord",
+					"nameTextId": "new-horizons.championClass.dreadlord.name",
+					"descriptionTextId": "new-horizons.championClass.dreadlord.description",
+					"icon": "NH_champion_dreadlord",
+					"bonuses": {
+						"morale": {
+							"type": "MORALE",
+							"val": -4,
+							"valueType": "ADDITIVE_VALUE",
+							"propagator": "BATTLE_WIDE",
+							"propagationUpdater": "BONUS_OWNER_UPDATER",
+							"limiters": [
+								"OPPOSITE_SIDE"
+							]
+						}
+					}
+				},
+				{
+					"id": "new-horizons:revenant",
+					"nameTextId": "new-horizons.championClass.revenant.name",
+					"descriptionTextId": "new-horizons.championClass.revenant.description",
+					"icon": "NH_champion_revenant",
+					"bonuses": {
+						"melee": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMelee",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								"IS_UNDEAD"
+							]
+						},
+						"ranged": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceRanged",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								"IS_UNDEAD"
+							]
+						},
+						"magic": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMagic",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE",
+							"limiters": [
+								"IS_UNDEAD"
+							]
+						}
+					}
+				}
+			],
+			"core:necromancer": [
+				{
+					"id": "new-horizons:gravecaller",
+					"nameTextId": "new-horizons.championClass.gravecaller.name",
+					"descriptionTextId": "new-horizons.championClass.gravecaller.description",
+					"icon": "NH_champion_gravecaller",
+					"bonuses": {
+						"share": {
+							"type": "SPELL_DAMAGE_MENDS_UNDEAD",
+							"val": 15
+						}
+					}
+				},
+				{
+					"id": "new-horizons:deathweaver",
+					"nameTextId": "new-horizons.championClass.deathweaver.name",
+					"descriptionTextId": "new-horizons.championClass.deathweaver.description",
+					"icon": "NH_champion_deathweaver",
+					"bonuses": {
+						"damage": {
+							"type": "GENERAL_DAMAGE_PREMY",
+							"val": 20,
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						},
+						"health": {
+							"type": "STACK_HEALTH",
+							"val": 20,
+							"valueType": "PERCENT_TO_BASE",
+							"limiters": [
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:skeleton",
+									"includeUpgrades": true
+								}
+							]
+						}
+					}
+				}
+			],
+			"core:overlord": [
+				{
+					"id": "new-horizons:conqueror",
+					"nameTextId": "new-horizons.championClass.conqueror.name",
+					"descriptionTextId": "new-horizons.championClass.conqueror.description",
+					"icon": "NH_champion_conqueror",
+					"bonuses": {
+						"melee": {
+							"type": "PERCENTAGE_DAMAGE_BOOST",
+							"subtype": "damageTypeMelee",
+							"val": 25
+						}
+					}
+				},
+				{
+					"id": "new-horizons:taskmaster",
+					"nameTextId": "new-horizons.championClass.taskmaster.name",
+					"descriptionTextId": "new-horizons.championClass.taskmaster.description",
+					"icon": "NH_champion_taskmaster",
+					"bonuses": {
+						"damage": {
+							"type": "GENERAL_DAMAGE_PREMY",
+							"val": 10
+						},
+						"melee": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMelee",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE"
+						},
+						"ranged": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceRanged",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE"
+						},
+						"magic": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMagic",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE"
+						}
+					}
+				}
+			],
+			"core:warlock": [
+				{
+					"id": "new-horizons:sorcerer",
+					"nameTextId": "new-horizons.championClass.sorcerer.name",
+					"descriptionTextId": "new-horizons.championClass.sorcerer.description",
+					"icon": "NH_champion_sorcerer",
+					"bonuses": {
+						"damage": {
+							"type": "ELEMENTAL_SPELL_DAMAGE",
+							"val": 20
+						}
+					}
+				},
+				{
+					"id": "new-horizons:spellbreaker",
+					"nameTextId": "new-horizons.championClass.spellbreaker.name",
+					"descriptionTextId": "new-horizons.championClass.spellbreaker.description",
+					"icon": "NH_champion_spellbreaker",
+					"bonuses": {
+						"penetration": {
+							"type": "RESISTANCE_PENETRATION",
+							"subtype": "resistanceMagic",
+							"val": 2000
+						},
+						"damage": {
+							"type": "ELEMENTAL_SPELL_DAMAGE",
+							"val": 5
+						}
+					}
+				}
+			],
+			"core:barbarian": [
+				{
+					"id": "new-horizons:warlord",
+					"nameTextId": "new-horizons.championClass.warlord.name",
+					"descriptionTextId": "new-horizons.championClass.warlord.description",
+					"icon": "NH_champion_warlord",
+					"bonuses": {
+						"step": {
+							"type": "KILL_DAMAGE",
+							"val": 5,
+							"addInfo": 25
+						}
+					}
+				},
+				{
+					"id": "new-horizons:khan",
+					"nameTextId": "new-horizons.championClass.khan.name",
+					"descriptionTextId": "new-horizons.championClass.khan.description",
+					"icon": "NH_champion_khan",
+					"bonuses": {
+						"morale": {
+							"type": "MORALE",
+							"val": 4
+						}
+					}
+				}
+			],
+			"core:battlemage": [
+				{
+					"id": "new-horizons:spiritwalker",
+					"nameTextId": "new-horizons.championClass.spiritwalker.name",
+					"descriptionTextId": "new-horizons.championClass.spiritwalker.description",
+					"icon": "NH_champion_spiritwalker",
+					"bonuses": {
+						"mana": {
+							"type": "SPELL_COST_PERCENTAGE",
+							"val": -30
+						}
+					}
+				},
+				{
+					"id": "new-horizons:warsinger",
+					"nameTextId": "new-horizons.championClass.warsinger.name",
+					"descriptionTextId": "new-horizons.championClass.warsinger.description",
+					"icon": "NH_champion_warsinger",
+					"bonuses": {
+						"damage": {
+							"type": "CAST_ROUND_DAMAGE",
+							"val": 15
+						}
+					}
+				}
+			],
+			"core:beastmaster": [
+				{
+					"id": "new-horizons:ironhide",
+					"nameTextId": "new-horizons.championClass.ironhide.name",
+					"descriptionTextId": "new-horizons.championClass.ironhide.description",
+					"icon": "NH_champion_ironhide",
+					"bonuses": {
+						"melee": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceMelee",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE"
+						},
+						"ranged": {
+							"type": "RESISTANCE",
+							"subtype": "resistanceRanged",
+							"val": 1000,
+							"valueType": "ADDITIVE_VALUE"
+						}
+					}
+				},
+				{
+					"id": "new-horizons:scalelord",
+					"nameTextId": "new-horizons.championClass.scalelord.name",
+					"descriptionTextId": "new-horizons.championClass.scalelord.description",
+					"icon": "NH_champion_scalelord",
+					"bonuses": {
+						"chance": {
+							"type": "ABILITY_CHANCE_PERCENT",
+							"val": 20
+						}
+					}
+				}
+			],
+			"core:witch": [
+				{
+					"id": "new-horizons:fenwalker",
+					"nameTextId": "new-horizons.championClass.fenwalker.name",
+					"descriptionTextId": "new-horizons.championClass.fenwalker.description",
+					"icon": "NH_champion_fenwalker",
+					"bonuses": {
+						"health": {
+							"type": "WOUNDED_STACKS_MENDING",
+							"val": 3,
+							"addInfo": 3
+						}
+					}
+				},
+				{
+					"id": "new-horizons:hexweaver",
+					"nameTextId": "new-horizons.championClass.hexweaver.name",
+					"descriptionTextId": "new-horizons.championClass.hexweaver.description",
+					"icon": "NH_champion_hexweaver",
+					"bonuses": {
+						"effect": {
+							"type": "SPELL_EFFECTIVENESS",
+							"subtype": "spellsHarmful",
+							"val": 20
+						}
+					}
+				}
+			],
+			"core:planeswalker": [
+				{
+					"id": "new-horizons:riftwalker",
+					"nameTextId": "new-horizons.championClass.riftwalker.name",
+					"descriptionTextId": "new-horizons.championClass.riftwalker.description",
+					"icon": "NH_champion_riftwalker",
+					"bonuses": {
+						"speed": {
+							"type": "STACKS_SPEED",
+							"val": 2,
+							"limiters": [
+								{
+									"type": "HAS_ANOTHER_BONUS_LIMITER",
+									"bonusType": "BATTLE_MOMENT",
+									"bonusSubtype": "momentFirstRound"
+								}
+							]
+						},
+						"initiative": {
+							"type": "STACKS_INITIATIVE_FLAT",
+							"val": 2,
+							"limiters": [
+								{
+									"type": "HAS_ANOTHER_BONUS_LIMITER",
+									"bonusType": "BATTLE_MOMENT",
+									"bonusSubtype": "momentFirstRound"
+								}
+							]
+						}
+					}
+				},
+				{
+					"id": "new-horizons:elementalLord",
+					"nameTextId": "new-horizons.championClass.elementalLord.name",
+					"descriptionTextId": "new-horizons.championClass.elementalLord.description",
+					"icon": "NH_champion_elementalLord",
+					"bonuses": {
+						"damage": {
+							"type": "GENERAL_DAMAGE_PREMY",
+							"val": 20,
+							"limiters": [
+								"anyOf",
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:airElemental",
+									"includeUpgrades": true
+								},
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:waterElemental",
+									"includeUpgrades": true
+								},
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:fireElemental",
+									"includeUpgrades": true
+								},
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:earthElemental",
+									"includeUpgrades": true
+								},
+								{
+									"type": "CREATURE_TYPE_LIMITER",
+									"creature": "core:psychicElemental",
+									"includeUpgrades": true
+								}
+							]
+						}
+					}
+				}
+			],
+			"core:elementalist": [
+				{
+					"id": "new-horizons:primalist",
+					"nameTextId": "new-horizons.championClass.primalist.name",
+					"descriptionTextId": "new-horizons.championClass.primalist.description",
+					"icon": "NH_champion_primalist",
+					"bonuses": {
+						"damage": {
+							"type": "SPELL_OPENS_WOUNDS",
+							"val": 20
+						}
+					}
+				},
+				{
+					"id": "new-horizons:summoner",
+					"nameTextId": "new-horizons.championClass.summoner.name",
+					"descriptionTextId": "new-horizons.championClass.summoner.description",
+					"icon": "NH_champion_summoner",
+					"bonuses": {
+						"health": {
+							"type": "SUMMONED_CREATURE_HEALTH",
+							"val": 30
+						}
+					}
+				}
+			]
 		}
 	}
 }

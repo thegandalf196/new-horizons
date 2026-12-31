@@ -91,7 +91,7 @@ TEST(ConfluxSpecialtyUiPresentation, ArtworkCreaturePrimarySpellSkillAndPrototyp
 	EXPECT_EQ(ui.frame(), 41u);
 }
 
-TEST(ConfluxSpecialtyUiPresentation, BattleTestedUsesSpellPowerAndHistoricalFocusUsesTheSpellIcon)
+TEST(ConfluxSpecialtyUiPresentation, RisingPowerUsesSpellPowerAndHistoricalFocusUsesTheSpellIcon)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
@@ -99,7 +99,7 @@ TEST(ConfluxSpecialtyUiPresentation, BattleTestedUsesSpellPowerAndHistoricalFocu
 	const auto * hero = HeroTypeID(HeroTypeID::decode("core:brissa")).toHeroType();
 	ASSERT_TRUE(hero);
 	const auto current = newHorizonsHeroes::resolveSpecialtyPresentation(*hero, rules, magic, std::nullopt);
-	EXPECT_EQ(current.name, "Battle-Tested");
+	EXPECT_EQ(current.name, "Rising Power");
 	EXPECT_EQ(current.primarySkill, PrimarySkill::SPELL_POWER);
 	const auto currentUi = heroSpecialtyPresentation(*hero, current);
 	EXPECT_EQ(currentUi.animation().getOriginalName(), "PSKIL42");

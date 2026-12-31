@@ -8,8 +8,8 @@
  */
 #include "StdInc.h"
 #include "../../PerkTestSetup.h"
-#include "HeroCommandFixture.h"
 #include "HistoricalOrderFixture.h"
+#include "HeroCommandFixture.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 
 #include "../../../lib/GameConstants.h"
@@ -30,7 +30,6 @@ namespace
 constexpr auto commandSkill = "new-horizons:command";
 constexpr auto basicCommandPerk = "new-horizons:command.aggressiveCommander";
 constexpr auto commandingPresencePerk = "new-horizons:command.commandingPresence";
-constexpr auto combinedArmsPerk = "new-horizons:command.combinedArms";
 
 class MultipleOrdersEnvironment final : public Environment
 {
@@ -59,8 +58,7 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		if(pairedOrders)
 		{
-			const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
+			historicalOrderTest::install(*loaded);
 		}
 		else
 			loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
@@ -235,81 +233,57 @@ TEST_F(NewHorizonsMultipleOrdersTest, ExistingOrderAllowanceEnablesADistinctSeco
 	const auto before = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound());
 	ASSERT_EQ(before.heroActions, 1u);
 	ASSERT_EQ(before.orderActions, 1u);
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	const auto afterFirst = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound());
 	EXPECT_EQ(afterFirst.heroActions, 1u);
 	EXPECT_EQ(afterFirst.orderActions, 0u);
 
-	EXPECT_FALSE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE))
+	EXPECT_FALSE(issue(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK))
 		<< "The still-unspent flexible Hero allowance cannot reissue an already active Order";
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound()), afterFirst);
 	EXPECT_EQ(battle()->battleGetHeroOrderStates(BattleSide::ATTACKER).size(), 1u);
 
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE));
+	ASSERT_TRUE(issueTargeted(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemy));
 	const auto orders = battle()->battleGetHeroOrderStates(BattleSide::ATTACKER);
-	ASSERT_EQ(orders.size(), 2u);
-	EXPECT_EQ(orders[0].command, HeroCommand::CHARGE);
-	EXPECT_EQ(orders[1].command, HeroCommand::HOLD_THE_LINE);
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::HOLD_THE_LINE);
-	EXPECT_EQ(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE), orders[0]);
-	EXPECT_EQ(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE), orders[1]);
+	ASSERT_EQ(orders.size(), 2u) << "An Order leaves the stance in force";
+	EXPECT_EQ(orders[0].command, HeroCommand::PRESS_THE_ATTACK);
+	EXPECT_EQ(orders[1].command, HeroCommand::FOCUS_FIRE);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::FOCUS_FIRE);
+	EXPECT_EQ(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK), orders[0]);
+	EXPECT_EQ(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE), orders[1]);
 	const auto afterSecond = battle()->getHeroActionAllowances(BattleSide::ATTACKER).remainingCounts(battle()->getRound());
 	EXPECT_EQ(afterSecond.heroActions, 0u);
 	EXPECT_EQ(afterSecond.orderActions, 0u);
 }
 
 
-TEST_F(NewHorizonsMultipleOrdersTest, OffenseAddsAndTheDefensesAddAsResistance)
+TEST_F(NewHorizonsMultipleOrdersTest, AStanceAndAnOrderAddTheirDamage)
 {
-	ASSERT_NO_FATAL_FAILURE(startPairedGame(true));
-	selectAdvancedCommandPerk(attackerSideHero, combinedArmsPerk);
+	ASSERT_NO_FATAL_FAILURE(startPairedGame());
 	startBattle();
 	clearStartingUnits();
 	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
+	// The same creature: a difference of Attack and Defense would add to the same bonus.
+	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(71), 100);
 	ASSERT_NE(defender, nullptr);
 	beginWith(attacker);
 	const BattleAttackInfo attackInfo(attacker, defender, 0, false);
-	const auto base = battle()->calculateDmgRange(attackInfo);
-	ASSERT_GT(base.damageBeforeDefense.max, 0);
+	const auto base = battle()->calculateDmgRange(attackInfo).damageBeforeDefense.max;
+	ASSERT_GT(base, 0);
 
 	ASSERT_NO_FATAL_FAILURE(grantOrderAllowance(BattleSide::ATTACKER));
 	ASSERT_TRUE(issueTargeted(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, defender));
 	const auto focusOnly = battle()->calculateDmgRange(attackInfo);
-	ASSERT_TRUE(std::ranges::find(focusOnly.attackerOrderCauses, HeroCommand::FOCUS_FIRE)
-		!= focusOnly.attackerOrderCauses.end());
-	EXPECT_GT(focusOnly.damageBeforeDefense.max, base.damageBeforeDefense.max);
-	ASSERT_TRUE(issueTargeted(BattleSide::ATTACKER, HeroCommand::FLANK, defender));
-	const auto bothOffense = battle()->calculateDmgRange(attackInfo);
-	EXPECT_TRUE(std::ranges::find(bothOffense.attackerOrderCauses, HeroCommand::FOCUS_FIRE)
-		!= bothOffense.attackerOrderCauses.end());
-	EXPECT_TRUE(std::ranges::find(bothOffense.attackerOrderCauses, HeroCommand::FLANK)
-		!= bothOffense.attackerOrderCauses.end());
-	EXPECT_GT(bothOffense.damageBeforeDefense.max, focusOnly.damageBeforeDefense.max)
-		<< "Distinct offensive Orders contribute additively rather than replacing the first snapshot";
-
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeDefend(attacker)));
-	ASSERT_NE(battle()->battleActiveUnit(), nullptr);
-	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(1));
-	ASSERT_NO_FATAL_FAILURE(grantOrderAllowance(BattleSide::DEFENDER));
-	ASSERT_TRUE(issue(BattleSide::DEFENDER, HeroCommand::RIPOSTE));
-	const auto riposteOnly = battle()->calculateDmgRange(attackInfo);
-	ASSERT_TRUE(std::ranges::find(riposteOnly.defenderOrderCauses, HeroCommand::RIPOSTE)
-		!= riposteOnly.defenderOrderCauses.end());
-	ASSERT_TRUE(issue(BattleSide::DEFENDER, HeroCommand::HOLD_THE_LINE));
-	const auto bothDefense = battle()->calculateDmgRange(attackInfo);
-	EXPECT_TRUE(std::ranges::find(bothDefense.defenderOrderCauses, HeroCommand::RIPOSTE)
-		!= bothDefense.defenderOrderCauses.end());
-	EXPECT_TRUE(std::ranges::find(bothDefense.defenderOrderCauses, HeroCommand::HOLD_THE_LINE)
-		!= bothDefense.defenderOrderCauses.end());
-	EXPECT_EQ(bothDefense.damageBeforeDefense.min, bothOffense.damageBeforeDefense.min);
-	EXPECT_EQ(bothDefense.damageBeforeDefense.max, bothOffense.damageBeforeDefense.max);
-	EXPECT_LT(bothDefense.damage.max, riposteOnly.damage.max);
-	const double defense = defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
-	const double resistance = std::min(10.0, 5 + 0.1 * defense) + std::min(15.0, 10 + 0.2 * defense);
-	EXPECT_NEAR(bothDefense.damage.max, bothOffense.damage.max * (100 - resistance) / 100, 2.0)
-		<< "Riposte and Hold the Line! add as Melee Resistance";
+	EXPECT_THAT(focusOnly.attackerOrderCauses, ::testing::ElementsAre(HeroCommand::FOCUS_FIRE));
+	EXPECT_GT(focusOnly.damageBeforeDefense.max, base);
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
+	const auto both = battle()->calculateDmgRange(attackInfo);
+	EXPECT_THAT(both.attackerOrderCauses,
+		::testing::UnorderedElementsAre(HeroCommand::FOCUS_FIRE, HeroCommand::PRESS_THE_ATTACK));
+	const auto values = battle()->battleGetCommandValues(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
+	ASSERT_TRUE(values);
+	EXPECT_NEAR(both.damageBeforeDefense.max - focusOnly.damageBeforeDefense.max, base * values->percent / 100.0, 2.0)
+		<< "Both add to the same bonus instead of one replacing the other";
 }
 
 TEST_F(NewHorizonsMultipleOrdersTest, CurrentSavePreservesTheCollection)
@@ -318,27 +292,28 @@ TEST_F(NewHorizonsMultipleOrdersTest, CurrentSavePreservesTheCollection)
 	startBattle();
 	clearStartingUnits();
 	auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(70), 100);
-	addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
+	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(71), 100);
 	beginWith(friendly);
 	ASSERT_NO_FATAL_FAILURE(grantOrderAllowance(BattleSide::ATTACKER));
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE));
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE));
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
+	ASSERT_TRUE(issueTargeted(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemy));
 	const auto original = battle()->battleGetHeroOrderStates(BattleSide::ATTACKER);
 	ASSERT_EQ(original.size(), 2u);
 
 	const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
 	ASSERT_NE(restored, nullptr);
 	EXPECT_EQ(restored->battleGetHeroOrderStates(BattleSide::ATTACKER), original);
-	EXPECT_EQ(restored->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::HOLD_THE_LINE);
+	EXPECT_EQ(restored->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::FOCUS_FIRE);
+	EXPECT_EQ(restored->battleGetStance(BattleSide::ATTACKER), HeroCommand::PRESS_THE_ATTACK);
 }
 
 TEST(NewHorizonsMultipleOrdersLegacyMigrationTest, OlderSingletonProjectionLoadsIntoTheCollection)
 {
 	HeroOrderState charge;
-	charge.command = HeroCommand::CHARGE;
+	charge.command = HeroCommand::PRESS_THE_ATTACK;
 	charge.issuedRound = 1;
 	SideInBattle original(nullptr);
-	original.activeOrder = HeroCommand::CHARGE;
+	original.activeOrder = HeroCommand::PRESS_THE_ATTACK;
 	original.upsertOrder(charge);
 
 	CMemorySerializer older;
@@ -352,7 +327,7 @@ TEST(NewHorizonsMultipleOrdersLegacyMigrationTest, OlderSingletonProjectionLoads
 	EXPECT_EQ(restored.lastOrder(), charge);
 }
 
-TEST_F(NewHorizonsMultipleOrdersTest, PresencePersistsAcrossIndependentOrderExpiryAndRejectsInvalidPackets)
+TEST_F(NewHorizonsMultipleOrdersTest, PresenceHoldsUnderAStanceAndAnOrderAndInvalidPacketsAreRejected)
 {
 	ASSERT_NO_FATAL_FAILURE(startPairedGame());
 	selectAdvancedCommandPerk(attackerSideHero, commandingPresencePerk);
@@ -366,11 +341,11 @@ TEST_F(NewHorizonsMultipleOrdersTest, PresencePersistsAcrossIndependentOrderExpi
 	ASSERT_EQ(battle()->battleGetMorale(held), expectedNegativeMorale());
 
 	ASSERT_NO_FATAL_FAILURE(grantOrderAllowance(BattleSide::ATTACKER));
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	ASSERT_TRUE(issueTargeted(BattleSide::ATTACKER, HeroCommand::FEINT, held));
 	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE));
 	auto orders = battle()->battleGetHeroOrderStates(BattleSide::ATTACKER);
 	ASSERT_EQ(orders.size(), 2u);
-	ASSERT_EQ(orders[0].command, HeroCommand::CHARGE);
+	ASSERT_EQ(orders[0].command, HeroCommand::FEINT);
 	ASSERT_EQ(orders[1].command, HeroCommand::HOLD_THE_LINE);
 	EXPECT_EQ(battle()->battleGetMorale(held), 0);
 
@@ -378,7 +353,7 @@ TEST_F(NewHorizonsMultipleOrdersTest, PresencePersistsAcrossIndependentOrderExpi
 	const auto activeOrderBeforeInvalidUpdates = battle()->battleGetActiveOrder(BattleSide::ATTACKER);
 	auto droppedSibling = orderStatePacket(BattleSide::ATTACKER, {orders.back()});
 	EXPECT_THROW(gameHandler->sendAndApply(droppedSibling), std::runtime_error)
-		<< "A same-command update may not silently remove the issued Charge sibling";
+		<< "A same-command update may not silently remove the issued Feint sibling";
 	EXPECT_EQ(battle()->battleGetHeroOrderStates(BattleSide::ATTACKER), orders);
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowancesBeforeInvalidUpdates);
 	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), activeOrderBeforeInvalidUpdates);
@@ -396,19 +371,4 @@ TEST_F(NewHorizonsMultipleOrdersTest, PresencePersistsAcrossIndependentOrderExpi
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), allowancesBeforeInvalidUpdates);
 	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), activeOrderBeforeInvalidUpdates);
 	EXPECT_EQ(battle()->battleGetMorale(held), 0);
-
-	ASSERT_TRUE(battle()->consumeHeroOrderUnit(BattleSide::ATTACKER, held->unitId()));
-	EXPECT_EQ(battle()->battleGetMorale(held), 0)
-		<< "Hold independently keeps Commanding Presence after this stack spends Charge";
-	BattleStackMoved moved;
-	moved.battleID = BattleID(0);
-	moved.stack = held->unitId();
-	moved.tilesToMove.insert(BattleHex(72));
-	gameHandler->sendAndApply(moved);
-	const auto finalOrders = battle()->battleGetHeroOrderStates(BattleSide::ATTACKER);
-	ASSERT_EQ(finalOrders.size(), 2u);
-	EXPECT_TRUE(finalOrders[0].containsConsumed(held->unitId()));
-	EXPECT_TRUE(finalOrders[1].containsHoldBroken(held->unitId()));
-	EXPECT_EQ(battle()->battleGetMorale(held), expectedNegativeMorale())
-		<< "After both independent benefits end, the negative Morale is visible again";
 }

@@ -164,14 +164,15 @@ class BattleActionProcessor : boost::noncopyable
 		int preemptiveDamagePercent = 0;
 		bool cleaveFollowup = false;
 		int cleaveDamagePercent = 0;
-		bool protectIntercepted = false;
 		BattleSide perfectMomentSide = BattleSide::NONE;
 		bool * manaLeechSequenceSpent = nullptr;
 		bool * equipmentPoisonSpent = nullptr;
 		std::optional<newHorizonsAerialSupremacy::Excursion> aerialExcursion;
 		int dreadCavalryDamagePercent = 100;
+		int enchantedDamagePercent = 0; ///< every blow of an enchanted attack; answers leave it at zero
 		int defenderVoluntaryTravelDistance = 0; // Matching ordinary retaliation only.
 		int64_t * hostileCreatureKills = nullptr; // Action-local normal-sequence receipt, never passed to Barrage.
+		bool * struck = nullptr; // Set once the blow is struck; a blow lost to a pre-emptive strike leaves it alone.
 		bool heroVolley = false; // Orrin's Volley Command shot: never provokes Counterfire.
 		BattleHex rangedChainOrigin = BattleHex::INVALID;
 		std::optional<AttackBaseDamageRoll> * sharedBaseRoll = nullptr;
@@ -281,7 +282,7 @@ class BattleActionProcessor : boost::noncopyable
 	DamageEstimation applyBattleEffects(const CBattleInfoCallback & battle, BattleAttack & bat,
 		std::shared_ptr<battle::CUnitState> attackerState, CombatEventPayload & payload,
 		const battle::Unit * def, const AttackDescriptor & attack, bool secondary, bool bracePreemptive,
-		int preemptiveDamagePercent, int cleaveDamagePercent, bool protectIntercepted,
+		int preemptiveDamagePercent, int cleaveDamagePercent,
 		int relentlessAssaultDamagePercent, int archeryRangedDamageMultiplierPercent,
 		bool retaliation, std::array<bool, 2> & lastStandUsedThisAttack, int dreadCavalryDamagePercent,
 		battleConsecratedArms::AttackContext & consecrated) const;

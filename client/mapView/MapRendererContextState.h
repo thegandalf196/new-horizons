@@ -9,8 +9,9 @@
  */
 #pragma once
 
+#include "MapObjectLists.h"
+
 #include "../../lib/GameConstants.h"
-#include "../../lib/mapping/MapTilesStorage.h"
 #include "../../lib/int3.h"
 
 #include <boost/container/small_vector.hpp>
@@ -47,6 +48,16 @@ enum class EWorldViewIcon
 	ICONS_TOTAL = 19 * 9 // 8 players + neutral set at the end
 };
 
+/// From NH_weeklyWorldView, which follows VwSymbol in the numbering of overlay images. Same order of owners.
+enum class EWeeklyWorldViewIcon
+{
+	WINDMILL = 0,
+	WATER_WHEEL = 1,
+	MYSTICAL_GARDEN = 2,
+
+	ICONS_PER_PLAYER = 3
+};
+
 struct MapRendererContextState
 {
 public:
@@ -56,10 +67,24 @@ public:
 	using MapObjectsList = std::vector<MapObject>;
 	using ObjectTilesList = boost::container::small_vector<int3, 16>;
 
-	MapTilesStorage<MapObjectsList> objects;
+	MapObjectLists<MapObjectsList> objects;
 	std::map<ObjectInstanceID, ObjectTilesList> usedTiles;
+	/// What was added, and where it stood. Only to compare: the object may be gone.
+	std::map<ObjectInstanceID, std::pair<const CGObjectInstance *, int3>> shown;
 
 	void addObject(const CGObjectInstance * object);
 	void addMovingObject(const CGObjectInstance * object, const int3 & tileFrom, const int3 & tileDest);
-	void removeObject(const CGObjectInstance * object);
+	/// Show where a rival hero was last seen. Any later news of the hero ends it.
+	void addGhost(std::shared_ptr<const CGObjectInstance> ghost);
+	bool isGhost(ObjectInstanceID id) const { return ghosts.contains(id); }
+	void removeObject(ObjectInstanceID object);
+	/// The object as the player knows it. One that the player no longer knows of is still found while its animation ends.
+	const CGObjectInstance * find(ObjectInstanceID id) const;
+	bool isShown(const CGObjectInstance & object) const;
+
+private:
+	void place(const CGObjectInstance & object);
+	bool isBelow(ObjectInstanceID left, ObjectInstanceID right) const;
+
+	std::map<ObjectInstanceID, std::shared_ptr<const CGObjectInstance>> ghosts;
 };

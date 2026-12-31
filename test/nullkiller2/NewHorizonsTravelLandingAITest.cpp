@@ -132,12 +132,13 @@ public:
 	int endTurns = 0;
 	std::function<void(const MoveHero &)> beforeMove;
 	std::function<void()> beforeEndTurn;
+	std::function<void()> afterEndTurn; // Other threads can send meanwhile.
 	std::optional<BattleAction> makeSurrenderRetreatDecision(PlayerColor,
 		const BattleID &, const BattleStateInfoForRetreat &) override { return std::nullopt; }
 	int sendRequest(const CPackForServer & request, PlayerColor player, bool waits) override
 	{
 		EXPECT_TRUE(waits);
-		std::lock_guard serialized(transport);
+		std::unique_lock serialized(transport);
 		if(const auto * move = dynamic_cast<const MoveHero *>(&request))
 		{
 			moves.push_back(*move);
@@ -160,11 +161,15 @@ public:
 			throw std::runtime_error("Landing fixture submitted an unsupported request");
 		auto incoming = CMemorySerializer::deepCopy(request);
 		incoming->player = player;
-		incoming->requestID = ++sequence;
+		const int id = ++sequence;
+		incoming->requestID = id;
 		if(gateway)
-			gateway->requestSent(incoming.get(), sequence);
+			gateway->requestSent(incoming.get(), id);
 		handler.handleReceivedPack(GameConnectionID::FIRST_CONNECTION, *incoming);
-		return sequence;
+		serialized.unlock();
+		if(afterEndTurn && dynamic_cast<const EndTurn *>(&request))
+			afterEndTurn();
+		return id;
 	}
 };
 
@@ -437,7 +442,7 @@ TEST_F(NewHorizonsTravelLandingAITest, PaidFlyRecoversAroundProtectedCornerThenR
 	ASSERT_TRUE(newHorizonsProtectedMobility::enabled(hero->getMagicRules()));
 	const auto fly = SpellID(SpellID::FLY);
 	const auto cost = hero->getSpellCost(fly.toSpell());
-	ASSERT_EQ(cost, 60);
+	ASSERT_EQ(cost, 30);
 	setTestSpellPointTotal(hero, 200);
 	ASSERT_FALSE(hero->getTurnInfo(0)->hasFlyingMovement());
 	ASSERT_FALSE(hero->hasNewHorizonsAdventureSpellCastToday());
@@ -721,6 +726,36 @@ TEST_F(NewHorizonsTravelLandingAITest, DialogDeliveredAfterTurnDecisionIsAnswere
 		const auto dialog = std::make_shared<CGenericQuery>(handler.get(), PLAYER, [](std::optional<int32_t>) {});
 		handler->queries->addQuery(dialog);
 		gateway->showBlockingDialog("", {}, dialog->queryID, 0, false, false, false);
+	};
+	endTurn();
+	EXPECT_EQ(client->endTurns, 2);
+	EXPECT_EQ(client->answers.size(), 1u);
+	EXPECT_EQ(handler->queries->topQuery(PLAYER), nullptr);
+	EXPECT_EQ(gateway->status.getQueriesCount(), 0);
+	EXPECT_FALSE(gateway->status.haveTurn());
+	EXPECT_FALSE(handler->turnOrder->isPlayerMakingTurn(PLAYER));
+	EXPECT_EQ(server->acknowledgements, (std::vector<bool>{false, true, true}));
+}
+
+TEST_F(NewHorizonsTravelLandingAITest, DialogAnsweredBeforeTheRefusalIsReadStillRetriesEndTurn)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	client->gateway = gateway.get();
+	client->beforeEndTurn = [&]()
+	{
+		if(client->endTurns != 1)
+			return;
+		// A question that opens after the AI decided to end its turn: the authority reads EndTurn second.
+		const auto dialog = std::make_shared<CGenericQuery>(handler.get(), PLAYER, [](std::optional<int32_t>) {});
+		handler->queries->addQuery(dialog);
+		gateway->showBlockingDialog("", {}, dialog->queryID, 0, false, false, false);
+	};
+	client->afterEndTurn = [&]()
+	{
+		// The refusal is on its way back while the other thread's answer is accepted.
+		for(int i = 0; i < 500 && gateway->status.getQueriesCount(); ++i)
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+		EXPECT_EQ(gateway->status.getQueriesCount(), 0);
 	};
 	endTurn();
 	EXPECT_EQ(client->endTurns, 2);

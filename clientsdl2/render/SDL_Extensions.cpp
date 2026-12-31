@@ -18,6 +18,7 @@
 #include "IScreenHandler.h"
 #include "render/Colors.h"
 #include "render/OutlineMask.h"
+#include "render/RememberedLandTone.h"
 #include "CMT.h"
 #include "xBRZ/xbrz.h"
 
@@ -364,6 +365,8 @@ int CSDL_Ext::blit8bppAlphaTo24bppT(const SDL_Surface * src, const Rect & srcRec
 			const SDL_Color *colors = src->format->palette->colors;
 			uint8_t *colory = (uint8_t*)src->pixels + srcy*src->pitch + srcx;
 			uint8_t *py = (uint8_t*)dst->pixels + dstRect->y*dst->pitch + dstRect->x*bpp;
+			// the fourth byte says something only in formats that have an alpha channel
+			const bool mayBeTransparent = bpp == 4 && dst->format->Amask != 0;
 
 			for(int y=0; y<h; ++y, colory+=src->pitch, py+=dst->pitch)
 			{
@@ -373,10 +376,12 @@ int CSDL_Ext::blit8bppAlphaTo24bppT(const SDL_Surface * src, const Rect & srcRec
 				for(int x = 0; x < w; ++x)
 				{
 					const SDL_Color &tbc = colors[*color++]; //color to blit
-					if constexpr (useAlpha)
-						ColorPutter<bpp>::PutColorAlphaSwitch(p, tbc.r, tbc.g, tbc.b, int(alpha) * tbc.a / 255 );
+					const uint8_t opacity = useAlpha ? int(alpha) * tbc.a / 255 : tbc.a;
+
+					if(mayBeTransparent && opacity != SDL_ALPHA_OPAQUE && opacity != SDL_ALPHA_TRANSPARENT && ColorPutter<bpp>::GetAlpha(p) != SDL_ALPHA_OPAQUE)
+						ColorPutter<bpp>::PutColorOnTransparent(p, tbc.r, tbc.g, tbc.b, opacity);
 					else
-						ColorPutter<bpp>::PutColorAlphaSwitch(p, tbc.r, tbc.g, tbc.b, tbc.a);
+						ColorPutter<bpp>::PutColorAlphaSwitch(p, tbc.r, tbc.g, tbc.b, opacity);
 
 					p += bpp;
 				}
@@ -643,6 +648,32 @@ void CSDL_Ext::convertToGrayscale(SDL_Surface * surf, const Rect & rect )
 		g = gray;
 		b = gray;
 	});
+}
+
+void CSDL_Ext::applyRememberedLandTone(SDL_Surface * surf, const Rect & rect, const SDL_Surface * mask, const Point & maskOrigin)
+{
+	// A single map tile at a time: too little work to be worth spreading over threads.
+	const Point size(std::min({rect.w, surf->w - rect.x, mask->w - maskOrigin.x}), std::min({rect.h, surf->h - rect.y, mask->h - maskOrigin.y}));
+	assert(surf->format->BytesPerPixel == 4 && mask->format->BytesPerPixel == 4);
+
+	for(int y = 0; y < size.y; ++y)
+	{
+		uint8_t * pixel = getPxPtr(surf, rect.x, rect.y + y);
+		const uint8_t * strength = static_cast<const uint8_t *>(mask->pixels) + (maskOrigin.y + y) * mask->pitch + maskOrigin.x * 4;
+
+		for(int x = 0; x < size.x; ++x, pixel += 4, strength += 4)
+		{
+			const int alpha = Channels::px<4>::a.get(strength);
+			if(alpha == 0)
+				continue;
+			const ColorRGBA color(Channels::px<4>::r.get(pixel), Channels::px<4>::g.get(pixel), Channels::px<4>::b.get(pixel));
+			// Most tiles have the full tone everywhere, which needs no blending.
+			const ColorRGBA toned = alpha == 255 ? rememberedLandTone::apply(color) : rememberedLandTone::apply(color, alpha);
+			Channels::px<4>::r.set(pixel, toned.r);
+			Channels::px<4>::g.set(pixel, toned.g);
+			Channels::px<4>::b.set(pixel, toned.b);
+		}
+	}
 }
 
 void CSDL_Ext::convertToH2Scheme(SDL_Surface * surf, const Rect & rect )

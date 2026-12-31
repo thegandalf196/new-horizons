@@ -30,9 +30,10 @@ AttackForecast forecast(const CPlayerBattleCallback & battle, BattleAttackInfo h
 		if(!movedShooter->isBallista())
 			strikes = 1;
 	}
-	const auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender, hit.defenderPos)
+	auto described = hit.shooting ? engagement::rangedEngagement(battle, *hit.attacker, *hit.defender, hit.defenderPos)
 		: engagement::meleeEngagement(battle, *hit.attacker, *hit.defender,
 			{hit.attackerPos, hit.chargeDistance, hit.voluntaryFlightDistance, hit.defenderPos});
+	engagement::enchant(described, hit.enchantedDamagePercent);
 	// Its middle walk also prices an attack whose forecast the player is not shown (too many
 	// outcomes, the after-hit roll cap, a unit rising again): it is nearer the server than the
 	// one-blow estimate, and counting a forecast's outcomes on every AI call costs too much.

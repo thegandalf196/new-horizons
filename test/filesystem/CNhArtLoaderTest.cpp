@@ -7,16 +7,27 @@
 
 #include "../../lib/filesystem/CNhArtLoader.h"
 #include "../../lib/filesystem/NhArtSha256.h"
-#include "../../lib/filesystem/NhArtCache.h"
+#include "../../lib/ExceptionsCommon.h"
 #include "../../lib/filesystem/NhArtNativePath.h"
+#include "../../lib/filesystem/NhArtObsoleteCache.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/filesystem/CInputStream.h"
 #include "../../lib/texts/TextOperations.h"
 
 #include <array>
+#include <cstdlib>
 #include <fstream>
+#include <functional>
 #include <future>
 #include <limits>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 namespace test
 {
@@ -50,7 +61,7 @@ void appendLE(Bytes & bytes, ui64 value, size_t width)
 	putLE(bytes, at, value, width);
 }
 
-Archive makeArchive(std::vector<Payload> payloads)
+Archive makeArchive(std::vector<Payload> payloads, const std::function<void(std::string &)> & editManifest = {})
 {
 	// Genuine synthetic self-contained manifest and record hashes. Original
 	// requested rows retain their record indices; metadata is appended last.
@@ -65,6 +76,8 @@ Archive makeArchive(std::vector<Payload> payloads)
 			+",\"sha256\":\""+nhart::hex(nhart::sha256(payloads[i].data))+"\"}";
 	}
 	metadata+="]}";
+	if(editManifest)
+		editManifest(metadata);
 	payloads.push_back({".nhart/manifest.json",Bytes(metadata.begin(),metadata.end())});
 	Archive archive;
 	archive.data.resize(32);
@@ -159,7 +172,7 @@ protected:
 	void reject(const Bytes & bytes)
 	{
 		const auto path = write(bytes);
-		EXPECT_THROW(CNhArtLoader("", path,cacheRoot()), std::runtime_error);
+		EXPECT_THROW(CNhArtLoader("", path), DataLoadingException);
 	}
 };
 
@@ -168,7 +181,7 @@ TEST_F(CNhArtLoaderTest, PngAndDefRemainExactBytesWithCaseAndTypeNamespaces)
 	const auto png = syntheticPng();
 	const auto def = syntheticDef();
 	const auto path = write(makeArchive({{"Art/Same.png", png}, {"Art/Same.def", def}}).data);
-	CNhArtLoader loader("Mount/", path,cacheRoot());
+	CNhArtLoader loader("Mount/", path);
 	EXPECT_EQ(loader.getMountPoint(), "Mount/");
 	const ResourcePath image("mount/art/same", EResType::IMAGE);
 	const ResourcePath animation("MOUNT/ART/SAME", EResType::ANIMATION);
@@ -186,7 +199,7 @@ TEST_F(CNhArtLoaderTest, PngAndDefRemainExactBytesWithCaseAndTypeNamespaces)
 
 TEST_F(CNhArtLoaderTest, ReadsSeeksAndSkipsStayWithinPayload)
 {
-	CNhArtLoader loader("", write(makeArchive({{"first.png", {1, 2, 3}}, {"second.png", {9, 8}}}).data),cacheRoot());
+	CNhArtLoader loader("", write(makeArchive({{"first.png", {1, 2, 3}}, {"second.png", {9, 8}}}).data));
 	auto stream = loader.load(ResourcePath("first.png"));
 	std::array<ui8, 8> buffer{};
 	EXPECT_EQ(stream->getSize(), 3);
@@ -212,7 +225,7 @@ TEST_F(CNhArtLoaderTest, ReadsSeeksAndSkipsStayWithinPayload)
 
 TEST_F(CNhArtLoaderTest, EmptyPayloadDoesNotExposeHeaderOrNeighbour)
 {
-	CNhArtLoader loader("", write(makeArchive({{"empty.png", {}}, {"next.png", {7}}}).data),cacheRoot());
+	CNhArtLoader loader("", write(makeArchive({{"empty.png", {}}, {"next.png", {7}}}).data));
 	auto stream = loader.load(ResourcePath("empty.png"));
 	ui8 sentinel = 99;
 	EXPECT_EQ(stream->getSize(), 0);
@@ -221,14 +234,14 @@ TEST_F(CNhArtLoaderTest, EmptyPayloadDoesNotExposeHeaderOrNeighbour)
 	EXPECT_EQ(stream->seek(8), 0);
 	EXPECT_EQ(stream->skip(8), 0);
 	EXPECT_EQ(stream->tell(), 0);
-	CNhArtLoader empty("", write(makeArchive({}).data),cacheRoot());
+	CNhArtLoader empty("", write(makeArchive({}).data));
 	EXPECT_TRUE(empty.getFilteredFiles([](const auto &) { return true; }).empty());
 }
 
 TEST_F(CNhArtLoaderTest, ConcurrentStreamsHaveIndependentPositions)
 {
 	const auto png = syntheticPng();
-	CNhArtLoader loader("", write(makeArchive({{"art.png", png}}).data),cacheRoot());
+	CNhArtLoader loader("", write(makeArchive({{"art.png", png}}).data));
 	auto parent = loader.load(ResourcePath("art.png"));
 	ASSERT_EQ(parent->seek(5), 5);
 	std::vector<std::future<Bytes>> reads;
@@ -250,7 +263,7 @@ TEST_F(CNhArtLoaderTest, ConcurrentStreamsHaveIndependentPositions)
 TEST_F(CNhArtLoaderTest, ManifestIsHiddenAndOrdinaryDotNamesAreResources)
 {
 	CNhArtLoader loader("", write(makeArchive({{".nhart/manifest.json", {'{', '}'}},
-		{"art/.selected.png", {1}}, {"art/caf\xc3\xa9.png", {2}}}).data),cacheRoot());
+		{"art/.selected.png", {1}}, {"art/caf\xc3\xa9.png", {2}}}).data));
 	EXPECT_FALSE(loader.existsResource(ResourcePath(".nhart/manifest.json")));
 	EXPECT_EQ(loader.getFilteredFiles([](const auto &) { return true; }).size(), 2u);
 	EXPECT_EQ(readAll(*loader.load(ResourcePath("art/.selected.png"))), (Bytes{1}));
@@ -335,7 +348,7 @@ TEST_F(CNhArtLoaderTest, RejectsPayloadHeaderIndexCrossingAndUnsignedOverflow)
 TEST_F(CNhArtLoaderTest, RejectsOverlappingNonemptyPayloadsButAllowsAdjacency)
 {
 	const auto valid = makeArchive({{"first.png", {1, 2}}, {"second.png", {3, 4}}});
-	EXPECT_NO_THROW(CNhArtLoader("", write(valid.data),cacheRoot()));
+	EXPECT_NO_THROW(CNhArtLoader("", write(valid.data)));
 	auto malformed = valid.data;
 	putLE(malformed, valid.records[1] + 8, 33, 8);
 	reject(malformed);
@@ -374,125 +387,143 @@ TEST_F(CNhArtLoaderTest, Sha256PublishedKnownVectorsAndChunkBoundary)
 	EXPECT_EQ(nhart::hex(nhart::sha256(stream,million.size())),digest(million));
 }
 
-TEST_F(CNhArtLoaderTest, PreparedBackingAndExplicitDirectBenchmarkHaveIdenticalBytes)
+TEST_F(CNhArtLoaderTest, FileChangesWhileInUseNeverChangeWhatIsRead)
 {
-	const auto payloads=makeArchive({{"art.png",syntheticPng()},{"art.def",syntheticDef()},{"empty.png",{}}});
-	const auto path=write(payloads.data);
-	CNhArtLoader cached("",path,cacheRoot());
-	CNhArtLoader direct("",path,cacheRoot(),CNhArtLoader::Backing::DirectArchiveForTests);
-	for(const auto & resource:cached.getFilteredFiles([](const auto &){return true;}))
-		EXPECT_EQ(readAll(*cached.load(resource)),readAll(*direct.load(resource)));
-	boost::filesystem::remove(path);
-	EXPECT_EQ(readAll(*cached.load(ResourcePath("art.png"))),syntheticPng());
+	const auto archive = makeArchive({{"art.png", syntheticPng()}, {"art.def", syntheticDef()}, {"empty.png", {}}});
+	const auto path = write(archive.data);
+	const CNhArtLoader loader("", path);
+	const auto openStream = loader.load(ResourcePath("art.png"));
+	const auto expectOriginal = [&]()
+	{
+		EXPECT_EQ(readAll(*openStream), syntheticPng());
+		EXPECT_EQ(readAll(*loader.load(ResourcePath("art.png"))), syntheticPng());
+		EXPECT_EQ(readAll(*loader.load(ResourcePath("art.def"))), syntheticDef());
+		EXPECT_NO_THROW(loader.getLastWriteTime(ResourcePath("art.png")));
+	};
+	std::ofstream(path.string(), std::ios::binary | std::ios::trunc) << std::string(archive.data.size(), 'x');
+	expectOriginal();
+	boost::filesystem::resize_file(path, 40);
+	expectOriginal();
+	EXPECT_THROW(CNhArtLoader("", path), DataLoadingException); // A new mount never mixes two packages.
+	ASSERT_TRUE(boost::filesystem::remove(path));
+	expectOriginal();
 }
 
-TEST_F(CNhArtLoaderTest, DeepCachePathPreparesReusesAndRejectsExtraOrCorruptPayloads)
-{
-	const auto archive=makeArchive({{"art.png",{1,2,3}}});
-	const auto path=write(archive.data);
-	auto deepRoot=cacheRoot();
-	while(deepRoot.native().size()<180)
-		deepRoot/="deep-cache-xxxxxxxxxxxxxxxx";
-	const auto version=deepRoot/"new-horizons-art"/"v1";
-	const auto preparedPath=version/nhart::hex(nhart::sha256(archive.data));
-	ASSERT_GT(preparedPath.native().size(),260u);
-	{
-		CNhArtLoader prepared("",path,deepRoot);
-		CNhArtLoader direct("",path,deepRoot,CNhArtLoader::Backing::DirectArchiveForTests);
-		EXPECT_EQ(readAll(*prepared.load(ResourcePath("art.png"))),readAll(*direct.load(ResourcePath("art.png"))));
-	}
-	{
-		CNhArtLoader reused("",path,deepRoot);
-		EXPECT_EQ(readAll(*reused.load(ResourcePath("art.png"))),(Bytes{1,2,3}));
-	}
-	// These paths exceed MAX_PATH, so the test also needs the extended Windows syntax.
-	const auto native=[](const boost::filesystem::path & item){ return nhart::detail::nativeCachePath(item.native()); };
-	const auto extra=preparedPath/"unexpected";
-	ASSERT_TRUE(std::filesystem::create_directory(native(extra)));
-	EXPECT_THROW(CNhArtLoader("",path,deepRoot),std::runtime_error);
-	ASSERT_TRUE(std::filesystem::remove(native(extra)));
-	const auto payload=preparedPath/nhart::cacheFileName(0);
-	std::filesystem::resize_file(native(payload),1);
-	EXPECT_THROW(CNhArtLoader("",path,deepRoot),std::runtime_error);
-	EXPECT_TRUE(std::filesystem::exists(native(payload)));
-	for(const auto & entry:std::filesystem::directory_iterator(native(version)))
-		EXPECT_EQ(entry.path().filename(),native(preparedPath).filename()); // No stale stage/lock or broad deletion after rejection.
-}
-
-TEST_F(CNhArtLoaderTest, InterruptedPreparationDoesNotBlockTheNextLaunch)
-{
-	// A killed first launch can leave a partial stage. Legacy markers can also
-	// be present while an older version uses the same profile.
-	const auto archive=makeArchive({{"art.png",{1,2,3}},{"other.png",{4}}});
-	const auto path=write(archive.data);
-	const auto identity=nhart::hex(nhart::sha256(archive.data));
-	const auto artRoot=cacheRoot()/"new-horizons-art";
-	const auto version=artRoot/"v1";
-	const auto stages=artRoot/"v1.staging";
-	ASSERT_TRUE(boost::filesystem::create_directories(version/(identity+".lock")));
-	ASSERT_TRUE(boost::filesystem::create_directory(stages));
-	for(const auto & owned:{cacheRoot(),artRoot,version,stages})
-		boost::filesystem::permissions(owned,boost::filesystem::owner_all);
-	const auto partial=stages/(identity+".stage-dead-0000-0000-0000");
-	ASSERT_TRUE(boost::filesystem::create_directory(partial));
-	std::ofstream((partial/nhart::cacheFileName(0)).string(),std::ios::binary).put(1);
-	const auto unexpected=stages/(identity+".stage-aaaa-0000-0000-0000");
-	ASSERT_TRUE(boost::filesystem::create_directory(unexpected));
-	std::ofstream((unexpected/"notes.txt").string()).put(1);
-	const auto unrelated=stages/"notes.stage-dead-0000-0000-0000";
-	const auto legacyStage=version/(identity+".stage-dead-0000-0000-0000");
-	for(const auto & kept:{unrelated,legacyStage})
-	{
-		ASSERT_TRUE(boost::filesystem::create_directory(kept));
-		std::ofstream((kept/nhart::cacheFileName(0)).string()).put(1);
-	}
-
-	CNhArtLoader loader("",path,cacheRoot());
-	EXPECT_EQ(readAll(*loader.load(ResourcePath("art.png"))),(Bytes{1,2,3}));
-	EXPECT_TRUE(boost::filesystem::exists(version/(identity+".lock")));
-	EXPECT_TRUE(boost::filesystem::exists(legacyStage/nhart::cacheFileName(0)));
-	EXPECT_TRUE(boost::filesystem::exists(unrelated/nhart::cacheFileName(0)));
-	EXPECT_FALSE(boost::filesystem::exists(partial));
-	EXPECT_TRUE(boost::filesystem::exists(unexpected/"notes.txt")); // Unrecognised content is never deleted.
-	EXPECT_TRUE(boost::filesystem::is_directory(version/identity));
-}
-
-TEST_F(CNhArtLoaderTest, BothMountScopesSharePreparedBackingWithoutCollapsingIdentities)
+TEST_F(CNhArtLoaderTest, BothMountScopesShareThePackWithoutCollapsingIdentities)
 {
 	const auto path=write(makeArchive({{"DATA/value.json",{1,2}}}).data);
-	CNhArtLoader builtin("",path,cacheRoot());
-	CNhArtLoader mod("MODS/NEW-HORIZONS/",path,cacheRoot());
+	CNhArtLoader builtin("",path);
+	CNhArtLoader mod("MODS/NEW-HORIZONS/",path);
 	EXPECT_TRUE(builtin.existsResource(ResourcePath("DATA/value.json")));
 	EXPECT_TRUE(mod.existsResource(ResourcePath("MODS/NEW-HORIZONS/DATA/value.json")));
 	EXPECT_FALSE(mod.existsResource(ResourcePath("DATA/value.json")));
 	EXPECT_EQ(readAll(*builtin.load(ResourcePath("DATA/value.json"))),readAll(*mod.load(ResourcePath("MODS/NEW-HORIZONS/DATA/value.json"))));
 }
 
-TEST_F(CNhArtLoaderTest, CacheReuseRevalidatesCorruptedPayloadBeforeUse)
+TEST_F(CNhArtLoaderTest, RejectsAnyDamagedPayloadManifestOrDigest)
 {
-	const auto archive=makeArchive({{"image.png",{1,2,3}}});const auto path=write(archive.data);
-	{CNhArtLoader first("",path,cacheRoot());}
-	const auto payload=cacheRoot()/"new-horizons-art"/"v1"/nhart::hex(nhart::sha256(archive.data))/nhart::cacheFileName(0);
-	std::ofstream corrupt(payload.string(),std::ios::binary|std::ios::trunc);corrupt.put(9);corrupt.close();
-	EXPECT_THROW(CNhArtLoader("",path,cacheRoot()),std::runtime_error);
-	EXPECT_TRUE(boost::filesystem::exists(payload)); // Do not delete/repair arbitrary existing trees.
+	const auto archive=makeArchive({{"image.png",{1,2,3}},{"other.def",syntheticDef()}});
+	for(size_t at=32;at<archive.indexOffset;++at) // Every payload byte, the embedded manifest included.
+	{
+		auto corrupt=archive.data;
+		corrupt[at]^=1;
+		reject(corrupt);
+	}
+	for(const auto record:archive.records)
+	{
+		auto corrupt=archive.data;
+		corrupt[record+24]^=1;
+		reject(corrupt);
+	}
 }
 
-TEST_F(CNhArtLoaderTest, CacheReuseRejectsExtraFiles)
+TEST_F(CNhArtLoaderTest, RejectsManifestThatDisagreesWithTheIndex)
 {
-	const auto archive=makeArchive({{"image.png",{1}}});const auto path=write(archive.data);
-	{CNhArtLoader first("",path,cacheRoot());}
-	const auto directory=cacheRoot()/"new-horizons-art"/"v1"/nhart::hex(nhart::sha256(archive.data));
-	std::ofstream extra((directory/"unrelated.png").string());extra.put(1);extra.close();
-	EXPECT_THROW(CNhArtLoader("",path,cacheRoot()),std::runtime_error);
-	EXPECT_TRUE(boost::filesystem::exists(directory/"unrelated.png"));
+	// Every checksum is right here, so only the comparison of the two inventories can object.
+	const std::vector<Payload> payloads{{"image.png",{1,2,3}},{"other.png",{4}}};
+	const auto digest=nhart::hex(nhart::sha256(Bytes{4}));
+	const std::string row="{\"resource\":\"other.png\",\"size\":1,\"sha256\":\""+digest+"\"}";
+	const auto rejectEdited=[&](const std::string & from,const std::string & to)
+	{
+		const auto path=write(makeArchive(payloads,[&](std::string & manifest)
+		{
+			const auto at=manifest.find(from);
+			ASSERT_NE(at,std::string::npos) << from;
+			manifest.replace(at,from.size(),to);
+		}).data);
+		try
+		{
+			CNhArtLoader loader("",path);
+			ADD_FAILURE() << "Accepted a manifest with " << to << " in place of " << from;
+		}
+		catch(const DataLoadingException & error)
+		{
+			EXPECT_NE(std::string(error.what()).find("manifest inventory"),std::string::npos) << error.what();
+		}
+	};
+	EXPECT_NO_THROW(CNhArtLoader("",write(makeArchive(payloads,[](std::string &){}).data)));
+	rejectEdited("other.png","third.png");
+	rejectEdited("\"size\":1","\"size\":2");
+	rejectEdited(digest,nhart::hex(nhart::sha256(Bytes{5})));
+	rejectEdited(","+row,"");
+	rejectEdited(row,row+","+row);
+	rejectEdited("image.png","other.png"); // Two rows for one entry, none for the other.
 }
 
-TEST_F(CNhArtLoaderTest, RejectsPayloadAndEmbeddedManifestDigestCorruption)
+TEST_F(CNhArtLoaderTest, RejectsPackTruncatedAnywhere)
+{
+	const auto archive=makeArchive({{"image.png",{1,2,3}},{"other.png",{4}}});
+	for(size_t size=0;size<archive.data.size();++size)
+		reject(Bytes(archive.data.begin(),archive.data.begin()+size));
+}
+
+TEST_F(CNhArtLoaderTest, DamageIsReportedWithTheFileAndTheRemedy)
 {
 	auto archive=makeArchive({{"image.png",{1,2,3}}});
-	auto corrupt=archive.data;corrupt[32]^=1;reject(corrupt);
-	corrupt=archive.data;corrupt[archive.records.back()+24]^=1;reject(corrupt);
+	archive.data[32]^=1;
+	const auto path=write(archive.data);
+	try
+	{
+		CNhArtLoader loader("",path);
+		FAIL() << "A damaged package was accepted";
+	}
+	catch(const DataLoadingException & error)
+	{
+		const std::string message=error.what();
+		EXPECT_NE(message.find(path.filename().string()),std::string::npos);
+		EXPECT_NE(message.find("checksum mismatch in image.png"),std::string::npos);
+		EXPECT_NE(message.find("extract the complete New Horizons package again"),std::string::npos);
+	}
+}
+
+TEST_F(CNhArtLoaderTest, PackThatDisappearedOrCannotBeReadIsReportedPlainly)
+{
+	const auto message=[](const boost::filesystem::path & path)
+	{
+		try
+		{
+			CNhArtLoader loader("",path);
+		}
+		catch(const DataLoadingException & error)
+		{
+			return std::string(error.what());
+		}
+		return std::string("accepted");
+	};
+	// Security software can take the file away after the game found it and before it is opened.
+	const auto path=write(makeArchive({{"image.png",{1}}}).data);
+	boost::filesystem::remove(path);
+	EXPECT_NE(message(path).find("'"+path.filename().string()+"' could not be read"),std::string::npos) << message(path);
+
+	// The same between the two mounts of one start, while the first is in use.
+	const auto shared=write(makeArchive({{"image.png",{2}}}).data);
+	const CNhArtLoader first("",shared);
+	boost::filesystem::remove(shared);
+	EXPECT_NE(message(shared).find("could not be read"),std::string::npos) << message(shared);
+	EXPECT_EQ(readAll(*first.load(ResourcePath("image.png"))),(Bytes{2}));
+
+	boost::filesystem::create_directory(shared);
+	EXPECT_NE(message(shared).find(shared.filename().string()),std::string::npos) << message(shared);
 }
 
 TEST_F(CNhArtLoaderTest, RejectsWindowsDeviceTrailingDotSpaceAndControlNames)
@@ -502,36 +533,355 @@ TEST_F(CNhArtLoaderTest, RejectsWindowsDeviceTrailingDotSpaceAndControlNames)
 }
 
 #ifndef _WIN32
-TEST_F(CNhArtLoaderTest, DeveloperArchiveSymlinkResolvesSourceButNotCacheTargets)
+TEST_F(CNhArtLoaderTest, DeveloperArchiveSymlinkResolvesToItsSource)
 {
 	const auto source=write(makeArchive({{"image.png",{1,2}}}).data);
 	const auto alias=source.parent_path()/"linked.nhart";
 	boost::filesystem::create_symlink(source,alias);
-	CNhArtLoader loader("",alias,cacheRoot());
+	CNhArtLoader loader("",alias);
 	EXPECT_EQ(readAll(*loader.load(ResourcePath("image.png"))),(Bytes{1,2}));
 	EXPECT_EQ(loader.getFullFileURI(ResourcePath("image.png")),TextOperations::filesystemPathToUtf8(alias)+"/image.png");
 }
 
-TEST_F(CNhArtLoaderTest, RejectsLinkedCacheRootWithoutWritingOutside)
+TEST_F(CNhArtLoaderTest, RejectsHardLinkedPack)
 {
-	const auto outside=cacheRoot().parent_path()/"outside";
-	ASSERT_TRUE(boost::filesystem::create_directory(outside));
-	boost::filesystem::create_directory_symlink(outside,cacheRoot());
-	EXPECT_THROW(CNhArtLoader("",write(makeArchive({{"image.png",{1}}}).data),cacheRoot()),std::runtime_error);
-	EXPECT_TRUE(boost::filesystem::is_empty(outside));
+	const auto path=write(makeArchive({{"image.png",{1}}}).data);
+	boost::filesystem::create_hard_link(path,path.parent_path()/"second-name.nhart");
+	EXPECT_THROW(CNhArtLoader("",path),DataLoadingException);
 }
 #endif
 
-TEST_F(CNhArtLoaderTest, CommittedPackSelfContainedManifestAndAllPayloadsMatchDirectBacking)
+TEST_F(CNhArtLoaderTest, EveryCommittedPayloadIsReadExactlyFromManyThreads)
 {
 	const auto archive=CResourceHandler::get("initial")->getResourceName(ResourcePath("Mods/new-horizons/NewHorizons.nhart",EResType::ARCHIVE_NHART));
 	ASSERT_TRUE(archive.has_value());
-	CNhArtLoader prepared("",*archive,cacheRoot());
-	CNhArtLoader direct("",*archive,cacheRoot(),CNhArtLoader::Backing::DirectArchiveForTests);
-	const auto resources=prepared.getFilteredFiles([](const auto &){return true;});
-	ASSERT_FALSE(resources.empty());
-	EXPECT_EQ(resources,direct.getFilteredFiles([](const auto &){return true;}));
-	EXPECT_FALSE(prepared.existsResource(ResourcePath(".nhart/manifest.json")));
-	for(const auto & resource:resources)EXPECT_EQ(readAll(*prepared.load(resource)),readAll(*direct.load(resource)));
+	const CNhArtLoader loader("",*archive);
+	EXPECT_FALSE(loader.existsResource(ResourcePath(".nhart/manifest.json")));
+
+	// An index reader of its own, so the loader is not compared with itself.
+	std::ifstream file(archive->string(),std::ios::binary);
+	const Bytes pack((std::istreambuf_iterator<char>(file)),{});
+	const auto number=[&pack](size_t at,size_t width)
+	{
+		ui64 value=0;
+		for(size_t i=0;i<width;++i)
+			value|=static_cast<ui64>(pack.at(at+i))<<(8*i);
+		return static_cast<size_t>(value);
+	};
+	struct Expected
+	{
+		ResourcePath resource;
+		size_t offset;
+		size_t size;
+	};
+	std::vector<Expected> expected;
+	for(size_t at=number(16,8),left=number(24,8);left>0;--left)
+	{
+		const auto nameSize=number(at,4);
+		const std::string name(pack.begin()+at+56,pack.begin()+at+56+nameSize);
+		if(name!=".nhart/manifest.json")
+			expected.push_back({ResourcePath(name),number(at+8,8),number(at+16,8)});
+		at+=56+nameSize;
+	}
+	ASSERT_GT(expected.size(),1000u);
+	EXPECT_EQ(loader.getFilteredFiles([](const auto &){return true;}).size(),expected.size());
+
+	std::vector<std::future<size_t>> readers;
+	for(size_t thread=0;thread<8;++thread)
+		readers.push_back(std::async(std::launch::async,[&,thread]
+		{
+			size_t different=0;
+			for(size_t i=0;i<expected.size();++i)
+			{
+				const auto & entry=expected[(i+thread*expected.size()/8)%expected.size()];
+				const auto bytes=readAll(*loader.load(entry.resource));
+				different+=bytes.size()!=entry.size || !std::equal(bytes.begin(),bytes.end(),pack.begin()+entry.offset);
+			}
+			return different;
+		}));
+	for(auto & reader:readers)
+		EXPECT_EQ(reader.get(),0u);
+}
+
+/// The layout that versions with an extracted cache left behind.
+class NhArtObsoleteCacheTest : public CNhArtLoaderTest
+{
+protected:
+	const std::string finished=std::string(63,'a')+"1";
+	boost::filesystem::path artRoot() const { return cacheRoot()/"new-horizons-art"; }
+
+	// Some of these paths exceed MAX_PATH, so the test also needs the extended Windows syntax.
+	static std::filesystem::path native(const boost::filesystem::path & path)
+	{
+		return nhart::detail::nativeCachePath(path.native());
+	}
+	static bool exists(const boost::filesystem::path & path) { return std::filesystem::exists(native(path)); }
+	static void put(const boost::filesystem::path & path,const std::string & content)
+	{
+		std::filesystem::create_directories(native(path.parent_path()));
+		std::ofstream(native(path),std::ios::binary) << content;
+		ASSERT_TRUE(exists(path));
+	}
+	static void putCache(const boost::filesystem::path & cache,size_t payloads=3,size_t listed=2)
+	{
+		std::string rows;
+		for(size_t i=0;i<listed;++i)
+			rows+=(i ? ",{\"resource\":\"" : "{\"resource\":\"")+std::to_string(i)+".png\"}";
+		put(cache/"payload-0","{\"format\":1,\"entries\":["+rows+"]}");
+		for(size_t i=1;i<payloads;++i)
+			put(cache/("payload-"+std::to_string(i)),"art");
+	}
+	void SetUp() override
+	{
+		CNhArtLoaderTest::SetUp();
+		std::filesystem::create_directories(native(artRoot()));
+#ifndef _WIN32
+		boost::filesystem::permissions(artRoot(),boost::filesystem::owner_all);
+#endif
+	}
+	static size_t countFiles(const boost::filesystem::path & folder)
+	{
+		size_t result=0;
+		std::error_code error; // The folder may go away while it is counted.
+		for(std::filesystem::recursive_directory_iterator at(native(folder),error),end;!error && at!=end;at.increment(error))
+			result+=at->path().filename().string().starts_with("payload-");
+		return result;
+	}
+	/// What an older version accepts: every cache under its final name is complete, and everything in the
+	/// staging folder follows its own rule for clearing it. Returns whether the finished cache is still there.
+	bool olderVersionCanStart(size_t payloads) const
+	{
+		const bool present=exists(artRoot()/"v1"/finished);
+		if(present)
+		{
+			EXPECT_EQ(countFiles(artRoot()/"v1"/finished),payloads);
+		}
+		if(exists(artRoot()/"v1.staging"))
+			for(const auto & entry:std::filesystem::directory_iterator(native(artRoot()/"v1.staging")))
+			{
+				const auto name=entry.path().filename().string();
+				EXPECT_EQ(name.size(),finished.size()+std::string(".stage-0000-0000-0000-0000").size()) << name;
+				EXPECT_TRUE(name.starts_with(finished+".stage-")) << name;
+			}
+		return present;
+	}
+	static void removeOld(const boost::filesystem::path & root,std::chrono::milliseconds budget=std::chrono::seconds(60))
+	{
+		nhart::removeObsoleteArtCaches(root,budget);
+	}
+};
+
+TEST_F(NhArtObsoleteCacheTest, LoadingThePackWritesNothing)
+{
+	boost::filesystem::remove(artRoot());
+	CNhArtLoader loader("",write(makeArchive({{"image.png",{1}}}).data));
+	EXPECT_EQ(readAll(*loader.load(ResourcePath("image.png"))),(Bytes{1}));
+	EXPECT_TRUE(boost::filesystem::is_empty(cacheRoot()));
+	removeOld(cacheRoot()); // Nothing to do is not an error and creates nothing.
+	EXPECT_TRUE(boost::filesystem::is_empty(cacheRoot()));
+}
+
+TEST_F(NhArtObsoleteCacheTest, RemovesFinishedAndInterruptedCachesCompletely)
+{
+	putCache(artRoot()/"v1"/finished);
+	putCache(artRoot()/"v1"/(std::string(64,'b')));
+	putCache(artRoot()/"v1.staging"/(finished+".stage-dead-0000-0000-beef"),2);
+	put(artRoot()/"v1.prepare.lock","");
+	put(cacheRoot()/"VCMI_Client_log.txt","log");
+	removeOld(cacheRoot());
+	EXPECT_FALSE(exists(artRoot()));
+	EXPECT_TRUE(exists(cacheRoot()/"VCMI_Client_log.txt"));
+}
+
+TEST_F(NhArtObsoleteCacheTest, RemovesExtractionsThatStoppedAnywhere)
+{
+	const auto staging=artRoot()/"v1.staging";
+	put(staging/(finished+".stage-0000-0000-0000-0001")/"payload-0",R"({"format":1,"entr)"); // Cut short.
+	put(staging/(finished+".stage-0000-0000-0000-0002")/"payload-7","art"); // No manifest.
+	putCache(staging/(finished+".stage-0000-0000-0000-0003"));
+	std::filesystem::remove(native(staging/(finished+".stage-0000-0000-0000-0003")/"payload-1")); // A gap.
+	std::filesystem::create_directories(native(staging/(finished+".stage-0000-0000-0000-0004"))); // Nothing yet.
+
+	const std::vector<boost::filesystem::path> kept
+	{
+		staging/(finished+".stage-0000-0000-0000-0005")/"payload-1.png",
+		staging/(finished+".stage-0000-0000-0000-0006")/"payload-1"/"file.txt", // A folder with a payload's name.
+		staging/(finished+".stage-0000")/"payload-0", // Not the exact stage name.
+	};
+	for(const auto & file:kept)
+		put(file,"mine");
+	put(kept[0].parent_path()/"payload-0","art");
+	removeOld(cacheRoot());
+	for(const auto & file:kept)
+		EXPECT_TRUE(exists(file)) << file;
+	EXPECT_TRUE(exists(kept[0].parent_path()/"payload-0"));
+	EXPECT_EQ(std::distance(std::filesystem::directory_iterator(native(staging)),{}),3);
+}
+
+TEST_F(NhArtObsoleteCacheTest, KeepsEverythingItCannotProveToBeOurs)
+{
+	const auto v1=artRoot()/"v1";
+	const std::vector<boost::filesystem::path> kept
+	{
+		v1/"my-pictures"/"payload-0", // Not a cache name.
+		v1/(std::string(64,'b'))/"notes.txt", // No payloads.
+		v1/(std::string(64,'c'))/"payload-0", // No manifest.
+		v1/(std::string(64,'d'))/"payload-3", // One file more than its manifest lists.
+		v1/(std::string(64,'e'))/"extra.png", // A foreign file beside a real cache.
+		v1/(std::string(64,'f'))/"payload-2", // A gap in the numbering.
+		artRoot()/"other"/"file.txt",
+	};
+	putCache(v1/(std::string(64,'d')),4);
+	putCache(v1/(std::string(64,'e')));
+	putCache(v1/(std::string(64,'f')),1);
+	for(const auto & file:kept)
+		put(file,"mine");
+	putCache(v1/finished);
+	removeOld(cacheRoot());
+	for(const auto & file:kept)
+		EXPECT_TRUE(exists(file)) << file;
+	EXPECT_TRUE(exists(v1/(std::string(64,'e'))/"payload-1"));
+	EXPECT_FALSE(exists(v1/finished));
+}
+
+TEST_F(NhArtObsoleteCacheTest, ContinuesAtTheNextStartWhenTheTimeIsUp)
+{
+	constexpr size_t payloads=3000;
+	putCache(artRoot()/"v1"/finished,payloads,payloads);
+	removeOld(cacheRoot(),std::chrono::milliseconds(0));
+	EXPECT_TRUE(olderVersionCanStart(payloads));
+
+	// Whatever moment the time runs out at, an older version never finds a part of the cache.
+	int starts=0;
+	while(exists(artRoot()) && starts<10000)
+	{
+		removeOld(cacheRoot(),std::chrono::milliseconds(++starts));
+		olderVersionCanStart(payloads);
+	}
+	EXPECT_FALSE(exists(artRoot()));
+}
+
+TEST_F(NhArtObsoleteCacheTest, TimeRunningOutHalfwayLeavesOnlyAStage)
+{
+	const auto stage=artRoot()/"v1.staging"/(finished+".stage-dead-0000-0000-beef");
+	putCache(stage,2);
+	putCache(artRoot()/"v1"/finished);
+	std::filesystem::remove(native(stage/"payload-0")); // Where an interrupted removal can stop.
+	EXPECT_TRUE(olderVersionCanStart(3));
+	removeOld(cacheRoot());
+	EXPECT_FALSE(exists(artRoot()));
+}
+
+#ifndef _WIN32
+TEST_F(NhArtObsoleteCacheTest, KilledRemovalNeverLeavesAPartialCache)
+{
+	constexpr size_t payloads=8000;
+	bool halfway=false;
+	for(int attempt=0;attempt<20 && !halfway;++attempt)
+	{
+		putCache(artRoot()/"v1"/finished,payloads,payloads);
+		const auto child=::fork();
+		ASSERT_GE(child,0);
+		if(child==0)
+		{
+			removeOld(cacheRoot());
+			::_exit(0);
+		}
+		// Kill as soon as files begin to disappear.
+		int status=0;
+		while(countFiles(artRoot())>=payloads && ::waitpid(child,&status,WNOHANG)==0)
+			;
+		::kill(child,SIGKILL);
+		::waitpid(child,&status,0);
+
+		const bool present=olderVersionCanStart(payloads);
+		const auto left=countFiles(artRoot());
+		halfway=!present && left>0 && left<payloads;
+		removeOld(cacheRoot());
+		EXPECT_FALSE(exists(artRoot()));
+		boost::filesystem::create_directories(artRoot());
+		boost::filesystem::permissions(artRoot(),boost::filesystem::owner_all);
+	}
+	EXPECT_TRUE(halfway) << "No attempt was killed between the first and the last file";
+}
+#endif
+
+TEST_F(NhArtObsoleteCacheTest, RemovesCachesBelowDeepPaths)
+{
+	auto deepRoot=cacheRoot();
+	while(deepRoot.native().size()<260)
+		deepRoot/="deep-cache-xxxxxxxxxxxxxxxx";
+	const auto deepArt=deepRoot/"new-horizons-art";
+	putCache(deepArt/"v1"/finished);
+#ifndef _WIN32
+	boost::filesystem::permissions(deepArt,boost::filesystem::owner_all);
+#endif
+	removeOld(deepRoot);
+	EXPECT_FALSE(exists(deepArt));
+	EXPECT_TRUE(exists(deepRoot));
+	std::filesystem::remove_all(native(cacheRoot())); // TearDown uses ordinary paths.
+}
+
+TEST_F(NhArtObsoleteCacheTest, NeverFollowsLinksOutOfTheCache)
+{
+	// A junction on Windows: unlike a symbolic link, any user may create one.
+	const auto link=[](boost::filesystem::path target,boost::filesystem::path at)
+	{
+#ifdef _WIN32
+		const auto command="mklink /J \""+at.make_preferred().string()+"\" \""+target.make_preferred().string()+"\" >NUL";
+		ASSERT_EQ(std::system(command.c_str()),0) << command;
+#else
+		boost::filesystem::create_directory_symlink(target,at);
+#endif
+	};
+	const auto isLink=[](const boost::filesystem::path & path)
+	{
+#ifdef _WIN32
+		const auto attributes=GetFileAttributesW(path.c_str());
+		return attributes!=INVALID_FILE_ATTRIBUTES && (attributes&FILE_ATTRIBUTE_REPARSE_POINT)!=0;
+#else
+		return boost::filesystem::is_symlink(path);
+#endif
+	};
+	const auto unlink=[](const boost::filesystem::path & path)
+	{
+#ifdef _WIN32
+		ASSERT_TRUE(RemoveDirectoryW(path.c_str()));
+#else
+		ASSERT_TRUE(boost::filesystem::remove(path));
+#endif
+	};
+	const auto stageName=finished+".stage-dead-0000-0000-beef";
+	const auto outside=cacheRoot().parent_path()/"outside";
+	putCache(outside/"v1"/finished);
+	putCache(outside/"v1.staging"/stageName);
+	const auto untouched=[&]()
+	{
+		return countFiles(outside/"v1"/finished)==3 && countFiles(outside/"v1.staging"/stageName)==3;
+	};
+
+	// One cache, one folder of caches, and the whole art folder as links.
+	for(const auto & linked:{boost::filesystem::path("v1")/finished,boost::filesystem::path("v1.staging")/stageName,
+		boost::filesystem::path("v1"),boost::filesystem::path("v1.staging")})
+	{
+		boost::filesystem::create_directories((artRoot()/linked).parent_path());
+		link(outside/linked,artRoot()/linked);
+		removeOld(cacheRoot());
+		EXPECT_TRUE(untouched()) << linked;
+		ASSERT_TRUE(isLink(artRoot()/linked)) << linked;
+		unlink(artRoot()/linked);
+		removeOld(cacheRoot()); // Tidies the empty folders.
+		EXPECT_FALSE(exists(artRoot())) << linked;
+		boost::filesystem::create_directory(artRoot());
+#ifndef _WIN32
+		boost::filesystem::permissions(artRoot(),boost::filesystem::owner_all);
+#endif
+	}
+	boost::filesystem::remove(artRoot());
+	link(outside,artRoot());
+	removeOld(cacheRoot());
+	EXPECT_TRUE(untouched());
+	ASSERT_TRUE(isLink(artRoot()));
+	unlink(artRoot());
 }
 }

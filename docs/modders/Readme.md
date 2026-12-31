@@ -212,17 +212,17 @@ More complete description of such syntax:
 		
 		// insert new item before specified position
 		// NOTE: VCMI assume 1-based indexation, the very first item has index '1'
-		// Following example will insert new item before 0th item - at the very beginning of the list
+		// Following example will insert new item before the first item - at the very beginning of the list
 		// Item with provided index must exist in the list
-		"insert@0" : "crossbowman"
+		"insert@1" : "crossbowman"
 		
 		// modify existing item at specified position
 		// NOTE: VCMI assume 1-based indexation, the very first item has index '1'
-		// Following example will modify 0th item
+		// Following example will modify the first item
 		// If item is a json object with multiple properties, e.g. { "key" : "value" } 
 		// you only need to provide changed properites, as usually
 		// Item with provided index must exist in the list
-		"modify@0" : "crossbowman"
+		"modify@1" : "crossbowman"
 	}
 }
 ```

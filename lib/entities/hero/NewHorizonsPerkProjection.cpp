@@ -12,6 +12,16 @@ const JsonNode & PerkState::getRules() const
 	return capturedRules ? capturedRules->document() : empty;
 }
 
+std::optional<SkillDefinition> PerkState::findSkill(std::string_view skillId) const
+{
+	return capturedRules ? capturedRules->admitted().skill(skillId) : std::nullopt;
+}
+
+std::optional<PerkDefinition> PerkState::findPerk(std::string_view skillId, std::string_view perkId) const
+{
+	return capturedRules ? capturedRules->admitted().definition(skillId, perkId) : std::nullopt;
+}
+
 const CompiledPerkCatalogue * PerkState::compiledCatalogue() const
 {
 	return capturedRules ? &capturedRules->catalogue() : nullptr;

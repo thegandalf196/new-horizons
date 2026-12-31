@@ -138,7 +138,7 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
             },
         )
         self.assertNotIn("noMeleePenalty", mage_abilities)
-        self.assertEqual(mage["abilities"]["reduceSpellCost"]["val"], 2)
+        self.assertEqual(mage["abilities"]["reduceSpellCost"]["val"], 1)
         self.assertEqual(
             {name: ability["type"] for name, ability in arch_mage_abilities.items()},
             {
@@ -150,7 +150,7 @@ class NewHorizonsInitiativeContentTest(unittest.TestCase):
             },
         )
         self.assertNotIn("noMeleePenalty", arch_mage_abilities)
-        self.assertEqual(arch_mage["abilities"]["reduceSpellCost"]["val"], 2)
+        self.assertEqual(arch_mage["abilities"]["reduceSpellCost"]["val"], 1)
         for creature, required in {
             "genie": {"canFly", "hateEfreet", "hateEfreetSultans"},
             "masterGenie": {

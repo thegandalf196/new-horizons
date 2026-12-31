@@ -94,6 +94,9 @@ bool newHorizonsLevelUp::isValidOption(const CGameHandler & handler, const CGHer
 			return offer && command && newHorizonsHeroes::validCommandEnhancementReply(*offer, hero.id, hero.getOwner(),
 				offer->milestone, option, hero.getCommandState(), hero.getArmyCommandRules(), command->effective());
 		}
+		case HeroChoiceKind::CHAMPION_CLASS:
+			return hero.canChooseChampionClass() && option >= 0
+				&& static_cast<size_t>(option) < hero.getChampionClassRules()->classes.size();
 		case HeroChoiceKind::COMMANDER:
 			return hero.getCommander() && option >= 0 && static_cast<size_t>(option) < current->commanderSkills.size();
 		default:
@@ -121,12 +124,18 @@ std::set<SecondarySkill> newHorizonsLevelUp::rerollCandidates(const CGameHandler
 	return result;
 }
 
+bool newHorizonsLevelUp::mayExchangeOffer(const CGHeroInstance & hero)
+{
+	return hero.hasActivePerk("new-horizons:learning", "new-horizons:learning.connoisseur")
+		|| hero.hasBonusOfType(BonusType::LEVEL_OFFER_SWAP);
+}
+
 bool newHorizonsLevelUp::canReroll(const CGameHandler & handler, const CGHeroInstance & hero)
 {
 	const auto & current = hero.getChoices().current;
 	if(!current || current->kind != HeroChoiceKind::ADVANCEMENT || !current->rerollAvailable || current->answer
 		|| !newHorizonsHeroes::quickStudyRerollInterval(hero.getPerkState().getRules())
-		|| !hero.hasActivePerk("new-horizons:learning", "new-horizons:learning.connoisseur"))
+		|| !mayExchangeOffer(hero))
 		return false;
 	const auto offer = currentOffer(hero);
 	return !rerollCandidates(handler, hero, offer, 0).empty() || !rerollCandidates(handler, hero, offer, 1).empty();

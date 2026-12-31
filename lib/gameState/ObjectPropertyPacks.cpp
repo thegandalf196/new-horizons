@@ -17,7 +17,8 @@ void GameStatePackVisitor::visitSetObjectProperty(SetObjectProperty & pack)
         && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_OWNER
         && pack.what != ObjProperty::NEW_HORIZONS_COMPANY_DEFENSE_SLOT
         && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_WEEK
-        && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_PENDING)
+        && pack.what != ObjProperty::NEW_HORIZONS_MINE_MERCENARY_PENDING
+		&& pack.what != ObjProperty::NEW_HORIZONS_WEEKLY_PAYMENT)
 		spellPointBonusGraphChanged = true;
 	CGObjectInstance *obj = gs.getObjInstance(pack.id);
 	if(!obj)

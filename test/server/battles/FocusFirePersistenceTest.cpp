@@ -68,66 +68,12 @@ public:
 class FocusFirePersistenceTest : public FocusFireFixture
 {
 protected:
-	bool requireV2 = false;
-
 	void mapLoaded(CMap * loaded) override
 	{
-		if(requireV2)
-		{
-			FocusFireFixture::mapLoaded(loaded);
-			return;
-		}
-		TinyMapGameTest::mapLoaded(loaded);
-		// Pair the fixture's exact targeted formula with the finite roster
-		// that records a round-long Order and its recipient schedule.
-		const JsonNode original(JsonPath::builtin("config/newHorizonsCombatV2"));
-		const JsonNode canonical(JsonPath::builtin("config/newHorizonsCombatV3"));
-		auto rules = canonical["combat"]["heroCommands"];
-		auto & focus = rules["commands"]["focusFire"];
-		focus = original["combat"]["heroCommands"]["commands"]["focusFire"];
-		focus["effects"]["rangedDamagePercent"]["base"].Integer() = focusBase;
-		ASSERT_TRUE(heroCommands::isCanonicalRules(rules));
-		historicalOrderTest::install(*loaded, rules);
+		FocusFireFixture::mapLoaded(loaded);
+		historicalOrderTest::install(*loaded);
 	}
 };
-
-class LegacyCommandAllocationTest : public HeroCommandFixture
-{
-	void mapLoaded(CMap * loaded) override
-	{
-		TinyMapGameTest::mapLoaded(loaded);
-		const JsonNode config(JsonPath::builtin("config/newHorizonsCombatV2"));
-		auto rules = config["combat"]["heroCommands"];
-		rules["schemaVersion"].Integer() = 1;
-		rules["rulesetVersion"].Integer() = 1;
-		rules["commands"].Struct().erase("focusFire");
-		historicalOrderTest::install(*loaded, rules);
-	}
-};
-
-TEST_F(LegacyCommandAllocationTest, ExistingSparseAdmissionAndSizePolicyAreNotReinterpreted)
-{
-	ASSERT_NO_FATAL_FAILURE(prepareCommands());
-	ASSERT_FALSE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE));
-	ASSERT_TRUE(heroCommands::supportedByRules(battle()->getHeroCommandRules(), HeroCommand::CHARGE));
-	const auto count = battle()->stacks.size();
-	battle::UnitInfo info;
-	info.id = static_cast<uint32_t>(count + 1);
-	info.type = creatureByName("core:angel");
-	info.count = 1;
-	info.side = BattleSide::ATTACKER;
-	info.position = BattleHex(leftHex + 2 * GameConstants::BFIELD_WIDTH);
-	info.summoned = true;
-	JsonNode data;
-	info.save(data);
-	ASSERT_NO_THROW(battle()->addUnit(info.id, data));
-	EXPECT_NO_THROW(battle()->validateFocusFireStates());
-	EXPECT_EQ(battle()->nextUnitId(), count + 1);
-	// Deliberate legacy characterization, NOT a safe-to-use allocation recommendation.
-	EXPECT_NE(battle()->battleGetUnitByID(battle()->nextUnitId()), nullptr);
-	CMemorySerializer wire;
-	EXPECT_NO_THROW(battleStartFixture::writeDescriptors(*battle(), wire));
-}
 
 TEST_F(FocusFirePersistenceTest, FullBattleStartRoundTripPreservesTargetCohortBudgetAndExpiry)
 {
@@ -235,7 +181,7 @@ TEST_F(FocusFirePersistenceTest, OldFormatRefusesLossyTargetedWritesAndClearsAbs
 
 	SideInBattle legacy(gameState().get());
 	legacy.heroCommandUsed = true;
-	legacy.activeOrder = HeroCommand::CHARGE;
+	legacy.activeOrder = HeroCommand::PRESS_THE_ATTACK;
 	CMemorySerializer old;
 	old.oser.version = ESerializationVersion::NEW_HORIZONS_LOGISTICS_MASTERIES;
 	old.iser.version = ESerializationVersion::NEW_HORIZONS_LOGISTICS_MASTERIES;
@@ -245,7 +191,7 @@ TEST_F(FocusFirePersistenceTest, OldFormatRefusesLossyTargetedWritesAndClearsAbs
 	old.iser & restored;
 	EXPECT_FALSE(restored.focusFire);
 	EXPECT_TRUE(restored.heroCommandUsed);
-	EXPECT_EQ(restored.activeOrder, HeroCommand::CHARGE);
+	EXPECT_EQ(restored.activeOrder, HeroCommand::PRESS_THE_ATTACK);
 }
 
 TEST_F(FocusFirePersistenceTest, InvalidSavedContextCannotBeSerializedAsCanonicalBattle)
@@ -264,7 +210,7 @@ TEST_F(FocusFirePersistenceTest, InvalidSavedContextCannotBeSerializedAsCanonica
 			value.heroActionAllowances = {};
 		},
 		[](SideInBattle & value) { value.heroID = ObjectInstanceID(); },
-		[](SideInBattle & value) { value.activeOrder = HeroCommand::CHARGE; },
+		[](SideInBattle & value) { value.activeOrder = HeroCommand::PRESS_THE_ATTACK; },
 		[](SideInBattle & value) { value.focusFire->issuedRound++; },
 		[](SideInBattle & value) { value.focusFire->targetUnitId = std::numeric_limits<int32_t>::max(); },
 		[](SideInBattle & value)

@@ -43,7 +43,7 @@ class NativeRedesignDataTest(unittest.TestCase):
         self.assertNotIn("commandResourcePolicyVersion", self.orders)
         self.magic_validator.validate(self.magic)
         Draft4Validator(load("config/schemas/newHorizonsPerks.json")).validate(self.perks)
-        Draft4Validator(load("config/schemas/newHorizonsCombatV4.json")).validate(self.orders)
+        Draft4Validator(load("config/schemas/newHorizonsCombatV5.json")).validate(self.orders)
         module = load("Mods/new-horizons/mod.json")
         self.assertEqual(module["settings"]["magic"]["newHorizons"], self.magic)
         self.assertEqual(module["settings"]["heroes"]["newHorizonsPerks"], self.perks)
@@ -54,7 +54,7 @@ class NativeRedesignDataTest(unittest.TestCase):
         for rules, schema, key in (
                 (self.perks, "newHorizonsPerks", "warfarePolicyVersion"),
                 (self.perks, "newHorizonsPerks", "elementalAttunementPolicy"),
-                (self.orders, "newHorizonsCombatV4", "warfarePolicyVersion")):
+                (self.orders, "newHorizonsCombatV5", "warfarePolicyVersion")):
             validator = Draft4Validator(load(f"config/schemas/{schema}.json"))
             missing = copy.deepcopy(rules)
             missing.pop(key)
@@ -85,14 +85,16 @@ class NativeRedesignDataTest(unittest.TestCase):
 
     def test_arrow_coefficient_and_ordinary_price_are_explicit(self):
         arrow = self.magic["spells"]["core:magicArrow"]
-        self.assertEqual(arrow["magicArrow"], {"version": 1})
-        self.assertEqual(arrow["directDamage"], {"base": 20, "powerCoefficient": 10})
-        self.assertEqual(arrow["costs"], [4, 4, 4, 4])
+        ice_bolt = self.magic["spells"]["core:iceBolt"]
+        self.assertNotIn("magicArrow", arrow)
+        self.assertEqual(arrow["directDamage"], {key: value * 60 // 100 for key, value in ice_bolt["directDamage"].items()})
+        self.assertEqual(arrow["costs"], [(cost + 1) // 2 for cost in ice_bolt["costs"]])
         self.assertNotIn("elementalTag", arrow)
-        overcharger = next(row for row in self.perks["skills"]["new-horizons:sorceryMagic"]["perks"]
-                           if row["id"].endswith(".overcharger"))
-        self.assertEqual(overcharger["description"],
-                         "Magic Arrow gains one additional maximum Overcharge level.")
+        twin_arrow = self.perks["skills"]["new-horizons:sorceryMagic"]["perks"][0]
+        self.assertEqual(twin_arrow["id"], "new-horizons:sorceryMagic.twinArrow")
+        self.assertEqual(twin_arrow["effects"]["twinArrow"],
+                         {"type": "SPELL_SECOND_TARGET", "subtype": "core:magicArrow", "val": 50,
+                          "valueType": "ADDITIVE_VALUE"})
 
     def test_command_stable_ids_select_passive_replacements(self):
         command = self.perks["skills"]["new-horizons:command"]
@@ -149,10 +151,9 @@ class NativeRedesignDataTest(unittest.TestCase):
         candidate = copy.deepcopy(self.magic)
         candidate["spells"]["core:magicArrow"]["elementalAreaDamage"] = True
         self.assertFalse(self.magic_validator.is_valid(candidate))
-        for value in (None, 0, 2, True, "1"):
-            candidate = copy.deepcopy(self.magic)
-            candidate["spells"]["core:magicArrow"]["magicArrow"]["version"] = value
-            self.assertFalse(self.magic_validator.is_valid(candidate), repr(value))
+        candidate = copy.deepcopy(self.magic)
+        candidate["spells"]["core:magicArrow"]["magicArrow"] = {"version": 1}
+        self.assertFalse(self.magic_validator.is_valid(candidate), "the retired Overcharge marker")
 
 
 if __name__ == "__main__":

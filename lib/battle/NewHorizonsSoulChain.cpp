@@ -4,6 +4,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../spells/SpellDamageBonuses.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../spells/NewHorizonsMetamagicEffects.h"
 
@@ -231,12 +232,14 @@ int64_t adjustedEchoDamage(const CBattleInfoCallback & battle, const BattleSide 
 		? spells::capturedMdrPenetrations(*capturedPenetration, primary->unitId(), battle.getBattle()) : std::vector<int>{};
 	// The share of what the other stack actually took; nothing reduces it again.
 	auto hit = resistance::magicHitForShare(battle, *definition, *primary);
+	const auto added = newHorizonsSpellDamage::storedHitBonuses(battle.getBattle()->getMagicRules(), caster, capturedPenetration);
 	const auto ordinary = definition->adjustRawDamage(caster, primary, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(primary), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
-		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations, hit ? &*hit : nullptr);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, primary, caster->getCasterOwner(), hit.has_value());
+		true, battle.battleGetPerkMagicalReductionBasisPoints(primary), penetrations, hit ? &*hit : nullptr, added ? &*added : nullptr);
+	// Nor does the stance count again: the share comes from damage that already met one.
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, newHorizonsMetamagic::DamageAuthor::OTHER, battle, primary, caster->getCasterOwner(), hit.has_value(), added.has_value());
 }
 }

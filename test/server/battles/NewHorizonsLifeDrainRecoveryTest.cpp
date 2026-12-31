@@ -12,11 +12,11 @@ TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthOnlyDamageProducesNoReco
 }
 TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthIsExcludedBeforeOrdinaryTransfer)
 {
-	checkTemporaryTransfer(100, 63);
+	checkTemporaryTransfer(100, 60);
 }
 TEST_F(NewHorizonsLifeDrainRecoveryTest, TemporaryHealthIsExcludedBeforeBloodDrinkerTransfer)
 {
-	checkTemporaryTransfer(100, 99, true);
+	checkTemporaryTransfer(100, 94, true);
 }
 
 TEST_F(NewHorizonsLifeDrainRecoveryTest, RebirthDoesNotEraseTheAppliedBodyLossReceipt)

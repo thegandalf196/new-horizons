@@ -13,6 +13,7 @@
 #include "CCreatureWindow.h"
 #include "CreatureUpgradeConfirmation.h"
 #include "CreatureStatusCardGrouping.h"
+#include "MachineDamagePresentation.h"
 #include "../../lib/battle/BattleDisplacementCause.h"
 #include "../../lib/entities/creature/NewHorizonsRecruitmentTraining.h"
 #include "wiki/WikiWindow.h"
@@ -56,6 +57,7 @@
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/callback/IGameInfoCallback.h"
 #include "../../lib/entities/creature/NewHorizonsCreatureCategoryRules.h"
+#include "../../lib/bonuses/ItemEffects.h"
 #include "../../lib/entities/artifact/ArtifactUtils.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
@@ -74,6 +76,7 @@
 
 
 #include "CreatureUnitView.h"
+#include "../../lib/battle/CreatureAbilityChance.h"
 #include "../../lib/battle/NewHorizonsSupportEquipment.h"
 
 static ImagePath skillToFile(int skill, int level, bool selected)
@@ -232,6 +235,9 @@ CStackWindow::BonusLineSection::BonusLineSection(CStackWindow * owner, size_t li
 			BonusInfo & bi = parent->activeBonuses[bonusIndex];
 			if (!bi.imagePath.empty())
 				icon[leftRight] = std::make_shared<CPicture>(bi.imagePath, position.x, position.y);
+			if(bi.artifact.hasValue())
+				itemIcon[leftRight] = std::make_shared<CAnimImage>(AnimationPath::builtin("artifact"),
+					bi.artifact.toArtifact()->getIconIndex(), 0, position.x + 3, position.y + 3);
 
 			description[leftRight] = std::make_shared<CMultiLineLabel>(Rect(position.x + 60, position.y, 137, 50), FONT_TINY, ETextAlignment::TOPLEFT, Colors::WHITE, bi.description);
 			drawBonusSource(leftRight, Point(position.x - 1, position.y - 1), bi);
@@ -513,7 +519,7 @@ void CStackWindow::MainSection::initializePortrait()
 			ENGINE->windows().createAndPushWindow<WikiWindow>(WikiWindow::Style::BROWN, WikiEntryKey{WikiCategory::CREATURE, cre->getJsonKey()});
 	}, [this, variant]()
 	{
-		std::string description = variant ? supportEquipmentPresentation::description(*variant, parent->info->owner)
+		std::string description = variant ? supportEquipmentPresentation::popupText(*variant, parent->info->owner)
 			: parent->info->creature->getDescriptionTranslated();
 		const auto * unit = parent->info->stack;
 		const auto * battle = unit ? unit->getBattle() : nullptr;
@@ -588,16 +594,7 @@ CStackWindow::MainSection::MainSection(CStackWindow * owner, int yOffset, bool s
 	if(showNewHorizonsStats)
 		rows = creatureStatLayout::newHorizonsRows(usedStats(owner, showRank, this->showLeadershipRows));
 
-	int dmgMultiply = 1;
-	if (battleStack != nullptr && battleStack->hasBonusOfType(BonusType::SIEGE_WEAPON))
-	{
-		static const auto bonusSelector =
-			Selector::sourceTypeSel(BonusSource::ARTIFACT).Or(
-			Selector::sourceTypeSel(BonusSource::HERO_BASE_SKILL)).And(
-			Selector::typeSubtype(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)));
-
-		dmgMultiply += battleStack->valOfBonuses(bonusSelector);
-	}
+	const int dmgMultiply = battleStack ? machineDamagePresentation::multiplier(*battleStack) : 1;
 
 	const bool showLeadership = this->showLeadershipRows && (showNewHorizonsStats
 		|| (parent->info->owner && parent->info->owner->getLeadershipSlotCapacity(parent->info->creature->getId()).has_value()));
@@ -831,7 +828,7 @@ void CStackWindow::initBonusesList()
 			return creatureBonusStatusPresentation::hydrasVitalityText(battleStack, *bonus);
 
 		if(!bonus->description.empty())
-			return bonus->description.toString(&GAME->translator());
+			return creatureAbilityChance::fillDescription(bonus->description.toString(&GAME->translator()), *bonus, *bonusSource);
 		else
 			return LIBRARY->getBth()->bonusToString(bonus, bonusSource);
 	};
@@ -856,7 +853,8 @@ void CStackWindow::initBonusesList()
 
 	receivedBonuses.remove_if([](const Bonus* b)
 	{
-		return !LIBRARY->bth->shouldPropagateDescription(b->type);
+		// An artifact lists its effects on a card of its own, see itemRows.
+		return !LIBRARY->bth->shouldPropagateDescription(b->type) || itemEffects::covers(*b);
 	});
 
 	BonusList visibleBonuses = selectCreatureWindowBonuses(receivedBonuses, abilities, bonusSortingPredicate);
@@ -870,6 +868,9 @@ void CStackWindow::initBonusesList()
 
 	for(auto & row : creatureBonusStatusPresentation::visibleRows(
 		*bonusSource, *info->stackNode, visibleBonuses, bonusToString))
+		activeBonuses.push_back(std::move(row));
+
+	for(auto & row : creatureBonusStatusPresentation::itemRows(*bonusSource))
 		activeBonuses.push_back(std::move(row));
 }
 
@@ -906,7 +907,7 @@ void CStackWindow::initSections()
 	{
 		activeSpellsSection = std::make_shared<ActiveSpellsSection>(this, pos.h);
 		pos.h += activeSpellsSection->pos.h;
-		if(!newHorizonsOrderIndicators::activeOrderIndicators(info->stack).empty())
+		if(!newHorizonsOrderIndicators::indicators(info->stack).empty())
 			orderIndicatorsSection = std::make_shared<OrderIndicatorsSection>(this, 177, info->stack);
 	}
 

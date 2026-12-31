@@ -37,7 +37,11 @@ DLL_LINKAGE spells::Target route(const spells::Mechanics & mechanics, const batt
 /// Exact rational attenuation, with a single final floor for this recipient.
 /// Worldroot multiplies only the Spell-Power-derived term by 110%.
 DLL_LINKAGE int64_t hopPower(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, bool worldroot, int32_t hopIndex);
+/// The power of a hop that heals, and that of a hop that damages where the bonuses to spell damage multiply.
 DLL_LINKAGE int64_t hopPower(const spells::Mechanics & mechanics, int32_t hopIndex);
+/// The power of a hop with one coefficient that holds every bonus to the Spell Power part.
+DLL_LINKAGE int64_t hopPowerWithCoefficient(int32_t spellPower, int32_t coefficientBasisPoints, int32_t hopIndex);
+constexpr int WORLDROOT_POWER_PERCENT = 10;
 /// Read-only recipient damage. Applies caster modifiers and normal recipient
 /// defenses once; never draws or resolves resistance (the cast owns that).
 DLL_LINKAGE int64_t damage(const spells::Mechanics & mechanics,

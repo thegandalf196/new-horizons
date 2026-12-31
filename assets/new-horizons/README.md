@@ -17,7 +17,7 @@ purchaser palette or pixels enter the generator or exports.
 ## License and editable sources
 
 The new artwork, editable SVGs and `generate_icons.py` are dedicated under
-**CC0-1.0**: https://creativecommons.org/publicdomain/zero/1.0/legalcode .
+**CC0-1.0**: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>.
 To the extent possible under law, the creators waive copyright and related rights
 in these new assets. No rights in Heroes III artwork or user concept art are
 asserted or transferred by this dedication. VCMI product source retains its GPL.
@@ -67,12 +67,10 @@ The names below document presentation and bindings, not loose output locations.
   three-choice masteries. These are static image files, not animation/button
   states. Build owns skill definitions, rank effects and registration; reuse of
   our original CC0 school geometry introduces no purchaser or concept pixels.
-- Live hero-development entry: `NH_hero_growth_entry.json`, **24x24**,
+- Unused hero-development entry: `NH_hero_growth_entry.json`, **24x24**,
   four normal/pressed/disabled/highlighted frames and matching editable SVGs.
-  Uses our original growth motif. CHeroWindow gates it on actual saved development
-  views, never a hero-type template or installed defaults alone. Separate growth/
-  capability and rendering requirements are described in
-  `docs/NH_CONTENT_ACCEPTANCE.md`.
+  Uses our original growth motif. The window it opened is gone; a click on the class
+  name in the hero window shows the class's chances. The art stays in the package.
 - Future post-Expert Artillery mastery options: `NH_mastery_<option>_<size>.png`
   with matching editable SVGs, **32x32** and **64x64**. Option keys supplied by
   Runtime: `artilleryVolley`, `artilleryPrecision`, `artilleryRepair`; full IDs

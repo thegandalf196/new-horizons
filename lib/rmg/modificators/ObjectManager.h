@@ -36,6 +36,7 @@ struct RequiredObjectInfo
 	CGObjectInstance* nearbyTarget;
 	int3 pos;
 	ui32 guardStrength;
+	int guardPercent = 100; ///< of the troops that guardStrength asks for
 	bool createRoad;
 };
 
@@ -69,8 +70,8 @@ public:
 	rmg::Path placeAndConnectObject(const rmg::Area & searchArea, rmg::Object & obj, si32 min_dist, bool isGuarded, bool onlyStraight, OptimizeType optimizer) const;
 	rmg::Path placeAndConnectObject(const rmg::Area & searchArea, rmg::Object & obj, const std::function<float(const int3)> & weightFunction, bool isGuarded, bool onlyStraight, OptimizeType optimizer) const;
 
-	std::shared_ptr<CGCreature> chooseGuard(si32 strength, bool zoneGuard = false);
-	bool addGuard(rmg::Object & object, si32 strength, bool zoneGuard = false);
+	std::shared_ptr<CGCreature> chooseGuard(si32 strength, bool zoneGuard = false, int amountPercent = 100);
+	bool addGuard(rmg::Object & object, si32 strength, bool zoneGuard = false, int amountPercent = 100);
 	void placeObject(rmg::Object & object, bool guarded, bool updateDistance, bool createRoad = false);
 
 	void updateDistances(const rmg::Object & obj);

@@ -38,11 +38,11 @@ void ObstaclePlacement::apply(ServerCallback * server, const Mechanics * mechani
 			for(int index = 0; index < GameConstants::BFIELD_SIZE; ++index)
 			{
 				const BattleHex hex(static_cast<si16>(index));
-				if(structure::hexAvailable(battle, hex, true)) available.push_back(hex);
+				if(structure::hexAvailable(battle, hex, true, mechanics->getCasterSide())) available.push_back(hex);
 			}
 		}
 		else for(const auto & destination : target)
-			if(structure::hexAvailable(battle, destination.hexValue, true)) available.push_back(destination.hexValue);
+			if(structure::hexAvailable(battle, destination.hexValue, true, mechanics->getCasterSide())) available.push_back(destination.hexValue);
 		for(size_t size = available.size(); size >= 2; --size)
 			std::swap(available[size - 1], available[server->getRNG()->nextInt(1, static_cast<int>(size)) - 1]);
 		const auto toPlace = std::min<int64_t>(count, available.size());

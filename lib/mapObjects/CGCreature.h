@@ -95,6 +95,8 @@ public:
 	/// The army's current numbers, such as "343 Pikemen, 57 Halberdiers". Without a hero
 	/// the split is unknown, so an upgraded stack is not told apart.
 	MetaString getExactQuantityText(const CGHeroInstance * hero) const;
+	/// How dangerous this army is for the hero, as the map tooltip and the window before a fight say it.
+	MetaString getThreatText(const CGHeroInstance & hero) const;
 
 	template <typename Handler> void serialize(Handler &h)
 	{

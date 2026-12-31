@@ -10,6 +10,7 @@ void CompiledDevelopmentRules::compileSpecialties(const JsonNode & rules)
 {
 	ancientOaths = newHorizonsHeroes::ancientOathsEnabled(rules);
 	creatureLine = newHorizonsHeroes::creatureLineSpecialtyRules(rules);
+	championClasses = newHorizonsHeroes::championClassRules(rules["championClasses"]);
 	damageSpell = newHorizonsHeroes::damageSpellSpecialtyRules(rules);
 	nonDamageSpell = newHorizonsHeroes::nonDamageSpellSpecialtyRules(rules);
 	skillSpecialty = newHorizonsHeroes::skillSpecialtyRules(rules);

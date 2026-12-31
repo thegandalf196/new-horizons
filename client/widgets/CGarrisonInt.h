@@ -47,6 +47,8 @@ class CGarrisonSlot : public CIntObject
 	int displayedLeadershipPercent = -1;
 
 	int leadershipPercent();
+	/// How many of an over-limit stack fight, for the status bar; empty otherwise.
+	std::string fightingText();
 	void drawLeadershipBadge(Canvas & canvas);
 
 public:

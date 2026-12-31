@@ -73,7 +73,7 @@ void ScopedStackEffectQueries::Data::propagate(const CBonusSystemNode & destinat
 		appendPropagatedArrival(storage(destination).local, value, destination, evaluation(source));
 	else
 		removePropagatedArrival(storage(destination).local, value, destination);
-	TCNodes next;
+	TCNodesVector next;
 	bonusRedChildren(*this, destination, next);
 	for(const auto * child : next)
 		propagate(*child, value, source, add);

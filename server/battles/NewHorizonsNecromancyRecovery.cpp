@@ -58,7 +58,7 @@ void captureOwnSkeletonCasualties(const CStack & stack, const battle::CUnitState
 	auto retainedState = state.acquireState();
 	retainedState->editHealth()->takeResurrected();
 	const int64_t retained = retainedState->alive() ? retainedState->getCount() : 0;
-	const auto lost = std::clamp<int64_t>(stack.base->getCount() - retained, 0, eligibleCasualties);
+	const auto lost = std::clamp<int64_t>(stack.unitBaseAmount() - retained, 0, eligibleCasualties);
 	auto & captured = result.necromancyUndeadEligibleCasualties[result.winner][state.creatureId()];
 	captured = static_cast<si32>(std::min<int64_t>(std::numeric_limits<si32>::max(), captured + lost));
 }

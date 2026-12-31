@@ -25,6 +25,7 @@
 					"rewards" : true
 				},
 				"visitMode" : "once",
+				"weeklyFlag" : { "sightRadius" : 2 },
 				"selectMode" : "selectFirst",
 				"rewards" : [
 					{
@@ -67,6 +68,7 @@
 					"rewards" : true
 				},
 				"visitMode" : "once",
+				"weeklyFlag" : { "sightRadius" : 2 },
 				"selectMode" : "selectFirst",
 				"rewards" : [
 					{
@@ -108,6 +110,7 @@
 					"visitors" : true
 				},
 				"visitMode" : "once",
+				"weeklyFlag" : { "sightRadius" : 2 },
 				"selectMode" : "selectFirst",
 				"rewards" : [
 					{

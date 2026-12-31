@@ -548,9 +548,9 @@ TEST_F(NewHorizonsStartingDevelopmentTest, JaegarAuthoredMysticismWithoutRecover
 	ASSERT_NO_FATAL_FAILURE(prepare(dungeonStarts[1]));
 	EXPECT_FALSE(actor()->getPrimaryGrowthRules()["recoverySpecialties"].Struct().contains("ritualReserve"));
 	expectStart(dungeonStarts[1], *actor());
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
-	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
+	EXPECT_EQ(actor()->getManaNewTurn(true), 20);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, GeonDefaultEagleEyeSelectsUnknownObservedSpellWithoutMutation)
@@ -629,7 +629,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, SephinrothCrystallizedManaReplacesDai
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::ORE], 1);
 	EXPECT_EQ(actor()->dailyIncome()[EGameResID::CRYSTAL], 0);
 	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 0), 0);
-	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 20), 1);
+	EXPECT_EQ(newHorizonsHeroes::crystallizedManaCrystal(actor(), 20), 2);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, IsraDefaultHistorianBoostsOnlyPrimaryExperienceReward)
@@ -658,10 +658,10 @@ TEST_F(NewHorizonsStartingDevelopmentTest, NimbusDefaultEagleEyeSelectsObservedU
 TEST_F(NewHorizonsStartingDevelopmentTest, ThantDefaultMysticismFeedsActualDailyRecovery)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(necropolisStarts[5]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->manaLimit(), 100);
-	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
+	EXPECT_EQ(actor()->getManaNewTurn(true), 20);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, NagashDefaultTaxCollectorPreservesGoldSpecialtyAndCountsOwnedTown)
@@ -685,8 +685,8 @@ TEST_F(NewHorizonsStartingDevelopmentTest, NagashHoardedPowerReplacesGoldIncomeA
 TEST_F(NewHorizonsStartingDevelopmentTest, AydenDefaultIntelligenceFeedsRealNormalManaCapacity)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(infernoStarts[0]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(actor()->manaLimit(), 131);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(actor()->manaLimit(), 130);
 	EXPECT_EQ(actor()->getHeroClass(), actor()->getHeroType()->heroClass);
 }
 
@@ -717,19 +717,19 @@ TEST_F(NewHorizonsStartingDevelopmentTest, XyronKindlingReplacesInfernoSpecialty
 TEST_F(NewHorizonsStartingDevelopmentTest, AxsisDefaultMysticismFeedsRealDailyRecoveryWithoutNewRider)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(infernoStarts[2]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->manaLimit(), 100);
-	EXPECT_EQ(actor()->manaRegain(), 10);
-	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
+	EXPECT_EQ(actor()->manaRegain(), 20);
+	EXPECT_EQ(actor()->getManaNewTurn(true), 20);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, SerenaDefaultIntelligenceFeedsArcanePreparationWithoutCapacityRider)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(towerStarts[1]));
 	EXPECT_FALSE(newHorizonsEagleEye::enabled(actor()));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(actor()->manaLimit(), 131);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(actor()->manaLimit(), 130);
 	EXPECT_EQ(actor()->getArcanePreparationPercent(), 30);
 	EXPECT_EQ(actor()->getArcanePreparationBufferBonus(), 9);
 	const auto view = newHorizonsHeroes::resolveSpecialtyPresentation(*actor()->getHeroType(),
@@ -741,9 +741,9 @@ TEST_F(NewHorizonsStartingDevelopmentTest, SerenaDefaultIntelligenceFeedsArcaneP
 		actor()->levelUp({});
 	EXPECT_EQ(actor()->getArcanePreparationPercent(), 100);
 	EXPECT_EQ(actor()->getArcanePreparationBufferBonus(), 30);
-	EXPECT_EQ(actor()->manaLimit(), 131);
+	EXPECT_EQ(actor()->manaLimit(), 130);
 	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 4, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(actor()->getArcanePreparationBufferBonus(), 1);
+	EXPECT_EQ(actor()->getArcanePreparationBufferBonus(), 12);
 	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 0, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(actor()->getArcanePreparationBufferBonus(), 0);
 }
@@ -763,9 +763,9 @@ TEST_F(NewHorizonsStartingDevelopmentTest, EllesharDefaultIntelligenceFeedsRealC
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(rampartStarts[2]));
 	ASSERT_TRUE(actor()->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::HIGH_LORE));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(actor()->getHighLoreManaBonus(), 3); // floor(Intelligence extra30 * level1 10%).
-	EXPECT_EQ(actor()->manaLimit(), 134);
+	EXPECT_EQ(actor()->manaLimit(), 133);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::CURSE));
 }
 
@@ -775,9 +775,9 @@ TEST_F(NewHorizonsStartingDevelopmentTest, EllesharOlderCapturedAbsenceKeepsOrdi
 	ASSERT_NO_FATAL_FAILURE(prepare(rampartStarts[2]));
 	EXPECT_TRUE(actor()->getPrimaryGrowthRules()["druidSpecialties"].isNull());
 	EXPECT_FALSE(actor()->getDruidSpecialtyRules(newHorizonsHeroes::DruidSpecialtyKind::HIGH_LORE));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(actor()->getHighLoreManaBonus(), 0);
-	EXPECT_EQ(actor()->manaLimit(), 131);
+	EXPECT_EQ(actor()->manaLimit(), 130);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::CURSE));
 }
 
@@ -815,10 +815,10 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AdelaideDefaultCryomancerFeedsOnlyIce
 TEST_F(NewHorizonsStartingDevelopmentTest, InghamDefaultMysticismSuppliesRealDailyRecovery)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(castleStarts[1]));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	actor()->setNormalSpellPoints(0);
 	EXPECT_EQ(actor()->manaLimit(), 100);
-	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
+	EXPECT_EQ(actor()->getManaNewTurn(true), 20);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::CURSE));
 }
 
@@ -840,24 +840,24 @@ TEST_F(NewHorizonsStartingDevelopmentTest, CaitlinDefaultIntelligencePreservesCu
 	// This fixture explicitly captures the historical authored Basic perk;
 	// current skills-only default heroes are covered independently.
 	ASSERT_TRUE(actor()->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 101);
-	EXPECT_EQ(actor()->manaLimit(), 131);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
+	EXPECT_EQ(actor()->manaLimit(), 130);
 	EXPECT_TRUE(actor()->spellbookContainsSpell(SpellID::CURE));
 	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 3, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(actor()->manaLimit(), 3); // floor(3 * 1.30), not an extra Mana point.
+	EXPECT_EQ(actor()->manaLimit(), 39); // 3 x 10 x 1.30
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, RosicDefaultMysticismActuallyRestoresDailyNormalMana)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(fortressStarts[1]));
 	ASSERT_TRUE(actor()->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 100);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(actor()->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
 	EXPECT_EQ(actor()->manaLimit(), 100);
-	EXPECT_EQ(actor()->manaRegain(), 10);
+	EXPECT_EQ(actor()->manaRegain(), 20);
 	actor()->setNormalSpellPoints(0);
-	EXPECT_EQ(actor()->getManaNewTurn(true), 10);
+	EXPECT_EQ(actor()->getManaNewTurn(true), 20);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, AndraAuthoredIntelligenceWithoutIndependentSpecialtyExpandsNormalCapacity)
@@ -867,8 +867,8 @@ TEST_F(NewHorizonsStartingDevelopmentTest, AndraAuthoredIntelligenceWithoutIndep
 	EXPECT_FALSE(actor()->getPrimaryGrowthRules().Struct().contains("bottomlessMindSpecialty"));
 	expectStart(fortressStarts[2], *actor());
 	EXPECT_EQ(actor()->getBottomlessMindManaBonus(), 0);
-	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(actor()->manaLimit(), 131);
+	actor()->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(actor()->manaLimit(), 130);
 }
 
 TEST_F(NewHorizonsStartingDevelopmentTest, AuthoredFactionRanksRemainStrictAndForeignOrMissingFactionRejects)
@@ -1415,8 +1415,8 @@ TEST_F(NewHorizonsStartingArmyTest, All144DefaultArmiesRetainCompositionAndUnres
 			EXPECT_EQ(initialized->getHeroClassID(), HeroClassID(HeroClassID::decode(
 				halon ? "core:alchemist" : "core:wizard")));
 			const std::array<int, 4> expected = halon
-				? std::array<int, 4>{30, 20, 20, 30}
-				: std::array<int, 4>{5, 5, 45, 45};
+				? std::array<int, 4>{2, 1, 1, 2}
+				: std::array<int, 4>{0, 0, 3, 3};
 			const std::array<PrimarySkill, 4> attributes = {
 				PrimarySkill::ATTACK, PrimarySkill::DEFENSE,
 				PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE};
@@ -1676,7 +1676,7 @@ TEST_F(NewHorizonsStartingDevelopmentTest, StartingProjectionSerenaMatchesRealIn
 	EXPECT_EQ(view.skills, hero.secSkills);
 	EXPECT_EQ(view.perks, hero.getPerkState().getSelected());
 	EXPECT_EQ(view.spells, hero.getRawStartingSpellIds());
-	EXPECT_EQ(view.primary, (std::array<int, 4>{5, 5, 45, 45}));
+	EXPECT_EQ(view.primary, (std::array<int, 4>{0, 0, 3, 3}));
 	EXPECT_EQ(view.army.front().creature, hero.getHeroType()->initialArmy.front().creature);
 	EXPECT_EQ(view.army.front().minAmount, hero.getHeroType()->initialArmy.front().minAmount);
 	EXPECT_EQ(view.army.front().maxAmount, hero.getHeroType()->initialArmy.front().maxAmount);
@@ -1876,7 +1876,7 @@ TEST_F(BasicStartingDefaultsTest, AstralStartsWithTwoBasicSkillsAndOneAuthoredPe
 	ASSERT_NO_FATAL_FAILURE(prepare(towerStarts[0]));
 	ASSERT_NE(actor(), nullptr);
 	ASSERT_EQ(actor()->secSkills.size(), 2u);
-	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:spellcraft"), MasteryLevel::BASIC);
+	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:sorceryMagic"), MasteryLevel::BASIC);
 	EXPECT_EQ(actor()->getPerkSkillRank("new-horizons:metamagic"), MasteryLevel::BASIC);
 	const auto & perks = actor()->getPerkState();
 	ASSERT_EQ(perks.getSelected().size(), 1u);

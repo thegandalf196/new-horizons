@@ -39,6 +39,7 @@ class UpgradeInfo;
 class CMapHeader;
 namespace nativeRules { class CapturedRulePool; class CompiledCapabilityRules; class CapturedRuleDocument; }
 class CGameState;
+namespace tournament { class Match; }
 class PathfinderConfig;
 class CArtifactSet;
 class CArmedInstance;
@@ -131,6 +132,10 @@ public:
 	/// Captured match-wide Caravans rule. Off: no dispatch, Caravan UI or caravan-support
 	/// projects for anyone. Contexts without a world keep it on.
 	virtual bool areCaravansEnabled() const { return true; }
+	/// Captured match-wide Fog of War rule; contexts without a world keep it off.
+	virtual bool isFogOfWarEnabled() const { return false; }
+	/// Schedule and score of Tournament mode; nullptr in an ordinary match and in contexts without a world.
+	virtual const tournament::Match * getTournament() const { return nullptr; }
 	virtual const JsonNode & getHeroMasteryRules() const;
 	virtual const JsonNode & getHeroPerkRules() const;
 	/// Authoritative initialization/import admission only. Queries use immutable
@@ -195,6 +200,8 @@ public:
 	virtual const CGObjectInstance * getTopObj(int3 pos) const = 0;
 	/// Returns whether it is possible to dig for Grail on specified tile
 	virtual EDiggingStatus getTileDigStatus(int3 tile, bool verbose = true) const = 0;
+	/// Returns the places of all dug holes on the map
+	virtual std::vector<int3> getHoles() const;
 	/// Calculates pathfinding data into specified pathfinder config
 	virtual void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const = 0;
 

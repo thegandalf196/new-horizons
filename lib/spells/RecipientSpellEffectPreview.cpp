@@ -71,7 +71,7 @@ std::optional<RecipientSpellEffectPreview> recipientSpellEffectPreview(
 	}
 	else if(key == "new-horizons:hexOfPain")
 	{
-		result = quantity("hex", mechanics.adjustMetamagicMagnitude(mechanics.getHexOfPainFlatDamage(), recipient));
+		result = quantity("hex", mechanics.getStatusDamage().damage);
 		result->effect.secondary = SpellEffectPreview::Quantity{
 			mechanics.getRecipientHexOfPainDamageSharePercent(recipient), 1, "new-horizons.spellbook.unit.number"};
 		result->effect.qualificationKey = "new-horizons.spellbook.hexTrigger";

@@ -256,13 +256,13 @@ class ConfluxFaerieAndNexusDataTest(unittest.TestCase):
         self.assertEqual(faerie['damage'], {'min': 2, 'max': 3})
         self.assertEqual(faerie['cost'], {'gold': 60})
         self.assertEqual((faerie['level'], faerie['growth'], faerie['upgrades']), (1, 14, []))
-        self.assertNotIn('initiative', faerie, 'Initiative follows Speed like the Pixie and Sprite')
+        self.assertNotIn('initiative', faerie, 'Initiative is copied from Speed, like the Pixie and Sprite')
         abilities = faerie['abilities']
         self.assertEqual(abilities['canFly'], {'type': 'FLYING'})
         self.assertEqual(abilities['noRetaliation'], {'type': 'BLOCKS_RETALIATION'})
         self.assertEqual(abilities['faerieDust'], {
             'type': 'SPELL_AFTER_ATTACK', 'subtype': 'core:blind', 'val': 20, 'addInfo': [3, 0],
-            'description': '{Faerie Dust}\nEach attack has a 20% chance to Blind the target for 1 round.'})
+            'description': '{Faerie Dust}\nEach attack has a ${val}% chance to Blind the target for 1 round.'})
         self.assertEqual(abilities['faerieDustDuration'], {'type': 'CREATURE_ENCHANT_POWER', 'val': 1})
         self.assertEqual(load('config/newHorizonsCreatureCategories.json')['creatures']['new-horizons:faerie'], 'core')
         self.assertEqual(load('config/newHorizonsCapabilities.json')['leadership']['creatureRequirements']['new-horizons:faerie'], 45)

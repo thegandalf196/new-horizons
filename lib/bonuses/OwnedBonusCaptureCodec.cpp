@@ -112,6 +112,23 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceEpoch(ESerializationVer
 	case Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING: // The Magic Shot and Spell Grounding bonus types, refused by older writers.
 		profile = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 		break;
+	case Version::NEW_HORIZONS_MAP_RICHNESS: // Random map options only.
+	case Version::NEW_HORIZONS_CHAMPION_CLASSES: // The hero's champion class and one bonus source; no bonus layout change.
+	case Version::NEW_HORIZONS_STANCES: // Stances of battles and heroes only.
+	case Version::NEW_HORIZONS_SMALL_ATTRIBUTES: // The hero seed of the match, hero rules and one removed hero counter; no bonus layout change.
+	case Version::NEW_HORIZONS_TOURNAMENT_RETURN: // A tournament option only.
+	case Version::NEW_HORIZONS_DIFFICULTY_CHOICES: // Starting resources of StartInfo only.
+	case Version::NEW_HORIZONS_MERCHANT_RESERVATIONS: // A slot of the town merchants only.
+	case Version::NEW_HORIZONS_SEALED_LANDS: // A random map option only.
+	case Version::NEW_HORIZONS_TOURNAMENT: // Tournament schedule and score only.
+	case Version::NEW_HORIZONS_HERO_SIGHTINGS: // Where rival heroes were last seen only.
+	case Version::NEW_HORIZONS_WEEKLY_STRUCTURES: // Flags and payments of map objects only; the bonus profile of the 0.97 artifacts.
+	case Version::NEW_HORIZONS_REMEMBERED_OBJECTS: // Fog of War switch and memory only; the item effects bonus profile.
+	case Version::NEW_HORIZONS_ITEM_EFFECTS: // The bonus types of the 0.97 artifacts, refused by older writers.
+		profile = Version::NEW_HORIZONS_ITEM_EFFECTS;
+		break;
+	case Version::NEW_HORIZONS_OUTFITS: // Hero equipment state only; the Hazardous Beasts bonus profile.
+	case Version::NEW_HORIZONS_ITEM_MOVEMENT: // Hero item Movement of the day only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_PENDING_HERO_CHOICES: // Hero choice queue only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES: // Neutral army state only; the Hazardous Beasts bonus profile.
 	case Version::NEW_HORIZONS_HAZARDOUS_BEASTS: // The two Hazardous Beasts bonus types, refused by older writers.
@@ -171,6 +188,8 @@ OwnedBonusCaptureCodec OwnedBonusCaptureCodec::fromSourceCapabilities(
 		version = Version::NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING;
 	else if(matches(Version::NEW_HORIZONS_HAZARDOUS_BEASTS))
 		version = Version::NEW_HORIZONS_HAZARDOUS_BEASTS;
+	else if(matches(Version::NEW_HORIZONS_ITEM_EFFECTS))
+		version = Version::NEW_HORIZONS_ITEM_EFFECTS;
 	else throw std::invalid_argument("Unknown or partial owned bonus capture capabilities");
 	return OwnedBonusCaptureCodec(version);
 }

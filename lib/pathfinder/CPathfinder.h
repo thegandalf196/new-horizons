@@ -42,6 +42,15 @@ public:
 	/// Fills the configured node storage, optionally stopping when a target tile is settled.
 	void calculatePaths(std::optional<int3> stopAt = std::nullopt);
 
+	/// The same search in steps, for a caller that needs only what lies near the start: `begin` once, then
+	/// `step` while more is wanted. Stopped at any point, every node that costs less than `frontier` holds its
+	/// final result. The game must not change between the steps.
+	void begin();
+	/// Settles the nearest open node and opens its neighbours. False when nothing was open.
+	bool step();
+	/// Cost of the nearest open node; the largest float when nothing is open and the search is complete.
+	float frontier() const;
+
 private:
 	const IGameInfoCallback & gameInfo;
 
@@ -60,8 +69,12 @@ private:
 	bool isDestinationGuardian() const;
 
 	void initializeGraph();
-	void expandNeighbours(std::vector<CGPathNode *> & neighbourNodes, CPathfinderHelper * helper,
-		uint8_t turn, int movement, float cost);
+	/// Makes the nearest open node the source; what it holds is final.
+	void settleNearest();
+	/// Opens everything the hero gets to from the source.
+	void expandSource();
+	std::vector<CGPathNode *> neighbourNodes; ///< Of the source, one layer at a time; kept for its memory.
+	void expandNeighbours(CPathfinderHelper * helper, uint8_t turn, int movement, float cost);
 
 	inline
 	void push(CGPathNode * node);

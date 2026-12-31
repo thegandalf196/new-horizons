@@ -66,10 +66,14 @@ CapturedDocumentId CapturedRulePool::intern(CapturedRuleKind kind, const JsonNod
 CapturedDocumentId CapturedRulePool::adopt(std::shared_ptr<const CapturedRuleDocument> source)
 {
 	if(!source) throw std::runtime_error("Missing captured rules owner");
+	// Documents of a pool are all different, so a document it already owns
+	// needs no comparison with the contents of those before it.
 	for(size_t index = 0; index < documents.size(); ++index)
-		if(documents[index] == source || (source->perks() && documents[index]->perks() == source->perks())
-			|| (documents[index]->kind() == source->kind()
-			&& equalCapturedDocuments(documents[index]->document(), source->document())))
+		if(documents[index] == source || (source->perks() && documents[index]->perks() == source->perks()))
+			return static_cast<CapturedDocumentId>(index + 1);
+	for(size_t index = 0; index < documents.size(); ++index)
+		if(documents[index]->kind() == source->kind()
+			&& equalCapturedDocuments(documents[index]->document(), source->document()))
 			return static_cast<CapturedDocumentId>(index + 1);
 	if(documents.size() >= 100000) throw std::runtime_error("Captured rules table exhausted");
 	documents.push_back(std::move(source));

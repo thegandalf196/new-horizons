@@ -15,7 +15,6 @@ inline void isolateHistoricalAdventurePolicies(CMap & map)
 	auto capabilities = map.getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES);
 	if(capabilities.isStruct())
 	{
-		capabilities.Struct().erase("artifactManaRegeneration");
 		capabilities.Struct().erase("glyphsOfFearAura");
 		capabilities.setOverrideFlag(true);
 		map.overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, capabilities);

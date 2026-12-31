@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "CEmptyAI.h"
+#include "../ChampionClassChoice.h"
 #include "../CommandEnhancementChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/networkPacks/Component.h"
@@ -62,6 +63,11 @@ void CEmptyAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhance
 {
 	if(const auto * hero = cb->getHero(offer.hero); hero && hero->getOwner() == offer.player)
 		cb->chooseCommandEnhancement(offer.hero, queryID, offer.milestone, commandAI::chooseEnhancement(offer, *hero));
+}
+
+void CEmptyAI::heroGotChampionClass(const CGHeroInstance * hero, QueryID queryID)
+{
+	cb->chooseForHero(hero->id, queryID, championClassAI::choose(*hero));
 }
 
 void CEmptyAI::heroGotLevel(const CGHeroInstance *hero, PrimarySkill pskill, std::vector<SecondarySkill> &skills,

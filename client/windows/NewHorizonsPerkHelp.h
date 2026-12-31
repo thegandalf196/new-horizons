@@ -26,35 +26,13 @@ namespace newHorizonsPerkHelp
 inline std::optional<newHorizonsHeroes::SkillDefinition> skillDefinition(const CGHeroInstance * hero,
 	std::string_view skillId)
 {
-	if(!hero)
-		return std::nullopt;
-
-	try
-	{
-		return newHorizonsHeroes::perkSkill(hero->getPerkState().getRules(), skillId);
-	}
-	catch(const std::exception &)
-	{
-		// A legacy or partially migrated rules snapshot is still allowed to
-		// display a level-up offer.  Continue to the installed-entity fallback.
-		return std::nullopt;
-	}
+	return hero ? hero->getPerkState().findSkill(skillId) : std::nullopt;
 }
 
 inline std::optional<newHorizonsHeroes::PerkDefinition> perkDefinition(const CGHeroInstance * hero,
 	std::string_view skillId, std::string_view perkId)
 {
-	if(!hero)
-		return std::nullopt;
-
-	try
-	{
-		return newHorizonsHeroes::perkDefinition(hero->getPerkState().getRules(), skillId, perkId);
-	}
-	catch(const std::exception &)
-	{
-		return std::nullopt;
-	}
+	return hero ? hero->getPerkState().findPerk(skillId, perkId) : std::nullopt;
 }
 
 /// Resolve the owning Skill to the engine's canonical identifier so callers
@@ -79,7 +57,7 @@ inline std::optional<SecondarySkill> skillEntity(std::string_view skillId)
 inline std::string skillName(const CGHeroInstance * hero, std::string_view skillId)
 {
 	if(hero && skillId == "new-horizons:sylvanLuck")
-		return newHorizonsSylvanTactics::capturedSkillName(hero->getPerkState().getRules());
+		return newHorizonsSylvanTactics::capturedSkillName(hero->getPerkState());
 	const auto definition = skillDefinition(hero, skillId);
 	const auto capturedName = definition ? definition->name : std::string();
 
@@ -110,8 +88,8 @@ inline std::string skillLabel(const CGHeroInstance * hero, SecondarySkill skill)
 {
 	const auto * definition = skill.toSkill();
 	const auto fallback = definition->getNameTranslated();
-	return hero ? newHorizonsSkillPresentation::skillName(hero->getPerkState().getRules(),
-		definition->getJsonKey(), fallback) : fallback;
+	return hero && definition->getJsonKey() == "new-horizons:sylvanLuck"
+		? newHorizonsSylvanTactics::capturedSkillName(hero->getPerkState()) : fallback;
 }
 
 inline constexpr std::string_view governorParagraph = "\n\n{yellowBold|Governor:}";
@@ -134,7 +112,9 @@ inline std::string skillDescription(const CGHeroInstance * hero, SecondarySkill 
 		return fallback;
 	const auto id = definition->getJsonKey() == "core:necromancy" && hero->usesNewHorizonsNecromancy()
 		? "new-horizons:necromancy" : definition->getJsonKey();
-	auto description = newHorizonsSkillPresentation::rankDescription(hero->getPerkState().getRules(), id, rank, fallback);
+	auto description = id == "new-horizons:sylvanLuck"
+		? newHorizonsSylvanTactics::capturedRankDescription(hero->getPerkState(), rank)
+		: newHorizonsSkillPresentation::rankDescription(hero->getPerkState().getRules(), id, rank, fallback);
 	const auto installedParagraph = fallback.find(governorParagraph);
 	if(installedParagraph != std::string::npos && description.find(governorParagraph) == std::string::npos
 		&& hero->cb && newHorizonsGovernors::projectsEnabled(*hero->cb))

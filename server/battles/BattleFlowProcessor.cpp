@@ -27,6 +27,8 @@
 #include "BattleCartIgnition.h"
 #include "BattleStunActivation.h"
 #include "BattleRoundHealing.h"
+#include "ItemRoundEffects.h"
+#include "BattleRoundEntangle.h"
 #include "../../lib/battle/NewHorizonsSerpentsEmbrace.h"
 #include "../../lib/spells/IncomingMagicalDamage.h"
 #ifdef NH_CURE_SIMULATION_FIXTURE
@@ -473,6 +475,8 @@ void BattleFlowProcessor::startNextRound(const CBattleInfoCallback & battle, boo
 	if(!isFirstRound)
 		battleAcademySpecialties::regenerateMana(*gameHandler, battle);
 	battleFortressSpecialties::healHydras(*gameHandler, battle);
+	itemRoundEffects::beginRound(*gameHandler, battle, isFirstRound);
+	battleRoundEntangle::beginRound(*gameHandler, battle);
 	resolveDemonicGates(battle, false);
 	battleElementalTides::beginRound(*gameHandler, battle);
 
@@ -1054,6 +1058,13 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 		if(!currentBerserker)
 			return true;
 
+		// What happens at the start of an activation can change the battlefield, as when parasites hatch
+		// beside the dead. Begin first and choose from what is there then, as Confusion does.
+		if(!beginAutomaticActivation(battle, currentBerserker))
+		{
+			removeCompletedBerserkActivation();
+			return true;
+		}
 		const auto candidates = battle.getBerserkForcedActions(currentBerserker);
 		// Inspection and AI projection enumerate ties without consuming RNG.
 		// Only the authoritative activation chooses the actual target.
@@ -1063,7 +1074,7 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 		if(forcedAction.type == EActionType::NO_ACTION)
 		{
 			removeFrenziedCurseBonus();
-			if(makeStackDoNothing(battle, currentBerserker))
+			if(owner->makeAutomaticBattleAction(battle, BattleAction::makeNoAction(currentBerserker)))
 				removeCompletedBerserkActivation();
 			return true;
 		}
@@ -1084,7 +1095,7 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 			rangeAttack.side = unitSide;
 			rangeAttack.stackNumber = unitID;
 			rangeAttack.aimToUnit(forcedAction.target);
-			if(makeAutomaticAction(battle, currentBerserker, rangeAttack))
+			if(owner->makeAutomaticBattleAction(battle, rangeAttack))
 				removeCompletedBerserkActivation();
 		}
 		else if (forcedAction.type == EActionType::WALK_AND_ATTACK)
@@ -1095,7 +1106,7 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 			meleeAttack.stackNumber = unitID;
 			meleeAttack.aimToHex(forcedAction.position);
 			meleeAttack.aimToUnit(forcedAction.target);
-			if(makeAutomaticAction(battle, currentBerserker, meleeAttack))
+			if(owner->makeAutomaticBattleAction(battle, meleeAttack))
 				removeCompletedBerserkActivation();
 		} else if (forcedAction.type == EActionType::WALK)
 		{
@@ -1104,13 +1115,13 @@ bool BattleFlowProcessor::tryActivateBerserkPenalty(const CBattleInfoCallback & 
 			movement.side = unitSide;
 			movement.stackNumber = unitID;
 			movement.aimToHex(forcedAction.position);
-			if(makeAutomaticAction(battle, currentBerserker, movement))
+			if(owner->makeAutomaticBattleAction(battle, movement))
 				removeCompletedBerserkActivation();
 		}
 		else
 		{
 			removeFrenziedCurseBonus();
-			if(makeStackDoNothing(battle, currentBerserker))
+			if(owner->makeAutomaticBattleAction(battle, BattleAction::makeNoAction(currentBerserker)))
 				removeCompletedBerserkActivation();
 		}
 		return true;
@@ -2266,6 +2277,9 @@ void BattleFlowProcessor::stackTurnTrigger(const CBattleInfoCallback & battle, c
 
 				spells::BattleCast parameters(&battle, st, spells::Mode::ENCHANTER, spell);
 				parameters.setSpellLevel(bonus->val);
+				// New Horizons spells reach one stack at every rank; an Expert enchantment is for the whole side.
+				if(bonus->val >= MasteryLevel::EXPERT && newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules()))
+					parameters.forceMassive = true;
 
 				//todo: recheck effect level
 				if(parameters.castIfPossible(gameHandler->spellcastEnvironment(), spells::Target(1, parameters.forceMassive ? spells::Destination() : spells::Destination(st))))

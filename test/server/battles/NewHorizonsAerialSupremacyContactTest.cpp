@@ -181,58 +181,6 @@ TEST_F(NewHorizonsAerialSupremacyBattleTest, AerialBreathAndWideBreathRetainFrie
 }
 namespace
 {
-class NewHorizonsAerialProtectTest : public NewHorizonsAerialSupremacyBattleTest
-{
-	void mapLoaded(CMap * map) override
-	{
-		NewHorizonsAerialSupremacyBattleTest::mapLoaded(map);
-		// Protect is retained only by the supported historical Order capture.
-		const JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		auto rules = file["combat"]["heroCommands"];
-		rules["commandResourcePolicyVersion"].Integer() = 1;
-		ASSERT_NO_THROW(heroCommands::validateRules(rules));
-		ASSERT_FALSE(heroCommands::isRevisedRules(rules));
-		ASSERT_TRUE(heroCommands::supportedByRules(rules, HeroCommand::PROTECT));
-		historicalOrderTest::install(*map, rules);
-		// Retain Edric's original aerial counter without the revised damage row.
-		auto heroes = historicalHeroFixture::rules(ESerializationVersion::NEW_HORIZONS_HERO_LUCK);
-		const JsonNode current(JsonPath::builtin("config/newHorizonsHeroes"));
-		auto & additions = heroes["additionalSpecialties"];
-		additions["version"] = current["additionalSpecialties"]["version"];
-		ASSERT_EQ(additions["version"].Integer(), 1);
-		additions["aerialSupremacy"] = current["additionalSpecialties"]["aerialSupremacy"];
-		ASSERT_TRUE(additions["aerialSupremacy"]["enabled"].Bool());
-		ASSERT_FALSE(heroes.Struct().contains("revisedSpecialties"));
-		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-	}
-};
-}
-TEST_F(NewHorizonsAerialProtectTest, ProtectRedirectsDamageWithoutReplacingOriginalShooterContactDescriptor)
-{
-	ASSERT_NO_FATAL_FAILURE(prepare());
-	auto * protector = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(4, 5), 1000);
-	BattleSetActiveStack active;
-	active.battleID = battle()->getBattleID();
-	active.stack = protector->unitId();
-	active.reason = BattleUnitTurnReason::TURN_QUEUE;
-	gameHandler->sendAndApply(active);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(battle()->getBattleID(), PlayerColor(0),
-		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-			protector->unitId(), shooter->unitId())));
-	const auto origin = griffin->getPosition();
-	const auto shooterPosition = shooter->getPosition();
-	const auto health = protector->getAvailableHealth();
-	ASSERT_TRUE(shoot());
-	ASSERT_EQ(server.attacks.size(), 2);
-	const auto & counter = server.attacks.back();
-	ASSERT_TRUE(counter.aerialExcursion);
-	EXPECT_EQ(counter.aerialExcursion->opponent, shooter->unitId());
-	EXPECT_EQ(counter.tile, shooterPosition);
-	EXPECT_EQ(counter.aerialExcursion->origin, origin);
-	EXPECT_LT(protector->getAvailableHealth(), health);
-	EXPECT_EQ(griffin->getPosition(), origin);
-	EXPECT_TRUE(std::ranges::any_of(counter.bsa, [protector](const BattleStackAttacked & hit)
-		{ return hit.stackAttacked == protector->unitId(); }));
 }
 TEST_F(NewHorizonsAerialSupremacyBattleTest, NativeAerialCounterKeepsGrantedAllAdjacentAgainstSingleAndDoubleWideRecipients)
 {

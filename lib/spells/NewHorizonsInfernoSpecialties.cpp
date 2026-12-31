@@ -49,7 +49,8 @@ std::vector<Bonus> newestBuffs(const IBattleInfo & battle, const battle::Unit & 
 	// Positive spell refresh packets move refreshed records to the end of this saved order.
 	for(auto it = effects.rbegin(); it != effects.rend(); ++it)
 	{
-		if(!newHorizonsSpecialtyProcs::isPositiveTemporaryMagic(*it)) continue;
+		if(!newHorizonsSpecialtyProcs::isPositiveTemporaryMagic(*it)
+			|| newHorizonsSpecialtyProcs::staysWhenDispelled(battle, *it)) continue;
 		const auto identity = std::pair{it->sid, it->statusIdentity};
 		if(std::ranges::find(selected, identity) == selected.end())
 		{

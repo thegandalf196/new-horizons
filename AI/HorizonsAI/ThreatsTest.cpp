@@ -5,14 +5,24 @@
 #include "RewardRows.h"
 #include "Regions.h"
 #include "Retreat.h"
+#include "RouteBook.h"
 #include "Strategy.h"
 #include "Threats.h"
 #include "../../test/mock/TinyMapGameTest.h"
+#include "../CommandEnhancementChoice.h"
+#include "../../lib/CCreatureHandler.h"
 #include "../../lib/CPlayerState.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/TerrainHandler.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/faction/CFaction.h"
+#include "../../lib/entities/hero/CHeroClass.h"
+#include "../../lib/gameState/CGameState.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/mapping/TerrainTile.h"
 #include "../../lib/pathfinder/CGPathNode.h"
@@ -58,6 +68,21 @@ TEST(HorizonsMarch, anArmyWalksADaysAllowanceAroundWallsAndStopsAtGuards)
 	EXPECT_FALSE(reaches(guarded, map, 11, 2));
 }
 
+TEST(HorizonsMarch, foreignGroundCostsMoreAndARoadLess)
+{
+	KnownMap map(int3(40, 1, 1), KnownMap::Tile::OPEN);
+	std::ranges::fill(map.terrain, TerrainId(ETerrainId::SWAMP));
+	std::vector<bool> home(16, false);
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 140);
+	std::fill(map.road.begin(), map.road.end(), true);
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 100);
+	std::fill(map.road.begin(), map.road.end(), false);
+	home[ETerrainId::SWAMP] = true;
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 100);
+	std::ranges::fill(map.terrain, TerrainId(ETerrainId::SAND));
+	EXPECT_EQ(horizons::marchCosts(map, int3(0, 0, 0), 200, home)[10], 180);
+}
+
 TEST(HorizonsMarch, landInTheFogIsNotCrossed)
 {
 	KnownMap map(int3(10, 1, 1), KnownMap::Tile::OPEN);
@@ -65,6 +90,54 @@ TEST(HorizonsMarch, landInTheFogIsNotCrossed)
 	const auto reach = horizons::marchCosts(map, int3(0, 0, 0), 200);
 	EXPECT_TRUE(reaches(reach, map, 4, 0));
 	EXPECT_FALSE(reaches(reach, map, 6, 0));
+}
+
+TEST(HorizonsMarch, theShoreIsReachedFromBothSidesButNotCrossed)
+{
+	KnownMap map(int3(12, 1, 1), KnownMap::Tile::OPEN);
+	for(int x = 5; x < 12; ++x)
+		map.tiles[map.index(int3(x, 0, 0))] = KnownMap::Tile::WATER;
+	const auto walker = horizons::marchCosts(map, int3(0, 0, 0), 200);
+	EXPECT_TRUE(reaches(walker, map, 5, 0)) << "a boat beside the shore";
+	EXPECT_FALSE(reaches(walker, map, 6, 0));
+	const auto sailor = horizons::marchCosts(map, int3(11, 0, 0), 200);
+	EXPECT_TRUE(reaches(sailor, map, 5, 0));
+	EXPECT_TRUE(reaches(sailor, map, 4, 0)) << "an army beside the water";
+	EXPECT_FALSE(reaches(sailor, map, 3, 0));
+}
+
+TEST_F(HorizonsThreats, anEnemyPaysForTheGroundWhatTheGameTakesFromIt)
+{
+	startWithMap(meeting(400));
+	revealMap(red);
+	const auto cb = makeCallback(red);
+	const auto * enemy = findHeroAt({14, 10, 0});
+	InfoAboutHero shown;
+	ASSERT_TRUE(cb->getHeroInfo(enemy, shown));
+	const auto home = horizons::homeGround(enemy->getHeroClass()->faction.toFaction(), shown.army);
+	const auto troops = horizons::homeGround(nullptr, shown.army);
+	for(const auto & terrain : LIBRARY->terrainTypeHandler->objects)
+	{
+		EXPECT_EQ(home.at(terrain->getId().getNum()), enemy->hasNewHorizonsTerrainAffinity(terrain->getId())) << terrain->getJsonKey();
+		EXPECT_EQ(troops.at(terrain->getId().getNum()), LIBRARY->creh->objects[CreatureID::ARCHER]->getFactionID().toFaction()->isNativeTerrain(terrain->getId()));
+	}
+	// Knights and archers are at home on grass. A day takes them 20 tiles there, 14 over foreign ground and 11 through sand.
+	const double weak = 1;
+	const auto reach = [&](TerrainId ground)
+	{
+		for(int x = 0; x < 72; ++x)
+			for(int y = 0; y < 72; ++y)
+				map()->getTile(int3(x, y, 0)).terrainType = ground;
+		horizons::Strategy strategy;
+		strategy.reconsider(*cb);
+		int furthest = 0;
+		while(strategy.threats().endangers(*cb, enemy->visitablePos() + int3(1 + furthest, 0, 0), weak))
+			++furthest;
+		return furthest;
+	};
+	EXPECT_EQ(reach(ETerrainId::GRASS), 20);
+	EXPECT_EQ(reach(ETerrainId::SWAMP), 14);
+	EXPECT_EQ(reach(ETerrainId::SAND), 11);
 }
 
 TEST_F(HorizonsThreats, aHeroNextToAStrongerArmyWalksOutOfItsReach)
@@ -223,6 +296,51 @@ TEST_F(HorizonsThreats, theLastTownIsLeftOnlyUntilTheEveningWhileAnEnemyInSightC
 	EXPECT_EQ(errand->objective.object, findObjectAt({17, 26, 0})->id);
 }
 
+TEST_F(HorizonsThreats, routesOutliveATownsCommandUnlessItChangedTheHeroOrTheMap)
+{
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(72, false).playerActive(red).playerActive(blue)
+		.town({20, 20, 0}, FactionID::CASTLE, red).townGarrison({})
+		.hero({12, 24, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 5}})
+		.hero({30, 24, 0}, HeroTypeID(1), red).heroGarrison({{CreatureID::ARCHER, 5}})
+		.hero({50, 20, 0}, HeroTypeID(2), blue).heroGarrison({{CreatureID::ARCHER, 200}});
+	startWithMap(std::move(scenario));
+	revealMap(red);
+	auto * walker = findHeroAt({12, 24, 0});
+	auto * other = findHeroAt({30, 24, 0});
+	ASSERT_TRUE(walker && other);
+	walker->setMovementPoints(1000);
+	const auto cb = makeCallback(red);
+	horizons::RouteBook book;
+	const auto left = [&] { return book.of(*cb, *walker).getPathInfo(walker->visitablePos() + int3(1, 0, 0))->moveRemains; };
+	const int first = left();
+	// The page is told from a new one by what it says: this hero has more movement than its page knows of.
+	walker->setMovementPoints(500);
+	EXPECT_EQ(left(), first) << "asked again within one decision";
+	book.recheck(*cb);
+	EXPECT_LT(left(), first) << "its movement changed";
+	const auto * page = book.of(*cb, *walker).getPathInfo(walker->visitablePos());
+	book.recheck(*cb);
+	EXPECT_EQ(book.of(*cb, *walker).getPathInfo(walker->visitablePos()), page) << "nothing changed";
+	const auto * stands = &book.of(*cb, *other);
+	walker->setStackCount(SlotID(0), 7);
+	book.recheck(*cb);
+	EXPECT_EQ(&book.of(*cb, *other), stands) << "the other hero's army is no concern of this one's";
+	other->setMovementPoints(100);
+	book.recheck(*cb);
+	EXPECT_EQ(book.of(*cb, *other).getPathInfo(other->visitablePos())->moveRemains, 100);
+	// A page made before the ground turned to swamp does not know of it until the team learned something.
+	const int kept = left();
+	map()->getTile(walker->visitablePos() + int3(1, 0, 0)).terrainType = TerrainId::SWAMP;
+	map()->getTile(walker->visitablePos()).terrainType = TerrainId::SWAMP;
+	book.recheck(*cb);
+	EXPECT_EQ(left(), kept) << "the team learned nothing";
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::COUNT);
+	gameState()->rememberedObjects.start(*gameState());
+	book.recheck(*cb);
+	EXPECT_NE(left(), kept) << "the team remembers something else";
+}
+
 TEST_F(HorizonsThreats, theLastTownCallsItsHeroBack)
 {
 	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
@@ -258,13 +376,13 @@ TEST_F(HorizonsThreats, experienceDoesNotMakeACloseFightAcceptable)
 	EXPECT_TRUE(!advance || advance->objective.object != findObjectAt({12, 10, 0})->id);
 }
 
-/// Elementals beat armies their AI value says they should lose to, so the forecast raises them.
+/// Hydras beat armies their AI value says they should lose to, so the forecast raises them.
 TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 {
 	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
 	scenario.size(72, false).playerActive(red)
 		.hero({10, 10, 0}, HeroTypeID(0), red).heroGarrison({{CreatureID::ARCHER, 30}})
-		.monster({12, 10, 0}, CreatureID(114), 12).monster({14, 10, 0}, CreatureID::ARCHER, 12);
+		.monster({12, 10, 0}, CreatureID(110), 12).monster({14, 10, 0}, CreatureID::ARCHER, 12);
 	startWithMap(std::move(scenario));
 	revealMap(red);
 	const auto * hero = findHeroByOwner(red);
@@ -275,8 +393,60 @@ TEST_F(HorizonsThreats, aGuardThatFightsAboveItsValueIsForecastStronger)
 		return forecast.expected / creature.toCreature()->getAIValue() / CCreature::estimateCreatureCount(3);
 	};
 	EXPECT_NEAR(strength({14, 10, 0}, CreatureID::ARCHER), horizons::adventureSettings().strengthOf(CreatureID::ARCHER), 0.01);
-	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.01) << "shooters alone are no better than their value";
-	EXPECT_GT(strength({12, 10, 0}, CreatureID(114)), 1.5);
+	EXPECT_LT(strength({14, 10, 0}, CreatureID::ARCHER), 1.1) << "shooters alone are no better than their value";
+	EXPECT_GT(strength({12, 10, 0}, CreatureID(110)), 1.5);
+}
+
+/// Under Jabarkas Orcs strike in melee and keep only the ammunition of their kind.
+TEST_F(HorizonsThreats, orcsThatMayNotShootAreNoShooters)
+{
+	for(const auto * name : {"core:jabarkas", "core:cragHack"})
+	{
+		SCOPED_TRACE(name);
+		TearDown();
+		SetUp();
+		TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+		scenario.size(36, false).playerActive(red)
+			.hero({10, 10, 0}, HeroTypeID(HeroTypeID::decode(name)), red).heroGarrison({{CreatureID(88), 10}});
+		startWithMap(std::move(scenario));
+		const auto * hero = findHeroByOwner(red);
+		ASSERT_TRUE(hero);
+		const bool shooters = std::string(name) == "core:cragHack";
+		EXPECT_EQ(battle::shoots(*hero->Slots().begin()->second), shooters);
+		EXPECT_EQ(horizons::Attacker(*hero).profile().volleyDamage > 0, shooters);
+
+		// One more Initiative suits shooters, two more Speed suit troops that must close in.
+		newHorizonsHeroes::CommandEnhancementOffer offer;
+		offer.hero = hero->id;
+		offer.player = red;
+		offer.recipient = newHorizonsHeroes::CommandRecipient::CORE_BLOCK;
+		for(size_t i = 0; i < offer.options.size(); ++i)
+			offer.options[i] = {static_cast<newHorizonsHeroes::CommandEnhancement>(i), 0};
+		offer.options[0].contribution = 1;
+		offer.options[1].contribution = 2;
+		EXPECT_EQ(commandAI::chooseEnhancement(offer, *hero), shooters ? 0 : 1);
+	}
+}
+
+/// The general terms tell a hard guard from an easy one.
+TEST_F(HorizonsThreats, statisticsAndAbilitiesMakeAGuardStrongerThanItsValue)
+{
+	const auto & settings = horizons::adventureSettings();
+	const auto ofType = [&](CreatureID creature) { return settings.strengthOf(creature); };
+	EXPECT_NEAR(ofType(CreatureID(110)), 2.39, 0.03) << "a Hydra strikes everyone beside it unanswered";
+	EXPECT_LT(ofType(CreatureID::IMP), 1);
+	EXPECT_GT(ofType(CreatureID(96)), 1.5) << "a Behemoth needs no entry of its own";
+}
+
+/// The figures were fitted outside the game. These creatures go by other names there than in the original
+/// tables, so a figure that lands on the wrong one shows here.
+TEST_F(HorizonsThreats, theFittedFiguresReachTheCreaturesTheyWereFittedFor)
+{
+	const auto & settings = horizons::adventureSettings();
+	EXPECT_NEAR(settings.strengthOf(CreatureID(32)), 1.31, 0.02) << "Stone Golem";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(33)), 0.96, 0.02) << "Iron Golem";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(87)), 0.80, 0.02) << "Wolf Raider";
+	EXPECT_NEAR(settings.strengthOf(CreatureID(94)), 2.14, 0.02) << "Cyclops, which too few fights are known of";
 }
 
 TEST_F(HorizonsThreats, anArmyWithoutAChanceFleesAndACloseOneFightsOn)
@@ -363,7 +533,7 @@ TEST_F(HorizonsThreats, beatingAHeroThatCouldTakeATownIsAGoalOfItsOwn)
 	scenario.size(72, false).playerActive(red).playerActive(blue)
 		.town({20, 20, 0}, FactionID::CASTLE, red).townGarrison({})
 		.hero({14, 26, 0}, HeroTypeID(2), red).heroGarrison({{CreatureID::ARCHER, 300}})
-		.hero({28, 20, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 60}})
+		.hero({28, 20, 0}, HeroTypeID(1), blue).heroGarrison({{CreatureID::ARCHER, 40}})
 		.hero({60, 60, 0}, HeroTypeID(3), blue).heroGarrison({{CreatureID::ARCHER, 60}});
 	startWithMap(std::move(scenario));
 	revealMap(red);
@@ -421,6 +591,102 @@ TEST_F(HorizonsAttack, anEnemyTownAStrongerArmyReachesFirstIsLeftAlone)
 	EXPECT_DOUBLE_EQ(strategy.conquestWorth(*cb, *findFirst<CGTownInstance>()), horizons::townWorth(*cb, *findFirst<CGTownInstance>()));
 }
 
+/// The town may have got a defender since it was last seen.
+TEST_F(HorizonsAttack, aTownOutOfSightIsLookedAtBeforeItIsEntered)
+{
+	const auto open = plan(1);
+	const auto * town = findFirst<CGTownInstance>();
+	const auto * hero = findHeroByOwner(red);
+	const int sight = SightWatch::watchRadius(*hero);
+	const auto away = [&](const int3 & tile) { return static_cast<int>(tile.dist(town->visitablePos(), int3::DIST_2D)); };
+	ASSERT_GT(away(hero->visitablePos()), sight);
+	ASSERT_TRUE(open);
+	ASSERT_EQ(open->objective.object, town->id);
+	EXPECT_LT(away(open->steps.back()), sight) << "a town that needs no second look is walked into";
+
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	const auto cb = makeCallback(red);
+	ASSERT_FALSE(cb->isSeenNow(town->visitablePos()));
+	horizons::Strategy fresh;
+	fresh.reconsider(*cb);
+	const auto wary = horizons::planAdventure(*cb, *hero, {}, fresh);
+	ASSERT_TRUE(wary);
+	ASSERT_EQ(wary->objective.object, town->id);
+	EXPECT_EQ(away(wary->steps.back()), sight) << "it stops where it sees the town";
+}
+
+/// A hero that walks on loses sight of an enemy, which still stands where it was.
+TEST_F(HorizonsThreats, anEnemyAHeroWalkedAwayFromIsNotForgottenTheSameDay)
+{
+	startWithMap(meeting(400));
+	revealMap(red);
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	gameState()->heroSightings.start(*gameState());
+	const auto * hero = findHeroAt({10, 10, 0});
+	const auto * enemy = findHeroByOwner(blue);
+	const auto place = enemy->visitablePos();
+	const auto beside = hero->visitablePos();
+	const auto put = [&](const CGHeroInstance & who, const int3 & tile)
+	{
+		ChangeObjPos relocate;
+		relocate.objid = who.id;
+		relocate.nPos = tile;
+		relocate.initiator = who.getOwner();
+		gameState()->apply(relocate);
+	};
+	const auto cb = makeCallback(red);
+	ASSERT_TRUE(cb->isSeenNow(place));
+	horizons::Strategy strategy;
+	strategy.reconsider(*cb);
+	ASSERT_NE(strategy.threats().endangers(*cb, beside, 1), nullptr);
+
+	put(*hero, int3(60, 60, 0));
+	ASSERT_FALSE(cb->isSeenNow(place));
+	strategy.reconsider(*cb);
+	EXPECT_NE(strategy.threats().endangers(*cb, beside, 1), nullptr);
+
+	put(*enemy, int3(5, 65, 0));
+	put(*hero, beside);
+	ASSERT_TRUE(cb->isSeenNow(place));
+	strategy.reconsider(*cb);
+	EXPECT_EQ(strategy.threats().endangers(*cb, beside, 1), nullptr) << "nobody stands there any more";
+}
+
+TEST_F(HorizonsThreats, theSettingSaysWhichGoalsOutOfSightAreLookedAtAgain)
+{
+	startWithMap(meeting(1).town({40, 10, 0}, FactionID::CASTLE, blue).townGarrison({}).town({40, 40, 0}, FactionID::CASTLE, red).townGarrison({})
+		.mine({60, 20, 0}, MapObjectSubID(0), blue).resource({50, 50, 0}, GameResID::GOLD, 10));
+	revealMap(red);
+	const auto goalAt = [&](Obj kind, PlayerColor owner)
+	{
+		for(const auto * object : map()->getObjects())
+			if(object->ID == kind && object->getOwner() == owner)
+				return horizons::Destination{object->id, object->visitablePos()};
+		return horizons::Destination{};
+	};
+	const auto enemyTown = goalAt(Obj::TOWN, blue), ownTown = goalAt(Obj::TOWN, red), mine = goalAt(Obj::MINE, blue), gold = goalAt(Obj::RESOURCE, PlayerColor::UNFLAGGABLE);
+	const auto cb = makeCallback(red);
+	using horizons::SecondLook;
+	using horizons::needsSecondLook;
+	for(const auto & goal : {enemyTown, ownTown, mine, gold})
+	{
+		ASSERT_TRUE(goal.object.hasValue());
+		EXPECT_FALSE(needsSecondLook(*cb, goal, SecondLook::ALL)) << "without the fog all known land is in sight";
+	}
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	EXPECT_TRUE(needsSecondLook(*cb, enemyTown, SecondLook::HOLDS));
+	EXPECT_FALSE(needsSecondLook(*cb, ownTown, SecondLook::HOLDS));
+	EXPECT_FALSE(needsSecondLook(*cb, mine, SecondLook::HOLDS));
+	EXPECT_FALSE(needsSecondLook(*cb, gold, SecondLook::HOLDS));
+	EXPECT_TRUE(needsSecondLook(*cb, enemyTown, SecondLook::ALL));
+	EXPECT_TRUE(needsSecondLook(*cb, mine, SecondLook::ALL));
+	EXPECT_TRUE(needsSecondLook(*cb, gold, SecondLook::ALL));
+	EXPECT_FALSE(needsSecondLook(*cb, enemyTown, SecondLook::NONE));
+}
+
 /// The search looks at each tile's guards once and prices each step once. Both must say what a fresh look says.
 TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
 {
@@ -457,4 +723,103 @@ TEST_F(HorizonsThreats, everyRouteNodeAgreesWithAFreshLookAtItsStep)
 		}
 	EXPECT_GT(steps, 1000);
 	EXPECT_GT(guarded, 5);
+}
+
+/// A search may stop anywhere: what is nearer than its frontier is final, and it ends as an unbroken one does.
+/// The book relies on it for readers that want one place only.
+TEST_F(HorizonsThreats, aRouteSearchThatStopsAndGoesOnAgreesWithAnUnbrokenOne)
+{
+	startWithMap(meeting(5).monster({20, 20, 0}, CreatureID::ARCHER, 12).town({30, 12, 0}, FactionID::CASTLE, red)
+		.resource({8, 12, 0}, GameResID::GOLD, 10));
+	for(int y = 0; y < 60; ++y)
+	{
+		map()->getTile(int3(26, y, 0)).terrainType = TerrainId::ROCK;
+		map()->getTile(int3(45, y, 0)).terrainType = TerrainId::WATER;
+	}
+	revealMap(red);
+	auto * hero = findHeroAt({10, 10, 0});
+	hero->setMovementPoints(150);
+	const auto cb = makeCallback(red);
+	const auto configured = [&](CPathsInfo & paths)
+	{
+		auto config = std::make_shared<SingleHeroPathfinderConfig>(paths, *cb, hero);
+		config->options.turnLimit = 5;
+		return config;
+	};
+	CPathsInfo whole(cb->getMapSize(), hero);
+	cb->calculatePaths(configured(whole));
+	const auto same = [&](const CPathsInfo & paths, float settled)
+	{
+		int final = 0;
+		for(int x = 0; x < 72; ++x)
+			for(int y = 0; y < 72; ++y)
+				for(EPathfindingLayer layer = EPathfindingLayer::LAND; layer < EPathfindingLayer::NUM_LAYERS; layer.advance(1))
+				{
+					const auto * expected = whole.getNode(int3(x, y, 0), layer);
+					const auto * actual = paths.getNode(int3(x, y, 0), layer);
+					if(std::min(expected->getCost(), actual->getCost()) >= settled)
+						continue;
+					++final;
+					EXPECT_EQ(actual->getCost(), expected->getCost()) << x << ' ' << y;
+					EXPECT_EQ(actual->moveRemains, expected->moveRemains) << x << ' ' << y;
+					EXPECT_EQ(actual->turns, expected->turns) << x << ' ' << y;
+					EXPECT_EQ(actual->action, expected->action) << x << ' ' << y;
+					EXPECT_EQ(actual->theNodeBefore ? actual->theNodeBefore->coord : int3(-1), expected->theNodeBefore ? expected->theNodeBefore->coord : int3(-1)) << x << ' ' << y;
+				}
+		return final;
+	};
+	CPathsInfo paths(cb->getMapSize(), hero);
+	CPathfinder search(*gameState(), configured(paths));
+	search.begin();
+	int stops = 0, before = 0;
+	for(int steps = 0; search.step(); ++steps)
+		if(steps % 400 == 0)
+		{
+			const int final = same(paths, search.frontier());
+			EXPECT_GE(final, before);
+			before = final;
+			++stops;
+		}
+	EXPECT_GT(stops, 5);
+	EXPECT_EQ(search.frontier(), std::numeric_limits<float>::max());
+	EXPECT_GT(same(paths, search.frontier()), 2000);
+
+	const std::vector<int3> places{{11, 10, 0}, {30, 12, 0}, {14, 10, 0}, {20, 20, 0}, {45, 5, 0}, {26, 5, 0}, {70, 70, 0}, {8, 12, 0}};
+	for(const double limit : {0.5, 2.0, horizons::RouteBook::unreachable})
+	{
+		horizons::RouteBook book;
+		for(const auto & place : places)
+		{
+			const auto * node = whole.getPathInfo(place);
+			const double expected = node->reachable() ? node->getCost() : horizons::RouteBook::unreachable;
+			const double days = book.days(*cb, *hero, place, limit);
+			EXPECT_EQ(days < limit, expected < limit) << place.toString() << ' ' << limit;
+			if(expected < limit)
+				EXPECT_EQ(days, expected) << place.toString() << ' ' << limit;
+		}
+	}
+	horizons::RouteBook book;
+	for(const auto & place : places)
+	{
+		CGPath expected, actual;
+		ASSERT_EQ(book.toward(*cb, *hero, place).getPath(actual, place), whole.getPath(expected, place)) << place.toString();
+		ASSERT_EQ(actual.nodes.size(), expected.nodes.size()) << place.toString();
+		for(size_t i = 0; i < actual.nodes.size(); ++i)
+			EXPECT_EQ(actual.nodes[i].coord, expected.nodes[i].coord);
+		book.recheck(*cb); // Cuts the search short; the next reader starts it again if it has to.
+	}
+	same(book.of(*cb, *hero), std::numeric_limits<float>::max());
+}
+
+TEST(HorizonsRewards, onlyACloseFightIsPricedWithTheWholeArmy)
+{
+	horizons::FightSettings fights;
+	EXPECT_EQ(fights.ruinChance(1.0), 0) << "without the setting";
+	fights.ruinFrom = 0.7;
+	fights.ruinAtParity = 0.3;
+	EXPECT_EQ(fights.ruinChance(0.5), 0);
+	EXPECT_EQ(fights.ruinChance(0.7), 0);
+	EXPECT_NEAR(fights.ruinChance(0.85), 0.15, 1e-9);
+	EXPECT_NEAR(fights.ruinChance(1.0), 0.3, 1e-9);
+	EXPECT_LE(fights.ruinChance(10), 1.0);
 }

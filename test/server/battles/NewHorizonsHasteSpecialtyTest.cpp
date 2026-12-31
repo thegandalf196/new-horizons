@@ -103,7 +103,7 @@ protected:
 		EXPECT_EQ(decoded.getFullConfig(), before);
 		EXPECT_TRUE(newHorizonsHeroes::hasHasteSpecialtyRules(gameState()->getHeroDevelopmentRules()));
 	}
-	void prepare(const std::string & specialist = "core:cyra", int rawSpellPower = 67)
+	void prepare(const std::string & specialist = "core:cyra", int rawSpellPower = 60)
 	{
 		const CreatureID pikeman(CreatureID::decode(currentRoster ? "core:archer" : "core:pikeman"));
 		TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
@@ -127,7 +127,7 @@ protected:
 				giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 			if(!currentRoster)
 				hero->addSpellToSpellbook(SpellID::HASTE);
-			hero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawSpellPower, ChangeValueMode::ABSOLUTE);
+			setSpellPowerRating(hero, rawSpellPower);
 			hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(SORCERY)),
 				MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 			hero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(SPELLCRAFT)),
@@ -303,7 +303,7 @@ TEST_P(CurrentHasteSuccessorTest, DefaultsPreviewSpecialtyAndPaidFocusCastAgree)
 		const SpellID focus(SpellID::decode("new-horizons:focusMagic"));
 		EXPECT_FALSE(attackerSideHero->spellbookContainsSpell(focus));
 		EXPECT_TRUE(attackerSideHero->spellbookContainsSpell(SpellID::LIGHTNING_BOLT));
-		EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Battle-Tested");
+		EXPECT_EQ(attackerSideHero->getSpecialtyPresentation().name, "Rising Power");
 		EXPECT_EQ(newHorizonsSorceryRevision::focusAdditionalRangedPercent(attackerSideHero, focus), 0);
 		return; // The historical paid Focus oracle is retained in its own capture below.
 	}

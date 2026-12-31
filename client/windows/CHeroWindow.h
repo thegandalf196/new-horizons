@@ -32,7 +32,7 @@ class CGStatusBar;
 class CTextBox;
 class CGarrisonInt;
 class CSlider;
-class HeroClassLeanIndicator;
+class HeroClassNameArea;
 
 /// Button which switches hero selection
 class CHeroSwitcher : public CIntObject
@@ -50,7 +50,10 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 {
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> title;
-	std::shared_ptr<HeroClassLeanIndicator> classLean;
+	std::shared_ptr<HeroClassNameArea> className;
+	/// Shown left of the class once the hero has chosen a champion class; the level then has its own line.
+	std::shared_ptr<CIntObject> championIcon;
+	std::shared_ptr<CLabel> championLevel;
 
 	std::shared_ptr<CAnimImage> banner;
 
@@ -88,13 +91,14 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::shared_ptr<CTextBox> questlogLabel;
 	std::shared_ptr<CButton> questlogButton;
 	std::shared_ptr<CButton> temporaryEffectsButton;
+	std::shared_ptr<CButton> outfitButton;
 	std::shared_ptr<CButton> commanderButton;
-	std::shared_ptr<CButton> growthButton;
 	std::shared_ptr<CButton> backpackButton;
 	std::shared_ptr<CButton> demonicReserveButton;
 
 	std::shared_ptr<CToggleButton> tacticsButton;
 	std::shared_ptr<CToggleGroup> formations;
+	std::shared_ptr<class OpeningStanceControl> openingStance;
 
 	std::shared_ptr<CGarrisonInt> garr;
 	std::shared_ptr<CArtifactsOfHeroMain> arts;
@@ -106,7 +110,7 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	std::vector<std::shared_ptr<LRClickableAreaWText>> provisionalAbilityAreas;
 	std::array<std::vector<std::shared_ptr<CLabel>>, 8> provisionalAbilityLabels;
 	std::array<std::vector<std::shared_ptr<CAnimImage>>, 8> provisionalAbilityIcons;
-	std::vector<std::shared_ptr<CLabel>> growthValues;
+	std::array<std::vector<std::shared_ptr<CIntObject>>, 8> lentPerkFrames;
 	std::vector<std::shared_ptr<CIntObject>> capabilityIcons;
 	std::shared_ptr<CLabel> movementValue;
 	std::shared_ptr<CLabel> movementGrowthValue;
@@ -151,6 +155,8 @@ class CHeroWindow : public CStatusbarWindow, public IGarrisonHolder, public CWin
 	void alignAttributeReadouts();
 	void configureNewHorizonsLayout();
 	void restoreLegacyLayout();
+	/// Shows the level and the class; returns whether the class had to be shortened.
+	bool refreshClassLine(const std::string & fullTitle);
 	void createHeroControls(const CGHeroInstance * hero);
 	void createHeroSkillSlots(const CGHeroInstance * hero);
 	void createHeroAttributes();
@@ -175,6 +181,7 @@ public:
 
 	void updateArtifacts() override;
 	void refreshCommandPresentation();
+	void refreshOutfitButton();
 	void keyPressed(EShortcut key) override;
 	void onScreenResize() override;
 

@@ -25,6 +25,7 @@
 #include "../NewHorizonsCreatureAbilityHelp.h"
 #include "../../CPlayerInterface.h"
 #include "../../battle/BattleInterface.h"
+#include "../../../lib/battle/CreatureAbilityChance.h"
 #include "../../../lib/callback/CCallback.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/battle/BattleInfo.h"
@@ -367,7 +368,7 @@ std::vector<std::shared_ptr<CIntObject>> buildCreatureContent( // NOSONAR (compl
 		{
 			if(b->hidden) continue;
 			const std::string text = !b->description.empty()
-				? b->description.toString(&GAME->translator())
+				? creatureAbilityChance::fillDescription(b->description.toString(&GAME->translator()), *b, *creature)
 				: LIBRARY->bth->bonusToString(b, creature);
 			if(text.empty()) continue;
 			const auto key = std::make_tuple(static_cast<int>(b->type), b->subtype.getNum(), text);

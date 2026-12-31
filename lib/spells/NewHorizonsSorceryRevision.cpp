@@ -13,6 +13,7 @@
 #include "../battle/resistance/ResistanceAttack.h"
 #include "../bonuses/BonusSelector.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../entities/hero/NewHorizonsAcademySpecialties.h"
 #include <cmath>
 #include <algorithm>
@@ -119,7 +120,7 @@ int64_t livingArmorHitPoints(int64_t baseHitPoints, int64_t powerCoefficient, in
 	if(baseHitPoints <= 0 || powerCoefficient < 0)
 		return 0;
 	return baseHitPoints + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		powerCoefficient * std::max(0, power), divisor, coefficient, empower);
+		powerCoefficient * std::max(0, power), divisor * heroAttributes::POWER_STEPS_PER_POINT, coefficient, empower);
 }
 
 int64_t livingArmorPool(const JsonNode & magicRules, int32_t power, int32_t divisor, int32_t coefficient, int32_t empower)

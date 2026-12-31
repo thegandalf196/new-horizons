@@ -8,6 +8,7 @@
 #include "NewHorizonsMagicInternal.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "ISpellMechanics.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <limits>
 #include <stdexcept>
@@ -25,9 +26,9 @@ int32_t quicksandSpellPowerStep(const JsonNode & rules, int32_t casterPowerDivis
 	{
 		const auto & step = row["rawSpellPowerPerPatch"];
 		if(step.getType() != JsonNode::JsonType::DATA_INTEGER
-			|| step.Integer() < 1 || step.Integer() > 1000000)
+			|| step.Integer() < 1 || step.Integer() > 1000)
 			throw std::runtime_error("Quicksand rawSpellPowerPerPatch requires a positive integer step");
-		return static_cast<int32_t>(step.Integer());
+		return static_cast<int32_t>(step.Integer()) * heroAttributes::RATING_PER_POINT;
 	}
 	if(casterPowerDivisor > std::numeric_limits<int32_t>::max() / QUICKSAND_SPELL_POWER_PER_PATCH_V3)
 		throw std::invalid_argument("Invalid legacy Quicksand power divisor");

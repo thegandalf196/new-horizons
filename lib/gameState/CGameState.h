@@ -12,7 +12,6 @@
 #include "../battle/NewHorizonsCommandResources.h"
 #include "../battle/NewHorizonsWarfare.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
-#include "../spells/NewHorizonsMagicArrow.h"
 #include "../nativeRules/PreparedPilotRules.h"
 #include "../nativeRules/CapturedRuleRef.h"
 
@@ -46,6 +45,11 @@
 #include "GameStatistics.h"
 #include "NewHorizonsAstrology.h"
 #include "ReplayLog.h"
+#include "HeroSightings.h"
+#include "RememberedObjects.h"
+#include "SightWatch.h"
+#include "../tournament/Tournament.h"
+#include "../tournament/FightSnapshot.h"
 #include "BattleRootLifetime.h"
 #include <optional>
 #include "RumorState.h"
@@ -119,6 +123,12 @@ public:
 	/// Captured match-wide Day's March rule (on by default). Off removes march left,
 	/// its movement limit, warnings and AI planning. Saves before format 1191 load as on.
 	bool daysMarchEnabled = true;
+	/// Captured match-wide Fog of War rule. Older saves load with it off, whatever new games start with.
+	bool fogOfWarEnabled = false;
+	/// Schedule and score of Tournament mode; absent in an ordinary match and in older saves.
+	std::optional<tournament::Match> tournamentMatch;
+	/// The two heroes on the morning of the scheduled fight in progress. Never saved.
+	std::optional<tournament::FightSnapshot> tournamentFightSnapshot;
 
 	/// List of currently ongoing battles
 	std::vector<std::unique_ptr<BattleInfo>> currentBattles;
@@ -157,6 +167,13 @@ public:
 	CBonusSystemNode globalEffects;
 	RumorState currentRumor;
 
+	/// Which tiles each team sees at this moment; derived, not saved.
+	SightWatch sightWatch;
+	/// What each team remembers of objects that changed out of its sight.
+	RememberedObjects rememberedObjects;
+	/// Where each team last saw the rival heroes that are out of its sight.
+	HeroSightings heroSightings;
+
 	/// recording of this game, filled by the server and stored as part of every savegame
 	ReplayLog replayLog;
 
@@ -174,11 +191,27 @@ public:
 	HeroTypeID pickNextHeroType(vstd::RNG & randomGenerator, const PlayerColor & owner);
 
 	void apply(CPackForClient & pack);
+	/// Sight and memory of the teams around the change of one pack. apply() calls both; whoever commits a pack
+	/// in another way must call them as well.
+	void beforeChange(CPackForClient & pack);
+	void afterChange(CPackForClient & pack, bool bonusesChanged = false);
 	BattleField battleGetBattlefieldType(int3 tile, vstd::RNG & randomGenerator) const;
 
 	PlayerRelations getPlayerRelations(PlayerColor color1, PlayerColor color2) const override;
 	void calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const override;
 	std::vector<const CGObjectInstance*> guardingCreatures (int3 pos) const;
+
+	// Route searches of the simulation ask these for every tile. The game itself has nothing to remember, so it
+	// answers from the map at once.
+	using CNonConstInfoCallback::getTile;
+	using CNonConstInfoCallback::getGuardingCreatures;
+	const TerrainTile * getTile(int3 tile, bool verbose = true) const override;
+	const TerrainTile * getTileUnchecked(int3 tile) const override;
+	using CNonConstInfoCallback::getObjInstance;
+	const CGObjectInstance * getObjInstance(ObjectInstanceID oid) const override;
+	std::vector<const CGObjectInstance *> getGuardingCreatures(int3 tile) const override;
+	bool isTileGuardedUnchecked(int3 tile) const override;
+	bool checkForVisitableDir(const int3 & src, const int3 & dst) const override;
 
 	/// Creates instance of spell scroll artifact with provided spell
 	CArtifactInstance * createScroll(const SpellID & spellId);
@@ -331,7 +364,6 @@ public:
 	void validateNewHorizonsIndividualSpecialtiesSerialization(bool supported, bool ridersSupported = false, bool schoolSupported = false, bool additionalSupported = false, bool recoverySupported = false) const;
 	void validateNewHorizonsBottomlessMindSerialization(bool supported) const;
 	void validateNewHorizonsMasterSpellwardSerialization(bool supported) const;
-	void validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const;
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;
@@ -346,6 +378,14 @@ public:
 	void captureLeadershipMode();
 	/// Admits the new-game Day's March request into the world (host initialization only).
 	void captureDaysMarch();
+	/// Admits the new-game Fog of War request into the world (host initialization only).
+	void captureFogOfWar();
+	/// Tournament mode (lib/tournament/TournamentSetup.cpp). Each does nothing in an ordinary match.
+	void admitTournamentRequest();
+	void openTournament();
+	void keepOneHeroPerTournamentSide(vstd::RNG & randomGenerator);
+	/// The end of a tournament for one side: the score, the loss of its hero or of its last town.
+	std::optional<EVictoryLossCheckResult> checkTournamentOutcome(PlayerColor player) const;
 	void validateNewHorizonsCoroniusHolyWrathSerialization(bool supported) const;
 	void validateSylvanTacticsSerialization(bool supported) const;
 	void validateGovernorResearchSerialization(bool supported) const;

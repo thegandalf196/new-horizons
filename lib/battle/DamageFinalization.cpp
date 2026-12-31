@@ -83,7 +83,6 @@ void CBattleInfoCallback::finalizeDamagePayload(const BattleAttackInfo & info,
 	payload.rampartSpecialtyDamageMultiplier = newHorizonsRampart::attackDamageMultiplier(*this, info)
 		* newHorizonsAcademy::attackDamageMultiplier(*this, info, !(payload.resistanceFacts.prepared && info.physicalDamage))
 		* newHorizonsIronAndShadow::attackDamageMultiplier(*this, info)
-		* newHorizonsStrongholdCombat::strongmanMultiplier(*this, info)
 		* newHorizonsStrongholdCombat::vendettaMultiplier(*this, info)
 		* newHorizonsConfluxCombat::damageMultiplier(*this, info);
 	payload.legacyPhysicalDamageReductionIgnorePercent = existingProtectionIgnore;

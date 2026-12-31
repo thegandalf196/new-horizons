@@ -197,11 +197,11 @@ TEST_F(NewHorizonsGlyphsSiegeDefenseTest, BuiltGlyphsGrantTwentyDefenseOnlyToDef
 	ASSERT_NO_FATAL_FAILURE(startBattleAtTown(true));
 	ASSERT_EQ(battle()->getDefendedTown(), fortressTown);
 	ASSERT_EQ(battle()->getSideHero(BattleSide::DEFENDER), defenderSideHero);
-	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), defenderDefense + 20);
+	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), defenderDefense + 3);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), attackerDefense);
 	const auto granted = defendingHeroDefenseBonuses(*defenderSideHero, source);
 	ASSERT_EQ(granted.size(), 1u);
-	EXPECT_EQ(granted.front()->val, 20);
+	EXPECT_EQ(granted.front()->val, 3);
 	EXPECT_TRUE(Bonus::OneBattle(granted.front()));
 	EXPECT_TRUE(defendingHeroDefenseBonuses(*attackerSideHero, source).empty());
 
@@ -215,9 +215,10 @@ TEST_F(NewHorizonsGlyphsSiegeDefenseTest, BuiltGlyphsGrantTwentyDefenseOnlyToDef
 	});
 	ASSERT_FALSE(defenderPikemen.empty());
 	ASSERT_FALSE(attackerPikemen.empty());
-	EXPECT_EQ(defenderPikemen.front()->getDefense(false), attackerPikemen.front()->getDefense(false))
-		<< "Glyphs modifies the defending hero, not the ordinary creature Defense stat";
-	EXPECT_TRUE(defenderPikemen.front()->getBonuses(Selector::source(BonusSource::TOWN_STRUCTURE, source))->empty());
+	EXPECT_EQ(defenderPikemen.front()->getDefense(false) - defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE),
+		attackerPikemen.front()->getDefense(false) - attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE))
+		<< "Creatures receive the Glyphs' points once, as part of the hero's Defense";
+	EXPECT_EQ(defenderPikemen.front()->getBonuses(Selector::source(BonusSource::TOWN_STRUCTURE, source))->size(), 1u);
 
 	ASSERT_NO_FATAL_FAILURE(acceptBattleResult());
 	EXPECT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), defenderDefense);

@@ -36,13 +36,16 @@ public:
 	/// guests and the in-game scenario information.
 	virtual void refresh(const StartInfo & start, bool editable) = 0;
 
-	/// True only for the host of a fresh new game (not loads or battle-only mode).
+	/// True only for the host of a fresh new game, whatever its mode (not loads).
+	static bool hostsNewGame();
+	/// The same without Battle, which shows no match rules to change.
 	static bool canChangeStartOptions();
 	/// Copy the lobby's ExtraOptionsInfo, apply `change`, send it to the host.
 	static void submit(const std::function<void(ExtraOptionsInfo &)> & change);
 };
 
 /// Yellow title, value text on the right, a native blue slider and tiny help text.
+/// A right-click anywhere on the row can show a longer explanation.
 class NewHorizonsSliderRow final : public NewHorizonsOptionsRow
 {
 public:
@@ -55,11 +58,13 @@ public:
 		std::function<void(ExtraOptionsInfo &, int)> apply;
 		std::function<std::string(const StartInfo &, int)> valueText;
 		std::function<std::string(const StartInfo &, int, bool editable)> helpText;
+		std::string popupTextId; ///< optional: the longer explanation
 	};
 
 	NewHorizonsSliderRow(Point origin, Definition definition);
 	int height() const override;
 	void refresh(const StartInfo & start, bool editable) override;
+	void showPopupWindow(const Point & cursorPosition) override;
 
 private:
 	Definition definition;
@@ -78,7 +83,11 @@ public:
 		std::string titleTextId;
 		std::string helpTextId;
 		int helpHeight = 28;
+		int width = WIDTH;
+		int boxY = 0; ///< moves the checkbox down beside its texts
 		std::function<bool(const StartInfo &)> enabled;
+		/// Optional: another rule decides this one, so it cannot be changed.
+		std::function<bool(const StartInfo &)> locked;
 		std::function<void(ExtraOptionsInfo &, bool)> apply;
 		/// For a checkbox that is not a match rule: called instead of submitting `apply`.
 		std::function<void(bool)> toggled;

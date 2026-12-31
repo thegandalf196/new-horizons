@@ -148,8 +148,8 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::CURSE);
 		attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const auto shadow = SecondarySkill(SecondarySkill::decode(shadowSkillKey));
 		ASSERT_TRUE(shadow.hasValue());
 		attackerSideHero->setSecSkillLevel(shadow, shadowRank, ChangeValueMode::ABSOLUTE);
@@ -352,8 +352,8 @@ TEST_F(NewHorizonsMassShadowTest, OptedInMassCurseAddsMaledictionAfterExpertDura
 	ASSERT_NO_FATAL_FAILURE(prepareHero(true, MasteryLevel::EXPERT, 100, MasteryLevel::EXPERT));
 	ASSERT_NO_FATAL_FAILURE(prepareBattle());
 	expectDetachedAndAcceptedMassEffect(massCurseSpell(), SpellID::CURSE,
-		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 6, 9,
-		newHorizonsMagic::wisdomAdjustedCost(9, 1, MasteryLevel::EXPERT));
+		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 6, 18,
+		newHorizonsMagic::wisdomAdjustedCost(18, 1, MasteryLevel::EXPERT));
 }
 
 TEST_F(NewHorizonsMassShadowTest, AbsentDurationTableRetainsFixedBaseAtEveryRank)
@@ -538,27 +538,27 @@ TEST_F(NewHorizonsMassShadowTest, AcceptedMassCurseMatchesDetachedForecastAndKee
 	prepareHero(true, MasteryLevel::EXPERT, 100, MasteryLevel::EXPERT);
 	prepareBattle();
 	expectDetachedAndAcceptedMassEffect(massCurseSpell(), SpellID::CURSE,
-		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 4, 9,
-		newHorizonsMagic::wisdomAdjustedCost(9, 1, MasteryLevel::EXPERT));
+		BonusType::ALWAYS_MINIMUM_DAMAGE, 0, 4, 18,
+		newHorizonsMagic::wisdomAdjustedCost(18, 1, MasteryLevel::EXPERT));
 }
 
 TEST_F(NewHorizonsMassShadowTest, AcceptedMassSorrowMatchesDetachedForecastWithRankedPenaltyAndMalediction)
 {
-	prepareHero(true, MasteryLevel::EXPERT, 100, MasteryLevel::EXPERT);
+	prepareHero(true, MasteryLevel::EXPERT, 120, MasteryLevel::EXPERT);
 	prepareBattle();
 	const auto rules = battle()->getBattle()->getMagicRules();
 	const auto penalty = newHorizonsMagic::sorrowMoralePenalty(
-		rules, attackerSideHero, massSorrowSpell(), 100);
+		rules, attackerSideHero, massSorrowSpell(), 120);
 	ASSERT_TRUE(penalty.has_value());
 	EXPECT_EQ(*penalty, 3)
-		<< "Expert Shadow scales 100 Spell Power to 145 before floor(scaled power / 70)";
+		<< "Expert Shadow scales a rating of 120 to 174 before 1 + floor(scaled rating / 80)";
 	const auto duration = newHorizonsMagic::sorrowDurationRounds(
 		rules, attackerSideHero, massSorrowSpell());
 	ASSERT_TRUE(duration.has_value());
 	EXPECT_EQ(*duration, 4);
 	expectDetachedAndAcceptedMassEffect(massSorrowSpell(), SpellID::SORROW,
-		BonusType::MORALE, -*penalty, *duration, 12,
-		newHorizonsMagic::wisdomAdjustedCost(12, 1, MasteryLevel::EXPERT));
+		BonusType::MORALE, -*penalty, *duration, 18,
+		newHorizonsMagic::wisdomAdjustedCost(18, 1, MasteryLevel::EXPERT));
 }
 
 TEST_F(NewHorizonsMassShadowTest, OlderMagicSnapshotWithoutVariantRowsDoesNotFallBackToInstalledVariants)

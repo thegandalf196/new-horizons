@@ -12,6 +12,7 @@
 
 #include "../CPlayerState.h"
 #include "../gameState/CGameState.h"
+#include "../gameState/RememberedMap.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../mapObjects/CGTownInstance.h"
 #include "../mapping/CMap.h"
@@ -110,7 +111,7 @@ void CCallback::recruitCreatures(const CGDwelling * obj, const CArmedInstance * 
 	si32 level, ObjectInstanceID portalTownId)
 {
 	// TODO exception for neutral dwellings shouldn't be hardcoded
-	if(getPlayerID() != obj->tempOwner && obj->ID != Obj::WAR_MACHINE_FACTORY && obj->ID != Obj::REFUGEE_CAMP)
+	if(getPlayerID() != obj->tempOwner && obj->ID != Obj::REFUGEE_CAMP)
 		return;
 
 	RecruitCreatures pack(obj->id, dst->id, ID, amount, level, portalTownId);
@@ -289,6 +290,21 @@ void CCallback::sortBackpackArtifactsByClass(const ObjectInstanceID hero)
 	sendRequest(mba);
 }
 
+void CCallback::switchHeroOutfit(ObjectInstanceID hero)
+{
+	SwitchHeroOutfit pack;
+	pack.hero = hero;
+	sendRequest(pack);
+}
+
+void CCallback::chooseLentPerk(ObjectInstanceID hero, const std::string & perkId)
+{
+	ChooseLentPerk pack;
+	pack.hero = hero;
+	pack.perkId = perkId;
+	sendRequest(pack);
+}
+
 void CCallback::manageHeroCostume(ObjectInstanceID hero, size_t costumeIndex, bool saveCostume)
 {
 	ManageEquippedArtifacts mea(hero, costumeIndex, saveCostume);
@@ -382,6 +398,12 @@ void CCallback::setFormation(const CGHeroInstance * hero, EArmyFormation mode)
 	sendRequest(pack);
 }
 
+void CCallback::setOpeningStance(const CGHeroInstance * hero, HeroCommand stance)
+{
+	SetOpeningStance pack(hero->id, stance);
+	sendRequest(pack);
+}
+
 void CCallback::setTactics(const CGHeroInstance * hero, bool enabled)
 {
 	SetTactics pack(hero->id, enabled);
@@ -468,7 +490,7 @@ CCallback::~CCallback() = default;
 bool CCallback::canMoveBetween(const int3 &a, const int3 &b)
 {
 	//bidirectional
-	return gameState().getMap().canMoveBetween(a, b);
+	return checkForVisitableDir(a, b) && checkForVisitableDir(b, a);
 }
 
 std::optional<PlayerColor> CCallback::getPlayerID() const
@@ -480,6 +502,8 @@ int3 CCallback::getGuardingCreaturePosition(int3 tile)
 {
 	if (!gameState().getMap().isInTheMap(tile))
 		return int3(-1,-1,-1);
+	if(const auto * known = knownMap())
+		return known->guardingCreaturePosition(tile);
 
 	return gameState().getMap().guardingCreaturePositions[tile];
 }
@@ -493,6 +517,10 @@ void CCallback::dig( const CGObjectInstance *hero )
 
 int CCallback::inspectNeutralArmy(ObjectInstanceID army)
 {
+	// An army out of sight cannot be counted. The server would refuse.
+	const auto * object = gameState().getObjInstance(army);
+	if(knownMap() && object && !RememberedObjects::isWatched(gameState(), gameState().getPlayerTeam(*getPlayerID())->id, ObjectPicture(*object)))
+		return -1;
 	InspectNeutralArmy pack;
 	pack.army = army;
 	return sendRequest(pack);

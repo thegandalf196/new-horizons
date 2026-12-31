@@ -224,6 +224,11 @@ void ChangeTactics::visitTyped(ICPackVisitor & visitor)
 	visitor.visitChangeTactics(*this);
 }
 
+void ChangeOpeningStance::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitChangeOpeningStance(*this);
+}
+
 void ChangeTownName::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitChangeTownName(*this);
@@ -282,6 +287,11 @@ void NewObject::visitTyped(ICPackVisitor & visitor)
 void SetAvailableArtifacts::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitSetAvailableArtifacts(*this);
+}
+
+void SetMerchantReservation::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitSetMerchantReservation(*this);
 }
 
 void SetHouseOfWisdomScrolls::visitTyped(ICPackVisitor & visitor)
@@ -414,6 +424,9 @@ void ChangeArtifactsCostume::visitTyped(ICPackVisitor & visitor)
 	visitor.visitChangeArtifactsCostume(*this);
 }
 
+void HeroOutfitChanged::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroOutfitChanged(*this); }
+void SwitchHeroOutfit::visitTyped(ICPackVisitor & visitor) { visitor.visitSwitchHeroOutfit(*this); }
+void ChooseLentPerk::visitTyped(ICPackVisitor & visitor) { visitor.visitChooseLentPerk(*this); }
 void HeroMasteryOffer::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryOffer(*this); }
 void HeroMasteryDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryDialog(*this); }
 void HeroMasteryChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroMasteryChosen(*this); }
@@ -423,6 +436,8 @@ void HeroChoiceUpdate::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCh
 void HeroCommandProgression::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandProgression(*this); }
 void HeroCommandEnhancementDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementDialog(*this); }
 void HeroCommandEnhancementChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroCommandEnhancementChosen(*this); }
+void HeroChampionClassDialog::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroChampionClassDialog(*this); }
+void HeroChampionClassChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroChampionClassChosen(*this); }
 void HeroPerkChosen::visitTyped(ICPackVisitor & visitor) { visitor.visitHeroPerkChosen(*this); }
 
 void HeroLevelUp::visitTyped(ICPackVisitor & visitor)
@@ -898,6 +913,11 @@ void SetFormation::visitTyped(ICPackVisitor & visitor)
 	visitor.visitSetFormation(*this);
 }
 
+void SetOpeningStance::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitSetOpeningStance(*this);
+}
+
 void SetTactics::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitSetTactics(*this);
@@ -1099,12 +1119,6 @@ void LobbyStartGame::validateNewHorizonsRemainingSpellSpecialtySerialization(boo
 {
 	if(initializedGameState)
 		initializedGameState->validateNewHorizonsRemainingSpellSpecialtySerialization(supported);
-}
-
-void LobbyStartGame::validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
-{
-	if(initializedGameState)
-		initializedGameState->validateNewHorizonsArtifactManaRegenerationSerialization(supported);
 }
 
 void LobbyStartGame::validateNewHorizonsGlyphsOfFearSerialization(bool supported) const
@@ -1318,6 +1332,11 @@ void LobbySetDifficulty::visitTyped(ICPackVisitor & visitor)
 	visitor.visitLobbySetDifficulty(*this);
 }
 
+void LobbySetStartingResources::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitLobbySetStartingResources(*this);
+}
+
 void LobbyForceSetPlayer::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitLobbyForceSetPlayer(*this);
@@ -1351,6 +1370,11 @@ void CatapultAttack::visitTyped(ICPackVisitor & visitor)
 void BattleResultAccepted::visitTyped(ICPackVisitor & visitor)
 {
 	visitor.visitBattleResultAccepted(*this);
+}
+
+void TournamentFightEnded::visitTyped(ICPackVisitor & visitor)
+{
+	visitor.visitTournamentFightEnded(*this);
 }
 
 void BattleCancelled::visitTyped(ICPackVisitor & visitor)

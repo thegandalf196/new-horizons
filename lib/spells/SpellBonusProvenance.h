@@ -44,6 +44,8 @@ struct EffectCast
 	int32_t penetrationBasisPoints = 0;
 	/// Insistent Formula: the share of an effect that is always kept; 0 for none.
 	int32_t floorPercent = 0;
+	/// How much of that Magic Resistance shortens an effect that lasts rounds, percent.
+	int32_t durationSharePercent = 100;
 	/// Magic Resistance a recipient held when the cast began; one not listed is read now.
 	const std::map<uint32_t, int32_t> * resistanceAtCastStart = nullptr;
 };

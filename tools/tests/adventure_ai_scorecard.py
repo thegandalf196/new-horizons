@@ -16,8 +16,10 @@ against another player, and as the defender in a fight another player began.
 
 What those losses cost is printed by seat. "army lost" is the strength of the
 armies beaten while defending or fleeing, and the casualties of the defences that
-held, as a share of the seat's army on the given day; a seat that is out by then
-has no share. "costly" counts the heroes lost or fled, for whatever cause, whose
+held. It is given as the heroes' losses over the heroes' armies on the given day, and
+with the garrisons on both sides of the division, each over all seats together and for
+the median seat still playing. The old figure, all losses over the heroes' armies
+alone as a mean of seats, stands beside them to compare with earlier reports. "costly" counts the heroes lost or fled, for whatever cause, whose
 army was at least a tenth of the seat's army on the evening before. The strength
 of an army comes from HorizonsAI's own lines, everything else from the engine's.
 
@@ -42,8 +44,9 @@ WINNER = re.compile(r"Battle (\d+) at .*? ended with winner (\w+)")
 KINGDOM = re.compile(r"HorizonsAI kingdom (start|end) player (\w+) day (\d+) .*?resources \[([^\]]*)\].*? mines (\d+)")
 ROSTER = re.compile(r"HorizonsAI kingdom (start|end) hero (\d+) level \d+ at (\([^)]*\)) movement (\d+)/(\d+).*? garrisoned (\d)")
 IDLE = re.compile(r"HorizonsAI idle player (\w+) day (\d+) hero \d+ power \d+ reason ([\w-]+)")
-FIGHT = re.compile(r"HorizonsAI battle player (\w+) day (\d+) hero -?\d+ objective -?\d+ strength (\d+) projected loss (\w+) "
-                   r"actual loss (\d+) (\w+) hero (\w+)")
+GARRISONS = re.compile(r"HorizonsAI kingdom end player (\w+) day (\d+) .*? garrisons (\d+)")
+FIGHT = re.compile(r"HorizonsAI battle player (?P<seat>\w+) day (?P<day>\d+) hero (?P<hero>-?\d+) objective -?\d+ strength (?P<strength>\d+) "
+                   r"projected loss (?P<projected>\w+) actual loss (?P<casualties>\d+) (?P<outcome>\w+) hero (?P<fate>\w+)")
 HERO, TOWN = 34, 98
 COSTLY_SHARE = 0.1
 UNSPENT_LIMIT = 15000
@@ -150,7 +153,7 @@ def controller(path, day):
             elif (found := IDLE.search(line)) and int(found.group(2)) <= day:
                 reasons[found.group(3)] += 1
             elif (found := FIGHT.search(line)) and int(found.group(2)) <= day:
-                fights.append(found.groups())
+                fights.append(found.groupdict())
     return dict(available=available, used=used, mines=mines, gold=gold, turns=turns, idle=idle, reasons=reasons, fights=fights,
                 still=collections.Counter(who for (who, _), any_move in moved.items() if not any_move))
 
@@ -158,6 +161,7 @@ def controller(path, day):
 def losses_by_value(path, day):
     """Per HorizonsAI seat: army lost while defending or fleeing, its army on `day` and its costly hero losses."""
     armies, attackers, seats = collections.defaultdict(dict), {}, {}
+    walls = {}
     battle, out = None, set()
     with open(path, errors="replace") as log:
         for line in log:
@@ -170,31 +174,49 @@ def losses_by_value(path, day):
                 battle = found.group(1)
                 if found.group(2) == "0":
                     attackers[battle] = found.group(3)
+            elif (found := GARRISONS.search(line)) and int(found.group(2)) == day:
+                walls[found.group(1)] = int(found.group(3))
             elif (found := FIGHT.search(line)) and int(found.group(2)) <= day:
-                seat, fought, strength, _, casualties, outcome, fate = found.groups()
-                entry = seats.setdefault(seat, dict(lost=0, costly=0))
-                fought, strength = int(fought), int(strength)
+                seat, hero, outcome, fate = found["seat"], found["hero"], found["outcome"], found["fate"]
+                entry = seats.setdefault(seat, dict(lost=0, fallen=0, costly=0))
+                fought, strength = int(found["day"]), int(found["strength"])
                 defending = attackers.get(battle) != seat
+                cause = "fallen" if hero == "-1" else "lost"
                 if fate == "escaped" or (defending and outcome != "won"):
-                    entry["lost"] += strength
+                    entry[cause] += strength
                 elif defending:
-                    entry["lost"] += int(casualties)
+                    entry[cause] += int(found["casualties"])
                 if fate in ("lost", "escaped") and strength >= COSTLY_SHARE * armies[seat].get(fought - 1, strength):
                     entry["costly"] += 1
     result = {}
     for seat, by_day in armies.items():
-        entry = seats.get(seat, dict(lost=0, costly=0))
-        result[seat] = dict(entry, army=by_day.get(day, 0), out=seat in out or day not in by_day)
+        entry = seats.get(seat, dict(lost=0, fallen=0, costly=0))
+        result[seat] = dict(entry, army=by_day.get(day, 0), walls=walls.get(seat, 0), out=seat in out or day not in by_day)
     return result
 
 
-def value_rows(number, path, day):
-    seats = losses_by_value(path, day)
-    shares = [row["lost"] / row["army"] for row in seats.values() if not row["out"] and row["army"]]
+def loss_shares(seats):
+    """The three figures of the losses by value; `seats` are the rows of one or more games."""
+    standing = [row for row in seats if not row["out"] and row["army"]]
+    if not standing:
+        return None
+    logged = any(row["walls"] for row in seats)  # Older builds do not log the garrisons.
+    figures = []
+    for name, lost, held in (("heroes", ("lost",), ("army",)), ("with garrisons", ("lost", "fallen"), ("army", "walls"))):
+        def share(rows):
+            return 100 * sum(row[key] for row in rows for key in lost) / max(1, sum(row[key] for row in rows for key in held))
+        if name == "heroes" or logged:
+            figures.append(f"{name} {share(seats):.0f}% (median seat {statistics.median(share([row]) for row in standing):.0f}%)")
+    old = statistics.mean(100 * (row["lost"] + row["fallen"]) / row["army"] for row in standing)
+    return "; ".join(figures) + f"; old figure {old:.0f}%"
+
+
+def value_rows(number, seats):
+    shares = loss_shares(seats.values())
     if shares:
-        yield (f"{number} | army lost defending or fleeing, mean of {len(shares)} seats: {100 * statistics.mean(shares):.0f}% | "
+        yield (f"{number} | army lost defending or fleeing: {shares} | "
                f"costly heroes lost per seat: {sum(row['costly'] for row in seats.values()) / len(seats):.2f} | " + ", ".join(
-                   f"{seat} {row['lost']}/{'out' if row['out'] else row['army']} {row['costly']}" for seat, row in sorted(seats.items())))
+                   f"{seat} {row['lost']}+{row['fallen']}/{'out' if row['out'] else str(row['army']) + '+' + str(row['walls'])} {row['costly']}" for seat, row in sorted(seats.items())))
 
 
 def controller_rows(number, path, day):
@@ -211,13 +233,13 @@ def controller_rows(number, path, day):
             " ".join(f"{mean:.0f}" for _, mean in sorted(weeks.items())), "; ".join(high) or "none"))
     if seats["reasons"]:
         yield f"{number} | idle by reason | " + ", ".join(f"{name} {count}" for name, count in seats["reasons"].most_common())
-    chosen = [fight for fight in seats["fights"] if fight[3] != "none"]
+    chosen = [fight for fight in seats["fights"] if fight['projected'] != "none"]
     if chosen:
-        strength = max(1, sum(int(fight[2]) for fight in chosen))
-        projected, actual = sum(int(fight[3]) for fight in chosen), sum(int(fight[4]) for fight in chosen)
+        strength = max(1, sum(int(fight['strength']) for fight in chosen))
+        projected, actual = sum(int(fight['projected']) for fight in chosen), sum(int(fight['casualties']) for fight in chosen)
         yield (f"{number} | chosen fights {len(chosen)} | projected loss {100 * projected / strength:.0f}% of strength | "
-               f"actual {100 * actual / strength:.0f}% | beaten {sum(fight[5] != 'won' for fight in chosen)} | "
-               f"hero lost {sum(fight[6] == 'lost' for fight in chosen)}")
+               f"actual {100 * actual / strength:.0f}% | beaten {sum(fight['outcome'] != 'won' for fight in chosen)} | "
+               f"hero lost {sum(fight['fate'] == 'lost' for fight in chosen)}")
 
 
 def print_seats(number, row):
@@ -267,10 +289,15 @@ def main():
     for number, path in enumerate(args.logs, 1):
         for line in controller_rows(number, path, args.day):
             print(line)
-    print("\nlog | losses by value | by seat: army lost / army on the day, costly heroes")
+    print("\nlog | losses by value | by seat: heroes + garrisons lost / heroes + garrisons on the day, costly heroes")
+    every = []
     for number, path in enumerate(args.logs, 1):
-        for line in value_rows(number, path, args.day):
+        seats = losses_by_value(path, args.day)
+        every.extend(seats.values())
+        for line in value_rows(number, seats):
             print(line)
+    if shares := loss_shares(every):
+        print(f"all {len(args.logs)} | army lost defending or fleeing: {shares}")
     for number, path in enumerate(args.logs, 1):
         print(f"{number} = {path}")
 

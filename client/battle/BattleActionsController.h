@@ -13,11 +13,9 @@
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "BattleActionPreviews.h"
 #include "BattleForecastBadges.h"
-#include "MagicArrowOverchargeWindow.h"
 #include "SelectiveDispelWindow.h"
 #include "ShadowGiftWindow.h"
 #include "TemporalFieldWindow.h"
-#include "NewHorizonsProtectLink.h"
 
 #include "lib/spells/NewHorizonsBlink.h"
 
@@ -39,8 +37,6 @@ class BattleInterface;
 class BattleTentTargeting;
 class PrayerRecipientTargeting;
 
-using MagicArrowOverchargeFactory = std::function<std::optional<MagicArrowOverchargeContext>(
-	const BattleAction &, const BattleHex &, const CStack *)>;
 using ShadowGiftFactory = std::function<std::optional<ShadowGiftContext>(
 	const BattleAction &, const BattleHex &, const CStack *)>;
 using SelectiveDispelFactory = std::function<std::optional<SelectiveDispelContext>(const BattleAction &, const CStack *)>;
@@ -60,9 +56,6 @@ class BattleActionsController
 	/// spell for which player's hero is choosing destination
 	std::shared_ptr<BattleAction> heroSpellToCast;
 
-	/// Optional New Horizons adapter.  Empty preserves the legacy generic cast
-	/// path; Runtime installs it only for an admitted V2 Magic Arrow battle.
-	MagicArrowOverchargeFactory magicArrowOverchargeFactory;
 	ShadowGiftFactory shadowGiftFactory;
 	/// Optional post-target Selective Dispel prompt.
 	SelectiveDispelFactory selectiveDispelFactory;
@@ -100,7 +93,6 @@ class BattleActionsController
 		BattleSide side = BattleSide::NONE;
 		int32_t round = -1;
 		int32_t mode = 0;
-		int32_t spellOvercharge = 0;
 		bool spellSelectiveDispel = false;
 		SpellID spellCureAffliction = SpellID::NONE;
 		std::string spellCurePhysicalAffliction;
@@ -114,6 +106,10 @@ class BattleActionsController
 	/// The casualty badges of the hovered action, filled from the forecasts
 	/// that also write the status bar.
 	battleForecastBadges::State forecastBadges;
+
+	/// The player makes enchanted attacks: kept for the following stacks of this battle until switched off
+	/// or the hero cannot pay. Only what is asked for; the server judges each attack.
+	bool enchantedAttacks = false;
 
 	/// if true, active stack could possibly cast some target spell
 	std::vector<const CSpell *> creatureSpells;
@@ -183,7 +179,6 @@ class BattleActionsController
 	std::optional<HeroCommand> selectedHeroOrderCommand;
 	/// The same selector choosing the optional prayer recipient of a Chosen Prayers Order or Sermon.
 	std::shared_ptr<PrayerRecipientTargeting> prayerRecipientTargeting;
-	std::optional<uint32_t> heroOrderTargetingFirst;
 	BattleID heroOrderTargetingBattleID;
 	BattleSide heroOrderTargetingSide = BattleSide::NONE;
 	int32_t heroOrderTargetingRound = -1;
@@ -387,7 +382,6 @@ public:
 	bool heroOrderTargetingModeActive() const;
 	BattleHexArray getHeroOrderTargetingLegalHexes() const;
 	BattleHexArray getHeroOrderTargetingSelectedHexes() const;
-	std::optional<newHorizonsProtectLink::Link> getProposedProtectLink(const BattleHex & hoveredHex) const;
 	bool heroOrderTargetingHexIsLegal(const BattleHex & hex) const;
 	void cancelHeroOrderTargeting();
 
@@ -416,11 +410,6 @@ public:
 	/// initialize hero spellcasting mode, e.g. on selecting spell in spellbook
 	void castThisSpell(SpellID spellID);
 
-	/// Install the authority-backed post-target Magic Arrow UI adapter.  The
-	/// adapter owns all formula, target identity, cost and request validation;
-	/// this controller only decides when the normal targeted cast may pause for
-	/// the compact overcharge window.
-	void setMagicArrowOverchargeFactory(MagicArrowOverchargeFactory factory);
 	void setShadowGiftFactory(ShadowGiftFactory factory);
 	void setSelectiveDispelFactory(SelectiveDispelFactory factory);
 	void setPurifyPicker(PurifyPicker picker);
@@ -494,6 +483,9 @@ public:
 		const CSpell * spell, const BattleHex & targetHex);
 
 	const std::vector<PossiblePlayerBattleAction> & getPossibleActions() const;
+	void setEnchantedAttacks(bool chosen) { enchantedAttacks = chosen; }
+	/// What the enchantment the player chose adds to an attack of the active stack; 0 for a plain attack.
+	int chosenEnchantment() const;
 	void setPriorityActions(const std::vector<PossiblePlayerBattleAction> &);
 	void selectDemonicGatingCreature(CreatureID creature);
 	bool skirmisherActionModeActive() const;

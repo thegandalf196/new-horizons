@@ -30,6 +30,8 @@ public:
 	int3 getMapSize() const override;
 	bool isInMap(const int3 & coordinates) const override;
 	bool isVisible(const int3 & coordinates) const override;
+	bool showRememberedLand() const override;
+	TeamSight getSight() const override;
 	bool tileAnimated(const int3 & coordinates) const override;
 
 	bool isActiveHero(const CGObjectInstance* obj) const override;
@@ -37,6 +39,7 @@ public:
 
 	const TerrainTile & getMapTile(const int3 & coordinates) const override;
 	const MapObjectsList & getObjects(const int3 & coordinates) const override;
+	int3 nearestInMap(const int3 & coordinates) const override;
 	const CGObjectInstance * getObject(ObjectInstanceID objectID) const override;
 	const CGPath * currentPath() const override;
 
@@ -151,6 +154,7 @@ public:
 	explicit MapRendererSpellViewContext(const MapRendererContextState & viewState);
 
 	bool isVisible(const int3 & coordinates) const override;
+	bool showRememberedLand() const override;
 	double objectTransparency(ObjectInstanceID objectID, const int3 & coordinates) const override;
 	size_t overlayImageIndex(const int3 & coordinates) const override;
 };
@@ -166,6 +170,7 @@ public:
 	const CGPath * currentPath() const override;
 	double objectTransparency(ObjectInstanceID objectID, const int3 & coordinates) const override;
 	bool isVisible(const int3 & coordinates) const override;
+	bool showRememberedLand() const override;
 	bool filterGrayscale() const override;
 	bool showRoads() const override;
 	bool showRivers() const override;

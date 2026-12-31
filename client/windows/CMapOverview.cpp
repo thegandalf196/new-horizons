@@ -21,21 +21,18 @@
 #include "../widgets/Slider.h"
 #include "GUIClasses.h"
 #include "InfoWindows.h"
+#include "MapPreview.h"
 #include "render/CanvasImage.h"
 #include "render/IImage.h"
 #include "render/IRenderHandler.h"
-#include "render/Graphics.h"
 
 #include "../../lib/CConfigHandler.h"
 #include "../../lib/campaign/CampaignState.h"
 #include "../../lib/mapping/CMap.h"
-#include "../../lib/mapping/CMapService.h"
 #include "../../lib/mapping/CMapInfo.h"
 #include "../../lib/mapping/CMapHeader.h"
 #include "../../lib/mapping/MapFormat.h"
-#include "../../lib/TerrainHandler.h"
 #include "../../lib/filesystem/Filesystem.h"
-#include "../../lib/callback/EditorCallback.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/rmg/CMapGenOptions.h"
@@ -58,74 +55,6 @@ CMapOverview::CMapOverview(const std::string & mapName, const std::string & file
 	moveBy({0, -pos.h / 2});
 #endif
 	fitToScreen(10);
-}
-
-std::shared_ptr<CanvasImage> CMapOverviewWidget::createMinimapForLayer(std::unique_ptr<CMap> & map, int layer) const
-{
-	auto canvasImage = ENGINE->renderHandler().createImage(Point(map->width, map->height), CanvasScalingPolicy::IGNORE);
-	auto canvas = canvasImage->getCanvas();
-
-	for (int y = 0; y < map->height; ++y)
-		for (int x = 0; x < map->width; ++x)
-		{
-			TerrainTile & tile = map->getTile(int3(x, y, layer));
-
-			ColorRGBA color = tile.getTerrain()->minimapUnblocked;
-			if (tile.blocked() && !tile.visitable())
-				color = tile.getTerrain()->minimapBlocked;
-
-			if(drawPlayerElements)
-				// if object at tile is owned - it will be colored as its owner
-				for (ObjectInstanceID objectID : tile.blockingObjects)
-				{
-					const auto * object = map->getObject(objectID);
-					PlayerColor player = object->getOwner();
-					if(player == PlayerColor::NEUTRAL)
-					{
-						color = graphics->neutralColor;
-						break;
-					}
-					if (player.isValidPlayer())
-					{
-						color = graphics->playerColors[player.getNum()];
-						break;
-					}
-				}
-
-			canvas.drawPoint(Point(x, y), color);
-		}
-	
-	return canvasImage;
-}
-
-std::vector<std::shared_ptr<CanvasImage>> CMapOverviewWidget::createMinimaps(const ResourcePath & resource) const
-{
-	std::vector<std::shared_ptr<CanvasImage>> ret;
-
-	CMapService mapService;
-	std::unique_ptr<CMap> map;
-	try
-	{
-		auto cb = std::make_unique<EditorCallback>(map.get());
-		map = mapService.loadMap(resource, cb.get());
-	}
-	catch (const std::exception & e)
-	{
-		logGlobal->warn("Failed to generate map preview! %s", e.what());
-		return ret;
-	}
-
-	return createMinimaps(map);
-}
-
-std::vector<std::shared_ptr<CanvasImage>> CMapOverviewWidget::createMinimaps(std::unique_ptr<CMap> & map) const
-{
-	std::vector<std::shared_ptr<CanvasImage>> ret;
-
-	for(int i = 0; i < map->levels(); i++)
-		ret.push_back(createMinimapForLayer(map, i));
-
-	return ret;
 }
 
 void CMapOverviewWidget::resizeMinimaps(int size) const
@@ -158,7 +87,7 @@ std::shared_ptr<CPicture> CMapOverviewWidget::buildDrawMinimap(const JsonNode & 
 CMapOverviewWidget::CMapOverviewWidget(CMapOverview& parent):
 	InterfaceObjectConfigurable(), p(parent)
 {
-	drawPlayerElements = p.tabType == ESelectionScreen::newGame;
+	const auto owners = p.tabType == ESelectionScreen::newGame ? mapPreview::Owners::SHOWN : mapPreview::Owners::HIDDEN;
 
 	const JsonNode config(JsonPath::builtin("config/widgets/mapOverview.json"));
 
@@ -179,9 +108,9 @@ CMapOverviewWidget::CMapOverviewWidget(CMapOverview& parent):
 			res = ResourcePath(startInfo.fileURI, EResType::MAP);
 		}
 		if(!campaignMap)
-			minimaps = createMinimaps(res);
+			minimaps = mapPreview::draw(mapPreview::load(res).get(), owners);
 		else
-			minimaps = createMinimaps(campaignMap);
+			minimaps = mapPreview::draw(campaignMap.get(), owners);
 		
 		resizeMinimaps(config["variables"]["minimapRenderSize"].Integer());
 	}

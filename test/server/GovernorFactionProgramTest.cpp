@@ -194,14 +194,14 @@ TEST_F(GovernorFactionProgramTest, OrderOfFireAdeptsScaleTheAuthoredTrainingWith
 	ASSERT_FALSE(order.configuration.info.empty());
 	const int authored = order.configuration.info.front().reward.primary.at(skill);
 	EXPECT_FALSE(factionVisitConfiguration(order, order.configuration));
-	map()->storeGovernorProjectRank(ProjectType::FIRE_ADEPTS, town->id, 2);
+	map()->storeGovernorProjectRank(ProjectType::FIRE_ADEPTS, town->id, 3);
 	const auto scaled = factionVisitConfiguration(order, order.configuration);
 	ASSERT_TRUE(scaled);
-	EXPECT_EQ(scaled->info.front().reward.primary.at(skill), authored + 2);
+	EXPECT_EQ(scaled->info.front().reward.primary.at(skill), authored + 1);
 	EXPECT_FALSE(factionVisitConfiguration(order, *scaled));
 	const int before = governor->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
 	handler.visitCastleObjects(town, governor);
-	EXPECT_EQ(governor->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + authored + 2);
+	EXPECT_EQ(governor->getPrimSkillLevel(PrimarySkill::SPELL_POWER), before + authored + 1);
 	// The rank pauses when the governor leaves the district: the authored value returns.
 	map()->storeGovernorProjectRank(ProjectType::FIRE_ADEPTS, town->id, 0);
 	const auto restored = factionVisitConfiguration(order, order.configuration);
@@ -432,6 +432,7 @@ TEST_F(GovernorFactionProgramTest, PortalAttunementKeepsMovementForTheServerAndT
 	ASSERT_NO_FATAL_FAILURE(startGame(FactionID::DUNGEON, BuildingID::SPECIAL_3));
 	auto * destination = expectAt<CGTownInstance>(programSecondTownPosition);
 	ASSERT_NE(destination, nullptr);
+	destination->setSpecializationId(""); // The town draws one at random, and a Coaching Inn adds Movement on arrival.
 	destination->addBuilding(BuildingID::SPECIAL_3);
 	GameHandlerTestServer server(gameState(), programOwner);
 	CGameHandler handler(server, gameState());

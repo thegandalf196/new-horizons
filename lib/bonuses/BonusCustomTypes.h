@@ -25,6 +25,8 @@ public:
 	static const BonusCustomSource undeadMoraleDebuff; // -2
 	static const BonusCustomSource newHorizonsNoQuarter;
 	static const BonusCustomSource newHorizonsGraveDust;
+	static const BonusCustomSource lentPerk;
+	static const BonusCustomSource changedElement;
 };
 
 class DLL_LINKAGE BonusCustomSubtype : public StaticIdentifier<BonusCustomSubtype>
@@ -62,6 +64,18 @@ public:
 	static const BonusCustomSubtype freeShootingNoPenalty; // 0
 	static const BonusCustomSubtype freeShootingExceptAdjacent; // 1
 
+	static const BonusCustomSubtype spellsHelpful; // 1
+	static const BonusCustomSubtype spellsHarmful; // 2, since -1 stands for no subtype
+
+	static const BonusCustomSubtype orderPressTheAttack; // 16, the number of the Order in HeroCommand
+	static const BonusCustomSubtype orderStandReady; // 17
+
+	// BATTLE_MOMENT
+	static const BonusCustomSubtype momentFirstRound; // 0, it is the first round
+	static const BonusCustomSubtype momentAttackingTown; // 1, the creature attacks a town
+	static const BonusCustomSubtype momentAgainstNeutral; // 2, the enemy army has no owner
+	static const BonusCustomSubtype momentAgainstStronger; // 3, the enemy army was stronger when the battle began
+
 	static BonusCustomSubtype spellLevel(int level);
 	static BonusCustomSubtype creatureLevel(int level);
 	static BonusCustomSubtype alignment(EAlignment alignment);
@@ -87,7 +101,7 @@ public:
 	}
 };
 
-using BonusSubtypeID = VariantIdentifier<BonusCustomSubtype, SpellID, CreatureID, PrimarySkill, TerrainId, GameResID, SpellSchool, BonusTypeID, ScriptID>;
+using BonusSubtypeID = VariantIdentifier<BonusCustomSubtype, SpellID, CreatureID, PrimarySkill, TerrainId, GameResID, SpellSchool, BonusTypeID, ScriptID, FactionID>;
 using BonusSourceID = VariantIdentifier<BonusCustomSource, SpellID, CreatureID, ArtifactID, CampaignScenarioID, SecondarySkill, HeroTypeID, Obj, ObjectInstanceID, BuildingTypeUniqueID, BattleField, ArtifactInstanceID>;
 
 /// Kind of entity an identifier names - a creature, a spell, a terrain, ... The same vocabulary as
@@ -105,11 +119,14 @@ enum class EntityTypeEnum
 	RESOURCE,
 	SPELL_SCHOOL,
 	BONUS_TYPE,
-	SCRIPT
+	SCRIPT,
+	FACTION
 };
 
 /// What the subtype of a bonus of this type names.
 DLL_LINKAGE EntityTypeEnum bonusSubtypeEntityType(BonusType type);
+/// As above for one identifier: a spell duration names either a spell or all helpful or harmful spells.
+DLL_LINKAGE EntityTypeEnum bonusSubtypeEntityType(BonusType type, const std::string & identifier);
 /// Name this entity type is known by, which is what identifiers of it are resolved under. Empty for NONE.
 DLL_LINKAGE std::string entityTypeName(EntityTypeEnum entityType);
 /// Subtype holding the given index, as an identifier of this entity type.

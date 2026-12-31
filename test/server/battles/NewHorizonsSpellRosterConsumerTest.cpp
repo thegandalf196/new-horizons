@@ -255,7 +255,7 @@ TEST_F(NewHorizonsSpellRosterConsumerTest, SpellbindersHatStillRequiresPhysicalS
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(armageddon.toSpell()));
 
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setNormalSpellPoints(0);
 	startBattle();
 	beginCombat();

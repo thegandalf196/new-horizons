@@ -67,11 +67,12 @@ protected:
 	}
 
 	/// The defender's side Order, issued this round.
-	void defenderOrder(HeroCommand command)
+	void defenderOrder(HeroCommand command, const CStack * target)
 	{
 		HeroOrderState state;
 		state.command = command;
 		state.issuedRound = battle()->getRound();
+		state.primaryTargetUnitId = target->unitId();
 		battle()->setHeroOrderState(BattleSide::DEFENDER, state);
 	}
 
@@ -152,24 +153,24 @@ TEST_F(EngagementLiteralRulesTest, LuckWidensTheRangeAndSaysSo)
 	EXPECT_EQ(battleSpellHitPreview::chanceNote(shownRange.takenTop, shownRange.takenEffect), "");
 }
 
-TEST_F(EngagementLiteralRulesTest, BraceStrikesAChargingAttackerFirst)
+TEST_F(EngagementLiteralRulesTest, StandReadyStrikesTheAttackerFirst)
 {
 	startGame();
-	heroDefense(defenderSideHero, 20);
+	heroDefense(defenderSideHero, 0);
 	begin();
-	// Brace!, hero Defense 20: an attacker that moved 3 hexes or more is struck first for
-	// 50% + 0.25% x 20 = 55% of normal damage; the ordinary answer follows. 10 Swordsmen walk 6
+	// Stand Ready, hero Defense 0: the attacker is struck first for 60% of normal damage; the
+	// ordinary answer follows. 10 Swordsmen walk 6
 	// hexes to 10 Swordsmen, 0.95 both ways.
-	// Least: 70 x 0.95 x 0.55 = 36, one dies, 264 left = 9 alive (top 24); 45 x 0.95 = 42, one
-	// dies, 258 left = 9 alive; 63 x 0.95 = 59 on a top of 24, 2 die.
-	// Most: 50 x 0.95 x 0.55 = 26, none, 274 left (top 4); 70 x 0.95 = 66, 2 die, 234 left = 8
-	// alive; 40 x 0.95 = 38 on a top of 4, 2 die.
-	Row row{"core:swordsman", "core:swordsman", 10, 10, false, "D>A 36/1; A>D 42/1; D>A 59/2", "D>A 26/0; A>D 66/2; D>A 38/2",
+	// Least: 70 x 0.95 x 0.6 = 39, one dies, 261 left = 9 alive (top 21); 45 x 0.95 = 42, one
+	// dies, 258 left = 9 alive; 63 x 0.95 = 59 on a top of 21, 2 die.
+	// Most: 50 x 0.95 x 0.6 = 28, none, 272 left (top 2); 70 x 0.95 = 66, 2 die, 234 left = 8
+	// alive; 40 x 0.95 = 38 on a top of 2, 2 die.
+	Row row{"core:swordsman", "core:swordsman", 10, 10, false, "D>A 39/1; A>D 42/1; D>A 59/2", "D>A 28/0; A>D 66/2; D>A 38/2",
 		{LiteralRole::PREEMPTIVE, LiteralRole::PRIMARY, LiteralRole::RETALIATION}};
 	row.attackerHex = BattleHex(3, 5);
 	row.defenderHex = BattleHex(10, 5);
 	row.from = BattleHex(9, 5);
-	row.prepare = [this](CStack *, CStack *) { defenderOrder(HeroCommand::BRACE); };
+	row.prepare = [this](CStack *, CStack * defender) { defenderOrder(HeroCommand::STAND_READY, defender); };
 	check(row);
 }
 

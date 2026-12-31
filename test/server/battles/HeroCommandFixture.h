@@ -24,9 +24,7 @@ class HeroCommandFixture : public BattleTestFixture
 {
 protected:
 	bool useCommands = true;
-	// Battles use the current Order rules. The pre-0.89 ruleset 3 (config/newHorizonsCombatV3)
-	// has no issuance policy, so validateRules() refuses it as an active ruleset.
-	bool useRevisedOrders = true;
+	bool useRevisedOrders = true; // There are no other rules any more; suites still set it.
 
 	void mapLoaded(CMap * loaded) override
 	{
@@ -34,7 +32,7 @@ protected:
 		JsonNode rules;
 		if(useCommands)
 		{
-			const JsonNode file(JsonPath::builtin(useRevisedOrders ? "config/newHorizonsCombat" : "config/newHorizonsCombatV3"));
+			const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
 			rules = file["combat"]["heroCommands"];
 			heroCommands::validateRules(rules);
 		}
@@ -64,16 +62,33 @@ protected:
 		ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 	}
 
-	bool issue(HeroCommand command)
+	/// A stance, or an Order for (Focus Fire: against) the target.
+	bool issue(HeroCommand command, const battle::Unit * target = nullptr)
 	{
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
+			target ? BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, command, target->unitId())
+				: BattleAction::makeHeroCommand(BattleSide::ATTACKER, command));
+	}
+
+	/// The first living stack that the hero of the left side may mark with Focus Fire.
+	const battle::Unit * enemyTarget()
+	{
+		for(const auto * unit : battle()->battleGetAllUnits(false))
+			if(unit->alive() && battle()->battleGetOwner(unit) == PlayerColor(1))
+				return unit;
+		return nullptr;
+	}
+
+	/// Focus Fire is the Order whose recipients are the whole army.
+	BattleAction focusFire()
+	{
+		return BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, enemyTarget()->unitId());
 	}
 
 	BattleAction heroAction(int kind)
 	{
 		if(kind == 1)
-			return BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE);
+			return BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK);
 		if(kind == 2)
 			return BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE);
 		BattleAction action;

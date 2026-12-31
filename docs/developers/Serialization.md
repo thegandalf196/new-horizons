@@ -2,12 +2,164 @@
 
 ## Current save boundary
 
-The current writer uses format **1214**, `NEW_HORIZONS_PENDING_HERO_CHOICES`;
-the minimum accepted format stays **1209**.
+The current writer uses format **1229**, `NEW_HORIZONS_MAP_RICHNESS`. The minimum accepted format is
+**1228**, `NEW_HORIZONS_CHAMPION_CLASSES`. The loader refuses every earlier save and asks for a new game.
+
+### Richness of random maps
+
+Format 1229 appends the player's richness choices to `CMapGenOptions`
+([Tournament.md](Tournament.md#richness-of-random-maps)). They are written as names, option to level,
+so a new option or level needs no new format; a name the reader does not know counts as Normal. A save of
+format 1228 reads every option as Normal, and a writer of that format refuses any other level.
+
+### Champion classes
+
+Format 1228 appends the id of the chosen champion class to the hero, and the captured hero rules
+hold the two classes of its base class with their level and bonus rows. The rows of the chosen class
+are ordinary hero bonuses of the source `CHAMPION_CLASS`: they are saved with the hero and never added
+again when it is loaded. The open question is the choice kind `CHAMPION_CLASS` of the hero's waiting
+choices. A match of an older format captured no classes, so its saves are refused.
+
+### Stances
+
+Format 1227 appends the stance in force to each side of a battle (`SideInBattle::stance`, written
+by `BattleInfo`) and the opening stance to each hero (`CGHeroInstance::openingStance`). It comes
+with ruleset 5 of the hero commands, which older saves do not carry.
+
+### Hero attributes on the small scale
+
+Format 1226 removed one number from the hero, the Spell Power counted by the former
+Battle-Tested specialty. Specialties that raise an attribute are computed from the hero's
+level (`PrimaryByLevel.h`) and nothing of them is saved. The captured hero rules hold version 4
+class profiles, whose attributes are about one twentieth of the earlier ones.
+
+### The hero seed of a match
+
+Format 1226 also appends one number to `GameRandomizer`: the hero seed, fixed when the match begins.
+What a hero's level decides at random follows from that seed, the kind of draw, the hero and the
+level, and from nothing else (`heroLevelDraws::seed`,
+[HeroLevelDraws.h](../../lib/callback/HeroLevelDraws.h)). Before it, a hero's random stream was
+created from the global generator at the first level, so loading a save and doing something else
+first changed the offer. A new draw gets its own `Kind`; the values are part of saved matches
+and are never renumbered.
+
+### Return of beaten tournament heroes
+
+Format 1225 appends to the tournament request and to the match whether a hero beaten by neutral
+troops returns to a town ([Tournament.md](Tournament.md#a-hero-beaten-by-neutral-troops)). An older
+save reads the option as off, the rule its match began with, and a writer of an older format refuses
+it when it is on.
+
+### Random maps without contact
+
+Format 1224 appends to `CMapGenOptions` whether the sides are kept apart
+([Tournament.md](Tournament.md#random-maps-without-contact)). An older save reads the option as
+off, and a writer of an older format refuses it when it is on. The border itself is the list of
+protected barriers of the map, which saves and `.vmap` files already hold.
+
+### Three difficulty choices
+
+Format 1223 appends the starting resources of the human and of the computer players (`EStartingResources`,
+[DifficultyChoices.h](../../lib/DifficultyChoices.h)) to `StartInfo` and to `HighScoreParameter`.
+`StartInfo::difficulty` keeps its place and is the chess piece alone. An older save has one level for
+all of them (`difficultyChoices::ofLevel`), so its map objects and rating stay the same. `StartInfo` also
+appends `savedBeforeChoices`, true for a match that an older format began: `getComputerPlay()` is then King,
+the play it had, until a piece is chosen anew. A writer of an older format refuses other `StartInfo`s:
+any piece but King in a newer match, and choices that are not those of one level. The lobby sends the
+resources with `LobbySetStartingResources` (type 340).
+
+### Reserved slots of town merchants
+
+Format 1222 appends to every town the slot that its Artifact Merchant keeps this week for a
+combination artifact (`MerchantReservation`). In an older save every slot is an ordinary one
+until the next week begins.
+
+### Tournament
+
+Format 1221 appends the optional tournament request to `ExtraOptionsInfo`, the optional
+`tournament::Match` (sides, days and fights so far) to the world options after the Fog of
+War switch, and the tournament mark to `BattleInfo`
+([Tournament.md](Tournament.md)). An older save loads as an ordinary match.
+
+### Last sightings of heroes
+
+Format 1220 keeps where each team last saw the rival heroes that are out of its sight
+([Fog_Of_War.md](Fog_Of_War.md#last-sightings-of-heroes)). The list is empty while Fog of
+War is off, and it starts empty in an older save.
+
+### Structures that take a flag
+
+Format 1219 appends to every rewardable object whether it takes a flag, and its
+`WeeklyPayment` ([WeeklyPayment.h](../../lib/mapObjects/WeeklyPayment.h)): which of the
+rewards rolled for this week was paid, and which bonuses visiting heroes took from it.
+The owner is the ordinary owner of a map object. An older save has no flags: content
+says which objects take one, and they load unowned with nothing recorded for the week.
+
+### What teams remember
+
+Format 1218 keeps what each team remembers of objects out of its sight
+([Fog_Of_War.md](Fog_Of_War.md#state-to-save)). The list is empty while Fog of War is
+off. An older save has no such list: what is explored is remembered as it stands when
+the save is loaded.
+
+The same format appends the match-wide Fog of War switch (a boolean) to the world
+options after Day's March, and an optional new-game request to `ExtraOptionsInfo`
+after the Caravans request. The host captures the request into the world during
+initialization; loading never reads it again. Older saves load with the rule off,
+whatever new games start with. A writer of an older format refuses the rule or a
+request for it when it is on.
+
+### Bonus types of artifacts
+
+Format 1217 adds the bonus types that begin with `SCHOOL_SPELL_POWER`. They stand at the
+end of `BONUS_LIST`, so every older save keeps its numbers, and a writer of an older format
+refuses them. The effects of an artifact type are read from the content and not from the
+save. Only `instanceBonuses` are stored with the item: a save from format 1216 or earlier
+takes the current values when it loads.
+
+### Worn items and the day
+
+Each hero stores how much of the Movement they have now comes from worn items
+(`ItemDay`, [ItemDay.h](../../lib/mapObjects/ItemDay.h)): land or sea,
+and an amount per artifact type. `recordRefill` writes it anew whenever Movement is set
+or rescaled from a daily limit: each morning, on boarding and landing, in the tavern, and
+for a refill during the day (`SetMovePoints::dailyLimitRefill`, Pursuit March). Each item
+then accounts for its part of the limit, in the proportion of the limit that the hero has.
+A new place that refills Movement from the limit must do the same. A fixed gift of
+Movement goes through `recordGift` and gives the items no part. A packet that
+changes equipment takes away the recorded amount of an item that comes off, once
+after the complete packet, and removes it from the record. An item that takes the place of
+the old one in the same packet covers the loss, as far as its own amount goes; an item in
+another place covers nothing. Without the record a save
+could not tell boots worn at the refill from boots put on later, which cost nothing.
+
+`ItemDay::worn` notes the items worn when the day began, with the parts inside assembled
+ones. `beginDay` writes it at dawn; a refill, boarding or a stay in the tavern does not. An
+effect on the map that is no amount (today sight from items) counts only if the item is in
+this note and is worn now. New effects of that kind ask `beginsTomorrow`. Format 1215 has
+no note, and every item worn at the load then counts.
+
+A way to travel (flight, water walking, free boarding, protection from whirlpools; the list
+is in [TravelItems.cpp](../../lib/mapObjects/TravelItems.cpp)) works at once, but an item
+serves one hero a day. `CArtifactInstance::servesToday` names that hero from the first
+time the item or a part of it is worn until the next dawn, and `CGHeroInstance::acceptsBonus`
+refuses the bonus to any other hero. Format 1215 has no such name; the item then serves the
+hero who wears it at the next change of equipment.
+
+Each hero has two outfits (`HeroOutfits`,
+[HeroOutfits.h](../../lib/entities/artifact/HeroOutfits.h)): which one is worn, and the
+other one as artifact instances in their places. The items themselves are always in worn
+places or in the backpack, so an instance that is no longer with the hero as a whole item is
+simply missing from the outfit. `newHorizonsOutfits::plan` decides all moves of a switch
+before the first one, and the costumes of a player use the same plan with artifact types.
+Format 1215 has no outfits; outfit I is then worn and outfit II begins as its copy.
+
+A hero from format 1214 or earlier has no record. Every item worn at that moment then
+counts as worn since morning. A writer of an older format omits the record.
 
 ### Pending hero choices
 
-Each hero stores the choices of its gained levels (`HeroChoiceQueue`,
+Since format 1214 each hero stores the choices of its gained levels (`HeroChoiceQueue`,
 [HeroChoices.h](../../lib/entities/hero/HeroChoices.h)). A level applies its
 attributes when it is gained and queues its choice. No query opens.
 
@@ -17,8 +169,8 @@ attributes when it is gained and queues its choice. No query opens.
 - `levels` holds the later levels: level number, attribute gains and an offer seed.
 - `owedPerks` holds perk tiers that an outside Skill grant still owes.
 
-**Offers do not depend on when they are opened.** The seed is drawn from the
-hero's own random stream when the level is gained, and it alone drives the draws of
+**Offers do not depend on when they are opened.** The offer seed follows from the
+[hero seed of the match](#the-hero-seed-of-a-match), the hero and the level, and it alone drives the draws of
 that level's offer (`GameRandomizer::withHeroOfferSeed`). A reroll uses the same
 seed with a fixed mask. A later level's offer is drawn when the earlier choice is
 made, because it depends on the Skills the hero has then. An offer is drawn again,
@@ -70,9 +222,8 @@ Format 1211, `NEW_HORIZONS_OPPORTUNITY_ATTACK`, added the per-round attacks of
 opportunity counter; format 1210, `NEW_HORIZONS_UNIFIED_ACTIVATION`, the Holding
 stance and the moved-this-activation state.
 
-Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, is the minimum accepted format. Every new game captures the Resistance block
-of the magic rules, so no save written before it loads: the loader refuses it and
-asks for a new game. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
+Format **1209**, `NEW_HORIZONS_RESISTANCE_RULES`, was the minimum accepted format before 1226. Every new game since captures the
+Resistance block of the magic rules. Format 1208, `NEW_HORIZONS_CLEAVE_STATE`: a binary
 stack descriptor carries the unit's Cleave use of its current activation; read
 from an older format it is unused, and an older writer refuses a unit that has
 used Cleave. Format 1207, `NEW_HORIZONS_MAGIC_SHOT_AND_GROUNDING`, admitted the
@@ -349,14 +500,14 @@ validates the current actor and activation serial and consumes a pending serial
 once. Replay snapshots retain that scalar so an activation boundary never repeats
 its lifecycle on replay. Format 1176 contains no equipment fields.
 
-Public readers support format 1209 only. Format 1175 identified the separate
+Public readers support format 1228 only. Format 1175 identified the separate
 equipment preview layout and is rejected before save, replay-payload or
-connection decoding. The version checks for formats older than 1209 remain in
+connection decoding. The version checks for formats older than 1228 remain in
 the code until the post-release cleanup and are no longer reachable from a save.
 
 Historical notes on earlier formats follow. Format
 **1174**, `NEW_HORIZONS_CONFLUX_SPECIALTIES`, captures the Conflux
-revised hero rules and starting books, Brissa's awarded Battle-Tested progression,
+revised hero rules and starting books,
 spell-learning Gold rewards and Storm Herald's ranged-chain origin metadata.
 Supported older saves retain their captured rules and initialize omitted new state
 to zero or its empty sentinel. Older writers reject captured Conflux rules,
@@ -481,9 +632,8 @@ convert numerical Leadership, or reinterpret old perks under current labels.
 
 ### Retained native rules profiles
 
-New games retain the Attunement and Magic Arrow policies.
-An Overcharge selection is a level, not an additional Mana payment; readers and
-writers must retain its profile identity together with the spell rules.
+New games retain the Attunement policy. Magic Arrow has no policy of its own: its row in
+the captured magic rules holds only its damage, and `BattleAction` carries no charge level.
 Elemental spell tags are captured independently of magic schools.
 
 Battle-side state owns the four-bit elemental Attunement mask and the Hero Action

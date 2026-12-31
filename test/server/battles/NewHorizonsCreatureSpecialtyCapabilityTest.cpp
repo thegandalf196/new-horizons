@@ -153,7 +153,7 @@ TEST_F(CreatureSpecialtyCapabilityTest, TwelveAcceptedShotsExhaustOneSharedPoolB
 TEST_F(CreatureSpecialtyCapabilityTest, ArchshamanGrantsOnlyOgreMagiAdvancedSpellsWithoutHeroPowerInheritance)
 {
 	prepare("core:vey", "core:ogreMage");
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 500, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 25, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(actor->getHeroCaster(), nullptr);
 	EXPECT_EQ(actor->casts.total(), 3);
 	for(const auto spell : {SpellID(SpellID::BERSERK), SpellID(SpellID::MISFORTUNE), SpellID(SpellID::BLOODLUST)})

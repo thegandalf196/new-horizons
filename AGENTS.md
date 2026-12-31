@@ -282,9 +282,21 @@ in `tools/ci/LINUX_PLAYABLE_SNAPSHOT.md`. It must retain the original in-process
 ticket from before launch through actual acceptance and full postchecks; do not
 import a saved receipt or replace that transaction with manual promotion.
 
-Build and test locally by default. Use remote compilation for release preparation,
-not for every change; obtain user direction before a non-release exception.
-Lightweight non-compiling repository checks may remain automatic. Prefer
+Hosted builds are free for this public repository and run in parallel, while
+the local compiler takes one job at a time. Use them for every work branch as
+soon as it has commits: push the commit as a scratch branch `ci/<name>`, which
+starts the hosted Linux build, and dispatch the Windows tests workflow on the
+same branch. Several branches can be checked at once this way; do not queue
+them for the local compiler. Fetch a finished hosted Linux build as a frozen
+snapshot for headless games and smokes instead of compiling the same commit
+again; see "Hosted build of a work branch" in
+`docs/developers/Building_Linux.md`. Delete each scratch branch once its work
+has landed or been dropped.
+
+Compile locally for short edit-and-compile cycles, for uncommitted changes and
+for a measured comparison with another local build. Games, saves and every test
+that needs the original game files stay on the local machine; those files must
+never be uploaded, cached or added to a workflow. Prefer
 incremental builds. Keep unique art, handoffs, saves, development
 worktrees, and selected playable deliveries outside disposable build trees.
 Before removing a build, verify preservation and live process, launcher, and

@@ -471,7 +471,7 @@ protected:
 			EXPECT_TRUE(attackerSideHero->canLearnSpell(implosion.toSpell()));
 		}
 		setTestSpellPointTotal(attackerSideHero, 100);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 
 		const auto rules = gameState()->getMagicRules();
 		ASSERT_EQ(rules["rulesetVersion"].Integer(), magicVersion);
@@ -788,12 +788,12 @@ TEST_F(NewHorizonsMagicStateTest, ActualSchoolRankCostAndServerCastUseSavedClass
 	EXPECT_EQ(attackerSideHero->getSpellSchools(haste), battle()->battleGetSpellSchools(haste->getId()));
 	EXPECT_EQ(attackerSideHero->getSpellLevel(haste), battle()->battleGetSpellLevel(haste->getId()));
 	const auto cost = attackerSideHero->getSpellCost(haste);
-	ASSERT_EQ(cost, newHorizonsMagic::spellCost(gameState()->getMagicRules(), haste->getId(), 3));
+	ASSERT_EQ(cost, newHorizonsMagic::spellCost(gameState()->getMagicRules(), haste->getId(), 9));
 	const auto speed = battle()->battleActiveUnit()->getMovementRange();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), heroAction(0)));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 100 - cost);
 	EXPECT_GT(battle()->battleActiveUnit()->getMovementRange(), speed);
-	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(haste->schools, originalSchools);
 	EXPECT_EQ(haste->getLevel(), originalLevel);
 }
@@ -1012,7 +1012,7 @@ TEST_F(NewHorizonsMagicStateTest, AdventureSpellUsesOneSharedDailyOpportunityAnd
 
 	ASSERT_TRUE(cast(fly));
 	EXPECT_TRUE(attackerSideHero->hasNewHorizonsAdventureSpellCastToday());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeCancel - 60);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeCancel - 30);
 
 	// A different neutral Adventure Spell is rejected by the shared gate, so it
 	// cannot spend mana or apply its ordinary adventure effect.
@@ -1045,13 +1045,13 @@ TEST_F(NewHorizonsMagicStateTest, AdventureSpellUsesOneSharedDailyOpportunityAnd
 TEST_F(NewHorizonsMagicStateTest, BootsOfLevitationGrantPaidUnlearnedWaterWalkAndConsumeTheSharedDailyOpportunity)
 {
 	verifyArtifactMovementException(coreArtifact("core:bootsOfLevitation"),
-		SpellID(SpellID::WATER_WALK), true, 20, 30);
+		SpellID(SpellID::WATER_WALK), true, 10, 15);
 }
 
 TEST_F(NewHorizonsMagicStateTest, AngelWingsGrantPaidUnlearnedFlyAndConsumeTheSharedDailyOpportunity)
 {
 	verifyArtifactMovementException(coreArtifact("core:angelWings"),
-		SpellID(SpellID::FLY), false, 40, 60);
+		SpellID(SpellID::FLY), false, 20, 30);
 }
 
 TEST_F(NewHorizonsMagicStateTest, Version2MovementArtifactsKeepTheirLegacyPassiveBonuses)
@@ -1070,8 +1070,8 @@ TEST_F(NewHorizonsMagicStateTest, Version2MovementArtifactsKeepTheirLegacyPassiv
 	ASSERT_FALSE(attackerSideHero->spellbookContainsSpell(fly));
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(waterWalk.toSpell()));
 	EXPECT_FALSE(attackerSideHero->canCastThisSpell(fly.toSpell()));
-	EXPECT_EQ(attackerSideHero->getSpellCost(waterWalk.toSpell()), 30);
-	EXPECT_EQ(attackerSideHero->getSpellCost(fly.toSpell()), 60);
+	EXPECT_EQ(attackerSideHero->getSpellCost(waterWalk.toSpell()), 15);
+	EXPECT_EQ(attackerSideHero->getSpellCost(fly.toSpell()), 30);
 
 	const auto turnInfo = attackerSideHero->getTurnInfo(0);
 	EXPECT_TRUE(turnInfo->hasWaterWalking());
@@ -1375,15 +1375,7 @@ TEST_F(NewHorizonsMagicStateTest, EquippedTomeSourceTakesPriorityOverMatchingScr
 	ASSERT_TRUE(gameHandler->giveHeroNewArtifact(attackerSideHero,
 		ArtifactID(ArtifactID::decode("core:tomeOfAirMagic")), ArtifactPosition::MISC2));
 	ASSERT_TRUE(gameHandler->giveHeroNewScroll(attackerSideHero, haste, ArtifactPosition::MISC3));
-	const auto * tomeSlot = attackerSideHero->getArt(ArtifactPosition::MISC2);
-	ASSERT_NE(tomeSlot, nullptr);
-	auto * tome = gameState()->getMap().getArtifactInstance(tomeSlot->getId());
-	ASSERT_NE(tome, nullptr);
-	const auto sorcery = SpellSchool::fromSerializationKey("new-horizons:sorcery");
-	// Synthetic non-charge-source coverage only: legacy Tomes are intentionally excluded until
-	// six-school replacement artifacts are authored; this does not claim shipped Tome support.
-	tome->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELLS_OF_SCHOOL,
-		BonusSource::ARTIFACT, 0, BonusSourceID(tome->getId()), BonusSubtypeID(sorcery)));
+	const BonusSourceID tome(ArtifactID(ArtifactID::decode("core:tomeOfAirMagic")));
 	const auto * scrollSlot = attackerSideHero->getArt(ArtifactPosition::MISC3);
 	ASSERT_NE(scrollSlot, nullptr);
 
@@ -1393,7 +1385,7 @@ TEST_F(NewHorizonsMagicStateTest, EquippedTomeSourceTakesPriorityOverMatchingScr
 	beginCombat();
 	ASSERT_TRUE(attackerSideHero->canCastThisSpell(haste.toSpell()));
 	const auto hasteSources = attackerSideHero->getSourcesForSpell(haste);
-	EXPECT_NE(std::find(hasteSources.begin(), hasteSources.end(), BonusSourceID(tome->getId())), hasteSources.end());
+	EXPECT_NE(std::find(hasteSources.begin(), hasteSources.end(), tome), hasteSources.end());
 	EXPECT_NE(std::find(hasteSources.begin(), hasteSources.end(), BonusSourceID(scrollSlot->getId())), hasteSources.end());
 	const auto * activeStack = battle()->battleActiveUnit();
 	ASSERT_NE(activeStack, nullptr);

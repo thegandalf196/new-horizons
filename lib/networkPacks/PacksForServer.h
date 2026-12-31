@@ -594,6 +594,36 @@ struct DLL_LINKAGE ManageEquippedArtifacts : public CPackForServer
 	}
 };
 
+/// Takes off the outfit that the hero wears and puts on the other one.
+struct DLL_LINKAGE SwitchHeroOutfit : public CPackForServer
+{
+	ObjectInstanceID hero;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & static_cast<CPackForServer&>(*this);
+		h & hero;
+	}
+};
+
+/// The perk that a worn item shall lend to the hero for this week.
+struct DLL_LINKAGE ChooseLentPerk : public CPackForServer
+{
+	ObjectInstanceID hero;
+	std::string perkId;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & static_cast<CPackForServer&>(*this);
+		h & hero;
+		h & perkId;
+	}
+};
+
 struct DLL_LINKAGE AssembleArtifacts : public CPackForServer
 {
 	AssembleArtifacts() = default;
@@ -703,6 +733,28 @@ struct DLL_LINKAGE SetFormation : public CPackForServer
 		h & static_cast<CPackForServer &>(*this);
 		h & hid;
 		h & formation;
+	}
+};
+
+/// The stance in which the hero begins every battle.
+struct DLL_LINKAGE SetOpeningStance : public CPackForServer
+{
+	SetOpeningStance() = default;
+	SetOpeningStance(const ObjectInstanceID & hid, HeroCommand stance)
+		: hid(hid)
+		, stance(stance)
+	{
+	}
+	ObjectInstanceID hid;
+	HeroCommand stance{};
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & static_cast<CPackForServer &>(*this);
+		h & hid;
+		h & stance;
 	}
 };
 

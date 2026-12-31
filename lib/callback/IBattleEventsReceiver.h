@@ -11,6 +11,7 @@
 
 #include "../constants/EntityIdentifiers.h"
 #include "../int3.h"
+#include "../battle/BattleDisplacementCause.h"
 #include "../battle/BattleUnitTurnReason.h"
 
 class BattleAction;
@@ -54,7 +55,8 @@ public:
 	/// All authoritative start-slot effects have been applied before this callback.
 	virtual void battleActivationPreparationFinished(const BattleID & battleID){};
 	virtual void battleLogMessage(const BattleID & battleID, const std::vector<MetaString> & lines){};
-	virtual void battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport){};
+	/// cause tells a forced displacement from an ordinary or teleporting move.
+	virtual void battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport, BattleDisplacementCause cause){};
 	virtual void battleSpellCast(const BattleID & battleID, const BattleSpellCast *sc){};
 	virtual void battleStacksEffectsSet(const BattleID & battleID, const SetStackEffect & sse){};//called when a specific effect is set to stacks
 	virtual void battleTriggerEffect(const BattleID & battleID, const BattleTriggerEffect & bte){}; //called for various one-shot effects

@@ -504,6 +504,14 @@ void CGTownInstance::newTurn(IGameEventCallback & gameEvents, IGameRandomizer & 
 	for(const auto & building : rewardableBuildings)
 		building.second->newTurn(gameEvents, gameRandomizer);
 	refreshHouseOfWisdomScrolls(gameEvents, gameRandomizer);
+	if(cb->getCalendar().getDayOfWeek() == 1)
+	{
+		SetMerchantReservation choice;
+		choice.town = id;
+		choice.reservation = merchantReservations::chooseFor(*this, cb->gameState().getMap().townMerchantArtifacts);
+		if(choice.reservation != merchantReservation)
+			gameEvents.sendAndApply(choice);
+	}
 	if(hasBuilt(BuildingSubID::BANK) && bonusValue.second > 0)
 	{
 		TResources res;
@@ -566,6 +574,8 @@ std::vector<TradeItemBuy> CGTownInstance::availableItemsIds(EMarketMode mode) co
 		std::vector<TradeItemBuy> ret;
 		for(const ArtifactID a : cb->gameState().getMap().townMerchantArtifacts)
 			ret.push_back(a);
+		if(merchantReservation.isActive() && merchantReservation.slot < static_cast<int32_t>(ret.size()))
+			ret[merchantReservation.slot] = merchantReservation.artifact;
 
 		return ret;
 	}
@@ -733,6 +743,18 @@ void CGTownInstance::setGarrisonedHero(CGHeroInstance *h)
 		garrisonHero = {};
 	}
 	updateMoraleBonusFromArmy(); //avoid giving morale bonus for same army twice
+}
+
+void CGTownInstance::forgetHeroes(const CGTownInstance & original)
+{
+	if(const auto * hero = original.getGarrisonHero())
+	{
+		clearSlots();
+		for(const auto & [slot, stack] : hero->Slots())
+			setCreature(slot, stack->getCreatureID(), stack->getCount());
+	}
+	visitingHero = ObjectInstanceID::NONE;
+	garrisonHero = ObjectInstanceID::NONE;
 }
 
 const CGHeroInstance * CGTownInstance::getVisitingHero() const

@@ -12,6 +12,7 @@
 #include "vstd/DateUtils.h"
 
 #include "GameConstants.h"
+#include "DifficultyChoices.h"
 #include "TurnTimerInfo.h"
 #include "ExtraOptionsInfo.h"
 #include "campaign/CampaignConstants.h"
@@ -135,7 +136,16 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	void validateNecromancyPolicySerialization() const;
 	void validateDefaultCreatureLineSerialization() const;
 	void validateCommandSerialization() const;
-	ui8 difficulty; //0=easy; 4=impossible
+	/// The chess piece, 0 (pawn) to 4 (king): how the computer plays, and which map objects,
+	/// events and quests exist. Read it as getComputerPlay() or getDifficulty().
+	ui8 difficulty;
+	/// What human players start with.
+	EStartingResources startingResources = EStartingResources::AMPLE;
+	/// What each computer player starts with.
+	EStartingResources computerStartingResources = EStartingResources::MEAGRE;
+	/// The match began before the piece said how well the computer plays, so it keeps the full play
+	/// it began with. A new choice of the piece ends this.
+	bool savedBeforeChoices = false;
 
 	using TPlayerInfos = std::map<PlayerColor, PlayerSettings>;
 	TPlayerInfos playerInfos; //color indexed
@@ -164,10 +174,27 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 	// TODO: Must be client-side
 	std::string getCampaignName(const ITranslator * translator) const;
 
+	/// Why a save that carries these options belongs to another match than the one in progress, or nothing when it is of
+	/// the same match. Both must be the current options (CGameState::getStartInfo), which is what a save carries. The
+	/// initial ones are from before map generation removed the seats that a random map has no player for.
+	std::optional<std::string> differenceFromMatch(const StartInfo & running) const;
+
 	/// Controls check for handling of garrisons by AI in Restoration of Erathia campaigns to match H3 behavior
 	bool restrictedGarrisonsForAI() const;
 
 	EMapDifficulty getDifficulty() const;
+	/// How well the computer is asked to play, as the AI reads it: the chess piece, or King in a match saved before the split.
+	EComputerPlay getComputerPlay() const;
+	/// What was chosen, with the piece itself.
+	difficultyChoices::Choices getDifficultyChoices() const;
+	/// One level for all three choices, as a campaign scenario has.
+	void setDifficultyLevel(ui8 level);
+
+	/// The request for this start. A campaign plays without Fog of War unless its screen asks for it.
+	bool requestedFogOfWar() const
+	{
+		return mode == EStartMode::CAMPAIGN ? extraOptionsInfo.fogOfWar.value_or(false) : extraOptionsInfo.requestedFogOfWar();
+	}
 
 	template <typename Handler>
 	void serialize(Handler &h)
@@ -199,6 +226,28 @@ struct DLL_LINKAGE StartInfo : public Serializeable
 			h & saveDirectory;
 		else if(!h.saving)
 			saveDirectory.clear();
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_DIFFICULTY_CHOICES))
+		{
+			ui8 humanWire = static_cast<ui8>(startingResources);
+			ui8 computerWire = static_cast<ui8>(computerStartingResources);
+			h & humanWire;
+			h & computerWire;
+			h & savedBeforeChoices;
+			if(!h.saving)
+			{
+				startingResources = difficultyChoices::startingResources(humanWire);
+				computerStartingResources = difficultyChoices::startingResources(computerWire);
+			}
+		}
+		else if(!h.saving)
+		{
+			setDifficultyLevel(difficulty);
+			savedBeforeChoices = true;
+		}
+		else if(getComputerPlay() != EComputerPlay::KING)
+			throw std::runtime_error("Cannot write the New Horizons computer's play to an older format");
+		else if(getDifficultyChoices() != difficultyChoices::ofLevel(difficulty))
+			throw std::runtime_error("Cannot write separate New Horizons starting resources to an older format");
 	}
 
 	StartInfo()

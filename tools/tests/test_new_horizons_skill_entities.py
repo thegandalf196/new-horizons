@@ -294,16 +294,16 @@ class NewHorizonsSkillEntitiesTest(unittest.TestCase):
         self.assertEqual(skill["name"], "Consecrated Arms")
         self.assertEqual(self.perks["divineMandatePolicy"], {
             "version": 4,
-            "potencyFaithBonusByRank": [0, 0, 50, 100],
-            "ferventInvocationAdditionalFaith": 100,
+            "potencyFaithBonusByRank": [0, 0, 3, 5],
+            "ferventInvocationAdditionalFaith": 5,
             "chosen": True,
         })
-        for rank, faith in zip(RANKS, (0, 50, 100)):
+        for rank, faith in zip(RANKS, (0, 3, 5)):
             self.assertEqual(skill[rank]["effects"], {})
             description = skill[rank]["description"]
-            self.assertIn("Each committed Order grants one chosen prayer to one chosen recipient", description)
+            self.assertIn("Each committed Command grants one chosen prayer to one chosen recipient", description)
             self.assertIn(f"Prayer potency uses Spell Power + Knowledge + {faith} Faith", description)
-            self.assertIn("duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 150)) rounds", description)
+            self.assertIn("duration uses actual Spell Power + Knowledge: min(4, 2 + floor(Faith / 8)) rounds", description)
             canonical = self.perks["skills"]["new-horizons:divineMandate"]["ranks"][rank]
             self.assertEqual(canonical["effect"]["status"], "active")
             self.assertEqual(description, canonical["description"])

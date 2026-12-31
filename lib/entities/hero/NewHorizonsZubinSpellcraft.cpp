@@ -29,6 +29,7 @@ SpellcraftCastContext captureZubinSpellcraftContext(const JsonNode & magic,
 		magic, newHorizonsMagic::detail::registeredSpellcraftRank(hero));
 	// Permille retains the half-percentage-point contribution on every second level.
 	factors.enhancedEfficiencyBasisPoints = factors.ordinaryEfficiencyPercent * (1000 + permille) / 10;
+	factors.specialtyBonusBasisPoints = 10 * permille;
 	factors.scope = SpellcraftSpecialtyScope::DAMAGE;
 	result.factors = factors;
 	return result;

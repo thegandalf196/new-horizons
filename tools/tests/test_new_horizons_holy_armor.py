@@ -38,7 +38,7 @@ class HolyArmorContentTest(unittest.TestCase):
         roster = rules["spells"]["new-horizons:holyArmor"]
         self.assertEqual(roster["schools"], ["new-horizons:light"])
         self.assertEqual(roster["level"], 2)
-        self.assertEqual(roster["costs"], [8, 8, 8, 8])
+        self.assertEqual(roster["costs"], [4, 4, 4, 4])
 
         definition = load("Mods/new-horizons/Content/config/spells/newHorizons.json")["holyArmor"]
         self.assertEqual(definition["name"], "Holy Armor")
@@ -52,9 +52,9 @@ class HolyArmorContentTest(unittest.TestCase):
         for rank, level in definition["levels"].items():
             with self.subTest(rank=rank):
                 self.assertEqual(level["range"], "0")
-                self.assertEqual(level["cost"], 8)
+                self.assertEqual(level["cost"], 4)
                 self.assertEqual(level["targetModifier"], {"smart": True})
-                self.assertIn("Magic Resistance equal to min(40%, 25% + 0.15% x Spell Power)", level["description"])
+                self.assertIn("Magic Resistance equal to min(40%, 25% + 3% x Spell Power)", level["description"])
                 self.assertIn("for 2 rounds", level["description"])
                 self.assertIn("magical damage", level["description"])
 

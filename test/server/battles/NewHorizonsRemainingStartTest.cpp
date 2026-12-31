@@ -112,7 +112,7 @@ protected:
 		attackerSideHero = findHeroAt({5, 5, 0});
 		defenderSideHero = findHeroAt({7, 7, 0});
 		ASSERT_NE(attackerSideHero, nullptr);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 	}
 	void combat()
@@ -232,7 +232,7 @@ TEST_P(NewHorizonsRemainingStartTest, HistoricalLightBookAndExplicitPaidCastKeep
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto hp = target->getAvailableHealth();
 	ASSERT_TRUE(paidCast());
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), halon() ? 8 : 24);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), halon() ? 12 : 36);
 	EXPECT_EQ(target->getAvailableHealth(), hp);
 	expectValues(target);
 	EXPECT_FALSE(paidCast());

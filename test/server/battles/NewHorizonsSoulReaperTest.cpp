@@ -85,8 +85,8 @@ protected:
 		ASSERT_NE(spell, nullptr);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell->getId());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -127,20 +127,21 @@ protected:
 
 TEST_F(NewHorizonsSoulReaperTest, SavedV3FormulaAddsFortyPercentMissingHealthAndScalesOnlySpellPower)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_TRUE(newHorizonsMagic::soulReaperEnabled(battle()->getMagicRules(), soulReaperSpell()));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(battle()->getMagicRules(), soulReaperSpell()), 5);
 	for(int mastery = MasteryLevel::NONE; mastery <= MasteryLevel::EXPERT; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(battle()->getMagicRules(), soulReaperSpell(), mastery), 21);
+		EXPECT_EQ(newHorizonsMagic::spellCost(battle()->getMagicRules(), soulReaperSpell(), mastery), 33);
 
 	damageStack(target, 600);
 	ASSERT_EQ(target->getShadowGiftMaximumHealth(), 1000);
 	ASSERT_EQ(target->getAvailableHealth(), 400);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	auto mechanics = spell->battleMechanics(&cast);
-	EXPECT_EQ(mechanics->getEffectValue(), 200);
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 440)
-		<< "60 + 1.4 x 100 Spell Power + 40% of 600 missing HP is 440";
+	EXPECT_EQ(mechanics->getEffectValue(), 210);
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 450)
+		<< "60 + 30 x 5 Spell Power + 40% of 600 missing HP is 450";
 
 	const SecondarySkill shadow(SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL)));
 	const SecondarySkill spellcraft(SecondarySkill::decode(std::string(newHorizonsMagic::SPELLCRAFT_SKILL)));
@@ -152,9 +153,9 @@ TEST_F(NewHorizonsSoulReaperTest, SavedV3FormulaAddsFortyPercentMissingHealthAnd
 		battle()->getMagicRules(), attackerSideHero, soulReaperSpell()), 12650);
 	spells::BattleCast rankedCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	auto rankedMechanics = spell->battleMechanics(&rankedCast);
-	EXPECT_EQ(rankedMechanics->getEffectValue(), 237)
-		<< "The 60 fixed damage is not scaled; the 140 Spell-Power component is floored after School x Spellcraft";
-	EXPECT_EQ(rankedMechanics->adjustEffectValue(target), 477)
+	EXPECT_EQ(rankedMechanics->getEffectValue(), 249)
+		<< "The 60 fixed damage is not scaled; the 150 Spell-Power component is floored after School x Spellcraft";
+	EXPECT_EQ(rankedMechanics->adjustEffectValue(target), 489)
 		<< "The 240 missing-HP component is also outside the School x Spellcraft coefficient";
 }
 
@@ -168,34 +169,34 @@ TEST_F(NewHorizonsSoulReaperTest, TemporaryHealthCountsAsCurrentHealthAndForecas
 
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	auto mechanics = spell->battleMechanics(&cast);
-	EXPECT_EQ(mechanics->adjustEffectValueBeforeExecution(target), 360)
+	EXPECT_EQ(mechanics->adjustEffectValueBeforeExecution(target), 370)
 		<< "Missing HP is measured as 1000 max minus 600 current, including temporary HP";
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 360);
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 370);
 
 	const auto beforeHealth = target->getAvailableHealth();
 	const auto beforeCount = target->getCount();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), actionFor(target)));
-	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), 360);
-	EXPECT_EQ(beforeCount - target->getCount(), 16);
+	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), 370);
+	EXPECT_EQ(beforeCount - target->getCount(), 17);
 	const auto casts = server.castsOf(soulReaperSpell());
 	ASSERT_EQ(casts.size(), 1u);
-	EXPECT_EQ(casts.front().damage, 360);
-	EXPECT_EQ(casts.front().killed, 16u);
+	EXPECT_EQ(casts.front().damage, 370);
+	EXPECT_EQ(casts.front().killed, 17u);
 }
 
 TEST_F(NewHorizonsSoulReaperTest, DoesNotExecuteJustAboveTenPercentBoundary)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	damageStack(target, 499);
+	damageStack(target, 480);
 	spells::BattleCast aboveBoundaryCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	auto aboveBoundary = spell->battleMechanics(&aboveBoundaryCast);
-	EXPECT_EQ(aboveBoundary->adjustEffectValueBeforeExecution(target), 399);
-	EXPECT_EQ(aboveBoundary->adjustEffectValue(target), 399);
+	EXPECT_EQ(aboveBoundary->adjustEffectValueBeforeExecution(target), 402);
+	EXPECT_EQ(aboveBoundary->adjustEffectValue(target), 402);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), actionFor(target)));
-	EXPECT_EQ(target->getAvailableHealth(), 102)
-		<< "At 501 max-HP, 399 damage leaves 102 HP, just above the 100-HP threshold";
+	EXPECT_EQ(target->getAvailableHealth(), 118)
+		<< "At 520 HP, 402 damage leaves 118 HP, just above the 100-HP threshold";
 }
 
 TEST_F(NewHorizonsSoulReaperTest, ExecutesWhenPostMitigationDamageCrossesThreshold)
@@ -208,10 +209,10 @@ TEST_F(NewHorizonsSoulReaperTest, ExecutesWhenPostMitigationDamageCrossesThresho
 	ASSERT_EQ(target->getAvailableHealth(), 300);
 	spells::BattleCast mitigatedCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	auto mitigated = spell->battleMechanics(&mitigatedCast);
-	EXPECT_EQ(mitigated->adjustEffectValueBeforeExecution(target), 240)
-		<< "480 raw damage is reduced to 240 before checking execution";
+	EXPECT_EQ(mitigated->adjustEffectValueBeforeExecution(target), 245)
+		<< "490 raw damage is reduced to 245 before checking execution";
 	EXPECT_EQ(mitigated->adjustEffectValue(target), 300)
-		<< "The 240 post-mitigation hit would leave 60 HP, so execution becomes lethal";
+		<< "The 245 post-mitigation hit would leave 55 HP, so execution becomes lethal";
 
 	const auto beforeCount = target->getCount();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(

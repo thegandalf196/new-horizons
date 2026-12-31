@@ -85,8 +85,8 @@ protected:
 		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		hero->addSpellToSpellbook(spell);
 		hero->addSpellToSpellbook(SpellID::DISPEL);
-		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const auto skill = SecondarySkill(SecondarySkill::decode(std::string(SHADOW_MAGIC_SKILL)));
 		ASSERT_TRUE(skill.hasValue());
 		hero->setSecSkillLevel(skill, soulBinder ? MasteryLevel::ADVANCED : MasteryLevel::BASIC,
@@ -250,7 +250,7 @@ TEST_F(NewHorizonsSoulChainTest, CanonicalRegistrationAndEchoFormulaUseSavedScho
 	EXPECT_TRUE(newHorizonsSoulChain::isEnabled(rules));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 3);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 12);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 18);
 	EXPECT_EQ(newHorizonsSoulChain::echoPercentBasisPoints(100, 10000, false), 3000);
 	EXPECT_EQ(newHorizonsSoulChain::echoPercentBasisPoints(100, 11500, false), 3150);
 	EXPECT_EQ(newHorizonsSoulChain::echoPercentBasisPoints(1000, 10000, false), 4000);

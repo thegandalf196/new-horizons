@@ -54,12 +54,26 @@ void TinyMapGameTest::mapLoaded(CMap * loadedMap)
 	}
 }
 
+void TinyMapGameTest::mapReady(CMap * loadedMap)
+{
+	if(!spellBonusesMultiply)
+		return;
+	auto magic = loadedMap->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	magic["spellDamageBonusesCombine"].String() = "multiply";
+	loadedMap->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
+}
+
 void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder)
 {
-	startWithMap(std::move(builder), EMapDifficulty::EASY);
+	startWithMap(std::move(builder), EMapDifficulty::EASY, true);
 }
 
 void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty)
+{
+	startWithMap(std::move(builder), difficulty, false);
+}
+
+void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficulty difficulty, bool fullPlay)
 {
 	const auto * info = ::testing::UnitTest::GetInstance()->current_test_info();
 	std::string fixtureName = std::string(info->test_suite_name()) + "_" + info->name();
@@ -69,11 +83,14 @@ void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficul
 
 	StartInfo startInfo;
 	startInfo.mapname = "tiny";
-	startInfo.difficulty = static_cast<ui8>(difficulty);
+	startInfo.setDifficultyLevel(static_cast<ui8>(difficulty));
+	startInfo.savedBeforeChoices = fullPlay;
 	startInfo.mode = EStartMode::NEW_GAME;
-	// The game's default is Capped (Hard) since 2026-12-21. Fixtures were written for the
-	// Restrained (Soft) rules, so they keep them unless a test requests another mode.
+	// The game's default is Hard since 2026-12-21. Fixtures were written for the
+	// Soft rules, so they keep them unless a test requests another mode.
 	startInfo.extraOptionsInfo.leadershipMode = LeadershipMode::SOFT;
+	// They also tell every player the truth unless a test asks for Fog of War.
+	startInfo.extraOptionsInfo.fogOfWar = false;
 
 	auto header = mapService->loadMapHeader(ResourcePath(startInfo.mapname));
 	ASSERT_NE(header.get(), nullptr) << "TinyH3M scenario header failed to load";
@@ -90,6 +107,9 @@ void TinyMapGameTest::startWithMap(TinyH3M::TinyH3MBuilder builder, EMapDifficul
 		settings.name = "Player";
 		settings.castle = playerInfo.defaultCastle();
 		settings.hero = playerInfo.defaultHero();
+		// The default is a random choice that may give the first hero a random artifact, which a
+		// test would then meet in a slot, in the day's record of worn items or in a sum of bonuses.
+		settings.bonus = PlayerStartingBonus::GOLD;
 		configurePlayer(settings);
 	}
 

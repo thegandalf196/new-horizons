@@ -151,6 +151,12 @@ protected:
 		return bonus;
 	}
 
+	void independentInitiative(int value)
+	{
+		target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::STACKS_INITIATIVE_BASE,
+			BonusSource::OTHER, value, BonusSourceID()));
+	}
+
 	void installForm(CreatureID form)
 	{
 		auto state = target->acquireState();
@@ -166,14 +172,15 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsSlowResolvedStatsTest, NativeFallbackAppliesTwentyPercentOnceToBothResolvedStats)
+TEST_F(NewHorizonsSlowResolvedStatsTest, NativeTerrainAddsSpeedOnlyAndSlowReducesBothOnce)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::GRASS));
-	expectLiveAndDetached(5, 5);
-	projectAndCast(SpellID::SLOW, 4, 4);
+	expectLiveAndDetached(5, 4);
+	// floor(5 * .8) = 4 and floor(4 * .8) = 3.
+	projectAndCast(SpellID::SLOW, 4, 3);
 }
 
-TEST_F(NewHorizonsSlowResolvedStatsTest, NonNativeFallbackAppliesTwentyPercentOnceToBothResolvedStats)
+TEST_F(NewHorizonsSlowResolvedStatsTest, NonNativeCopiedInitiativeTakesTwentyPercentOnceToBothResolvedStats)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::SAND));
 	expectLiveAndDetached(4, 4);
@@ -201,15 +208,16 @@ TEST_F(NewHorizonsSlowResolvedStatsTest, IndependentEnvironmentSpeedKeepsItsExis
 	// Use the maintained Bloodrage threshold seam after setup casualties.
 	side.bloodrageDamagePercent = 20;
 	ASSERT_EQ(battle()->battleBloodrageSpeed(target), 1);
-	expectLiveAndDetached(6, 6);
-	// Movement: floor(5 * .8) + 1 = 5. Initiative: floor((5 + 1) * .8) = 4.
-	projectAndCast(SpellID::SLOW, 5, 4);
+	expectLiveAndDetached(6, 4);
+	// Movement: floor(5 * .8) + 1 = 5. Initiative: floor(4 * .8) = 3.
+	projectAndCast(SpellID::SLOW, 5, 3);
 }
 
 TEST_F(NewHorizonsSlowResolvedStatsTest, IndependentInitiativePercentRemainsAdditiveWithSlow)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::SAND));
 	independentSpeed(9);
+	independentInitiative(9);
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::STACKS_INITIATIVE, BonusSource::OTHER, 18, BonusSourceID()));
 	expectLiveAndDetached(13, 15);
@@ -221,6 +229,7 @@ TEST_F(NewHorizonsSlowResolvedStatsTest, OrdinaryMassOrdinaryRefreshReplacesBoth
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::SAND, "core:pikeman", true));
 	independentSpeed(2);
+	independentInitiative(2);
 	expectLiveAndDetached(6, 6);
 	projectAndCast(SpellID::SLOW, 4, 4);
 	nextRound();
@@ -245,28 +254,28 @@ TEST_F(NewHorizonsSlowResolvedStatsTest, BothResolvedComponentsExpireAtTheSameBo
 TEST_F(NewHorizonsSlowResolvedStatsTest, DispelRemovesBothWithoutChangingTheProjectedSource)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::GRASS));
-	projectAndCast(SpellID::SLOW, 4, 4);
+	projectAndCast(SpellID::SLOW, 4, 3);
 	nextRound();
-	projectAndCast(SpellID::DISPEL, 5, 5, 0, 0);
+	projectAndCast(SpellID::DISPEL, 5, 4, 0, 0);
 }
 
-TEST_F(NewHorizonsSlowResolvedStatsTest, HistoricalCaptureKeepsInitiativeOnlyAndLegacySpeedTracking)
+TEST_F(NewHorizonsSlowResolvedStatsTest, HistoricalCaptureReducesInitiativeOnly)
 {
 	historical = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::GRASS));
-	projectAndCast(SpellID::SLOW, 5, 4, 0, 1);
+	projectAndCast(SpellID::SLOW, 5, 3, 0, 1);
 	const auto extra = independentSpeed(2);
-	expectLiveAndDetached(7, 5);
+	expectLiveAndDetached(7, 3);
 	target->removeBonus(extra);
-	expectLiveAndDetached(5, 4);
+	expectLiveAndDetached(5, 3);
 }
 
-TEST_F(NewHorizonsSlowResolvedStatsTest, CurrentFallbackRequeriesIndependentSpeedAndChangedCreatureForm)
+TEST_F(NewHorizonsSlowResolvedStatsTest, BothStatisticsFollowTheChangedCreatureForm)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(TerrainId::SAND, "core:pikeman", true));
 	projectAndCast(SpellID::SLOW, 3, 3);
 	const auto extra = independentSpeed(3);
-	expectLiveAndDetached(5, 5);
+	expectLiveAndDetached(5, 3);
 	target->removeBonus(extra);
 	expectLiveAndDetached(3, 3);
 

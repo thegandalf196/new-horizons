@@ -23,8 +23,10 @@
 #include "../lib/ConditionalWait.h"
 #include "../lib/GameLibrary.h"
 #include "../lib/callback/CCallback.h"
+#include "../lib/entities/artifact/ArtifactPopupText.h"
 #include "../lib/entities/artifact/ArtifactUtils.h"
 #include "../lib/entities/artifact/CArtifact.h"
+#include "../lib/entities/hero/HomelandRegalia.h"
 #include "../lib/mapObjects/CGHeroInstance.h"
 #include "../lib/texts/CGeneralTextHandler.h"
 #include "../lib/texts/MetaString.h"
@@ -69,9 +71,23 @@ struct AssemblyOption
 	MetaString question;
 };
 
-MetaString assemblyQuestion(const CArtifact & combinedArt)
+/// What the item does, and what the Homeland Regalia does for this hero.
+MetaString itemText(const CArtifact & item, const CGHeroInstance & hero)
 {
-	MetaString message = MetaString::createFromTextID(combinedArt.getDescriptionTextID());
+	MetaString message = MetaString::createFromRawString(artifactPopupText::describe(item));
+	const auto regalia = item.hasBonusOfType(BonusType::HOMELAND_REGALIA) ? homelandRegalia::effectTextID(hero) : std::string();
+	if(!regalia.empty())
+	{
+		message.appendEOL();
+		message.appendEOL();
+		message.appendTextID(regalia);
+	}
+	return message;
+}
+
+MetaString assemblyQuestion(const CArtifact & combinedArt, const CGHeroInstance & hero)
+{
+	MetaString message = itemText(combinedArt, hero);
 	message.appendEOL();
 	message.appendEOL();
 	if(combinedArt.isFused())
@@ -135,7 +151,7 @@ bool ArtifactsUIController::askToAssemble(const CGHeroInstance * hero, const Art
 
 	std::vector<AssemblyOption> options;
 	for(const auto * combinedArt : ArtifactUtils::assemblyPossibilities(hero, art->getTypeId(), onlyEquipped))
-		options.push_back({combinedArt->getId(), assemblyQuestion(*combinedArt)});
+		options.push_back({combinedArt->getId(), assemblyQuestion(*combinedArt, *hero)});
 	if(options.empty())
 		return false;
 
@@ -179,7 +195,7 @@ bool ArtifactsUIController::askToDisassemble(const CGHeroInstance * hero, const 
 		if(ArtifactUtils::isSlotBackpack(slot) && !ArtifactUtils::isBackpackFreeSlots(hero, art->getType()->getConstituents().size() - 1))
 			return false;
 
-		MetaString message = MetaString::createFromTextID(art->getType()->getDescriptionTextID());
+		MetaString message = itemText(*art->getType(), *hero);
 		message.appendEOL();
 		message.appendEOL();
 		message.appendTextID("core.genrltxt.733"); // Do you wish to disassemble this artifact?

@@ -218,10 +218,7 @@ void AssetGenerator::registerDialogAssets()
 	imageFiles[ImagePath::builtin("newHorizonsExchangeBackgroundNoLeadership.png")] = [this](){ return createNewHorizonsExchangeBackground(false); };
 	imageFiles[ImagePath::builtin("newHorizonsLevelUpBackground.png")] = [this](){ return createNewHorizonsLevelUpBackground(); };
 	addDialogBackground("newHorizonsOrdersBackground.png", Point(640, 500));
-	// Battle Orders window: 660 wide for four 148px cards; 140px per extra row of cards.
-	for(int rows : {2, 3})
-		imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground" + std::to_string(rows) + ".png")] =
-			[this, rows](){ return createDialogBackground(Point(660, 530 + 140 * (rows - 2)), true); };
+	imageFiles[ImagePath::builtin("newHorizonsOrdersWindowBackground.png")] = [this](){ return createDialogBackground(Point(684, 530), true); };
 	addDialogBackground("newHorizonsAdventureGuildBackground.png", Point(640, 440));
 	for(PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 	{
@@ -335,6 +332,8 @@ void AssetGenerator::initialize()
 
 	registerDialogAssets();
 
+	registerLobbyAssets();
+
 	for (PlayerColor color(0); color < PlayerColor::PLAYER_LIMIT; ++color)
 		imageFiles[ImagePath::builtin("DialogBoxBackground_" + color.toString())] = [this, color](){ return createPlayerColoredBackground(color);};
 
@@ -344,6 +343,7 @@ void AssetGenerator::initialize()
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButtonClear")] = createGSPButtonClear();
 	animationFiles[AnimationPath::builtin("SPRITES/GSPButton2Arrow")] = createGSPButton2Arrow();
 	animationFiles[AnimationPath::builtin("SPRITES/NH_orders_gauntlet_framed")] = createNewHorizonsOrdersButton();
+	registerVolleyEffect();
 	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeLeft")] = createExchangeTransferButton(-1);
 	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeRight")] = createExchangeTransferButton(1);
 	animationFiles[AnimationPath::builtin("SPRITES/NH_exchangeSwap")] = createExchangeTransferButton(2);
@@ -724,6 +724,8 @@ AssetGenerator::CanvasPtr AssetGenerator::createAcademyMapLayer(
 	EImageBlitMode layer) const
 {
 	static constexpr int MAP_IMAGE_SIZE = 192;
+	// Below this row the original shadows fall from its flag poles and loose rocks, which our towns do not have
+	static constexpr int BUILDING_SHADOW_END = 160;
 	const Point size(MAP_IMAGE_SIZE, MAP_IMAGE_SIZE);
 	const AnimationPath originalDef = originalAnimation.addPrefix("SPRITES/");
 	if(!CResourceHandler::get()->existsResource(originalDef))
@@ -742,7 +744,8 @@ AssetGenerator::CanvasPtr AssetGenerator::createAcademyMapLayer(
 	auto result = ENGINE->renderHandler().createImage(size, CanvasScalingPolicy::IGNORE);
 	Canvas canvas = result->getCanvas();
 	canvas.drawColor(Rect(Point(0, 0), size), ColorRGBA());
-	canvas.draw(originalLayer, Point(0, 0));
+	const bool shadow = layer == EImageBlitMode::ONLY_SHADOW_HIDE_FLAG_COLOR;
+	canvas.draw(originalLayer, Point(0, 0), Rect(0, 0, MAP_IMAGE_SIZE, shadow ? BUILDING_SHADOW_END : MAP_IMAGE_SIZE));
 	return result;
 }
 
@@ -2100,8 +2103,9 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsHeroBackground(bool l
 		assetGeneratorPanels::drawAnchoredTexture(canvas, blue, region);
 
 	// Translate the native equipment panel and slot silhouettes without scaling.
+	// HeroScr4 has all five miscellaneous slots; HeroScr3 lacks the fifth.
 	// Purchaser resource stays external; controls/artifacts are drawn by the consumer.
-	auto equipment = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("HeroScr3"), EImageBlitMode::OPAQUE));
+	auto equipment = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("HeroScr4"), EImageBlitMode::OPAQUE));
 	equipment->playerColored(PlayerColor(1));
 	canvas.draw(equipment, Point(434, 89), Rect(304, 15, 296, 390));
 

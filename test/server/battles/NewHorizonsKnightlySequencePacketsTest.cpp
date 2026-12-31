@@ -19,7 +19,7 @@ namespace
 HeroOrderState chargeOrder(int32_t sacredPercent, int32_t knightlyPercent)
 {
 	HeroOrderState result;
-	result.command = HeroCommand::CHARGE;
+	result.command = HeroCommand::PRESS_THE_ATTACK;
 	result.issuedRound = 3;
 	result.sacredCommandEfficiencyBonusPercent = sacredPercent;
 	result.knightlySequenceEfficiencyBonusPercent = knightlyPercent;
@@ -62,7 +62,7 @@ TEST(NewHorizonsKnightlySequencePacketsTest, DirectOrderSnapshotRoundTripsAndOld
 TEST(NewHorizonsKnightlySequencePacketsTest, AcceptedOrderPacketsPreserveAndRejectLossySnapshots)
 {
 	const auto order = chargeOrder(10, 5);
-	StartAction startAction(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	StartAction startAction(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	startAction.battleID = BattleID(1);
 	startAction.orderState = order;
 	CMemorySerializer startWire;

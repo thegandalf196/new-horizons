@@ -36,6 +36,7 @@ DLL_LINKAGE std::vector<RecipientSnapshot> snapshot(const spells::Mechanics & me
 /// Master multiplies the whole contribution by 125%, with one final floor.
 DLL_LINKAGE int64_t rawPower(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, bool master, size_t debuffCount);
 DLL_LINKAGE int64_t rawPower(const spells::Mechanics & mechanics, size_t debuffCount);
+constexpr int MASTER_DAMAGE_PERCENT = 25;
 /// Recipient-adjusted damage from an already captured count. No resistance RNG.
 DLL_LINKAGE int64_t damage(const spells::Mechanics & mechanics,
 	const battle::Unit * recipient, size_t debuffCount);

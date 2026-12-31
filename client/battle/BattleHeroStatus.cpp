@@ -3,6 +3,7 @@
 #include "BattleWindow.h"
 #include "BattleInterface.h"
 #include "HeroInfoWindow.h"
+#include "NewHorizonsOrderPresentation.h"
 #include "PassiveFactionSkillPresentation.h"
 #include "CurrentFactionSkillPresentation.h"
 #include "DoubleCastCue.h"
@@ -86,7 +87,7 @@ void appendSoulReliquaryStatus(const CGHeroInstance & hero, const CBattleInfoCal
 	const int bonus = newHorizonsCartEffects::reliquarySpellPower(battle, hero);
 	const auto & state = battle.getBattle()->getCartEffectState(side);
 	const int supply = newHorizonsCartEffects::cartScaling(&hero);
-	const int cap = static_cast<int>((int64_t{state.reliquaryBaseSpellPower} * (60 + std::max(0, supply))) / 120);
+	const int cap = newHorizonsCartEffects::reliquaryMaximumSpellPower(state.reliquaryBaseSpellPower, supply);
 	const auto * equipped = hero.getArt(ArtifactPosition::MACH2);
 	const auto * variant = equipped ? equipped->getType() : nullptr;
 	const std::string name = variant ? variant->getNameTranslated() : "Soul Reliquary";
@@ -163,6 +164,18 @@ std::vector<CombatStatusEntry> heroSkillStatuses(const CGHeroInstance * hero,
 	}
 	return entries;
 }
+
+/// Both armies know the stance of the other; its numbers show only while the hero is known.
+HeroStanceStatus stanceStatus(const CBattleInfoCallback & battle, BattleSide side)
+{
+	const auto stance = battle.battleGetStance(side);
+	if(stance == HeroCommand::NONE)
+		return {};
+	const auto label = newHorizonsOrderPresentation::text("badge.stance");
+	return {label, newHorizonsOrderPresentation::shortName(stance),
+		label + ": " + newHorizonsOrderPresentation::name(stance) + ".",
+		newHorizonsOrderPresentation::help(stance, battle.battleGetCommandValues(side, stance))};
+}
 }
 
 void BattleWindow::refreshHeroBattleStatus(BattleSide side)
@@ -190,6 +203,8 @@ void BattleWindow::refreshHeroBattleStatus(BattleSide side)
 		: HeroActionAllowanceState::Counts{};
 	const bool normalHeroActionAvailable = showNormalHeroAction && actionCounts.heroActions > 0;
 
+	const auto stance = stanceStatus(*battleCallback, side);
+
 	const auto panel = side == BattleSide::ATTACKER ? attackerHeroWindow : defenderHeroWindow;
 	if(panel)
 	{
@@ -202,12 +217,12 @@ void BattleWindow::refreshHeroBattleStatus(BattleSide side)
 					newHorizonsCartEffects::reliquarySpellPower(*battleCallback, *visibleHero);
 			panel->update(info);
 		}
-		panel->setBattleStatus(entries, normalHeroActionAvailable, showNormalHeroAction);
+		panel->setBattleStatus(entries, normalHeroActionAvailable, showNormalHeroAction, stance);
 	}
 
 	const auto statusArea = side == BattleSide::ATTACKER ? attackerHeroStatus : defenderHeroStatus;
 	if(statusArea)
-		statusArea->setStatus(entries, normalHeroActionAvailable, showNormalHeroAction);
+		statusArea->setStatus(entries, normalHeroActionAvailable, showNormalHeroAction, stance);
 }
 
 int BattleWindow::heroBattleStatusHeight(BattleSide side) const

@@ -16,6 +16,20 @@ WARNING: currently custom bonus types can only be used for custom "traits", for 
 	// Can be overriden in creature abilities or artifact bonuses
 	"description" : "{Bonus Name}\nBonus description",
 	
+	// What one artifact with this bonus does for a creature.
+	// The creature window lists these effects under the name of the artifact, also if the bonus is hidden.
+	// Leave it out for a bonus that acts on the hero, on the map or on towns.
+	// ${val}, ${val.signed} (+5, -1, +10%), ${val.signedBasisPoints} and ${subtype.spell} are replaced
+	"itemEffect" : {
+		"text" : "${val.signed} Speed",
+		// Used instead of text for a bonus that only limits the value (INDEPENDENT_MIN)
+		"limit" : "Speed at most ${val}",
+		// Texts for specific subtypes of this bonus
+		"subtypes" : {
+			"bonusSubtype.damageTypeMelee" : "${val.signed}% melee damage"
+		}
+	},
+
 	"graphics" : {
 		// Generic icon of this bonus
 		// Visible in creature window

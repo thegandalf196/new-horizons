@@ -453,7 +453,7 @@ protected:
 	void verifyTemporaryBufferCleanupAfterSpend(int32_t spent, int32_t expectedRemainingTemporary, int32_t expectedBuffer)
 	{
 		ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(attackerSideHero->manaLimit(), 10);
 		attackerSideHero->initializeSpellPoints(5, 2);
 
@@ -487,7 +487,7 @@ protected:
 	void verifyNegativeCombatManaPenalty(int32_t penalty, int32_t expectedNormal, int32_t expectedBuffer)
 	{
 		ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(5, 2);
 
 		Bonus combatMana;
@@ -1664,7 +1664,7 @@ TEST_F(NewHorizonsNecromancyOssuaryOwnedTownAdmissionAITest,
 	ASSERT_EQ(attackerSideHero->stacksCount(), GameConstants::ARMY_SIZE - 1);
 	ASSERT_EQ(attackerSideHero->getFreeSlots().size(), 1u);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 0);
 	ASSERT_GE(attackerSideHero->manaLimit(), 4);
 	const auto pikeman = creature("core:pikeman");
@@ -2650,7 +2650,7 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, LegacyHeroDoesNotEnterNewHorizonsResolv
 
 TEST_F(NewHorizonsNecromancyRuntimeTest, GameStateAppliesHarvestAfterBattleManaClamp)
 {
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 5);
 	startBattle();
 	const auto initialMana = battle()->getSide(BattleSide::ATTACKER).initialMana;
@@ -2682,7 +2682,7 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, PersistentBufferGrantAndOriginalBufferS
 TEST_F(NewHorizonsNecromancyRuntimeTest, WraithManaDrainSpendsCombatBufferFirstAndCleanupKeepsPersistentGrant)
 {
 	ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->initializeSpellPoints(5, 2);
 	ASSERT_TRUE(defenderSideHero->setCreature(SlotID(0), creature("core:wraith"), 1));
 
@@ -2726,8 +2726,8 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, WraithManaDrainSpendsCombatBufferFirstA
 
 	ASSERT_TRUE(wraith->drainedMana);
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 5);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 11);
-	EXPECT_EQ(attackerSide.temporaryBufferRemaining, 6);
+	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 12);
+	EXPECT_EQ(attackerSide.temporaryBufferRemaining, 7);
 
 	BattleResultsApplied applied;
 	applied.battleID = BattleID(0);
@@ -2751,7 +2751,7 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, MinimumCombatManaBonusCannotOverflowAnd
 TEST_F(NewHorizonsNecromancyRuntimeTest, NormalRestorationDuringCombatSurvivesSuccessfulResult)
 {
 	ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->initializeSpellPoints(5, 2);
 
 	Bonus combatMana;
@@ -2781,7 +2781,7 @@ TEST_F(NewHorizonsNecromancyRuntimeTest, NormalRestorationDuringCombatSurvivesSu
 TEST_F(NewHorizonsNecromancyRuntimeTest, CombatManaBufferGrantSaturatesAtInt32Maximum)
 {
 	ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->initializeSpellPoints(5, std::numeric_limits<int32_t>::max() - 3);
 
 	Bonus combatMana;

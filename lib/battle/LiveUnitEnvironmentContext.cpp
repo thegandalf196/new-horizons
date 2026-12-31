@@ -97,13 +97,6 @@ bool CStack::unitHasVeteranCohesion(const battle::Unit * unit) const
 	const battle::LiveUnitEnvironmentContext context(*battle);
 	return battle::UnitEnvironmentQueries(context).unitHasVeteranCohesion(unit);
 }
-bool CStack::unitSlowAffectsSpeed(const battle::Unit * unit) const
-{
-	if(!battle || !unit)
-		return false;
-	const battle::LiveUnitEnvironmentContext context(*battle);
-	return battle::UnitEnvironmentQueries(context).unitSlowAffectsSpeed(unit);
-}
 
 std::optional<std::pair<int32_t, int32_t>> CStack::unitMoraleLimits(const battle::Unit * unit) const
 {
@@ -126,8 +119,7 @@ newHorizonsElementalAttunement::Profile battle::LiveUnitEnvironmentContext::elem
 	auto profile = callback.getBattle()->getElementalAttunementProfile(side);
 	if(profile.stoneboundMagic)
 		if(const auto * hero = callback.battleGetFightingHero(side))
-			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(
-				hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero);
 	return profile;
 }
 uint8_t battle::LiveUnitEnvironmentContext::elementalAttunementMask(BattleSide side) const
@@ -160,8 +152,7 @@ battle::LiveUnitEnvironmentContext::committedElementalAttunement(const Unit * un
 	auto profile = callback.getBattle()->getElementalAttunementProfile(side);
 	if(profile.stoneboundMagic)
 		if(const auto * hero = callback.getBattle()->getSideHero(side))
-			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(
-				hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+			profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero);
 	return newHorizonsElementalAttunement::passivesForCreature(profile,
 		callback.getBattle()->getElementalAttunementMask(side), unit->creatureId());
 }

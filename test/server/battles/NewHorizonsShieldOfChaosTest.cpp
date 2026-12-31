@@ -75,8 +75,8 @@ protected:
 		attackerSideHero->addSpellToSpellbook(holyWrathSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		if(chaosRank != MasteryLevel::NONE)
@@ -189,7 +189,7 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsShieldOfChaosTest, AuthoritativeCastAppliesFractionalPhysicalAndMagicalReductionToOneFriendly)
+TEST_F(NewHorizonsShieldOfChaosTest, AuthoritativeCastAppliesPhysicalAndMagicalReductionToOneFriendly)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = shieldOfChaosSpell();
@@ -205,8 +205,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, AuthoritativeCastAppliesFractionalPhysicalA
 	ASSERT_NE(magical, nullptr);
 	ASSERT_NE(morale, nullptr);
 	ASSERT_NE(luck, nullptr);
-	EXPECT_EQ(physical->val, 4250)
-		<< "35 fixed plus 0.15 x 50 Spell Power preserves half-point precision";
+	EXPECT_EQ(physical->val, 4100)
+		<< "35 fixed plus 3 x 2 Spell Power";
 	EXPECT_EQ(magical->val, physical->val);
 	EXPECT_EQ(morale->val, -10);
 	EXPECT_EQ(luck->val, -10);
@@ -237,8 +237,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, IndifferentTargetingAllowsAnEnemyStack)
 	ASSERT_NE(magical, nullptr);
 	ASSERT_NE(morale, nullptr);
 	ASSERT_NE(luck, nullptr);
-	EXPECT_EQ(physical->val, 4250) << "35 + 0.15 x 50 Spell Power";
-	EXPECT_EQ(magical->val, 4250);
+	EXPECT_EQ(physical->val, 4100) << "35 + 3 x 2 Spell Power";
+	EXPECT_EQ(magical->val, 4100);
 	EXPECT_EQ(morale->val, -10);
 	EXPECT_EQ(luck->val, -10);
 	const auto friendlyBonuses = shieldBonuses(friendly);
@@ -253,7 +253,7 @@ TEST_F(NewHorizonsShieldOfChaosTest, ChaosRankScalesOnlyTheSpellPowerTerm)
 	const int coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		attackerSideHero->getMagicRules(), attackerSideHero, shieldOfChaosSpell());
 	const int expectedTerm = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		750, 1, coefficient, 0);
+		600, 1, coefficient, 0);
 	const int expected = 3500 + expectedTerm;
 	const auto physical = shieldBonus(friendly, BonusType::PHYSICAL_DAMAGE_REDUCTION_BASIS_POINTS);
 	const auto magical = shieldBonus(friendly, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,
@@ -289,8 +289,8 @@ TEST_F(NewHorizonsShieldOfChaosTest, PhysicalAndMagicalAttacksUseTheTimedReducti
 
 	const auto physicalAfter = physicalDamage(friendly, enemy).max;
 	const auto magicalAfter = holyWrathDamage(enemy);
-	EXPECT_NEAR(static_cast<double>(physicalAfter), static_cast<double>(physicalBefore) * 5750 / 10000, 1.0);
-	EXPECT_NEAR(static_cast<double>(magicalAfter), static_cast<double>(magicalBefore) * 5750 / 10000, 1.0);
+	EXPECT_NEAR(static_cast<double>(physicalAfter), static_cast<double>(physicalBefore) * 5900 / 10000, 1.0);
+	EXPECT_NEAR(static_cast<double>(magicalAfter), static_cast<double>(magicalBefore) * 5900 / 10000, 1.0);
 
 	advanceRound();
 	const auto activeReduction = shieldBonus(enemy, BonusType::SPELL_DAMAGE_REDUCTION_BASIS_POINTS,

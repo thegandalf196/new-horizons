@@ -88,7 +88,7 @@ int provisioningStep(const IGameInfoCallback & callback, int rank, int eligible)
 
 int cisternBuffer(const IGameInfoCallback & callback, int step)
 {
-	return step * detail::balance(callback, "cisternBufferPerStep", 2);
+	return step * detail::balance(callback, "cisternBufferPerStep", 1);
 }
 
 const CGTownInstance * workingCisternTown(const CGHeroInstance & hero)
@@ -219,9 +219,9 @@ std::optional<ProjectQuote> terrainProjectQuote(const CGTownInstance & town, Pro
 	}
 	else if(type == ProjectType::CISTERNS)
 	{
-		result.manaRecoveryIncrease = 2;
-		result.nextCapacity = 2 * result.targetLevel;
-		result.effectDescription = "Cistern recovery " + std::to_string(2 * rank) + " -> "
+		result.manaRecoveryIncrease = 1;
+		result.nextCapacity = result.targetLevel;
+		result.effectDescription = "Cistern recovery " + std::to_string(rank) + " -> "
 			+ std::to_string(result.nextCapacity) + " normal mana per completed dawn for friendly heroes on claimed Sand.\n"
 			"Recovery stops at each hero's normal mana maximum.";
 	}
@@ -291,6 +291,6 @@ int cisternManaRecovery(const CGHeroInstance & hero)
 	if(!hero.cb || terrainProvisioningEnabled(*hero.cb))
 		return 0;
 	const auto * town = workingCisternTown(hero);
-	return town ? 2 * boundedRank(currentLevel(*town, ProjectType::CISTERNS)) : 0;
+	return town ? boundedRank(currentLevel(*town, ProjectType::CISTERNS)) : 0;
 }
 }

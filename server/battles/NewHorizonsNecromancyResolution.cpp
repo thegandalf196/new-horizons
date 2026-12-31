@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../../lib/entities/hero/NecromancyItems.h"
 #include "../../lib/entities/hero/NewHorizonsHoardedPower.h"
 #include "NewHorizonsRaisedArmy.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
@@ -67,13 +68,13 @@ PreparedBattleNecromancy prepareBattleNecromancy(const BattleResult & result,
 	const int32_t postBattleMana = newHorizonsNecromancy::postBattleNormalSpellPoints(hero, initialMana);
 	// Black Harvest uses remaining Normal capacity. Combat-only Buffer never
 	// suppresses a recovery that fits in Normal.
-	auto summary = newHorizonsNecromancy::resolve(hero.getNewHorizonsNecromancyRank(), eligibleCount, eligibleCoreCount,
+	auto summary = newHorizonsNecromancy::resolve(raisingRank(hero), eligibleCount, eligibleCoreCount,
 		boneCollector, corpsePreservation, darkConversion,
 		true, true, postBattleMana,
 		blackHarvest ? newHorizonsHeroes::blackHarvestRecoveryLimit(hero, temporaryBufferRemaining) : postBattleMana, eligibleEliteCount, soulHarvester, true, skeletonOutput,
 		nonlivingCasualties, undeadCasualties, lordOfTheDead,
 		result.necromancyDefeatedArmyHadLivingChampion, true,
-		hero.getNewHorizonsNecromancyAmplifierBonusPercent(),
+		hero.getNewHorizonsNecromancyAmplifierBonusPercent() + itemPercentagePoints(hero),
 		newHorizonsHeroes::graveReaperPercentagePoints(&hero),
 		capturedPolicy.has_value(), capturedPolicy ? &*capturedPolicy : nullptr);
 	const auto enhanced = reclaimResidualSkeletons(summary,

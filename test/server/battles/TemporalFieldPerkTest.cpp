@@ -56,7 +56,7 @@ protected:
 		const auto decoded = SecondarySkill::decode(sorcerySkill);
 		ASSERT_GE(decoded, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(decoded), rank, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		if(selectPerk)
 		{
 			attackerSideHero->applyPerkSelection({sorcerySkill, temporalistPerk});
@@ -111,13 +111,13 @@ TEST_F(TemporalFieldPerkTest, MassSlowAffectsEveryEligibleEnemyAtSixtyPercentAnd
 	ASSERT_TRUE(castSlow(true));
 	ASSERT_NE(slow(enemyA), nullptr);
 	ASSERT_NE(slow(enemyB), nullptr);
-	EXPECT_EQ(slow(enemyA)->val, -19);
-	EXPECT_EQ(slow(enemyB)->val, -19);
+	EXPECT_EQ(slow(enemyA)->val, -18);
+	EXPECT_EQ(slow(enemyB)->val, -18);
 	EXPECT_EQ(slow(enemyA)->turnsRemain, 3);
 	EXPECT_EQ(slow(friendly), nullptr);
 	EXPECT_EQ(enemyA->getMovementRange(), movementBefore);
-	EXPECT_EQ(enemyA->getInitiative(), initiativeBefore * 81 / 100);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
+	EXPECT_EQ(enemyA->getInitiative(), initiativeBefore * 82 / 100);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 27);
 	EXPECT_TRUE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -143,10 +143,10 @@ TEST_F(TemporalFieldPerkTest, OrdinarySlowKeepsFullMagnitudeAndDoesNotConsumeTem
 
 	ASSERT_TRUE(castSlow(false, enemyA));
 	ASSERT_NE(slow(enemyA), nullptr);
-	EXPECT_EQ(slow(enemyA)->val, -33);
+	EXPECT_EQ(slow(enemyA)->val, -30);
 	EXPECT_EQ(slow(enemyA)->turnsRemain, 3);
 	EXPECT_EQ(slow(enemyB), nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -157,10 +157,10 @@ TEST_F(TemporalFieldPerkTest, ExpertOrdinarySlowCannotBypassTemporalFieldTradeof
 
 	ASSERT_TRUE(castSlow(false, enemyA));
 	ASSERT_NE(slow(enemyA), nullptr);
-	EXPECT_EQ(slow(enemyA)->val, -34);
+	EXPECT_EQ(slow(enemyA)->val, -31);
 	EXPECT_EQ(slow(enemyA)->turnsRemain, 3);
 	EXPECT_EQ(slow(enemyB), nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -170,7 +170,7 @@ TEST_F(TemporalFieldPerkTest, ExpertSlowWithoutPerkIsStillSingleTargetInNewHoriz
 
 	ASSERT_TRUE(castSlow(false, enemyA));
 	EXPECT_NE(slow(enemyA), nullptr);
-	EXPECT_EQ(slow(enemyA)->val, -34);
+	EXPECT_EQ(slow(enemyA)->val, -31);
 	EXPECT_EQ(slow(enemyA)->turnsRemain, 2);
 	EXPECT_EQ(slow(enemyB), nullptr);
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
@@ -206,7 +206,7 @@ TEST_F(TemporalFieldPerkTest, MassMagnitudeScalesTheFinalSpecialistAdjustedSlow)
 
 	ASSERT_TRUE(castSlow(true));
 	ASSERT_NE(slow(enemyA), nullptr);
-	EXPECT_EQ(slow(enemyA)->val, -25); // ceil(60% of the specialist-adjusted ordinary value -43).
+	EXPECT_EQ(slow(enemyA)->val, -24); // 60% of the specialist-adjusted ordinary value -40.
 }
 
 TEST_F(TemporalFieldPerkTest, MassSlowAppliesSixtyPercentAfterTheOrdinaryFiftyPercentCap)
@@ -249,5 +249,5 @@ TEST_F(TemporalFieldPerkTest, TripleListedCostPrecedesBattlefieldCostReduction)
 		BonusType::CHANGES_SPELL_COST_FOR_ALLY, BonusSource::OTHER, 2, BonusSourceID()));
 
 	ASSERT_TRUE(castSlow(true));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 7); // 3 * listed 3, then the 2-point reduction.
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 25); // 3 * listed 9, then the 2-point reduction.
 }

@@ -20,6 +20,7 @@
 #include "render/Canvas.h"
 #include "render/IImage.h"
 #include "render/IRenderHandler.h"
+#include "render/IScreenHandler.h"
 #include "render/Colors.h"
 #include "render/Graphics.h"
 
@@ -44,10 +45,16 @@ struct NeighborTilesInfo
 	std::bitset<8> d;
 
 	NeighborTilesInfo(IMapRendererContext & context, const int3 & pos)
+		: NeighborTilesInfo(pos, [&context](const int3 & tile){ return context.isVisible(tile); })
+	{
+	}
+
+	template<typename Predicate>
+	NeighborTilesInfo(const int3 & pos, const Predicate & isOpen)
 	{
 		auto checkTile = [&](int dx, int dy)
 		{
-			return context.isVisible(pos + int3(dx, dy, 0));
+			return isOpen(pos + int3(dx, dy, 0));
 		};
 
 		// sides
@@ -390,8 +397,13 @@ void MapRendererFow::renderTile(IMapRendererContext & context, Canvas & target, 
 	}
 	else
 	{
-		target.draw(fogOfWarPartialHide->getImage(retBitmapID), Point(0, 0));
+		renderEdge(target, retBitmapID);
 	}
+}
+
+void MapRendererFow::renderEdge(Canvas & target, int bitmapID) const
+{
+	target.draw(fogOfWarPartialHide->getImage(bitmapID), Point(0, 0));
 }
 
 uint8_t MapRendererFow::checksum(IMapRendererContext & context, const int3 & coordinates, const NeighborTilesInfo & neighborInfo)
@@ -403,6 +415,95 @@ uint8_t MapRendererFow::checksum(IMapRendererContext & context, const int3 & coo
 	if(retBitmapID < 0)
 		return 0xff - 1;
 	return retBitmapID;
+}
+
+/// Checksum of a remembered tile without any watched neighbour. Shroud bitmaps have lower numbers.
+static constexpr uint8_t rememberedWhole = MapRendererRememberedLand::NONE - 1;
+
+MapRendererRememberedLand::MapRendererRememberedLand() = default;
+MapRendererRememberedLand::~MapRendererRememberedLand() = default;
+
+void MapRendererRememberedLand::prepareFrame(IMapRendererContext & context)
+{
+	sight = context.showRememberedLand() ? std::optional(context.getSight()) : std::nullopt;
+
+	const int factor = ENGINE->screenHandler().getScalingFactor();
+	if(factor != scalingFactor)
+	{
+		scalingFactor = factor;
+		sheet.reset();
+		tilesInSheet = 0;
+		masks.clear();
+	}
+}
+
+bool MapRendererRememberedLand::isWatched(const int3 & coordinates) const
+{
+	return !sight || sight->isSeenNow(coordinates);
+}
+
+uint8_t MapRendererRememberedLand::checksum(const int3 & coordinates, const NeighborTilesInfo * shroudInfo) const
+{
+	if(isWatched(coordinates))
+		return NONE;
+
+	const NeighborTilesInfo watched(coordinates, [this](const int3 & tile){ return isWatched(tile); });
+	const int bitmapID = watched.getBitmapID();
+
+	// The black shroud alone separates unexplored land from land that is watched up to the border.
+	if(shroudInfo && shroudInfo->getBitmapID() == bitmapID)
+		return NONE;
+
+	return bitmapID < 0 ? rememberedWhole : static_cast<uint8_t>(bitmapID);
+}
+
+Rect MapRendererRememberedLand::getSheetArea(int index)
+{
+	return Rect(index % SHEET_SIDE * 32, index / SHEET_SIDE * 32, 32, 32);
+}
+
+Canvas MapRendererRememberedLand::addTile()
+{
+	assert(tilesInSheet < SHEET_CAPACITY);
+	if(!sheet)
+		sheet = std::make_unique<Canvas>(Point(32, 32) * SHEET_SIDE, CanvasScalingPolicy::AUTO);
+	return Canvas(*sheet, getSheetArea(tilesInSheet++));
+}
+
+Canvas MapRendererRememberedLand::takeSheet()
+{
+	assert(tilesInSheet > 0);
+	const int rows = (tilesInSheet + SHEET_SIDE - 1) / SHEET_SIDE;
+	tilesInSheet = 0;
+	return Canvas(*sheet, Rect(0, 0, 32 * SHEET_SIDE, 32 * rows));
+}
+
+const Canvas & MapRendererRememberedLand::getMask(const MapRendererFow & shroud, int bitmapID, std::unique_ptr<Canvas> & temporary)
+{
+	const auto known = masks.find(bitmapID);
+	if(known != masks.end())
+		return *known->second;
+
+	const uint32_t placeholdersBefore = ENGINE->renderHandler().getPlaceholderDrawCount();
+	auto mask = std::make_unique<Canvas>(Point(32, 32), CanvasScalingPolicy::AUTO);
+	if(bitmapID == rememberedWhole)
+		mask->drawColor(Rect(0, 0, 32, 32), Colors::BLACK);
+	else
+		shroud.renderEdge(*mask, bitmapID);
+
+	// A stand-in for an image that is still upscaling must not stay; the tile is drawn again as well.
+	if(ENGINE->renderHandler().getPlaceholderDrawCount() != placeholdersBefore)
+	{
+		temporary = std::move(mask);
+		return *temporary;
+	}
+	return *masks.emplace(bitmapID, std::move(mask)).first->second;
+}
+
+void MapRendererRememberedLand::darken(const MapRendererFow & shroud, Canvas & tile, uint8_t tileChecksum)
+{
+	std::unique_ptr<Canvas> temporary;
+	tile.applyRememberedLandTone(getMask(shroud, tileChecksum, temporary));
 }
 
 std::shared_ptr<CAnimation> MapRendererObjects::getBaseAnimation(const CGObjectInstance* obj)
@@ -809,11 +910,21 @@ uint8_t MapRendererPath::checksum(IMapRendererContext & context, const int3 & co
 	return selectImage(context, coordinates) & 0xff;
 }
 
+/// Index of the remembered land in MapRenderer::getTileChecksum()
+static constexpr size_t rememberedLandChecksumIndex = 9;
+
 void MapRenderer::prepareFrame(IMapRendererContext & context)
 {
 	rendererPath.prepareFrame(context);
 	rendererObjects.prepareFrame();
 	governorBorder.prepareFrame(context);
+	rendererRememberedLand.prepareFrame(context);
+}
+
+/// Known as soon as the tile of the map next to it is known
+static bool showsObjectsBeyondEdge(const IMapRendererContext & context, const int3 & coordinates)
+{
+	return context.showBorder() && !context.getObjects(coordinates).empty() && context.isVisible(context.nearestInMap(coordinates));
 }
 
 MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & context, const int3 & coordinates)
@@ -826,6 +937,11 @@ MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & con
 	if(!context.isInMap(coordinates))
 	{
 		result[0] = rendererBorder.checksum(context, coordinates);
+		if(showsObjectsBeyondEdge(context, coordinates))
+		{
+			result[1] = rendererRememberedLand.isWatched(context.nearestInMap(coordinates)) ? 0 : 1; // differs from the empty border as well
+			result[4] = rendererObjects.checksum(context, coordinates);
+		}
 		return result;
 	}
 
@@ -855,15 +971,66 @@ MapRenderer::TileChecksum MapRenderer::getTileChecksum(IMapRendererContext & con
 
 		if(!visible)
 			result[7] = rendererFow.checksum(context, coordinates, *neighborInfo);
+		result[rememberedLandChecksumIndex] = rendererRememberedLand.checksum(coordinates, neighborInfo ? &*neighborInfo : nullptr);
 	}
 	return result;
 }
 
-void MapRenderer::renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates)
+void MapRenderer::renderLand(IMapRendererContext & context, Canvas & target, const int3 & coordinates)
+{
+	rendererTerrain.renderTile(context, target, coordinates);
+
+	if (context.showRivers())
+		rendererRiver.renderTile(context, target, coordinates);
+
+	if (context.showRoads())
+		rendererRoad.renderTile(context, target, coordinates);
+
+	rendererObjects.renderTile(context, target, coordinates);
+}
+
+bool MapRenderer::isRememberedLand(const TileChecksum & checksum)
+{
+	return checksum[rememberedLandChecksumIndex] != MapRendererRememberedLand::NONE;
+}
+
+void MapRenderer::drawRememberedLand(IMapRendererContext & context, const int3 & coordinates, const TileChecksum & checksum)
+{
+	assert(isRememberedLand(checksum));
+	Canvas tile = rendererRememberedLand.addTile();
+	renderLand(context, tile, coordinates);
+	rendererRememberedLand.darken(rendererFow, tile, checksum[rememberedLandChecksumIndex]);
+}
+
+Canvas MapRenderer::takeRememberedLand()
+{
+	return rendererRememberedLand.takeSheet();
+}
+
+void MapRenderer::renderBeyondEdge(IMapRendererContext & context, Canvas & target, const int3 & coordinates)
+{
+	rendererBorder.renderTile(context, target, coordinates);
+	if(!showsObjectsBeyondEdge(context, coordinates))
+		return;
+
+	if(rendererRememberedLand.isWatched(context.nearestInMap(coordinates)))
+	{
+		rendererObjects.renderTile(context, target, coordinates);
+		return;
+	}
+
+	// The stone keeps its color; only the part of a remembered structure is darkened.
+	Canvas objects(Point(32, 32), CanvasScalingPolicy::AUTO);
+	rendererObjects.renderTile(context, objects, coordinates);
+	rendererRememberedLand.darken(rendererFow, objects, rememberedWhole);
+	target.drawTransparent(objects, Point(0, 0), 1.0);
+}
+
+void MapRenderer::renderTile(IMapRendererContext & context, Canvas & target, const int3 & coordinates, const Canvas * rememberedLand)
 {
 	if(!context.isInMap(coordinates))
 	{
-		rendererBorder.renderTile(context, target, coordinates);
+		renderBeyondEdge(context, target, coordinates);
 		return;
 	}
 
@@ -879,15 +1046,11 @@ void MapRenderer::renderTile(IMapRendererContext & context, Canvas & target, con
 	}
 	else
 	{
-		rendererTerrain.renderTile(context, target, coordinates);
+		if(rememberedLand)
+			target.draw(*rememberedLand, Point(0, 0));
+		else
+			renderLand(context, target, coordinates);
 
-		if (context.showRivers())
-			rendererRiver.renderTile(context, target, coordinates);
-
-		if (context.showRoads())
-			rendererRoad.renderTile(context, target, coordinates);
-
-		rendererObjects.renderTile(context, target, coordinates);
 		rendererPath.renderTile(context, target, coordinates);
 		rendererOverlay.renderTile(context, target, coordinates);
 		if(!visible)

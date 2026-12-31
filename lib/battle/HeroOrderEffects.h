@@ -15,6 +15,7 @@
 
 class CBattleInfoCallback;
 class IBattleState;
+namespace battle { class Unit; }
 
 namespace heroCommands
 {
@@ -31,7 +32,7 @@ struct DLL_LINKAGE PreparedOrderEffects
 struct DLL_LINKAGE IssuedOrderGrants
 {
 	using Batch = std::vector<std::pair<uint32_t, std::vector<Bonus>>>;
-	/// Remove obsolete Vanguard grants first; additions retain companion ordering.
+	/// Applied before the additions.
 	std::vector<Batch> removals;
 	std::vector<Batch> batches;
 	size_t holdFastRecipientCount = 0;
@@ -43,8 +44,6 @@ struct DLL_LINKAGE IssuedOrderGrants
 DLL_LINKAGE std::optional<PreparedOrderEffects> prepareOrderEffects(
 	const CBattleInfoCallback & battle, BattleSide side, HeroCommand command,
 	const std::vector<uint32_t> & targets);
-DLL_LINKAGE void appendVanguardGrants(IssuedOrderGrants & grants, const CBattleInfoCallback & battle,
-	BattleSide side, const HeroOrderState & order);
 /// Sustaining Command: extend the caster's expiring beneficial spells on warcast recipients.
 DLL_LINKAGE void appendSustainingGrants(IssuedOrderGrants & grants, const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order);
@@ -52,4 +51,8 @@ DLL_LINKAGE void appendSustainingGrants(IssuedOrderGrants & grants, const CBattl
 DLL_LINKAGE IssuedOrderGrants prepareIssuedOrderGrants(const CBattleInfoCallback & battle,
 	BattleSide side, const HeroOrderState & order);
 DLL_LINKAGE void applyIssuedOrderGrants(IBattleState & state, const IssuedOrderGrants & grants);
+/// Stand Ready is of no use to a stack that cannot act or may not strike back.
+DLL_LINKAGE bool canStrikeFirst(const battle::Unit & unit);
+/// Second Wind is not for the same stack two rounds running: the stack carries a mark until then.
+DLL_LINKAGE bool hadSecondWind(const battle::Unit & unit);
 }

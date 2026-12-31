@@ -83,6 +83,7 @@ public:
 	virtual void visitAddQuest(AddQuest & pack) {}
 	virtual void visitChangeFormation(ChangeFormation & pack) {}
 	virtual void visitChangeTactics(ChangeTactics & pack) {}
+	virtual void visitChangeOpeningStance(ChangeOpeningStance & pack) {}
 	virtual void visitChangeTownName(ChangeTownName & pack) {}
 	virtual void visitRemoveObject(RemoveObject & pack) {}
 	virtual void visitTryMoveHero(TryMoveHero & pack) {}
@@ -97,6 +98,7 @@ public:
 	virtual void visitOpenWindow(OpenWindow & pack) {}
 	virtual void visitNewObject(NewObject & pack) {}
 	virtual void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) {}
+	virtual void visitSetMerchantReservation(SetMerchantReservation & pack) {}
 	virtual void visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack) {}
 	virtual void visitSetNewHorizonsAdventureSpellUnlock(SetNewHorizonsAdventureSpellUnlock & pack) {}
 	virtual void visitNewArtifact(NewArtifact & pack) {}
@@ -123,6 +125,7 @@ public:
 	virtual void visitSetQuestHint(SetQuestHint & pack) {}
 	virtual void visitChangeObjectVisitors(ChangeObjectVisitors & pack) {}
 	virtual void visitChangeArtifactsCostume(ChangeArtifactsCostume & pack) {}
+	virtual void visitHeroOutfitChanged(HeroOutfitChanged & pack) {}
 	virtual void visitHeroLevelUp(HeroLevelUp & pack) {}
 	virtual void visitHeroLevelGained(HeroLevelGained & pack) {}
 	virtual void visitHeroChoiceUpdate(HeroChoiceUpdate & pack) {}
@@ -133,6 +136,8 @@ public:
 	virtual void visitHeroCommandProgression(HeroCommandProgression & pack) {}
 	virtual void visitHeroCommandEnhancementDialog(HeroCommandEnhancementDialog & pack) {}
 	virtual void visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack) {}
+	virtual void visitHeroChampionClassDialog(HeroChampionClassDialog & pack) {}
+	virtual void visitHeroChampionClassChosen(HeroChampionClassChosen & pack) {}
 	virtual void visitCommanderLevelUp(CommanderLevelUp & pack) {}
 	virtual void visitBlockingDialog(BlockingDialog & pack) {}
 	virtual void visitGarrisonDialog(GarrisonDialog & pack) {}
@@ -214,12 +219,15 @@ public:
 	virtual void visitBulkExchangeArtifacts(BulkExchangeArtifacts & pack) {}
 	virtual void visitManageBackpackArtifacts(ManageBackpackArtifacts & pack) {}
 	virtual void visitManageEquippedArtifacts(ManageEquippedArtifacts & pack) {}
+	virtual void visitSwitchHeroOutfit(SwitchHeroOutfit & pack) {}
+	virtual void visitChooseLentPerk(ChooseLentPerk & pack) {}
 	virtual void visitAssembleArtifacts(AssembleArtifacts & pack) {}
 	virtual void visitEraseArtifactByClient(EraseArtifactByClient & pack) {}
 	virtual void visitBuyArtifact(BuyArtifact & pack) {}
 	virtual void visitTradeOnMarketplace(TradeOnMarketplace & pack) {}
 	virtual void visitSetFormation(SetFormation & pack) {}
 	virtual void visitSetTactics(SetTactics & pack) {}
+	virtual void visitSetOpeningStance(SetOpeningStance & pack) {}
 	virtual void visitSetTownName(SetTownName & pack) {}
 	virtual void visitHireHero(HireHero & pack) {}
 	virtual void visitBuildBoat(BuildBoat & pack) {}
@@ -259,12 +267,14 @@ public:
 	virtual void visitLobbySetTurnTime(LobbySetTurnTime & pack) {}
 	virtual void visitLobbySetExtraOptions(LobbySetExtraOptions & pack) {}
 	virtual void visitLobbySetDifficulty(LobbySetDifficulty & pack) {}
+	virtual void visitLobbySetStartingResources(LobbySetStartingResources & pack) {}
 	virtual void visitLobbyForceSetPlayer(LobbyForceSetPlayer & pack) {}
 	virtual void visitLobbyShowMessage(LobbyShowMessage & pack) {}
 	virtual void visitLobbyPvPAction(LobbyPvPAction & pack) {}
 	virtual void visitLobbyDelete(LobbyDelete & pack) {}
 	virtual void visitSaveLocalState(SaveLocalState & pack) {}
 	virtual void visitBattleCancelled(BattleCancelled & pack) {}
+	virtual void visitTournamentFightEnded(TournamentFightEnded & pack) {}
 	virtual void visitBattleResultAccepted(BattleResultAccepted & pack) {}
 	virtual void visitBattleStackMoved(BattleLogMessage & pack) {}
 	virtual void visitResponseStatistic(ResponseStatistic & pack) {}

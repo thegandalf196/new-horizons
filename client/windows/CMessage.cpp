@@ -18,6 +18,7 @@
 #include "render/IFont.h"
 #include "render/IImage.h"
 #include "render/IRenderHandler.h"
+#include "render/TextColorTag.h"
 #include "../widgets/Buttons.h"
 #include "../widgets/CComponent.h"
 #include "../widgets/Images.h"
@@ -112,17 +113,11 @@ std::vector<std::string> CMessage::breakText(std::string text, size_t maxLineWid
 				opened = true;
 				boldRunStarted = false;
 
-				std::smatch match;
-				std::regex expr("^\\{(.*?)\\|");
-				std::string tmp = text.substr(currPos);
-				if(std::regex_search(tmp, match, expr))
+				const std::string colorText = textColorTag::at(text, currPos);
+				if(colorText == "yellowBold" || Colors::parseColor(colorText))
 				{
-					std::string colorText = match[1].str();
-					if(colorText == "yellowBold" || Colors::parseColor(colorText))
-					{
-						color = colorText + "|";
-						currPos += colorText.length() + 1;
-					}
+					color = colorText + "|";
+					currPos += colorText.length() + 1;
 				}
 			}
 			else if(text[currPos] == '}')

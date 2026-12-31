@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../battle/HeroCommand.h"
 #include "../constants/EntityIdentifiers.h"
 #include "../networkPacks/TradeItem.h"
 #include "../int3.h"
@@ -97,6 +98,9 @@ public:
 	virtual void sortBackpackArtifactsBySlot(const ObjectInstanceID hero) = 0;
 	virtual void sortBackpackArtifactsByCost(const ObjectInstanceID hero) = 0;
 	virtual void sortBackpackArtifactsByClass(const ObjectInstanceID hero) = 0;
+	virtual void switchHeroOutfit(ObjectInstanceID hero) = 0;
+	/// The perk that a worn item shall lend to the hero this week.
+	virtual void chooseLentPerk(ObjectInstanceID hero, const std::string & perkId) {}
 	virtual void manageHeroCostume(ObjectInstanceID hero, size_t costumeIndex, bool saveCostume) = 0;
 	virtual void assembleArtifacts(const ObjectInstanceID & heroID, ArtifactPosition artifactSlot, bool assemble, ArtifactID assembleTo)=0;
 	virtual void eraseArtifactByClient(const ArtifactLocation & al)=0;
@@ -106,6 +110,8 @@ public:
 	virtual void buyArtifact(const CGHeroInstance *hero, ArtifactID aid)=0; //used to buy artifacts in towns (including spell book in the guild and war machines in blacksmith)
 	virtual void setFormation(const CGHeroInstance * hero, EArmyFormation mode)=0;
 	virtual void setTactics(const CGHeroInstance * hero, bool enabled)=0;
+	/// The stance in which this hero begins every battle (heroCommands::STANCES).
+	virtual void setOpeningStance(const CGHeroInstance * hero, HeroCommand stance) {}
 	virtual void setTownName(const CGTownInstance * town, std::string & name)=0;
 
 	virtual void save(const std::string &fname, bool notifySuccess) = 0;

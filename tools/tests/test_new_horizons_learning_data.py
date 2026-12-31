@@ -4,6 +4,7 @@
 import copy
 import json
 from pathlib import Path
+import re
 import unittest
 
 from jsonschema import Draft4Validator
@@ -67,7 +68,11 @@ class LearningDataTest(unittest.TestCase):
         wisdom = self.rules['skills']['new-horizons:wisdom']['perks']
         sage = next(p for p in wisdom if p['id'] == 'new-horizons:wisdom.sage')
         self.assertEqual(sage['name'], 'Sage')
-        self.assertIn('50', sage['description'])
+        source = (ROOT / 'lib/mapObjects/HeroPrimarySkillQueries.cpp').read_text(encoding='utf-8')
+        knowledge = re.search(r'constexpr int SAGE_KNOWLEDGE = (\d+);', source)[1]
+        self.assertIn(f'Gain {knowledge} ', sage['description'])
+        self.assertIn(f'Gain {knowledge} ', sage['effect']['description'])
+        self.assertIn(f'Add {knowledge} to', sage['details'])
 
     def test_connoisseur_captured_policy_rejects_old_interval_and_unknown_fields(self):
         validator = Draft4Validator(load('config/schemas/newHorizonsPerks.json'))
@@ -116,9 +121,9 @@ class LearningDataTest(unittest.TestCase):
                        'recipient’s ordinary Experience modifiers', 'Oris'),
             'eagleEye': ('every distinct eligible unknown spell', 'highest spell level first',
                          'no separate Level 1–3 cap or one-spell count limit'),
-            'seasonedAdventurer': ('permanent primary Attribute rewards',
+            'seasonedAdventurer': ('raises permanently is raised by 1 more',
                                   'Temporary Attribute bonuses, resources and Experience',
-                                  'floor(amount × 125 / 100)'),
+                                  'a reward of 1 becomes 2'),
             'connoisseur': ('one offered secondary Skill once', 'all perk choices remain unchanged',
                             'every normal level-up', 'does not reroll the whole offer'),
             'fieldStudy': ('All combat Experience', 'no Army Value comparison'),

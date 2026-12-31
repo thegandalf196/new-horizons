@@ -7,7 +7,6 @@
 #include "../ElementalAttunementHistoricalRules.h"
 #include "../PerkTestSetup.h"
 #include "HeroQueueSelectorFixture.h"
-#include "../server/battles/HistoricalLeadershipOrderRules.h"
 #include "../server/battles/HistoricalOrderFixture.h"
 #include "HeroQueueBonusSnapshot.h"
 #include "../../lib/GameLibrary.h"
@@ -37,7 +36,7 @@ void HeroQueueSelectorTest::mapLoaded(CMap * map)
 		{EGameSettings::HEROES_NEW_HORIZONS_CAPABILITIES, "config/newHorizonsCapabilities"}})
 		map->overrideGameSetting(key, JsonNode(JsonPath::builtin(path)));
 	if(useHistoricalMandate)
-		historicalOrderTest::install(*map, historicalLeadershipOrderRules());
+		historicalOrderTest::install(*map);
 	if(useHistoricalElementalAttunement1)
 	{
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, elementalAttunementHistoricalHeroes());
@@ -84,7 +83,7 @@ void HeroQueueSelectorTest::book(CGHeroInstance * hero, SpellID spell, const std
 	const auto id = SecondarySkill(SecondarySkill::decode(skill));
 	ASSERT_TRUE(id.hasValue());
 	hero->setSecSkillLevel(id, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(hero, 1000);
 }
 
@@ -163,7 +162,7 @@ void HeroQueueSelectorTest::spendEnemyAllowance()
 {
 	ASSERT_NO_FATAL_FAILURE(activate(enemy));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-		BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::CHARGE)));
+		BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::PRESS_THE_ATTACK)));
 	ASSERT_FALSE(battle()->getHeroActionAllowances(BattleSide::DEFENDER).eligibleAllowance(
 		HeroActionAllowanceState::ActionKind::SPELL, battle()->getRound()));
 	ASSERT_NO_FATAL_FAILURE(activate(active));

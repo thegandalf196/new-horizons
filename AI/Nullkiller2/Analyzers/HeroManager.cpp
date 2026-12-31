@@ -16,6 +16,7 @@
 #include "../../../lib/spells/adventure/TownPortalEffect.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/spells/NewHorizonsSpellAvailability.h"
 #include "../Engine/Nullkiller.h"
 #include "mapping/CMapHeader.h"
@@ -145,9 +146,12 @@ float HeroManager::evaluateSpeciality(const CGHeroInstance * hero) const
 float HeroManager::evaluateFightingStrength(const CGHeroInstance * hero) const
 {
 	// TODO: Mircea: Shouldn't we count bonuses from artifacts when generating the fighting strength? That could make a huge difference
-	return evaluateSpeciality(hero) + mainSkillsEvaluator.evaluateSecSkills(hero) + hero->getBasePrimarySkillValue(PrimarySkill::ATTACK)
-		 + hero->getBasePrimarySkillValue(PrimarySkill::DEFENSE) + hero->getBasePrimarySkillValue(PrimarySkill::SPELL_POWER)
-		 + hero->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE);
+	const auto own = [hero](PrimarySkill attribute)
+	{
+		return heroAttributes::rating(*hero, hero->getBasePrimarySkillValue(attribute));
+	};
+	return evaluateSpeciality(hero) + mainSkillsEvaluator.evaluateSecSkills(hero) + own(PrimarySkill::ATTACK)
+		 + own(PrimarySkill::DEFENSE) + own(PrimarySkill::SPELL_POWER) + own(PrimarySkill::KNOWLEDGE);
 }
 
 void HeroManager::update()
@@ -250,7 +254,7 @@ float HeroManager::getFightingStrengthCached(const CGHeroInstance * hero) const
 float HeroManager::getMagicStrength(const CGHeroInstance * hero) const
 {
 	auto manaLimit = hero->manaLimit();
-	auto spellPower = static_cast<float>(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER)) / hero->getEffectPowerDivisor(nullptr);
+	auto spellPower = static_cast<float>(heroAttributes::rating(*hero, PrimarySkill::SPELL_POWER)) / hero->getEffectPowerDivisor(nullptr);
 
 	auto score = 0.0f;
 
@@ -282,7 +286,7 @@ float HeroManager::getMagicStrength(const CGHeroInstance * hero) const
 
 	vstd::amin(score, 1);
 
-	score *= std::min(1.0f, manaLimit / 100.0f);
+	score *= std::min(1.0f, manaLimit / 50.0f);
 
 	return std::min(score, 1.0f);
 }

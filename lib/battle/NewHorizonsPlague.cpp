@@ -4,11 +4,13 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../spells/SpellDamageBonuses.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/NewHorizonsMetamagicEffects.h"
 
 #include "NewHorizonsPlague.h"
+#include "AfflictionDamage.h"
 
 #include "CBattleInfoCallback.h"
 #include "IBattleState.h"
@@ -218,10 +220,9 @@ int64_t rawTickDamage(const int32_t rawSpellPower, const int32_t coefficientBasi
 {
 	if(rawSpellPower < 0 || coefficientBasisPoints < 0 || coefficientBasisPoints > 100'000)
 		throw std::invalid_argument("Invalid Plague damage formula inputs");
-	// 25 + (0.8 x raw Spell Power x saved School/Spellcraft coefficient).
-	// The power divisor is deliberately not used for this canonical formula.
-	return 25 + static_cast<int64_t>(rawSpellPower) * 8 * coefficientBasisPoints
-		/ (10 * SPELL_POWER_COEFFICIENT_BASIS_POINTS);
+	// 25 + 0.75 x Spell Power rating x saved School/Spellcraft coefficient.
+	return 25 + static_cast<int64_t>(rawSpellPower) * 3 * coefficientBasisPoints
+		/ (4 * SPELL_POWER_COEFFICIENT_BASIS_POINTS);
 }
 
 void completeActivation(const CBattleInfoCallback & battle, ServerCallback & server, uint32_t unitId)
@@ -429,12 +430,14 @@ int64_t adjustedTickDamage(const CBattleInfoCallback & battle, BattleSide caster
 		&& battle.battleGetOwner(target) != caster->getCasterOwner()
 		? spells::capturedMdrPenetrations(*capturedPenetration, target->unitId(), battle.getBattle()) : std::vector<int>{};
 	auto hit = resistance::magicHitForDelayed(battle, *spell, capturedPenetration, *target);
+	const auto added = newHorizonsSpellDamage::storedHitBonuses(battle.getBattle()->getMagicRules(), caster, capturedPenetration);
 	const auto ordinary = spell->adjustRawDamage(caster, target, rawDamage, 0,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(target), 100, true,
 		newHorizonsMagic::rulesActive(battle.getBattle()->getMagicRules())
 			&& battle.getBattle()->getMagicRules()["rulesetVersion"].Integer()
 				== newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION,
-		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations, hit ? &*hit : nullptr);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration, battle, target, caster->getCasterOwner(), hit.has_value());
+		true, battle.battleGetPerkMagicalReductionBasisPoints(target), penetrations, hit ? &*hit : nullptr, added ? &*added : nullptr);
+	return afflictionDamage::received(*target, newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedPenetration,
+		newHorizonsMetamagic::storedDamageAuthor(capturedPenetration), battle, target, caster->getCasterOwner(), hit.has_value(), added.has_value()));
 }
 }

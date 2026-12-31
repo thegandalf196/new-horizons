@@ -138,6 +138,8 @@ DLL_LINKAGE int64_t leechingDamage(const battle::Unit & unit);
 /// Poison and Wyvern venom (10 / 30 becomes 12 / 37).
 inline constexpr int32_t NATURAL_VENOM_PERCENT = 125;
 DLL_LINKAGE bool naturalVenom(const battle::Unit & poisoner);
+/// Strength of the Poison that this stack causes: Natural Venom and items, percent.
+DLL_LINKAGE int32_t poisonPercent(const battle::Unit & poisoner);
 /// `value` made 25% stronger, rounded toward zero, when `poisoner` has Natural Venom.
 DLL_LINKAGE int64_t withNaturalVenom(const battle::Unit & poisoner, int64_t value);
 

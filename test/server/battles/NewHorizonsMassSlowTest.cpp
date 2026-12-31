@@ -114,8 +114,8 @@ protected:
 		attackerSideHero->removeAllSpells();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 
 		const SecondarySkill sorcery(SecondarySkill::decode(sorcerySkillKey));
 		ASSERT_TRUE(sorcery.hasValue());
@@ -385,8 +385,8 @@ TEST_F(NewHorizonsMassSlowTest, ExpertOrdinarySlowRemainsFullStrengthAndSingleTa
 	EXPECT_EQ(slowEffect(secondEnemy), nullptr)
 		<< "Expert mastery and Temporal Field do not convert the ordinary Slow entry to Mass Slow";
 	EXPECT_EQ(newHorizonsMagic::spellCost(battle()->getMagicRules(), SpellID(SpellID::SLOW),
-		MasteryLevel::EXPERT), 11);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 11);
+		MasteryLevel::EXPERT), 18);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 18);
 	EXPECT_FALSE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 }
 
@@ -451,7 +451,7 @@ TEST_F(NewHorizonsMassSlowTest, OlderV3SnapshotWithoutTheVariantRowRetainsTheOnc
 	ASSERT_TRUE(castLegacySlowToggle());
 	EXPECT_TRUE(battle()->getSide(BattleSide::ATTACKER).temporalFieldUsed);
 	ASSERT_NE(slowEffect(firstEnemy), nullptr);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 27);
 	EXPECT_EQ(slowSpeedCount(firstEnemy, 0), 0u);
 
 	ASSERT_NO_FATAL_FAILURE(advanceRoundForAttackerAction());
@@ -481,7 +481,7 @@ TEST_F(NewHorizonsMassSlowTest, RevisedSlowKeepsInscribedAccessAndBothStatsExpir
 	EXPECT_EQ(slowEffect(firstEnemy)->turnsRemain, 2);
 	EXPECT_LT(firstEnemy->getMovementRange(), movementBefore);
 	EXPECT_LT(firstEnemy->getInitiative(), initiativeBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 11);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 18);
 	ASSERT_NO_FATAL_FAILURE(advanceRoundForAttackerAction());
 	EXPECT_EQ(slowSpeedCount(firstEnemy, -40), 1u);
 	ASSERT_NO_FATAL_FAILURE(advanceRoundForAttackerAction());
@@ -587,7 +587,7 @@ TEST_F(NewHorizonsMassSlowTest, MassSlowScalesTheFinalCappedSpecializedSlowAndMa
 			<< "Mass Slow's listed Mana cost is triple Slow before Wisdom at rank " << mastery;
 	}
 	const int listedCost = newHorizonsMagic::spellCost(rules, variant, MasteryLevel::EXPERT);
-	EXPECT_EQ(listedCost, 33);
+	EXPECT_EQ(listedCost, 54);
 	const int expectedManaCost = newHorizonsMagic::wisdomAdjustedCost(
 		listedCost, 1, MasteryLevel::EXPERT);
 	EXPECT_EQ(battle()->battleGetSpellCost(definition, attackerSideHero), expectedManaCost)
@@ -638,14 +638,14 @@ TEST_F(NewHorizonsMassSlowTest, OrdinarySlowRefreshAfterMassRestoresFullSpeciali
 	ASSERT_NE(slowEffect(firstEnemy), nullptr);
 	EXPECT_EQ(slowEffect(firstEnemy)->val, -36);
 	EXPECT_EQ(slowEffectCount(firstEnemy), 1u);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeMass - 33);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeMass - 54);
 
 	ASSERT_NO_FATAL_FAILURE(advanceRoundForAttackerAction());
 
 
 	const int manaBeforeOrdinary = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(castSpell(SpellID::SLOW, firstEnemy));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeOrdinary - 11);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforeOrdinary - 18);
 	ASSERT_EQ(slowEffectCount(firstEnemy), 1u);
 	EXPECT_EQ(slowEffect(firstEnemy)->val, -60);
 	EXPECT_EQ(slowSpeedCount(firstEnemy, -60), 1u);

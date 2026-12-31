@@ -31,6 +31,12 @@ class CInteractableTownTooltip;
 class CLabel;
 class CMultiLineLabel;
 class LRClickableArea;
+class HeroExperienceReadout;
+
+namespace infoBarLayout
+{
+enum class Experience;
+}
 
 /// Info box which shows next week/day information, hold the current date
 class CInfoBar : public CIntObject
@@ -69,10 +75,15 @@ private:
 
 	class VisibleHeroInfo : public CVisibleInfo
 	{
+		std::vector<std::shared_ptr<CIntObject>> grownBackground;
 		std::shared_ptr<CIntObject>      heroTooltip; //should have CHeroTooltip or CInteractableHeroTooltip;
+		std::shared_ptr<HeroExperienceReadout> experience;
 		std::shared_ptr<LRClickableArea> wikiPortrait;
+
+		/// The frame and the picture's two parts, apart by the row of the experience bar
+		void createGrownBackground();
 	public:
-		VisibleHeroInfo(const CGHeroInstance * hero);
+		VisibleHeroInfo(const CGHeroInstance * hero, infoBarLayout::Experience experiencePlace);
 	};
 
 	class VisibleTownInfo : public CVisibleInfo
@@ -146,6 +157,8 @@ private:
 	{
 		ObjectInstanceID hero;
 		InfoAboutHero info;
+		uint32_t level = 0;
+		int64_t experience = 0;
 		bool creatureManagement = false;
 
 		bool operator==(const HeroInfoSource & other) const = default;
@@ -156,6 +169,9 @@ private:
 	EState state;
 	uint32_t timerCounter;
 	bool shouldPopAll = false;
+	const bool roomAbove; ///< the screen has free space above the box for the row of the experience bar
+	bool grown = false;
+	bool uncovered = false; ///< the box has shrunk and what it covered is still to be drawn again
 	SettingsListener listener;
 
 	std::queue<std::pair<VisibleComponentInfo::Cache, int>> componentsQueue;
@@ -175,11 +191,19 @@ private:
 	void showPopupWindow(const Point & cursorPosition) override;
 	void hover(bool on) override;
 
+	/// Must be called before the new content is built: its position depends on the size of the box.
+	void setGrown(bool on);
+	void redrawBox();
+
 	void playNewDaySound();
 	void setTimer(uint32_t msToTrigger);
 public:
-	CInfoBar(const Rect & pos);
+	/// `roomAbove`: the box may grow upward for a hero's experience bar
+	CInfoBar(const Rect & pos, bool roomAbove = false);
 	CInfoBar(const Point & pos);
+
+	/// Upper edge of the frame around the box, on the screen
+	int frameTop() const;
 
 	/// show new day/week animation
 	void showDate();

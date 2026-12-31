@@ -284,7 +284,7 @@ bool BattleHero::showCartPopup(const Point & cursorPosition) const
 {
 	if(!displayedCart || !cartArea().isInside(cursorPosition))
 		return false;
-	CRClickPopup::createAndPush(supportEquipmentPresentation::description(*displayedCart, hero),
+	CRClickPopup::createAndPush(supportEquipmentPresentation::popupText(*displayedCart, hero),
 		std::make_shared<CComponent>(ComponentType::ARTIFACT, displayedCart->getId()));
 	return true;
 }

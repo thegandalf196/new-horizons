@@ -164,14 +164,7 @@ int32_t CCreature::getBaseSpeed() const
 int32_t CCreature::getBaseInitiative() const
 {
 	static const auto SELECTOR = Selector::type()(BonusType::STACKS_INITIATIVE_BASE).And(Selector::sourceTypeSel(BonusSource::CREATURE_ABILITY));
-	const auto & exported = getExportedBonusList();
-	if(exported.getFirst(SELECTOR))
-		return exported.valOfBonuses(SELECTOR);
-
-	// The initiative field is optional by design.  This keeps existing creature
-	// content and saves speed-compatible while allowing new content to opt into
-	// an independent turn-order value.
-	return getBaseSpeed();
+	return getExportedBonusList().valOfBonuses(SELECTOR);
 }
 
 int32_t CCreature::getBaseShots() const
@@ -611,8 +604,8 @@ std::shared_ptr<CCreature> CCreatureHandler::loadFromJson(const std::string & sc
 
 	cre->addBonus(node["hitPoints"].Integer(), BonusType::STACK_HEALTH);
 	cre->addBonus(node["speed"].Integer(), BonusType::STACKS_SPEED);
-	if(!node["initiative"].isNull())
-		cre->addBonus(node["initiative"].Integer(), BonusType::STACKS_INITIATIVE_BASE);
+	// Initiative is a statistic of its own. Without a value in the data it starts as a copy of Speed.
+	cre->addBonus(node[node["initiative"].isNull() ? "speed" : "initiative"].Integer(), BonusType::STACKS_INITIATIVE_BASE);
 	creatureAttackSkill::setBase(*cre, cre->getId(), creatureAttackSkill::baseFromJson(node));
 	cre->addBonus(node["defense"].Integer(), BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::DEFENSE));
 

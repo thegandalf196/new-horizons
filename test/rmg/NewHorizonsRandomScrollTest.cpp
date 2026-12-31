@@ -12,6 +12,7 @@
 #include "../../lib/IGameSettings.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/filesystem/ResourcePath.h"
+#include "../../lib/mapObjects/CGPandoraBox.h"
 #include "../../lib/mapping/CMap.h"
 #include "../../lib/modding/CModHandler.h"
 #include "../../lib/rmg/CMapGenerator.h"
@@ -20,6 +21,7 @@
 #include "../../lib/rmg/TileInfo.h"
 #include "../../lib/rmg/modificators/TreasurePlacer.h"
 #include "../../lib/serializer/JsonDeserializer.h"
+#include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
 
 #include <vstd/RNG.h>
@@ -101,6 +103,25 @@ TEST_F(NewHorizonsRandomScrollTest, EligibleSpellGeneratesAndMapBanLeavesNoGener
 	map->mapInstance->allowedSpells.clear();
 	placer->addScrolls();
 	EXPECT_TRUE(placer->scrolls().empty());
+}
+
+TEST_F(NewHorizonsRandomScrollTest, SpellBoxesTeachOnlySpellsAHeroCanLearn)
+{
+	if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+		GTEST_SKIP() << "Requires the separate New Horizons native profile";
+	const auto rules = map->mapInstance->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	placer->addPandoraBoxesWithSpells();
+	ASSERT_EQ(placer->scrolls().size(), 10) << "Five levels, four schools and one box of 60";
+	for(const auto & box : placer->scrolls())
+	{
+		const auto object = std::dynamic_pointer_cast<CGPandoraBox>(box.generateObject());
+		ASSERT_NE(object, nullptr);
+		ASSERT_EQ(object->configuration.info.size(), 1);
+		const auto & taught = object->configuration.info.front().reward.spells;
+		EXPECT_FALSE(taught.empty());
+		for(const auto spell : taught)
+			EXPECT_TRUE(newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, spell)) << spell.toSpell()->getJsonKey();
+	}
 }
 
 TEST_F(NewHorizonsRandomScrollTest, ExplicitLegacyTemplateContextRetainsOriginalRandomAdmission)

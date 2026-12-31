@@ -12,6 +12,7 @@
 #include "CSelectionBase.h"
 
 /// Scenario information screen shown during the game
+class NewHorizonsOptionsTab;
 class CScenarioInfoScreen : public WindowBase, public ISelectionScreenInfo
 {
 	std::unique_ptr<StartInfo> localSi;

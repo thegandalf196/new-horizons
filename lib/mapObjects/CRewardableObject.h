@@ -11,18 +11,23 @@
 
 #include "../bonuses/BonusSerializationContext.h"
 
+#include "IOwnableObject.h"
+#include "WeeklyPayment.h"
 #include "army/CArmedInstance.h"
 
 #include "../rewardable/Interface.h"
 
 /// Base class that can handle granting rewards to visiting heroes.
 /// Inherits from CArmedInstance for proper transfer of armies
-class DLL_LINKAGE CRewardableObject : public CArmedInstance, public Rewardable::Interface
+class DLL_LINKAGE CRewardableObject : public CArmedInstance, public Rewardable::Interface, public IOwnableObject
 {
 protected:
 
 	bool onceVisitableObjectCleared = false;
 	bool pendingBankCreatureReward = false;
+	/// The object takes the flag of a visitor and pays its owner every week, see WeeklyFlaggedStructure.cpp
+	bool takesFlag = false;
+	WeeklyPayment weeklyPayment;
 	
 	/// reward selected by player, no serialize
 	ui16 selectedReward = 0;
@@ -49,7 +54,27 @@ protected:
 
 	/// Returns true if this object is currently guarded
 	bool isGuarded() const;
+
+	void visitWeeklyStructure(IGameEventCallback & gameEvents, const CGHeroInstance * hero) const;
+	void payWeeklyOwner(IGameEventCallback & gameEvents) const;
+	void recordWeeklyPayment(IGameEventCallback & gameEvents, const WeeklyPayment & payment) const;
+	/// What the perk and the specialty of this hero add to the payment of this week and nobody took yet
+	WeeklyVisitBonus weeklyVisitBonus(const CGHeroInstance * hero, const WeeklyPayment & payment) const;
+	MetaString getWeeklyStructureText(PlayerColor player, bool includeDescription) const;
+	/// Saves from before the flags hold these objects without an owner to be
+	void readFlagRuleFromContent();
+	void configureInfoWindow(InfoWindow & infoWindow, const CGHeroInstance * contextHero, int rewardIndex) const override;
 public:
+	/// Content says that this kind of object takes a flag. Unowned objects of this kind are neutral.
+	void setTakesFlag();
+	bool isWeeklyStructure() const { return takesFlag; }
+	/// What the object paid this week, whoever got it. Empty before the payment.
+	ResourceSet getPaidThisWeek() const;
+
+	const IOwnableObject * asOwnable() const override;
+	ResourceSet dailyIncome() const override;
+	std::vector<CreatureID> providedCreatures() const override;
+	int getSightRadius() const override;
 
 	bool hasPendingBankCreatureReward() const;
 
@@ -109,6 +134,13 @@ public:
 			h & pendingBankCreatureReward;
 		else if constexpr(!Handler::saving)
 			pendingBankCreatureReward = false;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_WEEKLY_STRUCTURES))
+		{
+			h & takesFlag;
+			h & weeklyPayment;
+		}
+		else if constexpr(!Handler::saving)
+			readFlagRuleFromContent();
 	}
 };
 

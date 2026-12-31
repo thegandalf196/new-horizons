@@ -10,9 +10,6 @@ struct Bonus;
 struct ReducedExtraActivationState;
 namespace battle
 {
-class Unit;
-/// Existing first-match Protect endpoints; includes alive/footprint checks.
-DLL_LINKAGE bool protectOrderIsSeparated(const Unit * protector, const Unit * ward);
 /// Existing scalar UPDATE/REMOVE completion rule, never resets the allowance.
 DLL_LINKAGE void clearReducedActivationForUnit(ReducedExtraActivationState & state, uint32_t id);
 /// Original persistent-spell exception, shared by live and projected cleanup.

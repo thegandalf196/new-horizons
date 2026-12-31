@@ -3,7 +3,7 @@
 #include "HeroCommandFixture.h"
 #include "SecondWindFormationFixture.h"
 #include "../../../lib/battle/NewHorizonsWarfare.h"
-#include "../../../lib/battle/OrderFormation.h"
+#include "../../../lib/battle/HeroCommandRules.h"
 #include "../../../lib/battle/NewHorizonsCommandResources.h"
 #include "../../../lib/battle/NewHorizonsDivineMandate.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
@@ -29,8 +29,6 @@ protected:
 		HeroCommandFixture::mapLoaded(loaded);
 		const JsonNode combat(JsonPath::builtin("config/newHorizonsCombat"));
 		auto rules = combat["combat"]["heroCommands"];
-		rules.Struct().erase("commandResourcePolicyVersion");
-		rules["warfarePolicyVersion"].Integer() = 1;
 		heroCommands::validateRules(rules);
 		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
 		auto perks = JsonNode(JsonPath::builtin("config/newHorizonsPerks"));
@@ -67,8 +65,9 @@ TEST_F(NewHorizonsWarfareTest, OrdersUseOnlyOrdinaryActionAcrossMoreThanFormerMa
 	for(int round = 0; round < 12; ++round)
 	{
 		SCOPED_TRACE(round);
-		ASSERT_TRUE(issue(HeroCommand::CHARGE));
-		EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
+		const bool press = round % 2 == 0;
+		ASSERT_TRUE(issue(press ? HeroCommand::PRESS_THE_ATTACK : HeroCommand::HOLD_THE_LINE));
+		EXPECT_FALSE(issue(HeroCommand::SPREAD_OUT));
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
 		EXPECT_EQ(battle()->getCommandResources(BattleSide::ATTACKER), newHorizonsCommand::ResourceState{});
 		advanceRound();
@@ -78,37 +77,47 @@ TEST_F(NewHorizonsWarfareTest, OrdersUseOnlyOrdinaryActionAcrossMoreThanFormerMa
 	EXPECT_FALSE(battle()->getPreCombatOrderState(BattleSide::ATTACKER).orderPending());
 }
 
-TEST_F(NewHorizonsWarfareTest, BattlePlanIsCapturedOnlyOnFirstAcceptedIssue)
+TEST_F(NewHorizonsWarfareTest, BattlePlanIsForTheFirstOrderAndNoStanceUsesItUp)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith());
+	const auto * recipient = battle()->battleActiveUnit();
+	const auto bonusOf = [&](HeroCommand command)
+	{
+		return battle()->getHeroOrderState(BattleSide::ATTACKER, command)->battlePlanEfficiencyBonusPercent;
+	};
+	const auto stance = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK, {});
+	ASSERT_TRUE(stance);
+	EXPECT_EQ(stance->battlePlanEfficiencyBonusPercent, 0);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(bonusOf(HeroCommand::PRESS_THE_ATTACK), 0);
+	EXPECT_FALSE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).orderIssuedThisCombat);
+	advanceRound();
+
 	const auto before = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	for(int preview = 0; preview < 3; ++preview)
 	{
-		const auto state = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE, {});
+		const auto state = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT, {recipient->unitId()});
 		ASSERT_TRUE(state);
 		EXPECT_EQ(state->battlePlanEfficiencyBonusPercent, 20);
 	}
-	auto invalid = BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE);
-	invalid.aimToUnit(battle()->battleActiveUnit());
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), invalid));
+	EXPECT_FALSE(issue(HeroCommand::FEINT)) << "without its target";
 	EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), before);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	EXPECT_TRUE(battle()->getHeroActionAllowances(BattleSide::ATTACKER).orderIssuedThisCombat);
-	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE)->battlePlanEfficiencyBonusPercent, 20);
+	EXPECT_EQ(bonusOf(HeroCommand::FEINT), 20);
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_EQ(battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE)->battlePlanEfficiencyBonusPercent, 0);
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
+	EXPECT_EQ(bonusOf(HeroCommand::FEINT), 0);
 }
 
 TEST_F(NewHorizonsWarfareTest, MasterAndBattlePlanScaleAttributesWithoutChangingFixedBase)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", "new-horizons:command.doubleCommand"));
 	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
-	const auto prepared = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE, {});
+	const auto prepared = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT,
+		{battle()->battleActiveUnit()->unitId()});
 	ASSERT_TRUE(prepared);
 	EXPECT_EQ(heroCommands::efficiencyPercent(*attackerSideHero), 145);
-	EXPECT_EQ(heroCommands::leadershipEfficiencyPercent(*attackerSideHero, 20), 165)
-		<< "Veteran Commander no longer supplies Leadership-derived efficiency";
 	JsonNode formula;
 	formula["base"].Integer() = 17;
 	formula["attack"].Integer() = 1;
@@ -118,11 +127,29 @@ TEST_F(NewHorizonsWarfareTest, MasterAndBattlePlanScaleAttributesWithoutChanging
 	EXPECT_EQ(heroCommands::coefficient(formula, *attackerSideHero, prepared->divineMandateEfficiencyBonusPercent()), 17);
 }
 
+TEST_F(NewHorizonsWarfareTest, CombinedArmsStrengthensFocusFireAndLiftsItsCap)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.combinedArms", nullptr, "new-horizons:command.ironWill"));
+	const auto * melee = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(70), 100);
+	const auto * shooter = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(104), 100);
+	const auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(74), 100);
+	const auto values = [&](int attack)
+	{
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, attack, ChangeValueMode::ABSOLUTE);
+		return battle()->battleGetCommandValues(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, target->unitId());
+	};
+	EXPECT_EQ(values(90)->percent, 60);
+	EXPECT_EQ(values(90)->cap, 60);
+	EXPECT_EQ(values(2)->percent, 27) << "10 + 10 + 3 x 2 at the 120% of advanced Command";
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, target));
+	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, melee->unitId()), 27);
+	EXPECT_EQ(battle()->battleFocusFirePercent(BattleSide::ATTACKER, shooter->unitId()), 27);
+}
+
 TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotAsAcceptedOrder)
 {
 	startGame();
 	select("new-horizons:command.battlePlan", 1);
-	select("new-horizons:command.combinedArms", 2);
 	const SecondarySkill leadership(SecondarySkill::decode("new-horizons:discipline"));
 	const std::array<const char *, 3> perks{"new-horizons:discipline.inspirationalLeader",
 		"new-horizons:discipline.standardBearer", "new-horizons:discipline.heroicSpirit"};
@@ -131,7 +158,7 @@ TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotA
 		attackerSideHero->setSecSkillLevel(leadership, rank, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({"new-horizons:discipline", perks[rank - 1]});
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 5, ChangeValueMode::ABSOLUTE);
 	startBattle();
 	beginCombat();
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
@@ -147,7 +174,7 @@ TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotA
 	ASSERT_TRUE(mark);
 	EXPECT_EQ(prepared->heroicSpiritEfficiencyBonusPercent, 20);
 	EXPECT_EQ(prepared->battlePlanEfficiencyBonusPercent, 20);
-	const auto & formula = battle()->getHeroCommandRules()["commands"]["focusFire"]["effects"]["rangedDamagePercent"];
+	const auto & formula = heroCommands::percentFormula(battle()->getHeroCommandRules(), HeroCommand::FOCUS_FIRE);
 	EXPECT_EQ(mark->rangedDamagePercent, heroCommands::coefficient(formula, *attackerSideHero,
 		prepared->divineMandateEfficiencyBonusPercent()));
 	const auto action = BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE, id);
@@ -163,7 +190,7 @@ TEST_F(NewHorizonsWarfareTest, FocusFireUsesSameBattlePlanAndHeroMoraleSnapshotA
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(BattleSide::ATTACKER));
 }
 
-TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowConsumptionAndDoNotMultiplyAcrossOrders)
+TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowAnOrderAndNoStance)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander"));
 	const auto * recipient = battle()->battleActiveUnit();
@@ -171,22 +198,22 @@ TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowConsumptionAndDoNotMultiplyAcro
 	const int attackBefore = recipient->getAttack(false);
 	const int defenseBefore = recipient->getDefense(false);
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 0);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 0) << "a stance is no Order";
+	EXPECT_EQ(recipient->getAttack(false), attackBefore);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
 	EXPECT_EQ(recipient->getAttack(false), attackBefore + 2);
 	EXPECT_EQ(recipient->getDefense(false), defenseBefore + 2);
 	const auto detached = recipient->acquireState();
 	EXPECT_EQ(detached->getAttack(false), attackBefore + 2);
 	EXPECT_EQ(detached->getDefenseIgnoringDefensiveStance(false), defenseBefore + 2);
-	auto charge = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
-	auto riposte = charge;
-	riposte.command = HeroCommand::RIPOSTE;
-	battle()->setHeroOrderState(BattleSide::ATTACKER, riposte);
-	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
-	charge.consumedUnitIds = {recipient->unitId()};
-	battle()->setHeroOrderState(BattleSide::ATTACKER, charge);
-	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
-	battle()->setHeroOrderStates(BattleSide::ATTACKER, {charge});
+	auto second = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::FEINT);
+	second.command = HeroCommand::STAND_READY;
+	battle()->setHeroOrderState(BattleSide::ATTACKER, second);
+	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2) << "two Orders do not add up";
+	battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 0);
 	EXPECT_EQ(recipient->getAttack(false), attackBefore);
 	EXPECT_EQ(recipient->getDefense(false), defenseBefore);
@@ -194,11 +221,54 @@ TEST_F(NewHorizonsWarfareTest, VeteranStatsFollowConsumptionAndDoNotMultiplyAcro
 	EXPECT_EQ(detached->getDefenseIgnoringDefensiveStance(false), defenseBefore);
 }
 
-TEST_F(NewHorizonsWarfareTest, IronWillCarryIsARealBenefitUntilGenuineActivationCompletes)
+TEST_F(NewHorizonsWarfareTest, AKeptFeintOrStandReadyLastsTheWholeNextRoundInAllItsParts)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
 	const auto * recipient = battle()->battleActiveUnit();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	const auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(74), 100);
+	for(const auto command : {HeroCommand::FEINT, HeroCommand::STAND_READY})
+	{
+		const auto expectInForce = [&](bool expected, const char * when)
+		{
+			EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), expected ? 2 : 0) << heroCommands::key(command) << " " << when;
+			if(command == HeroCommand::FEINT)
+				EXPECT_EQ(recipient->hasBonusOfType(BonusType::BLOCKS_RETALIATION), expected) << when;
+			else
+				EXPECT_EQ(battle()->battleStandReadyStrikesFirst(enemy, recipient), expected) << when;
+		};
+		ASSERT_TRUE(issue(command, recipient));
+		expectInForce(true, "in its round");
+		advanceRound();
+		expectInForce(true, "in the next round");
+		newHorizonsDivineMandate::completeDisciplineActivation(*battle(), recipient->unitId(), true);
+		expectInForce(true, "after the stack has acted");
+		EXPECT_NO_THROW(battle()->validateFocusFireStates());
+		advanceRound();
+		expectInForce(false, "two rounds later");
+		EXPECT_FALSE(battle()->getHeroOrderState(BattleSide::ATTACKER, command));
+	}
+}
+
+TEST_F(NewHorizonsWarfareTest, AKeptFeintGivenToAnotherStackLeavesTheFirstEntirely)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
+	const auto * former = battle()->battleActiveUnit();
+	const auto * next = addStack(BattleSide::ATTACKER, creatureByName("core:angel"), BattleHex(104), 100);
+	ASSERT_TRUE(issue(HeroCommand::FEINT, former));
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, next));
+	EXPECT_EQ(battle()->battleWarfareStatBonus(former), 0);
+	EXPECT_FALSE(former->hasBonusOfType(BonusType::BLOCKS_RETALIATION));
+	EXPECT_EQ(battle()->battleWarfareStatBonus(next), 2);
+	EXPECT_TRUE(next->hasBonusOfType(BonusType::BLOCKS_RETALIATION));
+}
+
+TEST_F(NewHorizonsWarfareTest, AKeptFocusFireEndsWithTheNextActivation)
+{
+	ASSERT_NO_FATAL_FAILURE(startWith("new-horizons:command.veteranCommander", nullptr, "new-horizons:command.ironWill"));
+	const auto * recipient = battle()->battleActiveUnit();
+	const auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(74), 100);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	EXPECT_EQ(battle()->battleWarfareStatBonus(recipient), 2);
 	newHorizonsDivineMandate::completeDisciplineActivation(*battle(), recipient->unitId(), false);
@@ -214,7 +284,11 @@ TEST_F(NewHorizonsWarfareTest, DecisiveAndUnbrokenCoverDirectMagicalAttacksAndRe
 	const auto enemies = battle()->battleGetUnitsIf([this](const battle::Unit * unit)
 		{ return unit->alive() && battle()->battleGetOwner(unit) == PlayerColor(1); });
 	ASSERT_FALSE(enemies.empty());
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(newHorizonsWarfare::directAttackBonus(*battle(), BattleAttackInfo(recipient, enemies.front(), 0, false)), 0);
+	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 40), 40) << "a stance is no Order";
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FEINT, recipient));
 	for(bool shooting : {false, true})
 		for(bool physical : {false, true})
 			for(bool retaliation : {false, true})
@@ -229,21 +303,19 @@ TEST_F(NewHorizonsWarfareTest, DecisiveAndUnbrokenCoverDirectMagicalAttacksAndRe
 			}
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 40), 32);
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 32), 25);
-	auto spent = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::CHARGE);
-	spent.consumedUnitIds = {recipient->unitId()};
-	battle()->setHeroOrderState(BattleSide::ATTACKER, spent);
+	battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
 	BattleAttackInfo attack(recipient, enemies.front(), 0, false);
 	EXPECT_EQ(newHorizonsWarfare::directAttackBonus(*battle(), attack), 0);
 	EXPECT_EQ(newHorizonsCommand::mitigateIncomingDamage(*battle(), recipient, 40), 40);
 }
 
-TEST_F(NewHorizonsWarfareTest, CapturedFormationOrdersHaveNoRetiredLeadershipAdmissionGate)
+TEST_F(NewHorizonsWarfareTest, EveryOrderForAnOwnStackCanBeginWithoutALeadershipRequirement)
 {
 	ASSERT_NO_FATAL_FAILURE(startWith());
 	auto * spent = addStack(BattleSide::ATTACKER, CreatureID(CreatureID::decode("core:pikeman")), BattleHex(leftHex), 10);
 	ASSERT_NE(spent, nullptr);
 	spent->defending = true;
-	for(auto command : {HeroCommand::SECOND_WIND, HeroCommand::FEINT, HeroCommand::VANGUARD})
+	for(auto command : {HeroCommand::SECOND_WIND, HeroCommand::FEINT, HeroCommand::STAND_READY})
 	{
 		EXPECT_TRUE(battle()->battleCanBeginHeroCommand(BattleSide::ATTACKER, command));
 	}
@@ -311,18 +383,12 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(selectBasicAuthority());
 		ASSERT_FALSE(newHorizonsDivineMandate::hasCrownAndAltarPerk(attackerSideHero));
 		ASSERT_FALSE(attackerSideHero->getArmyCommand());
-		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 100, ChangeValueMode::ABSOLUTE);
-		ASSERT_EQ(heroCommands::leadershipEfficiencyPercent(*attackerSideHero, 0), 100);
-		const auto & rules = gameState()->getHeroCommandRules();
-		ASSERT_EQ(orderFormation::command(*attackerSideHero), 0);
-		ASSERT_EQ(orderFormation::rating(rules, attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK),
-			attackerSideHero->getPrimSkillLevel(PrimarySkill::DEFENSE), 0), 100);
-		ASSERT_EQ(orderFormation::rating(rules, 100, 100, 123), 100); // No retired Command contribution.
+		attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
+		ASSERT_EQ(heroCommands::efficiencyPercent(*attackerSideHero), 100);
 		startBattle();
 		ASSERT_TRUE(newHorizonsWarfare::usesRules(battle()->getHeroCommandRules()));
-		ASSERT_EQ(battle()->getHeroCommandRules()["commands"]["secondWind"]["effects"]
-			["additionalActivationDamagePercent"]["base"].Integer(), 50);
+		ASSERT_EQ(heroCommands::percentFormula(battle()->getHeroCommandRules(), HeroCommand::SECOND_WIND)["base"].Integer(), 40);
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -383,18 +449,16 @@ protected:
 TEST_F(NewHorizonsSecondWindFormationTest, AcceptedOrderUsesSixtyPercentInActualAttackCalculation)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	EXPECT_EQ(heroCommands::secondWindPercent(*attackerSideHero), 60);
-	EXPECT_EQ(heroCommands::secondWindPercent(*attackerSideHero, 0, false), 60);
-	EXPECT_EQ(heroCommands::secondWindPercent(*attackerSideHero, 0, true), 62);
+	EXPECT_EQ(heroCommands::coefficient(heroCommands::percentFormula(battle()->getHeroCommandRules(),
+		HeroCommand::SECOND_WIND), *attackerSideHero), 60);
 	expectAttackDamage(*battle(), 1000);
 	ASSERT_NO_FATAL_FAILURE(grantSecondWind());
 	const auto order = *battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND);
-	EXPECT_EQ(battle()->battleSecondWindPercent(BattleSide::ATTACKER, order, actor->unitId()), 60);
-	EXPECT_EQ(battle()->battleSecondWindPercent(BattleSide::ATTACKER, order, actor->unitId(), true), 60);
+	EXPECT_EQ(battle()->battleHeroCommandPercent(attackerSideHero, order, actor->unitId()), 60);
 	expectAttackDamage(*battle(), 600);
 }
 
-TEST_F(NewHorizonsSecondWindFormationTest, CapturedCrownAddsOnlyTwoPointsInCallbackAndAttackConsumer)
+TEST_F(NewHorizonsSecondWindFormationTest, CapturedCrownScalesOnlyTheAttributePart)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(grantSecondWind());
@@ -402,17 +466,14 @@ TEST_F(NewHorizonsSecondWindFormationTest, CapturedCrownAddsOnlyTwoPointsInCallb
 	auto captured = liveOrder;
 	captured.crownAndAltarRecipientUnitIds = {actor->unitId()};
 	SecondWindOrderSnapshot snapshot(std::make_shared<CPlayerBattleCallback>(battle(), PlayerColor(0)), captured);
-	EXPECT_EQ(snapshot.battleSecondWindPercent(BattleSide::ATTACKER, captured, actor->unitId(), false), 60);
-	EXPECT_EQ(snapshot.battleSecondWindPercent(BattleSide::ATTACKER, captured, actor->unitId(), true), 62);
-	EXPECT_EQ(snapshot.battleSecondWindPercent(BattleSide::ATTACKER, captured, window->unitId(), true), 60);
-	EXPECT_EQ(newHorizonsDivineMandate::crownSecondWindPercent(*attackerSideHero, captured, actor->unitId()), 62);
-	EXPECT_EQ(newHorizonsDivineMandate::crownSecondWindPercent(*attackerSideHero, captured, window->unitId()), 60);
-	expectAttackDamage(snapshot, 620); // 50 fixed + 12 derived, never 60 * 1.2 = 72.
+	EXPECT_EQ(snapshot.battleHeroCommandPercent(attackerSideHero, captured, actor->unitId()), 64);
+	EXPECT_EQ(snapshot.battleHeroCommandPercent(attackerSideHero, captured, window->unitId()), 60);
+	expectAttackDamage(snapshot, 640); // 40 fixed + 24 from the attributes, never 60 * 1.2 = 72.
 	expectAttackDamage(*battle(), 600);
 	EXPECT_EQ(*battle()->getHeroOrderState(BattleSide::ATTACKER, HeroCommand::SECOND_WIND), liveOrder);
 }
 
-TEST_F(NewHorizonsSecondWindFormationTest, CreatureActiveSpellDamageUsesNativeSixtyAndCapturedCrownSixtyTwo)
+TEST_F(NewHorizonsSecondWindFormationTest, CreatureActiveSpellDamageUsesTheSamePercentages)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(grantSecondWind());
@@ -427,7 +488,7 @@ TEST_F(NewHorizonsSecondWindFormationTest, CreatureActiveSpellDamageUsesNativeSi
 	const auto ordinary = arrow.toSpell()->battleMechanics(&ordinaryCast);
 	const auto crown = arrow.toSpell()->battleMechanics(&crownCast);
 	ASSERT_EQ(ordinary->getDirectCreatureActivationDamagePercent(), 60);
-	ASSERT_EQ(crown->getDirectCreatureActivationDamagePercent(), 62);
+	ASSERT_EQ(crown->getDirectCreatureActivationDamagePercent(), 64);
 	const auto full = ordinary->adjustEffectValue(target);
 	ASSERT_GT(full, 0);
 	EXPECT_EQ(crown->adjustEffectValue(target), full);
@@ -436,8 +497,8 @@ TEST_F(NewHorizonsSecondWindFormationTest, CreatureActiveSpellDamageUsesNativeSi
 	const auto effects = spells::effects::Effects::loadJson(effect, "core", "magicArrow");
 	const battle::Target aim{spells::Destination(target)};
 	EXPECT_EQ(-effects.at("damage")->getHealthChange(ordinary.get(), aim).hpDelta, full * 60 / 100);
-	EXPECT_EQ(-effects.at("damage")->getHealthChange(crown.get(), aim).hpDelta, full * 62 / 100);
-	EXPECT_GT(full * 62 / 100, full * 60 / 100);
+	EXPECT_EQ(-effects.at("damage")->getHealthChange(crown.get(), aim).hpDelta, full * 64 / 100);
+	EXPECT_GT(full * 64 / 100, full * 60 / 100);
 }
 
 TEST_F(NewHorizonsSecondWindFormationTest, CurrentFormatCopiedCrownEligibilitySurvivesSourceAndLiveOrderCompletion)
@@ -465,8 +526,8 @@ TEST_F(NewHorizonsSecondWindFormationTest, CurrentFormatCopiedCrownEligibilitySu
 	ASSERT_TRUE(frozen);
 	EXPECT_TRUE(frozen->secondWindActive);
 	EXPECT_EQ(frozen->crownAndAltarRecipientUnitIds, std::vector<uint32_t>{actor->unitId()});
-	EXPECT_EQ(snapshot.battleSecondWindPercent(BattleSide::ATTACKER, *frozen, actor->unitId(), true), 62);
-	EXPECT_EQ(snapshot.battleSecondWindPercent(BattleSide::ATTACKER, *frozen, window->unitId(), true), 60);
-	expectAttackDamage(snapshot, 620);
+	EXPECT_EQ(snapshot.battleHeroCommandPercent(attackerSideHero, *frozen, actor->unitId()), 64);
+	EXPECT_EQ(snapshot.battleHeroCommandPercent(attackerSideHero, *frozen, window->unitId()), 60);
+	expectAttackDamage(snapshot, 640);
 	expectAttackDamage(*battle(), 1000);
 }

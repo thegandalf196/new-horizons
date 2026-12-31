@@ -19,6 +19,7 @@
 #include "../../lib/GameSettings.h"
 #include "../../lib/StartInfo.h"
 #include "../../lib/campaign/CampaignState.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/gameState/InfoAboutArmy.h"
@@ -61,6 +62,7 @@
 namespace
 {
 using KnowledgeArtifact = std::pair<ArtifactID, ArtifactPosition>;
+constexpr int KNOWLEDGE_OF_ONE_ITEM = 25;
 
 constexpr auto WISDOM_SKILL_ID = "new-horizons:wisdom";
 constexpr auto MYSTICISM_PERK_ID = "new-horizons:wisdom.mysticism";
@@ -68,20 +70,22 @@ constexpr auto INTELLIGENCE_PERK_ID = "new-horizons:wisdom.intelligence";
 constexpr auto SPELL_SCHOLAR_PERK_ID = "new-horizons:wisdom.spellScholar";
 constexpr auto SAGE_PERK_ID = "new-horizons:wisdom.sage";
 
+/// Items without Knowledge of their own: the fixture gives each of them KNOWLEDGE_OF_ONE_ITEM, so
+/// that these tests do not depend on what an item of the game does.
 const std::array<KnowledgeArtifact, 4> & knowledgeArtifacts()
 {
 	// Identifier decoding requires the initialized game library, not static
 	// initialization before the test environment has loaded its content.
 	static const std::array<KnowledgeArtifact, 4> artifacts = {{
-		{ArtifactID(ArtifactID::decode("core:thunderHelmet")), ArtifactPosition::HEAD},
-		{ArtifactID(ArtifactID::decode("core:swordOfJudgement")), ArtifactPosition::RIGHT_HAND},
-		{ArtifactID(ArtifactID::decode("core:necklaceOfDragonteeth")), ArtifactPosition::NECK},
-		{ArtifactID(ArtifactID::decode("core:dragonWingTabard")), ArtifactPosition::SHOULDERS}
+		{ArtifactID(ArtifactID::decode("core:admiralsHat")), ArtifactPosition::HEAD},
+		{ArtifactID(ArtifactID::decode("core:centaurAxe")), ArtifactPosition::RIGHT_HAND},
+		{ArtifactID(ArtifactID::decode("core:pendantOfDispassion")), ArtifactPosition::NECK},
+		{ArtifactID(ArtifactID::decode("core:recantersCloak")), ArtifactPosition::SHOULDERS}
 	}};
 	return artifacts;
 }
 
-// Both declared world codecs retain V3 Orders and predate The Chosen,
+// Both declared world codecs predate The Chosen,
 // revised Sorcery and Fly day-end. Reuse their existing authored captures.
 void captureHistoricalWorldRules(CMap & map)
 {
@@ -89,10 +93,6 @@ void captureHistoricalWorldRules(CMap & map)
 	magic["adventureSpells"]["core:fly"].Struct().erase("requireLegalDayEnd");
 	magic.setOverrideFlag(true);
 	map.overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
-	const JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV3"));
-	const auto orders = combat["combat"]["heroCommands"];
-	heroCommands::validateRules(orders);
-	map.overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, orders);
 }
 
 class SpellPointCapacityTest : public BattleTestFixture
@@ -104,6 +104,7 @@ protected:
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires the New Horizons content module for its saved spell-point rules";
 
+		grantKnowledgeToItems();
 		startGame(startsWithFortifiedTown());
 		ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
 	}
@@ -113,10 +114,18 @@ protected:
 		BattleTestFixture::mapLoaded(loaded);
 
 		JsonNode magicRules(JsonPath::builtin("config/newHorizonsMagic"));
+		magicRules["spellPoints"]["manaPerKnowledge"].Integer() = manaPerKnowledge();
 		newHorizonsMagic::validateRules(magicRules);
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS,
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
+	}
+
+	/// One Mana for a point of Knowledge lets the capacity cases show every rounding step of the
+	/// percentages; the cases of daily recovery use the numbers of the game.
+	virtual int manaPerKnowledge() const
+	{
+		return 1;
 	}
 
 	virtual bool startsWithFortifiedTown() const
@@ -278,6 +287,22 @@ protected:
 		gameState()->apply(change);
 	}
 
+	void grantKnowledgeToItems()
+	{
+		for(const auto & [artifact, slot] : knowledgeArtifacts())
+		{
+			auto * type = const_cast<CArtifact *>(artifact.toArtifact());
+			ASSERT_NE(type, nullptr);
+			const auto granted = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL,
+				BonusSource::ARTIFACT, KNOWLEDGE_OF_ONE_ITEM, BonusSourceID(artifact), BonusSubtypeID(PrimarySkill::KNOWLEDGE));
+			type->addNewBonus(granted);
+			knowledgeOfItems.emplace_back(nullptr, [type, granted](void *) { type->removeBonus(granted); });
+		}
+	}
+
+	/// Takes the Knowledge from the item types again when the test ends.
+	std::vector<std::shared_ptr<void>> knowledgeOfItems;
+
 	void equipKnowledgeSet(CGHeroInstance * hero)
 	{
 		for(const auto & [artifact, slot] : knowledgeArtifacts())
@@ -361,6 +386,18 @@ protected:
 		change.mode = ChangeValueMode::ABSOLUTE;
 		gameState()->apply(change);
 	}
+};
+
+class SpellPointRecoveryTest : public SpellPointCapacityWizardTest
+{
+protected:
+	int manaPerKnowledge() const override { return newHorizonsMagic::SPELL_POINTS_MANA_PER_KNOWLEDGE; }
+};
+
+class TavernSpellPointRecoveryTest : public SpellPointCapacityTest
+{
+protected:
+	int manaPerKnowledge() const override { return newHorizonsMagic::SPELL_POINTS_MANA_PER_KNOWLEDGE; }
 };
 
 class BottomlessMindCapacityTest : public SpellPointCapacityTest
@@ -530,12 +567,12 @@ protected:
 	}
 };
 
-class SpellPointCapacityPlannedMysticismTest : public SpellPointCapacityWizardTest
+class SpellPointCapacityPlannedMysticismTest : public SpellPointRecoveryTest
 {
 protected:
 	void mapLoaded(CMap * loaded) override
 	{
-		SpellPointCapacityWizardTest::mapLoaded(loaded);
+		SpellPointRecoveryTest::mapLoaded(loaded);
 		// A planned perk cannot remain an active starting selection elsewhere in
 		// the initialized hero pool. Change only this fixture's four conflicting
 		// captured starts; Solmyr/Aine, all skills and weighted tables stay current.
@@ -651,7 +688,7 @@ TEST_F(SpellPointCapacityTest, KnowledgeEquipmentRaisesCapacityWithoutRefillAndR
 	grantBuffer(attackerSideHero, 17);
 	expectPools(attackerSideHero, 80, 17, 80);
 
-	// These four real artifacts contribute +100 effective Knowledge in total.
+	// These four artifacts contribute +100 effective Knowledge in total.
 	equipKnowledgeSet(attackerSideHero);
 	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 180);
 	expectPools(attackerSideHero, 80, 17, 180);
@@ -738,7 +775,7 @@ TEST_F(SpellPointCapacityTest, IntelligenceRaisesKnowledgeCapacityByThirtyPercen
 	expectPools(attackerSideHero, 200, 37, 200);
 }
 
-TEST_F(SpellPointCapacityWizardTest, ExpertSageAddsFiftyEffectiveKnowledgeBeforeIntelligenceWithoutRefilling)
+TEST_F(SpellPointCapacityWizardTest, ExpertSageAddsTwoKnowledgeBeforeIntelligenceWithoutRefilling)
 {
 	setKnowledge(attackerSideHero, 100);
 	setNormal(attackerSideHero, 64);
@@ -749,7 +786,7 @@ TEST_F(SpellPointCapacityWizardTest, ExpertSageAddsFiftyEffectiveKnowledgeBefore
 	ASSERT_GE(wisdomId, 0);
 	EXPECT_EQ(attackerSideHero->getSecSkillLevel(SecondarySkill(wisdomId)), MasteryLevel::EXPERT);
 	EXPECT_TRUE(attackerSideHero->hasActivePerk(WISDOM_SKILL_ID, SAGE_PERK_ID));
-	expectPools(attackerSideHero, 64, 17, 195); // floor(1.30 * (100 + Sage50)); capacity does not refill.
+	expectPools(attackerSideHero, 64, 17, 132); // floor(1.30 * (100 + Sage 2)); capacity does not refill.
 }
 
 TEST_F(HighLoreCapacityTest, CapturedPolicyScalesOnlyIntelligenceExtraAtLevelOneTenAndCapWithoutRefill)
@@ -795,8 +832,8 @@ TEST_F(HighLoreCapacityTest, SageKnowledgeParticipatesInHighLoreAndCurrentWorldC
 	gameHandler->levelUpHero(attackerSideHero, wisdom);
 	ASSERT_TRUE(selectWisdomPerkThroughLegalOffer(attackerSideHero, SAGE_PERK_ID));
 	attackerSideHero->level = 10;
-	EXPECT_EQ(attackerSideHero->getHighLoreManaBonus(), 45);
-	expectPools(attackerSideHero, 60, 17, 241); // floor(151*1.30) + HighLore45.
+	EXPECT_EQ(attackerSideHero->getHighLoreManaBonus(), 30);
+	expectPools(attackerSideHero, 60, 17, 163); // floor(103 * 1.30) + High Lore 30.
 	const auto captured = attackerSideHero->getPrimaryGrowthRules();
 	const auto saved = gameState()->saveToMemory();
 	CGameState restored;
@@ -806,8 +843,8 @@ TEST_F(HighLoreCapacityTest, SageKnowledgeParticipatesInHighLoreAndCurrentWorldC
 	ASSERT_NE(hero, nullptr);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), captured);
 	EXPECT_EQ(hero->level, 10);
-	EXPECT_EQ(hero->getHighLoreManaBonus(), 45);
-	expectPools(hero, 60, 17, 241);
+	EXPECT_EQ(hero->getHighLoreManaBonus(), 30);
+	expectPools(hero, 60, 17, 163);
 }
 
 TEST_F(HighLoreAbsentCapacityTest, CurrentCapturedAbsenceKeepsOrdinaryCapacityThroughCurrentWorldSaveLoad)
@@ -861,9 +898,9 @@ TEST_F(SpellPointCapacityWizardTest, LosingExpertWisdomClampsNormalCapacityAndPr
 {
 	setKnowledge(attackerSideHero, 100);
 	ASSERT_TRUE(selectSageThroughLegalExpertOffer(attackerSideHero));
-	setNormal(attackerSideHero, 195);
+	setNormal(attackerSideHero, 132);
 	grantBuffer(attackerSideHero, 23);
-	expectPools(attackerSideHero, 195, 23, 195);
+	expectPools(attackerSideHero, 132, 23, 132);
 
 	setWisdomRank(attackerSideHero, MasteryLevel::ADVANCED);
 
@@ -877,7 +914,7 @@ TEST_F(SpellPointCapacityWizardTest, ExpertSageSelectionSurvivesCurrentSaveLoad)
 	setNormal(attackerSideHero, 48);
 	grantBuffer(attackerSideHero, 12);
 	ASSERT_TRUE(selectSageThroughLegalExpertOffer(attackerSideHero));
-	expectPools(attackerSideHero, 48, 12, 195);
+	expectPools(attackerSideHero, 48, 12, 132);
 
 	const auto saved = gameState()->saveToMemory();
 	CGameState restored;
@@ -886,7 +923,7 @@ TEST_F(SpellPointCapacityWizardTest, ExpertSageSelectionSurvivesCurrentSaveLoad)
 	const auto * restoredHero = restored.getHero(attackerSideHero->id);
 	ASSERT_NE(restoredHero, nullptr);
 	EXPECT_TRUE(restoredHero->hasActivePerk(WISDOM_SKILL_ID, SAGE_PERK_ID));
-	expectPools(restoredHero, 48, 12, 195);
+	expectPools(restoredHero, 48, 12, 132);
 }
 
 TEST_F(SpellPointCapacityPlannedSageTest, SavedPlannedSnapshotCannotOfferOrApplyCapacity)
@@ -936,59 +973,54 @@ TEST_F(SpellPointCapacityPlannedSageTest, SavedPlannedSnapshotCannotOfferOrApply
 	}
 }
 
-TEST_F(SpellPointCapacityWizardTest, WisdomMysticismUsesFiveMinimumTenPercentAndOnlyRestoresNormalMana)
+TEST_F(SpellPointRecoveryTest, MysticismDoublesDailyRecoveryAndOnlyRestoresNormalMana)
 {
-	setKnowledge(attackerSideHero, 20);
+	setKnowledge(attackerSideHero, 2);
 	setNormal(attackerSideHero, 0);
 	grantBuffer(attackerSideHero, 13);
 	setWisdomRank(attackerSideHero, MasteryLevel::BASIC);
 
 	// The Wisdom rank alone does not grant the perk effect.
 	EXPECT_FALSE(attackerSideHero->hasActivePerk(WISDOM_SKILL_ID, MYSTICISM_PERK_ID));
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 1); // Ordinary daily regeneration remains.
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 2); // One for each point of Knowledge.
 	expectPools(attackerSideHero, 0, 13, 20);
 
 	ASSERT_TRUE(selectMysticismThroughLegalOffer(attackerSideHero));
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 5); // floor(20 / 10) is below the minimum.
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 4);
 	expectPools(attackerSideHero, 0, 13, 20); // Forecasting must not mutate either pool.
 
-	setKnowledge(attackerSideHero, 100);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 10);
-	expectPools(attackerSideHero, 0, 13, 100);
-	setKnowledge(attackerSideHero, 109);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 10); // The 10% term is floored.
-	expectPools(attackerSideHero, 0, 13, 109);
+	setKnowledge(attackerSideHero, 11);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 22);
+	expectPools(attackerSideHero, 0, 13, 110);
 
-	setNormal(attackerSideHero, 106);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 109); // Recovery is capped at Normal capacity.
-	expectPools(attackerSideHero, 106, 13, 109);
+	setNormal(attackerSideHero, 95);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 110); // Recovery is capped at Normal capacity.
+	expectPools(attackerSideHero, 95, 13, 110);
+
+	setKnowledge(attackerSideHero, 0);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 0); // Twice nothing is nothing.
 }
 
-TEST_F(SpellPointCapacityWizardTest, MysticismIsARegenerationFloorAndStrongerExistingRegenerationWins)
+TEST_F(SpellPointRecoveryTest, OtherRecoveryAddsToMysticism)
 {
-	setKnowledge(attackerSideHero, 100);
+	setKnowledge(attackerSideHero, 10);
 	setNormal(attackerSideHero, 0);
-	ASSERT_EQ(attackerSideHero->manaRegain(), 1);
+	ASSERT_EQ(attackerSideHero->manaRegain(), 10);
 	ASSERT_TRUE(selectMysticismThroughLegalOffer(attackerSideHero));
-
-	auto ordinaryRegeneration = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MANA_REGENERATION, BonusSource::OTHER, 1, BonusSourceID());
-	attackerSideHero->addNewBonus(ordinaryRegeneration);
-	EXPECT_EQ(attackerSideHero->manaRegain(), 10); // Mysticism is a floor over the +1 source.
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 10);
-	attackerSideHero->removeBonus(ordinaryRegeneration);
-
-	auto strongerRegeneration = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-		BonusType::MANA_REGENERATION, BonusSource::OTHER, 25, BonusSourceID());
-	attackerSideHero->addNewBonus(strongerRegeneration);
-	EXPECT_EQ(attackerSideHero->manaRegain(), 26); // Existing +1 and new +25, not another Mysticism grant.
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 26);
-	attackerSideHero->removeBonus(strongerRegeneration);
+	for(const int amount : {1, 25})
+	{
+		auto recovery = std::make_shared<Bonus>(BonusDuration::PERMANENT,
+			BonusType::MANA_REGENERATION, BonusSource::OTHER, amount, BonusSourceID());
+		attackerSideHero->addNewBonus(recovery);
+		EXPECT_EQ(attackerSideHero->manaRegain(), 20 + amount); // Mysticism does not double it.
+		EXPECT_EQ(attackerSideHero->getManaNewTurn(), 20 + amount);
+		attackerSideHero->removeBonus(recovery);
+	}
 }
 
-TEST_F(SpellPointCapacityWizardTest, BasicWisdomCanSelectMysticismLegallyAndSelectionSurvivesSaveLoad)
+TEST_F(SpellPointRecoveryTest, BasicWisdomCanSelectMysticismLegallyAndSelectionSurvivesSaveLoad)
 {
-	setKnowledge(attackerSideHero, 40);
+	setKnowledge(attackerSideHero, 4);
 	setNormal(attackerSideHero, 0);
 	grantBuffer(attackerSideHero, 7);
 	ASSERT_TRUE(selectMysticismThroughLegalOffer(attackerSideHero));
@@ -1002,18 +1034,18 @@ TEST_F(SpellPointCapacityWizardTest, BasicWisdomCanSelectMysticismLegallyAndSele
 	const auto * restoredHero = restored.getHero(attackerSideHero->id);
 	ASSERT_NE(restoredHero, nullptr);
 	EXPECT_TRUE(restoredHero->hasActivePerk(WISDOM_SKILL_ID, MYSTICISM_PERK_ID));
-	EXPECT_EQ(restoredHero->getManaNewTurn(), 5);
+	EXPECT_EQ(restoredHero->getManaNewTurn(), 8);
 	EXPECT_EQ(restoredHero->getNormalSpellPoints(), 0);
 	EXPECT_EQ(restoredHero->getBufferSpellPoints(), 7);
 
 	setWisdomRank(attackerSideHero, 0);
 	EXPECT_FALSE(attackerSideHero->hasActivePerk(WISDOM_SKILL_ID, MYSTICISM_PERK_ID));
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 1);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(), 4);
 }
 
 TEST_F(SpellPointCapacityPlannedMysticismTest, SavedPlannedSnapshotDoesNotOfferOrApplyDailyRecovery)
 {
-	setKnowledge(attackerSideHero, 20);
+	setKnowledge(attackerSideHero, 2);
 	setNormal(attackerSideHero, 0);
 	grantBuffer(attackerSideHero, 9);
 	setWisdomRank(attackerSideHero, MasteryLevel::BASIC);
@@ -1034,14 +1066,14 @@ TEST_F(SpellPointCapacityPlannedMysticismTest, SavedPlannedSnapshotDoesNotOfferO
 		return candidate.selection.perkId == MYSTICISM_PERK_ID;
 	}));
 	EXPECT_FALSE(restoredHero->hasActivePerk(WISDOM_SKILL_ID, MYSTICISM_PERK_ID));
-	EXPECT_EQ(restoredHero->getManaNewTurn(), 1);
+	EXPECT_EQ(restoredHero->getManaNewTurn(), 2);
 	EXPECT_EQ(restoredHero->getNormalSpellPoints(), 0);
 	EXPECT_EQ(restoredHero->getBufferSpellPoints(), 9);
 }
 
-TEST_F(SpellPointCapacityWizardTest, NewTurnPacketAppliesDailyMysticismRecoveryToNormalPoolOnly)
+TEST_F(SpellPointRecoveryTest, NewTurnPacketAppliesDailyMysticismRecoveryToNormalPoolOnly)
 {
-	setKnowledge(attackerSideHero, 100);
+	setKnowledge(attackerSideHero, 10);
 	setNormal(attackerSideHero, 40);
 	grantBuffer(attackerSideHero, 11);
 	ASSERT_TRUE(selectMysticismThroughLegalOffer(attackerSideHero));
@@ -1059,24 +1091,24 @@ TEST_F(SpellPointCapacityWizardTest, NewTurnPacketAppliesDailyMysticismRecoveryT
 		});
 	ASSERT_NE(mana, dayStartServer.lastNewTurn->heroesMana.end());
 	EXPECT_EQ(mana->operation, SetMana::Operation::SET_NORMAL);
-	EXPECT_EQ(mana->amount, 50);
-	expectPools(attackerSideHero, 50, 11, 100);
+	EXPECT_EQ(mana->amount, 60);
+	expectPools(attackerSideHero, 60, 11, 100);
 }
 
-TEST_F(SpellPointCapacityWizardTest, CurrentNewTurnUsesMysticismOrStrongerRegenWithoutMovementMeditation)
+TEST_F(SpellPointRecoveryTest, CurrentNewTurnAddsMysticismAndOtherRegenWithoutMovementMeditation)
 {
-	setKnowledge(attackerSideHero, 100);
+	setKnowledge(attackerSideHero, 10);
 	setNormal(attackerSideHero, 0);
 	grantBuffer(attackerSideHero, 11);
 	ASSERT_TRUE(advanceWisdomAndSelectPerkThroughLegalOffers(attackerSideHero,
 		MYSTICISM_PERK_ID, SPELL_SCHOLAR_PERK_ID));
-	ASSERT_EQ(attackerSideHero->manaRegain(), 10);
+	ASSERT_EQ(attackerSideHero->manaRegain(), 20);
 
 	const int movementLimit = attackerSideHero->movementPointsLimit();
 	ASSERT_GT(movementLimit, 0);
 	const int atLeastQuarterMovement = (movementLimit + 3) / 4;
 	setMovement(attackerSideHero, atLeastQuarterMovement);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 10); // Movement cannot add a retired Meditation bonus.
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 20); // Movement cannot add a retired Meditation bonus.
 
 	NewTurnRecordingGameServer dayStartServer;
 	dayStartServer.gameState = gameState();
@@ -1094,27 +1126,27 @@ TEST_F(SpellPointCapacityWizardTest, CurrentNewTurnUsesMysticismOrStrongerRegenW
 	};
 	const auto firstDayMana = findMana(*dayStartServer.lastNewTurn);
 	ASSERT_NE(firstDayMana, dayStartServer.lastNewTurn->heroesMana.end());
-	EXPECT_EQ(firstDayMana->amount, 10); // Mysticism applies on the first day.
+	EXPECT_EQ(firstDayMana->amount, 20); // Mysticism applies on the first day.
 	EXPECT_EQ(firstDayMana->operation, SetMana::Operation::SET_NORMAL);
 
 	setNormal(attackerSideHero, 0);
 	setMovement(attackerSideHero, atLeastQuarterMovement);
-	auto strongerRegeneration = std::make_shared<Bonus>(BonusDuration::PERMANENT,
+	auto otherRegeneration = std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::MANA_REGENERATION, BonusSource::OTHER, 25, BonusSourceID());
-	attackerSideHero->addNewBonus(strongerRegeneration);
-	ASSERT_EQ(attackerSideHero->manaRegain(), 26);
+	attackerSideHero->addNewBonus(otherRegeneration);
+	ASSERT_EQ(attackerSideHero->manaRegain(), 45);
 	dayStartHandler.onNewTurn();
 	ASSERT_TRUE(dayStartServer.lastNewTurn.has_value());
 	ASSERT_EQ(dayStartServer.lastNewTurn->day, 2u);
 	const auto secondDayMana = findMana(*dayStartServer.lastNewTurn);
 	ASSERT_NE(secondDayMana, dayStartServer.lastNewTurn->heroesMana.end());
-	EXPECT_EQ(secondDayMana->amount, 26); // The stronger existing source wins; no extra Movement recovery.
+	EXPECT_EQ(secondDayMana->amount, 45); // Both sources add; no extra Movement recovery.
 	EXPECT_EQ(secondDayMana->operation, SetMana::Operation::SET_NORMAL);
-	expectPools(attackerSideHero, 26, 11, 100);
+	expectPools(attackerSideHero, 45, 11, 100);
 	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), attackerSideHero->movementPointsLimit());
 }
 
-TEST_F(SpellPointCapacityTest, TavernPoolRecoversCurrentMysticismAndExpiresMovementWithoutExtraMana)
+TEST_F(TavernSpellPointRecoveryTest, TavernPoolRecoversCurrentMysticismAndExpiresMovementWithoutExtraMana)
 {
 	const int wisdomId = SecondarySkill::decode(WISDOM_SKILL_ID);
 	ASSERT_GE(wisdomId, 0);
@@ -1139,7 +1171,7 @@ TEST_F(SpellPointCapacityTest, TavernPoolRecoversCurrentMysticismAndExpiresMovem
 	ASSERT_TRUE(selectWisdomPerkFromPoolOffer(pooledHero, MYSTICISM_PERK_ID));
 	pooledHero->setSecSkillLevel(wisdom, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(selectWisdomPerkFromPoolOffer(pooledHero, SPELL_SCHOLAR_PERK_ID));
-	pooledHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	pooledHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	pooledHero->initializeSpellPoints(0, 17);
 	ASSERT_EQ(pooledHero->manaLimit(), 100);
 
@@ -1165,18 +1197,18 @@ TEST_F(SpellPointCapacityTest, TavernPoolRecoversCurrentMysticismAndExpiresMovem
 	gameState()->heroesPool->setHeroForPlayer(PlayerColor(0), TavernHeroSlot::RANDOM,
 		pooledWisdomHero, noArmy, TavernSlotRole::SINGLE_UNIT, false);
 	gameState()->heroesPool->onNewDay(true);
-	EXPECT_EQ(pooledHero->getNormalSpellPoints(), 10); // Current Mysticism recovery is independent of Movement.
+	EXPECT_EQ(pooledHero->getNormalSpellPoints(), 20); // Current Mysticism recovery is independent of Movement.
 	EXPECT_EQ(pooledHero->getBufferSpellPoints(), 17);
 	EXPECT_EQ(pooledHero->movementPointsLimit(), unmodifiedMovementLimit);
 	EXPECT_EQ(pooledHero->movementPointsRemaining(), unmodifiedMovementLimit);
 
-	// With no remaining Movement, current Mysticism still restores ten Normal.
+	// With no remaining Movement, current Mysticism still restores twenty Normal.
 	// Buffer and the refreshed Movement limit retain their separate lifecycles.
 	pooledHero->setNormalSpellPoints(0);
 	addExpiringMovementPenalty();
 	pooledHero->setMovementPoints(0);
 	gameState()->heroesPool->onNewDay(true);
-	EXPECT_EQ(pooledHero->getNormalSpellPoints(), 10);
+	EXPECT_EQ(pooledHero->getNormalSpellPoints(), 20);
 	EXPECT_EQ(pooledHero->getBufferSpellPoints(), 17);
 	EXPECT_EQ(pooledHero->movementPointsLimit(), unmodifiedMovementLimit);
 	EXPECT_EQ(pooledHero->movementPointsRemaining(), unmodifiedMovementLimit);
@@ -1592,28 +1624,28 @@ TEST_F(BottomlessMindCapacityTest, ActualAndraAddsFlatLevelCapacityWithoutRefill
 	{
 		SCOPED_TRACE(level);
 		attackerSideHero->level = level;
-		EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 2 * level);
-		expectPools(attackerSideHero, 10, 17, 130 + 2 * level);
+		EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), level);
+		expectPools(attackerSideHero, 10, 17, 130 + level);
 	}
 	EXPECT_EQ(rngBytes(), beforeQueries);
 	ASSERT_EQ(defenderSideHero->getHeroType()->getJsonKey(), "core:ayden");
 	ASSERT_TRUE(defenderSideHero->hasActivePerk(WISDOM_SKILL_ID, INTELLIGENCE_PERK_ID));
 	EXPECT_EQ(defenderSideHero->getBottomlessMindManaBonus(), 0);
 	// This follows the existing capacity contract, not multiplicative artifact
-	// mana scaling: the flat specialty remains +40 at L20.
+	// mana scaling: the flat specialty remains +20 at L20.
 	Bonus artifact;
 	artifact.type = BonusType::MANA_PER_KNOWLEDGE_PERCENTAGE;
 	artifact.source = BonusSource::ARTIFACT;
 	artifact.val = 100;
 	GiveBonus grant(GiveBonus::ETarget::OBJECT, attackerSideHero->id, artifact);
 	gameHandler->sendAndApply(grant);
-	expectPools(attackerSideHero, 10, 17, 170);
-	setNormal(attackerSideHero, 170);
+	expectPools(attackerSideHero, 10, 17, 150);
+	setNormal(attackerSideHero, 150);
 	setWisdomActive(false);
 	EXPECT_EQ(attackerSideHero->getBottomlessMindManaBonus(), 0);
 	expectPools(attackerSideHero, 100, 17, 100);
 	setWisdomActive(true);
-	expectPools(attackerSideHero, 100, 17, 170); // reactivation does not refill.
+	expectPools(attackerSideHero, 100, 17, 150); // reactivation does not refill.
 }
 
 TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBottomlessMindRemainsFlat)
@@ -1627,7 +1659,7 @@ TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBotto
 	setKnowledge(attackerSideHero, 100);
 	setNormal(attackerSideHero, 10);
 	grantBuffer(attackerSideHero, 17);
-	expectPools(attackerSideHero, 10, 17, 235); // floor((100 + Sage50)*1.30) + flat40.
+	expectPools(attackerSideHero, 10, 17, 152); // floor((100 + Sage 2) * 1.30) + flat 20.
 	const auto policy = attackerSideHero->getPrimaryGrowthRules();
 	const auto bytes = gameState()->saveToMemory();
 	CGameState restored;
@@ -1636,6 +1668,6 @@ TEST_F(BottomlessMindCapacityTest, SageKnowledgeScalesWithIntelligenceWhileBotto
 	const auto * hero = restored.getHero(attackerSideHero->id);
 	ASSERT_NE(hero, nullptr);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), policy);
-	EXPECT_EQ(hero->getBottomlessMindManaBonus(), 40);
-	expectPools(hero, 10, 17, 235);
+	EXPECT_EQ(hero->getBottomlessMindManaBonus(), 20);
+	expectPools(hero, 10, 17, 152);
 }

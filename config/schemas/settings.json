@@ -33,6 +33,9 @@
 				"lastSettingsTab",
 				"lastCampaign",
 				"lastDifficulty",
+				"lastComputerPlay",
+				"lastStartingResources",
+				"lastComputerStartingResources",
 				"saveFrequency",
 				"notifications",
 				"extraDump",
@@ -113,7 +116,23 @@
 				},
 				"lastDifficulty" : {
 					"type" : "number",
-					"default" : 1
+					"default" : 1,
+					"description" : "The single difficulty of earlier versions. Read for the starting resources until lastStartingResources is set; no longer written."
+				},
+				"lastComputerPlay" : {
+					"type" : "number",
+					"default" : 4,
+					"description" : "Chess piece of the last new game, 0 (pawn) to 4 (king)."
+				},
+				"lastStartingResources" : {
+					"type" : "number",
+					"default" : -1,
+					"description" : "Starting resources of the last new game, 0 (lavish) to 4 (none). -1: those of lastDifficulty."
+				},
+				"lastComputerStartingResources" : {
+					"type" : "number",
+					"default" : 3,
+					"description" : "Starting resources of the computer players in the last new game, 0 (lavish) to 4 (none)."
 				},
 				"saveFrequency" : {
 					"type" : "number",
@@ -423,7 +442,7 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
-			"required" : [ "heroMoveTime", "enemyMoveTime", "scrollSpeedPixels", "heroReminder", "stewardReminder", "showTownJurisdiction", "quickCombat", "askBeforeNeutralFight", "objectAnimation", "terrainAnimation", "forceQuickCombat", "borderScroll", "leftButtonDrag", "rightButtonDrag", "smoothDragging", "backgroundDimLevel", "hideBackground", "backgroundDimSmallWindows", "tileZoom", "minimapShowHeroes", "showMovePath", "replayShowBattles" ],
+			"required" : [ "heroMoveTime", "enemyMoveTime", "scrollSpeedPixels", "heroReminder", "stewardReminder", "showTownJurisdiction", "quickCombat", "askBeforeNeutralFight", "objectAnimation", "terrainAnimation", "forceQuickCombat", "borderScroll", "leftButtonDrag", "rightButtonDrag", "smoothDragging", "backgroundDimLevel", "hideBackground", "backgroundDimSmallWindows", "tileZoom", "minimapShowHeroes", "showMovePath", "replayShowBattles", "optionsScrollPos" ],
 			"properties" : {
 				"heroMoveTime" : {
 					"type" : "number",
@@ -507,6 +526,11 @@
 				"tileZoom" : {
 					"type" : "number",
 					"default" : 32
+				},
+				"optionsScrollPos" : {
+					"description" : "Where the list of the adventure options menu was left.",
+					"type" : "number",
+					"default" : 0
 				},
 				"showMovePath" : {
 					"type" : "boolean",
@@ -888,10 +912,21 @@
 			"type" : "object",
 			"additionalProperties" : false,
 			"default" : {},
-			"required" : [ "lobbyDefaults" ],
+			"required" : [ "lobbyDefaults", "sightWatchStage", "sightWatchCheck" ],
 			"properties" : {
+				"sightWatchStage" : {
+					"description" : "Developer switch for matches without Fog of War. 0 is off, 1 counts which explored tiles are seen now, 2 plays them with the whole rule.",
+					"type" : "number",
+					"enum" : [ 0, 1, 2 ],
+					"default" : 0
+				},
+				"sightWatchCheck" : {
+					"description" : "Developer check for the fog of war prototype: count again from nothing at each turn start, compare what is remembered of objects with a full memory, and report every difference. Slow.",
+					"type" : "boolean",
+					"default" : false
+				},
 				"lobbyDefaults" : {
-					"description" : "The player's default for the NH Options tab of a new game, kept while 'Use as default' is checked. The client validates each value and falls back to the built-in default for that option alone.",
+					"description" : "The player's default for the Options window of a new game, kept while 'Use as default' is checked. The client validates each value and falls back to the built-in default for that option alone.",
 					"type" : "object",
 					"additionalProperties" : false,
 					"default" : {},
@@ -929,6 +964,48 @@
 						"caravans" : {
 							"type" : "boolean",
 							"default" : true
+						},
+						"fogOfWar" : {
+							"description" : "Absent in defaults stored before the option existed: the client then uses the built-in default.",
+							"type" : "boolean"
+						},
+						"extraOptions" : {
+							"description" : "Extra Options, kept apart for games alone and with other people. What is absent uses the built-in default.",
+							"type" : "object",
+							"additionalProperties" : false,
+							"properties" : {
+								"singlePlayer" : {
+									"type" : "object",
+									"additionalProperties" : false,
+									"properties" : {
+										"cheatsAllowed" : { "type" : "boolean" },
+										"unlimitedReplay" : { "type" : "boolean" },
+										"recordGame" : { "type" : "boolean" }
+									}
+								},
+								"multiPlayer" : {
+									"type" : "object",
+									"additionalProperties" : false,
+									"properties" : {
+										"cheatsAllowed" : { "type" : "boolean" },
+										"unlimitedReplay" : { "type" : "boolean" },
+										"recordGame" : { "type" : "boolean" }
+									}
+								}
+							}
+						},
+						"turnTimers" : {
+							"description" : "Turn timers in milliseconds. What is absent is off.",
+							"type" : "object",
+							"additionalProperties" : false,
+							"properties" : {
+								"base" : { "type" : "number" },
+								"turn" : { "type" : "number" },
+								"battle" : { "type" : "number" },
+								"unit" : { "type" : "number" },
+								"accumulatingTurn" : { "type" : "boolean" },
+								"accumulatingUnit" : { "type" : "boolean" }
+							}
 						}
 					}
 				}

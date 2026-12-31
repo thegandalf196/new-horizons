@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "SummonHelpers.h"
 #include "StructureCommon.h"
+#include "../../../battle/KnownObstacles.h"
 #include "../../NewHorizonsPlacementPower.h"
 #include <cmath>
 
@@ -32,7 +33,7 @@ class TransfigureMatter final : public SummonEffect
 	{
 		const auto & battle = *mechanics->battle();
 		if(!hex.isAvailable() || battle.battleGetUnitByPos(hex, true)) return false;
-		for(const auto & other : battle.battleGetAllObstacles())
+		for(const auto & other : knownObstacles::all(battle, mechanics->getCasterSide()))
 		{
 			if(other->obstacleType == CObstacleInstance::MOAT)
 			{ if(other->pos == hex) return false; }
@@ -56,7 +57,7 @@ class TransfigureMatter final : public SummonEffect
 	}
 	int64_t pool(const Mechanics * mechanics, const CObstacleInstance & obstacle) const
 	{
-		return mechanics->adjustMetamagicMagnitude(newHorizonsMagic::transfigureHitPoints(mechanics->getEffectPower(),
+		return mechanics->adjustMetamagicMagnitude(newHorizonsMagic::transfigureHitPoints(parameters, mechanics->getEffectPower(),
 			mechanics->getSpellPowerCoefficientBasisPoints(), mechanics->getEmpowerSpellBonusPercent(), static_cast<int32_t>(obstacle.getAffectedTiles().size()),
 			summon::perk(mechanics, "new-horizons:sorceryMagic", "new-horizons:sorceryMagic.matterShaper")), nullptr);
 	}
@@ -68,9 +69,29 @@ class TransfigureMatter final : public SummonEffect
 	}
 	int64_t count(const Mechanics * mechanics, int64_t health) const
 	{ return static_cast<int64_t>(std::ceil(static_cast<double>(health) / maximum(mechanics))); }
+	static bool temporary(const battle::Unit & unit)
+	{
+		const auto * state = dynamic_cast<const battle::CUnitState *>(&unit);
+		return state ? state->summoned : unit.isSummoned();
+	}
+	/// Whether Golems of an earlier cast still stand. Copies of a stack, and Diamond Golems of the army itself or arriving through
+	/// a Gate, are not such Golems.
+	bool golemsStand(const Mechanics * mechanics) const
+	{
+		return !mechanics->battle()->battleGetUnitsIf([&](const battle::Unit * unit)
+		{
+			return unit->alive() && unit->unitSide() == mechanics->getCasterSide() && !unit->isClone()
+				&& unit->getPhantomInitialIntegrity() <= 0 && unit->creatureId() == type()->getId() && temporary(*unit);
+		}).empty();
+	}
 public:
 	bool applicableGeneral(Problem & problem, const Mechanics * mechanics) const override
 	{
+		if(parameters["exclusive"].Bool() && golemsStand(mechanics))
+		{
+			problem.add(MetaString::createFromTextID("new-horizons.transfigureMatter.golemsStand"));
+			return false;
+		}
 		for(const auto & obstacle : obstacles(mechanics, {}, true)) if(placement(mechanics, *obstacle).isValid()) return true;
 		return status::reject(mechanics, &problem);
 	}
@@ -99,7 +120,8 @@ public:
 		const auto candidates = obstacles(mechanics, target, false);
 		if(candidates.empty()) return {};
 		const auto health = pool(mechanics, *candidates.front());
-		return summon::value(health, count(mechanics, health), type());
+		const auto amount = count(mechanics, health);
+		return summon::value(summon::raisedHealth(mechanics, health, amount, maximum(mechanics)), amount, type());
 	}
 	void apply(ServerCallback * server, const Mechanics * mechanics, const Target & target) const override
 	{
@@ -116,9 +138,12 @@ public:
 		if(const auto * unit = nativeEvents::addUnit(context, info))
 		{
 			auto excess = unit->getAvailableHealth() - health;
-			if(excess <= 0) return;
-			auto copy = unit->acquireState(); copy->damage(excess);
-			nativeEvents::changeUnit(context, *copy);
+			if(excess > 0)
+			{
+				auto copy = unit->acquireState(); copy->damage(excess);
+				nativeEvents::changeUnit(context, *copy);
+			}
+			summon::raiseHealth(context, mechanics, *unit);
 		}
 	}
 };

@@ -183,8 +183,8 @@ protected:
 	{
 		startGame();
 		attackerSideHero->setSecSkillLevel(natureMagic(), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(poisonSpell());
@@ -284,6 +284,7 @@ protected:
 
 TEST_F(NewHorizonsVenomancerTest, ActiveBasicOfferSnapshotsTheWholeBaseBonusAndEscalatesForThreeActivations)
 {
+	spellBonusesMultiply = true;
 	prepare(true);
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(natureMagicSkillKey),
 		std::string(venomancerPerkKey)));
@@ -332,6 +333,7 @@ TEST_F(NewHorizonsVenomancerTest, UnselectedPerkLeavesThePhysicalPoisonBaseUncha
 
 TEST_F(NewHorizonsVenomancerTest, SavedSchoolSpellcraftAndEmpowerScaleSpellPowerBeforeVenomancerScalesTheWholeBase)
 {
+	spellBonusesMultiply = true;
 	useEmpoweredPoison = true;
 	prepare(true, true);
 	ASSERT_EQ(newHorizonsMagic::spellPowerCoefficientBasisPoints(

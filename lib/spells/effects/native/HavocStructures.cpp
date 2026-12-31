@@ -5,6 +5,7 @@
 #include "StructureCommon.h"
 #include "../../ISpellMechanics.h"
 #include "../../CSpell.h"
+#include "../../../battle/KnownObstacles.h"
 #include "../../../GameLibrary.h"
 #include "../../../scripting/ScriptTypeDescription.h"
 #include "../../../texts/MetaString.h"
@@ -21,13 +22,14 @@ BattleHexArray affectedHexes(const Target & target)
 	return result;
 }
 
-std::pair<structure::Obstacles, std::vector<EWallPart>> structuralTargets(const Mechanics & mechanics, const Target & target, bool all)
+/// `onlySeen`: what makes the cast legal for the caster. Otherwise everything the blast destroys, concealed traps included.
+std::pair<structure::Obstacles, std::vector<EWallPart>> structuralTargets(const Mechanics & mechanics, const Target & target, bool all, bool onlySeen)
 {
 	const auto affected = affectedHexes(target);
 	std::pair<structure::Obstacles, std::vector<EWallPart>> result;
 	const auto & battle = *mechanics.battle();
 	const bool magical = mechanics.destroysNewHorizonsHavocMagicalObstacles();
-	for(const auto & obstacle : battle.battleGetAllObstacles())
+	for(const auto & obstacle : onlySeen ? knownObstacles::all(battle, mechanics.getCasterSide()) : battle.battleGetAllObstacles())
 	{
 		bool ordinary = obstacle->obstacleType == CObstacleInstance::USUAL;
 		if(magical && obstacle->obstacleType == CObstacleInstance::SPELL_CREATED)
@@ -55,7 +57,7 @@ public:
 	{
 		if(mechanics->usesNewHorizonsHavocStructures())
 		{
-			const auto [obstacles, sections] = structuralTargets(*mechanics, {}, true);
+			const auto [obstacles, sections] = structuralTargets(*mechanics, {}, true, true);
 			if(!obstacles.empty() || !sections.empty()) return true;
 		}
 		return Damage::applicableGeneral(problem, mechanics);
@@ -64,7 +66,7 @@ public:
 	{
 		if(!mechanics->usesNewHorizonsHavocStructures()) return Damage::applicableTarget(problem, mechanics, target);
 		if(Damage::applicableTarget(problem, mechanics, target)) return true;
-		const auto [obstacles, sections] = structuralTargets(*mechanics, target, mechanics->getSpell()->getJsonKey() == "core:armageddon");
+		const auto [obstacles, sections] = structuralTargets(*mechanics, target, mechanics->getSpell()->getJsonKey() == "core:armageddon", true);
 		return !obstacles.empty() || !sections.empty();
 	}
 	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target & target) const override
@@ -104,7 +106,7 @@ public:
 		Damage::apply(server, mechanics, target);
 		if(!mechanics->usesNewHorizonsHavocStructures()) return;
 		const bool all = mechanics->getSpell()->getJsonKey() == "core:armageddon";
-		const auto [obstacles, sections] = structuralTargets(*mechanics, target, all);
+		const auto [obstacles, sections] = structuralTargets(*mechanics, target, all, false);
 		const nativeEvents::Context context{*server, *mechanics->battle(), nullptr, nullptr, parameters, {}};
 		for(const auto & obstacle : obstacles) structure::removeObstacle(context, obstacle);
 		int damagedSections = 0;

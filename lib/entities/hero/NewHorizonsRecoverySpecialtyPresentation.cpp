@@ -36,29 +36,29 @@ bool resolveRecoverySpecialtyPresentation(const CHero & hero, const JsonNode & d
 		: *kind == RecoverySpecialtyKind::RITUAL_RESERVE
 		? "Improve daily Mysticism recovery as the hero gains levels, recovering extra Mana when below half capacity."
 		: "Improve daily Mysticism recovery as the hero gains levels and restore Mana at the first combat of each day.";
-	result.description = "With Mysticism active, its daily recovery is at least 5 Normal Spell Points or 10% of maximum Normal, whichever is greater. "
-		"That Mysticism amount increases by " + std::to_string(rule->dailyPercentPerLevel)
+	result.description = "Mysticism adds the hero's Knowledge to the Mana recovered each day. "
+		"What it adds increases by " + std::to_string(rule->dailyPercentPerLevel)
 		+ "% per hero level, up to +" + std::to_string(rule->dailyMaximumPercent)
-		+ "%. Fractions round down. Stronger ordinary regeneration wins; Meditation and Mage Guild refill keep their usual rules. ";
+		+ "%. Fractions round down. Items that recover Mana add to it; a Mage Guild refill keeps its usual rules. ";
 	if(*kind == RecoverySpecialtyKind::INFERNAL_WELLSPRING)
 		result.description += "After each victory, including an enemy retreat or surrender, restore "
-			+ std::to_string(rule->victoryPercent) + "% of the enhanced Mysticism amount as Normal Spell Points. Losses and draws do not qualify.";
+			+ std::to_string(rule->victoryPercent) + "% of that raised amount as Normal Spell Points. Losses and draws do not qualify.";
 	else if(*kind == RecoverySpecialtyKind::RITUAL_RESERVE)
 		result.description += "At the completed global-day boundary, immediately before recovery, Normal below half its current maximum adds "
 			+ std::to_string(rule->lowNormalPercent)
-			+ "% of the original Mysticism amount before comparison with stronger regeneration. Equality does not qualify; the initial day has no extra low-Normal bonus.";
+			+ "% of what Mysticism adds. Exactly half does not qualify; the initial day has no extra low-Normal bonus.";
 	else
 		result.description += "The first accepted combat of each absolute game day restores "
 			+ std::to_string(rule->firstCombatPercent)
-			+ "% of the original Mysticism amount. That opportunity is consumed even when full or Mysticism is inactive. Cancel/restart restores the prior opportunity.";
+			+ "% of what Mysticism adds. That opportunity is consumed even when full or Mysticism is inactive. Cancel/restart restores the prior opportunity.";
 	result.description += " Restoration is limited by missing Normal and never grants Buffer or capacity.";
 	if(capturedHero)
 	{
 		if(originalMysticismRecovery(*capturedHero) == 0)
 			result.description += " Mysticism is not currently active.";
 		else
-			result.description += " At current values, the completed-day Mysticism floor is "
-				+ std::to_string(enhancedMysticismRecovery(*capturedHero, true)) + " Normal Spell Points.";
+			result.description += " At current values, Mysticism adds "
+				+ std::to_string(enhancedMysticismRecovery(*capturedHero, true)) + " Mana a day.";
 	}
 	return true;
 }

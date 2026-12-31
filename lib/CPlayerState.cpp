@@ -156,7 +156,17 @@ std::vector<T> PlayerState::getObjectsOfType() const
 
 std::vector<const CGHeroInstance *> PlayerState::getHeroes() const
 {
-	return getObjectsOfType<const CGHeroInstance *>();
+	// A player may own a hundred objects and this is asked for at every step of a hero: look at the kind before the class.
+	std::vector<const CGHeroInstance *> result;
+	for(const ObjectInstanceID & objectID : ownedObjects)
+	{
+		const auto * object = cb->gameState().getObjInstance(objectID);
+		if(!object || (object->ID != MapObjectID::HERO && object->ID != MapObjectID::RANDOM_HERO && object->ID != MapObjectID::PRISON))
+			continue;
+		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object))
+			result.push_back(hero);
+	}
+	return result;
 }
 
 std::vector<const CGTownInstance *> PlayerState::getTowns() const
@@ -179,7 +189,10 @@ std::vector<const CGTownInstance *> PlayerState::getTowns() const
 
 std::vector<CGHeroInstance *> PlayerState::getHeroes()
 {
-	return getObjectsOfType<CGHeroInstance *>();
+	std::vector<CGHeroInstance *> result;
+	for(const auto * hero : std::as_const(*this).getHeroes())
+		result.push_back(const_cast<CGHeroInstance *>(hero));
+	return result;
 }
 
 std::vector<CGTownInstance *> PlayerState::getTowns()
@@ -211,8 +224,8 @@ ResourceSet PlayerState::dailyResourceIncome(const ResourceSet & extraIncome) co
 	if (!isHuman())
 	{
 		// Initialize bonuses for different resources
-		int difficultyIndex = cb->getStartInfo()->difficulty;
-		const std::string & difficultyName = GameConstants::DIFFICULTY_NAMES[difficultyIndex];
+		// The same in every match; a richer or poorer computer is a matter of its handicap.
+		const std::string & difficultyName = difficultyChoices::computerIncomeRow();
 		const JsonNode & weeklyBonusesConfig = cb->getSettings().getValue(EGameSettings::RESOURCES_WEEKLY_BONUSES_AI);
 		const JsonNode & difficultyConfig = weeklyBonusesConfig[difficultyName];
 

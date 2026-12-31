@@ -179,13 +179,6 @@ protected:
 			BattleAction::makeTargetedHeroCommand(side, command, targetId));
 	}
 
-	bool issueProtect(const CStack * protector, const CStack * ward)
-	{
-		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-				protector->unitId(), ward->unitId()));
-	}
-
 	void startGameWithPerk(bool spellbook = false)
 	{
 		startGame();
@@ -239,7 +232,7 @@ TEST_F(NewHorizonsDoubleCommandTest, MasterCommanderPaidOrderCannotCreateAnImmed
 	ASSERT_TRUE(selected);
 	EXPECT_EQ(selected->source, HeroActionAllowanceState::GrantSource::ROUND);
 	EXPECT_EQ(selected->allowance, HeroActionAllowanceState::AllowanceKind::HERO);
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(std::ranges::none_of(battle()->getHeroActionAllowances(BattleSide::ATTACKER).grants,
 		[](const auto & grant)
 		{
@@ -265,7 +258,7 @@ TEST_F(NewHorizonsDoubleCommandTest, CurrentDescriptorKeepsPaidResourcesWithoutR
 	startGameWithPerk();
 	CStack * active = nullptr, * shooter = nullptr, * enemy = nullptr;
 	startCommandBattle(active, shooter, enemy);
-	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	const auto resources = battle()->getCommandResources(BattleSide::ATTACKER);
 	const auto snapshot = battleStartFixture::snapshot(*battle(), gameState().get());
 	ASSERT_NE(snapshot, nullptr);

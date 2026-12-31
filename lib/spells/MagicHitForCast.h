@@ -35,6 +35,11 @@ DLL_LINKAGE std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback 
 DLL_LINKAGE std::optional<MagicHitRecord> magicHitFor(const CBattleInfoCallback & battle, const CSpell & spell,
 	const spells::Mechanics & mechanics, const battle::Unit & target);
 
+/// The same for the spill of overkill onto another stack: the cast with its points, but the stack keeps its
+/// Magic Resistance even if the spell ignores it (CSpell::ignoresMagicResistance).
+DLL_LINKAGE std::optional<MagicHitRecord> magicHitForSpill(const CBattleInfoCallback & battle, const CSpell & spell,
+	const spells::Mechanics & mechanics, const battle::Unit & target);
+
 /// Who left a damage that lands later: a hero's cast exactly when the effect
 /// recorded one as it was created. The record is the node every such effect
 /// keeps from its cast; no other reading of "whose damage" is allowed.

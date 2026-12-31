@@ -73,7 +73,7 @@ protected:
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:neela")));
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")), 3, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 3, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
 		setTestSpellPointTotal(attackerSideHero, 100);
@@ -429,11 +429,11 @@ TEST_F(MetamagicV2, TheRefundIsAQuarterAtTheCapAndNothingAtZero)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(learn("conservedFormula"));
 	bonus(*second, BonusType::MAGIC_RESISTANCE, 50);
-	auto event = cast(SpellID::MAGIC_ARROW);
+	auto event = cast(SpellID::LIGHTNING_BOLT);
 	auto mechanics = event.getSpell()->battleMechanics(&event);
 	ASSERT_EQ(resistanceManaRefund::metBasisPoints(*battle(), *mechanics, *second), 5000);
 	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(second)});
-	ASSERT_GE(cost, 4);
+	ASSERT_GT(cost, 0);
 	const auto mana = attackerSideHero->getManaAvailable();
 	mechanics->cast(&authority, {spells::Destination(second)});
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost + cost / 4);
@@ -622,11 +622,13 @@ TEST_F(MetamagicV2UnderResistanceRules, AResistedSlowWithARetryLandsWithoutADraw
 	EXPECT_CALL(random, nextInt(testing::_, testing::_)).Times(0);
 	const auto mana = attackerSideHero->getManaAvailable();
 	const auto cost = mechanics->getTargetAwareManaCost({spells::Destination(primary)});
+	const auto refund = resistanceManaRefund::refund(*battle(), *mechanics, *primary, cost);
+	EXPECT_EQ(refund, 1) << "the retry leaves little of the 50 points";
 	mechanics->cast(&authority, {spells::Destination(primary)});
 	EXPECT_LT(primary->valOfBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SLOW)))
 		.And(Selector::type()(BonusType::STACKS_INITIATIVE))), 0);
 	EXPECT_EQ(server.casts.size(), 1u);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), cost) << "a cast that lands refunds nothing";
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), cost - refund) << "only the resistance it met pays back";
 	EXPECT_FALSE(mechanics->wouldResist(primary));
 }
 TEST_F(MetamagicV2UnderResistanceRules, TheOverflowSpillIsNotResistedAndDrawsNothing)

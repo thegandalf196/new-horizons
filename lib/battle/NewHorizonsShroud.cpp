@@ -184,13 +184,15 @@ Bonus noEscapeSpeedPenalty()
 	Bonus bonus(BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION, BonusType::STACKS_SPEED,
 		BonusSource::SECONDARY_SKILL, NO_ESCAPE_SPEED_PENALTY, shroudSkillSource());
 	bonus.stacking = std::string(NO_ESCAPE_STACKING_KEY);
-	bonus.description.appendRawString("No Escape: -2 Speed until the next Creature Activation");
+	bonus.description.appendRawString("No Escape: -2 Speed through the next Creature Activation");
 	return bonus;
 }
 
 bool isNoEscapeSpeedPenalty(const Bonus * bonus)
 {
-	return bonus && bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION
+	// The second duration is the one it has during the activation it shortens.
+	return bonus && (bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION
+			|| bonus->duration == BonusDuration::STACK_ACTIVATION)
 		&& bonus->type == BonusType::STACKS_SPEED && bonus->val == NO_ESCAPE_SPEED_PENALTY
 		&& bonus->source == BonusSource::SECONDARY_SKILL && bonus->sid == shroudSkillSource()
 		&& bonus->stacking == NO_ESCAPE_STACKING_KEY;

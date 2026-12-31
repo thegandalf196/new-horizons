@@ -13,6 +13,7 @@
 #include "../../bonuses/IBonusBearer.h"
 #include "../../json/JsonNode.h"
 #include "../../spells/IncomingMagicalDamage.h"
+#include "../../spells/ItemSpellRules.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
 
@@ -26,9 +27,11 @@ int64_t magicHitPenetration(const Rules & rules, const MagicHit & hit)
 		return 0;
 	// Nothing to ask when neither the dealer nor the hit can pierce.
 	const bool dealerPierces = hit.dealer && hit.dealer->mayHaveBonusType(BonusType::RESISTANCE_PENETRATION);
-	if(!dealerPierces && hit.penetrationOfTheHitBasisPoints <= 0)
+	const int64_t ofTheHit = hit.penetrationOfTheHitBasisPoints
+		+ (hit.dealer && hit.origin == MagicOrigin::HERO_SPELL ? itemSpellRules::firstSpellPenetration(*hit.dealer) : 0);
+	if(!dealerPierces && ofTheHit <= 0)
 		return 0;
-	return penetrationBasisPointsOf(dealerPierces ? hit.dealer : nullptr, Kind::MAGIC, rules, hit.penetrationOfTheHitBasisPoints);
+	return penetrationBasisPointsOf(dealerPierces ? hit.dealer : nullptr, Kind::MAGIC, rules, ofTheHit);
 }
 
 std::string magicHitElementName(SpellDamageElement element)
@@ -64,7 +67,7 @@ int64_t magicHitRaw(const MagicHit & hit)
 	int64_t raw = hit.situationalBasisPoints + magicBridgedBasisPoints(*hit.target);
 	if(hit.target->mayHaveBonusType(BonusType::RESISTANCE))
 		raw += rawBasisPointsOf(*hit.target, Kind::MAGIC);
-	return raw;
+	return hit.keptPercent == 100 || raw <= 0 ? raw : raw * hit.keptPercent / 100;
 }
 }
 
@@ -161,6 +164,7 @@ std::optional<Breakdown> forMagicHit(const JsonNode & magicRules, const MagicHit
 			Source replaced;
 			replaced.basisPoints = highest;
 			replaced.label = piercesAnImmunity(hit) && !hit.bypassesResistance ? std::string("Pierced immunity")
+				: hit.keptPercent != 100 && highest != elementProtectionOf(hit) ? std::string("Reduced in this battle")
 				: magicHitElementName(hit.element) + " protection";
 			replaced.situational = true;
 			breakdown.sources.push_back(std::move(replaced));

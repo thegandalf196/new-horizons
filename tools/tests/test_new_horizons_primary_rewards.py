@@ -32,15 +32,15 @@ class PrimaryRewardDefaultsTest(unittest.TestCase):
 
     def test_exact_stat_site_rewards_and_registered_generated_outputs(self):
         expected = {
-            'arena': [{'attack': 10}, {'defence': 10}],
-            'marlettoTower': [{'defence': 5}],
-            'gardenOfRevelation': [{'knowledge': 5}],
+            'arena': [{'attack': 2}, {'defence': 2}],
+            'marlettoTower': [{'defence': 1}],
+            'gardenOfRevelation': [{'knowledge': 1}],
             'libraryOfEnlightenment': [dict.fromkeys(
-                ('attack', 'defence', 'spellpower', 'knowledge'), 10)],
-            'mercenaryCamp': [{'attack': 5}], 'starAxis': [{'spellpower': 5}],
-            'schoolOfMagic': [{'spellpower': 5}, {'knowledge': 5}],
-            'schoolOfWar': [{'attack': 5}, {'defence': 5}],
-            'scholar': [{'@gainedStat': 5}],
+                ('attack', 'defence', 'spellpower', 'knowledge'), 2)],
+            'mercenaryCamp': [{'attack': 1}], 'starAxis': [{'spellpower': 1}],
+            'schoolOfMagic': [{'spellpower': 1}, {'knowledge': 1}],
+            'schoolOfWar': [{'attack': 1}, {'defence': 1}],
+            'scholar': [{'@gainedStat': 1}],
         }
         self.assertEqual(set(self.objects), {'core:' + key for key in expected})
         for key, amounts in expected.items():
@@ -76,7 +76,7 @@ class PrimaryRewardDefaultsTest(unittest.TestCase):
                             branch['secondary'] = {'core:diplomacy': branch['secondary']['diplomacy']}
                     self.assertEqual(inherited,
                                      {k: v for k, v in new.items() if k not in ('primary', 'message')})
-                    self.assertEqual(new['primary'], {k: v * 5 for k, v in old['primary'].items()})
+                    self.assertEqual(new['primary'], old['primary'])
             effective = {**before, **patch}
             self.assertEqual(effective['visitMode'], before['visitMode'])
             if key.startswith('schoolOf'):
@@ -110,14 +110,14 @@ class PrimaryRewardDefaultsTest(unittest.TestCase):
         self.assertEqual(set(buildings), {'special1'})
         config = buildings['special1']['configuration']
         self.assertEqual(config['visitMode'], 'hero')
-        self.assertEqual(config['rewards'][0]['primary'], {'defence': 5})
+        self.assertEqual(config['rewards'][0]['primary'], {'defence': 1})
         self.assertNotIn('resetParameters', config)
         existing = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')
         for town, stat in (('inferno', 'spellpower'), ('stronghold', 'attack')):
             self.assertEqual(existing['core:' + town]['town']['buildings']['special4']
-                             ['configuration']['rewards'][0]['primary'], {stat: 5})
+                             ['configuration']['rewards'][0]['primary'], {stat: 1})
         reservoir = existing['core:tower']['town']['buildings']['special4']['configuration']
-        self.assertEqual(reservoir['rewards'][0]['manaBuffer'], 50)
+        self.assertEqual(reservoir['rewards'][0]['manaBuffer'], 25)
         self.assertNotIn('primary', reservoir['rewards'][0])
 
     def test_scale_is_repeatable_and_text_tracks_configured_units(self):

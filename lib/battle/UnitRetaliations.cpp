@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "CUnitState.h"
+#include "ItemStrikes.h"
 #include "NewHorizonsMaintenanceSpecialties.h"
 #include "NewHorizonsCreatureAbilitySuppression.h"
 #include "../serializer/JsonSerializeFormat.h"
@@ -36,7 +37,8 @@ int32_t CRetaliations::total() const
 		? static_cast<int64_t>(env->unitAdditionalRetaliations(owner))
 			+ env->unitNecromancyPassives(owner).additionalRetaliations
 			+ env->unitElementalAttunement(owner).additionalRetaliations : 0)
-		+ newHorizonsMaintenanceSpecialties::defendRetaliations(*owner);
+		+ newHorizonsMaintenanceSpecialties::defendRetaliations(*owner)
+		+ itemStrikes::holdingRetaliations(*owner);
 	if(newHorizonsCreatureAbilitySuppression::suppressionLevel(*owner) >= 2)
 	{
 		// The ordinary bonus cache normally preserves a larger observed cap for

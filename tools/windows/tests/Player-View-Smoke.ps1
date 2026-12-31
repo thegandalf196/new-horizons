@@ -77,6 +77,64 @@ function Get-BannerSeamFault($Banner) {
     } finally { $image.Dispose() }
 }
 
+function Get-WindowProperty([IntPtr]$Window, [int]$Id) {
+    # Reads one System.AppUserModel.* text back from the window; '' when it is not set.
+    $marshal = [Runtime.InteropServices.Marshal]
+    $type = Get-NHPropertyStoreType
+    [Guid]$iid = $type.GUID
+    [IntPtr]$pointer = [IntPtr]::Zero
+    $marshal::ThrowExceptionForHR((Get-NHNativeLook)::SHGetPropertyStoreForWindow($Window, [ref]$iid, [ref]$pointer))
+    $key = $marshal::AllocCoTaskMem(20)
+    $value = $marshal::AllocCoTaskMem(24)
+    try {
+        $marshal::Copy(([Guid]'9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3').ToByteArray(), 0, $key, 16)
+        $marshal::WriteInt32($key, 16, $Id)
+        $marshal::Copy((New-Object 'byte[]' 24), 0, $value, 24)
+        $store = $marshal::GetObjectForIUnknown($pointer)
+        $null = $type.GetMethod('GetValue').Invoke($store, [object[]]@($key, $value))
+        if ($marshal::ReadInt16($value, 0) -ne 31) { return '' }
+        $text = $marshal::ReadIntPtr($value, 8)
+        try { return $marshal::PtrToStringUni($text) } finally { $marshal::FreeCoTaskMem($text) }
+    } finally {
+        $marshal::FreeCoTaskMem($value)
+        $marshal::FreeCoTaskMem($key)
+        $null = $marshal::Release($pointer)
+    }
+}
+
+function Test-TaskbarIdentity([string]$Folder) {
+    # The windows carry the game's or Setup's identity, not PowerShell's.
+    $package = Join-Path $Folder 'entry'
+    $null = [IO.Directory]::CreateDirectory($package)
+    $game = Join-Path $package 'new-horizons.exe'
+    $setup = Join-Path $package 'Setup.exe'
+    foreach ($exe in @($game, $setup)) { [IO.File]::WriteAllText($exe, 'stand-in') }
+    $savedEntry = $env:NH_LAUNCHER_ENTRY
+    try {
+        $env:NH_LAUNCHER_ENTRY = $game
+        foreach ($case in @(@{File=$null; Exe=$game; Id='NewHorizons.Game.Launcher'; Name='New Horizons'},
+                            @{File=$setup; Exe=$setup; Id='NewHorizons.Game.Setup'; Name='New Horizons Setup'})) {
+            $script:NHLook['IconFile'] = $case.File
+            $script:NHLook['Fault'] = $null
+            $owner = New-NHDialogOwner 'New Horizons setup'
+            try {
+                Assert-ViewCheck ($null -ne $owner -and $null -eq $script:NHLook['Fault']) ($case.Id + ': set without a fault ' + [string]$script:NHLook['Fault'])
+                Assert-ViewCheck ((Get-WindowProperty $owner.Handle 5) -ceq $case.Id) ($case.Id + ': the window has its own taskbar identity')
+                Assert-ViewCheck ((Get-WindowProperty $owner.Handle 2) -ceq ('"' + $case.Exe + '"')) ($case.Id + ': pinning starts the right program')
+                Assert-ViewCheck ((Get-WindowProperty $owner.Handle 3) -ceq ($case.Exe + ',0')) ($case.Id + ': the taskbar icon comes from that program')
+                Assert-ViewCheck ((Get-WindowProperty $owner.Handle 4) -ceq $case.Name) ($case.Id + ': the taskbar name is right')
+                Clear-NHTaskbarIdentity $owner
+                Assert-ViewCheck ((Get-WindowProperty $owner.Handle 5) -ceq '') ($case.Id + ': the identity is removed again')
+            } finally { if ($null -ne $owner) { $owner.Dispose() } }
+            Assert-ViewCheck ($null -eq $script:NHLook['Fault']) ($case.Id + ': closing leaves no fault ' + [string]$script:NHLook['Fault'])
+        }
+    } finally {
+        $script:NHLook['IconFile'] = $null
+        $script:NHLook['Icon'] = $null # The stand-in programs gave no real icon.
+        $env:NH_LAUNCHER_ENTRY = $savedEntry
+    }
+}
+
 $codeRoot = Join-Path ([IO.Path]::GetTempPath()) ('NH-player-view-' + [guid]::NewGuid().ToString('N'))
 $null = [IO.Directory]::CreateDirectory($codeRoot)
 try {
@@ -96,6 +154,7 @@ try {
         $stand = New-Object Drawing.Bitmap(1280, 640)
         try { $stand.Save((Join-Path $codeRoot 'launcher-banner.jpg'), [Drawing.Imaging.ImageFormat]::Jpeg) } finally { $stand.Dispose() }
     }
+    Test-TaskbarIdentity $codeRoot
     $installed = @{stable=$codeRoot; beta=$codeRoot}
     $view = New-NHPlayerView $installed $codeRoot 'stable'
     try {
@@ -137,6 +196,30 @@ try {
         Set-NHPlayerTrack $view $codeRoot 1
         Assert-ViewCheck ($view.Dot.Tag -ceq 'ready' -and $view.Version.ForeColor.ToArgb() -eq (Get-NHLookColor 'Beta').ToArgb()) 'the beta track is ready and blue'
         Save-ViewDrawing $view 'beta'
+        # An installed update changes the picture and the version line of the open window.
+        $updated = Join-Path $codeRoot 'updated'
+        $null = [IO.Directory]::CreateDirectory((Join-Path $updated 'config'))
+        [IO.File]::WriteAllText((Join-Path $updated 'config\newHorizonsVersion.json'), '{"version":"0.94.3"}')
+        $stand = New-Object Drawing.Bitmap(1000, 500)
+        try {
+            $paint = [Drawing.Graphics]::FromImage($stand)
+            try { $paint.Clear([Drawing.Color]::FromArgb(40, 90, 160)) } finally { $paint.Dispose() }
+            $stand.Save((Join-Path $updated 'launcher-banner.jpg'), [Drawing.Imaging.ImageFormat]::Jpeg)
+        } finally { $stand.Dispose() }
+        $view.Track.SelectedIndex = 0
+        Set-NHPlayerTrack $view $codeRoot 0
+        $view.State.Runtimes['stable'] = $updated
+        $view.State.Runtime = $updated
+        Update-NHPlayerVersion $view
+        Update-NHPlayerBanner $view
+        Assert-ViewCheck ($view.Banner.Tag.Width -eq 1000) 'the artwork of an installed update replaces the picture'
+        Assert-ViewCheck ($view.Version.Text -ceq 'Installed version: 0.94.3') 'the version line shows the installed update'
+        Save-ViewDrawing $view 'update-installed'
+        $pixel = New-Object Drawing.Bitmap($view.Banner.Width, $view.Banner.Height)
+        try {
+            $view.Banner.DrawToBitmap($pixel, (New-Object Drawing.Rectangle(0, 0, $pixel.Width, $pixel.Height)))
+            Assert-ViewCheck ($pixel.GetPixel(($pixel.Width - 40), 60).B -gt 120) 'the new artwork is painted'
+        } finally { $pixel.Dispose() }
     } finally {
         $view.Form.Dispose()
     }

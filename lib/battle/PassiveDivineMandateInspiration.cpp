@@ -27,10 +27,8 @@ SetStackEffect inspiringSpeedEffects(const CBattleInfoCallback & battle, BattleS
 		|| order->issuedRound != receipt.issuingRound || !order->passiveDivineMandate
 		|| *order->passiveDivineMandate != policy)
 		throw std::runtime_error("Inspiring Leadership has no accepted issuing Order");
-	const int duration = order->revision && order->command == HeroCommand::VANGUARD
-		? std::clamp(order->revision->expiresAfterRound - order->issuedRound + 1, 1, 3) : 1;
-	if(duration != receipt.inspiringDuration)
-		throw std::runtime_error("Inspiring Leadership differs from scheduled Order duration");
+	if(receipt.inspiringDuration != 1)
+		throw std::runtime_error("Inspiring Leadership lasts for the round of its Order");
 	Bonus speed(BonusDuration::N_TURNS, BonusType::STACKS_SPEED, BonusSource::SECONDARY_SKILL, inspiringSpeed(policy),
 		BonusSourceID(SecondarySkill(SecondarySkill::decode(SKILL))));
 	speed.turnsRemain = receipt.inspiringDuration;

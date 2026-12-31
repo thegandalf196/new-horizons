@@ -85,7 +85,7 @@ protected:
 	{
 		HeroCommandFixture::mapLoaded(loaded);
 		const auto & orders = loaded->getSettings().getValue(EGameSettings::COMBAT_HERO_COMMANDS);
-		ASSERT_EQ(orders["rulesetVersion"].Integer(), 4);
+		ASSERT_EQ(orders["rulesetVersion"].Integer(), 5);
 		ASSERT_EQ(orders["warfarePolicyVersion"].Integer(), 1);
 		JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 		if(!useRestorationMarker)
@@ -97,6 +97,7 @@ protected:
 			ASSERT_EQ(costs.size(), LEGACY_RESURRECTION_COSTS.size());
 			for(size_t index = 0; index < LEGACY_RESURRECTION_COSTS.size(); ++index)
 				costs[index].Integer() = LEGACY_RESURRECTION_COSTS[index];
+			rules.Struct().erase("listedCostPercent");
 			// This is an old resolved save snapshot, not a merge with current mod data.
 			rules.setOverrideFlag(true);
 		}
@@ -105,7 +106,7 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsHeroes")));
 	}
 
-	void prepare(int spellPower = 25, int32_t friendlyCount = 3, int32_t enemyCount = 1)
+	void prepare(int spellPower = 20, int32_t friendlyCount = 3, int32_t enemyCount = 1)
 	{
 		startGame();
 		// Solmyr's historical specialty is unrelated to Resurrection; neither side
@@ -127,7 +128,7 @@ protected:
 			hero->addSpellToSpellbook(SpellID::RESURRECTION);
 			setTestSpellPointTotal(hero, 1000);
 		}
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 
 		startBattle();
 		for(const auto * unit : battle()->battleGetAllUnits(false))
@@ -351,18 +352,18 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	spells::BattleCast fixedBaseCast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	EXPECT_EQ(spell->battleMechanics(&fixedBaseCast)->getEffectValue(), 100)
 		<< "School and Spellcraft modifiers cannot amplify the fixed restoration pool";
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 25, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	for(int rank = 0; rank < 4; ++rank)
 	{
 		attackerSideHero->setSecSkillLevel(light, rank, ChangeValueMode::ABSOLUTE);
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::RESURRECTION, rank), 22);
-		EXPECT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 22);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::RESURRECTION, rank), 33);
+		EXPECT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 33);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 		const auto mechanics = spell->battleMechanics(&cast);
 		ASSERT_TRUE(mechanics->isNewHorizonsResurrection());
 		const int coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 			rules, attackerSideHero, SpellID::RESURRECTION);
-		const int64_t expectedPool = 100 + 100LL * coefficient / 10000;
+		const int64_t expectedPool = 100 + 80LL * coefficient / 10000;
 		EXPECT_EQ(mechanics->getEffectValue(), expectedPool) << "Light rank " << rank;
 	}
 
@@ -373,7 +374,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	malformed["spells"][std::string(RESURRECTION_KEY)]["level"].Integer() = 4;
 	EXPECT_THROW(newHorizonsMagic::validateRules(malformed), std::runtime_error);
 	malformed = rules;
-	malformed["spells"][std::string(RESURRECTION_KEY)]["costs"].Vector()[0].Integer() = 21;
+	malformed["spells"][std::string(RESURRECTION_KEY)]["costs"].Vector()[0].Integer() = -1;
 	EXPECT_THROW(newHorizonsMagic::validateRules(malformed), std::runtime_error);
 	malformed = rules;
 	malformed["spells"]["core:cure"]["restoration"] =
@@ -386,6 +387,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 	oldRow["level"].Integer() = LEGACY_RESURRECTION_LEVEL;
 	for(size_t index = 0; index < LEGACY_RESURRECTION_COSTS.size(); ++index)
 		oldRow["costs"].Vector()[index].Integer() = LEGACY_RESURRECTION_COSTS[index];
+	oldSnapshot.Struct().erase("listedCostPercent");
 	oldSnapshot.setOverrideFlag(true);
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(oldSnapshot));
 	EXPECT_FALSE(newHorizonsMagic::resurrectionRestorationEnabled(oldSnapshot, SpellID::RESURRECTION));
@@ -408,7 +410,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SavedV3RowSetsAllRanksAndScalesOnl
 
 TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndPermanentlyRestoresCasualties)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(50));
+	ASSERT_NO_FATAL_FAILURE(prepare(60));
 	attackerSideHero->setSecSkillLevel(lightMagic(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(spellcraft(), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	const auto maxHealth = static_cast<int64_t>(friendly->getMaxHealth());
@@ -437,11 +439,11 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	aim.emplace_back(friendly);
 	ASSERT_TRUE(mechanics->canBeCastAt(aim));
 	const auto forecast = healthForecast(friendly, mechanics.get());
-	ASSERT_EQ(mechanics->getEffectValue(), 300);
-	EXPECT_EQ(forecast.hpDelta, 300);
+	ASSERT_EQ(mechanics->getEffectValue(), 340);
+	EXPECT_EQ(forecast.hpDelta, 340);
 	EXPECT_EQ(forecast.unitsDelta, 1);
 	const int manaBefore = attackerSideHero->getManaAvailable();
-	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 22);
+	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 33);
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), resurrectionAction(friendly)));
@@ -450,7 +452,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, AcceptedCastMatchesLuaForecastAndP
 	EXPECT_EQ(friendly->getCount(), 3);
 	EXPECT_LE(friendly->getCount(), friendly->unitBaseAmount()) << "Resurrection cannot exceed its battle-start count";
 	EXPECT_EQ(friendly->getHealth().getResurrected(), 0) << "Restored creatures are real, not one-battle casualties";
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_TRUE(friendly->hasBonus(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(SpellID(SpellID::CURSE))))) << "New Horizons Resurrection does not apply legacy magical dispel";
@@ -541,7 +543,7 @@ TEST_F(NewHorizonsResurrectionFoundationTest, SmallWoundNeedsNoFullCreatureThres
 	EXPECT_EQ(friendly->getAvailableHealth(), healthBeforeDamage);
 	EXPECT_EQ(friendly->getCount(), friendly->unitBaseAmount());
 	EXPECT_EQ(friendly->getHealth().getResurrected(), 0);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 22);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 33);
 }
 
 TEST_F(NewHorizonsResurrectionFoundationTest, MarkerlessSavedV3SnapshotKeepsLegacyLevelCostAndEffect)

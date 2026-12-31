@@ -9,25 +9,26 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
-CANONICAL_STARTS = {
-    'core:knight': [30, 45, 10, 15],
-    'core:cleric': [10, 15, 30, 45],
-    'core:ranger': [35, 35, 15, 15],
-    'core:druid': [5, 10, 30, 55],
-    'core:alchemist': [30, 20, 20, 30],
-    'core:wizard': [5, 5, 45, 45],
-    'core:demoniac': [55, 20, 20, 5],
-    'core:heretic': [20, 5, 50, 25],
-    'core:deathknight': [45, 20, 30, 5],
-    'core:necromancer': [5, 20, 50, 25],
-    'core:overlord': [50, 25, 20, 5],
-    'core:warlock': [15, 5, 60, 20],
-    'core:barbarian': [55, 35, 5, 5],
-    'core:battlemage': [45, 5, 30, 20],
-    'core:beastmaster': [35, 55, 5, 5],
-    'core:witch': [5, 15, 20, 60],
-    'core:planeswalker': [35, 20, 30, 15],
-    'core:elementalist': [5, 5, 60, 30],
+# Class: starting attributes, chance of each attribute per level in percent.
+CANONICAL_PROFILES = {
+    'core:knight': ([2, 3, 0, 1], [30, 45, 10, 15]),
+    'core:cleric': ([1, 1, 2, 2], [15, 20, 30, 35]),
+    'core:ranger': ([2, 2, 1, 1], [35, 35, 15, 15]),
+    'core:druid': ([0, 1, 2, 3], [5, 10, 30, 55]),
+    'core:alchemist': ([2, 1, 1, 2], [30, 20, 20, 30]),
+    'core:wizard': ([0, 0, 3, 3], [5, 5, 45, 45]),
+    'core:demoniac': ([4, 1, 1, 0], [55, 20, 20, 5]),
+    'core:heretic': ([1, 0, 3, 2], [20, 5, 50, 25]),
+    'core:deathknight': ([3, 1, 2, 0], [45, 20, 30, 5]),
+    'core:necromancer': ([0, 1, 3, 2], [5, 20, 50, 25]),
+    'core:overlord': ([3, 2, 1, 0], [50, 25, 20, 5]),
+    'core:warlock': ([1, 0, 4, 1], [15, 5, 60, 20]),
+    'core:barbarian': ([4, 2, 0, 0], [55, 35, 5, 5]),
+    'core:battlemage': ([3, 0, 2, 1], [45, 5, 30, 20]),
+    'core:beastmaster': ([2, 4, 0, 0], [35, 55, 5, 5]),
+    'core:witch': ([0, 1, 1, 4], [5, 15, 20, 60]),
+    'core:planeswalker': ([2, 1, 2, 1], [35, 20, 30, 15]),
+    'core:elementalist': ([0, 0, 4, 2], [5, 5, 60, 30]),
 }
 
 CANONICAL_SKILLS = (
@@ -58,7 +59,7 @@ MACHINE_WEIGHTS = {
 # Might/Magic growth imbalance (Attack+Defense against Spell Power+Knowledge).
 WARCAST_WEIGHTS = {
     'core:alchemist': 10, 'core:battlemage': 10, 'core:planeswalker': 10, 'core:deathknight': 9,
-    'core:knight': 8, 'core:cleric': 8, 'core:ranger': 8, 'core:demoniac': 8, 'core:heretic': 8,
+    'core:knight': 8, 'core:cleric': 9, 'core:ranger': 8, 'core:demoniac': 8, 'core:heretic': 8,
     'core:necromancer': 8, 'core:overlord': 8, 'core:warlock': 7, 'core:witch': 7, 'core:druid': 7,
     'core:wizard': 6, 'core:elementalist': 6, 'core:barbarian': 6, 'core:beastmaster': 6,
 }
@@ -216,7 +217,7 @@ ACCEPTED_STARTS = {
     'core:piquedram': ('logistics.scouting', 1, 'metamagic', 1),
     'core:torosar': ('warMachines.masterGunner', 1, 'metamagic', 1),
     'core:iona': ('learning.scholar', 1, 'metamagic', 1),
-    'core:astral': ('spellcraft.concentration', 1, 'metamagic', 1),
+    'core:astral': ('sorceryMagic.twinArrow', 1, 'metamagic', 1),
     'core:serena': ('wisdom.intelligence', 1, 'metamagic', 1),
     'core:daremyth': ('luck.secondChance', 1, 'metamagic', 1),
     'core:aine': ('estates.taxCollector', 1, 'metamagic', 1),
@@ -391,8 +392,8 @@ class HeroDataTest(unittest.TestCase):
         self.assertEqual(capabilities['rulesetVersion'], 7)
         self.assertNotIn('armyCommand', capabilities)
         for hero, primary, leadership in (
-                ('core:halon', [30, 20, 20, 30], {'base': 1250, 'perLevel': 70}),
-                ('core:thane', [5, 5, 45, 45], {'base': 650, 'perLevel': 30})):
+                ('core:halon', [2, 1, 1, 2], {'base': 1250, 'perLevel': 70}),
+                ('core:thane', [0, 0, 3, 3], {'base': 650, 'perLevel': 30})):
             with self.subTest(hero=hero):
                 class_id = swaps[hero]['class']
                 self.assertEqual(self.rules['classProfiles'][class_id]['starting'], primary)
@@ -518,9 +519,8 @@ class HeroDataTest(unittest.TestCase):
     def test_all_core_classes_have_exact_canonical_profiles_and_names(self):
         classes = json.loads((ROOT / 'config/heroClasses.json').read_text())
         self.assertEqual(self.rules['classProfiles'], {
-            class_id: {'progressionVersion': 3, 'starting': starting,
-                       'growth': [value // 5 for value in starting]}
-            for class_id, starting in CANONICAL_STARTS.items()
+            class_id: {'progressionVersion': 4, 'starting': starting, 'growth': growth}
+            for class_id, (starting, growth) in CANONICAL_PROFILES.items()
         })
         # Unchanged names continue to come from HCTRAITS; only the six
         # canonical renames are authored as New Horizons translation
@@ -550,7 +550,7 @@ class HeroDataTest(unittest.TestCase):
     def test_every_class_has_exact_canonical_skill_offer_weights(self):
         self.assertEqual(set(self.rules['skillOfferWeights']), set(CANONICAL_WEIGHT_ROWS))
         self.assertEqual(len(CANONICAL_SKILLS), 34)
-        authority_weights = dict(zip(CANONICAL_STARTS, (8, 3, 8, 2, 6, 1, 8, 3, 7, 3, 8, 2, 10, 6, 10, 2, 6, 1)))
+        authority_weights = dict(zip(CANONICAL_PROFILES, (8, 4, 8, 2, 6, 1, 8, 3, 7, 3, 8, 2, 10, 6, 10, 2, 6, 1)))
         for class_id, row in CANONICAL_WEIGHT_ROWS.items():
             with self.subTest(hero_class=class_id):
                 values = [int(value) for value in row.split()] + [authority_weights[class_id], WARCAST_WEIGHTS[class_id],
@@ -564,7 +564,7 @@ class HeroDataTest(unittest.TestCase):
         self.assertEqual(self.rules['warcastPolicy'], {'version': 1})
         for class_id, profile in self.rules['classProfiles'].items():
             attack, defense, power, knowledge = profile['growth']
-            imbalance = abs((attack + defense) - (power + knowledge)) // 2
+            imbalance = abs((attack + defense) - (power + knowledge)) // 10
             with self.subTest(hero_class=class_id):
                 self.assertEqual(WARCAST_WEIGHTS[class_id], 10 - imbalance // 2)
         self.assertLessEqual(max(WARCAST_WEIGHTS.values()), 2 * min(WARCAST_WEIGHTS.values()))
@@ -621,10 +621,12 @@ class HeroDataTest(unittest.TestCase):
         self.assertTrue(1 <= self.rules['powerDivisor'] <= 1000)
         self.assertTrue(100 <= self.rules['maxPrimary'] <= 1000000)
 
-    def test_canonical_growth_totals_twenty_and_start_is_five_times_growth(self):
+    def test_classes_start_with_six_points_and_growth_is_a_percentage(self):
         for profile in self.rules['classProfiles'].values():
-            self.assertEqual(sum(profile['growth']), 20)
-            self.assertEqual(profile['starting'], [5 * value for value in profile['growth']])
+            self.assertEqual(sum(profile['starting']), 6)
+            self.assertEqual(sum(profile['growth']), 100)
+            # Every class can still draw every attribute, and may start one at zero.
+            self.assertGreaterEqual(min(profile['growth']), 5)
 
 
 if __name__ == '__main__':

@@ -136,7 +136,8 @@ bool Rewardable::Limiter::heroAllowed(const CGHeroInstance * hero) const
 	if (canLearnSkills && !hero->canLearnSkill())
 		return false;
 
-	if (hero->manaLimit() != 0 && manaPercentage > 100 * hero->getManaAvailable() / hero->manaLimit())
+	// A hero who can hold no Mana never has a share of it.
+	if (manaPercentage > 0 && (hero->manaLimit() == 0 || manaPercentage > 100 * hero->getManaAvailable() / hero->manaLimit()))
 		return false;
 
 	if (hero->movementPointsLimit() != 0 && movePercentage > 100 * hero->movementPointsRemaining()/ hero->movementPointsLimit())

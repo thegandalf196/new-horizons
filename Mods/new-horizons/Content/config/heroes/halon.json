@@ -34,7 +34,7 @@
 	},
 	"core:sanya": {
 		"images": {"large": "HPL013CL.bmp", "small": "HPS013CL.bmp", "specialtyLarge": "NH_divineMandate_rankart_v2_basic_medium.png", "specialtySmall": "NH_divineMandate_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Orders may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
+		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Commands may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
 		"specialty": {"secondary": null}
 	},
 	"core:geon": {
@@ -82,7 +82,7 @@
 	},
 	"core:rion": {
 		"images": {"large": "HPL008CL.bmp", "small": "HPS008CL.bmp", "specialtyLarge": "NH_divineMandate_rankart_v2_basic_medium.png", "specialtySmall": "NH_divineMandate_rankart_v2_basic_small.png"},
-		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Orders may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
+		"texts": {"specialty": {"name": "Divine Mandate", "tooltip": "Faction skill: Divine Mandate", "description": "Commands may automatically cast a useful Light blessing you know, free of Mana and additional Hero Actions."}},
 		"specialty": {"secondary": null}
 	},
 	"core:verdish": {
@@ -233,8 +233,8 @@
 		"texts": {
 			"specialty": {
 				"name": "Mens Sana in Corpore Sano",
-				"tooltip": "+1 Spell Power per 3 Attack, +1 Knowledge per 3 Defense",
-				"description": "Terek gains +1 Spell Power for every 3 Attack and +1 Knowledge for every 3 Defense."
+				"tooltip": "+1 to every Primary Attribute at every 10th level",
+				"description": "Terek gains +1 Attack, +1 Defense, +1 Spell Power and +1 Knowledge at every 10th hero level."
 			}
 		},
 		"specialty": {

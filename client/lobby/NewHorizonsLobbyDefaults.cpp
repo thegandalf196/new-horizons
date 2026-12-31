@@ -52,6 +52,55 @@ bool readSwitch(const JsonNode & node, bool builtIn)
 {
 	return node.isBool() ? node.Bool() : builtIn;
 }
+
+constexpr int LONGEST_TIMER = 24 * 60 * 60 * 1000; // what the timer fields accept
+
+int readTimer(const JsonNode & node)
+{
+	if(!node.isNumber())
+		return 0;
+	const double value = node.Float();
+	return value >= 0 && value <= LONGEST_TIMER ? static_cast<int>(value) : 0;
+}
+
+const char * companyKey(Company company)
+{
+	return company == Company::ALONE ? "singlePlayer" : "multiPlayer";
+}
+
+JsonNode extraOptionsNode(const Values & values)
+{
+	JsonNode node;
+	node["cheatsAllowed"].Bool() = values.cheatsAllowed;
+	node["unlimitedReplay"].Bool() = values.unlimitedReplay;
+	node["recordGame"].Bool() = values.recordGame;
+	return node;
+}
+
+bool isEnabled(const JsonNode & stored)
+{
+	return stored.isStruct() && stored["enabled"].isBool() && stored["enabled"].Bool();
+}
+
+/// Reads the older record, whose cheats were noted the other way round for one person.
+Values rememberedExtraOptions(const JsonNode & node, Company company)
+{
+	Values values = builtIn(company);
+	if(company == Company::ALONE)
+		values.cheatsAllowed = !readSwitch(node["cheatsNotAllowed"], !values.cheatsAllowed);
+	else
+		values.cheatsAllowed = readSwitch(node["cheatsAllowed"], values.cheatsAllowed);
+	values.unlimitedReplay = readSwitch(node["unlimitedReplay"], values.unlimitedReplay);
+	values.recordGame = readSwitch(node["recordGame"], values.recordGame);
+	return values;
+}
+}
+
+Values builtIn(Company company)
+{
+	Values values;
+	values.cheatsAllowed = company == Company::ALONE;
+	return values;
 }
 
 Values capture(const ExtraOptionsInfo & info)
@@ -65,6 +114,10 @@ Values capture(const ExtraOptionsInfo & info)
 	values.governors = info.governors.value_or(true);
 	values.daysMarch = info.requestedDaysMarch();
 	values.caravans = info.requestedCaravans();
+	values.fogOfWar = info.requestedFogOfWar();
+	values.cheatsAllowed = info.cheatsAllowed;
+	values.unlimitedReplay = info.unlimitedReplay;
+	values.recordGame = info.recordGame;
 	return values;
 }
 
@@ -88,9 +141,14 @@ void apply(const Values & values, ExtraOptionsInfo & info)
 		info.daysMarch = values.daysMarch;
 	if(values.caravans != current.caravans)
 		info.caravans = values.caravans;
+	if(values.fogOfWar != current.fogOfWar)
+		info.fogOfWar = values.fogOfWar;
+	info.cheatsAllowed = values.cheatsAllowed;
+	info.unlimitedReplay = values.unlimitedReplay;
+	info.recordGame = values.recordGame;
 }
 
-void restoreBuiltIn(ExtraOptionsInfo & info)
+void restoreBuiltIn(ExtraOptionsInfo & info, Company company)
 {
 	info.leadershipMode.reset();
 	info.neutralArmySizePercent.reset();
@@ -98,31 +156,57 @@ void restoreBuiltIn(ExtraOptionsInfo & info)
 	info.governors.reset();
 	info.daysMarch.reset();
 	info.caravans.reset();
+	info.fogOfWar.reset();
+	apply(builtIn(company), info);
 }
 
-bool isBuiltIn(const ExtraOptionsInfo & info)
+bool isBuiltIn(const ExtraOptionsInfo & info, Company company)
 {
-	return capture(info) == Values();
+	return capture(info) == builtIn(company);
 }
 
-std::optional<Values> read(const JsonNode & stored)
+std::optional<Values> read(const JsonNode & stored, Company company)
 {
-	if(!stored.isStruct() || !stored["enabled"].isBool() || !stored["enabled"].Bool())
+	if(!isEnabled(stored))
 		return std::nullopt;
-	const Values builtIn{};
-	Values values;
+	const Values fallback = builtIn(company);
+	Values values = fallback;
 	values.leadershipMode = readLeadershipMode(stored["leadershipMode"]);
 	values.neutralArmySizePercent = readNeutralArmySize(stored["neutralArmySizePercent"]);
 	values.recruitmentGrowthPercent = readRecruitmentGrowth(stored["recruitmentGrowthPercent"]);
-	values.governors = readSwitch(stored["governors"], builtIn.governors);
-	values.daysMarch = readSwitch(stored["daysMarch"], builtIn.daysMarch);
-	values.caravans = readSwitch(stored["caravans"], builtIn.caravans);
+	values.governors = readSwitch(stored["governors"], fallback.governors);
+	values.daysMarch = readSwitch(stored["daysMarch"], fallback.daysMarch);
+	values.caravans = readSwitch(stored["caravans"], fallback.caravans);
+	values.fogOfWar = readSwitch(stored["fogOfWar"], fallback.fogOfWar);
+	const JsonNode & extra = stored["extraOptions"][companyKey(company)];
+	values.cheatsAllowed = readSwitch(extra["cheatsAllowed"], fallback.cheatsAllowed);
+	values.unlimitedReplay = readSwitch(extra["unlimitedReplay"], fallback.unlimitedReplay);
+	values.recordGame = readSwitch(extra["recordGame"], fallback.recordGame);
 	return values;
 }
 
-JsonNode write(const Values & values)
+std::optional<TurnTimerInfo> readTimers(const JsonNode & stored)
+{
+	if(!isEnabled(stored))
+		return std::nullopt;
+	const JsonNode & node = stored["turnTimers"];
+	TurnTimerInfo timers;
+	timers.baseTimer = readTimer(node["base"]);
+	timers.turnTimer = readTimer(node["turn"]);
+	timers.battleTimer = readTimer(node["battle"]);
+	timers.unitTimer = readTimer(node["unit"]);
+	timers.accumulatingTurnTimer = readSwitch(node["accumulatingTurn"], false);
+	timers.accumulatingUnitTimer = readSwitch(node["accumulatingUnit"], false);
+	return timers;
+}
+
+JsonNode write(const Values & values, Company company, const JsonNode & previous)
 {
 	JsonNode node;
+	for(const auto * kept : {"extraOptions", "turnTimers"})
+		if(previous[kept].isStruct())
+			node[kept] = previous[kept];
+	node["extraOptions"][companyKey(company)] = extraOptionsNode(values);
 	node["enabled"].Bool() = true;
 	node["leadershipMode"].String() = leadershipModes::key(values.leadershipMode);
 	node["neutralArmySizePercent"].Integer() = values.neutralArmySizePercent;
@@ -130,14 +214,45 @@ JsonNode write(const Values & values)
 	node["governors"].Bool() = values.governors;
 	node["daysMarch"].Bool() = values.daysMarch;
 	node["caravans"].Bool() = values.caravans;
+	node["fogOfWar"].Bool() = values.fogOfWar;
+	return node;
+}
+
+JsonNode writeTimers(const TurnTimerInfo & timers, const JsonNode & previous)
+{
+	JsonNode node = previous;
+	JsonNode & stored = node["turnTimers"];
+	stored["base"].Integer() = timers.baseTimer;
+	stored["turn"].Integer() = timers.turnTimer;
+	stored["battle"].Integer() = timers.battleTimer;
+	stored["unit"].Integer() = timers.unitTimer;
+	stored["accumulatingTurn"].Bool() = timers.accumulatingTurnTimer;
+	stored["accumulatingUnit"].Bool() = timers.accumulatingUnitTimer;
 	return node;
 }
 
 JsonNode cleared()
 {
-	JsonNode node = write(Values());
+	JsonNode node = write(Values(), Company::ALONE, JsonNode());
+	node.Struct().erase("extraOptions");
 	node["enabled"].Bool() = false;
 	return node;
+}
+
+std::optional<JsonNode> withRememberedExtraOptions(const JsonNode & stored, const JsonNode & remembered)
+{
+	std::optional<JsonNode> result;
+	for(const auto company : {Company::ALONE, Company::OTHER_PEOPLE})
+	{
+		const auto values = rememberedExtraOptions(remembered[companyKey(company)], company);
+		// What the player already keeps in the new place is the newer choice.
+		if(values == builtIn(company) || (isEnabled(stored) && stored["extraOptions"][companyKey(company)].isStruct()))
+			continue;
+		if(!result)
+			result = isEnabled(stored) ? stored : write(Values(), Company::ALONE, JsonNode());
+		(*result)["extraOptions"][companyKey(company)] = extraOptionsNode(values);
+	}
+	return result;
 }
 
 LobbySession::Step LobbySession::update(const ExtraOptionsInfo & current, const std::optional<Values> & stored)
@@ -147,13 +262,15 @@ LobbySession::Step LobbySession::update(const ExtraOptionsInfo & current, const 
 	if(!applied)
 	{
 		applied = true;
+		ExtraOptionsInfo request = current;
+		request.tournament = match;
 		if(stored && *stored != now)
 		{
-			ExtraOptionsInfo request = current;
 			apply(*stored, request);
-			step.request = request;
 			beforeRequest = now;
 		}
+		if(request != current)
+			step.request = request;
 		return step;
 	}
 	if(beforeRequest)
@@ -165,6 +282,30 @@ LobbySession::Step LobbySession::update(const ExtraOptionsInfo & current, const 
 	}
 	if(stored && *stored != now)
 		step.store = now;
+	return step;
+}
+
+TimerSession::Step TimerSession::update(const TurnTimerInfo & current, const std::optional<TurnTimerInfo> & stored)
+{
+	Step step;
+	if(!applied)
+	{
+		applied = true;
+		if(stored && !(*stored == current))
+		{
+			step.request = stored;
+			beforeRequest = current;
+		}
+		return step;
+	}
+	if(beforeRequest)
+	{
+		if(current == *beforeRequest)
+			return step;
+		beforeRequest.reset();
+	}
+	if(stored && !(*stored == current))
+		step.store = current;
 	return step;
 }
 }

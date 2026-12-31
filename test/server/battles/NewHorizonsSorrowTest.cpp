@@ -60,7 +60,7 @@ protected:
 		for(const SpellID known : knownSpells)
 			attackerSideHero->removeSpellFromSpellbook(known);
 		attackerSideHero->addSpellToSpellbook(SpellID::SORROW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		const auto castingSchoolSkill = SecondarySkill::decode(magicVersion == newHorizonsMagic::CURRENT_RULESET_VERSION
 			? shadowMagic : "new-horizons:chaosMagic");
 		attackerSideHero->setSecSkillLevel(SecondarySkill(castingSchoolSkill), shadowRank,
@@ -115,7 +115,7 @@ protected:
 };
 }
 
-TEST_F(NewHorizonsSorrowTest, NewGamesRegisterLevelOneShadowSorrowForFourMana)
+TEST_F(NewHorizonsSorrowTest, NewGamesRegisterLevelOneShadowSorrowForTwoMana)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
@@ -125,7 +125,7 @@ TEST_F(NewHorizonsSorrowTest, NewGamesRegisterLevelOneShadowSorrowForFourMana)
 	ASSERT_EQ(schools.size(), 1u);
 	EXPECT_EQ(SpellSchool::encode(schools.front().getNum()), "shadow");
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::SORROW, rank), 4);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, SpellID::SORROW, rank), 6);
 }
 
 TEST_F(NewHorizonsSorrowTest, SavedV3PenaltyUsesTheRankCoefficientBeforeOneFinalFloor)
@@ -134,40 +134,40 @@ TEST_F(NewHorizonsSorrowTest, SavedV3PenaltyUsesTheRankCoefficientBeforeOneFinal
 	const JsonNode & rules = battle()->getBattle()->getMagicRules();
 	const SecondarySkill shadow(SecondarySkill::decode(shadowMagic));
 	constexpr std::array<int, 4> coefficients{100, 115, 130, 145};
-	constexpr std::array<int, 4> expectedAtSixtyOne{1, 2, 2, 2};
-	constexpr std::array<int, 4> expectedAtOneHundred{2, 2, 2, 3};
+	constexpr std::array<int, 4> expectedAtSeventy{1, 2, 2, 2};
+	constexpr std::array<int, 4> expectedAtOneHundredForty{2, 3, 3, 3};
 	for(int rank = 0; rank < 4; ++rank)
 	{
 		attackerSideHero->setSecSkillLevel(shadow, rank, ChangeValueMode::ABSOLUTE);
 		EXPECT_EQ(newHorizonsMagic::spellPowerCoefficientPercent(rules, attackerSideHero, SpellID::SORROW),
 			coefficients[rank]);
-		EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 61),
-			expectedAtSixtyOne[rank]);
-		EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 100),
-			expectedAtOneHundred[rank]);
+		EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 70),
+			expectedAtSeventy[rank]);
+		EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 140),
+			expectedAtOneHundredForty[rank]);
 	}
 	attackerSideHero->setSecSkillLevel(shadow, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 60), 1);
 	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 0), 1);
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 69), 1);
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 70), 2);
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 139), 2);
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 140), 3);
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 79), 1);
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 80), 2);
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 159), 2);
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 160), 3);
 	const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
 	attackerSideHero->setSecSkillLevel(spellcraft, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 65), 2)
-		<< "Spellcraft scales raw Spell Power across the 70-point threshold";
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 75), 2)
+		<< "Spellcraft scales raw Spell Power across the threshold of four points";
 	attackerSideHero->setSecSkillLevel(spellcraft, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 60), 1)
 		<< "Below the raw Spell Power threshold without another multiplier";
-	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 60, 20), 2)
+	EXPECT_EQ(newHorizonsMagic::sorrowMoralePenalty(rules, attackerSideHero, SpellID::SORROW, 70, 20), 2)
 		<< "Empower scales the Spell Power term before the final floor";
 	attackerSideHero->setSecSkillLevel(shadow, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
 	const auto description = newHorizonsMagic::spellDescriptionForHero(
 		attackerSideHero, SpellID(SpellID::SORROW).toSpell(), MasteryLevel::EXPERT);
 	EXPECT_NE(description.find("one enemy stack for 3 rounds"), std::string::npos);
-	EXPECT_NE(description.find("floor(scaled raw Hero Spell Power / 70)"), std::string::npos);
+	EXPECT_NE(description.find("floor(Spell Power / 4)"), std::string::npos);
 	EXPECT_NE(description.find("single-target at every rank"), std::string::npos);
 	EXPECT_NE(description.find("100% / 115% / 130% / 145%"), std::string::npos);
 	const auto spell = SpellID(SpellID::SORROW).toSpell();
@@ -199,7 +199,7 @@ TEST_F(NewHorizonsSorrowTest, MalformedSavedV3RosterRowDoesNotOptIntoSorrow)
 
 TEST_F(NewHorizonsSorrowTest, V3ExpertCastAppliesTheRankedPenaltyForThreeRoundsToOneStack)
 {
-	prepare(100, MasteryLevel::EXPERT);
+	prepare(120, MasteryLevel::EXPERT);
 	const auto * spell = SpellID(SpellID::SORROW).toSpell();
 	ASSERT_NE(spell, nullptr);
 	spells::BattleCast parameters(battle(), attackerSideHero, spells::Mode::HERO, spell);
@@ -207,7 +207,7 @@ TEST_F(NewHorizonsSorrowTest, V3ExpertCastAppliesTheRankedPenaltyForThreeRoundsT
 	ASSERT_EQ(mechanics->getRangeLevel(), MasteryLevel::ADVANCED);
 	EXPECT_TRUE(mechanics->usesNewHorizonsMagicV3());
 	EXPECT_TRUE(newHorizonsMagic::sorrowRulesEnabled(battle()->getBattle()->getMagicRules(), SpellID::SORROW));
-	EXPECT_EQ(mechanics->getEffectPower(), 100);
+	EXPECT_EQ(mechanics->getEffectPower(), 120);
 	EXPECT_EQ(mechanics->getEffectPowerDivisor(), 10)
 		<< "Sorrow uses raw Hero Spell Power even when primary growth exposes a divisor";
 	EXPECT_FALSE(mechanics->isMassive());
@@ -245,7 +245,7 @@ TEST_F(NewHorizonsSorrowTest, V3ExpertCastAppliesTheRankedPenaltyForThreeRoundsT
 
 TEST_F(NewHorizonsSorrowTest, StrongerRecastReplacesPenaltyWithoutStackingAndRefreshesThreeRoundDuration)
 {
-	prepare(10, MasteryLevel::EXPERT);
+	prepare(20, MasteryLevel::EXPERT);
 	ASSERT_TRUE(castSorrow(target));
 	ASSERT_NE(sorrowMorale(target), nullptr);
 	EXPECT_EQ(sorrowMorale(target)->val, -1);
@@ -260,7 +260,7 @@ TEST_F(NewHorizonsSorrowTest, StrongerRecastReplacesPenaltyWithoutStackingAndRef
 	ASSERT_NE(sorrowMorale(target), nullptr);
 	EXPECT_EQ(sorrowMorale(target)->turnsRemain, 2);
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(castSorrow(target));
 	const auto currentSorrow = target->getBonuses(Selector::source(
 		BonusSource::SPELL_EFFECT, BonusSourceID(SpellID(SpellID::SORROW)))
@@ -286,7 +286,7 @@ TEST_F(NewHorizonsSorrowTest, StrongerRecastReplacesPenaltyWithoutStackingAndRef
 
 TEST_F(NewHorizonsSorrowTest, MaledictionExtendsSorrowAndRefreshesOneNonstackingMoraleEffect)
 {
-	prepare(10, MasteryLevel::BASIC);
+	prepare(20, MasteryLevel::BASIC);
 	selectMalediction();
 	const auto & rules = battle()->getBattle()->getMagicRules();
 	const auto duration = newHorizonsMagic::sorrowDurationRounds(rules, attackerSideHero, SpellID::SORROW);

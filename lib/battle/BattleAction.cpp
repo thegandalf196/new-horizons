@@ -176,7 +176,7 @@ BattleAction BattleAction::makeHeroCommand(BattleSide side, HeroCommand command)
 
 BattleAction BattleAction::makeTargetedHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId)
 {
-	if((command != HeroCommand::FOCUS_FIRE && command != HeroCommand::FLANK && command != HeroCommand::SECOND_WIND)
+	if(!heroCommands::needsTarget(command)
 		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
 		|| targetUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
 		throw std::invalid_argument("Invalid targeted hero command identity");
@@ -185,18 +185,29 @@ BattleAction BattleAction::makeTargetedHeroCommand(BattleSide side, HeroCommand 
 	return action;
 }
 
-BattleAction BattleAction::makePairedHeroCommand(BattleSide side, HeroCommand command,
-	uint32_t firstUnitId, uint32_t secondUnitId)
+static std::string actionTypeName(EActionType type)
 {
-	if(command != HeroCommand::PROTECT
-		|| (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| firstUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())
-		|| secondUnitId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
-		throw std::invalid_argument("Invalid paired hero command identity");
-	auto action = makeHeroCommand(side, command);
-	action.target.push_back({static_cast<int32_t>(firstUnitId), BattleHex::INVALID});
-	action.target.push_back({static_cast<int32_t>(secondUnitId), BattleHex::INVALID});
-	return action;
+	switch(type)
+	{
+	case EActionType::NO_ACTION: return "no action";
+	case EActionType::END_TACTIC_PHASE: return "end deployment";
+	case EActionType::RETREAT: return "retreat";
+	case EActionType::SURRENDER: return "surrender";
+	case EActionType::HERO_SPELL: return "hero spell";
+	case EActionType::WALK: return "walk";
+	case EActionType::WAIT: return "wait";
+	case EActionType::DEFEND: return "defend";
+	case EActionType::WALK_AND_ATTACK: return "walk and attack";
+	case EActionType::SHOOT: return "shoot";
+	case EActionType::CATAPULT: return "catapult";
+	case EActionType::MONSTER_SPELL: return "creature spell";
+	case EActionType::BAD_MORALE: return "bad morale";
+	case EActionType::STACK_HEAL: return "heal";
+	case EActionType::WALK_AND_CAST: return "walk and cast";
+	case EActionType::HERO_COMMAND: return "hero command";
+	case EActionType::DEMONIC_GATING: return "Demonic Gate";
+	}
+	return std::to_string(static_cast<int>(type));
 }
 
 std::string BattleAction::toString() const
@@ -218,8 +229,9 @@ std::string BattleAction::toString() const
 		targetStream << ",";
 	}
 
-	boost::format fmt("{BattleAction: side '%d', stackNumber '%d', actionType '%s', actionSubtype '%d', target {%s}}");
-	fmt % static_cast<int>(side) % stackNumber % static_cast<int>(actionType) % spell.getNum() % targetStream.str();
+	boost::format fmt("{BattleAction: side '%d', stackNumber '%d', actionType '%s', actionSubtype '%d', target {%s}%s}");
+	fmt % static_cast<int>(side) % stackNumber % actionTypeName(actionType) % spell.getNum() % targetStream.str()
+		% (spellFireWallDirection == BattleHex::NONE ? std::string() : ", direction " + std::to_string(static_cast<int>(spellFireWallDirection)));
 	return fmt.str();
 }
 

@@ -65,7 +65,7 @@ JsonNode originalModeSettings()
 JsonNode authoredCommandRules()
 {
 	auto rules = baseSettings()["combat"]["heroCommands"];
-	rules["commands"]["focusFire"]["effects"]["rangedDamagePercent"]["base"].Integer() += 2;
+	rules["commands"]["focusFire"]["percent"]["base"].Integer() += 2;
 	return rules;
 }
 }

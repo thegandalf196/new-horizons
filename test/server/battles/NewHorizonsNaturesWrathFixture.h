@@ -28,8 +28,8 @@ protected:
 		for(const auto known : attackerSideHero->getSpellsInSpellbook())
 			attackerSideHero->removeSpellFromSpellbook(known);
 		attackerSideHero->addSpellToSpellbook(spell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const SecondarySkill nature(SecondarySkill::decode("new-horizons:natureMagic"));
 		ASSERT_TRUE(nature.hasValue());
 		attackerSideHero->setSecSkillLevel(nature, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);

@@ -135,7 +135,7 @@ GitHub. There is no local-save step in this form.
 The game writes a few INFO records for a later report (`client/bugreport/BugReportTrail.h`):
 `Report context: Key: value` for the map (or random-map template) and its size,
 players, the rules in force (Leadership mode, Town Development, March, Caravans,
-neutral army size, recruitment growth) under the names the NH Options tab
+neutral army size, recruitment growth) under the names NH Options
 shows, read from the same text IDs, screen size and date, and
 `Report action: phrase` for a game opening or loading, quickload and quicksave, turn
 start and end, and battle start and end. They are ordinary log records, so a

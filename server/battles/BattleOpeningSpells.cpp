@@ -1,6 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "BattleFlowProcessor.h"
+#include "ItemOpenings.h"
 #include "../CGameHandler.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/bonuses/BonusList.h"
@@ -16,6 +17,10 @@ void BattleFlowProcessor::castOpeningSpells(const CBattleInfoCallback & battle)
 		const auto * h = battle.battleGetFightingHero(i);
 		if (!h)
 			continue;
+
+		itemOpenings::borrowEnemySpell(*gameHandler, battle, i, *h);
+		itemOpenings::castWaitingSpells(*gameHandler, battle, *h);
+		itemOpenings::fireCatapult(*gameHandler, battle, i, *h);
 
 		TConstBonusListPtr bl = h->getBonusesOfType(BonusType::OPENING_BATTLE_SPELL);
 
@@ -34,7 +39,7 @@ void BattleFlowProcessor::castOpeningSpells(const CBattleInfoCallback & battle)
 			spells::BattleCast parameters(&battle, &caster, spells::Mode::PASSIVE, spell);
 			int32_t spellLevel = b->parameters ? b->parameters->toNumber() : 3;
 			parameters.setSpellLevel(spellLevel);
-			parameters.setEffectDuration(b->val);
+			parameters.setExactEffectDuration(b->val);
 			parameters.forceMassive = true;
 			parameters.castIfPossible(gameHandler->spellcastEnvironment(), spells::Target());
 		}

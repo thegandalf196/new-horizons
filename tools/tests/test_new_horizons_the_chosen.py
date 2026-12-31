@@ -22,19 +22,19 @@ class TheChosenTest(unittest.TestCase):
         spells = load('Mods/new-horizons/Content/config/spells/newHorizons.json')
         rules = load('config/newHorizonsMagic.json')['spells']
         self.assertFalse(rules['new-horizons:crusade']['active'])
-        self.assertEqual(rules['new-horizons:crusade']['costs'], [24] * 4)
+        self.assertEqual(rules['new-horizons:crusade']['costs'], [12] * 4)
         row = rules['new-horizons:theChosen']
         self.assertEqual(row['schools'], ['new-horizons:light'])
         self.assertEqual(row['level'], 5)
-        self.assertEqual(row['costs'], [25] * 4)
+        self.assertEqual(row['costs'], [13] * 4)
         self.assertEqual(row['theChosen'], dict(baseDuration=2, maximumDuration=4,
-                                               spellPowerPerRound=150, joustingPercent=5,
+                                               spellPowerPerRound=8, joustingPercent=5,
                                                exaltedChampionDurationBonus=1))
         self.assertEqual(spells['crusade']['levels']['expert']['range'], 'X')
-        self.assertEqual(spells['crusade']['levels']['expert']['cost'], 24)
+        self.assertEqual(spells['crusade']['levels']['expert']['cost'], 12)
         for level in spells['theChosen']['levels'].values():
             self.assertEqual(level['range'], '0')
-            self.assertEqual(level['cost'], 25)
+            self.assertEqual(level['cost'], 13)
             self.assertEqual(level['targetModifier'], {'smart': True})
             self.assertEqual(level['battleEffects'], {'theChosen': {'type': 'theChosenEffect'}})
         base = load('config/schemas/newHorizonsMagic.json')

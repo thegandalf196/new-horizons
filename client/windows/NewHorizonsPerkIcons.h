@@ -356,7 +356,7 @@ inline constexpr std::pair<const char *, const char *> newHorizonsPerkIconBindin
 		{"new-horizons:demonicGating.reserveDiscipline", "NH_perk_reserve_discipline"},
 		{"new-horizons:demonicGating.masterGate", "NH_perk_master_gate"},
 		{"new-horizons:demonicGating.endlessLegion", "NH_perk_endless_legion"},
-		{"new-horizons:sorceryMagic.overcharger", "NH_perk_overcharger"},
+		{"new-horizons:sorceryMagic.twinArrow", "NH_perk_overcharger"},
 		{"new-horizons:sorceryMagic.selectiveDispel", "NH_perk_selective_dispel"},
 		{"new-horizons:sorceryMagic.temporalist", "NH_perk_temporalist"},
 		{"new-horizons:sorceryMagic.matterShaper", "NH_perk_matter_shaper"},

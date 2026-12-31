@@ -179,6 +179,17 @@ static TBonusParametersPtr loadBonusAddInfo(BonusType type, const JsonNode & val
 		case BonusType::OPENING_BATTLE_SPELL:
 		case BonusType::NOT_ACTIVE:
 		case BonusType::INVINCIBLE:
+		case BonusType::LUCK_LOST_EACH_ROUND:
+		case BonusType::GOLD_FROM_FALLEN_ENEMIES:
+		case BonusType::QUICK_VICTORY_MOVEMENT:
+		case BonusType::FIRST_LOSS_MORALE:
+		case BonusType::FIRST_SPELL_POWER:
+		case BonusType::EXECUTION_DREAD:
+		case BonusType::WOUNDED_STACKS_MENDING:
+		case BonusType::KILL_DAMAGE:
+		case BonusType::SPELL_STREAK_EFFECTIVENESS:
+		case BonusType::LENT_PERK:
+		case BonusType::SMALL_LOSSES_RETURN:
 			// 1 number
 			var = static_cast<int32_t>(getFirstValue(value).Integer());
 			break;

@@ -100,10 +100,10 @@ void RmgMap::initTiles(CMapGenerator & generator, vstd::RNG & rand)
 
 	const auto * tmpl = mapGenOptions.getMapTemplate();
 	zones.clear();
-	for(const auto & option : tmpl->getZones())
+	for(const auto & [id, wanted] : mapGenOptions.getRichness().zonesOf(*tmpl, generator.getRandomSeed()))
 	{
 		auto zone = std::make_shared<Zone>(*this, generator, rand);
-		zone->setOptions(*option.second);
+		zone->setOptions(wanted);
 		zones[zone->getId()] = zone;
 	}
 	

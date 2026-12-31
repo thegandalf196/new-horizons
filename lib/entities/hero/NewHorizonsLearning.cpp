@@ -42,7 +42,7 @@ int trainingPrimaryReward(const CGHeroInstance * hero, std::optional<Obj> source
 	case Obj::SCHOOL_OF_MAGIC:
 	case Obj::SCHOOL_OF_WAR:
 	case Obj::ARENA:
-		return static_cast<int>(std::min<int64_t>(int64_t(amount) * 125 / 100, std::numeric_limits<int>::max()));
+		return amount < std::numeric_limits<int>::max() ? amount + 1 : amount;
 	default:
 		return amount;
 	}

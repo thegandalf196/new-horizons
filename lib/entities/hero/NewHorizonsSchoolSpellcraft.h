@@ -24,6 +24,9 @@ struct DLL_LINKAGE SpellcraftSpecialtyFactors
 	int ordinaryEfficiencyPercent = 100;
 	int enhancedEfficiencyBasisPoints = 10000;
 	SpellcraftSpecialtyScope scope = SpellcraftSpecialtyScope::NONE;
+	/// The part of the enhanced efficiency that is a bonus of the specialty to the whole Spell Power part, and
+	/// not a stronger Spellcraft. Where the bonuses to spell damage add, it counts by itself.
+	int specialtyBonusBasisPoints = 0;
 	bool operator==(const SpellcraftSpecialtyFactors &) const = default;
 };
 
@@ -44,6 +47,16 @@ DLL_LINKAGE SpellcraftCastContext captureSpellcraftContext(const JsonNode & magi
 DLL_LINKAGE SpellcraftCastContext resolveSpellcraftContext(const spells::IBattleCast * event);
 DLL_LINKAGE int composeSpellcraftCoefficient(const SpellcraftSpecialtyFactors & captured,
 	SpellcraftComponent component, int additionalSpellPowerComponentPercent);
+/// School, Spellcraft and specialty as one sum above 100%, in basis points.
+DLL_LINKAGE int addedSpellcraftBasisPoints(const SpellcraftSpecialtyFactors & captured, SpellcraftComponent component);
 DLL_LINKAGE bool resolveSchoolSpellcraftPresentation(const CHero & hero, const JsonNode & development,
 	const JsonNode & magic, const CGHeroInstance * capturedHero, SpecialtyPresentation & result);
+}
+namespace newHorizonsMagic
+{
+/// The coefficient of the Spell Power part of damage where the bonuses to spell damage add
+/// (newHorizonsSpellDamage::bonusesAdd): School, Spellcraft, specialty and the bonuses of the cast as one sum.
+DLL_LINKAGE int addedDamageCoefficientBasisPoints(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
+	const std::optional<newHorizonsHeroes::SpellcraftSpecialtyFactors> & factors,
+	newHorizonsHeroes::SpellcraftComponent component, int castBonusBasisPoints = 0);
 }

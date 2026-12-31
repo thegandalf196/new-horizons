@@ -21,6 +21,8 @@ void CRewardableConstructor::initTypeData(const JsonNode & config)
 {
 	objectInfo.init(config, getBaseTextID());
 	blockVisit = config["blockedVisitable"].Bool();
+	if(!config["weeklyFlag"].isNull())
+		flagSightRadius = static_cast<int>(config["weeklyFlag"]["sightRadius"].Integer());
 
 	if (!config["name"].isNull())
 		LIBRARY->generaltexth->registerString( config.getModScope(), getNameTextID(), config["name"]);
@@ -28,6 +30,11 @@ void CRewardableConstructor::initTypeData(const JsonNode & config)
 	if (settings["mods"]["validation"].String() != "off")
 		JsonUtils::validate(config, "vcmi:rewardable", getJsonKey());
 	
+}
+
+std::optional<int> CRewardableConstructor::getFlagSightRadius() const
+{
+	return flagSightRadius;
 }
 
 bool CRewardableConstructor::hasNameTextID() const
@@ -41,6 +48,8 @@ std::shared_ptr<CGObjectInstance> CRewardableConstructor::create(IGameInfoCallba
 	preInitObject(ret.get());
 	ret->appearance = tmpl;
 	ret->blockVisit = blockVisit;
+	if(flagSightRadius)
+		ret->setTakesFlag();
 	return ret;
 }
 

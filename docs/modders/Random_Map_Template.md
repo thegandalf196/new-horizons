@@ -25,6 +25,22 @@
 
 	///Optional parameter allowing to prohibit some water modes. All modes are allowed if parameter is not specified
 	"allowedWaterContent" : ["none", "normal", "islands"]
+
+	/// Optional, for Tournament mode. The two sides can never reach each other: the zones form exactly two groups without
+	/// a passage between them, each with one player, on one level and with "allowedWaterContent" : ["none"].
+	/// Such a template is offered only while "No contact between the sides" is on.
+	"sealedLands" : true,
+
+	/// Optional. What the player may choose in the window "Richness...". For each option "default" is the level the template
+	/// starts with, and "levels" are the levels it allows; without "levels" it allows all of them. Options that are not listed are free.
+	/// A choice the template does not allow is replaced by its default.
+	/// mines: few, normal, many, abundant. minesNearTown: normal, near. mineGuards: none, weak, normal, strong.
+	/// treasure, resources, artifacts, spellScrolls, pandoraBoxes, dwellings, creatureBanks, training, bonusPlaces, seerHuts: none, few, normal, many.
+	"richness" :
+	{
+		"mines" : { "default" : "many", "levels" : [ "normal", "many" ] },
+		"pandoraBoxes" : { "default" : "none" }
+	},
 	
 	/// List of game settings that were overriden by this template. See config/gameConfig.json in vcmi install directory for possible values
 	/// Settings defined here will always override any settings from vcmi or from mods

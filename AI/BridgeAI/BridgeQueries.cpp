@@ -2,6 +2,7 @@
 #include "StdInc.h"
 #include "BridgeQueries.h"
 #include "Observation.h"
+#include "../ChampionClassChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/CSkillHandler.h"
 #include "../../lib/GameLibrary.h"
@@ -148,6 +149,23 @@ Question enhancementQuestion(const newHorizonsHeroes::CommandEnhancementOffer & 
 	return question;
 }
 
+Question championClassQuestion(const CGHeroInstance & hero, QueryID id)
+{
+	auto question = plainQuestion(id, "champion_class");
+	question.channel = Question::Channel::CHAMPION_CLASS;
+	question.hero = hero.id;
+	question.view["hero"] = number(hero.id);
+	const auto & classes = hero.getChampionClassRules()->classes;
+	for(size_t index = 0; index < classes.size(); ++index)
+	{
+		auto & reply = offer(question, static_cast<int>(index), "champion_class");
+		reply["name"] = JsonNode(LIBRARY->generaltexth->translate(classes[index].nameTextID));
+		reply["description"] = JsonNode(text(classes[index].description()));
+	}
+	question.fallback = championClassAI::choose(hero);
+	return question;
+}
+
 Question dialogQuestion(const std::string & text, const std::vector<Component> & items, QueryID id,
 	bool selection, bool cancel, const CGHeroInstance * visitor)
 {
@@ -238,6 +256,9 @@ void sendAnswer(CCallback & cb, const Question & question, int choice)
 		break;
 	case Question::Channel::ENHANCEMENT:
 		cb.chooseCommandEnhancement(question.hero, question.query, question.serial, choice);
+		break;
+	case Question::Channel::CHAMPION_CLASS:
+		cb.chooseForHero(question.hero, question.query, choice);
 		break;
 	case Question::Channel::SELECTION:
 		cb.selectionMade(choice, question.query);

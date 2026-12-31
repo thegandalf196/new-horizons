@@ -12,7 +12,7 @@
 		"manufacturedBy": "core:castle",
 		"text": {
 			"name": "Royal Supply Wagon",
-			"description": "Friendly creatures gain 1 + floor(Supply / 60) Speed and the same amount of Initiative; Initiative that derives from Speed gains it once. Movement and the turn order update when the Wagon is destroyed. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Friendly creatures gain 1 + floor(Supply / 60) Speed and the same amount of Initiative. Movement and the turn order update when the Wagon is destroyed. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {
@@ -137,7 +137,7 @@
 		"manufacturedBy": "core:tower",
 		"text": {
 			"name": "Arcane Ward Tent",
-			"description": "Removes the oldest harmful spell effect from one ally and returns 1 Mana, plus 1 per 20 Supply, to its hero, up to maximum Mana. It can act only on an ally with an effect to remove. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Removes the oldest harmful spell effect from one ally and returns 1 Mana, plus 1 per 40 Supply, to its hero, up to maximum Mana. It can act only on an ally with an effect to remove. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {
@@ -212,7 +212,7 @@
 		"manufacturedBy": "core:necropolis",
 		"text": {
 			"name": "Soul Reliquary",
-			"description": "Each enemy creature killed while it stands adds one soul, including losses from stacks that survive; copied, phantom and machine stacks give none. The hero gains floor(souls × (1 + Supply / 60)) Spell Power, up to floor(battle-start Spell Power × (0.50 + Supply / 120)). The whole bonus is lost when the Reliquary is destroyed. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Each enemy creature killed while it stands adds one soul, including losses from stacks that survive; copied, phantom and machine stacks give none. The hero gains 1 Spell Power for every 20 souls, counted as floor(souls × (1 + Supply / 60) / 20), up to battle-start Spell Power × (0.50 + Supply / 120), rounded up. The whole bonus is lost when the Reliquary is destroyed. A battlefield unit with 4 hit markers plus 2 per 20 Supply; its effects end when it is destroyed. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {
@@ -387,7 +387,7 @@
 		"manufacturedBy": "core:fortress",
 		"text": {
 			"name": "Mire Coven Lodge",
-			"description": "Treats one ally for 30 + 1 HP per Supply, then casts one random Regeneration, Hydra's Vitality or Vampirism that the ally lacks, at Basic mastery with Spell Power equal to Supply. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
+			"description": "Treats one ally for 30 + 1 HP per Supply, then casts one random Regeneration, Hydra's Vitality or Vampirism that the ally lacks, at Basic mastery with 1 Spell Power per 20 Supply. Restored HP heals surviving wounds first, then restores fallen creatures. This Tent has 4 hit markers plus 2 per 20 Supply and Initiative 5, with one normal activation each round. Supply comes from its current hero. Each landed melee strike removes 2 hit markers, a ranged strike or direct damaging spell removes 1, and Counter-Battery removes 2. Periodic damage removes none.",
 			"event": ""
 		},
 		"graphics": {

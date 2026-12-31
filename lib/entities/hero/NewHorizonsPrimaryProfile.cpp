@@ -62,6 +62,12 @@ void validateProfile(const PrimaryProfile & profile)
 		maximumGrowth = PRIMARY_PROFILE_V3_GROWTH_PER_LEVEL;
 		expectedGrowth = PRIMARY_PROFILE_V3_GROWTH_PER_LEVEL;
 		break;
+	case PRIMARY_PROFILE_VERSION_ROLLED_POINT:
+		if(ratingTotal(profile.starting) != PRIMARY_PROFILE_V4_STARTING_TOTAL)
+			throw std::runtime_error("Version 4 primary starting points must total six");
+		maximumGrowth = PRIMARY_PROFILE_V4_GROWTH_TOTAL;
+		expectedGrowth = PRIMARY_PROFILE_V4_GROWTH_TOTAL;
+		break;
 	default:
 		throw std::runtime_error("Unsupported primary profile progression version");
 	}
@@ -90,7 +96,8 @@ PrimaryProfile parsePrimaryProfile(const JsonNode & data)
 			throw std::runtime_error("Primary profile progressionVersion must be an integer");
 		if(version.Float() != PRIMARY_PROFILE_VERSION_LEGACY
 			&& version.Float() != PRIMARY_PROFILE_VERSION_STARTING_AND_GROWTH
-			&& version.Float() != PRIMARY_PROFILE_VERSION_TWENTY_POINT)
+			&& version.Float() != PRIMARY_PROFILE_VERSION_TWENTY_POINT
+			&& version.Float() != PRIMARY_PROFILE_VERSION_ROLLED_POINT)
 			throw std::runtime_error("Unsupported primary profile progression version");
 		// The float has already been matched against the only supported small
 		// integer values, so this conversion cannot overflow.
@@ -98,10 +105,8 @@ PrimaryProfile parsePrimaryProfile(const JsonNode & data)
 	}
 
 	result.starting = readRatings(data["starting"], 0, std::numeric_limits<int>::max());
-	const auto maximumGrowth = result.progressionVersion == PRIMARY_PROFILE_VERSION_LEGACY
-		? PRIMARY_GROWTH_PER_LEVEL : result.progressionVersion == PRIMARY_PROFILE_VERSION_TWENTY_POINT
-		? PRIMARY_PROFILE_V3_GROWTH_PER_LEVEL : PRIMARY_PROFILE_V2_GROWTH_PER_LEVEL;
-	result.growth = readRatings(data["growth"], 1, maximumGrowth);
+	// Each version has its own largest growth, which validateProfile checks.
+	result.growth = readRatings(data["growth"], 1, PRIMARY_PROFILE_V4_GROWTH_TOTAL);
 	validateProfile(result);
 	return result;
 }
@@ -111,6 +116,8 @@ std::array<int64_t, GameConstants::PRIMARY_SKILLS> PrimaryProfile::baseAtLevel(i
 	if(level < 1)
 		throw std::runtime_error("Primary profile requires a positive hero level");
 	validateProfile(*this);
+	if(progressionVersion == PRIMARY_PROFILE_VERSION_ROLLED_POINT && level > 1)
+		throw std::runtime_error("The points of a version 4 primary profile are rolled for each level");
 
 	std::array<int64_t, GameConstants::PRIMARY_SKILLS> result;
 	for(size_t i = 0; i < result.size(); ++i)

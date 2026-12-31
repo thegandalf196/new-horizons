@@ -293,4 +293,42 @@ TEST_F(DistrictClaviusTest, FreshDistrictGrowthAndGoldUseSavedClaimRatherThanDis
 	EXPECT_EQ(necropolis->getGrowthInfo(0).unscaledGrowth(), castleOrdinaryGrowth);
 	EXPECT_EQ(necropolis->getStewardGoldBeforeHandicap(), 0);
 }
+namespace
+{
+/// A Vizier's Magi grow in every town of the player.
+class VizierTownTest : public RevisedFixture
+{
+protected:
+	void mapLoaded(CMap * loaded) override
+	{
+		RevisedFixture::mapLoaded(loaded);
+		JsonNode heroes(JsonPath::builtin("config/newHorizonsHeroes"));
+		heroes.setOverrideFlag(true);
+		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, std::move(heroes));
+	}
+};
+
+TEST_F(VizierTownTest, MagiGrowHalfAgainAsFast)
+{
+	TinyH3M::TinyH3MBuilder builder(EMapFormat::SOD);
+	builder.size(36).playerActive(PLAYER)
+		.town({7, 7, 0}, FactionID::TOWER, PLAYER).townGarrison({})
+		.hero({30, 30, 0}, HeroTypeID(HeroTypeID::decode("core:solmyr")), PLAYER).heroGarrison({{creature("core:gremlin"), 1}});
+	startWithMap(std::move(builder));
+	auto * hero = findHeroAt({30, 30, 0});
+	auto * academy = expectAt<CGTownInstance>({7, 7, 0});
+	ASSERT_TRUE(hero && academy);
+	for(const auto & [upgrade, percent] : {std::pair("core:mage", 50), std::pair("core:archMage", 50), std::pair("core:masterGremlin", 0)})
+	{
+		academy->creatures = {{0, {creature(upgrade)}}};
+		hero->restoreChampionClass("");
+		const auto before = academy->getGrowthInfo(0);
+		ASSERT_GT(before.unscaledGrowth(), 1) << upgrade;
+		hero->restoreChampionClass("new-horizons:vizier");
+		const auto after = academy->getGrowthInfo(0);
+		EXPECT_EQ(after.unscaledGrowth(), before.unscaledGrowth() + (before.unscaledGrowth() * percent + 99) / 100) << upgrade;
+		EXPECT_EQ(after.totalGrowth() > before.totalGrowth(), percent > 0) << upgrade;
+	}
+}
+}
 } // namespace estatesTest

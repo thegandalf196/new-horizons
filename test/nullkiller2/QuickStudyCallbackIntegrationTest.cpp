@@ -181,7 +181,8 @@ protected:
 			snapshot.iser & probe;
 			probe.rollPrimarySkillsForLevelup(hero);
 			std::vector<SecondarySkill> cards;
-			probe.withHeroOfferSeed(hero, probe.drawHeroOfferSeed(hero), [&]() { cards = probe.rollSecondarySkills(hero); });
+			const auto offerSeed = probe.heroLevelSeed(heroLevelDraws::Kind::SKILL_OFFER, hero, static_cast<int32_t>(hero->level) + 1);
+			probe.withHeroOfferSeed(hero, offerSeed, [&]() { cards = probe.rollSecondarySkills(hero); });
 			if(gateway->nullkiller->heroManager->connoisseurSkillCard(
 				NK2AI::HeroPtr(hero, gateway->cc.get()), cards, hero->level))
 				return true;
@@ -214,6 +215,11 @@ protected:
 		acknowledge(*choiceRequest, true);
 		EXPECT_TRUE(hero->getPerkState().hasSelection(selected.skillId, selected.perkId));
 		EXPECT_EQ(gateway->status.getQueriesCount(), 0);
+		if(selected.perkId == "new-horizons:learning.prodigy")
+		{
+			EXPECT_EQ(hero->level, 9); // The perk gives three levels, which roll and offer in their turn.
+			return;
+		}
 		EXPECT_EQ(hero->level, 6);
 		EXPECT_EQ(rngBytes(), before);
 		EXPECT_EQ(server->offers.size(), 3u);

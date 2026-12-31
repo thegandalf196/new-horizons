@@ -26,6 +26,7 @@
 #include "../../spells/effects/NewHorizonsShadowEffects.h"
 #include "../../spells/effects/native/Damage.h"
 #include "../../spells/effects/native/Dispel.h"
+#include "../../spells/effects/native/FrailtyForecast.h"
 #include "../../spells/effects/native/Timed.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -56,12 +57,14 @@ struct AfterHitEffect
 {
 	const spells::effects::native::Timed * timed = nullptr;
 	const spells::effects::native::Damage * damage = nullptr;
-	std::optional<Bonus> curse; ///< Curse's own bonus, under the current Curse rules
+	std::optional<Bonus> status; ///< the bonus Curse (under its current rules) or Frailty puts in place of its earlier one
 };
 
-/// The part of `effect` that acts, Curse's hand-over to its legacy effect followed.
-AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spells::Mechanics & mechanics)
+/// The part of `effect` that acts on `victim`, Curse's hand-over to its legacy effect followed.
+AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spells::Mechanics & mechanics, const Unit & victim)
 {
+	if(auto frailty = spells::effects::native::frailtyForecast(effect, &mechanics, &victim))
+		return {nullptr, nullptr, std::move(frailty)};
 	const auto * acting = &effect;
 	if(const auto curse = spells::effects::curseForecast(effect, &mechanics))
 	{
@@ -73,7 +76,7 @@ AfterHitEffect afterHitEffect(const spells::effects::Effect & effect, const spel
 		dynamic_cast<const spells::effects::native::Damage *>(acting), std::nullopt};
 }
 
-/// Every effect of the spell is one the walk can play: a timed bonus, plain damage or a dispel.
+/// Every effect of the spell is one the walk can play: a timed bonus, Curse, Frailty, plain damage or a dispel.
 bool afterHitFollowable(const spells::Mechanics & mechanics, const Unit & victim)
 {
 	bool followable = true;
@@ -81,13 +84,13 @@ bool afterHitFollowable(const spells::Mechanics & mechanics, const Unit & victim
 	{
 		if(effect.indirect)
 			return false;
-		const auto acting = afterHitEffect(effect, mechanics);
+		const auto acting = afterHitEffect(effect, mechanics, victim);
 		if(acting.timed)
 			followable = acting.timed->landedBonuses(&mechanics, &victim).has_value();
 		else if(acting.damage)
 			followable = acting.damage->supportsFiniteForecast();
 		else
-			followable = acting.curse.has_value() || spells::effects::native::dispelled(effect, &mechanics, &victim).has_value();
+			followable = acting.status.has_value() || spells::effects::native::dispelled(effect, &mechanics, &victim).has_value();
 		return !followable;
 	});
 	return followable;
@@ -104,13 +107,13 @@ void stampDescriptor(const spells::Mechanics & mechanics, std::vector<Bonus> & b
 			bonus.abilityDescriptor = descriptor;
 }
 
-/// Curse's own bonus as the server's packet recorder finishes it: who cast it, the descriptor,
+/// A status as the server's packet recorder finishes it: who cast it, the descriptor,
 /// and what the recipient's Magic Resistance leaves of it.
-std::vector<Bonus> finishedCurse(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics,
-	const Bonus & curse, const Unit & victim)
+std::vector<Bonus> finishedStatus(const CBattleInfoCallback & battle, const spells::Mechanics & mechanics,
+	const Bonus & status, const Unit & victim)
 {
 	SetStackEffect packet;
-	packet.toAdd.emplace_back(victim.unitId(), std::vector<Bonus>{curse});
+	packet.toAdd.emplace_back(victim.unitId(), std::vector<Bonus>{status});
 	const auto side = mechanics.getEffectCasterSide();
 	spells::stampSpellEffectOrigins(mechanics, battle, battle.sideToPlayer(side), mechanics.getSpellId(),
 		newHorizonsMagic::effectSpellForCast(mechanics)->getId(), packet);
@@ -188,6 +191,10 @@ std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, co
 	const auto spells = actor.getBonuses(Selector::type()(BonusType::SPELL_AFTER_ATTACK));
 	auto toCast = attackAbilityQueries::spellsForAttackCasting(spells, victim);
 	toCast.insert(additional.begin(), additional.end());
+	// The battle knows no unit on the hex a walked one moved to: whether a spell can be cast is
+	// asked about the live unit then.
+	const auto * live = battle.battleGetUnitByID(victim.unitId());
+	const auto & aimedAt = live && live->getPosition() != victim.getPosition() ? *live : victim;
 	for(const auto spellID : toCast)
 	{
 		const auto ability = attackAbilityQueries::parameters(actor, BonusType::SPELL_AFTER_ATTACK, spellID, ranged);
@@ -199,13 +206,13 @@ std::vector<AfterHitSpell> afterHitSpells(const CBattleInfoCallback & battle, co
 		const auto * spell = spellID.toSpell();
 		if(!spell)
 			continue;
-		AfterHitCast cast(battle, *spell, ability.spellLevel, actor, victim);
+		AfterHitCast cast(battle, *spell, ability.spellLevel, actor, aimedAt);
 		if(!cast.mechanics || !cast.mechanics->canBeCastAt(cast.target))
 			continue;
 		// rollSpellAfterAttack: a whole chance draws a roll that cannot fail.
 		const bool certain = obeliskGaze
-			? newHorizonsCartEffects::obeliskGazeChanceBasisPoints(newHorizonsCartEffects::cartScaling(
-				newHorizonsCartEffects::commander(battle, &actor))) >= 10000
+			? actor.raisedAbilityChance(newHorizonsCartEffects::obeliskGazeChanceBasisPoints(newHorizonsCartEffects::cartScaling(
+				newHorizonsCartEffects::commander(battle, &actor)))) >= 10000
 			: creatureAbilityChance::rounding(actor, specialty.value_or(ability.chance)).wholePercent >= 100;
 		result.push_back({spellID, ability.spellLevel, certain});
 	}
@@ -232,7 +239,7 @@ std::vector<Roll> rolls(const CBattleInfoCallback & battle, const Engagement & e
 	const auto & rules = battle.getBattle()->getMagicRules();
 	if(!blow.ranged && info.physicalDamage && !frozenBeforeHit
 		&& newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) && newHorizonsFrozen::canApply(victim, round))
-		result.push_back({Roll::Kind::FREEZING_TOUCH, SpellID(), 0, newHorizonsFrozen::chancePercent(rules) >= 100});
+		result.push_back({Roll::Kind::FREEZING_TOUCH, SpellID(), 0, newHorizonsFrozen::chancePercent(rules, actor) >= 100});
 	// The description read the spells of its two units' ordinary blows of one kind; any other blow
 	// reads its own, and a pre-emptive strike is no specialty strike (specialtySpellStrike).
 	const bool attackersBlow = blow.actor == engagement.attacker;
@@ -271,7 +278,7 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 	{
 		if(effect.indirect || !victim.state().alive())
 			return false;
-		const auto acting = afterHitEffect(effect, *cast.mechanics);
+		const auto acting = afterHitEffect(effect, *cast.mechanics, victim.state());
 		if(acting.timed)
 			timedLanded = landTimed(*acting.timed, *cast.mechanics, roll.spell, victim) || timedLanded;
 		else if(acting.damage)
@@ -279,12 +286,12 @@ void land(const CBattleInfoCallback & battle, const Roll & roll, const CUnitStat
 				victim, spell->isMagical());
 		else if(auto removed = spells::effects::native::dispelled(effect, cast.mechanics.get(), &victim.state()))
 			landDispel(*removed, victim);
-		else if(acting.curse)
+		else if(acting.status)
 		{
-			// The server removes the earlier Curse, then adds the new one.
-			victim.remove(Selector::source(BonusSource::SPELL_EFFECT, acting.curse->sid)
-				.And(Selector::type()(BonusType::ALWAYS_MINIMUM_DAMAGE)));
-			for(const auto & bonus : finishedCurse(battle, *cast.mechanics, *acting.curse, victim.state()))
+			// The server removes the earlier one, then adds the new one.
+			victim.remove(Selector::source(BonusSource::SPELL_EFFECT, acting.status->sid)
+				.And(Selector::type()(acting.status->type)));
+			for(const auto & bonus : finishedStatus(battle, *cast.mechanics, *acting.status, victim.state()))
 				victim.add(bonus);
 		}
 		return false;
@@ -326,7 +333,6 @@ std::string tooMany(const CBattleInfoCallback & battle, const Engagement & engag
 	const Unit & defender)
 {
 	const auto & rules = battle.getBattle()->getMagicRules();
-	const bool frozenAlways = newHorizonsFrozen::chancePercent(rules) >= 100;
 	// Rolls that can fail, per blow of each side; a whole chance is no roll.
 	std::array<int, 2> perBlow{};
 	for(const int side : {0, 1})
@@ -334,7 +340,8 @@ std::string tooMany(const CBattleInfoCallback & battle, const Engagement & engag
 		const auto & actor = side == 0 ? attacker : defender;
 		perBlow[side] = static_cast<int>(std::ranges::count_if(engagement.afterHit[side],
 			[](const AfterHitSpell & spell) { return !spell.certain; }))
-			+ (!engagement.afterHitRanged && !frozenAlways && newHorizonsFrozen::isFreezingTouchAttacker(actor, rules) ? 1 : 0);
+			+ (!engagement.afterHitRanged && newHorizonsFrozen::isFreezingTouchAttacker(actor, rules)
+				&& newHorizonsFrozen::chancePercent(rules, actor) < 100 ? 1 : 0);
 	}
 	// Fearless Advance rolls once for each answer it may prevent.
 	int total = 0;

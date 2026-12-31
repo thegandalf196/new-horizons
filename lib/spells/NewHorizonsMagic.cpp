@@ -8,10 +8,13 @@
  *
  */
 #include "StdInc.h"
+#include "SpellDamageBonuses.h"
 #include "NewHorizonsMagic.h"
+#include "../battle/KnownObstacles.h"
 #include "../battle/NewHorizonsElementalAttunement.h"
 #include "NewHorizonsShadowMagnitudes.h"
 #include "NewHorizonsMagicInternal.h"
+#include "SpellCostDiscount.h"
 #include "NewHorizonsMagicPresentation.h"
 #include "NewHorizonsImplosion.h"
 #include "NewHorizonsTheChosen.h"
@@ -152,15 +155,14 @@ struct AdventureSpellDefinition
 {
 	std::string_view identity;
 	int guildLevel;
-	int cost;
 };
 
 constexpr std::array ADVENTURE_SPELLS = {
-	AdventureSpellDefinition{"core:summonBoat", 1, 20},
-	AdventureSpellDefinition{"core:waterWalk", 2, 30},
-	AdventureSpellDefinition{"core:townPortal", 3, 50},
-	AdventureSpellDefinition{"core:fly", 4, 60},
-	AdventureSpellDefinition{"core:dimensionDoor", 5, 80},
+	AdventureSpellDefinition{"core:summonBoat", 1},
+	AdventureSpellDefinition{"core:waterWalk", 2},
+	AdventureSpellDefinition{"core:townPortal", 3},
+	AdventureSpellDefinition{"core:fly", 4},
+	AdventureSpellDefinition{"core:dimensionDoor", 5},
 };
 
 const AdventureSpellDefinition * adventureSpellDefinition(std::string_view identity)
@@ -205,8 +207,16 @@ bool hasCanonicalSpellcraftEfficiencyPercent(const JsonNode & rules)
 	return true;
 }
 
+/// One whole Mana cost for each mastery. The amounts are the data's business: a rule that
+/// also expected its own numbers here would switch the spell off when they change.
+bool hasMasteryCosts(const JsonNode & row)
+{
+	return row["costs"].isVector() && row["costs"].Vector().size() == 4
+		&& std::ranges::all_of(row["costs"].Vector(), [](const JsonNode & cost) { return integer(cost, 0, 1000000); });
+}
+
 bool canonicalShadowStatusSpellRulesEnabled(const JsonNode & rules, SpellID spell,
-	SpellID expectedSpell, const char * identity, const std::array<int, 4> & expectedCosts)
+	SpellID expectedSpell, const char * identity)
 {
 	if(spell != expectedSpell || !rulesActive(rules)
 		|| rules["rulesetVersion"].Integer() != SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
@@ -222,18 +232,11 @@ bool canonicalShadowStatusSpellRulesEnabled(const JsonNode & rules, SpellID spel
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != expectedCosts.size()
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool()))
 		return false;
 
-	if(!spellAllowedBySavedRoster(rules, spell))
-		return false;
-
-	for(size_t index = 0; index < expectedCosts.size(); ++index)
-		if(!integer(row["costs"].Vector()[index], expectedCosts[index], expectedCosts[index]))
-			return false;
-
-	return true;
+	return spellAllowedBySavedRoster(rules, spell);
 }
 }
 
@@ -375,9 +378,8 @@ bool dispelUsesNewHorizonsRules(const JsonNode & rules)
 
 bool sorrowRulesEnabled(const JsonNode & rules, const SpellID spell)
 {
-	constexpr std::array<int, 4> expectedCosts{4, 4, 4, 4};
 	return canonicalShadowStatusSpellRulesEnabled(
-		rules, spellVariantBase(rules, spell), SpellID(SpellID::SORROW), "core:sorrow", expectedCosts);
+		rules, spellVariantBase(rules, spell), SpellID(SpellID::SORROW), "core:sorrow");
 }
 
 bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
@@ -388,7 +390,6 @@ bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
 		|| !rules["spells"].isStruct())
 		return false;
 
-	constexpr std::array<int, 4> expectedCosts{12, 12, 12, 12};
 	const auto found = rules["spells"].Struct().find(std::string(SHADOW_GIFT_SPELL));
 	if(found == rules["spells"].Struct().end() || !found->second.isStruct())
 		return false;
@@ -397,13 +398,10 @@ bool shadowGiftEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != expectedCosts.size()
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-	for(size_t index = 0; index < expectedCosts.size(); ++index)
-		if(!integer(row["costs"].Vector()[index], expectedCosts[index], expectedCosts[index]))
-			return false;
 	return true;
 }
 
@@ -424,14 +422,10 @@ bool vampirismEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 15, 15))
-			return false;
 
 	return true;
 }
@@ -469,14 +463,10 @@ bool reanimateEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 16, 16))
-			return false;
 
 	return true;
 }
@@ -499,17 +489,13 @@ bool soulReaperEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !damage.isStruct() || damage.Struct().size() != 2
-		|| !integer(damage["base"], 60, 60)
-		|| !integer(damage["powerCoefficient"], 14, 14)
+		|| !integer(damage["base"], 0, 1000000)
+		|| !integer(damage["powerCoefficient"], 0, 1000000)
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 21, 21))
-			return false;
 
 	return true;
 }
@@ -531,15 +517,11 @@ bool doomRulesEnabled(const JsonNode & rules, const SpellID spell)
 		|| !row["schools"].isVector() || row["schools"].Vector().size() != 1
 		|| !row["schools"].Vector().front().isString()
 		|| row["schools"].Vector().front().String() != "new-horizons:shadow"
-		|| !row["costs"].isVector() || row["costs"].Vector().size() != 4
+		|| !hasMasteryCosts(row)
 		|| row.Struct().contains("directDamage")
 		|| (!row["active"].isNull() && !row["active"].isBool())
 		|| !spellAllowedBySavedRoster(rules, spell))
 		return false;
-
-	for(const auto & cost : row["costs"].Vector())
-		if(!integer(cost, 25, 25))
-			return false;
 
 	return true;
 }
@@ -587,15 +569,15 @@ int64_t soulReaperDamageAfterExecution(const int64_t effectiveMaximumHP,
 
 int64_t hexOfPainFlatDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t empowerPercent, int32_t specialtyPercent, bool painweaver)
 {
-	const int coefficient = painweaver ? coefficientBasisPoints * 120 / 100 : coefficientBasisPoints;
+	const int coefficient = painweaver ? coefficientBasisPoints * (100 + PAINWEAVER_POWER_PERCENT) / 100 : coefficientBasisPoints;
 	return 15 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		7LL * std::max(0, spellPower), 10, coefficient, empowerPercent, specialtyPercent);
+		3LL * std::max(0, spellPower), 4, coefficient, empowerPercent, specialtyPercent);
 }
 
 int64_t plagueTickDamage(int32_t spellPower, int32_t coefficientBasisPoints, int32_t specialtyPercent)
 {
 	return 25 + spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		8LL * std::max(0, spellPower), 10, coefficientBasisPoints, 0, specialtyPercent);
+		3LL * std::max(0, spellPower), 4, coefficientBasisPoints, 0, specialtyPercent);
 }
 
 bool hasReanimatorPerk(const CGHeroInstance * hero)
@@ -645,9 +627,8 @@ std::optional<int64_t> reanimateHealingPool(const JsonNode & rules, const CGHero
 
 bool curseRulesEnabled(const JsonNode & rules, const SpellID spell)
 {
-	constexpr std::array<int, 4> expectedCosts{4, 4, 3, 3};
 	return canonicalShadowStatusSpellRulesEnabled(
-		rules, spellVariantBase(rules, spell), SpellID(SpellID::CURSE), "core:curse", expectedCosts);
+		rules, spellVariantBase(rules, spell), SpellID(SpellID::CURSE), "core:curse");
 }
 
 std::optional<int> curseDurationRounds(const JsonNode & rules, const CGHeroInstance * hero, const SpellID spell)
@@ -896,7 +877,14 @@ void validateRules(const JsonNode & rules)
 {
 	if(legacy(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale", "listedCostPercent", "listedCostAppliesToAdventureSpells", "spellDamageBonusesCombine"});
+	if(rules.Struct().contains("spellDamageBonusesCombine"))
+		require(rules["spellDamageBonusesCombine"].isString() && (rules["spellDamageBonusesCombine"].String() == "add"
+			|| rules["spellDamageBonusesCombine"].String() == "multiply"), "spellDamageBonusesCombine");
+	if(rules.Struct().contains("listedCostAppliesToAdventureSpells"))
+		require(rules["listedCostAppliesToAdventureSpells"].getType() == JsonNode::JsonType::DATA_BOOL, "listedCostAppliesToAdventureSpells");
+	if(rules.Struct().contains("listedCostPercent"))
+		require(integer(rules["listedCostPercent"], 1, 10000), "listedCostPercent");
 	newHorizonsHeroLuck::validateRules(rules);
 	resistance::validateRules(rules);
 	newHorizonsProtectedMobility::validateRulesSerialization(rules);
@@ -940,13 +928,17 @@ void validateRules(const JsonNode & rules)
 		const auto & spellPoints = rules["spellPoints"];
 		require(version >= DIRECT_DAMAGE_RULESET_VERSION, "Spell Points require magic rules v2 or later");
 		require(spellPoints.isStruct(), "Spell Points object");
-		fields(spellPoints, {"rulesetVersion", "intelligenceMaximumPercent"});
+		fields(spellPoints, {"rulesetVersion", "manaPerKnowledge", "recoveryPerKnowledge",
+			"mysticismRecoveryPercent", "intelligenceMaximumPercent"});
 		require(spellPoints["rulesetVersion"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& integer(spellPoints["rulesetVersion"], SPELL_POINTS_RULESET_VERSION, SPELL_POINTS_RULESET_VERSION),
 			"Spell Points rulesetVersion");
 		require(spellPoints["intelligenceMaximumPercent"].getType() == JsonNode::JsonType::DATA_INTEGER
 			&& integer(spellPoints["intelligenceMaximumPercent"], 100, 1000),
 			"Spell Points intelligenceMaximumPercent");
+		require(integer(spellPoints["manaPerKnowledge"], 1, 1000), "Spell Points manaPerKnowledge");
+		require(integer(spellPoints["recoveryPerKnowledge"], 0, 1000), "Spell Points recoveryPerKnowledge");
+		require(integer(spellPoints["mysticismRecoveryPercent"], 100, 1000), "Spell Points mysticismRecoveryPercent");
 	}
 	if(rules.Struct().contains("mageGuildGeneration"))
 	{
@@ -1012,7 +1004,7 @@ void validateRules(const JsonNode & rules)
 			else
 				fields(found->second, {"guildLevel", "cost", "unlockCost"});
 			require(integer(found->second["guildLevel"], 1, 5) && found->second["guildLevel"].Integer() == expected.guildLevel, "adventure guild level");
-			require(integer(found->second["cost"], 0, 1000000) && found->second["cost"].Integer() == expected.cost, "adventure spell cost");
+			require(integer(found->second["cost"], 0, 1000000), "adventure spell cost");
 			if(!found->second["unlockCost"].isNull())
 			{
 				const auto & unlockCost = found->second["unlockCost"];
@@ -1042,8 +1034,7 @@ void validateRules(const JsonNode & rules)
 		else if(version < SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION)
 			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "ordinaryAcquisition"});
 		else
-			fields(data, {"schools", "level", "costs", "directDamage", "active", "cureAfflictions", "selectedPlacement", "rawSpellPowerPerPatch", "ordinaryAcquisition", "heroAccess", "variant", "earthquake", "structures", "restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers", "theChosen", "focusMagic", "slow", "livingArmor", "magicArrow", "elementalTag", "elementalAreaDamage"});
-		validateMagicArrowSpellRow(rules, name, data);
+			fields(data, {"schools", "level", "costs", "directDamage", "creatureDirectDamage", "active", "cureAfflictions", "selectedPlacement", "rawSpellPowerPerPatch", "ordinaryAcquisition", "heroAccess", "variant", "earthquake", "structures", "restoration", "propagationLimit", "implosion", "ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers", "theChosen", "focusMagic", "slow", "livingArmor", "elementalTag", "elementalAreaDamage"});
 		newHorizonsTheChosen::validateSpellRow(rules, name, data);
 		newHorizonsSorceryRevision::validateSpellRow(rules, name, data);
 		if(data.Struct().contains("implosion"))
@@ -1085,10 +1076,11 @@ void validateRules(const JsonNode & rules)
 			require(integer(terrain["radius"], 2, 2) && integer(terrain["duration"], 3, 3)
 				&& integer(terrain["movementCost"], 1, 1), "Earthquake terrain geometry/lifetime/cost");
 			require(integer(terrain["structuralDamage"], 1, 10000), "Earthquake prototype structural damage");
-			require(integer(terrain["baseSections"], 2, 2) && integer(terrain["maxSections"], 4, 4)
-				&& integer(terrain["powerPerSection"], 80, 80), "Earthquake section-count formula");
-			require(integer(terrain["baseDamage"], 30, 30) && integer(terrain["powerNumerator"], 4, 4)
-				&& integer(terrain["powerDivisor"], 5, 5), "Earthquake field damage formula");
+			require(integer(terrain["baseSections"], 1, 8) && integer(terrain["maxSections"], 1, 8)
+				&& terrain["baseSections"].Integer() <= terrain["maxSections"].Integer()
+				&& integer(terrain["powerPerSection"], 1, 100), "Earthquake section-count formula");
+			require(integer(terrain["baseDamage"], 0, 1000) && integer(terrain["powerNumerator"], 0, 1000)
+				&& integer(terrain["powerDivisor"], 1, 1000), "Earthquake field damage formula");
 		}
 		if(data.Struct().contains("variant"))
 		{
@@ -1151,15 +1143,11 @@ void validateRules(const JsonNode & rules)
 					RESURRECTION_RESTORATION_VERSION), "Resurrection restoration version");
 			require(data["level"].getType() == JsonNode::JsonType::DATA_INTEGER
 				&& integer(data["level"], RESURRECTION_LEVEL, RESURRECTION_LEVEL), "New Horizons Resurrection level");
-			require(data["costs"].isVector() && data["costs"].Vector().size() == 4,
-				"four New Horizons Resurrection mastery costs required");
-			for(const auto & cost : data["costs"].Vector())
-				require(cost.getType() == JsonNode::JsonType::DATA_INTEGER
-					&& integer(cost, RESURRECTION_MANA_COST, RESURRECTION_MANA_COST),
-					"New Horizons Resurrection costs must be 22 at all mastery ranks");
+			require(hasMasteryCosts(data), "four New Horizons Resurrection mastery costs required");
 		}
 		// Strict field/type/bounds checks, including rejection of present-null.
 		(void)directDamageFormula(data, version);
+		(void)directDamageFormula(data, version, "creatureDirectDamage");
 		const auto id = resolve("spell", name);
 		require(id >= 0 && mapped.insert(id).second, "duplicate/invalid spell");
 		require(adventureMapped.count(id) == 0, "adventure spell cannot be an ordinary school spell");
@@ -1252,14 +1240,36 @@ bool spellPointRulesActive(const JsonNode & rules)
 		&& integer(spellPoints["intelligenceMaximumPercent"], 100, 1000);
 }
 
-int32_t spellPointsIntelligenceMaximumPercent(const JsonNode & rules)
+namespace
 {
-	return spellPointRulesActive(rules)
-		? static_cast<int32_t>(rules["spellPoints"]["intelligenceMaximumPercent"].Integer())
-		: SPELL_POINTS_INTELLIGENCE_MAXIMUM_PERCENT;
+int32_t spellPointsValue(const JsonNode & rules, const std::string & key, int32_t fallback)
+{
+	return spellPointRulesActive(rules) ? static_cast<int32_t>(rules["spellPoints"][key].Integer()) : fallback;
+}
 }
 
-std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity)
+int32_t spellPointsIntelligenceMaximumPercent(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "intelligenceMaximumPercent", SPELL_POINTS_INTELLIGENCE_MAXIMUM_PERCENT);
+}
+
+int32_t spellPointsManaPerKnowledge(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "manaPerKnowledge", SPELL_POINTS_MANA_PER_KNOWLEDGE);
+}
+
+int32_t spellPointsRecoveryPerKnowledge(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "recoveryPerKnowledge", SPELL_POINTS_RECOVERY_PER_KNOWLEDGE);
+}
+
+int32_t spellPointsMysticismRecoveryPercent(const JsonNode & rules)
+{
+	return spellPointsValue(rules, "mysticismRecoveryPercent", SPELL_POINTS_MYSTICISM_RECOVERY_PERCENT);
+}
+
+std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, const std::string & scopedIdentity,
+	const bool heroCast)
 {
 	if(legacy(rules))
 		return std::nullopt;
@@ -1278,6 +1288,9 @@ std::optional<DirectDamageFormula> spellDirectDamage(const JsonNode & rules, con
 	const auto found = rules["spells"].Struct().find(scopedIdentity);
 	if(found == rules["spells"].Struct().end())
 		return std::nullopt;
+	if(!heroCast)
+		if(const auto formula = directDamageFormula(found->second, version, "creatureDirectDamage"))
+			return formula;
 	return directDamageFormula(found->second, version);
 }
 
@@ -1331,19 +1344,13 @@ int havocStructuralPerkBonusPercent(const JsonNode & rules, const CGHeroInstance
 {
 	if(!hero || !havocStructuresEnabled(rules, spell))
 		return 0;
-	const auto rank = hero->getPerkSkillRank(std::string(HAVOC_MAGIC_SKILL));
-	int result = 0;
-	if(rank >= MasteryLevel::BASIC && hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_DEMOLITIONIST)))
-		result += 50;
-	if(spell == SpellID(SpellID::METEOR_SHOWER) && rank >= MasteryLevel::ADVANCED
-		&& hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_METEOROLOGIST)))
-		result += 25;
-	return result;
+	return spell == SpellID(SpellID::METEOR_SHOWER)
+		&& hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_METEOROLOGIST)) ? HAVOC_METEOROLOGIST_WALL_BONUS_PERCENT : 0;
 }
 
 int32_t scaleHavocStructuralDamage(int64_t rawDamage, int structuralPercent, int perkBonusPercent)
 {
-	if(structuralPercent < 0 || structuralPercent > 10000 || perkBonusPercent < 0 || perkBonusPercent > 75)
+	if(structuralPercent < 0 || structuralPercent > 10000 || perkBonusPercent < 0 || perkBonusPercent > HAVOC_METEOROLOGIST_WALL_BONUS_PERCENT)
 		throw std::invalid_argument("Invalid Havoc structural scaling");
 	if(rawDamage <= 0 || structuralPercent == 0)
 		return 0;
@@ -1436,15 +1443,19 @@ bool quicksandSelectedPlacementEnabled(const JsonNode & rules, const SpellID spe
 		&& found->second["selectedPlacement"].Bool();
 }
 
-bool quicksandPlacementHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex)
+bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const BattleHex & hex, BattleSide casterSide)
+{
+	return hex.isAvailable() && placedSpellHexIsLegal(battle, battle.getAccessibility(), hex, casterSide);
+}
+
+bool placedSpellHexIsLegal(const CBattleInfoCallback & battle, const AccessibilityInfo & accessibility, const BattleHex & hex, BattleSide casterSide)
 {
 	if(!hex.isAvailable())
 		return false;
 
-	const auto accessibility = battle.getAccessibility();
 	if(accessibility[hex.toInt()] != EAccessibility::ACCESSIBLE
 		|| battle.battleGetUnitByPos(hex, true)
-		|| !battle.battleGetAllObstaclesOnPos(hex, false).empty())
+		|| !knownObstacles::on(battle, hex, casterSide).empty())
 		return false;
 
 	if(!battle.hasFortifications())
@@ -1480,7 +1491,7 @@ int empowerSpellBonusPercent(const JsonNode & rules, const CGHeroInstance * hero
 	const int wisdom = wisdomRank(hero);
 	const int wisdomAdjustedCost = newHorizonsMagic::wisdomAdjustedCost(
 		listedCost, listedCostMultiplier, wisdom);
-	return wisdomAdjustedCost >= SPELLCRAFT_EMPOWER_MANA_THRESHOLD
+	return wisdomAdjustedCost >= scaledListedCost(rules, SPELLCRAFT_EMPOWER_MANA_THRESHOLD)
 		? SPELLCRAFT_EMPOWER_BONUS_PERCENT : 0;
 }
 
@@ -1536,8 +1547,10 @@ bool physicalPoisonEnabled(const JsonNode & rules, SpellID spell)
 
 int poisonBaseBonusPercent(const CGHeroInstance * hero)
 {
-	return hero && hero->hasActivePerk(std::string(NATURE_MAGIC_SKILL), std::string(NATURE_VENOMANCER))
-		? 20 : 0;
+	if(!hero)
+		return 0;
+	const int perk = hero->hasActivePerk(std::string(NATURE_MAGIC_SKILL), std::string(NATURE_VENOMANCER)) ? 20 : 0;
+	return perk + std::max(0, hero->valOfBonuses(BonusType::POISON_DAMAGE));
 }
 
 int64_t poisonBaseDamage(const int32_t spellPower, const int schoolRankCoefficientPercent)
@@ -1557,6 +1570,16 @@ int64_t poisonBaseDamageBasisPoints(const int32_t spellPower, const int coeffici
 	const int64_t baseDamage = 20 + static_cast<int64_t>(spellPower) * coefficientBasisPoints
 		* (100 + empowerSpellBonusPercent) / 2'000'000;
 	return baseDamage * (100 + wholeBaseBonusPercent) / 100;
+}
+
+int64_t poisonDamage(const JsonNode & rules, const int32_t spellPower, const int coefficientBasisPoints,
+	const int empowerSpellBonusPercent, const int wholeBaseBonusPercent, const int castBonusPercent)
+{
+	if(!newHorizonsSpellDamage::bonusesAdd(rules))
+		return poisonBaseDamageBasisPoints(spellPower, coefficientBasisPoints, empowerSpellBonusPercent, wholeBaseBonusPercent);
+	const auto raw = poisonBaseDamageBasisPoints(spellPower, coefficientBasisPoints + 100 * empowerSpellBonusPercent);
+	return newHorizonsSpellDamage::increased(raw, {raw - poisonBaseDamageBasisPoints(spellPower, newHorizonsSpellDamage::BASIS_POINTS),
+		100 * (wholeBaseBonusPercent + castBonusPercent)});
 }
 
 std::vector<SpellID> cureAfflictions(const JsonNode & rules, const battle::Unit * unit)
@@ -1750,11 +1773,23 @@ int spellCost(const JsonNode & rules, SpellID spell, int mastery)
 {
 	require(spellAllowedBySavedRoster(rules, spell), "spell cost requested outside saved roster");
 	if(isAdventureSpell(rules, spell))
-		return adventureSpellCost(rules, spell);
+		return listedAdventureCost(rules, adventureSpellCost(rules, spell));
 	mastery = std::clamp(mastery, 0, 3);
 	if(legacy(rules) || entry(rules, spell)["costs"].isNull())
 		return spell.toSpell()->getCost(mastery);
-	return entry(rules, spell)["costs"].Vector().at(mastery).Integer();
+	return scaledListedCost(rules, entry(rules, spell)["costs"].Vector().at(mastery).Integer());
+}
+
+int scaledListedCost(const JsonNode & rules, const int64_t writtenCost)
+{
+	const auto & percent = rules["listedCostPercent"];
+	const int64_t scaled = percent.isNull() ? writtenCost : (writtenCost * percent.Integer() + 99) / 100;
+	return static_cast<int>(std::min<int64_t>(scaled, std::numeric_limits<int32_t>::max()));
+}
+
+int listedAdventureCost(const JsonNode & rules, const int writtenCost)
+{
+	return rules["listedCostAppliesToAdventureSpells"].Bool() ? scaledListedCost(rules, writtenCost) : writtenCost;
 }
 
 int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int rank)
@@ -1763,8 +1798,7 @@ int wisdomAdjustedCost(int listedCost, int listedCostMultiplier, int rank)
 	require(listedCostMultiplier >= 1, "spell cost multiplier must be positive");
 	require(rank >= MasteryLevel::NONE && rank <= MasteryLevel::EXPERT, "invalid Wisdom rank");
 	const int64_t multiplied = static_cast<int64_t>(listedCost) * listedCostMultiplier;
-	const int discountPercent = 10 * rank;
-	return static_cast<int>(std::max<int64_t>(1, (multiplied * (100 - discountPercent) + 99) / 100));
+	return std::max(1, spellCostDiscount::apply(multiplied, 100 - 10 * rank));
 }
 
 int wisdomRank(const CGHeroInstance * hero)
@@ -1915,6 +1949,14 @@ int spellPowerDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstanc
 	return 0;
 }
 
+int warMachineDamagePerkBonusPercent(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell, const battle::Unit & target)
+{
+	if(!hero || !rulesActive(rules) || !target.hasBonusOfType(BonusType::SIEGE_WEAPON)
+		|| !hero->hasActivePerk(std::string(HAVOC_MAGIC_SKILL), std::string(HAVOC_DEMOLITIONIST)))
+		return 0;
+	const SpellSchool havoc(SpellSchool::decode("new-horizons:havoc"));
+	return vstd::contains(spellSchools(rules, spell), havoc) ? HAVOC_DEMOLITIONIST_DAMAGE_BONUS_PERCENT : 0;
+}
 
 bool hasStormcallerPerk(const CGHeroInstance * hero, const spells::Spell * spell)
 {

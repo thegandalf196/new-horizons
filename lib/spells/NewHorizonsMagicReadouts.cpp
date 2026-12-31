@@ -8,10 +8,13 @@
  *
  */
 #include "StdInc.h"
+#include "SpellDamageBonuses.h"
+#include "../entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include "NewHorizonsMagicPresentation.h"
 #include "NewHorizonsMagicInternal.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsBlessDuration.h"
+#include "HeroSpellCastContext.h"
 #include "NewHorizonsCureHealing.h"
 #include "NewHorizonsTheChosen.h"
 #include "../entities/hero/NewHorizonsChosenSpecialties.h"
@@ -24,6 +27,7 @@
 #include "CSpell.h"
 #include "ISpellMechanics.h"
 #include "../bonuses/BonusEnum.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 #include <array>
@@ -43,7 +47,7 @@ void describeResurrection(std::string & result, const CGHeroInstance * hero, con
 		result = "Heal one friendly stack and permanently restore its fallen creatures, up to its battle-start capacity. "
 			"The wounded surviving creature is healed first. Summoned, cloned, and Phantom stacks are ineligible.\n\n"
 			"Base restoration pool: " + std::to_string(RESURRECTION_BASE_POOL_HP)
-			+ " + " + std::to_string(RESURRECTION_SPELL_POWER_HP_PER_POINT)
+			+ " + " + std::to_string(RESURRECTION_SPELL_POWER_HP_PER_POINT * heroAttributes::RATING_PER_POINT)
 			+ " HP per Spell Power. School and Spellcraft strengthen only the Spell Power part ("
 			+ percentFromBasisPoints(spellPowerCoefficientBasisPoints(rules, hero, spell->getId()))
 			+ " of normal strength). Empower may further strengthen that part; "
@@ -70,7 +74,7 @@ void describeQuicksand(std::string & result, const CGHeroInstance * hero, const 
 				std::max<int32_t>(1, hero->getEffectPowerDivisor(spell)));
 			result = "Places " + std::to_string(*patchCount)
 				+ " concealed Quicksand patches on legal empty ground hexes. Walking creatures stop when entering a patch; flying creatures ignore it.\n\nBase count: min(5, "
-				+ "2 + floor(displayed Spell Power / " + std::to_string(powerStep)
+				+ "2 + floor(Spell Power / " + std::to_string(powerStep / heroAttributes::RATING_PER_POINT)
 				+ ")). Nature rank, Spellcraft, and Empower strengthen only the Spell Power part. "
 				+ "The displayed count includes those bonuses.";
 			if(hero->hasActivePerk(std::string(NATURE_MAGIC_SKILL), std::string(NATURE_MIRE_SHAPER)))
@@ -86,7 +90,7 @@ void describeCure(std::string & result, const CGHeroInstance * hero, const spell
 		const auto & rules = hero->getMagicRules();
 		const int coefficientBasisPoints = spellPowerCoefficientBasisPoints(rules, hero, spell->getId());
 		const int empowerBonusPercent = empowerSpellBonusPercent(rules, hero, spell->getId());
-		int64_t coefficientTenThousandths = 15'000LL * coefficientBasisPoints
+		int64_t coefficientTenThousandths = 15'000LL * heroAttributes::RATING_PER_POINT * coefficientBasisPoints
 			* (100 + empowerBonusPercent) / (SPELL_POWER_COEFFICIENT_BASIS_POINTS * 100LL);
 		if(hero->hasActivePerk("new-horizons:lightMagic", "new-horizons:lightMagic.healer"))
 			coefficientTenThousandths = coefficientTenThousandths * 120 / 100;
@@ -124,13 +128,16 @@ void describeBlessDuration(std::string & result, const CGHeroInstance * hero, co
 			+ hero->valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID(SpellID(SpellID::BLESS)))
 			+ spellDurationBonus(hero, SpellID::BLESS);
 		const bool benediction = hasBenedictionPerk(hero);
-		const int totalDuration = blessCasterDuration(*hero, ordinaryDuration);
+		const int itemRounds = itemDurationRounds(*hero, *spell->getId().toSpell(), std::clamp(hero->getEffectLevel(spell), 0, 3));
+		const int totalDuration = blessCasterDuration(*hero, ordinaryDuration) + itemRounds;
 		result += "\n\nCurrent ordinary duration: " + std::to_string(ordinaryDuration)
 			+ (ordinaryDuration == 1 ? " round" : " rounds") + " (combined Spell Power coefficient: "
 			+ percentFromBasisPoints(coefficientBasisPoints) + "). Current total before battle-only adjustments: "
 			+ std::to_string(totalDuration) + (totalDuration == 1 ? " round." : " rounds.");
 		if(spellDurationModifier != 0)
 			result += " SPELL_DURATION modifier: " + std::to_string(spellDurationModifier) + ".";
+		if(itemRounds != 0)
+			result += " Items add " + std::to_string(itemRounds) + (itemRounds == 1 ? " round." : " rounds.");
 		if(benediction)
 			result += " Benediction adds 1 round.";
 	}
@@ -162,7 +169,11 @@ void describeSpellcraft(std::string & result, const CGHeroInstance * hero, const
 		const int efficiencyPercent = spellcraftEfficiencyPercent(hero->getMagicRules(), registeredSpellcraftRank(hero));
 		result += "\n\nSpellcraft: " + std::to_string(efficiencyPercent)
 			+ "% of normal strength from Spell Power, applied after School rank.";
-		const int ordinary = spellPowerCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId());
+		const int ordinary = newHorizonsSpellDamage::bonusesAdd(hero->getMagicRules())
+			? addedDamageCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId(),
+				newHorizonsHeroes::captureSpellcraftContext(hero->getMagicRules(), hero, spell->getId(), true).factors,
+				newHorizonsHeroes::SpellcraftComponent::NUMERICAL)
+			: spellPowerCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId());
 		const int direct = directDamageSpellPowerCoefficientBasisPoints(hero->getMagicRules(), hero, spell->getId());
 		if(direct != ordinary)
 			result += " Your specialty changes damage from Spell Power to "
@@ -183,18 +194,28 @@ void appendCapturedReadouts(std::string & result, const CGHeroInstance * hero, c
 				coefficientBasisPoints, empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()),
 				hero->getNonDamageSpellSpecialtyBonusPercent(spell->getId())))
 			+ " (real HP floors only after the capped fraction and Illusionist).";
+	const auto damageBonuses = [&](int32_t perkPercent, int32_t empowerPercent)
+	{
+		return newHorizonsSpellDamage::powerBonuses(savedMagicRules, damageSpellPowerCoefficientBasisPoints(savedMagicRules, hero, spell->getId()),
+			perkPercent, empowerPercent, hero->getDamageSpellSpecialtyBonusPercent(spell->getId()));
+	};
 	if(spell->getJsonKey() == "new-horizons:hexOfPain")
+	{
+		const bool painweaver = hasSavedSchoolRankCoefficient
+			&& hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver");
+		const auto bonuses = damageBonuses(painweaver ? PAINWEAVER_POWER_PERCENT : 0, empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()));
 		result += "\nCurrent ordinary captured flat damage: "
-			+ std::to_string(hexOfPainFlatDamage(rawPower, damageSpellPowerCoefficientBasisPoints(savedMagicRules, hero, spell->getId()),
-				empowerSpellBonusPercent(savedMagicRules, hero, spell->getId()),
-				hero->getDamageSpellSpecialtyBonusPercent(spell->getId()),
-				hasSavedSchoolRankCoefficient && hero->hasActivePerk("new-horizons:shadowMagic", "new-horizons:shadowMagic.painweaver")))
+			+ std::to_string(hexOfPainFlatDamage(rawPower, bonuses.coefficientBasisPoints,
+				bonuses.empowerPercent, bonuses.specialtyPercent, false))
 			+ ". Each trigger adds the unchanged 10% damage share.";
+	}
 	if(spell->getJsonKey() == "new-horizons:plague")
+	{
+		const auto bonuses = damageBonuses(0, 0);
 		result += "\nCurrent captured raw tick damage: "
-			+ std::to_string(plagueTickDamage(rawPower, damageSpellPowerCoefficientBasisPoints(savedMagicRules, hero, spell->getId()),
-				hero->getDamageSpellSpecialtyBonusPercent(spell->getId())))
+			+ std::to_string(plagueTickDamage(rawPower, bonuses.coefficientBasisPoints, bonuses.specialtyPercent))
 			+ ". Later ticks and child infections reuse this snapshot.";
+	}
 	if(phantomCoefficient && hero->getNonDamageSpellSpecialtyBonusPercent(spell->getId()) > 0)
 		result += "\nAstral specialty: +20% to the Spell Power-derived Integrity fraction before its cap and the doubling; "
 			"the fixed 20%, Illusionist multiplier and duration are unchanged.";
@@ -266,7 +287,7 @@ void applyContextualOverrides(std::string & result, const CGHeroInstance * hero,
 		{
 			const int schoolPercent = spellPowerCoefficientPercent(hero->getMagicRules(), hero, spell->getId());
 			const int nominal = newHorizonsTheChosen::nominalDuration(*rules,
-				hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), schoolPercent);
+				hero->getEffectPower(spell), schoolPercent);
 			const int exalted = newHorizonsTheChosen::exaltedChampionDurationBonus(*rules, hero);
 			const int specialty = hero->compiledDevelopment()->chosenDurationBonus(hero->getHeroTypeID(), spell->getId());
 			const int duration = nominal + exalted + specialty;

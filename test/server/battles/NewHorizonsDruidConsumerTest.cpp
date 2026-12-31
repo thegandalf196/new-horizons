@@ -113,7 +113,7 @@ TEST_F(NewHorizonsDruidConsumerTest, GemCureScalesOnlyPowerComponentAndDoesNotGr
 	ASSERT_NO_FATAL_FAILURE(prepareHero("core:gem", 5));
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID::CURE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 100);
 	startBattle();
 	auto * target = addStack(BattleSide::ATTACKER, creatureByName("core:archangel"), BattleHex(3, 5), 10);

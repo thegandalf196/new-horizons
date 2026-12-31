@@ -64,6 +64,7 @@ BasicMapView::BasicMapView(const Point & offset, const Point & dimensions, bool 
 
 void BasicMapView::render(Canvas & target, bool fullUpdate)
 {
+	controller->followMemory();
 	if(gpuLayerEligible && ENGINE->screenHandler().isGpuRenderingEnabled())
 	{
 		// The software screen keeps a transparent hole over the map's GPU layer. Punched every
@@ -120,6 +121,7 @@ void BasicMapView::tick(uint32_t msPassed)
 	// prepared - reading the cache straight after writing it stalls until that drawing is done.
 	if(gpuLayerEligible && ENGINE->screenHandler().isGpuRenderingEnabled())
 	{
+		controller->followMemory();
 		tilesCache->update(controller->getContext());
 #ifndef VCMI_MOBILE
 		// a tile-based mobile GPU resolves its render target on every flush, which costs

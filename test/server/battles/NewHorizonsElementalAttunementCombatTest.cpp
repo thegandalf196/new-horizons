@@ -51,7 +51,7 @@ protected:
 	{
 		startGame();
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawPower);
 		const SecondarySkill skill(SecondarySkill::decode(attunement::SKILL_ID));
 		attackerSideHero->setSecSkillLevel(skill, 1, ChangeValueMode::ABSOLUTE);
 		if(basic) attackerSideHero->applyPerkSelection({attunement::SKILL_ID, std::string(attunement::SKILL_ID) + "." + basic});
@@ -188,7 +188,7 @@ TEST_F(ElementalAttunementCombatTest, ConvergenceIncreasesActualPowerOnceAndSton
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit", "adaptiveElement", "perfectConvergence"));
 	for(int i = 0; i < 5; ++i)
-		EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 60);
+		EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 3);
 	auto * ordinary = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(80), 10);
 	EXPECT_EQ(ordinary->elementalAttunementPassives().physicalReductionBasisPoints, 1500);
 	EXPECT_FALSE(ordinary->elementalAttunementPassives().attuned);
@@ -266,7 +266,7 @@ TEST_F(ElementalAttunementCombatTest, OpponentObserverCannotReadHiddenProfileThr
 	const auto nativeFacts = battle::UnitEnvironmentQueries(authority).unitElementalAttunement(unit);
 	EXPECT_EQ(battle::UnitEnvironmentQueries(enemyView).unitElementalAttunement(unit), nativeFacts);
 	EXPECT_EQ(nativeFacts.meleeDamagePercent, 60);
-	EXPECT_EQ(nativeFacts.physicalReductionBasisPoints, 1200);
+	EXPECT_EQ(nativeFacts.physicalReductionBasisPoints, 1000);
 	// An ID is not authority to observe another occurrence's hidden policy.
 	const auto foreign = unit->acquireState();
 	ASSERT_EQ(foreign->unitId(), unit->unitId());
@@ -283,7 +283,7 @@ TEST_F(ElementalAttunementCombatTest, ConduitBookDamageAgreesWithNativeRecipient
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:angel"), BattleHex(82), 100);
 	const auto preview = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *arrow, battle());
 	ASSERT_TRUE(preview.primary);
-	EXPECT_EQ(preview.primary->value, 253); // (20 + 200) * 1.15, once.
+	EXPECT_EQ(preview.primary->value, 169); // (27 + 120) * 1.15, once.
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, arrow);
 	const auto mechanics = arrow->battleMechanics(&event);
 	EXPECT_EQ(mechanics->adjustEffectValue(target), preview.primary->value);
@@ -300,7 +300,7 @@ TEST_F(ElementalAttunementCombatTest, PhysicalHeroPoisonCapturesConduitButCreatu
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:natureMagic")),
 		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(heroPoisonSpell);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(82), 1000);
@@ -329,7 +329,7 @@ TEST_F(ElementalAttunementCombatTest, PlagueCapturesConduitInItsStoredTickWithou
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit", nullptr, nullptr, 3, 0));
 	const SpellID plague(SpellID::decode("new-horizons:plague"));
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:shadowMagic")), 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(plague);
 	setTestSpellPointTotal(attackerSideHero, 1000);
@@ -391,7 +391,7 @@ TEST_F(ElementalAttunementCombatTest, DivineRetributionKeepsOffenseInItsSavedPro
 	ASSERT_NO_FATAL_FAILURE(prepare("elementalConduit", nullptr, nullptr, 3, 0));
 	const SpellID divine(SpellID::decode("new-horizons:divineRetribution"));
 	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")), 1, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addSpellToSpellbook(divine);
 	setTestSpellPointTotal(attackerSideHero, 1000);

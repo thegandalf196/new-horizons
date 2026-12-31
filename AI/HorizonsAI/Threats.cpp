@@ -2,13 +2,22 @@
 #include "StdInc.h"
 #include "Threats.h"
 #include "GuardForecast.h"
+#include "MatchPlan.h"
 #include "Regions.h"
 #include "RewardRows.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/CCreatureHandler.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/TerrainHandler.h"
+#include "../../lib/entities/faction/CFaction.h"
+#include "../../lib/entities/hero/CHeroClass.h"
+#include "../../lib/gameState/HeroSightings.h"
+#include "../../lib/gameState/InfoAboutArmy.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
-#include <queue>
+#include <array>
+#include <limits>
 
 namespace horizons
 {
@@ -38,8 +47,40 @@ std::vector<const CGHeroInstance *> visibleEnemies(CCallback & cb)
 }
 }
 
-std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement)
+namespace
 {
+/// The cost of a step, worked out once for each case: a flood asks for it at every edge.
+class StepCosts
+{
+	std::array<std::array<std::array<int,2>,2>,3> costs; ///< by ground, whether both tiles have a road, and diagonal
+public:
+	enum Ground : uint8_t { HOME, FOREIGN, DESERT };
+	StepCosts()
+	{
+		for(const auto ground : {HOME, FOREIGN, DESERT})
+			for(const bool road : {false, true})
+				for(const bool diagonal : {false, true})
+					costs[ground][road][diagonal] = newHorizonsMovement::stepCost(diagonal, ground == HOME, ground == DESERT, road);
+	}
+	int of(Ground ground, bool road, bool diagonal) const { return costs[ground][road][diagonal]; }
+};
+}
+
+std::vector<bool> homeGround(const CFaction * faction, const ArmyDescriptor & army)
+{
+	std::vector<bool> result;
+	for(const auto & terrain : LIBRARY->terrainTypeHandler->objects)
+	{
+		const auto id = terrain->getId();
+		result.push_back(newHorizonsMovement::terrainAffinity(faction && faction->isNativeTerrain(id), army,
+			[id](const auto & stack) { return stack.second.getCreature()->getFactionID().toEntity(LIBRARY)->isNativeTerrain(id); }));
+	}
+	return result;
+}
+
+std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movement, const std::vector<bool> & home)
+{
+	static const StepCosts steps;
 	std::vector<int> best(known.tiles.size(), beyondReach);
 	if(!known.contains(from))
 		return best;
@@ -47,45 +88,66 @@ std::vector<int> marchCosts(const KnownMap & known, const int3 & from, int movem
 	for(const auto & blocker : known.blockers)
 		for(const auto & tile : blocker.tiles)
 			closed[known.index(tile)] = true;
-	std::multimap<size_t,int3> exits;
-	for(const auto & [entrance, exit] : known.passages)
-		exits.emplace(known.index(entrance), exit);
-	using Step = std::pair<int,size_t>;
-	std::priority_queue<Step,std::vector<Step>,std::greater<>> pending;
-	const auto arrive = [&](const int3 & tile, int spent)
+	const auto groundOf = [&](size_t tile)
 	{
-		if(!known.contains(tile) || spent > movement)
+		const auto terrain = known.terrain[tile];
+		if(home.empty() || known.tiles[tile] == KnownMap::Tile::WATER || (terrain.getNum() >= 0 && terrain.getNum() < static_cast<int>(home.size()) && home[terrain.getNum()]))
+			return StepCosts::HOME;
+		return terrain == ETerrainId::SAND ? StepCosts::DESERT : StepCosts::FOREIGN;
+	};
+	std::multimap<size_t,size_t> exits;
+	for(const auto & [entrance, exit] : known.passages)
+		if(known.contains(exit))
+			exits.emplace(known.index(entrance), known.index(exit));
+	// Every tile waits in the list of its cost, so the next one is found without sorting.
+	constexpr size_t none = std::numeric_limits<size_t>::max();
+	struct Waiting
+	{
+		size_t tile, next;
+	};
+	std::vector<Waiting> waiting;
+	std::vector<size_t> first(static_cast<size_t>(std::max(0, movement)) + 1, none); // by cost, into `waiting`
+	const auto wait = [&](size_t tile, int spent)
+	{
+		waiting.push_back({tile, first[spent]});
+		first[spent] = waiting.size() - 1;
+	};
+	const auto element = known.tiles[known.index(from)] == KnownMap::Tile::WATER ? KnownMap::Tile::WATER : KnownMap::Tile::OPEN;
+	const auto arrive = [&](size_t index, int spent)
+	{
+		if(spent > movement || spent >= best[index])
 			return;
-		const size_t index = known.index(tile);
-		if(known.tiles[index] != KnownMap::Tile::OPEN || closed[index] || spent >= best[index])
+		const auto kind = known.tiles[index];
+		if((kind != KnownMap::Tile::OPEN && kind != KnownMap::Tile::WATER) || closed[index])
 			return;
 		best[index] = spent;
-		pending.emplace(spent, index);
+		if(kind == element)
+			wait(index, spent);
 	};
 	best[known.index(from)] = 0;
-	pending.emplace(0, known.index(from));
-	while(!pending.empty())
-	{
-		const auto [spent, index] = pending.top();
-		pending.pop();
-		if(spent != best[index])
-			continue;
-		const int3 here(static_cast<int>(index % known.size.x), static_cast<int>(index / known.size.x % known.size.y),
-			static_cast<int>(index / known.size.x / known.size.y));
-		for(auto [exit, end] = exits.equal_range(index); exit != end; ++exit)
-			arrive(exit->second, spent);
-		const auto ground = known.ground[index];
-		for(int dx = -1; dx <= 1; ++dx)
-			for(int dy = -1; dy <= 1; ++dy)
-			{
-				const int3 next(here.x + dx, here.y + dy, here.z);
-				if((!dx && !dy) || !known.contains(next))
-					continue;
-				const bool road = ground == KnownMap::Ground::ROAD && known.ground[known.index(next)] == KnownMap::Ground::ROAD;
-				arrive(next, spent + newHorizonsMovement::stepCost(dx && dy, ground != KnownMap::Ground::ROUGH
-					&& ground != KnownMap::Ground::SAND, ground == KnownMap::Ground::SAND, road));
-			}
-	}
+	wait(known.index(from), 0);
+	const int width = known.size.x, height = known.size.y;
+	for(int spent = 0; spent < static_cast<int>(first.size()); ++spent)
+		while(first[spent] != none) // A passage costs nothing and adds to this very list.
+		{
+			const auto [index, next] = waiting[first[spent]];
+			first[spent] = next;
+			if(spent != best[index])
+				continue;
+			for(auto [exit, end] = exits.equal_range(index); exit != end; ++exit)
+				arrive(exit->second, spent);
+			const int x = static_cast<int>(index % width), y = static_cast<int>(index / width % height);
+			const auto ground = groundOf(index);
+			const bool road = known.road[index];
+			for(int dy = y > 0 ? -1 : 0; dy <= (y + 1 < height ? 1 : 0); ++dy)
+				for(int dx = x > 0 ? -1 : 0; dx <= (x + 1 < width ? 1 : 0); ++dx)
+					if(dx || dy)
+					{
+						const auto neighbour = static_cast<size_t>(static_cast<int>(index) + dy * width + dx);
+						if(best[neighbour] > spent)
+							arrive(neighbour, spent + steps.of(ground, road && known.road[neighbour], dx && dy));
+					}
+		}
 	return best;
 }
 
@@ -126,21 +188,26 @@ void Threats::look(CCallback & cb)
 {
 	const int today = cb.getCalendar().getCurrentDay();
 	const auto heroes = cb.getHeroesInfo();
+	const double margin = MatchPlan::read(cb) ? adventureSettings().tournament.rivalStrength : 1;
 	std::set<ObjectInstanceID> seen;
 	for(const auto * enemy : visibleEnemies(cb))
 	{
 		const auto * witness = heroes.empty() ? enemy : heroes.front();
-		const double strength = assessOpposition(*enemy, *witness, cb).expected;
-		sightings[enemy->id] = {enemy->visitablePos(), today, static_cast<int>(enemy->level), strength};
+		const double strength = margin * assessOpposition(*enemy, *witness, cb).expected;
+		InfoAboutHero shown;
+		cb.getHeroInfo(enemy, shown, witness);
+		sightings[enemy->id] = {enemy->visitablePos(), today, static_cast<int>(enemy->level), strength,
+			homeGround(enemy->getHeroClass()->faction.toFaction(), shown.army)};
 		auto & rival = rivals[enemy->getOwner()];
 		rival = {today, rival.day == today ? std::max(rival.strength, strength) : strength};
 		seen.insert(enemy->id);
 	}
 	std::erase_if(sightings, [&](const auto & entry)
 	{
-		// Seen earlier today, a hero that is gone now was beaten or moved by ourselves; enemies do not move in our turn.
+		// Enemies do not move in our turn. One seen earlier today was beaten or moved by ourselves, unless we only lost
+		// sight of it: then the game remembers it for us.
 		const int age = today - entry.second.day;
-		return !seen.contains(entry.first) && (age <= 0 || age > adventureSettings().safety.memoryDays);
+		return !seen.contains(entry.first) && (age <= 0 ? !cb.getHeroSightings().contains(entry.first) : age > adventureSettings().safety.memoryDays);
 	});
 }
 
@@ -164,8 +231,10 @@ void Threats::lookAtTowns(CCallback & cb, const KnownMap & known)
 			&& cb.getPlayerRelations(object->getOwner(), *cb.getPlayerID()) == PlayerRelations::ENEMIES ? std::max(unseen, strongestOf(object->getOwner())) : 0;
 		if(strength <= 0 || std::ranges::none_of(heroes, [&](const CGHeroInstance * hero) { return days(hero->visitablePos(), place) <= 2; }))
 			continue;
+		// Whose army comes out is not known; most heroes are at home where their town is.
+		const auto home = homeGround(static_cast<const CGTownInstance *>(object)->getFactionID().toFaction(), ArmyDescriptor());
 		// It counts as two days away at the rim, so only heroes who keep that far from any army mind it.
-		Menace stronghold{object->id, strength, march, marchCosts(known, place, static_cast<int>(reach * march))};
+		Menace stronghold{object->id, strength, march, marchCosts(known, place, static_cast<int>(reach * march), home)};
 		for(auto & cost : stronghold.costs)
 			if(cost != beyondReach)
 				cost += static_cast<int>((2 - reach) * march);
@@ -205,7 +274,7 @@ void Threats::reconsider(CCallback & cb, const KnownMap & known)
 		const auto & sighting = sightings.at(id);
 		const int march = assumedMarch(sighting.level);
 		const int walked = (today - sighting.day) * march;
-		Menace menace{id, sighting.strength, march, marchCosts(known, sighting.place, 2 * march + walked)};
+		Menace menace{id, sighting.strength, march, marchCosts(known, sighting.place, 2 * march + walked, sighting.home)};
 		if(walked)
 			for(auto & cost : menace.costs)
 				if(cost != beyondReach)
@@ -231,7 +300,7 @@ void Threats::reviewTowns(CCallback & cb)
 				continue;
 			const auto * enemy = cb.getObj(menace.hero, false);
 			const double distance = enemy ? enemy->visitablePos().dist2d(pos) : 0;
-			const double value = 18000 + 3500 * town->hallLevel() + (last ? 12000 : 0);
+			const double value = 18000 + 3500 * town->hallLevel() + (last ? 12000 + (MatchPlan::read(cb) ? adventureSettings().tournament.lastTown : 0) : 0);
 			auto & invasion = invaded[town->id];
 			invasion.priority = std::max(invasion.priority, value / (1 + 0.08 * distance));
 			invasion.strength = std::max(invasion.strength, menace.strength);

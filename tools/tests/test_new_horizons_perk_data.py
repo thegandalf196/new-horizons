@@ -300,7 +300,7 @@ ACTIVE_PERKS = {
     "new-horizons:luck.chainOfFortune",
     "new-horizons:luck.twistOfFate",
     "new-horizons:luck.perfectFortune",
-    "new-horizons:sorceryMagic.overcharger",
+    "new-horizons:sorceryMagic.twinArrow",
     "new-horizons:sorceryMagic.matterShaper",
     "new-horizons:sorceryMagic.selectiveDispel",
     "new-horizons:sorceryMagic.temporalField",
@@ -468,12 +468,12 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
     def test_revised_order_perks_preserve_saved_ids_and_tiers(self):
         expected = (
             ('offense', 'encirclement', 'Spearhead', 'basic',
-             'Charge! grants an additional +5 percentage points of damage.'),
+             'Press the Attack grants an additional +5 percentage points of damage.'),
             ('armorer', 'shieldMaster', 'Shield Master', 'basic',
-             'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 20%.'),
+             'Hold the Line! grants an additional +5% Melee and Ranged Resistance, and its ceiling rises to 45%.'),
             ('command', 'combinedArms', 'Combined Arms', 'advanced',
-             'Focus Fire! grants friendly melee attacks 50% of its damage bonus against the designated target. '
-             'Feint! grants an additional +5 percentage points of retaliation damage reduction, up to 50%.'),
+             'Your stacks deal 10 percentage points more damage to the target of Focus Fire, in melee and with shots. '
+             'The most that the Command can give rises by the same 10, from 50% to 60%.'),
             ('lightMagic', 'crusader', 'Exalted Champion', 'expert',
              'The Chosen lasts 1 additional round, added after its nominal duration cap.'),
         )
@@ -516,7 +516,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         self.assertIn('never rejects a spell', perks['darkConversion']['details'])
         self.assertIn('Retaliations are unchanged', perks['soulHarvester']['details'])
         self.assertIn('Multiple Double Strike effects do not add more strikes', perks['soulHarvester']['details'])
-        self.assertIn('up to 30 Mana per battle', perks['blackHarvest']['details'])
+        self.assertIn('up to 15 Mana per battle', perks['blackHarvest']['details'])
         self.assertIn('Zombies and Grave Knowledge recovery do not count', perks['blackHarvest']['details'])
         self.assertIn('Grave Knowledge recovery is unchanged', perks['boneCollector']['description'])
         self.assertIn('rounded down separately for each form', perks['graveKnowledge']['details'])
@@ -551,7 +551,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             'deadMansLuckBonus': 3,
             'boneCollectorRaiseBonusPercent': 25,
             'soulHarvesterManaPerRaisedCreature': 1,
-            'soulHarvesterManaCap': 30,
+            'soulHarvesterManaCap': 15,
         })
         validator = Draft4Validator(self.schema)
         strict_legacy = legacy_estates_perks(self.rules)
@@ -669,7 +669,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             for perk in self.rules["skills"]["new-horizons:offense"]["perks"]
             if perk["id"] == "new-horizons:offense.vengeance"
         )
-        description = "While Riposte! is active, each affected stack gains one additional retaliation for the round."
+        description = "A stack under Stand Ready gains one additional retaliation for the round."
         self.assertEqual(vengeance["name"], "Vengeance")
         self.assertEqual(vengeance["requires"], "advanced")
         self.assertEqual(vengeance["description"], description)
@@ -885,19 +885,19 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             perk for perk in self.rules["skills"]["new-horizons:wisdom"]["perks"]
             if perk["name"] == "Intelligence"
         )["details"]
-        self.assertIn("floor(1.30 × effective Knowledge)", intelligence)
+        self.assertIn("gives 13 maximum Normal Spell Points instead of 10", intelligence)
 
     def test_current_faction_policies_are_strict(self):
         validator = Draft4Validator(self.schema)
         for key, expected in (
             ('metamagicPolicy', {
                 'version': 7, 'usesPerCombatByRank': [0, 1, 2, 3], 'followUpMustDiffer': True, 'halonAdditionalUses': 1,
-                'arcaneWardSpellPowerMultiplier': 5, 'manaSiphonMana': 4, 'deepReservesAdditionalUses': 1,
-                'formulaReserveMana': 3, 'arcaneCycleRoundInterval': 3, 'afterglowAdditionalRounds': 1,
-                'crescendoSpellPowerPerSpentUse': 5, 'cleansingWeaveEffects': 1, 'grandWeavingAdditionalUses': 2,
+                'arcaneWardSpellPowerMultiplier': 100, 'manaSiphonMana': 2, 'deepReservesAdditionalUses': 1,
+                'formulaReserveMana': 2, 'arcaneCycleRoundInterval': 3, 'afterglowAdditionalRounds': 1,
+                'crescendoSpellPowerPerSpentUse': 1, 'crescendoMaximumSpellPower': 3, 'cleansingWeaveEffects': 1, 'grandWeavingAdditionalUses': 2,
                 'spellstormManaReductionPercent': 25, 'spellstormDoubleCastThreshold': 3}),
-            ('divineMandatePolicy', {'version': 4, 'potencyFaithBonusByRank': [0, 0, 50, 100],
-                                     'ferventInvocationAdditionalFaith': 100, 'chosen': True}),
+            ('divineMandatePolicy', {'version': 4, 'potencyFaithBonusByRank': [0, 0, 3, 5],
+                                     'ferventInvocationAdditionalFaith': 5, 'chosen': True}),
             ('demonicGatingPolicy', {'version': 2}),
         ):
             with self.subTest(policy=key):
@@ -932,17 +932,17 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
         skill = self.rules['skills']['new-horizons:divineMandate']
         entities = load('config/newHorizonsSkills.json')['divineMandate']
         self.assertEqual(skill['name'], 'Consecrated Arms')
-        self.assertIn('Each committed Order grants one chosen prayer to one chosen recipient stack',
+        self.assertIn('Each committed Command grants one chosen prayer to one chosen recipient stack',
                       skill['description'])
         self.assertNotIn('random', json.dumps(skill))
         self.assertIn('Faith is Spell Power plus Knowledge', skill['description'])
-        for rank, faith in zip(RANKS, (0, 50, 100)):
+        for rank, faith in zip(RANKS, (0, 3, 5)):
             row = skill['ranks'][rank]
             self.assertIn('one chosen prayer to one chosen recipient', row['description'])
             self.assertIn(f'Prayer potency uses Spell Power + Knowledge + {faith} Faith',
                           row['description'])
             self.assertIn('duration uses actual Spell Power + Knowledge', row['description'])
-            self.assertIn('min(4, 2 + floor(Faith / 150)) rounds', row['description'])
+            self.assertIn('min(4, 2 + floor(Faith / 8)) rounds', row['description'])
             self.assertEqual(row['description'], row['effect']['description'])
             self.assertEqual(row['description'], entities[rank]['description'])
             self.assertIn('Six prayers:', row['details'])
@@ -957,7 +957,7 @@ class NewHorizonsPerkDataTest(unittest.TestCase):
             'enduringPrayer', 'joyfulDevotion', 'fearlessAdvance', 'unshakableFaith',
             'communionOfSaints', 'righteousSentence', 'ferventInvocation',
             'sacredAccord', 'antiphonalPrayer', 'livingLiturgy'))
-        self.assertIn('100 additional Faith', perks['ferventInvocation']['description'])
+        self.assertIn('5 additional Faith', perks['ferventInvocation']['description'])
         self.assertIn('Duration still uses actual Spell Power plus Knowledge',
                       perks['ferventInvocation']['details'])
         self.assertIn('two different chosen prayers to the chosen stack',

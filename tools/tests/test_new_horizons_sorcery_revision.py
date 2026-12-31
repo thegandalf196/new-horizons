@@ -19,7 +19,7 @@ class SorceryRevisionSchemaTest(unittest.TestCase):
         rules = load('config/newHorizonsMagic.json')
         validator.validate(rules)
         self.assertEqual(rules['spells']['core:slow']['level'], 3)
-        self.assertEqual(rules['spells']['new-horizons:massSlow']['costs'], [33] * 4)
+        self.assertEqual(rules['spells']['new-horizons:massSlow']['costs'], [18] * 4)
         self.assertFalse(rules['spells']['core:haste']['ordinaryAcquisition'])
         self.assertIs(rules['spells']['core:haste']['heroAccess'], False)
         del rules['spells']['core:haste']['heroAccess']  # Earlier captured Haste exception remains valid.

@@ -218,7 +218,7 @@ class JsonNode;
 	BONUS_NAME(RESERVED_METAMAGIC_USES_PER_COMBAT) /*reserved retired bonus ordinal; never reused*/ \
 	BONUS_NAME(RESERVED_TIME_STOP) /*reserved retired bonus ordinal; never reused*/ \
 	BONUS_NAME(LEADERSHIP) /*permanent New Horizons hero Leadership training*/ \
-	BONUS_NAME(STACKS_INITIATIVE_BASE) /*base battle initiative; falls back to STACKS_SPEED when absent*/ \
+	BONUS_NAME(STACKS_INITIATIVE_BASE) /*base battle initiative; every creature has one, copied from its speed field when the data names none*/ \
 	BONUS_NAME(STACKS_MOVEMENT_RANGE) /*additive movement range; never contributes to battle initiative*/ \
 	BONUS_NAME(STACKS_INITIATIVE_FLAT) /*flat points added after percentage initiative modifiers*/ \
 	BONUS_NAME(MINIMUM_MORALE) /*minimum final morale while present; value is the floor*/ \
@@ -260,6 +260,104 @@ class JsonNode;
 	BONUS_NAME(SPELL_GROUNDING) /*hero spells of New Horizons level val or lower deal no damage to the bearer; not an immunity, their other effects still apply*/ \
 	BONUS_NAME(BEAST_ABILITY) /*a Handling of Hazardous Beasts ability or perk; subtype names it (lib/battle/BeastAbility.h), val is its potency in percent*/ \
 	BONUS_NAME(IGNORES_OPPORTUNITY_ATTACKS) /*marker: the bearer's moves never provoke attacks of opportunity*/ \
+	BONUS_NAME(SCHOOL_SPELL_POWER) /*hero: Spell Power for the spells of one School; subtype - spell school, none for all*/ \
+	BONUS_NAME(HERO_SPELL_POWER_PERCENTAGE) /*hero: change of the Spell Power that spells are cast with, percent*/ \
+	BONUS_NAME(SPELL_COST_PERCENTAGE) /*hero: change of the Mana cost of combat spells, percent; subtype - spell school, none for all*/ \
+	BONUS_NAME(ENEMY_SPELL_COST) /*hero: Mana that the spells of the enemy hero cost more; subtype - spell level*/ \
+	BONUS_NAME(FIRST_REPEATED_SPELL_FREE) /*hero: the first spell cast a second time in a battle costs no Mana*/ \
+	BONUS_NAME(FIRST_SPELL_DURATION) /*hero: rounds that the first timed spell of a battle lasts longer*/ \
+	BONUS_NAME(SPELL_LEVEL_ONCE_PER_BATTLE) /*hero: spells of level val or higher can be cast once each in a battle*/ \
+	BONUS_NAME(ORDER_DAMAGE) /*hero: points added to the damage percentage of an Order; subtype - the Order*/ \
+	BONUS_NAME(HATES_FACTION) /*creature: additional damage against the creatures of a faction, percent; subtype - the faction*/ \
+	BONUS_NAME(HERO_SPELL_DAMAGE_RECEIVED) /*creature: change of the damage from hero spells, percent; subtype - spell level*/ \
+	BONUS_NAME(RESISTED_SPELL_DURATION) /*hero: change of the share by which Magic Resistance shortens the hero's spells, percent*/ \
+	BONUS_NAME(LUCK_LOST_EACH_ROUND) /*battle: Luck that every creature loses with each round; parameter - the most it can lose*/ \
+	BONUS_NAME(UNDEAD_ARMY) /*marker: every creature of the army is Undead*/ \
+	BONUS_NAME(NEUTRAL_JOINING_THRESHOLD) /*hero: points added to the share of the army value up to which neutral creatures join*/ \
+	BONUS_NAME(PASSES_NEUTRAL_ARMY) /*hero: once a week a neutral army lets the hero pass*/ \
+	BONUS_NAME(GOLD_FROM_FALLEN_ENEMIES) /*hero: share of the price of fallen enemies paid after a victory, percent; parameter - the most Gold*/ \
+	BONUS_NAME(BATTLE_MOMENT) /*marker of the game in a battle, for limiters; subtype - what is true now*/ \
+	BONUS_NAME(ORDER_EFFICIENCY) /*hero: points added to the share of Attack and Defense that every Order uses, percent*/ \
+	BONUS_NAME(ELEMENT_SPELL_COST) /*hero: change of the price of spells of an element, in Mana; subtype - the element*/ \
+	BONUS_NAME(FIRST_SCHOOL_SPELL_FREE) /*hero: the first spell of a School in each battle is free; subtype - the School*/ \
+	BONUS_NAME(WEEKDAY_SPELL_POWER) /*hero: Spell Power for spells of the School of the day; half of it for all on the seventh day*/ \
+	BONUS_NAME(JOINING_PRICE) /*hero: change of the price of creatures that offer to join, percent*/ \
+	BONUS_NAME(QUICK_VICTORY_MOVEMENT) /*hero: Movement after a victory, once a day; parameter - the last round that counts*/ \
+	BONUS_NAME(QUICK_VICTORY_USED) /*marker for the day: the hero has received that Movement*/ \
+	BONUS_NAME(SINGLE_SPELL_POWER) /*hero: Spell Power for one spell; subtype - the spell*/ \
+	BONUS_NAME(SHOOTING_RANGE) /*creature: hexes added to a limited Range*/ \
+	BONUS_NAME(WAIT_ATTACK_DAMAGE) /*creature: additional damage of the first attack after waiting, percent; subtype - damage type*/ \
+	BONUS_NAME(ENEMY_MORALE_REDUCTION) /*creature: share of the Morale lost to enemy effects that does not count, percent*/ \
+	BONUS_NAME(AFFLICTION_DAMAGE_RECEIVED) /*creature: change of the damage of Poison and Plague, percent*/ \
+	BONUS_NAME(FIRST_FALLEN_RISES) /*hero: share of the first destroyed stack that rises in the next round, percent; limiters choose the stacks*/ \
+	BONUS_NAME(SINGLE_SPELL_COST) /*hero: change of the price of one spell, percent; subtype - the spell*/ \
+	BONUS_NAME(BUILDING_COST) /*hero: change of the Gold, Wood and Ore for a building in the town where the hero stands, percent*/ \
+	BONUS_NAME(RECRUITMENT_COST) /*hero: change of the Gold for creatures that the hero recruits, percent*/ \
+	BONUS_NAME(POISON_DAMAGE) /*hero and creature: additional damage of the Poison that they cause, percent*/ \
+	BONUS_NAME(FIRST_MELEE_DAMAGE) /*creature: additional damage of its first melee attack in a battle, percent*/ \
+	BONUS_NAME(MELEE_BURN) /*creature: share of the damage of a melee attack that burns at the target's next turn, percent*/ \
+	BONUS_NAME(SPELL_ARC) /*hero: share of a spell's damage that also hits one enemy next to the target, percent; subtype - the spell*/ \
+	BONUS_NAME(ROUND_CLEANSE) /*hero: harmful effects removed from the hero's creatures at the start of each round*/ \
+	BONUS_NAME(OPENING_BLOOD_PRICE) /*hero: share of the largest living stack that dies when a battle begins, percent*/ \
+	BONUS_NAME(OPEN_PAGE_SPELL) /*hero: can cast one spell of levels 1 to val, another one each week*/ \
+	BONUS_NAME(FIRST_HOSTILE_SPELL) /*creature: the first harmful hero spell of a battle deals less damage and lasts less long, percent*/ \
+	BONUS_NAME(SPELL_SLOW_REDUCTION) /*creature: harmful spells take less Speed, percent, and root for one round less*/ \
+	BONUS_NAME(FIRE_WALL_PROTECTION) /*creature: Fire Walls do not harm it*/ \
+	BONUS_NAME(SPELL_ECHO) /*hero: share of a spell's damage that its first target takes again when the next round begins, once in a battle, percent; subtype - the spell*/ \
+	BONUS_NAME(BLOODIED_ENEMY_MORALE) /*hero: Morale of enemy stacks that have lost half of their creatures*/ \
+	BONUS_NAME(FIRST_LOSS_MORALE) /*hero: Morale for the rest of the army when its first stack is destroyed; parameter - rounds*/ \
+	BONUS_NAME(LOSSES_RETURN) /*hero: share of the lost creatures of one kind that return after a victory, percent*/ \
+	BONUS_NAME(FALLEN_BECOME_SKELETONS) /*hero: share of a living kind that was wiped out that joins as Skeletons after a victory, percent*/ \
+	BONUS_NAME(TOWN_VISIT_GOLD) /*hero: Gold for a visit to an own town, once a week for each town*/ \
+	BONUS_NAME(VISIT_MOVEMENT) /*hero: Movement for the first visit of the day to a town, a shrine or a place that teaches*/ \
+	BONUS_NAME(EMPTY_TOWN_GOLD) /*player: daily Gold of each own town where no hero stands*/ \
+	BONUS_NAME(GUARDED_TREASURE) /*hero: additional resources from guarded treasure places, percent*/ \
+	BONUS_NAME(LEVEL_OFFER_SWAP) /*hero: may exchange one of the offers of each new level*/ \
+	BONUS_NAME(MIRRORED_SPELL) /*hero: can cast one spell of the enemy hero until the battle ends; val - highest level*/ \
+	BONUS_NAME(BORROWED_SPELL) /*marker for the battle: the hero can cast this spell; subtype - the spell*/ \
+	BONUS_NAME(WEEKLY_OPENING_SPELL) /*hero: the first battle of each week opens with this spell on the hero's army; subtype - the spell, val - rounds*/ \
+	BONUS_NAME(KEEPS_LAST_SPELL) /*hero: the last helpful spell of a won battle opens the next battle; val - rounds*/ \
+	BONUS_NAME(KEPT_SPELL) /*marker: the spell that the hero has kept; subtype - the spell*/ \
+	BONUS_NAME(HATES_LEVEL) /*creature: additional damage against creatures of a level, percent; subtype - the level*/ \
+	BONUS_NAME(RETALIATION_DAMAGE) /*creature: additional damage of its retaliation while it Holds, percent*/ \
+	BONUS_NAME(OPPORTUNITY_ATTACKS) /*creature: additional attacks of opportunity in each round*/ \
+	BONUS_NAME(MELEE_SWEEP) /*creature: share of the damage of a melee attack that also hits one enemy next to the target, percent*/ \
+	BONUS_NAME(ROUND_MENDING) /*hero: Health, besides the Spell Power, that the most wounded living stack recovers at the start of each round*/ \
+	BONUS_NAME(FALLEN_ENEMIES_RISE) /*hero: share of a destroyed living enemy stack that rises as Skeletons for the battle, percent*/ \
+	BONUS_NAME(MANA_FROM_FALLEN) /*hero: Mana for each destroyed enemy stack*/ \
+	BONUS_NAME(EXECUTION_DREAD) /*hero: Morale that all enemies lose when a stack is destroyed in melee; parameter - the most they can lose*/ \
+	BONUS_NAME(FIRST_SPELL_POWER) /*hero: Spell Power for the first spell of a battle; parameter - points of Magic Resistance that it ignores*/ \
+	BONUS_NAME(ELEMENT_SPELL_SLOW) /*hero: rounds for which damaging spells of an element Slow the enemies that they hurt; subtype - the element*/ \
+	BONUS_NAME(LENT_PERK) /*hero: a perk of a Skill that the hero has, while the item is worn; stacking - the perk; parameter 1 - only from the next dawn on*/ \
+	BONUS_NAME(LENT_PERK_CHOICE) /*hero: may choose one perk to be lent, a new one each week*/ \
+	BONUS_NAME(SUPPLY_RATING) /*hero: additive Supply rating*/ \
+	BONUS_NAME(HATES_DEPLETED) /*creature: additional damage against stacks with fewer than half of their creatures, percent*/ \
+	BONUS_NAME(FORTIFICATION_DAMAGE_RECEIVED) /*creature: change of the damage from the towers and the moat of a town, percent*/ \
+	BONUS_NAME(FIRST_SPELL_COST) /*hero: change of the price of the first spell in each battle, in Mana*/ \
+	BONUS_NAME(SMALL_LOSSES_RETURN) /*hero: share of the lost creatures of low levels that return after a victory, percent; parameter - the highest level*/ \
+	BONUS_NAME(HOMELAND_REGALIA) /*hero: the Skill of the hero's own town is stronger; see HomelandRegalia.h*/ \
+	BONUS_NAME(FIRST_ORDER_LASTS) /*hero: the first Order of each battle also holds through the next round*/ \
+	BONUS_NAME(HOLDING_RETALIATIONS) /*creature: additional retaliations each round while the creature Holds*/ \
+	BONUS_NAME(OPENING_CATAPULT) /*hero: the Catapult fires once before a battle at a town that the hero attacks*/ \
+	BONUS_NAME(CHANGED_ELEMENT_DAMAGE) /*hero: additional damage of a spell whose element differs from that of the last one, percent*/ \
+	BONUS_NAME(ENEMY_FIRST_SPELL_COST) /*hero: change of the price of the first spell of the enemy hero in each battle, percent*/ \
+	BONUS_NAME(SUMMONED_CREATURE_HEALTH) /*hero: additional Health of the creatures that the spells of the hero summon, percent*/ \
+	BONUS_NAME(WOUNDED_STACKS_MENDING) /*hero: share of its starting Health that each of the most wounded living stacks recovers at the start of each round, the fallen included, percent; parameter - how many stacks*/ \
+	BONUS_NAME(CREATURE_WEEKLY_GROWTH) /*hero: additional weekly growth of a creature in the towns of the hero's player, percent; subtype - the creature*/ \
+	BONUS_NAME(CREATURE_RECRUITMENT_COST) /*hero: change of the Gold for one kind of creature that the hero recruits, percent; subtype - the creature*/ \
+	BONUS_NAME(SPELL_EFFECTIVENESS) /*hero: additional effectiveness of the spells of the hero in battle, percent; subtype - helpful or harmful spells*/ \
+	BONUS_NAME(HELPFUL_SPELLS_STAY) /*hero: helpful spells cast by the side of the hero cannot be dispelled*/ \
+	BONUS_NAME(SPELL_DAMAGE_MENDS_UNDEAD) /*hero: share of the damage of the hero's spells that heals the most wounded undead stack, percent*/ \
+	BONUS_NAME(SPELL_STREAK_EFFECTIVENESS) /*hero: additional effectiveness of the spells of the hero for each spell already cast in the battle, percent; parameter - the most together*/ \
+	BONUS_NAME(ABILITY_CHANCE_PERCENT) /*creature: abilities that trigger by chance on a hit do so more often, percent of their chance*/ \
+	BONUS_NAME(KILL_DAMAGE) /*creature: additional damage for the rest of the battle after each attack that kills, percent; parameter - the most together*/ \
+	BONUS_NAME(CAST_ROUND_DAMAGE) /*creature: additional damage in a round in which the hero of its side has cast a spell, percent*/ \
+	BONUS_NAME(SPELL_OPENS_WOUNDS) /*hero: an enemy that a damaging spell of the hero hit takes more damage from the hero's creatures until the round ends, percent*/ \
+	BONUS_NAME(SPELL_WOUND) /*creature: takes more damage from the creatures of the player who hurt it with a spell, percent*/ \
+	BONUS_NAME(SPELL_SECOND_TARGET) /*hero: share of a spell's damage that also hits the enemy nearest to the target, percent; subtype - the spell*/ \
+	BONUS_NAME(FREE_ORDERS) /*hero: Orders in each round of a battle that do not use the Hero Action*/ \
+	BONUS_NAME(ROUND_ENTANGLE) /*hero: at the start of each round Entangle holds the fastest walking enemy stack without Mana or an action, for this many rounds*/ \
+	BONUS_NAME(ENCHANTED_ATTACK) /*hero: creatures may make enchanted attacks that deal this many percent more damage and cost Mana*/ \
 
 	/* end of list */
 
@@ -283,7 +381,8 @@ class JsonNode;
 	BONUS_SOURCE(GLOBAL) /*used for base bonuses which all heroes or all stacks should have*/\
 	BONUS_SOURCE(OTHER) /*used for defensive stance and default value of spell level limit*/\
 	BONUS_SOURCE(HERO_COMMAND) /*New Horizons Orders and Doctrines; never dispellable spell effects*/\
-	BONUS_SOURCE(HERO_MASTERY) /*Saved post-Expert choice; distinct from skills and dispellable spells*/
+	BONUS_SOURCE(HERO_MASTERY) /*Saved post-Expert choice; distinct from skills and dispellable spells*/\
+	BONUS_SOURCE(CHAMPION_CLASS) /*The passive of the champion class that the hero chose*/
 
 #define BONUS_VALUE_LIST \
 	BONUS_VALUE(ADDITIVE_VALUE)\

@@ -69,6 +69,22 @@ RESISTANCE_FORMULAS = (
 )
 
 
+# The small attribute scale halved the costs and rewrote the formulas in the texts. The
+# record names every changed value; restore the earlier one before the older revisions.
+SMALL_ATTRIBUTES = 'tools/tests/fixtures/new-horizons-small-attribute-spell-revision.json'
+
+
+def restore_large_attribute_values(config, path):
+    for row in json.loads((ROOT / SMALL_ATTRIBUTES).read_text(encoding='utf-8'))[path]:
+        levels = config.get(row['spell'], {}).get('levels', {})
+        nodes = [levels.get(rank, {}) for rank in row['ranks']]
+        values = [node.get(row['field']) for node in nodes]
+        # Configs older than the last change of a text hold neither value.
+        if values and all(value == row['current'] for value in values):
+            for node in nodes:
+                node[row['field']] = row['historical']
+
+
 def restore_resistance_formulas(config):
     for spell, path, current, historical in RESISTANCE_FORMULAS:
         levels = config.get(spell, {}).get('levels', {})
@@ -98,7 +114,7 @@ RESISTANCE_TEXTS = (
      "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to twice the current source health x min(40%, 20% + 0.15% x Spell Power), gains +50% Melee and Ranged Resistance, takes 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term.",
      "Copy the entire current creature count of one friendly stack for two rounds. The phantom deals normal copied damage, has Phantom Integrity equal to current source health x min(40%, 20% + 0.15% x Spell Power), takes 25% physical damage and 200% magical damage, and leaves no remains or strategic resources. In newer rulesets, Sorcery rank strengthens only the Spell Power-derived Integrity term."),
     ('forceLance', ('none', 'basic', 'advanced', 'expert'),
-     "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
+     "Deal 100 + 2 x scaled Spell Power magical damage to one enemy stack. It ignores Magic Resistance and Spell Grounding, as well as immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains.",
      "Deal 100 + 20 x scaled Spell Power magical damage to one enemy stack, bypassing magical protection, resistance, immunity and absorption. Pin its movement for exactly 1 round. Attacks, shooting and retaliation remain available. Normal casualties leave normal remains."),
 )
 
@@ -116,6 +132,24 @@ def restore_resistance_texts(config):
             raise ValueError('Unrecognized Resistance text revision')
         for rank in ranks:
             levels[rank]['description'] = historical
+
+
+# Frailty borrowed the obstacle-removal effect and the Magic Arrow sound until it got those of a weakening
+# curse. Only these two stock references changed; its own icons did not.
+FRAILTY_CURRENT = {'animation': {'affect': ['C17SPW0']}, 'sounds': {'cast': 'WEAKNESS'}}
+FRAILTY_HISTORICAL = {'animation': {'hit': ['C18SPW0']}, 'sounds': {'cast': 'MAGICBLT'}}
+
+
+def restore_frailty_presentation(config):
+    # Configs older than the spell do not hold it.
+    if 'frailty' not in config:
+        return
+    presentation = {key: config['frailty'].get(key) for key in FRAILTY_CURRENT}
+    if presentation == FRAILTY_HISTORICAL:
+        return
+    if presentation != FRAILTY_CURRENT:
+        raise ValueError('Unrecognized Frailty presentation revision')
+    config['frailty'].update(copy.deepcopy(FRAILTY_HISTORICAL))
 
 
 def restore_specialty_names(config):
@@ -164,10 +198,13 @@ def before_sorcery(config, path=CONFIG):
     if path != CONFIG:
         result = copy.deepcopy(config)
         if path == MASS:
+            restore_large_attribute_values(result, path)
             restore_regeneration(result, 'massRegeneration')
         return result
     # The newest revision first: these texts were rewritten after the presentation revision.
     config = copy.deepcopy(config)
+    restore_large_attribute_values(config, path)
+    restore_frailty_presentation(config)
     restore_resistance_texts(config)
     restore_specialty_names(config)
     config = before_presentation(config)

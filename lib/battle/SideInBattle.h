@@ -260,6 +260,9 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 	/// Mutates only this side's ledger; callers retain battle-level validation order.
 	void restoreHeroActionAllowancesAfterLoad(int32_t round, bool usesSharedActionBudget);
 
+	/// The stance in force, NONE without a hero or without Order rules (HeroStance.h). Serialized by BattleInfo.
+	HeroCommand stance = HeroCommand::NONE;
+
 	static constexpr uint8_t COMPLETED_HERO_SPELL_LEVELS_MASK =
 		static_cast<uint8_t>((1u << GameConstants::SPELL_LEVELS) - 1u);
 	static constexpr std::size_t MAX_ORDER_STATES = 8;
@@ -271,6 +274,12 @@ struct DLL_LINKAGE SideInBattle : public GameCallbackHolder
 			return order.command == command;
 		});
 		return it == orderStates.end() ? nullptr : &*it;
+	}
+
+	/// This round's record of a stance that depends on who has not moved.
+	HeroOrderState * findAnchoredOrder()
+	{
+		return heroCommands::needsUnmovedStack(stance) ? findOrder(stance) : nullptr;
 	}
 
 	const HeroOrderState * findOrder(HeroCommand command) const

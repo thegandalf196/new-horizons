@@ -1,5 +1,6 @@
 """Read shipping NHART resources in tests without extracting loose files."""
 
+import base64
 from functools import lru_cache
 from io import BytesIO
 import hashlib
@@ -92,6 +93,15 @@ def resource_before_wave(name, waves, index, reader=None):
                 payload = replacement['previousJson'].encode()
                 if (len(payload), hashlib.sha256(payload).hexdigest()) != (old['size'], old['sha256']):
                     raise ValueError('Historical Plasma descriptor changed')
+                continue
+            if 'magiSmallIconCrop' in wave:
+                payload = base64.b64decode(replacement['previousPng'])
+                if (len(payload), hashlib.sha256(payload).hexdigest()) != (old['size'], old['sha256']):
+                    raise ValueError('Historical Magi icon changed')
+                continue
+            if 'cabirBreathingArtwork' in wave:
+                from .nhart_cabir_breathing import historical_payload as still_payload
+                payload = still_payload(replacement, payload)
                 continue
             if 'waterIceRestoration' in wave:
                 from .nhart_water_ice_restoration import historical_payload

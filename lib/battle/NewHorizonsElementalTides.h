@@ -67,6 +67,8 @@ struct DLL_LINKAGE Profile
 {
 	int rank = 0;
 	std::array<bool, PERK_COUNT> perks{};
+	/// The hero has the Homeland Regalia.
+	bool regalia = false;
 	bool has(Perk perk) const { return rank > 0 && perks[static_cast<size_t>(perk)]; }
 	bool operator==(const Profile &) const = default;
 };

@@ -281,6 +281,11 @@ class LauncherWindow(Gtk.ApplicationWindow):
             launcher_log.write(f'Banner {path.name} not shown: {launcher_log.describe_error(error)}')
         return False
 
+    def refresh_banner(self):
+        """After an installation, the artwork the window would open with next time."""
+        newest = release.newest_package(CODE, self.packages.values())
+        self.show_banner(release.launcher_banner(newest, self.installed_version(self.channel)))
+
     def fetch_banner(self, banner):
         """A newer release's launcher banner, verified and cached in the background. Never waited for."""
         installed = self.installed_version(self.channel)
@@ -552,6 +557,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
                 self.package = package
             self.offer = None
             self.refresh_version()
+            self.refresh_banner()
             self.status.set_text('Update installed. Ready to play.')
         self.begin('install', lambda: release.install_release(self.original, self.offer, self.update_progress, self.cancel), installed)
 
@@ -608,7 +614,7 @@ class LauncherWindow(Gtk.ApplicationWindow):
         environment['NH_LAUNCHER_MANAGES_UPDATES'] = '1'
         def output(line):
             if line == PREPARING:
-                self.status_changed('Preparing artwork and starting the game…')
+                self.status_changed('Starting the game…')
             elif line == READY:
                 self.game_cancel.mark_ready()
                 GLib.idle_add(self.cancel_button.set_visible, False)

@@ -61,7 +61,7 @@ class SethContentTest(unittest.TestCase):
         for key, value in expected.items():
             self.assertNotIn(key, base)
             self.assertEqual(royal[key], value, key)
-        self.assertNotIn("initiative", royal)  # Preserve Mummy's native Speed fallback.
+        self.assertNotIn("initiative", royal)  # Copied from Speed, as for the Mummy.
         self.assertEqual(royal["faction"], "core:neutral")
         self.assertTrue(royal["excludeFromRandomization"])
         self.assertTrue(royal["special"])

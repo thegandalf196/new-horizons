@@ -79,6 +79,7 @@ DLL_LINKAGE uint8_t completedHeroCastMask(const CBattleInfoCallback & battle,
 DLL_LINKAGE void publishCompletedHeroCast(ServerCallback & server,
 	const CBattleInfoCallback & battle, BattleSide side, SpellID spell);
 DLL_LINKAGE int stoneboundReductionBasisPoints(int finalSpellPower);
+DLL_LINKAGE int stoneboundReductionBasisPoints(const CGHeroInstance & hero);
 /// Extra physical damage routes only; ordinary attacks already use their payload.
 DLL_LINKAGE int64_t stoneboundPhysicalDamage(int64_t ordinary, int reductionBasisPoints);
 DLL_LINKAGE Profile captureProfile(const CGHeroInstance * hero);

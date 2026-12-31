@@ -185,10 +185,7 @@ protected:
 			const auto * effect = portal.toSpell()->getAdventureMechanics().getEffectAs<TownPortalEffect>(hero);
 			ASSERT_NE(effect, nullptr);
 			// Non-own actors start with full-day capacity, not the fixture current MP.
-			hero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MOVEMENT,
-				BonusSource::OTHER, effect->getMovementPointsRequired(), BonusSourceID(),
-				BonusSubtypeID(BonusCustomSubtype::heroMovementLand), BonusValueType::ADDITIVE_VALUE));
-			ASSERT_GE(hero->movementPointsLimit(), effect->getMovementPointsRequired());
+			ASSERT_GE(hero->movementPointsLimit(), effect->getMovementPointsRequired(hero));
 			hero->setMovementPoints(hero->movementPointsLimit());
 		}
 		auto gateway = makeGateway(allied ? OBSERVER : OWNER);

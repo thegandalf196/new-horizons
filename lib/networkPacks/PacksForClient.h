@@ -9,8 +9,10 @@
  */
 #pragma once
 
+#include "../battle/HeroCommand.h"
 #include "../bonuses/BonusSerializationContext.h"
 #include "../pathfinder/NewHorizonsLighthouse.h"
+#include "../entities/artifact/HeroOutfits.h"
 #include "../entities/hero/HeroChoices.h"
 #include "../entities/hero/NewHorizonsMasteryRules.h"
 #include "../entities/hero/NewHorizonsCommandOffer.h"
@@ -29,6 +31,7 @@
 
 #include "../ResourceSet.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
+#include "../mapObjects/MerchantReservation.h"
 #include "../mapObjects/NewHorizonsMagnateIncome.h"
 #include "../TurnTimerInfo.h"
 #include "../bonuses/Bonus.h"
@@ -533,6 +536,8 @@ struct DLL_LINKAGE SetMovePoints : public CPackForClient
 	std::optional<int32_t> pursuitMarchUseDay;
 	/// A lowered limit after receiving marched troops; it is not a march of its own.
 	bool marchLeftLimit = false;
+	/// A refill measured by the hero's daily limit, so that worn items account for their part of it.
+	bool dailyLimitRefill = false;
 
 	void validatePursuitMarchShape() const
 	{
@@ -554,6 +559,10 @@ struct DLL_LINKAGE SetMovePoints : public CPackForClient
 		h & hid;
 		h & pursuitMarchUseDay;
 		h & marchLeftLimit;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_MOVEMENT))
+			h & dailyLimitRefill;
+		else if(!h.saving)
+			dailyLimitRefill = false;
 		if(!h.saving)
 			validatePursuitMarchShape();
 	}
@@ -781,6 +790,20 @@ struct DLL_LINKAGE ChangeTactics : public CPackForClient
 	{
 		h & hid;
 		h & enabled;
+	}
+};
+
+struct DLL_LINKAGE ChangeOpeningStance : public CPackForClient
+{
+	ObjectInstanceID hid;
+	HeroCommand stance{};
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & hid;
+		h & stance;
 	}
 };
 
@@ -1091,6 +1114,21 @@ struct DLL_LINKAGE SetAvailableArtifacts : public CPackForClient
 	{
 		h & id;
 		h & arts;
+	}
+};
+
+/// The slot that the Artifact Merchant of a town keeps this week, at the weekly choice and when its item is sold.
+struct DLL_LINKAGE SetMerchantReservation : public CPackForClient
+{
+	ObjectInstanceID town;
+	MerchantReservation reservation;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & town;
+		h & reservation;
 	}
 };
 
@@ -1680,8 +1718,6 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 	template <typename Handler> void serialize(Handler & h)
 	{
 		if(h.saving)
-			validateBattleTestedProperty();
-		if(h.saving)
 			validateEstatesProperty();
         validateMercenaryProperty();
 		if(h.saving)
@@ -1692,7 +1728,6 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 		h & id;
 		h & what;
 		h & identifier;
-		validateBattleTestedProperty();
 		validateEstatesProperty();
         validateMercenaryProperty();
 		validateArmyInspection(h.hasFeature(Handler::Version::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES));
@@ -1701,12 +1736,6 @@ struct DLL_LINKAGE SetObjectProperty : public CPackForClient
 			throw std::runtime_error("Invalid or unsupported New Horizons Prospector property");
 	}
 private:
-	void validateBattleTestedProperty() const
-	{
-		if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER
-			&& (identifier != ObjPropertyID(NumericID(identifier.getNum())) || identifier.getNum() < 0))
-			throw std::runtime_error("Invalid or unsupported Battle-Tested property");
-	}
 	void validateArmyInspection(bool knownFormat) const
 	{
 		if(what == ObjProperty::NEW_HORIZONS_ARMY_INSPECTED
@@ -1801,6 +1830,21 @@ struct DLL_LINKAGE ChangeArtifactsCostume : public CPackForClient
 		h & costumeSet;
 		h & costumeIdx;
 		h & player;
+	}
+};
+
+/// Which of the two outfits the hero wears now, and what the other one consists of.
+struct DLL_LINKAGE HeroOutfitChanged : public CPackForClient
+{
+	ObjectInstanceID hero;
+	HeroOutfits outfits;
+
+	void visitTyped(ICPackVisitor & visitor) override;
+
+	template <typename Handler> void serialize(Handler & h)
+	{
+		h & hero;
+		h & outfits;
 	}
 };
 
@@ -1980,6 +2024,30 @@ struct DLL_LINKAGE HeroCommandEnhancementChosen : public CPackForClient
 	{
 		h & offer;
 		h & choice;
+	}
+};
+
+/// The hero has reached the champion level. The two options follow from its rules.
+struct DLL_LINKAGE HeroChampionClassDialog : public Query
+{
+	ObjectInstanceID hero;
+	void visitTyped(ICPackVisitor & visitor) override;
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & queryID;
+		h & hero;
+	}
+};
+
+struct DLL_LINKAGE HeroChampionClassChosen : public CPackForClient
+{
+	ObjectInstanceID hero;
+	std::string championClass;
+	void visitTyped(ICPackVisitor & visitor) override;
+	template<typename Handler> void serialize(Handler & h)
+	{
+		h & hero;
+		h & championClass;
 	}
 };
 

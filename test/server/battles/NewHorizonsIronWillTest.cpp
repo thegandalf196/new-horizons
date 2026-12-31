@@ -50,8 +50,6 @@ protected:
 
 	void SetUp() override
 	{
-		// Keep the installed roster except in the two historical interactions.
-		useRevisedOrders = true;
 		HistoricalOrderFixture::SetUp();
 		if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 			GTEST_SKIP() << "Requires New Horizons";
@@ -84,7 +82,7 @@ protected:
 			select(skillId, perkId, MasteryLevel::BASIC);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
 			MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		attackerSideHero->initializeSpellPoints(attackerSideHero->manaLimit(), 0);
@@ -133,13 +131,13 @@ protected:
 TEST_F(NewHorizonsIronWillTest, AcceptedOrdinaryOrderCarriesOriginalRecipientsWithoutNewHeroAction)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto original = current(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	const auto original = current(HeroCommand::FOCUS_FIRE);
 	ASSERT_TRUE(original.ironWillLifetime);
 	ASSERT_FALSE(original.divineDisciplineRecipientUnitIds.empty());
 	EXPECT_FALSE(newHorizonsDivineMandate::hasDivineDisciplinePerk(attackerSideHero));
 	advanceRound();
-	const auto carried = current(HeroCommand::RIPOSTE);
+	const auto carried = current(HeroCommand::FOCUS_FIRE);
 	EXPECT_EQ(carried.issuedRound, original.issuedRound);
 	EXPECT_TRUE(battle()->battleOrderBenefitAppliesTo(carried, BattleSide::ATTACKER, friendly));
 	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
@@ -150,12 +148,12 @@ TEST_F(NewHorizonsIronWillTest, AcceptedOrdinaryOrderCarriesOriginalRecipientsWi
 TEST_F(NewHorizonsIronWillTest, ActualDefendCompletesOnlyActorCarry)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	activateFriendly();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeDefend(friendly)));
-	const auto carried = current(HeroCommand::RIPOSTE);
+	const auto carried = current(HeroCommand::FOCUS_FIRE);
 	EXPECT_FALSE(carried.scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 	EXPECT_TRUE(carried.scheduledFor(ward->unitId(), battle()->battleGetRound()));
 }
@@ -163,27 +161,27 @@ TEST_F(NewHorizonsIronWillTest, ActualDefendCompletesOnlyActorCarry)
 TEST_F(NewHorizonsIronWillTest, WaitAndContinuationDoNotCompleteCarry)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	activateFriendly();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeWait(friendly)));
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
+	EXPECT_TRUE(current(HeroCommand::FOCUS_FIRE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 	BattleSetActiveStack continuation;
 	continuation.battleID = BattleID(0);
 	continuation.stack = friendly->unitId();
 	continuation.reason = BattleUnitTurnReason::UNIT_SPELLCAST;
 	gameHandler->sendAndApply(continuation);
-	EXPECT_TRUE(current(HeroCommand::RIPOSTE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
+	EXPECT_TRUE(current(HeroCommand::FOCUS_FIRE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 }
 
 TEST_F(NewHorizonsIronWillTest, SameOrderReissueReplacesCarriedSnapshotWithoutDuplicates)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto replacement = current(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	const auto replacement = current(HeroCommand::FOCUS_FIRE);
 	EXPECT_EQ(replacement.issuedRound, battle()->battleGetRound());
 	EXPECT_TRUE(replacement.ironWillLifetime);
 	EXPECT_TRUE(replacement.divineDisciplineCompletedUnitIds.empty());
@@ -196,50 +194,19 @@ TEST_F(NewHorizonsIronWillTest, UnselectedOrdinaryOrderExpiresNormally)
 {
 	prepare(false);
 	EXPECT_FALSE(newHorizonsIronWill::hasPerk(attackerSideHero));
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_FALSE(current(HeroCommand::RIPOSTE).ironWillLifetime);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	EXPECT_FALSE(current(HeroCommand::FOCUS_FIRE).ironWillLifetime);
 	advanceRound();
-	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE));
+	EXPECT_FALSE(battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 }
 
-TEST_F(NewHorizonsIronWillTest, ActualSpentChargeDoesNotReviveAfterRoundBoundary)
+TEST_F(NewHorizonsIronWillTest, AStanceNeedsNoCarry)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	blockRetaliation(enemy);
-	const auto reachability = battle()->getReachability(friendly);
-	BattleHex attackFrom = BattleHex::INVALID;
-	for(const auto hex : battle()->battleGetAvailableHexes(friendly, false))
-		if(reachability.distances[hex.toInt()] >= 3
-			&& battle()->isMeleeAttackPossible(friendly, enemy, hex))
-		{
-			attackFrom = hex;
-			break;
-		}
-	ASSERT_TRUE(attackFrom.isValid());
-	ASSERT_GE(reachability.distances[attackFrom.toInt()], 3u);
-	ASSERT_TRUE(battle()->isMeleeAttackPossible(friendly, enemy, attackFrom));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeMeleeAttack(friendly, enemy->getPosition(), attackFrom)));
-	ASSERT_TRUE(current(HeroCommand::CHARGE).containsConsumed(friendly->unitId()));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
+	EXPECT_FALSE(current(HeroCommand::HOLD_THE_LINE).ironWillLifetime);
 	advanceRound();
-	EXPECT_FALSE(battle()->battleOrderBenefitAppliesTo(current(HeroCommand::CHARGE),
-		BattleSide::ATTACKER, friendly));
-}
-
-TEST_F(NewHorizonsIronWillTest, ActualSeparatedProtectStaysBrokenAfterRoundBoundary)
-{
-	useRevisedOrders = false;
-	prepare();
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makePairedHeroCommand(BattleSide::ATTACKER, HeroCommand::PROTECT,
-			friendly->unitId(), ward->unitId())));
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeMove(friendly, BattleHex(55))));
-	ASSERT_TRUE(current(HeroCommand::PROTECT).protectBroken);
-	advanceRound();
-	EXPECT_FALSE(battle()->battleOrderBenefitAppliesTo(current(HeroCommand::PROTECT),
-		BattleSide::ATTACKER, ward));
+	EXPECT_EQ(current(HeroCommand::HOLD_THE_LINE).issuedRound, battle()->battleGetRound());
 }
 
 TEST_F(NewHorizonsIronWillTest, SecondWindIsNotAnEndRoundCarry)
@@ -260,7 +227,7 @@ TEST_F(NewHorizonsIronWillTest, SecondWindIsNotAnEndRoundCarry)
 TEST_F(NewHorizonsIronWillTest, ActualFrozenForfeitureCompletesCarryAndThaws)
 {
 	prepare();
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	advanceRound();
 	activateFriendly();
 	SetStackEffect frozen;
@@ -272,13 +239,12 @@ TEST_F(NewHorizonsIronWillTest, ActualFrozenForfeitureCompletesCarryAndThaws)
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeNoAction(friendly)));
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*friendly));
-	EXPECT_FALSE(current(HeroCommand::RIPOSTE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
+	EXPECT_FALSE(current(HeroCommand::FOCUS_FIRE).scheduledFor(friendly->unitId(), battle()->battleGetRound()));
 }
 
 
 TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLedger)
 {
-	useRevisedOrders = false;
 	prepare();
 	select("new-horizons:divineMandate", "new-horizons:divineMandate.consecratedCasting", MasteryLevel::BASIC);
 	select("new-horizons:divineMandate", "new-horizons:divineMandate.divineDiscipline", MasteryLevel::ADVANCED);
@@ -288,8 +254,8 @@ TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLed
 	spell.spell = SpellID(SpellID::BLESS);
 	spell.aimToUnit(friendly);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spell));
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto order = current(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	const auto order = current(HeroCommand::FOCUS_FIRE);
 	EXPECT_TRUE(order.ironWillLifetime);
 	EXPECT_EQ(order.divineDisciplineRecipientUnitIds,
 		newHorizonsIronWill::recipients(*battle(), BattleSide::ATTACKER, order));
@@ -297,7 +263,7 @@ TEST_F(NewHorizonsIronWillTest, BothPerksCaptureOneSharedNonstackingRecipientLed
 	activateFriendly();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeDefend(friendly)));
-	EXPECT_EQ(current(HeroCommand::RIPOSTE).divineDisciplineCompletedUnitIds,
+	EXPECT_EQ(current(HeroCommand::FOCUS_FIRE).divineDisciplineCompletedUnitIds,
 		std::vector<uint32_t>{friendly->unitId()});
 }
 
@@ -306,8 +272,9 @@ using NewHorizonsIronWillProtocolTest = vcmiTestData::OriginalDataTest;
 TEST_F(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefaultsAndMalformedShape)
 {
 	HeroOrderState order;
-	order.command = HeroCommand::RIPOSTE;
+	order.command = HeroCommand::FOCUS_FIRE;
 	order.issuedRound = 1;
+	order.primaryTargetUnitId = 5;
 	order.ironWillLifetime = true;
 	order.divineDisciplineRecipientUnitIds = {1, 3};
 	order.divineDisciplineCompletedUnitIds = {1};
@@ -322,7 +289,7 @@ TEST_F(NewHorizonsIronWillProtocolTest, CurrentRoundTripOldPrefixesLegacyDefault
 	{
 	};
 	reject(order);
-	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::RIPOSTE));
+	StartAction action(BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE));
 	action.orderState = order;
 	reject(action);
 	BattleHeroOrderStateChanged changed;

@@ -67,7 +67,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
-	void prepare(int spellPower = 110, const std::string & targetCreature = "core:pikeman",
+	void prepare(int spellPower = 120, const std::string & targetCreature = "core:pikeman",
 		int32_t targetCount = 1000, BattleSide targetSide = BattleSide::DEFENDER)
 	{
 		startGame();
@@ -75,8 +75,8 @@ protected:
 		const auto spell = holyWrathSpell();
 		ASSERT_NE(spell, SpellID::NONE);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -113,19 +113,19 @@ protected:
 	}
 };
 
-TEST_F(NewHorizonsHolyWrathTest, CanonicalRosterAndSchoolRankUseTheFortyPlusTwoTimesSpellPowerFormula)
+TEST_F(NewHorizonsHolyWrathTest, CanonicalRosterAndSchoolRankUseTheFortyPlusFortyTimesSpellPowerFormula)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spellId = holyWrathSpell();
 	const auto * spell = spellId.toSpell();
 	ASSERT_NE(spell, nullptr);
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spellId));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 11);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 18);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
 
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
 	ASSERT_TRUE(lightMagic.hasValue());
-	const std::array<int64_t, 4> expectedDamage{260, 293, 326, 359};
+	const std::array<int64_t, 4> expectedDamage{280, 316, 352, 388};
 	const std::array<int, 4> expectedCoefficient{100, 115, 130, 145};
 	for(size_t rank = 0; rank < expectedDamage.size(); ++rank)
 	{
@@ -141,36 +141,36 @@ TEST_F(NewHorizonsHolyWrathTest, CanonicalRosterAndSchoolRankUseTheFortyPlusTwoT
 
 	const auto description = newHorizonsMagic::spellDescriptionForHero(
 		attackerSideHero, spell, MasteryLevel::EXPERT);
-	EXPECT_NE(description.find("40 + 2 x displayed Spell Power"), std::string::npos);
+	EXPECT_NE(description.find("40 + 40 x displayed Spell Power"), std::string::npos);
 	EXPECT_NE(description.find("Undead"), std::string::npos);
 	EXPECT_NE(description.find("base faction is Inferno"), std::string::npos);
 	EXPECT_NE(description.find("Expert School: 145% of normal damage from Spell Power."), std::string::npos);
 }
 
-TEST_F(NewHorizonsHolyWrathTest, AuthoritativeCastDamagesOrdinaryEnemyAndSpendsElevenMana)
+TEST_F(NewHorizonsHolyWrathTest, AuthoritativeCastDamagesOrdinaryEnemyAndSpendsSixMana)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(110, "core:pikeman", 1000));
+	ASSERT_NO_FATAL_FAILURE(prepare(120, "core:pikeman", 1000));
 	const auto beforeHealth = target->getAvailableHealth();
 	const auto beforeMana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), holyWrathAction(target)));
-	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), 260);
-	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(beforeHealth - target->getAvailableHealth(), 280);
+	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 18);
 	ASSERT_EQ(server.castsOf(holyWrathSpell()).size(), 1u);
-	EXPECT_EQ(server.castsOf(holyWrathSpell()).front().damage, 260);
+	EXPECT_EQ(server.castsOf(holyWrathSpell()).front().damage, 280);
 }
 
 TEST_F(NewHorizonsHolyWrathTest, AuthoritativeCastDealsOneHundredFiftyPercentToUndead)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(110, "core:skeleton", 1000));
+	ASSERT_NO_FATAL_FAILURE(prepare(120, "core:skeleton", 1000));
 	const auto undeadBefore = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), holyWrathAction(target)));
-	EXPECT_EQ(undeadBefore - target->getAvailableHealth(), 390);
+	EXPECT_EQ(undeadBefore - target->getAvailableHealth(), 420);
 }
 
 TEST_F(NewHorizonsHolyWrathTest, FinalDamageBonusIsAppliedBeforeDamageReceivedCap)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(110, "core:pikeman", 1000));
+	ASSERT_NO_FATAL_FAILURE(prepare(120, "core:pikeman", 1000));
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::UNDEAD, BonusSource::OTHER, 1, BonusSourceID()));
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
@@ -187,39 +187,42 @@ TEST_F(NewHorizonsHolyWrathTest, FinalDamageBonusIsAppliedBeforeDamageReceivedCa
 
 TEST_F(NewHorizonsHolyWrathTest, CreatureWithBothQualifyingTraitsReceivesOneMultiplier)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(110, "core:imp", 1000));
+	ASSERT_NO_FATAL_FAILURE(prepare(120, "core:imp", 1000));
 	ASSERT_EQ(target->getFactionID(), FactionID::INFERNO);
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::UNDEAD, BonusSource::OTHER, 1, BonusSourceID()));
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrathSpell().toSpell());
-	EXPECT_EQ(holyWrathSpell().toSpell()->battleMechanics(&cast)->adjustEffectValue(target), 390);
+	EXPECT_EQ(holyWrathSpell().toSpell()->battleMechanics(&cast)->adjustEffectValue(target), 420);
 }
 
 TEST_F(NewHorizonsHolyWrathTest, InfernoBaseFactionReceivesBonusAndOddDamageRoundsDownAfterResistance)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(110, "core:imp", 1000));
+	spellBonusesMultiply = true;
+	ASSERT_NO_FATAL_FAILURE(prepare(120, "core:imp", 1000));
 	ASSERT_EQ(target->getFactionID(), FactionID::INFERNO);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrathSpell().toSpell());
-	EXPECT_EQ(holyWrathSpell().toSpell()->battleMechanics(&cast)->adjustEffectValue(target), 390);
+	EXPECT_EQ(holyWrathSpell().toSpell()->battleMechanics(&cast)->adjustEffectValue(target), 420);
 
-	// Basic Light at displayed Spell Power 113 gives 40 + floor(226 * 1.15) = 299.
-	// Mitigation first gives floor(299 / 2) = 149, then floor(149 * 1.5) = 223.
-	// Reversing that order would give floor(floor(299 * 1.5) / 2) = 224.
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 113, ChangeValueMode::ABSOLUTE);
+	// Basic Light and Basic Spellcraft at Spell Power 3 give 40 + floor(120 * 1.15 * 1.1) = 191.
+	// Mitigation first gives floor(191 / 2) = 95, then floor(95 * 1.5) = 142.
+	// Reversing that order would give floor(floor(191 * 1.5) / 2) = 143.
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(lightMagic), MasteryLevel::BASIC);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft")),
+		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	target->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 		BonusType::SPELL_DAMAGE_REDUCTION, BonusSource::OTHER, 50, BonusSourceID(),
 		BonusSubtypeID(SpellSchool::ANY)));
 	spells::BattleCast resisted(battle(), attackerSideHero, spells::Mode::HERO, holyWrathSpell().toSpell());
 	const auto mechanics = holyWrathSpell().toSpell()->battleMechanics(&resisted);
-	ASSERT_EQ(mechanics->getEffectPower(), 113);
+	ASSERT_EQ(mechanics->getEffectPower(), 60);
 	ASSERT_EQ(mechanics->getEffectPowerDivisor(), 10);
-	ASSERT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11500);
-	EXPECT_EQ(mechanics->getEffectValue(), 299);
+	ASSERT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 12650);
+	EXPECT_EQ(mechanics->getEffectValue(), 191);
 	// The Resistance rules round once, after the faction bonus and the 50% reduction.
-	EXPECT_EQ(mechanics->adjustEffectValue(target), 224);
+	EXPECT_EQ(mechanics->adjustEffectValue(target), 143);
 }
 
 TEST_F(NewHorizonsHolyWrathTest, SpellImmunityRejectsCastWithoutManaOrDamage)
@@ -242,7 +245,7 @@ TEST_F(NewHorizonsHolyWrathTest, SpellImmunityRejectsCastWithoutManaOrDamage)
 
 TEST_F(NewHorizonsHolyWrathTest, FriendlyTargetIsRejectedWithoutManaOrDamage)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(110, "core:pikeman", 1000, BattleSide::ATTACKER));
+	ASSERT_NO_FATAL_FAILURE(prepare(120, "core:pikeman", 1000, BattleSide::ATTACKER));
 	const auto beforeHealth = target->getAvailableHealth();
 	const auto beforeMana = attackerSideHero->getManaAvailable();
 

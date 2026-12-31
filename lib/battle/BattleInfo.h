@@ -10,7 +10,6 @@
 #pragma once
 #include "NewHorizonsCommandResources.h"
 #include "NewHorizonsElementalAttunement.h"
-#include "../spells/NewHorizonsMagicArrow.h"
 
 #include "../bonuses/BonusSerializationContext.h"
 
@@ -61,7 +60,8 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	newHorizonsCreatures::CreatureCategoryRules creatureCategoryRules;
 
 	void postDeserialize();
-	void expireSeparatedHeroOrderProtect();
+	/// Makes the new round's record of each side's stance.
+	void renewStances();
 	std::map<uint32_t, int32_t> collectReserveMovementBonuses() const;
 	void restoreReserveMovementBonuses(const std::map<uint32_t, int32_t> & bonuses);
 	std::map<uint32_t, int32_t> collectRangedFollowUps() const;
@@ -70,6 +70,7 @@ class DLL_LINKAGE BattleInfo : public CBonusSystemNode, public CBattleInfoCallba
 	void restoreRangedFollowUps(const std::map<uint32_t, int32_t> & followUps);
 public:
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { return seizeInitiative; }
+	bool isTournamentFight() const override { return tournamentFight; }
 	const battleStalemate::State & getStalemateState() const override { return stalemate; }
 	void setStalemateState(const battleStalemate::State & state) override { state.validate(); stalemate = state; }
 	void setSeizeInitiativeState(const SeizeInitiativeState & state) override
@@ -413,6 +414,10 @@ public:
 		const auto command = sides.at(side).activeOrder;
 		return heroCommands::isActive(command) ? command : HeroCommand::NONE;
 	}
+	HeroCommand getStance(BattleSide side) const override;
+	bool changedPlaceThisRound(uint32_t unitId) const override { return std::ranges::binary_search(unitsMovedThisRound, unitId); }
+	/// Before the first round only.
+	void setOpeningStance(BattleSide side, HeroCommand stance);
 	std::optional<bool> heroOrderDamageStatePresence() const override;
 	std::vector<HeroOrderState> getHeroOrderStates(BattleSide side) const override;
 	bool hasSacredCommandOrderState() const
@@ -462,6 +467,8 @@ public:
 	bool replayAllowed;
 	std::vector<std::unique_ptr<CStack>> stacks;
 	std::vector<std::shared_ptr<CObstacleInstance> > obstacles;
+	/// Sorted ids of the stacks whose place has changed since the round began.
+	std::vector<uint32_t> unitsMovedThisRound;
 	SiegeInfo si;
 
 	BattleField battlefieldType; //like !!BA:B
@@ -475,6 +482,8 @@ public:
 	// Append new transient snapshot fields to preserve preceding BattleInfo offsets.
 	BattleDeploymentState deploymentState;
 	newHorizonsTraining::Batch trainingEntrySnapshot;
+	/// Set by the server for a scheduled fight of Tournament mode.
+	bool tournamentFight = false;
 	supportMachineMarkers::MarkerLedger machineMarkers; // transient: one action, never serialized
 	template <typename Handler> void validatePlagueSerialization(Handler & h) const
 	{
@@ -784,7 +793,7 @@ public:
 
 		if(!h.saving)
 		{
-			const bool usesSharedActionBudget = heroCommands::supportedByRules(heroCommandRules, HeroCommand::CHARGE);
+			const bool usesSharedActionBudget = heroCommands::enabled(heroCommandRules);
 			for(const auto sideId : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				sides.at(sideId).restoreHeroActionAllowancesAfterLoad(round, usesSharedActionBudget);
 		}
@@ -902,6 +911,17 @@ public:
 			restoreNoQuarterLifetimes(lifetimes);
 		}
 		h & stalemate;
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_TOURNAMENT))
+			h & tournamentFight;
+		else if(h.saving && tournamentFight)
+			throw std::runtime_error("Cannot write a New Horizons Tournament fight to an older format");
+		else if(!h.saving)
+			tournamentFight = false;
+		for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
+			h & sides.at(side).stance;
+		h & unitsMovedThisRound;
+		if(std::ranges::adjacent_find(unitsMovedThisRound, std::greater_equal<>()) != unitsMovedThisRound.end())
+			throw std::runtime_error("Invalid list of the stacks that moved this round");
 		if(!h.saving)
 		{
 			validateSeizeInitiativeSerialization(h);
@@ -1077,11 +1097,7 @@ public:
 	/// Server-side lifecycle updates for transient canonical Order triggers.  They
 	/// operate on the authoritative battle snapshot; presentation packets may
 	/// mirror the resulting state through the normal battle snapshot path.
-	bool consumeHeroOrderUnit(BattleSide side, uint32_t unitId);
-	bool triggerHeroOrderBrace(BattleSide side, uint32_t unitId);
 	bool breakHeroOrderHold(uint32_t unitId);
-	bool interceptHeroOrderProtect(BattleSide side);
-	bool recordHeroOrderFlankSide(BattleSide side, uint32_t targetUnitId, uint8_t sideBit);
 	bool setHeroOrderSecondWindActive(BattleSide side, bool active);
 	void recordBloodrageStackDeath(uint32_t unitId);
 	void clearBloodrageStackDeath(uint32_t unitId);
@@ -1100,7 +1116,8 @@ public:
 	using CBattleInfoEssentials::battleGetFightingHero;
 	CGHeroInstance * battleGetFightingHero(BattleSide side) const;
 
-	void generateNewStack(uint32_t id, const CStackInstance & base, BattleSide side, const SlotID & slot, const BattleHex & position);
+	/// `amount` creatures of the army stack enter the battle; see newHorizonsHeroes::fightingTroops.
+	void generateNewStack(uint32_t id, const CStackInstance & base, TQuantity amount, BattleSide side, const SlotID & slot, const BattleHex & position);
 	void generateNewStack(uint32_t id, const CStackBasicDescriptor & base, BattleSide side, const SlotID & slot, const BattleHex & position);
 
 	const SideInBattle & getSide(BattleSide side) const;

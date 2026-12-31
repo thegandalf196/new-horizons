@@ -39,6 +39,7 @@
 #include "../lib/CThreadHelper.h"
 #include "../lib/ExceptionsCommon.h"
 #include "../lib/filesystem/Filesystem.h"
+#include "../lib/filesystem/NhArtObsoleteCache.h"
 #include "../lib/logging/CBasicLogConfigurator.h"
 #include "../lib/modding/IdentifierStorage.h"
 #include "../lib/modding/CModHandler.h"
@@ -190,6 +191,13 @@ int main(int argc, char * argv[])
 		("governors", po::value<std::string>(), "New Horizons Governors (on or off) requested for a --testmap game")
 		("days-march", po::value<std::string>(), "New Horizons Day's March (on or off) requested for a --testmap game")
 		("caravans", po::value<std::string>(), "New Horizons Caravans (on or off) requested for a --testmap game")
+		("fog-of-war", po::value<std::string>(), "New Horizons Fog of War (on or off) requested for a --testmap game")
+		("tournament", po::value<std::string>(), "New Horizons Tournament (best of 3, 5 or 7) requested for a --testmap game")
+		("tournament-days", po::value<std::string>(), "days of the tournament fights, for example 14,28,42")
+		("tournament-return", po::value<std::string>(), "whether tournament heroes beaten by neutral troops return to a town (on or off)")
+		("computer-play", po::value<std::string>(), "How the computer plays (pawn, knight, rook, queen or king) requested for a --testmap game")
+		("computer-starting-resources", po::value<std::string>(), "Starting resources of the computer players (the same five) requested for a --testmap game")
+		("starting-resources", po::value<std::string>(), "Your starting resources (lavish, ample, fair, meagre or none) requested for a --testmap game")
 		("spectate,s", "enable spectator interface for AI-only games")
 		("spectate-ignore-hero", "wont follow heroes on adventure map")
 		("spectate-hero-speed", po::value<int>(), "hero movement speed on adventure map")
@@ -263,10 +271,21 @@ int main(int argc, char * argv[])
 		LIBRARY = new GameLibrary;
 		LIBRARY->initializeFilesystem(false);
 		reports.captureProductIdentity();
+		clientStartup::requireArtPackage();
+		nhart::removeObsoleteArtCaches(VCMIDirs::get().userCachePath(), std::chrono::seconds(2));
 	}
 	catch (const DataLoadingException & e)
 	{
-		handleFatalError(e.what(), true);
+		// Damaged or missing files are not a crash: explain them and leave.
+		try
+		{
+			handleFatalError(e.what(), false);
+		}
+		catch (const GameShutdownException &)
+		{
+			reports.finishCleanly();
+			return 1;
+		}
 	}
 
 	Settings session = settings.write["session"];
@@ -399,7 +418,11 @@ int main(int argc, char * argv[])
 		session["aiSolo"].Bool() = false;
 	
 		const std::pair<const char *, const char *> nhOptionFlags[] = {{"leadership-mode", "leadershipMode"},
-			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}};
+			{"governors", "governors"}, {"days-march", "daysMarch"}, {"caravans", "caravans"}, {"fog-of-war", "fogOfWar"},
+			{"tournament", "tournament"}, {"tournament-days", "tournamentDays"},
+			{"computer-play", "computerPlay"}, {"starting-resources", "startingResources"},
+			{"computer-starting-resources", "computerStartingResources"},
+			{"tournament-return", "tournamentReturn"}};
 		for(const auto & option : nhOptionFlags)
 			if(vm.count(option.first))
 				session[option.second].String() = vm[option.first].as<std::string>();

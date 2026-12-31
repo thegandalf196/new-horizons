@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #pragma once
+#include "../../lib/texts/PercentageFormatting.h"
 #include <functional>
 #include <map>
 #include <string>
@@ -67,11 +68,11 @@ inline Card hatred(const std::vector<std::pair<int, std::string>> & entries)
 	return percentCard("Hatred", "This unit deals extra damage to these creatures:", entries);
 }
 
-/// entries: (chance percent, spell); different chances stay on separate lines.
+/// entries: (chance in hundredths of a percent, spell); different chances stay on separate lines.
 inline Card onHitEffects(const std::vector<std::pair<int, std::string>> & entries)
 {
 	return percentCard("On-hit Effects", "After attacking, this unit may cast:", entries,
-		[](int percent) { return percent >= 100 ? std::string("Always") : std::to_string(percent) + "% chance"; });
+		[](int basisPoints) { return basisPoints >= 10000 ? std::string("Always") : TextOperations::formatBasisPoints(basisPoints) + " chance"; });
 }
 
 inline Card spellImmunity(const std::vector<std::string> & spells)

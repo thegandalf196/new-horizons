@@ -51,7 +51,6 @@ public:
 	/// Retained fixed loan: copied stat value cannot read an advancing HB/live parent.
 	static std::shared_ptr<CUnitState> acquireStateWithWarfareStatBonus(
 		const std::shared_ptr<OwnedUnitBonusFrame> & frame, int value);
-	bool unitSlowAffectsSpeed(const Unit * unit) const override;
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const Unit * unit) const override;
 	int unitAdditionalRetaliations(const Unit * unit) const override;
 	newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const Unit * unit) const override;

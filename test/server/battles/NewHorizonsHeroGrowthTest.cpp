@@ -64,26 +64,16 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <numeric>
 #include <string>
 #include <string_view>
 
-// Growth formula fixtures retain the finite Orders-only historical coefficients.
-// The issuance marker is part of that complete capture, independent of current
-// Warfare defaults; installed-profile fixtures below opt into current Orders.
 class GrowthCommandFixture : public HeroCommandFixture
 {
 protected:
 	void mapLoaded(CMap * loaded) override
 	{
-		if(!useCommands || useRevisedOrders)
-			return HeroCommandFixture::mapLoaded(loaded);
-		TinyMapGameTest::mapLoaded(loaded);
-		JsonNode file(JsonPath::builtin("config/newHorizonsCombatV3"));
-		auto rules = file["combat"]["heroCommands"];
-		rules["commandResourcePolicyVersion"].Integer() = 1;
-		rules.setOverrideFlag(true);
-		heroCommands::validateRules(rules);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		HeroCommandFixture::mapLoaded(loaded);
 	}
 };
 
@@ -93,7 +83,7 @@ protected:
 	void prepareScaledExpert(SpellID spell)
 	{
 		prepareCommands(true);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 43, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_SCHOOL_SKILL,
@@ -140,16 +130,7 @@ protected:
 	{
 		NewHorizonsHeroGrowthTest::mapLoaded(map);
 		auto rules = testHeroRules();
-		for(auto & [id, profile] : rules["classProfiles"].Struct())
-		{
-			profile["progressionVersion"].Integer() = newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT;
-			profile["starting"].Vector().clear();
-			profile["growth"].Vector().clear();
-			for(int value : {30, 45, 10, 15})
-				profile["starting"].Vector().emplace_back(value);
-			for(int value : {6, 9, 2, 3})
-				profile["growth"].Vector().emplace_back(value);
-		}
+		captureEarlierProfiles(rules);
 		map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 	}
 };
@@ -227,6 +208,7 @@ public:
 		{
 			JsonNode growthRules(JsonPath::builtin("config/newHorizonsHeroes"));
 			captureEarlierSkillGrowth(growthRules);
+			captureEarlierProfiles(growthRules);
 			growthRules.setOverrideFlag(true);
 			map->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, growthRules);
 		}
@@ -234,6 +216,7 @@ public:
 		{
 			JsonNode growthRules(JsonPath::builtin("config/newHorizonsHeroes"));
 			captureEarlierSkillGrowth(growthRules);
+			captureEarlierProfiles(growthRules);
 			auto & opportunities = growthRules["extraGrowth"].Vector();
 			const auto wisdom = std::find_if(opportunities.begin(), opportunities.end(), [](const JsonNode & entry)
 			{
@@ -368,7 +351,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillRanksUseCapturedGrowthMap
 	}
 }
 
-TEST_F(NewHorizonsInstalledSkillGrowthTest, NewGameHeroNeverGainsMoreThanFixedGrowth)
+TEST_F(NewHorizonsInstalledSkillGrowthTest, NewGameHeroGainsExactlyOnePointALevelWhateverTheSkills)
 {
 	if(!newHorizonsHeroes::usesRules(LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS)))
 		GTEST_SKIP() << "Requires the activated New Horizons preset";
@@ -385,15 +368,14 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, NewGameHeroNeverGainsMoreThanFixedGr
 	}
 	const auto view = hero->getPrimaryGrowthView();
 	ASSERT_TRUE(view);
-	ASSERT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT);
+	ASSERT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_ROLLED_POINT);
 	EXPECT_TRUE(view->extraGrowth.empty());
-	ASSERT_EQ(view->fixedSpecialtyGrowth, (std::array<int, GameConstants::PRIMARY_SKILLS>{}));
 	for(int rollSeed = 0; rollSeed < 200; ++rollSeed)
 	{
 		GameRandomizer randomizer(*gameState());
 		randomizer.setSeed(rollSeed);
-		for(int level = 0; level < 20; ++level)
-			ASSERT_EQ(randomizer.rollPrimarySkillsForLevelup(hero), view->profile.growth) << "seed " << rollSeed << " level " << level;
+		const auto gains = randomizer.rollPrimarySkillsForLevelup(hero);
+		ASSERT_EQ(std::accumulate(gains.begin(), gains.end(), 0), 1) << "seed " << rollSeed;
 	}
 }
 
@@ -414,41 +396,32 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, StartedGameKeepsItsCapturedSkillRoll
 		hero->setSecSkillLevel(SecondarySkill(decoded), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	}
 	ASSERT_TRUE(hero->getChoices().empty());
-	// A game of an earlier format has no waiting choices to read.
-	for(const auto version : {ESerializationVersion::NEW_HORIZONS_HAZARDOUS_BEASTS,
-		ESerializationVersion::NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES, ESerializationVersion::CURRENT})
-	{
-		SCOPED_TRACE(static_cast<int>(version));
-		CMemorySerializer memory;
-		memory.oser.version = version;
-		memory.oser & *gameState();
-		CGameState restored;
-		restored.preInit(LIBRARY);
-		restored.loadReplaySnapshot(ReplayPayload{memory.extractBuffer(), version});
-		const auto * loaded = restored.getHero(hero->id);
-		ASSERT_NE(loaded, nullptr);
-		EXPECT_TRUE(loaded->getChoices().empty());
-		EXPECT_EQ(loaded->getChoices().count(), 0u);
-		const auto view = loaded->getPrimaryGrowthView();
-		ASSERT_TRUE(view);
-		ASSERT_EQ(view->extraGrowth.size(), EARLIER_GROWTH_SKILL_IDS.size());
-		for(const auto & opportunity : view->extraGrowth)
-			EXPECT_EQ(opportunity.chancePercent, 30);
-		// Heroes hired later in the loaded game resolve these world rules.
-		EXPECT_EQ(restored.getHeroDevelopmentRules()["extraGrowth"].Vector().size(), EARLIER_GROWTH_SKILL_IDS.size());
+	CGameState restored;
+	restored.preInit(LIBRARY);
+	restored.loadReplaySnapshot(gameState()->saveReplaySnapshot());
+	const auto * loaded = restored.getHero(hero->id);
+	ASSERT_NE(loaded, nullptr);
+	EXPECT_TRUE(loaded->getChoices().empty());
+	EXPECT_EQ(loaded->getChoices().count(), 0u);
+	const auto view = loaded->getPrimaryGrowthView();
+	ASSERT_TRUE(view);
+	ASSERT_EQ(view->extraGrowth.size(), EARLIER_GROWTH_SKILL_IDS.size());
+	for(const auto & opportunity : view->extraGrowth)
+		EXPECT_EQ(opportunity.chancePercent, 30);
+	// Heroes hired later in the loaded game resolve these world rules.
+	EXPECT_EQ(restored.getHeroDevelopmentRules()["extraGrowth"].Vector().size(), EARLIER_GROWTH_SKILL_IDS.size());
 
-		GameRandomizer randomizer(restored);
-		randomizer.setSeed(seed);
-		std::array<int, GameConstants::PRIMARY_SKILLS> bonus{};
-		for(int level = 0; level < 200; ++level)
-		{
-			const auto gains = randomizer.rollPrimarySkillsForLevelup(loaded);
-			for(size_t attribute = 0; attribute < bonus.size(); ++attribute)
-				bonus[attribute] += gains[attribute] - view->profile.growth[attribute];
-		}
-		for(const auto points : bonus)
-			EXPECT_GT(points, 0);
+	GameRandomizer randomizer(restored);
+	randomizer.setSeed(seed);
+	std::array<int, GameConstants::PRIMARY_SKILLS> bonus{};
+	for(int level = 0; level < 200; ++level)
+	{
+		const auto gains = randomizer.rollPrimarySkillsForLevelup(loaded);
+		for(size_t attribute = 0; attribute < bonus.size(); ++attribute)
+			bonus[attribute] += gains[attribute] - view->profile.growth[attribute];
 	}
+	for(const auto points : bonus)
+		EXPECT_GT(points, 0);
 }
 
 TEST_F(NewHorizonsInstalledSkillGrowthTest, ScopedSkillGrowthRandomizerContinuesAcrossSerialization)
@@ -684,13 +657,14 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightPreservesExactTwentyAnd
 				return opportunity.skill == wisdom;
 			})));
 		ASSERT_LT(wisdomIndex, draws.size());
-		const auto fixedGrowth = view->profile.growth;
-		auto expectedWithKnowledge = fixedGrowth;
+		// The class point of the level is rolled; Wisdom may add a point beside it.
+		const auto ownPoint = newHorizonsHeroes::rolledPrimaryPoint(view->profile.growth, 1);
+		auto expectedWithKnowledge = ownPoint;
 		++expectedWithKnowledge[PrimarySkill(PrimarySkill::KNOWLEDGE).getNum()];
 		draws[wisdomIndex] = successfulDraw;
-		EXPECT_EQ(newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws), expectedWithKnowledge);
+		EXPECT_EQ(newHorizonsHeroes::withExtraPrimaryGrowth(ownPoint, opportunities, draws), expectedWithKnowledge);
 		draws[wisdomIndex] = failedDraw;
-		EXPECT_EQ(newHorizonsHeroes::calculatePrimaryGrowth(view->profile, opportunities, draws), fixedGrowth);
+		EXPECT_EQ(newHorizonsHeroes::withExtraPrimaryGrowth(ownPoint, opportunities, draws), ownPoint);
 	};
 
 	verifyBoundary(20, 19, 20);
@@ -790,7 +764,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, ArcaneInsightLeavesCustomHundredPerc
 		<< "the authoritative helper must treat a capped 100% Wisdom roll as guaranteed Knowledge";
 }
 
-TEST_F(NewHorizonsInstalledSkillGrowthTest, SageCurrentWorldRoundtripPreservesBaseKnowledgeAndAddsEffectiveFiftyOnce)
+TEST_F(NewHorizonsInstalledSkillGrowthTest, SageCurrentWorldRoundtripPreservesBaseKnowledgeAndAddsEffectiveTwoOnce)
 {
 	startGameWithWizard();
 	auto * hero = attackerSideHero;
@@ -807,7 +781,7 @@ TEST_F(NewHorizonsInstalledSkillGrowthTest, SageCurrentWorldRoundtripPreservesBa
 	const auto current = hero->getPrimaryGrowthView();
 	ASSERT_TRUE(current);
 	EXPECT_EQ(current->base, before->base);
-	EXPECT_EQ(current->modified[PrimarySkill::KNOWLEDGE], before->modified[PrimarySkill::KNOWLEDGE] + 50);
+	EXPECT_EQ(current->modified[PrimarySkill::KNOWLEDGE], before->modified[PrimarySkill::KNOWLEDGE] + 2);
 	const auto saved = gameState()->saveToMemory();
 	auto restored = std::make_shared<CGameState>();
 	restored->preInit(LIBRARY);
@@ -900,7 +874,7 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 	{
 		const auto knowledge = hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE);
 		const int percent = hero->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence") ? 130 : 100;
-		return knowledge * percent / 100;
+		return 10 * knowledge * percent / 100;
 	};
 	std::array<int, GameConstants::PRIMARY_SKILLS> maximumSkillBonusPerLevel{};
 	for(const auto & opportunity : canonical["extraGrowth"].Vector())
@@ -950,20 +924,26 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 		const auto view = hero->getPrimaryGrowthView();
 		ASSERT_TRUE(view);
 		EXPECT_EQ(hero->level, GetParam());
-		EXPECT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_TWENTY_POINT);
+		EXPECT_EQ(view->profile.progressionVersion, newHorizonsHeroes::PRIMARY_PROFILE_VERSION_ROLLED_POINT);
 		EXPECT_EQ(view->profile.starting, expected.starting);
 		EXPECT_EQ(view->profile.growth, expected.growth);
-		const auto expectedBase = expected.baseAtLevel(GetParam());
+		// Every level gives one rolled point; a Skill may add more.
+		int rolled = 0;
+		int lastRolled = 0;
+		int maximumSkillPoints = 0;
 		for(int attribute = 0; attribute < GameConstants::PRIMARY_SKILLS; ++attribute)
 		{
-			const auto maximumAccumulatedSkillBonus = maximumSkillBonusPerLevel[attribute] * (GetParam() - 1);
-			EXPECT_GE(view->base[attribute], expectedBase[attribute]);
-			EXPECT_LE(view->base[attribute], expectedBase[attribute] + maximumAccumulatedSkillBonus);
-			if(GetParam() > 1)
-			{
-				EXPECT_GE(view->lastGains[attribute], expected.growth[attribute]);
-				EXPECT_LE(view->lastGains[attribute], expected.growth[attribute] + maximumSkillBonusPerLevel[attribute]);
-			}
+			EXPECT_GE(view->base[attribute], expected.starting[attribute]);
+			rolled += view->base[attribute] - expected.starting[attribute];
+			lastRolled += view->lastGains[attribute];
+			maximumSkillPoints += maximumSkillBonusPerLevel[attribute];
+		}
+		EXPECT_GE(rolled, GetParam() - 1);
+		EXPECT_LE(rolled, (GetParam() - 1) * (1 + maximumSkillPoints));
+		if(GetParam() > 1)
+		{
+			EXPECT_GE(lastRolled, 1);
+			EXPECT_LE(lastRolled, 1 + maximumSkillPoints);
 		}
 		EXPECT_EQ(hero->manaLimit(), expectedManaLimit(hero));
 		if(classKey == "core:wizard")
@@ -988,10 +968,11 @@ TEST_P(NewHorizonsCanonicalClassGrowthTest, InstalledProfilesInitializeAllClasse
 			ASSERT_EQ(hero->level, 2);
 			ASSERT_TRUE(hero->getPrimaryGrowthView());
 			const auto after = *hero->getPrimaryGrowthView();
+			const auto gained = std::accumulate(after.lastGains.begin(), after.lastGains.end(), 0);
+			EXPECT_GE(gained, 1);
+			EXPECT_LE(gained, 1 + std::accumulate(maximumSkillBonus.begin(), maximumSkillBonus.end(), 0));
 			for(int attribute = 0; attribute < GameConstants::PRIMARY_SKILLS; ++attribute)
 			{
-				EXPECT_GE(after.lastGains[attribute], before.profile.growth[attribute]);
-				EXPECT_LE(after.lastGains[attribute], before.profile.growth[attribute] + maximumSkillBonus[attribute]);
 				EXPECT_EQ(after.base[attribute] - before.base[attribute], after.lastGains[attribute]);
 			}
 			EXPECT_EQ(hero->getManaAvailable(), manaBefore);
@@ -1073,15 +1054,7 @@ protected:
 	void mapLoaded(CMap * loaded) override
 	{
 		NewHorizonsCapabilityStateTest::mapLoaded(loaded);
-		// This save version includes primary ratings and the original
-		// non-targeted command rules, but predates targeted commands and perks.
-		JsonNode combat(JsonPath::builtin("config/newHorizonsCombatV2"));
-		auto rules = combat["combat"]["heroCommands"];
-		rules["rulesetVersion"].Integer() = heroCommands::RULESET_VERSION;
-		rules["commandResourcePolicyVersion"].Integer() = 1;
-		rules["commands"].Struct().erase("focusFire");
-		rules.setOverrideFlag(true);
-		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, rules);
+		// This save version includes primary ratings but predates perks.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS_PERKS, JsonNode());
 		// Keep the whole pre-capability checkpoint context, not installed later
 		// magic clauses, mastery policies or creature-category snapshots.
@@ -1850,7 +1823,7 @@ TEST_F(NewHorizonsCapabilityStateTest, HypotheticalExchangeBudgetUsesProjectedAr
 	EXPECT_EQ(attackerSideHero->movementPointsRemaining(), remaining);
 }
 
-TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotExpandedAttackOrHeroLevel)
+TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotHeroAttackOrLevel)
 {
 	prepareCommands();
 	auto * ours = addStack(BattleSide::ATTACKER, CreatureID::BALLISTA, BattleHex(70), 1);
@@ -1859,7 +1832,9 @@ TEST_F(NewHorizonsCapabilityStateTest, RealSiegeDamageUsesArtilleryNotExpandedAt
 	attackerSideHero->setSecSkillLevel(SecondarySkill::ARTILLERY, 0, ChangeValueMode::ABSOLUTE);
 	const auto untrained = damage();
 	ASSERT_GT(untrained.min, 0);
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 500, ChangeValueMode::ABSOLUTE);
+	// The machine has its hero's Attack like every creature; against as much Defense nothing else of it may show.
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 20, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 20, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->level = 20;
 	EXPECT_EQ(damage().min, untrained.min);
 	EXPECT_EQ(damage().max, untrained.max);
@@ -1973,12 +1948,12 @@ TEST_F(NewHorizonsHeroGrowthTest, RealInitializationCapturesProfileAndKnowledgeM
 	EXPECT_EQ(view->base, (std::array<int, 4>{20, 20, 5, 5}));
 	EXPECT_EQ(view->modified, view->base);
 	EXPECT_EQ(view->profile.growth, (std::array<int, 4>{4, 4, 1, 1}));
-	EXPECT_EQ(hero->manaLimit(), 5);
-	EXPECT_EQ(hero->getManaAvailable(), 5);
+	EXPECT_EQ(hero->manaLimit(), 50);
+	EXPECT_EQ(hero->getManaAvailable(), 50);
 	const auto & savedRules = gameState()->getHeroDevelopmentRules();
 	EXPECT_EQ(savedRules["schemaVersion"].Integer(), 1);
 	EXPECT_EQ(savedRules["rulesetVersion"].Integer(), 1);
-	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 1);
 	const auto & savedProfile = savedRules["classProfiles"][hero->getHeroClass()->getJsonKey()];
 	EXPECT_EQ(savedProfile["starting"].convertTo<std::vector<int>>(), (std::vector<int>{15, 20, 5, 10}));
 	EXPECT_EQ(savedProfile["growth"].convertTo<std::vector<int>>(), (std::vector<int>{4, 4, 1, 1}));
@@ -2005,13 +1980,13 @@ TEST_F(NewHorizonsVersionTwoHeroGrowthTest, VersionTwoInitializationUsesApproved
 	EXPECT_EQ(view->base, (std::array<int, 4>{30, 45, 10, 15}));
 	EXPECT_EQ(view->modified, view->base);
 	EXPECT_EQ(view->profile.growth, (std::array<int, 4>{6, 7, 2, 3}));
-	EXPECT_EQ(hero->manaLimit(), 15);
-	EXPECT_EQ(hero->getManaAvailable(), 15);
+	EXPECT_EQ(hero->manaLimit(), 150);
+	EXPECT_EQ(hero->getManaAvailable(), 150);
 
 	const auto & savedRules = gameState()->getHeroDevelopmentRules();
 	EXPECT_EQ(savedRules["schemaVersion"].Integer(), 1);
 	EXPECT_EQ(savedRules["rulesetVersion"].Integer(), 1);
-	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(savedRules["powerDivisor"].Integer(), 1);
 	const auto & savedProfile = savedRules["classProfiles"]["core:knight"];
 	EXPECT_EQ(savedProfile["progressionVersion"].Integer(), newHorizonsHeroes::PRIMARY_PROFILE_VERSION_STARTING_AND_GROWTH);
 	EXPECT_EQ(savedProfile["starting"].convertTo<std::vector<int>>(), (std::vector<int>{30, 45, 10, 15}));
@@ -2324,27 +2299,29 @@ TEST_F(NewHorizonsHeroGrowthTest, DetachedCampaignPreviewKeepsRatingsWithoutAssu
 	ASSERT_TRUE(detached->getPrimaryGrowthView());
 	EXPECT_EQ(detached->getBasePrimarySkillValue(PrimarySkill::ATTACK), 150);
 	EXPECT_EQ(detached->getPrimaryGrowthRules(), attackerSideHero->getPrimaryGrowthRules());
-	EXPECT_DOUBLE_EQ(detached->getFightingStrength(), 1.0);
+	EXPECT_DOUBLE_EQ(detached->getFightingStrength(), detached->getArmyAttributeStrength());
 }
 
-TEST_F(NewHorizonsHeroGrowthTest, ExpandedRatingsDoNotBecomeCreatureDamageButDoStrengthenOrders)
+TEST_F(NewHorizonsHeroGrowthTest, AttackAndDefenseReachCreaturesAndStrengthenOrders)
 {
 	useRevisedOrders = true;
 	prepareCommands();
 	auto * ours = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 100);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(74), 100);
-	// Charge applies to an attack after at least three hexes of movement.
 	const auto damage = [&] { return battle()->calculateDmgRange(BattleAttackInfo(ours, enemy, 3, false)).damage.min; };
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 0, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 0, ChangeValueMode::ABSOLUTE);
+	const auto plain = damage();
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_NEAR(damage(), plain * 1.5, 1); // 5% for each point of advantage
+	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 10, ChangeValueMode::ABSOLUTE);
 	const auto before = damage();
-	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 150, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(damage(), before); // Separate controls: equal A/D must not hide leakage.
-	defenderSideHero->setPrimarySkill(PrimarySkill::DEFENSE, 150, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
-	EXPECT_EQ(damage(), before);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
-	EXPECT_GT(damage(), before);
+	EXPECT_EQ(before, plain);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	const auto pressed = damage();
+	EXPECT_GT(pressed, before);
 	advanceRound();
-	EXPECT_EQ(damage(), before);
+	EXPECT_EQ(damage(), pressed) << "a stance lasts";
 	// Creature-specific hero specialties are not hero ratings and must survive.
 	auto specialty = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::PRIMARY_SKILL,
 		BonusSource::HERO_SPECIAL, 5, BonusSourceID(attackerSideHero->getHeroTypeID()), BonusSubtypeID(PrimarySkill::ATTACK));
@@ -2352,8 +2329,8 @@ TEST_F(NewHorizonsHeroGrowthTest, ExpandedRatingsDoNotBecomeCreatureDamageButDoS
 	limiter->setCreature(creatureByName("angel"));
 	specialty->limiter = limiter;
 	attackerSideHero->addNewBonus(specialty);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 150);
-	EXPECT_GT(damage(), before);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::ATTACK), 10);
+	EXPECT_GT(damage(), pressed);
 }
 
 TEST_F(NewHorizonsHeroGrowthTest, RealCurrentImplosionUsesHealthClauseAndPreservesRawRecipeAndPaidBudget)
@@ -2373,18 +2350,18 @@ TEST_F(NewHorizonsHeroGrowthTest, RealCurrentImplosionUsesHealthClauseAndPreserv
 	intelligence.selection = {"new-horizons:wisdom", "new-horizons:wisdom.intelligence"};
 	gameState()->apply(intelligence);
 	ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"));
-	EXPECT_EQ(attackerSideHero->manaLimit(), 26);
+	EXPECT_EQ(attackerSideHero->manaLimit(), 260);
 	setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 43, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_SCHOOL_SKILL,
 		BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 	const auto * spell = SpellID(SpellID::IMPLOSION).toSpell();
 	attackerSideHero->addSpellToSpellbook(spell->getId());
 	ASSERT_EQ(attackerSideHero->getEffectLevel(spell), 3);
-	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 622);
+	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 600);
 	spells::ProxyCaster proxy(attackerSideHero);
 	EXPECT_EQ(proxy.getEffectPowerDivisor(spell), 10);
-	EXPECT_EQ(spell->calculateDamage(&proxy), 622);
+	EXPECT_EQ(spell->calculateDamage(&proxy), 600);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 100);
 	const auto health = enemy->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
@@ -2395,9 +2372,9 @@ TEST_F(NewHorizonsHeroGrowthTest, RealCurrentImplosionUsesHealthClauseAndPreserv
 	action.spell = spell->getId();
 	action.aimToUnit(enemy);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(health - enemy->getAvailableHealth(), health * (1200 + 10 * 43) / 10000);
+	EXPECT_EQ(health - enemy->getAvailableHealth(), health * (1200 + 200 * 2) / 10000);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 }
 
 TEST_F(NewHorizonsHeroGrowthTest, RetiredHeroSummonRejectsWithoutManaActionsOrUnitMutation)
@@ -2481,11 +2458,11 @@ TEST_F(NewHorizonsHeroGrowthTest, RealFireWallKeepsLatchedScaleAndRejectsLossyBa
 			if(spellObstacle->getAffectedTiles().contains(BattleHex(90)))
 				created = spellObstacle;
 	ASSERT_NE(created, nullptr);
-	ASSERT_EQ(created->casterSpellPower, 43);
+	ASSERT_EQ(created->casterSpellPower, 40);
 	ASSERT_EQ(created->casterPowerDivisor, 10);
 	const auto * trigger = created->getTrigger().toSpell();
 	ASSERT_GT(trigger->getBasePower(), 0);
-	const int64_t expected = 43LL * trigger->getBasePower() / 10 + trigger->getLevelPower(3);
+	const int64_t expected = 40LL * trigger->getBasePower() / 10 + trigger->getLevelPower(3);
 	// Place a fixture recipient on the created wall, then use the same trigger
 	// handler as movement. This proves the effect, not a GUI movement journey.
 	auto * recipient = addStack(BattleSide::DEFENDER, creatureByName("pikeman"), BattleHex(90), 100);
@@ -2496,7 +2473,7 @@ TEST_F(NewHorizonsHeroGrowthTest, RealFireWallKeepsLatchedScaleAndRejectsLossyBa
 	battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *recipient, BattleHexArray());
 	EXPECT_EQ(health - recipient->getAvailableHealth(), expected);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	CMemorySerializer memory;
 	memory.oser & *gameState();
 	CGameState restored;
@@ -2512,7 +2489,7 @@ TEST_F(NewHorizonsHeroGrowthTest, RealFireWallKeepsLatchedScaleAndRejectsLossyBa
 	obstacleWire.oser & obstacleCopy;
 	SpellCreatedObstacle saved;
 	obstacleWire.iser & saved;
-	EXPECT_EQ(saved.casterSpellPower, 43);
+	EXPECT_EQ(saved.casterSpellPower, 40);
 	EXPECT_EQ(saved.casterPowerDivisor, 10);
 	const auto savedTiles = saved.getAffectedTiles();
 	const auto createdTiles = created->getAffectedTiles();

@@ -79,6 +79,7 @@
 #include <boost/uuid/uuid_generators.hpp>
 
 #include <vcmi/events/EventBus.h>
+#include "lobby/LobbyDifficulty.h"
 #include "lobby/NewHorizonsOptionsTab.h"
 
 
@@ -139,7 +140,7 @@ CServerHandler::CServerHandler()
 	, serverMode(EServerMode::NONE)
 	, loadMode(ELoadMode::NONE)
 	, hotseatMode(false)
-	, battleMode(false)
+	, newGameMode(NewGameMode::CLASSIC)
 	, client(nullptr)
 {
 	uuid = boost::uuids::to_string(boost::uuids::random_generator()());
@@ -174,7 +175,7 @@ void CServerHandler::resetStateForLobby(EStartMode mode, ESelectionScreen screen
 	// si is replaced below - texts of the previous lobby must not shadow those of the next one
 	lobbyTextOverlays.clear();
 	hotseatMode = false;
-	battleMode = false;
+	newGameMode = NewGameMode::CLASSIC;
 	th = std::make_unique<CStopWatch>();
 	logicConnection.reset();
 	si = std::make_shared<StartInfo>();
@@ -228,8 +229,11 @@ void CServerHandler::startLocalServerAndConnect(bool connectToLobby)
 
 	auto si = std::make_shared<StartInfo>();
 
-	auto lastDifficulty = settings["general"]["lastDifficulty"];
-	si->difficulty = lastDifficulty.Integer();
+	const auto choices = lobbyDifficulty::remembered(settings["general"]);
+	si->difficulty = static_cast<ui8>(choices.play);
+	si->startingResources = choices.human;
+	si->computerStartingResources = choices.computer;
+	si->savedBeforeChoices = false;
 
 	logNetwork->trace("\tStarting local server");
 	try
@@ -602,6 +606,14 @@ void CServerHandler::setDifficulty(int to) const
 	sendLobbyPack(lsd);
 }
 
+void CServerHandler::setStartingResources(EResourceOwner owner, EStartingResources to) const
+{
+	LobbySetStartingResources pack;
+	pack.owner = owner;
+	pack.startingResources = to;
+	sendLobbyPack(pack);
+}
+
 void CServerHandler::setSimturnsInfo(const SimturnsInfo & info) const
 {
 	LobbySetSimturns pack;
@@ -756,6 +768,7 @@ void CServerHandler::enableLagCompensation(bool on)
 
 void CServerHandler::startGameplay(std::shared_ptr<CGameState> gameState)
 {
+	leftGameSaveDirectory.clear();
 	if(GAME->mainmenu())
 		GAME->mainmenu()->disable();
 
@@ -830,32 +843,16 @@ std::optional<std::string> CServerHandler::canQuickLoadGame(const std::string & 
 	}
 	catch(const std::exception & e)
 	{
-		return "Generic error loading save.";
+		return std::string("Cannot read the save: ") + e.what();
 	}
 
-	// initial start info from quick load slot
-	const auto * startInfo1 = mapInfo->scenarioOptionsOfSave.get();
-	// initial start info from game state (not current start info)
-	const auto * startInfo2 = client->gameState().getInitialStartInfo();
-
-	if (!startInfo1)
+	const auto * saved = mapInfo->scenarioOptionsOfSave.get();
+	const auto * running = client->gameState().getStartInfo();
+	if(!saved)
 		return "Missing quick load start info.";
-	if (!startInfo2)
+	if(!running)
 		return "Missing server start info.";
-	if (startInfo1->startTime != startInfo2->startTime)
-		return "Different initial start time.";
-	if (startInfo1->mapname != startInfo2->mapname)
-		return "Different map name.";
-	if (startInfo1->difficulty != startInfo2->difficulty)
-		return "Different difficulty.";
-	const auto & playerInfos1 = startInfo1->playerInfos;
-	const auto & playerInfos2 = startInfo2->playerInfos;
-	if (playerInfos1.size() != playerInfos2.size())
-		return "Different number of players.";
-	if (!std::equal(playerInfos1.begin(), playerInfos1.end(), playerInfos2.begin(), playerInfos2.end(),
-		[](const auto& p1, const auto& p2) { return p1.first == p2.first && p1.second.connectedPlayerIDs == p2.second.connectedPlayerIDs; }))
-		return "Different players.";
-	return std::nullopt;
+	return saved->differenceFromMatch(*running);
 }
 
 void CServerHandler::quickLoadGame(const std::string & path)
@@ -990,7 +987,10 @@ void CServerHandler::debugStartTest(std::string filename, bool save)
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
 	}
 	if(!save)
+	{
 		NewHorizonsOptionsTab::applyCommandLineRequest();
+		lobbyDifficulty::applyCommandLineRequest();
+	}
 	// "Click" on color to remove us from it
 	setPlayer(myFirstColor());
 	while(myFirstColor() != PlayerColor::CANNOT_DETERMINE)

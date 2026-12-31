@@ -1,0 +1,188 @@
+{
+	"$schema": "http://json-schema.org/draft-04/schema",
+	"title": "New Horizons stances and Orders v5",
+	"description": "Stances are for the whole army and stay until another one is chosen; each has a price. Orders have one target and last for the round.",
+	"type": "object",
+	"minProperties": 5,
+	"required": [
+		"schemaVersion",
+		"rulesetVersion",
+		"warfarePolicyVersion",
+		"perkBonuses",
+		"commands"
+	],
+	"additionalProperties": false,
+	"properties": {
+		"schemaVersion": {
+			"type": "integer",
+			"enum": [
+				1
+			]
+		},
+		"rulesetVersion": {
+			"type": "integer",
+			"enum": [
+				5
+			]
+		},
+		"warfarePolicyVersion": {
+			"type": "integer",
+			"enum": [
+				1
+			],
+			"description": "Stances and Orders spend the ordinary Hero Action."
+		},
+		"perkBonuses": {
+			"type": "object",
+			"minProperties": 3,
+			"required": [
+				"spearheadDamagePercent",
+				"shieldMasterReductionPercent",
+				"combinedArmsDamagePercent"
+			],
+			"additionalProperties": false,
+			"description": "Added to the value and to the cap: Spearhead to Press the Attack, Shield Master to Hold the Line, Combined Arms to Focus Fire.",
+			"properties": {
+				"spearheadDamagePercent": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 100
+				},
+				"shieldMasterReductionPercent": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 100
+				},
+				"combinedArmsDamagePercent": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 100
+				}
+			}
+		},
+		"commands": {
+			"type": "object",
+			"minProperties": 8,
+			"required": [
+				"holdTheLine",
+				"pressTheAttack",
+				"spreadOut",
+				"volley",
+				"secondWind",
+				"focusFire",
+				"feint",
+				"standReady"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"holdTheLine": {
+					"$ref": "#/definitions/stance"
+				},
+				"pressTheAttack": {
+					"$ref": "#/definitions/stance"
+				},
+				"spreadOut": {
+					"$ref": "#/definitions/stance"
+				},
+				"volley": {
+					"$ref": "#/definitions/stance"
+				},
+				"secondWind": {
+					"$ref": "#/definitions/order"
+				},
+				"focusFire": {
+					"$ref": "#/definitions/order"
+				},
+				"feint": {
+					"$ref": "#/definitions/order"
+				},
+				"standReady": {
+					"$ref": "#/definitions/order"
+				}
+			}
+		}
+	},
+	"definitions": {
+		"percent": {
+			"type": "object",
+			"minProperties": 4,
+			"required": [
+				"base",
+				"attack",
+				"defense",
+				"cap"
+			],
+			"additionalProperties": false,
+			"description": "base plus so much for each point of the hero's Attack and Defense, rounded down once, at most cap.",
+			"properties": {
+				"base": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1000
+				},
+				"attack": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1000
+				},
+				"defense": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1000
+				},
+				"cap": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 200
+				}
+			}
+		},
+		"stance": {
+			"type": "object",
+			"minProperties": 3,
+			"required": [
+				"kind",
+				"percent",
+				"pricePercent"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"kind": {
+					"type": "string",
+					"enum": [
+						"stance"
+					]
+				},
+				"percent": {
+					"$ref": "#/definitions/percent"
+				},
+				"pricePercent": {
+					"type": "integer",
+					"minimum": 0,
+					"maximum": 90,
+					"description": "What the stance costs the army, as a last factor on the damage it names."
+				}
+			}
+		},
+		"order": {
+			"type": "object",
+			"minProperties": 2,
+			"required": [
+				"kind",
+				"percent"
+			],
+			"additionalProperties": false,
+			"properties": {
+				"kind": {
+					"type": "string",
+					"enum": [
+						"order"
+					]
+				},
+				"percent": {
+					"$ref": "#/definitions/percent"
+				}
+			}
+		}
+	}
+}

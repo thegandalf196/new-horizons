@@ -9,6 +9,7 @@
 #include "../battle/MetamagicDoubleCast.h"
 #include "../battle/NewHorizonsSwiftRebirth.h"
 #include "../mapObjects/CGHeroInstance.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../nativeRules/CompiledMetamagicRules.h"
 #include "../networkPacks/PacksForClient.h"
 #include "../networkPacks/PacksForClientBattle.h"

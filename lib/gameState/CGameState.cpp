@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "../entities/hero/ArmySpeedSpecialty.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../network/InitializationProfile.h"
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
@@ -63,6 +64,7 @@
 #include "../mapObjects/MiscObjects.h"
 #include "../mapping/CCastleEvent.h"
 #include "../mapping/CMap.h"
+#include "../mapping/GuardRules.h"
 #include "../mapping/CMapEditManager.h"
 #include "../mapping/CMapService.h"
 #include "../modding/ActiveModsInSaveList.h"
@@ -270,6 +272,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	initialOpts = si->copyForInitialization();
 	si = nullptr;
 	auto & randomGenerator = gameRandomizer.getDefault();
+	admitTournamentRequest();
 
 	switch(scenarioOps->mode)
 	{
@@ -290,6 +293,7 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	scenarioOps->applyMapStartOptions(*map);
 	captureLeadershipMode();
 	captureDaysMarch();
+	captureFogOfWar();
 
 	day = 0;
 
@@ -301,15 +305,17 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	mapEventDispatcher = LIBRARY->scripts()->createMapScriptDispatcher(*this, true);
 	captureFreshWorldRules();
 	initGlobalBonuses();
+	openTournament();
 	initPlayerStates();
 	if (campaign)
-		campaign->placeCampaignHeroes(randomGenerator);
+		campaign->placeCampaignHeroes(gameRandomizer);
 	map->resolveHeroPlaceholderObjectives();
 	removeHeroPlaceholders();
 	initGrailPosition(randomGenerator);
 	initRandomFactionsForPlayers(randomGenerator);
 	randomizeMapObjects(gameRandomizer);
 	placeStartingHeroes(randomGenerator);
+	keepOneHeroPerTournamentSide(randomGenerator);
 	initOwnedObjects();
 	initDifficulty();
 	adjustObjectsToMapBounds();
@@ -322,6 +328,9 @@ void CGameState::init(const IMapService * mapService, StartInfo * si, IGameRando
 	buildBonusSystemTree();
 	initVisitingAndGarrisonedHeroes();
 	initFogOfWar();
+	sightWatch.start(*this, SightWatch::configuredStage(fogOfWarEnabled));
+	rememberedObjects.start(*this);
+	heroSightings.start(*this);
 
 	for(auto & elem : teams)
 	{
@@ -492,13 +501,16 @@ void CGameState::initDifficulty()
 	JsonNode config = JsonUtils::assembleFromFiles("config/difficulty.json");
 	config.setModScope(ModScope::scopeGame()); // FIXME: should be set to actual mod
 
-	const JsonNode & difficultyAI(config["ai"][GameConstants::DIFFICULTY_NAMES[scenarioOps->difficulty]]);
-	const JsonNode & difficultyHuman(config["human"][GameConstants::DIFFICULTY_NAMES[scenarioOps->difficulty]]);
+	const JsonNode & difficultyAI(config["ai"][difficultyChoices::configRow(scenarioOps->computerStartingResources)]);
+	const JsonNode & difficultyHuman(config["human"][difficultyChoices::configRow(scenarioOps->startingResources)]);
+	logGlobal->info("Computer's play: %s, starting resources: %s, computer's starting resources: %s",
+		difficultyChoices::key(scenarioOps->getComputerPlay()), difficultyChoices::key(scenarioOps->startingResources),
+		difficultyChoices::key(scenarioOps->computerStartingResources));
 
-	auto setDifficulty = [this](PlayerState & state, const JsonNode & json)
+	auto setDifficulty = [this](PlayerState & state, const JsonNode & json, EStartingResources step)
 	{
 		//set starting resources
-		state.resources.resolveFromJson(json["resources"]);
+		state.resources = difficultyChoices::startingAmounts(step);
 
 		//handicap
 		const PlayerSettings &ps = scenarioOps->getIthPlayersSettings(state.color);
@@ -519,7 +531,10 @@ void CGameState::initDifficulty()
 	for (auto & elem : players)
 	{
 		PlayerState &p = elem.second;
-		setDifficulty(p, p.human ? difficultyHuman : difficultyAI);
+		if(p.human)
+			setDifficulty(p, difficultyHuman, scenarioOps->startingResources);
+		else
+			setDifficulty(p, difficultyAI, scenarioOps->computerStartingResources);
 	}
 
 	if (campaign)
@@ -1288,9 +1303,28 @@ void CGameState::apply(CPackForClient & pack)
 		replayLog.recordPack(pack, *this);
 	}
 
+	beforeChange(pack);
 	GameStatePackVisitor visitor(*this);
 	pack.visit(visitor);
 	visitor.reconcileSpellPointCapacity();
+	visitor.settleItemDay();
+	afterChange(pack, visitor.needsSpellPointReconciliation());
+}
+
+void CGameState::beforeChange(CPackForClient & pack)
+{
+	if(sightWatch.active())
+		rememberedObjects.prepare(*this, pack);
+}
+
+void CGameState::afterChange(CPackForClient & pack, bool bonusesChanged)
+{
+	if(!sightWatch.active())
+		return;
+	sightWatch.follow(*this, pack, bonusesChanged);
+	rememberedObjects.follow(*this, pack);
+	heroSightings.follow(*this, pack);
+	sightWatch.settle();
 }
 
 void CGameState::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const
@@ -1308,55 +1342,40 @@ void CGameState::calculatePaths(const std::shared_ptr<PathfinderConfig> & config
  */
 std::vector<const CGObjectInstance*> CGameState::guardingCreatures (int3 pos) const
 {
-	std::vector<const CGObjectInstance*> guards;
-	const int3 originalPos = pos;
-	if (!map->isInTheMap(pos))
-		return guards;
+	return guardRules::guards(*map, pos);
+}
 
-	if (map->guardingCreaturePosition(pos) == int3(-1, -1, -1))
-		return guards;
+const TerrainTile * CGameState::getTile(int3 tile, bool verbose) const
+{
+	const auto * result = getTileUnchecked(tile);
+	if(!result && verbose)
+		logGlobal->error("Tile %s is not on the map!", tile.toString());
+	return result;
+}
 
-	const TerrainTile &posTile = map->getTile(pos);
-	if (posTile.visitable())
-	{
-		for (ObjectInstanceID objectID : posTile.visitableObjects)
-		{
-			const CGObjectInstance * object = getObjInstance(objectID);
-			if(object->isBlockedVisitable())
-			{
-				if (object->ID == Obj::MONSTER) // Monster
-					guards.push_back(object);
-			}
-		}
-	}
-	pos -= int3(1, 1, 0); // Start with top left.
-	for (int dx = 0; dx < 3; dx++)
-	{
-		for (int dy = 0; dy < 3; dy++)
-		{
-			if (map->isInTheMap(pos))
-			{
-				const auto & tile = map->getTile(pos);
-				if (tile.visitable() && (tile.isWater() == posTile.isWater()))
-				{
-					for (ObjectInstanceID objectID : tile.visitableObjects)
-					{
-						const CGObjectInstance * object = getObjInstance(objectID);
+const TerrainTile * CGameState::getTileUnchecked(int3 tile) const
+{
+	return map->isInTheMap(tile) ? &std::as_const(*map).getTile(tile) : nullptr;
+}
 
-						if (object->ID == Obj::MONSTER  &&  map->checkForVisitableDir(pos, &map->getTile(originalPos), originalPos)) // Monster being able to attack investigated tile
-						{
-							guards.push_back(object);
-						}
-					}
-				}
-			}
+const CGObjectInstance * CGameState::getObjInstance(ObjectInstanceID oid) const
+{
+	return std::as_const(*map).getObject(oid);
+}
 
-			pos.y++;
-		}
-		pos.y -= 3;
-		pos.x++;
-	}
-	return guards;
+std::vector<const CGObjectInstance *> CGameState::getGuardingCreatures(int3 tile) const
+{
+	return guardingCreatures(tile);
+}
+
+bool CGameState::isTileGuardedUnchecked(int3 tile) const
+{
+	return !guardingCreatures(tile).empty();
+}
+
+bool CGameState::checkForVisitableDir(const int3 & src, const int3 & dst) const
+{
+	return map->checkForVisitableDir(src, &std::as_const(*map).getTile(dst), dst);
 }
 
 bool CGameState::isVisibleFor(int3 pos, PlayerColor player) const
@@ -1379,7 +1398,7 @@ bool CGameState::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) 
 	if(player == PlayerColor::NEUTRAL) //-> TODO ??? needed?
 		return false;
 
-	return obj->isVisibleFor(player);
+	return obj->isVisibleFor(player) && !sightWatch.conceals(*this, *obj, obj->visitablePos(), player);
 }
 
 EVictoryLossCheckResult CGameState::checkForVictoryAndLoss(const PlayerColor & player) const
@@ -1402,6 +1421,9 @@ EVictoryLossCheckResult CGameState::checkForVictoryAndLoss(const PlayerColor & p
 
 	if (p->enteredLosingCheatCode)
 		return EVictoryLossCheckResult::defeat(messageLostSelf, messageLostOther);
+
+	if(const auto outcome = checkTournamentOutcome(player))
+		return *outcome;
 
 	for(const TriggeredEvent & event : map->triggeredEvents)
 	{
@@ -1782,6 +1804,16 @@ void CGameState::restoreBonusSystemTree()
 	for(auto & heroID : map->getHeroesInPool())
 		map->tryGetFromHeroPool(heroID)->artDeserializationFix(*this, map->tryGetFromHeroPool(heroID));
 
+	const auto renewHero = [](CGHeroInstance & hero)
+	{
+		newHorizonsHeroes::renewArmySpeed(hero);
+		hero.renewUndeadArmyMark();
+	};
+	for(auto * hero : map->getObjects<CGHeroInstance>())
+		renewHero(*hero);
+	for(const auto heroID : map->getHeroesInPool())
+		renewHero(*map->tryGetFromHeroPool(heroID));
+
 	// Saved Normal values are decoded before hero bonuses are rebuilt. Reconcile
 	// only after the complete bonus tree and artifact attachments are restored.
 	if(newHorizonsMagic::spellPointRulesActive(magicRules))
@@ -1815,6 +1847,9 @@ void CGameState::restoreBonusSystemTree()
 		campaign->setGamestate(this);
 
 	rebuildObjectControlHistory();
+	sightWatch.start(*this, SightWatch::configuredStage(fogOfWarEnabled));
+	rememberedObjects.start(*this);
+	heroSightings.start(*this);
 }
 
 void CGameState::buildGlobalTeamPlayerTree()
@@ -2012,13 +2047,6 @@ void CGameState::validateNewHorizonsRemainingSpellSpecialtySerialization(bool su
 	newHorizonsHeroes::validateRemainingSpellSpecialtySerialization(heroDevelopmentRules, supported);
 	if(map)
 		map->validateNewHorizonsRemainingSpellSpecialtySerialization(supported);
-}
-
-void CGameState::validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const
-{
-	newHorizonsHeroes::validateArtifactManaRegenerationSerialization(heroCapabilityRules, supported);
-	if(map)
-		map->validateNewHorizonsArtifactManaRegenerationSerialization(supported);
 }
 
 void CGameState::validateNewHorizonsGlyphsOfFearSerialization(bool supported) const

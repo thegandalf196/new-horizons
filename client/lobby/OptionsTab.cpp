@@ -11,12 +11,15 @@
 #include "OptionsTab.h"
 
 #include "CSelectionBase.h"
+#include "NewHorizonsOptionsRows.h"
 
 #include "../CServerHandler.h"
 #include "../GameEngine.h"
 #include "../GameInstance.h"
 #include "../gui/Shortcut.h"
 #include "../gui/WindowHandler.h"
+#include "render/CAnimation.h"
+#include "render/ColorFilter.h"
 #include "render/Graphics.h"
 #include "render/IFont.h"
 #include "render/IRenderHandler.h"
@@ -49,6 +52,8 @@
 #include "../../lib/mapping/CMapInfo.h"
 #include "../../lib/mapping/CMapHeader.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/tournament/Tournament.h"
+#include "../../lib/tournament/TournamentSides.h"
 
 static JsonPath optionsTabConfigLocation()
 {
@@ -79,6 +84,7 @@ void OptionsTab::recreate()
 		selectionWindow->reopen();
 
 	OBJECT_CONSTRUCTION;
+	tournamentSides = tournament::requestedSides(*SEL->getStartInfo());
 	for(auto & pInfo : SEL->getStartInfo()->playerInfos)
 	{
 		if(pInfo.second.isControlledByHuman())
@@ -1005,6 +1011,14 @@ OptionsTab::PlayerOptionsEntry::PlayerOptionsEntry(const PlayerSettings & S, con
 		"ADOPOPNL.bmp", "ADOPPPNL.bmp", "ADOPTPNL.bmp", "ADOPSPNL.bmp"
 	}};
 
+	if(parentTab.tournamentSides && !vstd::contains(*parentTab.tournamentSides, s->color))
+	{
+		createClosedSeat(ImagePath::builtin(bgs[s->color]), AnimationPath::builtin(flags[s->color]));
+		return;
+	}
+	if(parentTab.tournamentSides && s->isControlledByAI())
+		name = LIBRARY->generaltexth->translate("vcmi.lobby.players.rival");
+
 	background = std::make_shared<CPicture>(ImagePath::builtin(bgs[s->color]), 0, 0);
 	if(s->isControlledByAI() || GAME->server().isGuest())
 		labelPlayerName = std::make_shared<CLabel>(55, 10, EFonts::FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE, name, 95);
@@ -1083,6 +1097,26 @@ OptionsTab::PlayerOptionsEntry::PlayerOptionsEntry(const PlayerSettings & S, con
 	town = std::make_shared<SelectedBox>(Point(119, 2), *s, TOWN);
 	hero = std::make_shared<SelectedBox>(Point(195, 2), *s, HERO);
 	bonus = std::make_shared<SelectedBox>(Point(271, 2), *s, BONUS);
+}
+
+void OptionsTab::PlayerOptionsEntry::createClosedSeat(const ImagePath & panel, const AnimationPath & flagName)
+{
+	OBJECT_CONSTRUCTION;
+	const auto grey = ColorFilter::genMuxerShifter({0.15f, 0.25f, 0.05f, 0.f}, {0.15f, 0.25f, 0.05f, 0.f}, {0.16f, 0.27f, 0.07f, 0.f}, 1.f);
+	background = std::make_shared<CPicture>(panel, 0, 0);
+	background->getSurface()->adjustPalette(grey, 0);
+	const auto flagImage = ENGINE->renderHandler().loadAnimation(flagName, EImageBlitMode::COLORKEY)->getImage(0);
+	flagImage->adjustPalette(grey, 0);
+	closedFlag = std::make_shared<CPicture>(flagImage, Point(-43, 2));
+
+	const ColorRGBA faded(160, 160, 160);
+	labelPlayerName = std::make_shared<CLabel>(55, 10, EFonts::FONT_SMALL, ETextAlignment::CENTER, faded, LIBRARY->generaltexth->translate("vcmi.lobby.players.closed"), 95);
+	closedExplanation = std::make_shared<CLabel>(219, 20, EFonts::FONT_TINY, ETextAlignment::CENTER, Colors::WHITE, LIBRARY->generaltexth->translate("vcmi.lobby.players.closed.explanation"), 220);
+	if(NewHorizonsOptionsRow::canChangeStartOptions())
+		chooseAsRival = std::make_shared<LRClickableArea>(Rect(-43, 0, 378, 48), [color = s->color]()
+		{
+			NewHorizonsOptionsRow::submit([color](ExtraOptionsInfo & info) { info.tournament->rival = color; });
+		}, []() { CRClickPopup::createAndPush(LIBRARY->generaltexth->translate("vcmi.lobby.players.closed.help")); });
 }
 
 void OptionsTab::PlayerOptionsEntry::updateName() {

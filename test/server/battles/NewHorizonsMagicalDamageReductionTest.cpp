@@ -66,10 +66,10 @@ protected:
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+		attackerSideHero->addSpellToSpellbook(SpellID::LIGHTNING_BOLT);
 		attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
 		attackerSideHero->addSpellToSpellbook(SpellID::SLOW);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -100,7 +100,7 @@ TEST_F(NewHorizonsMagicalDamageReductionTest, OlderSavedRulesWithoutHolyArmorMar
 	target->addNewBonus(spellDamageReduction(50));
 	target->addNewBonus(spellDamageReduction(20));
 
-	const auto * selectedSpell = spell(SpellID::MAGIC_ARROW);
+	const auto * selectedSpell = spell(SpellID::LIGHTNING_BOLT);
 	ASSERT_NE(selectedSpell, nullptr);
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, selectedSpell);
 	const auto mechanics = selectedSpell->battleMechanics(&event);
@@ -111,7 +111,7 @@ TEST_F(NewHorizonsMagicalDamageReductionTest, OlderSavedRulesWithoutHolyArmorMar
 	EXPECT_EQ(mechanics->adjustEffectValue(target), expectedLegacyDamage);
 
 	const auto healthBefore = target->getAvailableHealth();
-	ASSERT_TRUE(castOn(attackerSideHero, SpellID::MAGIC_ARROW, target));
+	ASSERT_TRUE(castOn(attackerSideHero, SpellID::LIGHTNING_BOLT, target));
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), expectedLegacyDamage)
 		<< "A v2 save without the Holy Armor roster marker retains the prior summed behavior";
 }
@@ -119,7 +119,7 @@ TEST_F(NewHorizonsMagicalDamageReductionTest, OlderSavedRulesWithoutHolyArmorMar
 TEST_F(NewHorizonsMagicalDamageReductionTest, CustomHolyArmorRosterIdentityOptsInWithoutCoreSpellEnum)
 {
 	prepareBattle();
-	const auto * selectedSpell = spell(SpellID::MAGIC_ARROW);
+	const auto * selectedSpell = spell(SpellID::LIGHTNING_BOLT);
 	ASSERT_NE(selectedSpell, nullptr);
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, selectedSpell);
 	EXPECT_TRUE(selectedSpell->battleMechanics(&event)->usesNewHorizonsMultiplicativeMDR())

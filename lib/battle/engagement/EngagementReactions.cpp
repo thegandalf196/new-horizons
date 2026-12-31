@@ -21,12 +21,17 @@ int battlecraftPreemptive(const CBattleInfoCallback & battle, const Unit & attac
 		battle.battleGetRound());
 }
 
+bool stillStrikes(const Unit & actor, bool answering)
+{
+	return answering ? actor.ableToRetaliate() : actor.canMove();
+}
+
 std::vector<Blow> preempts(const CBattleInfoCallback & battle, const Unit & actor, const Unit & victim, const Blow & provoking)
 {
 	std::vector<Blow> result;
 	if(provoking.ranged || provoking.role == BlowRole::PREEMPTIVE)
 		return result;
-	// An answer provokes only Battlecraft's strike; the actor's own blow also Brace's.
+	// An answer provokes only Battlecraft's strike; the actor's first blow also Stand Ready's.
 	const bool own = provoking.role == BlowRole::PRIMARY;
 	const auto strike = [&](Preempt kind, int percent)
 	{
@@ -35,8 +40,7 @@ std::vector<Blow> preempts(const CBattleInfoCallback & battle, const Unit & acto
 	};
 	if(const int percent = battlecraftPreemptive(battle, actor, victim); percent > 0)
 		strike(Preempt::BATTLECRAFT, percent);
-	const auto bf = cache::battle(battle);
-	if(own && (bf.hasBrace[0] || bf.hasBrace[1]) && battle.battleCanTriggerHeroOrderBrace(&actor, &victim, provoking.travel, false, false))
+	if(own && provoking.index == 0 && cache::battle(battle).hasStandReady && battle.battleStandReadyStrikesFirst(&actor, &victim))
 		strike(Preempt::BRACE, 0);
 	return result;
 }

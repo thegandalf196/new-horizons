@@ -35,7 +35,9 @@ bool footprintsAdjacent(const BattleHexArray & a, const BattleHexArray & b)
 }
 }
 
-int32_t maxPerRound(const battle::Unit & unit)
+namespace
+{
+int32_t naturalPerRound(const battle::Unit & unit)
 {
 	const auto key = creatureKey(unit);
 	if(key == "core:royalGriffin" || key == "core:hydra" || key == "core:chaosHydra")
@@ -45,6 +47,15 @@ int32_t maxPerRound(const battle::Unit & unit)
 	if(key == "core:griffin")
 		return 2;
 	return 1;
+}
+}
+
+int32_t maxPerRound(const battle::Unit & unit)
+{
+	const int32_t natural = naturalPerRound(unit);
+	if(natural == std::numeric_limits<int32_t>::max() || !unit.mayHaveBonusType(BonusType::OPPORTUNITY_ATTACKS))
+		return natural;
+	return natural + std::max(0, unit.valOfBonuses(BonusType::OPPORTUNITY_ATTACKS));
 }
 
 bool creatureExempt(const battle::Unit & mover)
@@ -115,6 +126,15 @@ bool pathCrossesOccupiedHex(const CBattleInfoCallback & battle, const battle::Un
 			return true;
 	}
 	return false;
+}
+
+bool sharesFootprint(const CBattleInfoCallback & battle, const battle::Unit & mover, BattleHex position)
+{
+	return std::ranges::any_of(mover.getHexes(position), [&](const BattleHex & hex)
+	{
+		const auto * occupant = hex.isAvailable() ? battle.battleGetUnitByPos(hex, true) : nullptr;
+		return occupant && occupant->unitId() != mover.unitId();
+	});
 }
 
 bool threatensFrom(const CBattleInfoCallback & battle, const battle::Unit & threatener,

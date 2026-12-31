@@ -83,8 +83,7 @@ DailySpellPointRecovery dailySpellPointRecovery(const CGHeroInstance & hero, boo
 {
 	const int32_t normal = hero.getNormalSpellPoints();
 	const int32_t maximum = hero.manaLimit();
-	const int64_t recovery = std::max<int64_t>(0,
-		std::max<int64_t>(hero.manaRegain(), enhancedMysticismRecovery(hero, completedDay)));
+	const int64_t recovery = hero.manaRegain(completedDay);
 	const int64_t room = std::max<int64_t>(0, int64_t{maximum} - normal);
 	DailySpellPointRecovery result;
 	result.normal = static_cast<int32_t>(std::max<int64_t>(normal,

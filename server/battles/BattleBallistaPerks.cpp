@@ -55,7 +55,8 @@ void onBallistaHit(CGameHandler & handler, const CBattleInfoCallback & battle, c
 		state.conduitRound = round;
 	publishBallistaPerkState(handler, battle, side, std::move(state));
 	if(conduit)
-		logBallistaPerk(handler, battle, *hero, "'s next spell this round costs 2 less Mana (Spell Conduit).");
+		logBallistaPerk(handler, battle, *hero, "'s next spell this round costs "
+			+ std::to_string(newHorizonsBallistaPerks::SPELL_CONDUIT_REDUCTION) + " less Mana (Spell Conduit).");
 	if(manaBolts)
 	{
 		const auto before = hero->getNormalSpellPoints();

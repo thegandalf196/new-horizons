@@ -8,6 +8,7 @@
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/battle/NewHorizonsMagicalAbilityDamage.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/networkPacks/PacksForClientBattle.h"
 #include "../../lib/networkPacks/SetStackEffect.h"
@@ -30,7 +31,7 @@ bool canArrive(const CBattleInfoCallback & battle, const SideInBattle::PendingDe
 	const auto * creature = gate.creature.toCreature();
 	return creature && battle.getAccessibility().accessibleForDemonicGateArrival(
 		gate.position, creature->isDoubleWide(), side, gate.position, creature->isDoubleWide())
-		&& !newHorizonsDemonicGating::footprintHasObstacle(battle, gate.position, creature->isDoubleWide(), side);
+		&& !newHorizonsDemonicGating::footprintHasKnownObstacle(battle, gate.position, creature->isDoubleWide(), side);
 }
 uint32_t addStack(CGameHandler & game, const BattleInfo & battle,
 	const SideInBattle::PendingDemonicGate & gate, BattleSide side)
@@ -80,6 +81,9 @@ void grantArrivalBonuses(CGameHandler & game, const CBattleInfoCallback & battle
 	const ArrivalPerks & perks, bool endPhase, bool beacon)
 {
 	auto bonuses = newHorizonsDemonicGating::arrivalBonuses(perks, endPhase, beacon);
+	if(homelandRegalia::worn(perks.hero))
+		bonuses.emplace_back(BonusDuration::ONE_BATTLE, BonusType::STACKS_INITIATIVE_FLAT, BonusSource::OTHER,
+			homelandRegalia::GATED_INITIATIVE, BonusSourceID());
 	if(!bonuses.empty())
 	{
 		SetStackEffect effect;
@@ -172,6 +176,7 @@ void BattleFlowProcessor::resolveDemonicGates(const CBattleInfoCallback & battle
 		update.gated = snapshot.gatedDemonicStacks;
 		update.chainGateArmed = snapshot.chainGateArmed;
 		update.masterGateUsed = snapshot.masterGateUsed;
+		std::vector<uint32_t> arrived;
 		std::vector<std::pair<uint32_t, bool>> hellfire;
 		for(const auto & gate : snapshot.pendingDemonicGates)
 		{
@@ -181,6 +186,7 @@ void BattleFlowProcessor::resolveDemonicGates(const CBattleInfoCallback & battle
 				continue;
 			}
 			const auto id = addStack(*gameHandler, *concrete, gate, sideId);
+			arrived.push_back(id);
 			update.gated.push_back({id, gate.creature, gate.count, gate.temporary});
 			const auto health = perks.reinforced ? reinforce(*gameHandler, battle, id) : 0;
 			const auto * stack = battle.battleGetStackByID(id, false);
@@ -192,6 +198,10 @@ void BattleFlowProcessor::resolveDemonicGates(const CBattleInfoCallback & battle
 		}
 		// Publish identities before damage so a lethal Hellfire arms Chain Gate.
 		gameHandler->sendAndApply(update);
+		// The hex may hold a trap this side could not see. It acts as if the stack had walked there.
+		for(const auto id : arrived)
+			if(const auto * stack = battle.battleGetStackByID(id))
+				battle.handleObstacleTriggersForUnit(*gameHandler->spellEnv, *stack);
 		for(const auto & [source, temporary] : hellfire)
 			applyHellfire(*gameHandler, battle, sideId, source, temporary);
 	}

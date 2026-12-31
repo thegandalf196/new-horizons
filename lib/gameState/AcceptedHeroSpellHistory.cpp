@@ -23,7 +23,11 @@ void recordAcceptedHeroSpellHistory(BattleInfo & battle, const BattleSpellCast &
 	// This marker is set only after every accepted-cast validation above has
 	// succeeded; creature casts and rejected hero requests never consume it.
 	if(battle.getRound() >= 0)
+	{
 		casterSide.wisdomCombatState.recordCompletedCast(pack.spellID, battle.getRound());
+		if(pack.activeCast && !pack.automaticHeroCast.automatic())
+			casterSide.wisdomCombatState.recordOwnActionCast(battle.getRound());
+	}
 	if(pack.activeCast && newHorizonsHeroes::usesKindlingHistory(battle.getSideHero(pack.side))
 		&& !pack.automaticHeroCast.automatic())
 		casterSide.usedSpellsHistory.push_back(pack.spellID);

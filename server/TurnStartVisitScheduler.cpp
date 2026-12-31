@@ -12,6 +12,7 @@
 #include "TurnStartVisitScheduler.h"
 
 #include "CGameHandler.h"
+#include "processors/TournamentProcessor.h"
 #include "lib/gameState/CGameState.h"
 #include "queries/QueriesProcessor.h"
 
@@ -24,6 +25,11 @@ TurnStartVisitScheduler::TurnStartVisitScheduler(CGameHandler & gameHandler, Que
 void TurnStartVisitScheduler::enqueue(PlayerColor player, std::deque<PendingTurnStartVisit> visits)
 {
 	sessions[player] = std::move(visits);
+}
+
+void TurnStartVisitScheduler::append(const PendingTurnStartVisit & visit)
+{
+	sessions[visit.player].push_back(visit);
 }
 
 void TurnStartVisitScheduler::processNext(PlayerColor player)
@@ -52,6 +58,7 @@ void TurnStartVisitScheduler::onQueryStackChanged(PlayerColor player)
 {
 	gameHandler.resumeHeroProgression(player);
 	processNext(player);
+	gameHandler.tournament->onQueryStackChanged();
 }
 
 bool TurnStartVisitScheduler::hasPending() const

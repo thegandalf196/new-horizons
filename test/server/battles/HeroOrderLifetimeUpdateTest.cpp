@@ -12,7 +12,7 @@
 #include "../../../lib/serializer/CMemorySerializer.h"
 
 /// The server re-sends a side's whole Order collection whenever one of its Orders makes progress.
-/// Vanguard can still be running from an earlier round when that happens.
+/// The stance chosen in an earlier round is in that collection, renewed for the round.
 class HeroOrderLifetimeUpdateTest : public HeroCommandFixture
 {
 protected:
@@ -35,10 +35,6 @@ protected:
 	void prepare()
 	{
 		startGame();
-		// Formation rating 300 gives Vanguard its maximum of three rounds.
-		for(auto * hero : {attackerSideHero, defenderSideHero})
-			for(const auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE})
-				hero->setPrimarySkill(skill, 300, ChangeValueMode::ABSOLUTE);
 		startBattle();
 		BattleUnitsChanged remove;
 		remove.battleID = BattleID(0);
@@ -50,7 +46,7 @@ protected:
 		beginCombat();
 	}
 
-	void issueAs(BattleSide side, HeroCommand command)
+	void issueAs(BattleSide side, HeroCommand command, const CStack * target = nullptr)
 	{
 		BattleSetActiveStack active;
 		active.battleID = BattleID(0);
@@ -58,20 +54,20 @@ protected:
 		active.reason = BattleUnitTurnReason::TURN_QUEUE;
 		gameHandler->sendAndApply(active);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->sideToPlayer(side),
-			BattleAction::makeHeroCommand(side, command)));
+			target ? BattleAction::makeTargetedHeroCommand(side, command, target->unitId())
+				: BattleAction::makeHeroCommand(side, command)));
 	}
 
-	/// Issues Vanguard and ends the round, so that it is running from an earlier round.
-	void carryVanguardIntoNextRound(BattleSide side)
+	/// Chooses Hold the Line and ends the round, so that the stance stands from an earlier choice.
+	void carryStanceIntoNextRound(BattleSide side)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepare());
-		ASSERT_NO_FATAL_FAILURE(issueAs(side, HeroCommand::VANGUARD));
-		const auto vanguard = battle()->getHeroOrderState(side, HeroCommand::VANGUARD);
-		ASSERT_TRUE(vanguard && vanguard->revision);
-		ASSERT_EQ(vanguard->revision->expiresAfterRound, vanguard->issuedRound + 2);
+		ASSERT_NO_FATAL_FAILURE(issueAs(side, HeroCommand::HOLD_THE_LINE));
+		const auto chosenIn = battle()->getRound();
 		ASSERT_NO_FATAL_FAILURE(endRound());
-		ASSERT_LT(vanguard->issuedRound, battle()->getRound());
+		ASSERT_LT(chosenIn, battle()->getRound());
 		ASSERT_EQ(battle()->getHeroOrderStates(side).size(), 1u);
+		ASSERT_EQ(battle()->getHeroOrderStates(side).front().issuedRound, battle()->getRound());
 	}
 
 	BattleHeroOrderStateChanged resend(BattleSide side) const
@@ -86,19 +82,19 @@ protected:
 	}
 };
 
-class HeroOrderLifetimeActionTest : public HeroOrderLifetimeUpdateTest,
-	public ::testing::WithParamInterface<std::tuple<BattleSide, HeroCommand>>
+class HeroOrderLifetimeSideTest : public HeroOrderLifetimeUpdateTest,
+	public ::testing::WithParamInterface<BattleSide>
 {
 };
 
-TEST_P(HeroOrderLifetimeActionTest, LaterOrderCanMakeProgressWhileVanguardStillRuns)
+TEST_P(HeroOrderLifetimeSideTest, TheStanceMakesProgressBesideALaterOrder)
 {
-	const auto [side, laterOrder] = GetParam();
-	ASSERT_NO_FATAL_FAILURE(carryVanguardIntoNextRound(side));
-	ASSERT_NO_FATAL_FAILURE(issueAs(side, laterOrder));
-
+	const auto side = GetParam();
+	ASSERT_NO_FATAL_FAILURE(carryStanceIntoNextRound(side));
 	auto * actor = side == BattleSide::ATTACKER ? attackerStack : defenderStack;
 	auto * target = side == BattleSide::ATTACKER ? defenderStack : attackerStack;
+	ASSERT_NO_FATAL_FAILURE(issueAs(side, HeroCommand::FOCUS_FIRE, target));
+
 	const BattleHex attackFrom(side == BattleSide::ATTACKER ? DEFENDER_HEX - 1 : ATTACKER_HEX + 1);
 	const auto updatesBefore = server.orderStateUpdates.size();
 	bool accepted = false;
@@ -109,28 +105,22 @@ TEST_P(HeroOrderLifetimeActionTest, LaterOrderCanMakeProgressWhileVanguardStillR
 	EXPECT_GT(server.orderStateUpdates.size(), updatesBefore) << "The attack must re-send the Orders";
 	const auto orders = battle()->getHeroOrderStates(side);
 	ASSERT_EQ(orders.size(), 2u);
-	EXPECT_EQ(orders[0].command, HeroCommand::VANGUARD);
-	EXPECT_EQ(orders[1].command, laterOrder);
-	EXPECT_TRUE(orders[1].containsConsumed(actor->unitId()) || orders[1].containsHoldBroken(actor->unitId()));
+	const auto stance = battle()->getHeroOrderState(side, HeroCommand::HOLD_THE_LINE);
+	ASSERT_TRUE(stance);
+	EXPECT_TRUE(stance->containsHoldBroken(actor->unitId()));
+	EXPECT_TRUE(battle()->getHeroOrderState(side, HeroCommand::FOCUS_FIRE));
 }
 
-INSTANTIATE_TEST_SUITE_P(BothSides, HeroOrderLifetimeActionTest, ::testing::Combine(
-	::testing::Values(BattleSide::ATTACKER, BattleSide::DEFENDER),
-	::testing::Values(HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE)));
-
-class HeroOrderLifetimeRoundTest : public HeroOrderLifetimeUpdateTest,
-	public ::testing::WithParamInterface<BattleSide>
-{
-};
-
-TEST_P(HeroOrderLifetimeRoundTest, VanguardIsAcceptedInEveryRoundItLastsByTheServerTheClientAndASave)
+TEST_P(HeroOrderLifetimeSideTest, TheStanceIsAcceptedInEveryRoundByTheServerTheClientAndASave)
 {
 	const auto side = GetParam();
-	ASSERT_NO_FATAL_FAILURE(carryVanguardIntoNextRound(side));
-	for(int elapsed = 1; elapsed < 3; ++elapsed)
+	ASSERT_NO_FATAL_FAILURE(carryStanceIntoNextRound(side));
+	for(int elapsed = 0; elapsed < 3; ++elapsed)
 	{
+		SCOPED_TRACE(elapsed);
 		auto update = resend(side);
 		ASSERT_EQ(update.states->size(), 1u);
+		EXPECT_EQ(update.states->front().command, HeroCommand::HOLD_THE_LINE);
 		EXPECT_NO_THROW(gameHandler->sendAndApply(update));
 
 		const auto restored = CMemorySerializer::deepCopy(*battle(), gameState().get());
@@ -140,18 +130,19 @@ TEST_P(HeroOrderLifetimeRoundTest, VanguardIsAcceptedInEveryRoundItLastsByTheSer
 		EXPECT_NO_THROW(detached.visitBattleHeroOrderStateChanged(update));
 		ASSERT_NO_FATAL_FAILURE(endRound());
 	}
-	EXPECT_TRUE(battle()->getHeroOrderStates(side).empty()) << "Vanguard ends after its third round";
+	EXPECT_EQ(battle()->battleGetStance(side), HeroCommand::HOLD_THE_LINE);
 }
 
-INSTANTIATE_TEST_SUITE_P(BothSides, HeroOrderLifetimeRoundTest,
+INSTANTIATE_TEST_SUITE_P(BothSides, HeroOrderLifetimeSideTest,
 	::testing::Values(BattleSide::ATTACKER, BattleSide::DEFENDER));
 
-TEST_F(HeroOrderLifetimeUpdateTest, VanguardStandsBesideACarriedOrderButAnExpiredOrderIsStillRejected)
+TEST_F(HeroOrderLifetimeUpdateTest, ACarriedOrderStandsBesideTheStanceButAnExpiredOneIsRejected)
 {
-	ASSERT_NO_FATAL_FAILURE(carryVanguardIntoNextRound(BattleSide::ATTACKER));
+	ASSERT_NO_FATAL_FAILURE(carryStanceIntoNextRound(BattleSide::ATTACKER));
 	HeroOrderState earlier;
-	earlier.command = HeroCommand::RIPOSTE;
+	earlier.command = HeroCommand::FEINT;
 	earlier.issuedRound = battle()->getRound() - 1;
+	earlier.primaryTargetUnitId = attackerStack->unitId();
 	auto orders = battle()->getHeroOrderStates(BattleSide::ATTACKER);
 	orders.push_back(earlier);
 
@@ -169,22 +160,10 @@ TEST_F(HeroOrderLifetimeUpdateTest, VanguardStandsBesideACarriedOrderButAnExpire
 }
 
 /// Needs no game data, so it also runs where the battle tests above are skipped.
-TEST(HeroOrderLifetimeRule, VanguardStandsUntilItsExpiryAndOtherOrdersOnlyWithCarryRecipients)
+TEST(HeroOrderLifetimeRule, ARecordStandsForItsRoundAndLongerOnlyWithCarryRecipients)
 {
-	HeroOrderState vanguard;
-	vanguard.command = HeroCommand::VANGUARD;
-	vanguard.issuedRound = 2;
-	vanguard.revision.emplace();
-	vanguard.revision->expiresAfterRound = 4;
-	EXPECT_FALSE(vanguard.standsInRound(1));
-	for(const int round : {2, 3, 4})
-		EXPECT_TRUE(vanguard.standsInRound(round)) << round;
-	EXPECT_FALSE(vanguard.standsInRound(5));
-
 	for(const auto command : heroCommands::CANONICAL_COMMANDS)
 	{
-		if(command == HeroCommand::VANGUARD)
-			continue;
 		HeroOrderState order;
 		order.command = command;
 		order.issuedRound = 2;
@@ -194,5 +173,6 @@ TEST(HeroOrderLifetimeRule, VanguardStandsUntilItsExpiryAndOtherOrdersOnlyWithCa
 		order.divineDisciplineRecipientUnitIds = {7};
 		EXPECT_FALSE(order.standsInRound(1));
 		EXPECT_TRUE(order.standsInRound(3));
+		EXPECT_EQ(order.standsInRound(4), command != HeroCommand::FEINT && command != HeroCommand::STAND_READY);
 	}
 }

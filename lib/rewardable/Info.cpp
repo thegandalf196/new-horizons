@@ -587,12 +587,21 @@ void Rewardable::Info::configureObject(Rewardable::Configuration & object, IGame
 
 bool Rewardable::Info::givesResources() const
 {
-	return testForKey(parameters, "resources");
+	// A price is written as a loss of resources, for example that of a school.
+	const auto isPrice = [](const JsonNode & resources)
+	{
+		return resources.isStruct() && !resources.Struct().empty()
+			&& std::ranges::all_of(resources.Struct(), [](const auto & entry) { return entry.second.isNumber() && entry.second.Float() < 0; });
+	};
+	return std::ranges::any_of(parameters["rewards"].Vector(), [&](const JsonNode & reward)
+	{
+		return !reward["resources"].isNull() && !isPrice(reward["resources"]);
+	});
 }
 
 bool Rewardable::Info::givesExperience() const
 {
-	return testForKey(parameters, "gainedExp") || testForKey(parameters, "gainedLevels");
+	return testForKey(parameters, "heroExperience") || testForKey(parameters, "heroLevel");
 }
 
 bool Rewardable::Info::givesMana() const

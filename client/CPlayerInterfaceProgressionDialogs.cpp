@@ -12,9 +12,9 @@
 #include "GameInstance.h"
 #include "GameEngine.h"
 #include "gui/WindowHandler.h"
+#include "windows/ChampionClassWindow.h"
 #include "windows/CommandEnhancementWindow.h"
 #include "windows/CHeroWindow.h"
-#include "windows/HeroGrowthWindow.h"
 #include "windows/HeroMasteryWindow.h"
 #include "windows/CCreatureWindow.h"
 #include "media/ISoundPlayer.h"
@@ -100,6 +100,24 @@ void CPlayerInterface::queueCommandEnhancement(CommandEnhancementOfferView offer
 	tryShowNextPendingDialog();
 }
 
+void CPlayerInterface::heroGotChampionClass(const CGHeroInstance * hero, QueryID queryID)
+{
+	if(findPendingDialog(queryID) != dialogs.end())
+		return;
+	auto show = [this, id = hero->id, queryID]()
+	{
+		closeActiveLevelUpDialog();
+		const auto * current = cb->getHero(id);
+		if(!current || !current->getChoices().isCurrent(queryID))
+			return;
+		showingDialog->setBusy();
+		ENGINE->windows().createAndPushWindow<ChampionClassWindow>(*current, queryID,
+			[this, id, queryID](int option) { return cb->chooseForHero(id, queryID, option); });
+	};
+	createAndQueueDialog(PendingDialog::Type::Blocking, std::move(show), queryID);
+	tryShowNextPendingDialog();
+}
+
 void CPlayerInterface::commandProgressionChanged(ObjectInstanceID heroID)
 {
 	const auto * hero = cb->getHero(heroID);
@@ -109,8 +127,6 @@ void CPlayerInterface::commandProgressionChanged(ObjectInstanceID heroID)
 	for(const auto & holder : ENGINE->windows().findWindows<IGarrisonHolder>())
 		if(holder->holdsGarrison(hero))
 			holder->updateGarrisons();
-	for(const auto & window : ENGINE->windows().findWindows<HeroGrowthWindow>())
-		window->refresh(*hero);
 	for(const auto & window : ENGINE->windows().findWindows<CHeroWindow>())
 		if(window->curHero && window->curHero->id == heroID)
 			window->refreshCommandPresentation();

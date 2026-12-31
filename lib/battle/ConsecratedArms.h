@@ -61,6 +61,7 @@ struct DLL_LINKAGE ActivePrayer
 DLL_LINKAGE bool enabled(const JsonNode & rules);
 DLL_LINKAGE bool chosenPrayers(const JsonNode & rules);
 DLL_LINKAGE Policy capturePolicy(const CGHeroInstance * hero);
+/// Spell Power plus Knowledge, in points.
 DLL_LINKAGE int actualFaith(const CGHeroInstance & hero);
 DLL_LINKAGE int potencyFaith(int actualFaith, const Policy & policy);
 DLL_LINKAGE int duration(int actualFaith, const Policy & policy);

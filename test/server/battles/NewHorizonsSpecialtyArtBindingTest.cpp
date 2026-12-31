@@ -548,7 +548,7 @@ void expectHasteSuccessor(const CHero & hero, const newHorizonsHeroes::Specialty
 	const auto id = hero.getJsonKey();
 	if(id == "core:brissa")
 	{
-		EXPECT_EQ(metadata.name, "Battle-Tested");
+		EXPECT_EQ(metadata.name, "Rising Power");
 		EXPECT_FALSE(metadata.artwork);
 		EXPECT_FALSE(metadata.spell);
 		ASSERT_TRUE(metadata.primarySkill);
@@ -678,13 +678,7 @@ TEST_P(ResolvedSpecialtyArtTest, CapturedMechanicAndStartingProjectionUseSameArt
 		expectResolvedArt(*hero->getHeroType(), preview, row);
 	}
 	EXPECT_EQ(metadata.name, preview.name);
-	if(std::string_view(row.hero) == "core:brissa")
-	{
-		ASSERT_EQ(hero->getBattleTestedSpellPower(), 0);
-		EXPECT_EQ(metadata.description, preview.description + " Spell Power earned through Battle-Tested so far is 0.");
-	}
-	else
-		EXPECT_EQ(metadata.description, preview.description);
+	EXPECT_EQ(metadata.description, preview.description);
 	EXPECT_EQ(hero->getPrimaryGrowthRules(), beforeRules);
 	EXPECT_EQ(hero->getExportedBonusList().toJsonNode(), beforeBonuses);
 }

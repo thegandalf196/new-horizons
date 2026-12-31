@@ -47,6 +47,7 @@ class NewHorizonsFireWallRuntimeTest : public HeroCommandFixture
 {
 protected:
 	bool omitGroundedFlyerPolicy = false;
+	int32_t schoolRank = 3;
 	void mapLoaded(CMap * map) override
 	{
 		HeroCommandFixture::mapLoaded(map);
@@ -63,10 +64,10 @@ protected:
 		captureLegacyPerkOfferPolicy(*map);
 	}
 
-	void prepareFireWall(int32_t spellPower = 43, bool selectPyromancer = false)
+	void prepareFireWall(int32_t spellPower = 40, bool selectPyromancer = false)
 	{
 		prepareCommands(true);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		if(selectPyromancer)
 		{
 			const int havocMagic = SecondarySkill::decode(havocMagicSkillId);
@@ -76,10 +77,10 @@ protected:
 			attackerSideHero->applyPerkSelection({havocMagicSkillId, pyromancerPerkId});
 			ASSERT_TRUE(attackerSideHero->hasActivePerk(havocMagicSkillId, pyromancerPerkId));
 		}
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
-			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
+			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, schoolRank, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
 		attackerSideHero->addSpellToSpellbook(SpellID::FIRE_WALL);
 	}
 
@@ -181,31 +182,31 @@ TEST_F(NewHorizonsFireWallRuntimeTest, ServerBuildsThreeHexLineAndRejectsInvalid
 	EXPECT_TRUE(wall->customSize.contains(BattleHex(70)));
 	EXPECT_TRUE(wall->customSize.contains(BattleHex(71)));
 	EXPECT_TRUE(wall->customSize.contains(BattleHex(72)));
-	EXPECT_EQ(wall->minimalDamage, 83); // 40 + 1.0 * Spell Power
+	EXPECT_EQ(wall->minimalDamage, 80); // 40 + 20 for each of 2 points
 	EXPECT_TRUE(wall->damageSnapshot);
 	EXPECT_TRUE(wall->passable);
 	EXPECT_EQ(wall->turnsRemaining, 3); // canonical Fire Wall lasts three full rounds
 
-	// Canonical New Horizons Fire Wall is level 3 and costs 12 mana.
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
+	// Canonical New Horizons Fire Wall is level 3 and costs 6 Mana.
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 }
 
 TEST_F(NewHorizonsFireWallRuntimeTest, PyromancerDamageIsLatchedForLaterFireWallTriggers)
 {
-	prepareFireWall(43, true);
+	prepareFireWall(40, true);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		fireWallAction(BattleHex(70), BattleHex::RIGHT)));
 	ASSERT_EQ(battle()->obstacles.size(), 1u);
 	const auto * wall = dynamic_cast<const SpellCreatedObstacle *>(battle()->obstacles.front().get());
 	ASSERT_NE(wall, nullptr);
-	EXPECT_EQ(wall->minimalDamage, 96); // 40 + floor(43 * 1.15 Havoc * 1.15 Pyromancer)
+	EXPECT_EQ(wall->minimalDamage, 92); // 40 + floor(40 * 1.15 Havoc * 1.15 Pyromancer)
 	EXPECT_TRUE(wall->damageSnapshot);
 
 	auto * foe = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	ASSERT_NE(foe, nullptr);
 	const auto healthBefore = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
-	EXPECT_EQ(healthBefore - foe->getAvailableHealth(), 96)
+	EXPECT_EQ(healthBefore - foe->getAvailableHealth(), 92)
 		<< "The stored cast-time value must not receive Pyromancer again at the later trigger";
 }
 
@@ -247,7 +248,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, GroundFriendAndFoeTriggerOnceAndFlyersOnl
 	auto * foe = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	const auto foeBefore = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
-	EXPECT_EQ(foeBefore - foe->getAvailableHealth(), 83);
+	EXPECT_EQ(foeBefore - foe->getAvailableHealth(), 80);
 	ASSERT_EQ(battle()->obstacles.size(), 1u);
 	const auto * wall = dynamic_cast<const SpellCreatedObstacle *>(battle()->obstacles.front().get());
 	ASSERT_NE(wall, nullptr);
@@ -262,12 +263,12 @@ TEST_F(NewHorizonsFireWallRuntimeTest, GroundFriendAndFoeTriggerOnceAndFlyersOnl
 	// A fresh activation of the same creature is allowed to trigger again.
 	battle()->nextTurn(foe->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
-	EXPECT_EQ(foeAfter - foe->getAvailableHealth(), 83);
+	EXPECT_EQ(foeAfter - foe->getAvailableHealth(), 80);
 
 	auto * friendUnit = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(71), 100);
 	const auto friendBefore = friendUnit->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *friendUnit));
-	EXPECT_EQ(friendBefore - friendUnit->getAvailableHealth(), 83);
+	EXPECT_EQ(friendBefore - friendUnit->getAvailableHealth(), 80);
 
 	auto * flying = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(72), 100);
 	flying->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::FLYING,
@@ -282,7 +283,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, GroundFriendAndFoeTriggerOnceAndFlyersOnl
 	ASSERT_NE(currentWall, nullptr);
 	EXPECT_NE(currentWall->lastTriggerUnit, static_cast<si32>(flying->unitId()));
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *flying));
-	EXPECT_EQ(flyingBefore - flying->getAvailableHealth(), 83);
+	EXPECT_EQ(flyingBefore - flying->getAvailableHealth(), 80);
 	const auto afterLanding = flying->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleObstacleTriggersForUnit(*gameHandler->spellEnv, *flying));
 	EXPECT_EQ(flying->getAvailableHealth(), afterLanding);
@@ -317,7 +318,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, FlyingMovementCrossesFlameWithoutDamageBu
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeMove(landing, BattleHex(72))));
 	EXPECT_EQ(landing->getPosition(), BattleHex(72));
-	EXPECT_EQ(health - landing->getAvailableHealth(), 83);
+	EXPECT_EQ(health - landing->getAvailableHealth(), 80);
 }
 
 TEST_F(NewHorizonsFireWallRuntimeTest, ActualNormalActivationBurnsGroundedFlyerOnce)
@@ -336,7 +337,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, ActualNormalActivationBurnsGroundedFlyerO
 	const auto health = flying->getAvailableHealth();
 	endRound();
 	ASSERT_EQ(battle()->battleActiveUnit()->unitId(), flying->unitId());
-	EXPECT_EQ(health - flying->getAvailableHealth(), 83);
+	EXPECT_EQ(health - flying->getAvailableHealth(), 80);
 	const auto ready = std::find_if(server.inputReadyActivations.rbegin(), server.inputReadyActivations.rend(),
 		[flying](const BattleSetActiveStack & pack) { return pack.stack == flying->unitId(); });
 	ASSERT_NE(ready, server.inputReadyActivations.rend());
@@ -453,7 +454,7 @@ TEST_F(NewHorizonsFireWallRuntimeTest, InsightSnapshotsOutputAndDurationBeforeCo
 		fireWallAction(BattleHex(70), BattleHex::RIGHT)));
 	const auto * wall = dynamic_cast<const SpellCreatedObstacle *>(battle()->obstacles.front().get());
 	ASSERT_NE(wall, nullptr);
-	EXPECT_EQ(wall->minimalDamage, 83); // Raw damage still precedes target MDR.
+	EXPECT_EQ(wall->minimalDamage, 80); // Raw damage still precedes target MDR.
 	EXPECT_EQ(wall->capturedMdrPenetration["effectivenessBonusPercent"].Integer(), 25);
 	EXPECT_EQ(wall->turnsRemaining, 3); // floor(3 * 1.25), first Momentum cast still zero.
 	EXPECT_EQ(battle()->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::FIRE_WALL), 1);
@@ -467,13 +468,14 @@ TEST_F(NewHorizonsFireWallRuntimeTest, InsightSnapshotsOutputAndDurationBeforeCo
 	const SpellID trigger(SpellID::decode("core:fireWallTrigger"));
 	spells::BattleCast cast(battle(), &proxy, spells::Mode::PASSIVE, trigger.toSpell());
 	const auto mechanics = trigger.toSpell()->battleMechanics(&cast);
-	EXPECT_EQ(mechanics->adjustEffectValue(victim), 103); // floor(83 * 1.25), preserving the captured Insight after removal.
-	EXPECT_EQ(mechanics->adjustEffectValue(victim), 103);
+	EXPECT_EQ(mechanics->adjustEffectValue(victim), 100); // 80 * 1.25, preserving the captured Insight after removal.
+	EXPECT_EQ(mechanics->adjustEffectValue(victim), 100);
 	EXPECT_EQ(restored.turnsRemaining, 3);
 }
 
 TEST_F(NewHorizonsFireWallRuntimeTest, DelayedEffectivenessFollowsRecipientMdrThenOneFloorAndNativeCap)
 {
+	spellBonusesMultiply = true;
 	prepareFireWall();
 	auto * victim = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(70), 100);
 	victim->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
@@ -527,10 +529,61 @@ TEST_F(NewHorizonsFireWallRuntimeTest, StationaryHazardsStillBurnOncePerFireWall
 	const auto health = foe->getAvailableHealth();
 	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
 
-	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
+	EXPECT_EQ(health - foe->getAvailableHealth(), 80);
 	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
-	EXPECT_EQ(health - foe->getAvailableHealth(), 83);
+	EXPECT_EQ(health - foe->getAvailableHealth(), 80);
 	battle()->nextTurn(foe->unitId(), BattleUnitTurnReason::TURN_QUEUE);
 	ASSERT_TRUE(battle()->handleStationaryObstacleTriggersForUnit(*gameHandler->spellEnv, *foe));
-	EXPECT_EQ(health - foe->getAvailableHealth(), 166);
+	EXPECT_EQ(health - foe->getAvailableHealth(), 160);
+}
+
+class NewHorizonsFireWallFlamesTest : public NewHorizonsFireWallRuntimeTest, public ::testing::WithParamInterface<int>
+{
+};
+
+TEST_P(NewHorizonsFireWallFlamesTest, EveryBurningHexShowsAFlameUntilTheWallExpires)
+{
+	schoolRank = GetParam();
+	prepareFireWall();
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		fireWallAction(BattleHex(70), BattleHex::BOTTOM_RIGHT)));
+	ASSERT_EQ(battle()->obstacles.size(), 1u);
+	const auto * wall = dynamic_cast<const SpellCreatedObstacle *>(battle()->obstacles.front().get());
+	ASSERT_NE(wall, nullptr);
+	EXPECT_EQ(wall->getAffectedTiles().size(), 3u);
+	EXPECT_EQ(wall->getRenderTiles(), wall->getAffectedTiles());
+
+	// A saved battle and the pack that announces a removal both carry the mark.
+	CMemorySerializer saved;
+	saved.oser & *wall;
+	SpellCreatedObstacle restored;
+	saved.iser & restored;
+	EXPECT_EQ(restored.getRenderTiles(), wall->getAffectedTiles());
+	ObstacleChanges removal;
+	restored.toInfo(removal, BattleChanges::EOperation::REMOVE);
+	EXPECT_TRUE(removal.data["obstacle"]["renderAtEachHex"].Bool());
+	EXPECT_EQ(removal.data["obstacle"]["customSize"].Vector().size(), 3u);
+
+	endRound();
+	ASSERT_EQ(battle()->obstacles.size(), 1u);
+	EXPECT_EQ(battle()->obstacles.front()->getRenderTiles().size(), 3u);
+}
+
+INSTANTIATE_TEST_SUITE_P(EverySchoolRank, NewHorizonsFireWallFlamesTest, ::testing::Values(0, 1, 2, 3));
+
+TEST_F(NewHorizonsFireWallRuntimeTest, AWallOfTheDefendingHeroShowsAFlameOnEveryHex)
+{
+	prepareFireWall();
+	if(!defenderSideHero->hasSpellbook())
+		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	defenderSideHero->addSpellToSpellbook(SpellID::FIRE_WALL);
+	setTestSpellPointTotal(defenderSideHero, 100);
+	auto * unit = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(100), 10);
+	battle()->activeStack = unit->unitId();
+	auto action = fireWallAction(BattleHex(72), BattleHex::LEFT);
+	action.side = BattleSide::DEFENDER;
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), action));
+	ASSERT_EQ(battle()->obstacles.size(), 1u);
+	EXPECT_EQ(battle()->obstacles.front()->getAffectedTiles().size(), 3u);
+	EXPECT_EQ(battle()->obstacles.front()->getRenderTiles(), battle()->obstacles.front()->getAffectedTiles());
 }

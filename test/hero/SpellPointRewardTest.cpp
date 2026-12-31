@@ -43,7 +43,7 @@ protected:
 
 		startGame();
 		ASSERT_TRUE(newHorizonsMagic::spellPointRulesActive(attackerSideHero->getMagicRules()));
-		setKnowledge(50);
+		setKnowledge(5);
 		ASSERT_EQ(attackerSideHero->manaLimit(), 50);
 	}
 

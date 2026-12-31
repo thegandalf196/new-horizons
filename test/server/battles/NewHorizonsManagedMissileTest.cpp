@@ -485,7 +485,7 @@ TEST_F(NewHorizonsManagedMissileTest, RealManagedSpellAiPredictionAndAuthoritati
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedByBattleRoster(*battle(), missile));
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(definition), 10);
 	ASSERT_EQ(attackerSideHero->getEffectPower(definition), 24);
-	ASSERT_EQ(attackerSideHero->getSpellCost(definition), 5);
+	ASSERT_EQ(attackerSideHero->getSpellCost(definition), 15);
 	spells::Target destination;
 	destination.emplace_back(target);
 	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, definition);
@@ -499,9 +499,9 @@ TEST_F(NewHorizonsManagedMissileTest, RealManagedSpellAiPredictionAndAuthoritati
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(health - target->getAvailableHealth(), 68);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 15);
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(target->getAvailableHealth(), health - 68);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 15);
 	// Actual AI effect evaluation, not yet BattleAI's candidate selection gate.
 }

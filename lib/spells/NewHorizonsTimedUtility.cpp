@@ -247,9 +247,9 @@ int32_t hexOfPainDamageSharePercent()
 	return 10;
 }
 
-int32_t durationWithCastExtensions(int32_t base, bool extend, bool echoedDuration)
+int32_t durationWithCastExtensions(int32_t base, int32_t extraRounds, bool echoedDuration)
 {
-	const int extra = static_cast<int>(extend && base > 0) + static_cast<int>(echoedDuration);
+	const int extra = (base > 0 ? extraRounds : 0) + static_cast<int>(echoedDuration);
 	if(base < std::numeric_limits<int32_t>::max())
 		base += std::min(extra, std::numeric_limits<int32_t>::max() - std::max(base, 0));
 	return base;

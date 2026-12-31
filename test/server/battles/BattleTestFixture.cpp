@@ -27,6 +27,7 @@
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/callback/GameRandomizer.h"
 #include "../../../lib/entities/hero/CHero.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/filesystem/ResourcePath.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
@@ -118,7 +119,8 @@ void RecordingGameServer::record(CPackForClient & pack)
 		return;
 	}
 
-	if(!recording)
+	// A test may have cleared the casts it read; what follows belongs to none of them.
+	if(!recording || casts.empty())
 		return;
 
 	if(const auto * log = dynamic_cast<const BattleLogMessage *>(&pack))
@@ -204,8 +206,8 @@ void BattleTestFixture::startGame(bool fortifiedTown)
 	makeNeutral(defenderSideHero);
 }
 
-/// Strips everything that could scale damage on its own - starting skills, primary stats and the
-/// innate specialty - so only what a scenario grants explicitly is left.
+/// Strips everything that could scale damage on its own - starting skills, primary stats, the innate
+/// specialty and the opening stance - so only what a scenario grants explicitly is left.
 void BattleTestFixture::makeNeutral(CGHeroInstance * hero)
 {
 	for(const auto & bonus : hero->getHeroType()->specialty)
@@ -219,6 +221,7 @@ void BattleTestFixture::makeNeutral(CGHeroInstance * hero)
 
 	for(auto skill : {PrimarySkill::ATTACK, PrimarySkill::DEFENSE, PrimarySkill::SPELL_POWER, PrimarySkill::KNOWLEDGE})
 		hero->setPrimarySkill(skill, 0, ChangeValueMode::ABSOLUTE);
+	hero->openingStance = HeroCommand::NONE;
 }
 
 void BattleTestFixture::startBattle()
@@ -240,6 +243,11 @@ void BattleTestFixture::startBattle(const CGTownInstance * town)
 	// a string rather than a literal, which would pick the overload that takes a scoped name
 	const std::string battlefieldName = "core:sand_shore";
 	BattleField battlefield(*LIBRARY->identifiers()->getIdentifier(ModScope::scopeGame(), "battlefield", battlefieldName));
+
+	if(!keepDefaultStance)
+		for(auto * hero : {attackerSideHero, defenderSideHero})
+			if(hero && hero->openingStance == HeroCommand::HOLD_THE_LINE)
+				hero->openingStance = HeroCommand::NONE;
 
 	BattleStart bs;
 	bs.info = BattleInfo::setupBattle(gameState().get(), tile, terrain, battlefield, armies, heroes, layout, town);
@@ -357,6 +365,12 @@ void BattleTestFixture::blockRetaliation(CStack * stack)
 void BattleTestFixture::forceMaximumDamage(CStack * stack)
 {
 	stack->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::ALWAYS_MAXIMUM_DAMAGE, BonusSource::OTHER, 0, BonusSourceID()));
+}
+
+void BattleTestFixture::setSpellPowerRating(CGHeroInstance * hero, int rating)
+{
+	hero->setPrimarySkill(PrimarySkill::SPELL_POWER,
+		hero->usesPrimaryGrowth() ? rating / heroAttributes::RATING_PER_POINT : rating, ChangeValueMode::ABSOLUTE);
 }
 
 CreatureID BattleTestFixture::creatureByName(const std::string & name)

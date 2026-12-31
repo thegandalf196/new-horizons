@@ -358,6 +358,8 @@ Require (@(Get-ChildItem -LiteralPath $local -Filter 'NewHorizons-Beta.copying-*
         seed = source.index('Copy-NHStableSavesToBeta $localData')
         self.assertLess(source.index("$localData = [Environment]::GetEnvironmentVariable('LOCALAPPDATA', 'Process')"), seed)
         self.assertLess(seed, source.index('$null = [IO.Directory]::CreateDirectory($profileRoot)'))
+        # The save folder is chosen while this start holds the profile lock.
+        self.assertLess(source.index('$lock = [IO.File]::Open($lockPath'), source.index('$savePath = Resolve-NHSaveFolder $localData $savePath'))
         # A beta package's own command-line and setup starts use the beta root, after the
         # update store (keyed by the real LOCALAPPDATA) chose the runtime.
         select = source.index('$selectedRelease = Select-NHPortableRelease $packageRoot $false')
@@ -397,6 +399,33 @@ Invoke-NHPlayerUpdate $view $runtime $false
 Require ($script:Calls -eq 1 -and $view.Install.Enabled) 'Offer missing'
 Require ($view.State.Runtime -ceq $runtime) 'Check activated update'
 Require (-not $view.State.Busy -and $view.Play.Enabled -and -not $view.Bar.Visible) 'Controls not restored'
+''')
+
+    def test_an_installation_shows_the_updates_artwork_without_a_restart(self):
+        self.execute(r'''
+$view=New-FixtureView
+$view.State.Code=$runtime
+$updated=Join-Path $env:FIXTURE 'updated'
+$null=[IO.Directory]::CreateDirectory((Join-Path $updated 'config'))
+[IO.File]::WriteAllText((Join-Path $updated 'config/newHorizonsVersion.json'),'{"version":"0.92.4"}')
+$banner=[PSCustomObject]@{Tag='art of runtime';Painted=0}
+$banner|Add-Member ScriptMethod Invalidate { param($children) $this.Painted++ }
+$view|Add-Member NoteProperty Banner $banner
+$script:Installed=$updated
+$script:Artwork=$true
+function Get-NHTrackRuntime($Original,$Channel){ if($Channel -ceq 'stable'){return $script:Installed}; return $null }
+function Read-NHPlayerBanner($Root){ if($script:Artwork){return 'art of '+[IO.Path]::GetFileName($Root)}; return $null }
+Complete-NHPlayerInstall $view $runtime
+Require ($view.Banner.Tag -ceq 'art of updated' -and $view.Banner.Painted -eq 1) 'The old artwork stayed'
+Require ($view.Version.Text -ceq 'Installed version: 0.92.4') 'The old version stayed'
+# An update without readable artwork keeps the picture; so does one older than this launcher.
+$script:Artwork=$false
+Complete-NHPlayerInstall $view $runtime
+Require ($view.Banner.Tag -ceq 'art of updated' -and $view.Banner.Painted -eq 1) 'Missing artwork cleared the picture'
+$script:Artwork=$true
+[IO.File]::WriteAllText((Join-Path $updated 'config/newHorizonsVersion.json'),'{"version":"0.92.2"}')
+Complete-NHPlayerInstall $view $runtime
+Require ($view.Banner.Painted -eq 1) 'An older release replaced the artwork'
 ''')
 
     def test_failed_operation_preserves_runtime_and_restores_controls(self):

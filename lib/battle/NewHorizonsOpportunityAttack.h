@@ -39,6 +39,10 @@ DLL_LINKAGE bool shedsTail(const CBattleInfoCallback & battle, const battle::Uni
 	BattleHex toPos, const std::set<uint32_t> & alreadyStruck, bool crossesOccupiedHex);
 DLL_LINKAGE bool pathCrossesOccupiedHex(const CBattleInfoCallback & battle, const battle::Unit & mover,
 	const BattleHexArray & tiles);
+/// Whether the mover, standing with its first hex on `position`, would share any hex of its footprint
+/// with another living unit. It passes such places on its way (Shroud of Malassa, Passing Lines) and
+/// can not halt there, so leaving one draws no attack of opportunity: a strike could root it on the spot.
+DLL_LINKAGE bool sharesFootprint(const CBattleInfoCallback & battle, const battle::Unit & mover, BattleHex position);
 DLL_LINKAGE bool threatensFrom(const CBattleInfoCallback & battle, const battle::Unit & threatener,
 	const battle::Unit & mover, BattleHex moverPos);
 DLL_LINKAGE std::vector<const battle::Unit *> provokersOnLeave(const CBattleInfoCallback & battle,

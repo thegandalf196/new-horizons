@@ -15,7 +15,8 @@ DLL_LINKAGE void catapultAttack(const nativeEvents::Context &, const battle::Uni
 void damageFortification(const nativeEvents::Context &, EWallPart, int damage);
 SpellCreatedObstacle obstacle(const Mechanics &, BattleHex);
 bool clearOfWalls(const CBattleInfoCallback &, BattleHex);
-bool hexAvailable(const CBattleInfoCallback &, BattleHex, bool mustBeClear);
+/// `casterSide` cannot be stopped by an obstacle it does not see.
+bool hexAvailable(const CBattleInfoCallback &, BattleHex, bool mustBeClear, BattleSide casterSide);
 BattleHexArray area(BattleHex, int radius);
 std::array<int, GameConstants::BFIELD_SIZE> distances(BattleHex);
 BattleHex firstHex(const Target &);

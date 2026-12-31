@@ -159,8 +159,29 @@ Metamagic v2 overkill spill and friendly-damage retention through the same helpe
 `lib/spells/NewHorizonsMetamagicOverflow` (live cast, hover preview and the battle AI's
 native projection) and `newHorizonsMetamagic::friendlyDamagePercent`. The value derives
 from his level, so nothing is saved. His Magic Arrow start is starting-book revision 8.
+The Sorcery perk Twin Arrow is the bonus `SPELL_SECOND_TARGET` in the perk data. Its hit and
+the spill land through `lib/spells/SecondarySpellHits` after the cast has resolved, first the
+second arrow and then the spill, so neither counts as a cast. A spell with
+`ignoresMagicResistance` (Magic Arrow) ignores it for its own hits and the second arrow; the
+spill meets it (`resistance::magicHitForSpill`). `creatureDirectDamage` in a spell's row of
+`config/newHorizonsMagic.json` replaces `directDamage` for casters that are not heroes; Magic Arrow
+uses it, so Faerie Dragons deal 20 damage and 1 more for each point of their spell power.
+The `costs` in `config/newHorizonsMagic.json` are the written Mana costs. `listedCostPercent`
+scales those of combat spells, rounded up, before Wisdom and every other modifier; displays, the
+server and the AI all read the scaled number. `listedCostAppliesToAdventureSpells` extends it to
+adventure spells, the Boots of Levitation and the Angel Wings. Rules without `listedCostPercent`
+keep the written costs.
+`spellDamageBonusesCombine` says how a hero's bonuses to spell damage combine
+(`lib/spells/SpellDamageBonuses.h`). With `add` all percentages are added up: a bonus to the Spell
+Power part counts for that part, a bonus to the whole damage for the listed damage. With `multiply`,
+and in rules without the setting, each multiplies the result of the one before. What the target does
+to the damage, Hero Luck, healing and the spells of creatures multiply in both.
 Solmyr's Lightning Bolt start is the 25th `startingBookReplacements` row; the 24-row
 (Castle) and 22-row tables of earlier captures stay valid.
+
+Lady Hortenilla keeps the `core:sirMullich` identifier and portrait index 144. Her name, texts and
+specialty come from `Mods/new-horizons/Content/config/heroes/hortenilla.json`; loading an older save
+replaces the former fixed Speed bonus with the present rows (`ArmySpeedSpecialty.h`).
 
 Elandris keeps the `core:gelare` identifier; his name comes from
 `Mods/new-horizons/Content/config/heroes/elandris.json`. His Connoisseur of Ancient Tomes
@@ -236,10 +257,10 @@ never relabel or reinterpret saved historical perks with current defaults.
 
 The Chosen has its own `new-horizons:theChosen` spell identity. Current magic
 configuration keeps historical Crusade inactive rather than reusing its ID.
-The Chosen is a level-5 Light spell costing 25 Mana, granting native additional
+The Chosen is a level-5 Light spell costing 39 Mana, granting native additional
 attack, unlimited retaliations, flight and jousting to one eligible recipient
 per original army. Its captured profile supplies a nominal 2–4-round duration;
-with Expert Light's coefficient, raw Spell Power 104 and 207 reach 3 and 4 rounds.
+with Expert Light's coefficient, raw Spell Power 6 and 12 reach 3 and 4 rounds.
 Apply Exalted Champion's extra round after the nominal cap, alongside the
 established duration extensions. Validate replacement, immunity, stasis and
 Reality Warp against the one-recipient invariant, including dead stacks.
@@ -272,8 +293,8 @@ widgets when their subject changes, including commander rebuild paths.
 
 ### Quicksand Spell Power units
 
-New Quicksand rows capture `rawSpellPowerPerPatch: 60`: ordinary patch count is
-`min(5, 2 + floor(scaled displayed Spell Power / 60))`. School, Spellcraft and
+New Quicksand rows capture `rawSpellPowerPerPatch: 3`: ordinary patch count is
+`min(5, 2 + floor(scaled displayed Spell Power / 3))`. School, Spellcraft and
 eligible cast modifiers strengthen only the power term; Mire Shaper adds its
 patch after the ordinary cap. The field is a positive integer exclusive to the
 Quicksand row in magic rules version 3.

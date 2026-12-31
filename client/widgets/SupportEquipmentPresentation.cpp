@@ -9,8 +9,11 @@
 #include "../../lib/battle/FirstAidTreatment.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/Unit.h"
-#include "../../lib/entities/artifact/CArtifactInstance.h"
+#include "../../lib/entities/artifact/ArtifactPopupText.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/hero/HomelandRegalia.h"
+#include "../../lib/GameLibrary.h"
+#include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/entities/hero/NewHorizonsHeroRules.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/texts/PercentageFormatting.h"
@@ -36,10 +39,11 @@ std::string cart(FactionID faction, int siege)
 		return "While the Hellforge stands, Gog and Magog shots ignite the primary target's hex. If that stack ends its next turn on the burning hex, it takes "
 			+ formatBasisPoints(hellforgeBasisPoints(siege)) + " of the HP removed by the shot as Fire damage.";
 	if(faction == FactionID::NECROPOLIS)
-		return "While the Reliquary stands, each enemy creature killed adds a soul. The hero gains Spell Power equal to "
-			+ formatBasisPoints(10000 + int64_t{std::max(0, siege)} * 10000 / 60) + " of the souls, up to "
+		return "While the Reliquary stands, each enemy creature killed adds a soul. The hero gains 1 Spell Power for every "
+			+ std::to_string(SOULS_PER_SPELL_POWER) + " souls, each soul counting for "
+			+ formatBasisPoints(10000 + int64_t{std::max(0, siege)} * 10000 / 60) + ", up to "
 			+ formatBasisPoints(5000 + int64_t{std::max(0, siege)} * 10000 / 120)
-			+ " of battle-start Spell Power. The bonus is lost when the Reliquary is destroyed.";
+			+ " of battle-start Spell Power, rounded up. The bonus is lost when the Reliquary is destroyed.";
 	if(faction == FactionID::DUNGEON)
 		return "While the Obelisk stands, Medusae and Medusa Queens replace their shot with a ranged gaze that uses no ammunition, ignores distance penalty, still takes obstacle penalty, and has a "
 			+ formatBasisPoints(obeliskGazeChanceBasisPoints(siege)) + " chance to petrify.";
@@ -120,6 +124,9 @@ std::string tent(const CGHeroInstance * hero, FactionID faction, int siege)
 std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 {
 	std::string result = artifact.getDescriptionTranslated();
+	if(hero && artifact.hasBonusOfType(BonusType::HOMELAND_REGALIA))
+		if(const auto effect = homelandRegalia::effectTextID(*hero); !effect.empty())
+			return result + "\n\n" + LIBRARY->generaltexth->translate(effect);
 	const auto faction = artifact.manufacturingFaction();
 	if(faction.getNum() < 0 || faction.getNum() >= 9)
 		return result;
@@ -129,8 +136,7 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	const bool isCart = machine == CreatureID::AMMO_CART;
 	const int siege = isCart ? newHorizonsCartEffects::cartScaling(hero) : newHorizonsEquipment::tentScaling(hero);
 	const auto markers = std::to_string(supportMachineMarkers::startingMarkers(hero, isCart));
-	result = artifact.getNameTranslated() + ". ";
-	result += isCart
+	result = isCart
 		? "Faction support machine with " + markers
 			+ " hit markers; its effect ends when it is destroyed."
 		: "Faction First Aid Tent. Battlefield unit with " + markers + " hit markers, Initiative "
@@ -140,14 +146,14 @@ std::string description(const CArtifact & artifact, const CGHeroInstance * hero)
 	return result;
 }
 
+std::string popupText(const CArtifact & artifact, const CGHeroInstance * hero)
+{
+	return artifactPopupText::withHeader(artifact, description(artifact, hero));
+}
+
 const CArtifact * deployedTentVariant(const CBattleInfoCallback & battle, const battle::Unit & unit)
 {
-	if(!unit.isFirstAidTent() && !unit.isAmmoCart())
-		return nullptr;
-	const auto * hero = battle.battleGetFightingHero(unit.unitSide());
-	const auto slot = unit.isFirstAidTent() ? ArtifactPosition::MACH3 : ArtifactPosition::MACH2;
-	const auto * equipped = hero ? hero->getArt(slot) : nullptr;
-	const auto * variant = equipped ? equipped->getType() : nullptr;
+	const auto * variant = battle.battleGetDeployedMachineItem(unit);
 	return variant && variant->hasCreatureIcons() ? variant : nullptr;
 }
 

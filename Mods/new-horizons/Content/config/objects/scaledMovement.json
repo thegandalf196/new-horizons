@@ -1,0 +1,30 @@
+{
+	// Flat Movement on the New Horizons scale: one straight step costs 10 instead of 100,
+	// so every original amount is divided by ten. Only the amounts are named here; the
+	// messages, limiters and Morale or Luck of the original rewards stay as they are.
+	"core:oasis": {
+		"types": { "oasis": { "rewards": { "modify@1": { "movePoints": 80 } } } }
+	},
+	"core:fountainOfYouth": {
+		"types": { "fountainOfYouth": { "rewards": { "modify@1": { "movePoints": 40 } } } }
+	},
+	"core:rallyFlag": {
+		"types": { "rallyFlag": { "rewards": { "modify@1": { "movePoints": 40 } } } }
+	},
+	"core:wateringHole": {
+		"types": { "wateringHole": { "rewards": { "modify@1": { "movePoints": 40 } } } }
+	},
+	"core:stables": {
+		"types": {
+			"stables": {
+				"rewards": {
+					"modify@1": { "movePoints": 40, "bonuses": { "modify@1": { "val": 40 } } },
+					"modify@2": { "movePoints": 40, "bonuses": { "modify@1": { "val": 40 } } }
+				}
+			}
+		}
+	},
+	"core:lighthouse": {
+		"types": { "lighthouse": { "bonuses": { "seaMovement": { "val": 50 } } } }
+	}
+}

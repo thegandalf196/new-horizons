@@ -29,6 +29,8 @@ struct DLL_LINKAGE ObjectInfo
 	si32 secondaryID;
 	ui32 value = 0;
 	ui16 probability = 0;
+	/// Percent of the choices of this object that place it. The others leave its place empty.
+	ui8 placedPercent = 100;
 	ui32 maxPerZone = 1;
 	//ui32 maxPerMap; //unused
 	std::function<std::shared_ptr<CGObjectInstance>()> generateObject;

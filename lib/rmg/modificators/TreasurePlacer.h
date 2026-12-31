@@ -20,6 +20,11 @@ class RmgMap;
 class CMapGenerator;
 class ObjectConfig;
 
+namespace rmg
+{
+class MapRichness;
+}
+
 class TreasurePlacer: public Modificator
 {
 public:
@@ -57,7 +62,7 @@ protected:
 	bool isGuardNeededForTreasure(int value);
 	
 	ObjectInfo * getRandomObject(ui32 desiredValue, ui32 currentValue, bool allowLargeObjects);
-	std::vector<ObjectInfo*> prepareTreasurePile(const CTreasureInfo & treasureInfo);
+	std::vector<ObjectInfo*> prepareTreasurePile(const CTreasureInfo & treasureInfo, bool & leftOut);
 	rmg::Object constructTreasurePile(const std::vector<ObjectInfo*> & treasureInfos, bool densePlacement = false);
 
 protected:
@@ -68,10 +73,13 @@ protected:
 		void updateObject(MapObjectID id, MapObjectSubID subid, ObjectInfo info);
 		std::vector<ObjectInfo> & getPossibleObjects();
 		void patchWithZoneConfig(const Zone & zone, TreasurePlacer * tp);
+		/// Changes how often each kind of object is chosen or left out to what the player wants.
+		void applyRichness(const rmg::MapRichness & richness);
 		void sortPossibleObjects();
 		void discardObjectsAboveValue(ui32 value);
 
 		ObjectConfig::EObjectCategory getObjectCategory(CompoundMapObjectID id);
+		bool trainsHeroes(CompoundMapObjectID id);
 
 	private:
 

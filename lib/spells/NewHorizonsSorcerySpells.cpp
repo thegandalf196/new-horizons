@@ -29,13 +29,13 @@ std::optional<BattleHex> forcedRecallDestination(const CBattleInfoCallback & bat
 
 int64_t forceLanceDamage(const spells::Mechanics & mechanics, const battle::Unit * target)
 {
-	const auto damage = mechanics.scaleHeroLuckDamage(std::max<int64_t>(0,
-		mechanics.applySpellBonus(mechanics.getEffectValue(), nullptr)));
+	const auto damage = mechanics.scaleHeroLuckDamage(std::max<int64_t>(0, mechanics.spellBonusedEffectValue()));
 	// The lance passes the older reductions; under the Resistance rules it is
 	// a named full bypass: no Magic Resistance and no Spell Grounding.
 	const auto * spell = dynamic_cast<const CSpell *>(mechanics.getSpell());
 	auto met = target && spell && mechanics.battle() ? resistance::magicHitForFullBypass(*mechanics.battle(), *spell, *target) : std::nullopt;
-	return met ? resistance::applyResolvedMagicHit(*met, damage) : damage;
+	const auto landed = met ? resistance::applyResolvedMagicHit(*met, damage) : damage;
+	return target && mechanics.battle() ? mechanics.battle()->battleHeroSpellDamageAfterStance(target, landed) : landed;
 }
 
 Bonus forceLancePin(SpellID spell)

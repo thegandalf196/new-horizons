@@ -113,6 +113,8 @@ class BattleWindow : public InterfaceObjectConfigurable
 	bool hasSpaceForQuickActions() const;
 	bool quickActionsPanelActive() const;
 	bool placeInfoWindowsOutside() const;
+	int outsideColumnHeight() const;
+	int outsideColumnTop() const;
 
 public:
 	BattleWindow(BattleInterface & owner );

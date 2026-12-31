@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#include "../../lib/texts/TextOperations.h"
+
 #include <cstdint>
 #include <string>
 
@@ -22,6 +24,25 @@ inline std::string readout(int64_t total, int32_t maximum, int32_t buffer)
 		result += " / " + std::to_string(maximum);
 	if(buffer > 0)
 		result += "  " + bufferText(buffer);
+	return result;
+}
+
+/// For the narrow frame of the hero card: current over maximum, where the current amount includes Buffer.
+inline std::string cardText(int64_t total, int32_t maximum)
+{
+	constexpr int digits = 3;
+	std::string result = TextOperations::formatMetric(total, digits);
+	if(maximum >= 0)
+		result += "/" + TextOperations::formatMetric(maximum, digits);
+	return result;
+}
+
+/// One line for the status bar.
+inline std::string hint(int64_t total, int32_t maximum, int32_t buffer)
+{
+	std::string result = "Spell Points: " + readout(total, maximum, 0);
+	if(buffer > 0)
+		result += "  (+" + std::to_string(buffer) + " Buffer)";
 	return result;
 }
 

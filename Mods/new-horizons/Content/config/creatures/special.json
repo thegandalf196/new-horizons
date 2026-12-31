@@ -1,6 +1,7 @@
 {
 	"core:ballista": {
 		"hitPoints": 300,
+		"aiValue": 665,
 		"abilities": {
 			"shootingRange": {
 				"type": "LIMITED_SHOOTING_RANGE",

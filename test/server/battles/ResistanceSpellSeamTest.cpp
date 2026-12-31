@@ -72,13 +72,13 @@ protected:
 
 TEST_P(ResistanceSpellSeamTest, TheHelperAnswersOnlyUnderTheRules)
 {
-	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, plain).has_value(), GetParam());
+	EXPECT_EQ(hit(SpellID::LIGHTNING_BOLT, plain).has_value(), GetParam());
 }
 
 TEST_P(ResistanceSpellSeamTest, MagicResistanceIsTheOneReductionOfASpell)
 {
 	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
-	for(const auto spell : {SpellID(SpellID::MAGIC_ARROW), SpellID(SpellID::LIGHTNING_BOLT), SpellID(SpellID::IMPLOSION)})
+	for(const auto spell : {SpellID(SpellID::ICE_BOLT), SpellID(SpellID::LIGHTNING_BOLT), SpellID(SpellID::IMPLOSION)})
 	{
 		const auto open = dealt(spell, plain);
 		ASSERT_GT(open, 0) << spell.toSpell()->identifier;
@@ -96,28 +96,28 @@ TEST_P(ResistanceSpellSeamTest, MagicResistanceIsTheOneReductionOfASpell)
 
 TEST_P(ResistanceSpellSeamTest, AnOlderAllSchoolProtectionCountsOnceAndIsCapped)
 {
-	const auto open = dealt(SpellID::MAGIC_ARROW, plain);
+	const auto open = dealt(SpellID::LIGHTNING_BOLT, plain);
 	protectedStack->addNewBonus(seamBonus(BonusType::SPELL_DAMAGE_REDUCTION, 80, BonusSubtypeID(SpellSchool::ANY)));
 	if(!GetParam())
 	{
-		EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), open * 20 / 100);
+		EXPECT_EQ(dealt(SpellID::LIGHTNING_BOLT, protectedStack), open * 20 / 100);
 		return;
 	}
 	// 80 is one source of 50 at most; the older fold is not run beside it.
-	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, protectedStack)->usedBasisPoints, 5000);
-	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), resistance::applyToDamage(open, 5000));
+	EXPECT_EQ(hit(SpellID::LIGHTNING_BOLT, protectedStack)->usedBasisPoints, 5000);
+	EXPECT_EQ(dealt(SpellID::LIGHTNING_BOLT, protectedStack), resistance::applyToDamage(open, 5000));
 }
 
 TEST_P(ResistanceSpellSeamTest, TheOrbTakesMagicResistanceAway)
 {
 	if(!GetParam())
 		GTEST_SKIP() << "the bypass belongs to the Resistance rules";
-	const auto open = dealt(SpellID::MAGIC_ARROW, plain);
+	const auto open = dealt(SpellID::LIGHTNING_BOLT, plain);
 	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 4000, resistance::subtypeFor(resistance::Kind::MAGIC)));
-	ASSERT_LT(dealt(SpellID::MAGIC_ARROW, protectedStack), open);
+	ASSERT_LT(dealt(SpellID::LIGHTNING_BOLT, protectedStack), open);
 	protectedStack->addNewBonus(seamBonus(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, 0, BonusCustomSubtype::immunityBattleWide));
-	EXPECT_EQ(hit(SpellID::MAGIC_ARROW, protectedStack)->usedBasisPoints, 0);
-	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, protectedStack), open);
+	EXPECT_EQ(hit(SpellID::LIGHTNING_BOLT, protectedStack)->usedBasisPoints, 0);
+	EXPECT_EQ(dealt(SpellID::LIGHTNING_BOLT, protectedStack), open);
 }
 
 TEST_P(ResistanceSpellSeamTest, TheOrbLeavesGroundingInPlace)
@@ -128,11 +128,11 @@ TEST_P(ResistanceSpellSeamTest, TheOrbLeavesGroundingInPlace)
 	auto * groundedStack = battle()->getStack(static_cast<int>(grounded->unitId()));
 	ASSERT_NE(groundedStack, nullptr);
 	groundedStack->addNewBonus(seamBonus(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, 0, BonusCustomSubtype::immunityBattleWide));
-	const auto record = hit(SpellID::MAGIC_ARROW, grounded);
+	const auto record = hit(SpellID::LIGHTNING_BOLT, grounded);
 	ASSERT_TRUE(record.has_value());
 	EXPECT_EQ(record->usedBasisPoints, 0);
 	EXPECT_TRUE(record->grounded);
-	EXPECT_EQ(dealt(SpellID::MAGIC_ARROW, grounded), 0);
+	EXPECT_EQ(dealt(SpellID::LIGHTNING_BOLT, grounded), 0);
 }
 
 TEST_P(ResistanceSpellSeamTest, GroundingStopsHeroSpellsUpToItsLevel)
@@ -160,7 +160,7 @@ TEST_P(ResistanceSpellSeamTest, GroundingStopsHeroSpellsUpToItsLevel)
 	if(GetParam())
 	{
 		// A creature's cast of the same spell is nobody's hero spell.
-		const auto creatureCast = resistance::magicHitFor(*battle(), *SpellID(SpellID::MAGIC_ARROW).toSpell(), plain, spells::Mode::CREATURE_ACTIVE, *grounded);
+		const auto creatureCast = resistance::magicHitFor(*battle(), *SpellID(SpellID::LIGHTNING_BOLT).toSpell(), plain, spells::Mode::CREATURE_ACTIVE, *grounded);
 		ASSERT_TRUE(creatureCast.has_value());
 		EXPECT_FALSE(creatureCast->grounded);
 	}
@@ -168,7 +168,7 @@ TEST_P(ResistanceSpellSeamTest, GroundingStopsHeroSpellsUpToItsLevel)
 
 TEST_P(ResistanceSpellSeamTest, DamageACastLeftBehindKeepsItsOriginAndCarriesNoPerks)
 {
-	const auto & arrow = *SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto & bolt = *SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
 	// What a hero's cast records on the effect it leaves; a script may hand the number back as a double.
 	JsonNode byHero;
@@ -178,10 +178,10 @@ TEST_P(ResistanceSpellSeamTest, DamageACastLeftBehindKeepsItsOriginAndCarriesNoP
 	EXPECT_TRUE(resistance::leftByHeroCast(&byHero));
 	EXPECT_FALSE(resistance::leftByHeroCast(&byNobody));
 	EXPECT_FALSE(resistance::leftByHeroCast(nullptr));
-	const auto left = resistance::magicHitForDelayed(*battle(), arrow, &byHero, *protectedStack);
+	const auto left = resistance::magicHitForDelayed(*battle(), bolt, &byHero, *protectedStack);
 	ASSERT_EQ(left.has_value(), GetParam());
-	EXPECT_EQ(resistance::magicHitForCastRemainder(*battle(), arrow, *protectedStack).has_value(), GetParam());
-	EXPECT_EQ(resistance::magicHitForShare(*battle(), arrow, *protectedStack).has_value(), GetParam());
+	EXPECT_EQ(resistance::magicHitForCastRemainder(*battle(), bolt, *protectedStack).has_value(), GetParam());
+	EXPECT_EQ(resistance::magicHitForShare(*battle(), bolt, *protectedStack).has_value(), GetParam());
 	if(!GetParam())
 		return;
 	EXPECT_EQ(left->usedBasisPoints, 3000);
@@ -189,33 +189,33 @@ TEST_P(ResistanceSpellSeamTest, DamageACastLeftBehindKeepsItsOriginAndCarriesNoP
 	EXPECT_EQ(left->hit.dealer, nullptr);
 	EXPECT_EQ(left->hit.penetrationOfTheHitBasisPoints, 0);
 	// What a hero's cast left is still a hero spell of its level; what a creature left is not.
-	EXPECT_TRUE(resistance::magicHitForDelayed(*battle(), arrow, &byHero, *grounded)->grounded);
-	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), arrow, &byNobody, *grounded)->grounded);
-	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), arrow, nullptr, *grounded)->grounded);
-	EXPECT_TRUE(resistance::magicHitForCastRemainder(*battle(), arrow, *grounded)->grounded);
+	EXPECT_TRUE(resistance::magicHitForDelayed(*battle(), bolt, &byHero, *grounded)->grounded);
+	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), bolt, &byNobody, *grounded)->grounded);
+	EXPECT_FALSE(resistance::magicHitForDelayed(*battle(), bolt, nullptr, *grounded)->grounded);
+	EXPECT_TRUE(resistance::magicHitForCastRemainder(*battle(), bolt, *grounded)->grounded);
 	// A share of damage already dealt meets nothing again.
-	const auto share = resistance::magicHitForShare(*battle(), arrow, *protectedStack);
+	const auto share = resistance::magicHitForShare(*battle(), bolt, *protectedStack);
 	EXPECT_EQ(share->usedBasisPoints, 0);
-	EXPECT_FALSE(resistance::magicHitForShare(*battle(), arrow, *grounded)->grounded);
+	EXPECT_FALSE(resistance::magicHitForShare(*battle(), bolt, *grounded)->grounded);
 	// The record is what CSpell::adjustRawDamage applies, in place of the older stage.
 	auto record = *left;
-	EXPECT_EQ(arrow.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false, 0, {}, &record), 700);
+	EXPECT_EQ(bolt.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false, 0, {}, &record), 700);
 	EXPECT_EQ(record.prevented, 300);
-	EXPECT_EQ(arrow.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false), 1000);
+	EXPECT_EQ(bolt.adjustRawDamage(nullptr, protectedStack, 1000, 0, 0, 100, true, true, false), 1000);
 }
 
 TEST_P(ResistanceSpellSeamTest, AMirroredHeroSpellKeepsItsLevelOnTheRecipientPath)
 {
-	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	spells::BattleCast mirrored(battle(), attackerSideHero, spells::Mode::MAGIC_MIRROR, arrow);
-	const auto mechanics = arrow->battleMechanics(&mirrored);
+	const auto * bolt = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
+	spells::BattleCast mirrored(battle(), attackerSideHero, spells::Mode::MAGIC_MIRROR, bolt);
+	const auto mechanics = bolt->battleMechanics(&mirrored);
 	EXPECT_TRUE(mechanics->isMagicMirror());
 	const auto open = mechanics->adjustRecipientDamage(plain, 1000);
 	ASSERT_GT(open, 0);
 	// Grounded under the rules, as the first cast would have been; untouched without them.
 	EXPECT_EQ(mechanics->adjustRecipientDamage(grounded, 1000), GetParam() ? 0 : open);
-	spells::BattleCast creature(battle(), plain, spells::Mode::CREATURE_ACTIVE, arrow);
-	EXPECT_GT(arrow->battleMechanics(&creature)->adjustRecipientDamage(grounded, 1000), 0);
+	spells::BattleCast creature(battle(), plain, spells::Mode::CREATURE_ACTIVE, bolt);
+	EXPECT_GT(bolt->battleMechanics(&creature)->adjustRecipientDamage(grounded, 1000), 0);
 }
 
 TEST_P(ResistanceSpellSeamTest, TheSourcesTableNamesEveryRowOnce)
@@ -235,7 +235,7 @@ TEST_P(ResistanceSpellSeamTest, PrintsTheCostOfTheHelperPerHit)
 	if(!std::getenv("NH_SPELL_SEAM_COST"))
 		GTEST_SKIP() << "set NH_SPELL_SEAM_COST to time the helper and the whole adjustment";
 	protectedStack->addNewBonus(seamBonus(BonusType::RESISTANCE, 3000, resistance::subtypeFor(resistance::Kind::MAGIC)));
-	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto * spell = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);
 	constexpr int rounds = 200000;
@@ -247,7 +247,7 @@ TEST_P(ResistanceSpellSeamTest, PrintsTheCostOfTheHelperPerHit)
 			sink += call();
 		return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - start).count() / rounds;
 	};
-	const double helper = timed([&] { return hit(SpellID::MAGIC_ARROW, protectedStack) ? 1 : 0; });
+	const double helper = timed([&] { return hit(SpellID::LIGHTNING_BOLT, protectedStack) ? 1 : 0; });
 	const double whole = timed([&] { return mechanics->adjustEffectValue(protectedStack); });
 	std::cout << "NH_SPELL_SEAM_COST rules=" << GetParam() << " helper_ns=" << helper << " adjustEffectValue_ns=" << whole << " sink=" << sink << std::endl;
 }

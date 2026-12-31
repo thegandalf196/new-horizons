@@ -34,6 +34,7 @@
 #include "Zone.h"
 #include "Functions.h"
 #include "RmgMap.h"
+#include "SealedLands.h"
 #include "modificators/ObjectManager.h"
 #include "modificators/TreasurePlacer.h"
 #include "modificators/RoadPlacer.h"
@@ -46,7 +47,7 @@
 #include <tbb/task_group.h>
 
 CMapGenerator::CMapGenerator(CMapGenOptions& mapGenOptions, IGameInfoCallback * cb, int RandomSeed) :
-	mapGenOptions(mapGenOptions), randomSeed(RandomSeed),
+	mapGenOptions(mapGenOptions), randomSeed(RandomSeed), callback(cb),
 	monolithIndex(0),
 	rand(std::make_unique<CRandomGenerator>(RandomSeed))
 {
@@ -133,34 +134,81 @@ void CMapGenerator::initQuestArtsRemaining()
 
 std::unique_ptr<CMap> CMapGenerator::generate()
 {
+	const auto * mapTemplate = mapGenOptions.getMapTemplate();
+	const int limit = mapTemplate && mapTemplate->hasSealedLands() ? SEALED_LANDS_ATTEMPTS : 1;
+	for(attempts = 1; ; ++attempts)
+	{
+		try
+		{
+			return generateOnce();
+		}
+		catch(const rmgException & e)
+		{
+			if(attempts == limit)
+			{
+				logGlobal->error("Random map generation received exception: %s", e.what());
+				if(limit == 1)
+					throw;
+				throw rmgException(LIBRARY->generaltexth->translate("vcmi.tournament.sealedLands.failed"));
+			}
+			logGlobal->info("Random map %d of %d is refused: %s", attempts, limit, e.what());
+		}
+		startOver();
+	}
+}
+
+void CMapGenerator::startOver()
+{
+	rand = std::make_unique<CRandomGenerator>(static_cast<int>(static_cast<uint32_t>(randomSeed) + attempts));
+	monolithIndex = 0;
+	reservedGates.clear();
+	questArtifacts.clear();
+	placer.reset();
+	map = std::make_unique<RmgMap>(mapGenOptions, callback);
+	placer = std::make_shared<CZonePlacer>(*map, config.zonePlacement);
+}
+
+void CMapGenerator::sealLands()
+{
+	const rmg::SealedLands lands(*map, *mapGenOptions.getMapTemplate(), randomSeed);
+	auto & finished = map->getMap(this);
+	finished.setProtectedAdventureMobilityTiles(lands.borderTiles());
+	if(const auto fault = lands.findFault(finished))
+		throw rmgException("The two sides cannot be kept apart fairly on this map (" + fault->details + ")");
+
+	CMapEvent notice;
+	notice.name = "sealedLands";
+	notice.message = MetaString::createFromTextID("vcmi.tournament.sealedLands.start");
+	notice.players.insert(PlayerColor::ALL_PLAYERS().begin(), PlayerColor::ALL_PLAYERS().end());
+	notice.humanAffected = true;
+	notice.computerAffected = false;
+	finished.events.push_back(notice);
+}
+
+std::unique_ptr<CMap> CMapGenerator::generateOnce()
+{
 	Load::Progress::reset();
 	Load::Progress::setupStepsTill(5, 30);
-	try
-	{
-		addHeaderInfo();
-		map->initTiles(*this, *rand);
-		Load::Progress::step();
-		initQuestArtsRemaining();
-		genZones();
-		Load::Progress::step();
-		map->getMap(this).calculateGuardingGreaturePositions(); //clear map so that all tiles are unguarded
-		map->addModificators();
-		Load::Progress::step(3);
-		fillZones();
-		newHorizonsGovernors::applyGovernorsRequest(*map->mapInstance, governorsRequest);
-		CRandomGenerator specializationRandom(randomSeed);
-		newHorizonsTowns::assignRandomSpecializations(*map->mapInstance, specializationRandom);
-		//updated guarded tiles will be calculated in CGameState::initMapObjects()
-		map->getZones().clear();
+	addHeaderInfo();
+	map->initTiles(*this, *rand);
+	Load::Progress::step();
+	initQuestArtsRemaining();
+	genZones();
+	Load::Progress::step();
+	map->getMap(this).calculateGuardingGreaturePositions(); //clear map so that all tiles are unguarded
+	map->addModificators();
+	Load::Progress::step(3);
+	fillZones();
+	if(mapGenOptions.getMapTemplate()->hasSealedLands())
+		sealLands();
+	newHorizonsGovernors::applyGovernorsRequest(*map->mapInstance, governorsRequest);
+	CRandomGenerator specializationRandom(randomSeed);
+	newHorizonsTowns::assignRandomSpecializations(*map->mapInstance, specializationRandom);
+	//updated guarded tiles will be calculated in CGameState::initMapObjects()
+	map->getZones().clear();
 
-		// undo manager keeps pointers to object that might be removed during gameplay. Remove them to prevent any hanging pointer after gameplay
-		map->getEditManager()->getUndoManager().clearAll();
-	}
-	catch (rmgException &e)
-	{
-		logGlobal->error("Random map generation received exception: %s", e.what());
-		throw;
-	}
+	// undo manager keeps pointers to object that might be removed during gameplay. Remove them to prevent any hanging pointer after gameplay
+	map->getEditManager()->getUndoManager().clearAll();
 	Load::Progress::finish();
 
 	map->mapInstance->creationDateTime = std::time(nullptr);

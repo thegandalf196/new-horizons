@@ -12,3 +12,9 @@ void CGameState::captureDaysMarch()
 	daysMarchEnabled = scenarioOps->extraOptionsInfo.requestedDaysMarch();
 	logGlobal->info("Day's March: %s", daysMarchEnabled ? "on" : "off");
 }
+
+void CGameState::captureFogOfWar()
+{
+	fogOfWarEnabled = scenarioOps->requestedFogOfWar();
+	logGlobal->info("Fog of War: %s", fogOfWarEnabled ? "on" : "off");
+}

@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "CMap.h"
+#include "HeroRuleDocuments.h"
 #include "../GameSettings.h"
 #include "../mapObjects/CGHeroInstance.h"
 
@@ -20,10 +21,13 @@ void CMap::validateNewHorizonsSpecialtySerialization(
 {
 	if(gameSettings)
 		gameSettings->validateNewHorizonsSpecialtySerialization(context);
-	const auto validateHero = [&context](const CGHeroInstance & hero)
+	CheckedRuleDocuments checked;
+	const auto validateHero = [&context, &checked](const CGHeroInstance & hero)
 	{
 		hero.validateRecoverySpecialtyStateSerialization();
-		newHorizonsHeroes::validateCapturedSpecialtiesSerialization(hero.getPrimaryGrowthRules(), context);
+		const JsonNode & rules = hero.getPrimaryGrowthRules();
+		if(checked.isNew(rules))
+			newHorizonsHeroes::validateCapturedSpecialtiesSerialization(rules, context);
 	};
 	for(const auto & object : objects)
 		if(const auto * hero = dynamic_cast<const CGHeroInstance *>(object.get()))

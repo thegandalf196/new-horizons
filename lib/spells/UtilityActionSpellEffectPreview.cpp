@@ -33,7 +33,7 @@ std::optional<SpellEffectPreview> utilityActionSpellEffectPreview(const CGHeroIn
 		{"core:teleport", "teleport"}, {"new-horizons:forcedRecall", "forcedRecall"}};
 	if(const auto found = categorical.find(spell.getJsonKey()); found != categorical.end())
 		return action(found->second);
-	const bool extend = callback && heroCastExtendAvailable(hero, spell, *callback, std::clamp(hero.getEffectLevel(&spell), 0, 3));
+	const int32_t extraRounds = heroCastExtraRounds(hero, spell, callback);
 	const bool echo = false;
 	if(newHorizonsPurify::enabled(rules, spell.getId()))
 	{
@@ -47,9 +47,9 @@ std::optional<SpellEffectPreview> utilityActionSpellEffectPreview(const CGHeroIn
 		if(!profile)
 			return SpellEffectPreview{};
 		const auto nominal = newHorizonsTheChosen::nominalDuration(*profile,
-			hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER), spellPowerCoefficientPercent(rules, &hero, spell.getId()));
+			hero.getEffectPower(&spell), spellPowerCoefficientPercent(rules, &hero, spell.getId()));
 		return action("theChosen", newHorizonsTheChosen::finishDuration(*profile, &hero, spell.getId(),
-			durationWithCastExtensions(nominal, extend, echo)));
+			durationWithCastExtensions(nominal, extraRounds, echo)));
 	}
 	if(spell.getJsonKey() == "new-horizons:polymorph")
 	{
@@ -60,7 +60,7 @@ std::optional<SpellEffectPreview> utilityActionSpellEffectPreview(const CGHeroIn
 				if(duration)
 					return SpellEffectPreview{};
 				duration = spells::effects::BattleFormEffect::durationWithExtend(
-					spells::effects::BattleFormEffect::configuredDuration(effect), extend ? 1 : 0);
+					spells::effects::BattleFormEffect::configuredDuration(effect), extraRounds);
 			}
 		if(duration)
 			return action("polymorph", *duration);

@@ -16,6 +16,7 @@
 
 #include "../callback/IGameInfoCallback.h"
 #include "../callback/IGameEventCallback.h"
+#include "../CPlayerState.h"
 #include "../gameState/CGameState.h"
 #include "../texts/CGeneralTextHandler.h"
 #include "../constants/StringConstants.h"
@@ -102,13 +103,19 @@ bool CGObjectInstance::coveringAt(const int3 & testPos) const
 
 bool CGObjectInstance::isVisibleFor(PlayerColor player) const
 {
+	// The team is the same for every tile: look it up once. Without one, each tile is asked for on its own.
+	const auto * team = player.isValidPlayer() ? cb->getPlayerTeam(player) : nullptr;
+	const auto revealed = [&](const int3 & tile)
+	{
+		return team ? cb->isInTheMap(tile) && team->fogOfWarMap[tile] : cb->isVisibleFor(tile, player);
+	};
 	// otherwise visible when at least one covered tile is revealed
 	for(int fy = 0; fy < getHeight(); ++fy)
 	{
 		for(int fx = 0; fx < getWidth(); ++fx)
 		{
 			int3 tile = anchorPos() + int3(-fx, -fy, 0);
-			if(coveringAt(tile) && cb->isVisibleFor(tile, player))
+			if(coveringAt(tile) && revealed(tile))
 				return true;
 		}
 	}

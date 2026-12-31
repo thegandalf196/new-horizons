@@ -257,7 +257,8 @@ int CompiledMetamagicRules::afterglowAdditionalRounds(DoubleCastPerkSet heroPerk
 int CompiledMetamagicRules::crescendoSpellPower(int spentUses, DoubleCastPerkSet heroPerks) const
 {
 	return active(heroPerks, DoubleCastPerk::Crescendo) && spentUses > 0
-		? std::min(spentUses, 1000) * capturedDoubleCast->crescendoSpellPowerPerSpentUse : 0;
+		? std::min(std::min(spentUses, 1000) * capturedDoubleCast->crescendoSpellPowerPerSpentUse,
+			capturedDoubleCast->crescendoMaximumSpellPower) : 0;
 }
 
 int CompiledMetamagicRules::cleansingWeaveEffects(DoubleCastPerkSet heroPerks) const

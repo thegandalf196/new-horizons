@@ -11,6 +11,7 @@
 #include "../OriginalDataRequirement.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
+#include "../../lib/spells/NewHorizonsPurify.h"
 #include "HistoricalCrusadeRules.h"
 #include "../../lib/entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include "../../lib/spells/CSpell.h"
@@ -413,7 +414,8 @@ TEST(NewHorizonsMagicV2RulesTest, QuicksandSelectedPlacementIsStrictSavedV3OptIn
 TEST(NewHorizonsMagicV2RulesTest, UnregisteredHeroUsesOrdinaryFactorsWithoutSpecialtyCapture)
 {
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
-	const auto current = originalRules();
+	auto current = originalRules();
+	current["spellDamageBonusesCombine"].String() = "multiply";
 	const auto arrow = SpellID(SpellID::decode(arrowKey));
 	const auto schools = newHorizonsMagic::spellSchoolSkills(current, arrow);
 	ASSERT_EQ(schools.size(), 1u);
@@ -609,19 +611,47 @@ TEST(NewHorizonsMagicV2RulesTest, FullValidationRetainsEntityResolutionAndRequir
 	EXPECT_THROW(newHorizonsMagic::validateRules(rules), std::runtime_error);
 }
 
+/// The Mana costs belong to the data. A rule that repeated them would switch its spell off,
+/// or refuse the game, as soon as someone changed a number there.
+TEST(NewHorizonsMagicV2RulesTest, AnotherManaCostNeverSwitchesASpellOff)
+{
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	auto rules = originalRules();
+	for(const int raise : {0, 1})
+	{
+		for(const auto * key : {"core:sorrow", "core:curse", "new-horizons:shadowGift", "new-horizons:vampirism",
+			"new-horizons:reanimate", "new-horizons:soulReaper", "new-horizons:doom", "new-horizons:purify", "core:resurrection"})
+		{
+			ASSERT_TRUE(rules["spells"].Struct().contains(key)) << key;
+			for(auto & cost : rules["spells"][key]["costs"].Vector())
+				cost.Integer() += raise;
+		}
+		const auto id = [](const char * key) { return SpellID(SpellID::decode(key)); };
+		EXPECT_TRUE(newHorizonsMagic::sorrowRulesEnabled(rules, SpellID::SORROW)) << raise;
+		EXPECT_TRUE(newHorizonsMagic::curseRulesEnabled(rules, SpellID::CURSE)) << raise;
+		EXPECT_TRUE(newHorizonsMagic::shadowGiftEnabled(rules, id("new-horizons:shadowGift"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::vampirismEnabled(rules, id("new-horizons:vampirism"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::reanimateEnabled(rules, id("new-horizons:reanimate"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::soulReaperEnabled(rules, id("new-horizons:soulReaper"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::doomRulesEnabled(rules, id("new-horizons:doom"))) << raise;
+		EXPECT_TRUE(newHorizonsPurify::enabled(rules, id("new-horizons:purify"))) << raise;
+		EXPECT_TRUE(newHorizonsMagic::resurrectionRestorationEnabled(rules, SpellID::RESURRECTION)) << raise;
+	}
+}
+
 TEST(NewHorizonsMagicV2RulesTest, SavedRowAccessUsesWidePrimitiveAndReturnsIndependentValue)
 {
 	auto rules = formulaRules();
 	const auto captured = newHorizonsMagic::spellDirectDamage(rules, arrowKey);
 	ASSERT_TRUE(captured);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 10), 30);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 24, 10), 68);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 96, 10), 212);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 1), 120);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 5), 30);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 24, 5), 68);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 96, 5), 212);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 1), 70);
 	EXPECT_THROW(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 0), std::runtime_error);
 	rules["spells"][arrowKey]["directDamage"]["base"].Integer() = 100;
-	EXPECT_EQ(captured->evaluate(5, 10), 30);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 10), 110);
+	EXPECT_EQ(captured->evaluate(5, 5), 30);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, arrowKey, 5, 5), 110);
 }
 
 TEST(NewHorizonsMagicV2RulesTest, JsonSnapshotRoundTripRetainsFormulaNotLaterSourceValues)
@@ -634,7 +664,7 @@ TEST(NewHorizonsMagicV2RulesTest, JsonSnapshotRoundTripRetainsFormulaNotLaterSou
 	JsonNode restored;
 	wire.iser & restored;
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(restored));
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(restored, arrowKey, 24, 10), 68);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(restored, arrowKey, 24, 5), 68);
 	// JsonNode round-trip only, not actual CGameState/BattleStart entrypoints.
 }
 
@@ -643,7 +673,7 @@ TEST(NewHorizonsMagicV2RulesTest, QuicksandRawStepUsesDisplayedPowerAndAbsentSte
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto current = originalRules();
 	const SpellID spell(SpellID::QUICKSAND);
-	ASSERT_EQ(current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer(), 60);
+	ASSERT_EQ(current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer(), 3);
 	for(const int divisor : {1, 10})
 	{
 		for(const auto [power, expected] : {std::pair{59, 2}, {60, 3}, {119, 3}, {120, 4}, {179, 4}, {180, 5}})
@@ -676,12 +706,12 @@ TEST(NewHorizonsMagicV2RulesTest, QuicksandRawStepRetainsModifiersAndSupportsCap
 	EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, &hero, spell, 48, 10), 2);
 	EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, &hero, spell, 48, 10, 25), 3);
 	EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, &hero, spell, 1000, 10, 100), 5);
-	current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer() = 90;
+	current["spells"][quicksandKey]["rawSpellPowerPerPatch"].Integer() = 4;
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(current));
 	for(const int divisor : {1, 10})
 	{
-		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 89, divisor), 2);
-		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 90, divisor), 3);
+		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 79, divisor), 2);
+		EXPECT_EQ(newHorizonsMagic::quicksandPatchCount(current, nullptr, spell, 80, divisor), 3);
 	}
 }
 
@@ -731,11 +761,11 @@ TEST(NewHorizonsMagicV2RulesTest, HolyWrathCurrentAndCapturedEarlierCoefficients
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	const auto current = originalRules();
 	constexpr auto key = "new-horizons:holyWrath";
-	ASSERT_EQ(current["spells"][key]["directDamage"]["powerCoefficient"].Integer(), 20);
+	ASSERT_EQ(current["spells"][key]["directDamage"]["powerCoefficient"].Integer(), 40);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(current, key, 0, 10), 40);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(current, key, 100, 10), 240);
 	auto captured = current;
-	captured["spells"][key]["directDamage"]["powerCoefficient"].Integer() = 2;
+	captured["spells"][key]["directDamage"]["powerCoefficient"].Integer() = 4;
 	EXPECT_NO_THROW(newHorizonsMagic::validateRules(captured));
 	CMemorySerializer wire;
 	wire.oser & captured;

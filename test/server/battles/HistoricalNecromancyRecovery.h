@@ -1,6 +1,5 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later. See license.txt. */
 #pragma once
-#include "HistoricalLeadershipOrderRules.h"
 #include "HistoricalOrderFixture.h"
 #include "HistoricalNecromancy087Fixture.h"
 #include "HistoricalNecromancyFixture.h"
@@ -14,7 +13,7 @@ enum class Capture { UNVERSIONED, V1, V2 };
 /// Keep the captured Necromancy branch separate from the other 30 skills.
 inline void install(CMap & map, Capture variant)
 {
-	historicalOrderTest::install(map, historicalLeadershipOrderRules());
+	historicalOrderTest::install(map);
 	auto rules = map.getSettings().getValue(EGameSettings::HEROES_NEW_HORIZONS_PERKS);
 	const bool v2 = variant == Capture::V2;
 	auto source = v2 ? JsonNode(JsonPath::builtin("config/newHorizonsPerks"))

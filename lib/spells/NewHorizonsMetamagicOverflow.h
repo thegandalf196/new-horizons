@@ -49,11 +49,17 @@ struct DLL_LINKAGE OverflowState
 	int32_t percent = 0, primaryResistanceBasisPoints = 0;
 	std::optional<OverflowPrimaryDamage> lethal;
 	bool invalid = false, consumed = false, cascade = false;
+	/// Forecasts only: the stack that the second hit of this cast destroys before the spill lands.
+	std::optional<uint32_t> destroyedBySecondHit;
 	void observe(const OverflowPrimaryDamage &);
 };
 DLL_LINKAGE int64_t overflowDamage(int64_t postShieldBeforeCasualties, int64_t healthBefore, int percent);
 DLL_LINKAGE std::optional<uint32_t> nearestOverflowEnemy(uint32_t primary, const BattleHexArray & footprint,
 	std::span<const OverflowCandidate> candidates);
+/// The one unit that this cast is aimed at, by unit or by hex; null for any other aim.
+const battle::Unit * aimedUnit(const spells::Mechanics &, const spells::Target &);
+/// The living enemy of the caster nearest to this one, by the rule of the spill.
+const battle::Unit * nearestOtherEnemy(const spells::Mechanics &, const battle::Unit & primary);
 /// Supported with no returned preview means no overkill/recipient, not unknown.
 /// postKillProjection admits known native post-hit context changes (aura or
 /// Implosion displacement):

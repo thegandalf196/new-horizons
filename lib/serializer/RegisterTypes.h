@@ -384,4 +384,14 @@ void registerTypes(Serializer &s)
 	s.template registerType<HeroLevelGained>(332);
 	s.template registerType<HeroChoiceUpdate>(333);
 	s.template registerType<HeroChoiceReply>(334);
+	s.template registerType<HeroOutfitChanged>(335);
+	s.template registerType<SwitchHeroOutfit>(336);
+	s.template registerType<ChooseLentPerk>(337);
+	s.template registerType<TournamentFightEnded>(338);
+	s.template registerType<SetMerchantReservation>(339);
+	s.template registerType<LobbySetStartingResources>(340);
+	s.template registerType<SetOpeningStance>(341);
+	s.template registerType<ChangeOpeningStance>(342);
+	s.template registerType<HeroChampionClassDialog>(343);
+	s.template registerType<HeroChampionClassChosen>(344);
 }

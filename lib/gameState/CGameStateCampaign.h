@@ -19,11 +19,7 @@ class CampaignState;
 class CGHeroInstance;
 class CGameState;
 class CMap;
-
-namespace vstd
-{
-	class RNG;
-}
+class IGameRandomizer;
 
 struct CampaignHeroReplacement
 {
@@ -50,7 +46,7 @@ class CGameStateCampaign : public Serializeable
 	std::optional<CampaignBonus> currentBonus() const;
 
 	/// Trims hero parameters that should not transfer between scenarios according to travelOptions flags
-	void trimCrossoverHeroesParameters(vstd::RNG & randomGenerator, const CampaignState & campaignState);
+	void trimCrossoverHeroesParameters(IGameRandomizer & gameRandomizer, const CampaignState & campaignState);
 
 	void replaceHeroesPlaceholders();
 	void transferMissingArtifacts(const CampaignTravel & travelOptions);
@@ -66,7 +62,7 @@ public:
 	CGameStateCampaign(CGameState * owner);
 	void setGamestate(CGameState * owner);
 
-	void placeCampaignHeroes(vstd::RNG & randomGenerator);
+	void placeCampaignHeroes(IGameRandomizer & gameRandomizer);
 	void initStartingResources();
 	void initHeroes();
 	void initTowns();

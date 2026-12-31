@@ -147,8 +147,8 @@ protected:
 		attackerSideHero->removeAllSpells();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(regenerationSpell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		const SecondarySkill nature(SecondarySkill::decode(natureMagicSkill));
 		ASSERT_TRUE(nature.hasValue());
 		attackerSideHero->setSecSkillLevel(nature, natureRank, ChangeValueMode::ABSOLUTE);

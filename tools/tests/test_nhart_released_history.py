@@ -42,7 +42,11 @@ LATER_ADDITIONS = {
     'reportedPresentationFixes': (6,), 'elementalTideOrbMotion': (4,), 'resistanceAbilityArtwork': (2,),
     'elementResistanceArtwork': (16,), 'holdingStanceArtwork': (6,), 'priestessBoltArtwork': (1,),
     'plasmaPaletteImport': (3,), 'hazardousBeastsArtwork': (96,), 'heroOrderEffectArtwork': (154,),
-    'heroChoiceMarkerArtwork': (1,),
+    'heroChoiceMarkerArtwork': (1,), 'hortenillaPortraitArtwork': (2,),
+    'reworkedArtifactArtwork': (544,), 'weeklyStructureArtwork': (37,),
+    'cabirBreathingArtwork': (14,), 'gameModeMenuArtwork': (12,), 'stanceOrderIconArtwork': (10,),
+    'championClassArtwork': (76,), 'magiSmallIconCrop': (0,), 'cabirMapDwelling': (1,),
+    'implosionEffectArtwork': (21,),
 }
 
 

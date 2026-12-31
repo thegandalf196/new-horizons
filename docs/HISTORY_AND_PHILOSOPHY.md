@@ -34,6 +34,10 @@ In this series, with the notable exception of Heroes IV, heroes are generals, an
 
 ### Orders
 
+*Written before stances. Charge!, Riposte! and the rule of one Order a round for the whole army belong to earlier
+versions. Today a hero sets a stance for the army, which stays in force, and gives Commands to single stacks; the
+[changelog](NEW_HORIZONS_CHANGELOG.md) has the current rules.*
+
 That’s where Orders come in. In New Horizons, a hero normally has 1 Hero Action each combat round, spent either casting a Spell or issuing an Order. An Order costs no Mana; its cost is the opportunity to use that action for something else.
 
 Charge! rewards troops that advance far enough before making a melee attack. Focus Fire! directs your shooters against a chosen enemy and eases the range and obstacle penalties obstructing their shots. Hold the Line! protects stacks that remain in position, while Riposte! prepares your army to withstand melee attacks and answer them harder, and so on…
@@ -44,9 +48,9 @@ Their specializations make the choice different. Might heroes can develop Warfar
 
 ### Primary skills -> Attributes
 
-I’ve also changed how the attributes themselves work. Hero Attack and Defense are no longer automatically added to creature statistics. Their strength is expressed through Orders and other mechanics that explicitly use them.
+I’ve also changed how the attributes themselves work. For a while Hero Attack and Defense were not added to creature statistics at all, and only Orders used them. That left Might heroes without a simple answer to a strong spellcaster. Now every point adds one to each creature in the army again, and Orders still use the same points on top of that.
 
-Class growth is predictable. A Knight develops Defense most strongly, followed by Attack. A Wizard develops Spell Power and Knowledge equally, with very little natural martial growth. Skills provide room for individual development while the class continues to have a recognizable direction.
+Each level gives one attribute point, and the class sets the chances. A Knight usually gains Defense, then Attack. A Wizard gains Spell Power or Knowledge most of the time, equally often, and rarely Attack or Defense. Skills provide room for individual development while the class continues to have a recognizable direction.
 
 There’s room for heroes who work across the divide, too. Warcasting makes a hero’s Orders stronger on troops that already carry one of that hero’s beneficial spells, so a battle mage has a reason to cast first and command second.
 
@@ -56,7 +60,7 @@ That question matters just as much.
 
 Skills retain the familiar Basic, Advanced, and Expert ranks. Each has ten perk alternatives and permits exactly one selected perk from each tier. At each ordinary level-up, up to four fixed offers let you choose one advancement: a Skill rank or a perk. A perk offer opens that Skill’s complete eligible pool for its next unfilled tier. External teachers grant their normal Skill ranks without an automatic perk.
 
-An offensive commander might take Shock Assault, letting attacks under Charge! ignore part of the enemy’s Defense. Another might choose Spearhead to strengthen Charge! further. Those choices give the same Orders different tactical weight.
+An offensive commander might take Shock Assault, letting attacks under Press the Attack ignore part of the enemy’s Defense. Another might choose Spearhead to strengthen Press the Attack further. Those choices give the same stance different tactical weight.
 
 The perk system also gives some familiar skills a more useful home. Navigation, Pathfinding, and Scouting sit within Logistics. Scholar and Eagle Eye belong to Learning. Artillery, Ballistics, and First Aid come together under War Machines, with perks for the particular kind of military engineering you want to pursue.
 

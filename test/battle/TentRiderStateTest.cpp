@@ -25,11 +25,11 @@ TEST(TentRiderState, ActionFormulasFollowTheHandoff)
 	EXPECT_EQ(hospitallerTreatment(0), 60);
 	EXPECT_EQ(hospitallerTreatment(60), 180);
 	EXPECT_EQ(arcaneWardMana(0), 1);
-	EXPECT_EQ(arcaneWardMana(19), 1);
-	EXPECT_EQ(arcaneWardMana(20), 2);
-	EXPECT_EQ(arcaneWardMana(60), 4);
+	EXPECT_EQ(arcaneWardMana(39), 1);
+	EXPECT_EQ(arcaneWardMana(40), 2);
+	EXPECT_EQ(arcaneWardMana(60), 2);
 	EXPECT_EQ(witchHutTreatment(60), 90);
-	EXPECT_EQ(witchHutSpellPower(60), 60);
+	EXPECT_EQ(witchHutSpellPower(60), 3);
 	EXPECT_EQ(yurtTonicBasisPoints(0), 3500);
 	EXPECT_EQ(yurtTonicBasisPoints(60), 5000);
 	EXPECT_EQ(yurtTonicCap(0), 65);

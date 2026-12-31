@@ -151,6 +151,7 @@ TEST_F(NewHorizonsNaturesWrathTest, PaidCastUpdatePacketRoundTripsExistingHealth
 
 TEST_F(NewHorizonsNaturesWrathTest, WorldrootUsesNineteenDistinctRecipientsAndActualExpertPower)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(true));
 	for(int x = 2; x <= 13; ++x)
 		ASSERT_NE(addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(x, 2), 1000), nullptr);

@@ -1,5 +1,6 @@
 set(Nullkiller2_SRCS
 		AdventureArmyRecruitment.cpp
+		AIGatewayChampionClass.cpp
 		AIGatewayCommandEnhancement.cpp
 		Analyzers/ArmyUpgradeForecast.cpp
 		Analyzers/ArmyAdmissionForecast.cpp
@@ -127,6 +128,7 @@ set(Nullkiller2_SRCS
 		Helpers/LevelUpOfferState.cpp
 		Helpers/ArmyUpgradeSelection.cpp
 		Helpers/ArmyUpgradeExecution.cpp
+		ItemEffectScore.cpp
 )
 
 set(Nullkiller2_HEADERS
@@ -155,6 +157,7 @@ set(Nullkiller2_HEADERS
 		Pathfinding/GraphPaths.h
 		Pathfinding/ObjectGraphCalculator.h
 		AIUtility.h
+		ItemEffectScore.h
 		Helpers/LeadershipEvaluation.h
 		Helpers/RecruitmentRowPlan.h
 		Helpers/TreasureChestChoice.h

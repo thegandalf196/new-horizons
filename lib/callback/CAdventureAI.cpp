@@ -48,7 +48,7 @@ void CAdventureAI::battleStart(const BattleID & battleID, const CCreatureSet * a
 	if(selected && selected->first != battleID)
 		throw std::logic_error("Prepared battle AI selection belongs to another battle");
 	battleAI = AIFactory::createBattleAI(selected ? selected->second : getBattleAIName());
-	battleAI->initBattleInterface(env, cbc);
+	battleAI->initBattleInterface(env, cbc, battlePreferences());
 	battleAI->battleStart(battleID, army1, army2, tile, hero1, hero2, side, replayAllowed);
 }
 
@@ -87,9 +87,9 @@ void CAdventureAI::battleObstaclesChanged(const BattleID & battleID, const Obsta
 	battleAI->battleObstaclesChanged(battleID, obstacle);
 }
 
-void CAdventureAI::battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport)
+void CAdventureAI::battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport, BattleDisplacementCause cause)
 {
-	battleAI->battleStackMoved(battleID, stack, dest, distance, teleport);
+	battleAI->battleStackMoved(battleID, stack, dest, distance, teleport, cause);
 }
 
 void CAdventureAI::battleAttack(const BattleID & battleID, const BattleAttack * ba)

@@ -29,6 +29,7 @@
 #include "../constants/StringConstants.h"
 #include "../entities/artifact/CArtHandler.h"
 #include "../entities/hero/CHeroHandler.h"
+#include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/ResourceTypeHandler.h"
 #include "../filesystem/CBinaryReader.h"
 #include "../filesystem/Filesystem.h"
@@ -43,6 +44,7 @@
 #include "../modding/ModScope.h"
 #include "../networkPacks/Component.h"
 #include "../networkPacks/ArtifactLocation.h"
+#include "../pathfinder/NewHorizonsMovement.h"
 #include "../texts/TextOperations.h"
 #include "../spells/CSpellHandler.h"
 #include "entities/hero/CHeroClass.h"
@@ -1167,6 +1169,9 @@ void CMapLoaderH3M::readBoxHotaContent(CGPandoraBox * object, const int3 & mapPo
 	{
 		int32_t movementMode = reader->readInt32(); // Give, Take, Nullify, Set, Replenish
 		int32_t movementAmount = reader->readInt32();
+		// Maps of this format name their amounts on the original scale, one straight step being 100.
+		if(newHorizonsHeroes::usesRules(LIBRARY->engineSettings()->getValue(EGameSettings::HEROES_NEW_HORIZONS)))
+			movementAmount = newHorizonsMovement::fromOriginalScale(movementAmount);
 		assert(movementMode >= 0 && movementMode <= 4);
 
 		auto & boxReward = object->configuration.info.back();

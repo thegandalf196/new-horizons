@@ -68,21 +68,4 @@ std::vector<int> survivalOfTheFittestRestored(const CGHeroInstance * hero, const
 	}
 	return result;
 }
-int diligentStudentKnowledge(const CGHeroInstance * hero, int gainedLevel)
-{
-	const auto * rules = fortressRules(hero, "core:tiva");
-	if(!rules || !rules->diligentStudent || gainedLevel <= 1) return 0;
-	const auto & row = *rules->diligentStudent;
-	return gainedLevel >= row.increasedFromLevel ? row.increasedKnowledgePerLevel : row.knowledgePerLevel;
-}
-std::array<int, GameConstants::PRIMARY_SKILLS> completeDiligentStudentGrowth(
-	const CGHeroInstance & hero, std::array<int, GameConstants::PRIMARY_SKILLS> gains)
-{
-	const int extra = diligentStudentKnowledge(&hero, static_cast<int>(hero.level) + 1);
-	auto & knowledge = gains.at(PrimarySkill::KNOWLEDGE);
-	if(knowledge > std::numeric_limits<int>::max() - extra)
-		throw std::overflow_error("Diligent Student Knowledge growth overflow");
-	knowledge += extra;
-	return gains;
-}
 }

@@ -75,15 +75,15 @@ protected:
 TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpellPointsOnRemoval)
 {
 	const auto dragon = coreCreature("core:redDragon");
-	const auto centaurAxe = coreArtifact("core:centaurAxe");
+	const auto armorOfWonder = coreArtifact("core:armorOfWonder");
 	const auto titansGladius = coreArtifact("core:titansGladius");
-	const auto thunderHelmet = coreArtifact("core:thunderHelmet");
+	const auto helmOfHeavenlyEnlightenment = coreArtifact("core:helmOfHeavenlyEnlightenment");
 	const auto bootsOfSpeed = coreArtifact("core:bootsOfSpeed");
 	const auto equestriansGloves = coreArtifact("core:equestriansGloves");
 	const auto oceanNecklace = coreArtifact("core:necklaceOfOceanGuidance");
 	const auto seaCaptainsHat = coreArtifact("core:seaCaptainsHat");
 	const auto vialOfDragonBlood = coreArtifact("core:vialOfDragonBlood");
-	for(const auto artifact : {centaurAxe, titansGladius, thunderHelmet, bootsOfSpeed,
+	for(const auto artifact : {armorOfWonder, titansGladius, helmOfHeavenlyEnlightenment, bootsOfSpeed,
 		equestriansGloves, oceanNecklace, seaCaptainsHat, vialOfDragonBlood})
 		ASSERT_NE(firstHeroSlot(artifact), ArtifactPosition::PRE_FIRST);
 
@@ -92,13 +92,13 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 		.playerActive(PlayerColor(0))
 		.playerActive(PlayerColor(1))
 		.hero({5, 5, 0}, HeroTypeID(0), PlayerColor(0)).heroPrimary(10, 20, 10, 10)
-			.heroEquipped({{firstHeroSlot(centaurAxe), centaurAxe}})
+			.heroEquipped({{firstHeroSlot(armorOfWonder), armorOfWonder}})
 		.hero({7, 5, 0}, HeroTypeID(1), PlayerColor(0)).heroPrimary(10, 20, 10, 10)
 			.heroEquipped({{firstHeroSlot(seaCaptainsHat), seaCaptainsHat}})
 		.hero({9, 5, 0}, HeroTypeID(2), PlayerColor(0)).heroPrimary(10, 20, 10, 10)
 			.heroEquipped({{firstHeroSlot(titansGladius), titansGladius}})
 		.hero({11, 5, 0}, HeroTypeID(3), PlayerColor(0)).heroPrimary(10, 20, 10, 10)
-			.heroEquipped({{firstHeroSlot(thunderHelmet), thunderHelmet}})
+			.heroEquipped({{firstHeroSlot(helmOfHeavenlyEnlightenment), helmOfHeavenlyEnlightenment}})
 		.hero({13, 5, 0}, HeroTypeID(4), PlayerColor(0)).heroPrimary(10, 20, 10, 10)
 			.heroEquipped({
 				{firstHeroSlot(bootsOfSpeed), bootsOfSpeed},
@@ -126,8 +126,9 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	ASSERT_NE(vialHero, nullptr);
 	ASSERT_NE(dragonBaseline, nullptr);
 
-	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 60);
-	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0);
+	// The Helm strengthens Light spells and leaves the attributes alone.
+	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
+	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 10);
 
 	GameHandlerTestServer server(gameState(), PlayerColor(0));
 	CGameHandler gameHandler(server, gameState());
@@ -145,25 +146,25 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 		gameHandler.removeArtifact(ArtifactLocation(hero->id, slot));
 	};
 	const int axeAttackWithArtifact = axeHero->getPrimSkillLevel(PrimarySkill::ATTACK);
-	removeEquippedArtifact(axeHero, centaurAxe);
-	EXPECT_EQ(axeAttackWithArtifact - axeHero->getPrimSkillLevel(PrimarySkill::ATTACK), 10);
+	removeEquippedArtifact(axeHero, armorOfWonder);
+	EXPECT_EQ(axeAttackWithArtifact - axeHero->getPrimSkillLevel(PrimarySkill::ATTACK), 1);
 	const int gladiusAttackWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK);
 	const int gladiusDefenseWithArtifact = gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE);
 	removeEquippedArtifact(gladiusHero, titansGladius);
-	EXPECT_EQ(gladiusAttackWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK), 60);
-	EXPECT_EQ(gladiusDefenseWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE), -15);
+	EXPECT_EQ(gladiusAttackWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::ATTACK), 2);
+	EXPECT_EQ(gladiusDefenseWithArtifact - gladiusHero->getPrimSkillLevel(PrimarySkill::DEFENSE), -1);
 
 	const auto manaCapacityWithHelmet = knowledgeHero->manaLimit();
-	ASSERT_EQ(manaCapacityWithHelmet, 60);
+	ASSERT_EQ(manaCapacityWithHelmet, 100);
 	SetMana fillMana(knowledgeHero->id, SetMana::Operation::SET_NORMAL, manaCapacityWithHelmet);
 	gameState()->apply(fillMana);
 	ASSERT_EQ(knowledgeHero->getNormalSpellPoints(), manaCapacityWithHelmet);
 
-	removeEquippedArtifact(knowledgeHero, thunderHelmet);
+	removeEquippedArtifact(knowledgeHero, helmOfHeavenlyEnlightenment);
 	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
 	EXPECT_EQ(knowledgeHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 10);
-	EXPECT_EQ(knowledgeHero->manaLimit(), 10);
-	EXPECT_EQ(knowledgeHero->getNormalSpellPoints(), 10);
+	EXPECT_EQ(knowledgeHero->manaLimit(), 100);
+	EXPECT_EQ(knowledgeHero->getNormalSpellPoints(), 100);
 
 	const auto currentSeaTurnWithHat = baseline->getTurnInfo(0);
 	const auto futureSeaTurnWithHat = baseline->getTurnInfo(1);
@@ -194,8 +195,8 @@ TEST_F(NewHorizonsArtifactScaleTest, EquipmentScalesHeroAttributesAndClampsSpell
 	const auto futureTurnWithoutArtifacts = movementHero->getTurnInfo(1);
 	ASSERT_NE(currentTurnWithoutArtifacts, nullptr);
 	ASSERT_NE(futureTurnWithoutArtifacts, nullptr);
-	EXPECT_EQ(currentLandWithArtifacts - currentTurnWithoutArtifacts->getMovePointsLimitLand(), 90);
-	EXPECT_EQ(futureLandWithArtifacts - futureTurnWithoutArtifacts->getMovePointsLimitLand(), 90);
+	EXPECT_EQ(currentLandWithArtifacts - currentTurnWithoutArtifacts->getMovePointsLimitLand(), 50);
+	EXPECT_EQ(futureLandWithArtifacts - futureTurnWithoutArtifacts->getMovePointsLimitLand(), 50);
 	EXPECT_EQ(currentWaterWithArtifacts - currentTurnWithoutArtifacts->getMovePointsLimitWater(), 100);
 	EXPECT_EQ(futureWaterWithArtifacts - futureTurnWithoutArtifacts->getMovePointsLimitWater(), 100);
 

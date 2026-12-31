@@ -2,8 +2,14 @@
 #include "StdInc.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/CConfigHandler.h"
+#include "../../lib/CPlayerState.h"
+#include "../../lib/gameState/CGameState.h"
+#include "../../lib/gameState/RememberedMap.h"
+#include "../../lib/mapObjects/CGDwelling.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
 #include "../../lib/networkPacks/CaravanPacks.h"
+#include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/network/NetworkContextOperations.h"
 #include "../../lib/serializer/GameConnection.h"
 #include "../../server/CGameHandler.h"
@@ -55,7 +61,9 @@ protected:
 		builder.size(36, false).playerActive(PlayerColor(0))
 			.town({6, 10, 0}, FactionID::CASTLE, PlayerColor(0))
 			.townGarrison({{CreatureID(2), 11}})
-			.town({31, 11, 0}, FactionID::CASTLE, PlayerColor(0)).townGarrison({});
+			.town({31, 11, 0}, FactionID::CASTLE, PlayerColor(0)).townGarrison({})
+			.playerActive(PlayerColor(1)).town({31, 32, 0}, FactionID::CASTLE, PlayerColor(1))
+			.dwelling({15, 11, 0}, MapObjectSubID(0), PlayerColor(0));
 		startWithMap(std::move(builder));
 		revealMap(PlayerColor(0));
 		authority = std::make_unique<CVCMIServer>(0, true);
@@ -174,5 +182,61 @@ TEST_F(CaravanPublicationTest, AcceptedCommandAppliesAndRecordsExactlyOnce)
 	EXPECT_EQ(origin->getStackCount(SlotID(0)), 7);
 	ASSERT_EQ(gameState()->replayLog.getChapters().size(), 1);
 	EXPECT_EQ(gameState()->replayLog.getChapters().front().packs.size(), 1);
+}
+
+TEST_F(CaravanPublicationTest, ARivalDoesNotLearnWhatACaravanTookOutOfSight)
+{
+	const PlayerColor sender(0);
+	const PlayerColor rival(1);
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	revealMap(rival);
+	auto * dwelling = expectAt<CGDwelling>({15, 11, 0});
+	ASSERT_NE(dwelling, nullptr);
+	ASSERT_FALSE(dwelling->creatures.empty());
+	ASSERT_FALSE(dwelling->creatures.front().second.empty());
+	const auto creature = dwelling->creatures.front().second.front();
+	dwelling->creatures.front().first = 9;
+	gameState()->sightWatch.start(*gameState(), SightWatch::Stage::CONCEAL);
+	gameState()->rememberedObjects.start(*gameState());
+	gameState()->actingPlayers = {sender};
+	const auto remembered = [&]
+	{
+		const auto & map = gameState()->rememberedObjects.mapOf(gameState()->players.at(rival).team);
+		return dynamic_cast<const CGDwelling *>(map.getObjInstance(dwelling->id))->creatures.front().first;
+	};
+	ASSERT_EQ(remembered(), 9);
+
+	SetResources treasury;
+	treasury.mode = ChangeValueMode::ABSOLUTE;
+	treasury.player = sender;
+	treasury.res = dwelling->getTotalRecruitmentCost(creature, 4);
+	gameState()->apply(treasury);
+	CaravanCommand command;
+	command.action = caravans::Action::Recruit;
+	command.player = sender;
+	command.destination = expectAt<CGTownInstance>({31, 11, 0})->id;
+	command.expectedNextId = gameState()->nextCaravanId;
+	command.purchases = {{dwelling->id, 0, creature, 4}};
+	bool accepted = false;
+	EXPECT_NO_THROW(onAuthority([&] { accepted = authority->gh->handleCaravanCommand(command); }));
+	ASSERT_TRUE(accepted);
+	EXPECT_EQ(dwelling->creatures.front().first, 5);
+	EXPECT_EQ(remembered(), 9);
+
+	// Players take over the memory of the saved simulation when they load the game.
+	const auto id = dwelling->id;
+	const auto saved = gameState()->saveToMemory();
+	const auto stage = settings["newHorizons"]["sightWatchStage"].Integer();
+	const auto setStage = [](int64_t value)
+	{
+		Settings stored = settings.write["newHorizons"]["sightWatchStage"];
+		stored->Integer() = value;
+	};
+	setStage(static_cast<int64_t>(SightWatch::Stage::CONCEAL));
+	gameState()->loadFromMemory(saved);
+	setStage(stage);
+	const auto stock = [&](const CGObjectInstance * object) { return dynamic_cast<const CGDwelling *>(object)->creatures.front().first; };
+	EXPECT_EQ(stock(gameState()->getObjInstance(id)), 5);
+	EXPECT_EQ(stock(gameState()->rememberedObjects.mapOf(gameState()->players.at(rival).team).getObjInstance(id)), 9);
 }
 }

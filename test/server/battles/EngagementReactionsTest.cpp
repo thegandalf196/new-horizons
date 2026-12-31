@@ -2,7 +2,6 @@
 #include "StdInc.h"
 
 #include "EngagementForecastFixture.h"
-#include "HistoricalOrderFixture.h"
 
 #include "../../../lib/battle/BattleInfo.h"
 #include "../../../lib/battle/ConsecratedArms.h"
@@ -18,17 +17,11 @@
 class EngagementReactionsTest : public engagementTest::EngagementForecastFixture
 {
 protected:
-	/// The battle uses the original eight Orders, which still have Protect, instead of the current ones.
-	bool historicalOrders = false;
-
 	void mapLoaded(CMap * loaded) override
 	{
 		EngagementForecastFixture::mapLoaded(loaded);
-		const JsonNode file(JsonPath::builtin(historicalOrders ? "config/newHorizonsCombatV3" : "config/newHorizonsCombat"));
-		if(historicalOrders)
-			historicalOrderTest::install(*loaded, file["combat"]["heroCommands"]);
-		else
-			loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
+		const JsonNode file(JsonPath::builtin("config/newHorizonsCombat"));
+		loaded->overrideGameSetting(EGameSettings::COMBAT_HERO_COMMANDS, file["combat"]["heroCommands"]);
 	}
 
 	static bool has(const battle::engagement::Engagement & description, battle::engagement::Preempt kind)
@@ -41,18 +34,91 @@ protected:
 		spend(stack, [](battle::CUnitState & state) { state.defending = true; });
 	}
 
-	/// The defender's side Order, issued this round.
-	void order(HeroCommand command, uint32_t primary = HeroOrderState::INVALID_UNIT_ID,
-		uint32_t secondary = HeroOrderState::INVALID_UNIT_ID)
+	/// The defender's side Order for `target`, given this round.
+	void order(HeroCommand command, const CStack * target)
 	{
 		HeroOrderState state;
 		state.command = command;
 		state.issuedRound = battle()->getRound();
-		state.primaryTargetUnitId = primary;
-		state.secondaryTargetUnitId = secondary;
+		state.primaryTargetUnitId = target->unitId();
 		battle()->setHeroOrderState(BattleSide::DEFENDER, state);
 	}
+
+	/// Attacks met first by Stand Ready or by a Pre-emptive Strike that petrifies the attacker half the
+	/// time. `judge` receives each attack that `petrified` describes: the attacker lost its blow or made it.
+	void meetPetrifyingStrikes(bool petrified, const std::function<void(const CStack *, const CStack *)> & judge)
+	{
+		int judged = 0;
+		const auto petrifying = [](CStack *, CStack * defender)
+		{
+			grant(defender, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::STONE_GAZE)));
+		};
+		afterAttack = [&](const CStack * attacker, const CStack * defender)
+		{
+			ASSERT_TRUE(attacker->alive() && defender->alive());
+			ASSERT_FALSE(server.attacks.empty());
+			ASSERT_EQ(server.attacks.front().stackAttacking, defender->unitId()) << "the defender strikes first";
+			// An attacker petrified after two strikes was petrified by the answer: it had struck by then.
+			if((attacker->isFrozen() && strikesOf(defender) == 1) != petrified)
+				return;
+			judge(attacker, defender);
+			++judged;
+		};
+		for(int seedValue = 1; seedValue <= 20; ++seedValue)
+		{
+			SCOPED_TRACE(testing::Message() << "Stand Ready, seed " << seedValue);
+			ASSERT_NO_FATAL_FAILURE(checkMove("core:swordsman", 20, 20, seedValue, [&](CStack * attacker, CStack * defender)
+			{
+				order(HeroCommand::STAND_READY, defender);
+				petrifying(attacker, defender);
+			}));
+		}
+		EXPECT_GT(std::exchange(judged, 0), 0) << "Stand Ready";
+		battle()->setHeroOrderStates(BattleSide::DEFENDER, {});
+		verifyPair("core:swordsman", "core:swordsman", {{20, 20}}, [&](CStack * attacker, CStack * defender)
+		{
+			defending(defender);
+			petrifying(attacker, defender);
+		});
+		EXPECT_GT(judged, 0) << "Pre-emptive Strike";
+		afterAttack = {};
+	}
+
+	int64_t strikesOf(const CStack * stack) const
+	{
+		return std::ranges::count_if(server.attacks, [stack](const BattleAttack & made) { return made.stackAttacking == stack->unitId(); });
+	}
+
+	void startWithPreemptiveStrike()
+	{
+		startGame();
+		ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
+		startBattle();
+		beginCombat();
+	}
 };
+
+TEST_F(EngagementReactionsTest, AnAttackerPetrifiedBeforeItsBlowStrikesNotAndIsNotAnswered)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithPreemptiveStrike());
+	meetPetrifyingStrikes(true, [this](const CStack * attacker, const CStack * defender)
+	{
+		EXPECT_EQ(strikesOf(attacker), 0) << "a petrified attacker struck";
+		EXPECT_EQ(defender->counterAttacks.available(), 1) << "no blow came, so no retaliation is spent";
+		EXPECT_NE(battle()->battleActiveUnit(), attacker) << "the attacker's action is spent";
+	});
+}
+
+TEST_F(EngagementReactionsTest, AnAttackerThatCanStillActStrikesAndIsAnswered)
+{
+	ASSERT_NO_FATAL_FAILURE(startWithPreemptiveStrike());
+	meetPetrifyingStrikes(false, [this](const CStack * attacker, const CStack * defender)
+	{
+		EXPECT_EQ(strikesOf(attacker), 1);
+		EXPECT_EQ(strikesOf(defender), 2) << "the strike before the blow and the answer to it";
+		EXPECT_EQ(defender->counterAttacks.available(), 0);
+	});
+}
 
 TEST_F(EngagementReactionsTest, BattlecraftStrikesBeforeTheBlowItAnswers)
 {
@@ -149,7 +215,7 @@ TEST_F(EngagementReactionsTest, FearlessAdvanceMayPreventTheAnswer)
 	EXPECT_GT(unanswered, 0) << "Fearless Advance denied some answer";
 }
 
-TEST_F(EngagementReactionsTest, BraceStrikesTheChargingAttackerFirst)
+TEST_F(EngagementReactionsTest, StandReadyStrikesTheAttackerFirst)
 {
 	startGame();
 	startBattle();
@@ -157,11 +223,11 @@ TEST_F(EngagementReactionsTest, BraceStrikesTheChargingAttackerFirst)
 	for(int seedValue = 1; seedValue <= 8; ++seedValue)
 	{
 		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
-		order(HeroCommand::BRACE);
 		auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:swordsman"), BattleHex(3, 5), 20);
 		auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(10, 5), 20);
 		ASSERT_TRUE(attacker && defender);
 		calm(attacker, defender);
+		order(HeroCommand::STAND_READY, defender);
 		const BattleHex from(9, 5);
 		const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
 		ASSERT_GE(distance, 3);
@@ -174,61 +240,6 @@ TEST_F(EngagementReactionsTest, BraceStrikesTheChargingAttackerFirst)
 				BattleAction::makeMeleeAttack(attacker, defender->getPosition(), from));
 		}));
 	}
-}
-
-TEST_F(EngagementReactionsTest, ProtectSendsTheFirstBlowToTheProtector)
-{
-	historicalOrders = true;
-	startGame();
-	startBattle();
-	beginCombat();
-	for(int seedValue = 1; seedValue <= 8; ++seedValue)
-	{
-		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
-		auto [attacker, ward] = deploy(Striker::DOUBLE, Target::PLAIN, 20, 20);
-		auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 20);
-		ASSERT_TRUE(protector);
-		calm(protector, ward);
-		order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
-		const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *ward, {attacker->getPosition()});
-		ASSERT_TRUE(description.supported()) << description.unsupported;
-		ASSERT_FALSE(description.blows.empty());
-		EXPECT_EQ(description.blows.front().victim, protector->unitId());
-		EXPECT_EQ(description.blows.front().ward, ward->unitId());
-		alsoStruck = {protector->unitId()};
-		ASSERT_NO_FATAL_FAILURE(verify(description, attacker, ward, seedValue,
-			[&] { return attack(attacker, ward->getPosition()); }, {protector}));
-		alsoStruck.clear();
-		BattleUnitsChanged pack;
-		pack.battleID = BattleID(0);
-		pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
-		gameHandler->sendAndApply(pack);
-	}
-}
-
-TEST_F(EngagementReactionsTest, AProtectorAnswersALongReachAttackerBesideItsWard)
-{
-	historicalOrders = true;
-	startGame();
-	startBattle();
-	beginCombat();
-	// Long Reach is judged against the ward the attacker stands beside, so the attack is an
-	// ordinary one and the protector who takes the blow answers it, written from the rules.
-	auto [attacker, ward] = deploy(Striker::SINGLE, Target::PLAIN, 100, 300);
-	grant(attacker, BonusType::LONG_REACH);
-	auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 200);
-	ASSERT_TRUE(protector);
-	calm(protector, ward);
-	order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
-	server.attacks.clear();
-	ASSERT_TRUE(attack(attacker, ward->getPosition()));
-	std::vector<std::tuple<uint32_t, uint32_t, bool>> struck;
-	for(const auto & made : server.attacks)
-		for(const auto & hit : made.bsa)
-			struck.emplace_back(made.stackAttacking, hit.stackAttacked, made.counter());
-	const std::vector<std::tuple<uint32_t, uint32_t, bool>> expected{
-		{attacker->unitId(), protector->unitId(), false}, {protector->unitId(), attacker->unitId(), true}};
-	EXPECT_EQ(struck, expected);
 }
 
 TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
@@ -269,73 +280,20 @@ TEST_F(EngagementReactionsTest, AfterHitBindDiseaseAndDispelAreFollowed)
 	EXPECT_GT(afterHitLandings, 0) << "Dispel landed";
 }
 
-TEST_F(EngagementReactionsTest, AWardWhoseProtectorDiedMeetsItsOwnPreemptiveStrike)
+TEST_F(EngagementReactionsTest, FrailtyAfterAHitSoftensTheNextBlow)
 {
-	historicalOrders = true;
-	startGame();
-	// Battlecraft's Pre-emptive Strike comes once a round per defending stack: the protector's,
-	// then the ward's own.
-	ASSERT_NO_FATAL_FAILURE(train(defenderSideHero, "battlecraft", {"entrench", "preEmptiveStrike"}));
-	startBattle();
-	beginCombat();
-	for(int seedValue = 1; seedValue <= 8; ++seedValue)
-	{
-		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
-		auto [attacker, ward] = deploy(Striker::DOUBLE, Target::PLAIN, 30, 20);
-		auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 1);
-		ASSERT_TRUE(protector);
-		calm(protector, ward);
-		defending(protector);
-		defending(ward);
-		order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
-		const auto description = battle::engagement::meleeEngagement(*battle(), *attacker, *ward, {attacker->getPosition()});
-		ASSERT_TRUE(description.supported()) << description.unsupported;
-		// The lone protector dies to the first blow: the second goes to the ward, which strikes first.
-		const auto low = battle::engagement::walk(*battle(), description, *attacker, *ward, battle::engagement::Roll::LOW);
-		EXPECT_TRUE(std::ranges::any_of(low.blows, [&](const auto & made)
-		{
-			return made.blow.role == battle::engagement::BlowRole::PREEMPTIVE && made.blow.actor == ward->unitId();
-		})) << "the ward's own pre-emptive strike";
-		alsoStruck = {protector->unitId()};
-		ASSERT_NO_FATAL_FAILURE(verify(description, attacker, ward, seedValue,
-			[&] { return attack(attacker, ward->getPosition()); }, {protector}));
-		alsoStruck.clear();
-		BattleUnitsChanged pack;
-		pack.battleID = BattleID(0);
-		if(battle()->battleGetUnitByID(protector->unitId()))
-			pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
-		gameHandler->sendAndApply(pack);
-	}
-}
-
-TEST_F(EngagementReactionsTest, ABreathThroughAProtectorReachesTheWard)
-{
-	historicalOrders = true;
 	startGame();
 	startBattle();
 	beginCombat();
-	for(int seedValue = 1; seedValue <= 8; ++seedValue)
-	{
-		SCOPED_TRACE(testing::Message() << "seed " << seedValue);
-		auto * dragon = addStack(BattleSide::ATTACKER, creatureByName("core:redDragon"), BattleHex(5, 5), 4);
-		auto * ward = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 20);
-		auto * protector = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(7, 5), 20);
-		ASSERT_TRUE(dragon && ward && protector);
-		calm(dragon, ward);
-		calm(protector, ward);
-		order(HeroCommand::PROTECT, protector->unitId(), ward->unitId());
-		const auto description = battle::engagement::meleeEngagement(*battle(), *dragon, *ward, {dragon->getPosition()});
-		ASSERT_TRUE(description.supported()) << description.unsupported;
-		ASSERT_FALSE(description.blows.empty());
-		EXPECT_EQ(description.blows.front().victim, protector->unitId());
-		alsoStruck = {protector->unitId()};
-		ASSERT_NO_FATAL_FAILURE(verify(description, dragon, ward, seedValue,
-			[&] { return attack(dragon, ward->getPosition()); }, {protector}));
-		alsoStruck.clear();
-		BattleUnitsChanged pack;
-		pack.battleID = BattleID(0);
-		if(battle()->battleGetUnitByID(protector->unitId()))
-			pack.changedStacks.emplace_back(protector->unitId(), UnitChanges::EOperation::REMOVE);
-		gameHandler->sendAndApply(pack);
-	}
+	const auto twice = [this](CStack * attacker, CStack *) { grant(attacker, BonusType::ADDITIONAL_ATTACK); };
+	auto * flies = addStack(BattleSide::ATTACKER, creatureByName("core:fireDragonFly"), BattleHex(5, 5), 20);
+	auto * angels = addStack(BattleSide::DEFENDER, creatureByName("core:archangel"), BattleHex(6, 5), 20);
+	ASSERT_TRUE(flies && angels);
+	calm(flies, angels);
+	const auto description = battle::engagement::meleeEngagement(*battle(), *flies, *angels, {flies->getPosition()});
+	ASSERT_TRUE(description.supported()) << description.unsupported;
+	const SpellID frailty(SpellID::decode("new-horizons:frailty"));
+	EXPECT_TRUE(std::ranges::any_of(description.afterHit[0], [frailty](const auto & spell) { return spell.spell == frailty; }));
+	remove(flies, angels);
+	verifyPair("core:fireDragonFly", "core:archangel", {{200, 20}, {400, 30}}, twice, 10);
 }

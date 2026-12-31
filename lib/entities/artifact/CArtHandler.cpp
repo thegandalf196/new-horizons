@@ -379,6 +379,9 @@ void CArtHandler::loadSlots(CArtifact * art, const JsonNode & node) const
 		}
 		std::sort(art->possibleSlots.at(ArtBearer::HERO).begin(), art->possibleSlots.at(ArtBearer::HERO).end());
 	}
+	for(const JsonNode & slot : node["alsoOccupies"].Vector())
+		if(const ArtifactPosition position(ArtifactPosition::decode(slot.String())); position != ArtifactPosition::PRE_FIRST)
+			art->alsoOccupied.push_back(position);
 }
 
 EArtifactClass CArtHandler::stringToClass(const std::string & className)
@@ -456,7 +459,10 @@ void CArtHandler::loadComponents(CArtifact * art, const JsonNode & node)
 				// when this code is called both combinational art as well as component are loaded
 				// so it is safe to access any of them
 				art->constituents.push_back(ArtifactID(id).toArtifact());
-				objects[id]->partOf.insert(art);
+				auto & partOf = objects[id]->partOf;
+				const auto place = std::ranges::lower_bound(partOf, art->getId(), {}, [](const CArtifact * combined){ return combined->getId(); });
+				if(place == partOf.end() || *place != art)
+					partOf.insert(place, art);
 			});
 		}
 	}

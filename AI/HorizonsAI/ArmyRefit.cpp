@@ -5,6 +5,7 @@
 #include <map>
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/gameState/UpgradeInfo.h"
 #include "../../lib/entities/hero/NewHorizonsLeadership.h"
@@ -65,6 +66,8 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 		return plan;
 	const bool capped = hard::active(hero);
 	auto army = hard::slotsOf(hero);
+	// What a slot holds over the hero's limit adds nothing in battle. A slot is looked at once, so these stay right.
+	const auto fighting = newHorizonsHeroes::fightingTroops(hero);
 	auto supplies = suppliesOf(town);
 	auto budget = cb.getResourceAmount();
 	budget[GameResID::GOLD] = std::max(0, budget[GameResID::GOLD] - reserve);
@@ -90,7 +93,7 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 			if(settled.contains(slot))
 				continue;
 			const auto stack = std::ranges::find(army, slot, &newHorizonsHeroes::RecruitmentSlot::slot);
-			const double strength = stack == army.end() ? 0 : strengthOf(stack->creature, stack->count);
+			const double strength = stack == army.end() ? 0 : strengthOf(stack->creature, fighting.contains(slot) ? fighting.at(slot) : 0);
 			if(strength < present)
 			{
 				present = strength;
@@ -122,7 +125,7 @@ std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const
 			const double strength = strengthOf(supply.creature, count);
 			if(strength > worthwhile * present && strength - present > best.gain)
 			{
-				best = {target, present > 0, supply.creature, static_cast<int>(count), supply.garrison, supply.row, strength - present};
+				best = {target, others.size() < army.size(), supply.creature, static_cast<int>(count), supply.garrison, supply.row, strength - present};
 				source = &supply;
 			}
 		}

@@ -13,6 +13,7 @@
 #include "../../HeroLevelUpTestReplies.h"
 
 #include <gtest/gtest.h>
+#include <numeric>
 
 #include "../battles/FullGameSnapshotTypes.h"
 #include "../../../lib/GameConstants.h"
@@ -85,7 +86,8 @@ struct ExpectedOffer
 ExpectedOffer prepareExpectedOffer(GameRandomizer & randomizer, const CGHeroInstance * hero)
 {
 	ExpectedOffer result;
-	randomizer.withHeroOfferSeed(hero, randomizer.drawHeroOfferSeed(hero),
+	const auto level = static_cast<int32_t>(hero->level) + 1;
+	randomizer.withHeroOfferSeed(hero, randomizer.heroLevelSeed(heroLevelDraws::Kind::SKILL_OFFER, hero, level),
 		[&]() { result.skills = randomizer.rollSecondarySkills(hero); });
 	const auto & perkState = hero->getPerkState();
 	if(!newHorizonsHeroes::usesPerkRules(perkState.getRules()))
@@ -981,7 +983,7 @@ TEST_F(NewHorizonsQuickStudyTest, CurrentLearningRewardsUseEnemyTotalExperienceA
 				choice.perkId = "new-horizons:learning.seasonedAdventurer";
 	});
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::LIBRARY_OF_ENLIGHTENMENT, 4), 5);
-	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::GARDEN_OF_REVELATION, 1), 1);
+	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::GARDEN_OF_REVELATION, 1), 2);
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::SCHOOL_OF_WAR, -4), -4);
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, Obj::SWAN_POND, 4), 4);
 	EXPECT_EQ(newHorizonsLearning::trainingPrimaryReward(hero, std::nullopt, 4), 4);
@@ -995,17 +997,12 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyDefersUntilCurrentChoiceThenGrantsExact
 	enableOptionalPolicy();
 	auto growthRules = hero->getPrimaryGrowthRules();
 	growthRules["extraGrowth"].Vector().clear();
-	// Preserve the original +1/+1 Sage capture for the exact growth check.
-	ASSERT_EQ(growthRules["revisedSpecialties"].Struct().erase("sageOfTheAges"), 1u);
 	hero->replaceCapturedPrimaryGrowthRules(growthRules);
 	setLearningRank(MasteryLevel::EXPERT);
 	const auto query = openOptionalOffer(6);
 	ASSERT_NE(query, nullptr);
 	hero->setExperience(LIBRARY->heroh->reqExp(6) + 123, ChangeValueMode::ABSOLUTE);
 	const auto before = hero->getPrimaryGrowthView()->base;
-	const auto growth = hero->getPrimaryGrowthView()->profile.growth;
-	ASSERT_TRUE(newHorizonsHeroes::hasSageOfTheAges(hero));
-	ASSERT_EQ(newHorizonsHeroes::sageGrowth(*hero), (std::array<int, 4>{0, 0, 1, 1}));
 	ASSERT_TRUE(acquireProdigyFromCurrentOffer());
 	EXPECT_EQ(hero->level, 9); // All three levels are gained; their choices wait in order.
 	EXPECT_EQ(hero->getChoices().count(), 3u);
@@ -1013,8 +1010,9 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyDefersUntilCurrentChoiceThenGrantsExact
 	EXPECT_EQ(hero->level, 9);
 	EXPECT_EQ(hero->exp, LIBRARY->heroh->reqExp(9) + 123);
 	EXPECT_TRUE(gameHandler->pendingProdigyLevels.empty());
-	for(size_t i = 0; i < before.size(); ++i)
-		EXPECT_EQ(hero->getPrimaryGrowthView()->base[i] - before[i], 3 * (growth[i] + (i >= 2 ? 1 : 0)));
+	const auto after = hero->getPrimaryGrowthView()->base;
+	EXPECT_EQ(std::accumulate(after.begin(), after.end(), 0) - std::accumulate(before.begin(), before.end(), 0), 3)
+		<< "one point for each level";
 	const auto experience = hero->exp;
 	gameHandler->expGiven(hero);
 	EXPECT_EQ(hero->level, 9);
@@ -1055,7 +1053,7 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyDrainsAlreadyEarnedNaturalLevelsBeforeT
 	EXPECT_TRUE(gameHandler->pendingProdigyLevels.empty());
 }
 
-TEST_F(NewHorizonsQuickStudyTest, ProdigyHonorsMapCapAndThaneReceivesEveryNormalSpecialtyGrowthEvent)
+TEST_F(NewHorizonsQuickStudyTest, ProdigyHonorsMapCap)
 {
 	startGame();
 	hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:thane")));
@@ -1065,14 +1063,9 @@ TEST_F(NewHorizonsQuickStudyTest, ProdigyHonorsMapCapAndThaneReceivesEveryNormal
 	const auto query = openOptionalOffer(6);
 	ASSERT_NE(query, nullptr);
 	gameState()->getMap().levelLimit = 8;
-	ASSERT_EQ(newHorizonsHeroes::sageGrowth(*hero), (std::array<int, 4>{0, 0, 2, 2}));
-	const auto power = hero->getBasePrimarySkillValue(PrimarySkill::SPELL_POWER);
-	const auto knowledge = hero->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE);
 	ASSERT_TRUE(acquireProdigyFromCurrentOffer());
 	EXPECT_EQ(finishNormalChoices(), 2);
 	EXPECT_EQ(hero->level, 8);
-	EXPECT_GE(hero->getBasePrimarySkillValue(PrimarySkill::SPELL_POWER) - power, 2);
-	EXPECT_GE(hero->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE) - knowledge, 2);
 	EXPECT_TRUE(gameHandler->pendingProdigyLevels.empty());
 }
 

@@ -16,6 +16,4 @@ DLL_LINKAGE UnitInfo decodeUnitAddition(uint32_t id, const JsonNode & data, cons
 	const UnitCreatureResolver & resolver);
 DLL_LINKAGE void validateUnitAdditionCapacity(const UnitInfo & info, int32_t effectiveMaxHP);
 DLL_LINKAGE void validateRebirthAdditionSide(const UnitInfo & info);
-DLL_LINKAGE bool unitAdditionNeedsVengeance(const Unit & unit, const HeroOrderState * orderState,
-	int32_t round, const CGHeroInstance * hero);
 }

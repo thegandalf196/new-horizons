@@ -18,6 +18,7 @@ public:
 	const scripting::Pool & getScriptContextPool() const override { throw std::logic_error("Owned battle query is outside its captured scope: getScriptContextPool"); }
 	int32_t getActiveStackID() const override { throw std::logic_error("Owned battle query is outside its captured scope: getActiveStackID"); }
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { throw std::logic_error("Owned battle query is outside its captured scope: getSeizeInitiativeState"); }
+	bool isTournamentFight() const override { throw std::logic_error("Owned battle query is outside its captured scope: isTournamentFight"); }
 	TStacks getStacksIf(const TStackFilter & predicate) const override { throw std::logic_error("Owned battle query is outside its captured scope: getStacksIf"); }
 	battle::Units getUnitsIf(const battle::UnitFilter & predicate) const override { throw std::logic_error("Owned battle query is outside its captured scope: getUnitsIf"); }
 	BattleField getBattlefieldType() const override { throw std::logic_error("Owned battle query is outside its captured scope: getBattlefieldType"); }
@@ -46,6 +47,8 @@ public:
 	const BattleDeploymentState & getDeploymentState() const override { throw std::logic_error("Owned battle query is outside its captured scope: getDeploymentState"); }
 	const RelentlessAssaultState & getRelentlessAssaultState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getRelentlessAssaultState"); }
 	HeroCommand getActiveDoctrine(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getActiveDoctrine"); }
+	HeroCommand getStance(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getStance"); }
+	bool changedPlaceThisRound(uint32_t unitId) const override { throw std::logic_error("Owned battle query is outside its captured scope: changedPlaceThisRound"); }
 	HeroCommand getActiveOrder(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getActiveOrder"); }
 	std::vector<HeroOrderState> getHeroOrderStates(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getHeroOrderStates"); }
 	std::optional<HeroOrderState> getHeroOrderState(BattleSide side) const override { throw std::logic_error("Owned battle query is outside its captured scope: getHeroOrderState"); }

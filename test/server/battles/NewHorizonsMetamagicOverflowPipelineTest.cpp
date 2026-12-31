@@ -145,15 +145,14 @@ TEST_F(MetamagicOverflowPipeline, ValidatedAuthoredArrowConsumesExactlyOneHeroAc
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(3));
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:astral")));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 3, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 100);
 	ASSERT_TRUE(attackerSideHero->getPerkState().getSelected().empty());
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 	const auto spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
 	spells::BattleCast event(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	event.setOvercharge(0); // Ordinary authored producer; no setEffectValue override.
 	const spells::Target aim{spells::Destination(primary)};
 	const auto mechanics = event.mechanicsForTarget(aim);
 	const auto preview = previewOverflow(*mechanics, aim);
@@ -177,7 +176,7 @@ TEST_F(MetamagicOverflowPipeline, ValidatedAuthoredArrowConsumesExactlyOneHeroAc
 	RecordProperty("predicted_overflow_defended_hp_loss", std::to_string(preview->damageIfLands));
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL; action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId(); action.spellOvercharge = 0; action.aimToUnit(primary);
+	action.spell = spell->getId(); action.aimToUnit(primary);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(battle()->getBattleID(), PlayerColor(0), action));
 	EXPECT_FALSE(primary->alive());
 	EXPECT_EQ(health - secondary->getAvailableHealth(), preview->damageIfLands);
@@ -430,15 +429,15 @@ class MetamagicShippedNeutralOverflow : public MetamagicOverflowPipeline,
 	public testing::WithParamInterface<std::pair<SpellID, int>>
 {
 protected:
-	void prepareShipped(int rawPower = 5)
+	void prepareShipped(int rawPower = 20)
 	{
 		currentPolicy = GetParam().second == 6;
 		startGame();
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:theodorus")));
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:metamagic")),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(GetParam().first);
 		setTestSpellPointTotal(attackerSideHero, 100);
@@ -473,8 +472,8 @@ protected:
 	}
 	void exercisePlayerAction(bool unitAim)
 	{
-		ASSERT_NO_FATAL_FAILURE(prepareShipped(45));
-		ASSERT_EQ(attackerSideHero->getRawBasePrimarySkillValue(PrimarySkill::SPELL_POWER), 45);
+		ASSERT_NO_FATAL_FAILURE(prepareShipped(40));
+		ASSERT_EQ(attackerSideHero->getRawBasePrimarySkillValue(PrimarySkill::SPELL_POWER), 2);
 		ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 		ASSERT_GE(battle()->getRound(), 0);
 		const auto spell = GetParam().first;

@@ -130,8 +130,10 @@ by the parser; runtime metadata with a different scalar type fails closed.
 `ELEMENTAL_SPELL_DAMAGE` grants a percentage bonus to final magical damage for
 an explicitly tagged spell element. Subtypes `spellElementAir`, `spellElementFire`,
 `spellElementWater`, and `spellElementEarth` are independent of Magic Schools.
-The New Horizons Orbs use value 25. Untagged spells and physical damage do not
-qualify; no School affinity supplies a fallback element. Equipment removal uses
+The New Horizons Orbs use value 25. A row of a hero without a subtype counts for
+every damaging spell of that hero, also for spells without an element, and adds to
+the row of the element. Otherwise untagged spells do not qualify, and physical
+damage never does; no School affinity supplies a fallback element. Equipment removal uses
 ordinary bonus-tree cache invalidation, without a scan or new usage state.
 
 `ELEMENTAL_SPELL_DAMAGE_RECEIVED` is the separate recipient-side modifier, using
@@ -242,6 +244,7 @@ Each bonus originates from some node in the bonus system, and may have propagato
 2. Bonuses without limiters are inherited by all descendants in the black DAG. If limiters are present, they can restrict inheritance to certain nodes.
 
 Inheritance is the default means of sharing bonuses. A typical example is an artefact granting a bonus to attack/defense stat, which is inherited by the hero wearing it, and then by creatures in the hero's army.
+A hero's Attack and Defense reach its creatures this way, point for point, in the original rules and in New Horizons: the creature window, the battle and the AI read the same inherited bonuses. A rule that adds Attack or Defense to a hero outside the bonus graph must export the same points for its creatures (`primaryByLevelArmyBonuses`), and an effect meant for the hero's own rules only needs a limiter.
 A common limiter is by creature - e.g. the hero Eric has a specialty that grants bonuses to attack, defense and speed, but only to griffins.
 Propagation is used when bonuses need to be shared in a different direction than the black DAG for inheritance. E.g. Magi and Archmagi on the battlefield reduce the cost of spells for the controlling hero.
 
@@ -330,6 +333,13 @@ new application owner.
 If multiple limiters are specified for a bonus, a child inherits the bonus only if all limiters say that it should.
 
 So e.g. a list of multiple creature type limiters (with different creatures) would ensure that no creature inherits the bonus. In such a case, the solution is to use one bonus per creature.
+
+## Speed and Initiative
+
+`STACKS_SPEED` is movement and `STACKS_INITIATIVE*` is turn order. The creature
+loader gives every creature one `STACKS_INITIATIVE_BASE`: its `initiative` field,
+or a copy of its `speed` field. No code derives one statistic from the other.
+An effect that should change both needs a bonus for each.
 
 ## Propagators
 

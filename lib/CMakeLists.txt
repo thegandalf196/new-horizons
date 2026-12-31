@@ -4,7 +4,8 @@ set(lib_SRCS
 	filesystem/AdapterLoaders.cpp
 	filesystem/CArchiveLoader.cpp
 	filesystem/CNhArtLoader.cpp
-	filesystem/NhArtCache.cpp
+	filesystem/NhArtObsoleteCache.cpp
+	filesystem/NhArtPack.cpp
 	filesystem/NhArtSha256.cpp
 	filesystem/CBinaryReader.cpp
 	filesystem/CCompressedStream.cpp
@@ -61,9 +62,11 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsMetamagicEnchantments.cpp
 	spells/NewHorizonsMetamagicAmmunition.cpp
 	spells/BattleSpellReceptivity.cpp
+	spells/SpellDamageBonuses.cpp
 	spells/SpellDamageContext.cpp
 	spells/SpellCreatureAbility.cpp
 	spells/NewHorizonsMetamagicOverflow.cpp
+	spells/SecondarySpellHits.cpp
 	combatScripts/NativePreparedBonuses.cpp
 	bonuses/OwnedFrozenScoringSource.cpp
 	bonuses/FrozenScoringBonuses.cpp
@@ -105,7 +108,6 @@ set(lib_MAIN_SRCS
 	battle/CommandArmyBonuses.cpp
 	battle/UnitCombatStats.cpp
 	battle/StackUnitEnvironment.cpp
-	battle/OrderFormation.cpp
 	battle/LeadershipQueries.cpp
 	entities/creature/NewHorizonsAssimilation.cpp
 	entities/creature/CreatureAttackSkill.cpp
@@ -155,6 +157,7 @@ set(lib_MAIN_SRCS
 	spells/effects/native/NativeRelocation.cpp
 	spells/effects/native/NativePhantomArmy.cpp
 	spells/effects/native/NativeSummon.cpp
+	spells/effects/native/SummonedHealth.cpp
 	spells/effects/native/NativeTimedSummons.cpp
 	spells/effects/native/NativeDemonSummon.cpp
 	spells/effects/native/NativeDevour.cpp
@@ -231,8 +234,9 @@ set(lib_MAIN_SRCS
 	battle/HeroCommand.cpp
 	battle/DemonicGateArrival.cpp
 	battle/HeroCommandPreparation.cpp
-	battle/HeroCommandRevision.cpp
-	battle/HeroCommandVanguardEffects.cpp
+	battle/HeroCommandRules.cpp
+	battle/HeroStance.cpp
+	battle/OpeningStance.cpp
 	battle/HeroCommandState.cpp
 	battle/HeroCommandCompanions.cpp
 	battle/HeroCommandBattleValidation.cpp
@@ -285,7 +289,6 @@ set(lib_MAIN_SRCS
 	battle/PassiveDivineMandateOrders.cpp
 	battle/PassiveDivineMandatePolicy.cpp
 	battle/PassiveDivineMandateSpellPool.cpp
-	battle/PassiveDivineMandateVanguard.cpp
 	spells/AutomaticHeroCast.cpp
 	spells/NewHorizonsHandOfFateTargeting.cpp
 	spells/NewHorizonsMetamagicEffects.cpp
@@ -462,6 +465,7 @@ set(lib_MAIN_SRCS
 	battle/BattleProxy.cpp
 	battle/BattleStateInfoForRetreat.cpp
 	battle/CBattleInfoCallback.cpp
+	battle/CreatureWishes.cpp
 	battle/BattleMeleeApproachQueries.cpp
 	battle/BattleRetaliationPreview.cpp
 	battle/BattleReachQueries.cpp
@@ -490,6 +494,8 @@ set(lib_MAIN_SRCS
 	battle/FocusFireQueries.cpp
 	battle/CBattleInfoEssentials.cpp
 	battle/BattleHeroPolicyQueries.cpp
+	battle/EnchantedAttack.cpp
+	battle/EnchantedAttack.h
 	battle/CObstacleInstance.cpp
 	battle/CPlayerBattleCallback.cpp
 	battle/CHealthValueContext.cpp
@@ -727,6 +733,7 @@ set(lib_MAIN_SRCS
 	callback/GameRandomizerSecondarySkills.cpp
 	callback/GameRandomizerFourOffers.cpp
 	callback/HeroChoicePresentation.cpp
+	callback/HeroLevelDraws.cpp
 	callback/HeroPrimaryGrowth.cpp
 	callback/MapInfoCallback.cpp
 	callback/EditorCallback.cpp
@@ -746,6 +753,7 @@ set(lib_MAIN_SRCS
 	entities/artifact/CArtifact.cpp
 	entities/artifact/CArtifactFittingSet.cpp
 	entities/artifact/CArtifactInstance.cpp
+	entities/artifact/HeroOutfits.cpp
 	entities/artifact/CArtifactSet.cpp
 	entities/building/CBuilding.cpp
 	entities/faction/CFaction.cpp
@@ -812,8 +820,11 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsSpecialtyPresentation.cpp
 	entities/hero/NewHorizonsRetainedSpecialtyArtwork.cpp
 	entities/hero/NewHorizonsSkillSpecialtyRules.cpp
+	entities/hero/HeroAttributeScale.cpp
+	entities/hero/PrimaryByLevel.cpp
 	entities/hero/HeroStartingProjection.cpp
 	entities/hero/NewHorizonsLeadership.cpp
+	entities/hero/FightingTroops.cpp
 	entities/hero/HardLeadershipAdmission.cpp
 	entities/hero/HardLeadershipText.cpp
 	entities/hero/LeadershipComposition.cpp
@@ -826,6 +837,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsLegacyPerkOffers.h
 	mapObjects/RecruitmentBasketAdmission.cpp
 	mapObjects/RecruitmentBasketAdmission.h
+	entities/hero/ChampionClasses.cpp
 	entities/hero/HeroChoices.cpp
 	entities/hero/NewHorizonsFourOfferProgression.cpp
 	entities/hero/NewHorizonsFourOfferCandidates.cpp
@@ -847,6 +859,7 @@ set(lib_MAIN_SRCS
 	entities/hero/NewHorizonsQuartermasterMigration.cpp
 	entities/hero/NewHorizonsHazardousBeastsMigration.cpp
 	entities/hero/NewHorizonsNecromancy.cpp
+	entities/hero/NecromancyItems.cpp
 	entities/hero/NewHorizonsNecromancyPolicy.cpp
 		entities/hero/NewHorizonsNecromancyFamily.cpp
 	entities/hero/NewHorizonsReclaimerSerialization.cpp
@@ -904,6 +917,7 @@ set(lib_MAIN_SRCS
 	gameState/BattleRootLifetime.cpp
 	gameState/BattleRootCommitAdmission.cpp
 	gameState/RumorState.cpp
+	gameState/SightWatch.cpp
 	gameState/TavernHeroesPool.cpp
 	gameState/GameStatistics.cpp
 	gameState/UpgradeInfo.cpp
@@ -1007,7 +1021,6 @@ set(lib_MAIN_SRCS
 	mapObjects/NewHorizonsHeroUpgrade.cpp
 	mapObjects/HeroManaRegeneration.cpp
 	entities/hero/NewHorizonsHoardedPower.cpp
-	mapObjects/HeroBattleTested.cpp
 	entities/hero/NewHorizonsConfluxAdventureSpecialties.cpp
 	mapObjects/HeroScholar.cpp
 	mapObjects/HeroLearningState.cpp
@@ -1035,6 +1048,8 @@ set(lib_MAIN_SRCS
 	mapObjects/IMarket.cpp
 	mapObjects/SkeletonTransformer.cpp
 	mapObjects/IObjectInterface.cpp
+	mapObjects/ItemDay.cpp
+	mapObjects/TravelItems.cpp
 	mapObjects/MiscObjects.cpp
 	mapObjects/MineEstate.cpp
 	mapObjects/ObjectTemplate.cpp
@@ -1148,6 +1163,7 @@ set(lib_MAIN_SRCS
 
 	serializer/CLoadFile.cpp
 	serializer/GameSaveReader.cpp
+	serializer/SaveFormatError.cpp
 	serializer/CMemorySerializer.cpp
 	serializer/GameConnection.cpp
 	serializer/PreparedGameConnectionBatch.cpp
@@ -1172,6 +1188,7 @@ set(lib_MAIN_SRCS
 	spells/RunicReturn.cpp
 	spells/BonusCaster.cpp
 	spells/IncomingSpellDamage.cpp
+	spells/CreatureSpellElements.cpp
 	spells/ElementalResistanceRows.cpp
 	spells/MassSpellForecast.cpp
 	spells/ChainHopForecast.cpp
@@ -1188,6 +1205,7 @@ set(lib_MAIN_SRCS
 	spells/HeroCastInitialization.cpp
 	spells/NewHorizonsMindtap.cpp
 	spells/HeroSpellCastContext.cpp
+	spells/HeroSpellDamageFollowUp.cpp
 	spells/SpellEffectPreview.cpp
 	spells/NewHorizonsTimedUtility.cpp
 	spells/NewHorizonsTimedMagnitudes.cpp
@@ -1227,7 +1245,6 @@ set(lib_MAIN_SRCS
 	nativeRules/MechanicsAuthoring.cpp
 	nativeRules/PreparedBonusRule.cpp
 	spells/SpellOffensiveOutput.cpp
-	spells/NewHorizonsMagicArrow.cpp
 	spells/NewHorizonsQuicksand.cpp
 	spells/NewHorizonsTravelDayEnd.cpp
 	spells/NewHorizonsMagicPresentation.cpp
@@ -1255,6 +1272,7 @@ set(lib_MAIN_SRCS
 	spells/NewHorizonsMagicalMemory.cpp
 	spells/NewHorizonsSorcerySpells.cpp
 	spells/SorcerySpellPresentation.cpp
+	spells/CoreSpellPresentation.cpp
 	spells/NewHorizonsMetamagicArea.cpp
 	spells/SpellEffectScalingProfile.cpp
 	spells/SpellCastDuration.cpp
@@ -1353,6 +1371,35 @@ set(lib_MAIN_SRCS
 	battle/resistance/ResistanceBonusBridge.cpp
 	battle/resistance/ResistanceAttackPreparation.cpp
 	spells/MagicalPenetrationReaders.cpp
+	gameState/RememberedObjects.cpp
+	gameState/RememberedObjectsCheck.cpp
+	entities/hero/ArmySpeedSpecialty.cpp
+	gameState/RememberedMap.cpp
+	battle/DoubleDamageChance.cpp
+	battle/ItemBattleRounds.cpp
+	battle/ItemStrikes.cpp
+	battle/KillDamage.cpp
+	battle/RoundMending.cpp
+	battle/AfflictionDamage.cpp
+	bonuses/ItemEffects.cpp
+	spells/ItemGrimoire.cpp
+	spells/ItemSpellRules.cpp
+	entities/hero/LentPerks.cpp
+	entities/hero/HomelandRegalia.cpp
+	entities/hero/ItemLimits.cpp
+	mapObjects/WeeklyFlaggedStructure.cpp
+	gameState/HeroSightings.cpp
+	entities/artifact/ArtifactPopupText.cpp
+	tournament/Tournament.cpp
+	tournament/TournamentSetup.cpp
+	tournament/TournamentSides.cpp
+	tournament/FightSnapshot.cpp
+	entities/artifact/ArtifactCollections.cpp
+	mapObjects/MerchantReservation.cpp
+	tournament/FightSchedule.cpp
+	DifficultyChoices.cpp
+	rmg/SealedLands.cpp
+	rmg/MapRichness.cpp
 )
 
 if (NOT ENABLE_MINIMAL_LIB)
@@ -1376,8 +1423,9 @@ set(lib_HEADERS
 	filesystem/AdapterLoaders.h
 	filesystem/CArchiveLoader.h
 	filesystem/CNhArtLoader.h
-	filesystem/NhArtCache.h
+	filesystem/NhArtObsoleteCache.h
 	filesystem/NhArtNativePath.h
+	filesystem/NhArtPack.h
 	filesystem/NhArtSha256.h
 	filesystem/CBinaryReader.h
 	filesystem/CCompressedStream.h
@@ -1434,7 +1482,9 @@ set(lib_HEADERS
 
 set(lib_MAIN_HEADERS
 	spells/NewHorizonsMetamagicOverflow.h
+	spells/SecondarySpellHits.h
 	spells/NewHorizonsMetamagicCore.h
+	spells/SpellDamageBonuses.h
 	spells/SpellDamageContext.h
 	spells/NewHorizonsMetamagicEnchantments.h
 	spells/NewHorizonsMetamagicAmmunition.h
@@ -1470,7 +1520,6 @@ set(lib_MAIN_HEADERS
 	nativeRules/CompiledCapabilityRules.h
 	battle/NewHorizonsWarfare.h
 	battle/CommandArmyBonuses.h
-	battle/OrderFormation.h
 	entities/creature/NewHorizonsAssimilation.h
 	entities/creature/CreatureAttackSkill.h
 	entities/hero/NewHorizonsCommandRules.h
@@ -1569,8 +1618,9 @@ set(lib_MAIN_HEADERS
 	battle/AttackForecastScope.h
 	battle/HeroCommand.h
 	battle/DemonicGateArrival.h
-	battle/HeroCommandRevision.h
-	battle/HeroCommandRoyalStandard.h
+	battle/HeroCommandRules.h
+	battle/HeroStance.h
+	battle/OpeningStance.h
 	battle/HeroCommandAdjacency.h
 	battle/HeroOrderEffects.h
 	battle/HeroCommandCoefficient.h
@@ -1599,6 +1649,11 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsOverwhelmingFormula.h
 	spells/NewHorizonsOverwhelmingFormula.cpp
 	battle/BattleInfo.h
+	battle/ItemBattleRounds.h
+	battle/ItemStrikes.h
+	battle/KillDamage.h
+	battle/RoundMending.h
+	battle/AfflictionDamage.h
 	battle/DamageInteger.h
 	battle/ArcaneInspiration.h
 	battle/ArcaneReprisal.h
@@ -1707,7 +1762,6 @@ set(lib_MAIN_HEADERS
 	battle/resistance/ResistanceCollect.h
 	battle/PassiveDivineMandateInspiration.h
 	battle/PassiveDivineMandateSpellPool.h
-	battle/PassiveDivineMandateVanguard.h
 	spells/AutomaticHeroCast.h
 	spells/NewHorizonsHandOfFateTargeting.h
 	spells/NewHorizonsMetamagicEffects.h
@@ -1742,6 +1796,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsOpportunityAttack.h
 	battle/NewHorizonsShroud.h
 	battle/NewHorizonsSecretTunnel.h
+	battle/KnownObstacles.h
 	battle/ObstacleTriggerQueries.h
 	battle/NewHorizonsFactionSpellDamage.h
 	battle/BattleLayout.h
@@ -1753,10 +1808,12 @@ set(lib_MAIN_HEADERS
 	battle/CurrentFireBasis.h
 	battle/BattleMeleeApproachQueries.h
 	battle/CBattleInfoCallback.h
+	battle/CreatureWishes.h
 	battle/BattleReach.h
 	battle/DamageCalculationTiming.h
 	battle/ResidualLife.h
 	battle/DamagePayloadPreparation.h
+	battle/DoubleDamageChance.h
 	battle/CBattleInfoEssentials.h
 	battle/VisibleHeroPolicy.h
 	battle/CObstacleInstance.h
@@ -1822,6 +1879,7 @@ set(lib_MAIN_HEADERS
 	battle/NewHorizonsElementalAttunement.h
 	battle/NewHorizonsElementalTides.h
 	battle/NewHorizonsCommandResources.h
+	battle/ShooterRule.h
 	battle/SiegeInfo.h
 	battle/Unit.h
 	battle/UnitAdjacency.h
@@ -1897,6 +1955,7 @@ set(lib_MAIN_HEADERS
 	bonuses/NativeBonusGraphAdmission.h
 	bonuses/PreparedBonusGraphStorage.h
 	bonuses/IBonusBearer.h
+	bonuses/ItemEffects.h
 	bonuses/Limiters.h
 	bonuses/Propagators.h
 	bonuses/Updaters.h
@@ -1924,6 +1983,7 @@ set(lib_MAIN_HEADERS
 	callback/IGameInfoCallback.h
 	callback/IGameRandomizer.h
 	callback/GameRandomizer.h
+	callback/HeroLevelDraws.h
 	callback/HeroChoicePresentation.h
 	callback/SkillOfferLayout.h
 	callback/MapInfoCallback.h
@@ -1945,11 +2005,14 @@ set(lib_MAIN_HEADERS
 	constants/StringConstants.h
 
 	entities/artifact/ArtBearer.h
+	entities/artifact/ArtifactCollections.h
+	entities/artifact/ArtifactPopupText.h
 	entities/artifact/ArtifactUtils.h
 	entities/artifact/ArtSlotInfo.h
 	entities/artifact/CArtHandler.h
 	entities/artifact/CArtifact.h
 	entities/artifact/CArtifactInstance.h
+	entities/artifact/HeroOutfits.h
 	entities/artifact/CArtifactFittingSet.h
 	entities/artifact/CArtifactSet.h
 	entities/artifact/EArtifactClass.h
@@ -1959,6 +2022,7 @@ set(lib_MAIN_HEADERS
 	entities/faction/CFaction.h
 	entities/faction/CTown.h
 	entities/faction/CTownHandler.h
+	entities/hero/ArmySpeedSpecialty.h
 	entities/hero/CHero.h
 	entities/hero/CHeroClass.h
 	entities/hero/CHeroClassHandler.h
@@ -2002,9 +2066,12 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsRuleValidation.h
 	entities/hero/NewHorizonsSkillSpecialtyMarker.h
 	entities/hero/NewHorizonsSkillSpecialtyRules.h
+	entities/hero/HeroAttributeScale.h
+	entities/hero/PrimaryByLevel.h
 	entities/hero/HeroStartingProjection.h
 	entities/hero/NewHorizonsStartingPerks.h
 	entities/hero/NewHorizonsLeadership.h
+	entities/hero/FightingTroops.h
 	entities/hero/HardLeadershipAdmission.h
 	entities/hero/ClassSkillOdds.h
 	entities/hero/LeadershipModeContent.h
@@ -2020,12 +2087,16 @@ set(lib_MAIN_HEADERS
 	entities/hero/NewHorizonsPerkRules.h
 	entities/hero/LegacyPerkPresentation.h
 	entities/hero/NewHorizonsPerkTypes.h
+	entities/hero/LentPerks.h
+	entities/hero/HomelandRegalia.h
+	entities/hero/ItemLimits.h
 	entities/hero/NewHorizonsPerkState.h
 	entities/hero/NewHorizonsQuartermaster.h
 	entities/hero/NewHorizonsQuartermasterMigration.h
 	entities/hero/NewHorizonsHazardousBeastsMigration.h
 	entities/hero/NewHorizonsPerkOperation.h
 	entities/hero/NewHorizonsNecromancy.h
+	entities/hero/NecromancyItems.h
 	entities/hero/NewHorizonsNecromancyPolicy.h
 	entities/hero/NewHorizonsReclaimer.h
 	entities/hero/NewHorizonsDiplomacy.h
@@ -2060,6 +2131,14 @@ set(lib_MAIN_HEADERS
 	gameState/InfoAboutArmy.h
 	gameState/ReplayLog.h
 	gameState/ReplayPayload.h
+	gameState/HeroSightings.h
+	tournament/Tournament.h
+	tournament/TournamentSides.h
+	tournament/FightSnapshot.h
+	gameState/RememberedMap.h
+	gameState/RememberedObjects.h
+	gameState/RememberedObjectsCheck.h
+	gameState/SightWatch.h
 	gameState/PreparedReplayAppend.h
 	gameState/PreparedReplaySnapshot.h
 	gameState/BattleRootLifetime.h
@@ -2139,6 +2218,7 @@ set(lib_MAIN_HEADERS
 	mapping/GovernorAdministrationState.h
 	gameState/GovernorInterregnum.h
 	mapObjects/EstatesArtifactQuote.h
+	mapObjects/MerchantReservation.h
 	networkPacks/EstatesPacks.h
 	networkPacks/NecropolisSpecialtyPacks.h
 	networkPacks/CartStoresPacks.h
@@ -2153,6 +2233,7 @@ set(lib_MAIN_HEADERS
 	networkPacks/ElementalNexusPacks.h
 	networkPacks/NeutralArmyPacks.h
 	gameState/EstatesState.h
+	entities/hero/ChampionClasses.h
 	entities/hero/HeroChoices.h
 	entities/hero/NewHorizonsFourOfferProgression.h
 	mapObjects/Quest.h
@@ -2163,6 +2244,8 @@ set(lib_MAIN_HEADERS
 	mapObjects/IObjectInterface.h
 	mapObjects/IOwnableObject.h
 	mapObjects/MapObjects.h
+	mapObjects/ItemDay.h
+	mapObjects/TravelItems.h
 	mapObjects/MiscObjects.h
 	mapObjects/CompoundMapObjectID.h
 	mapObjects/ObjectTemplate.h
@@ -2185,6 +2268,8 @@ set(lib_MAIN_HEADERS
 	mapping/CMapInfo.h
 	mapping/CMapOperation.h
 	mapping/CMapService.h
+	mapping/GuardRules.h
+	mapping/HeroRuleDocuments.h
 	mapping/MapDifficulty.h
 	mapping/HotaScriptConverter.h
 	mapping/MapEditUtils.h
@@ -2270,6 +2355,8 @@ set(lib_MAIN_HEADERS
 	rmg/CZoneGridPlacer.h
 	rmg/ZonePlacementConfig.h
 	rmg/CRoadRandomizer.h
+	rmg/SealedLands.h
+	rmg/MapRichness.h
 	rmg/TileInfo.h
 	rmg/Zone.h
 	rmg/RmgMap.h
@@ -2303,7 +2390,9 @@ set(lib_MAIN_HEADERS
 	serializer/BinarySerializer.h
 	serializer/CLoadFile.h
 	serializer/GameSaveReader.h
+	serializer/SaveFormatError.h
 	serializer/CMemorySerializer.h
+	serializer/PointerTables.h
 	serializer/GameConnection.h
 	serializer/PreparedGameConnectionBatch.h
 	serializer/PreparedGameConnectionState.h
@@ -2322,6 +2411,7 @@ set(lib_MAIN_HEADERS
 	serializer/RegisterTypes.h
 	serializer/Serializeable.h
 	serializer/SerializerReflection.h
+	serializer/WorldWriteChecks.h
 
 	spells/AbilityCaster.h
 	spells/BattleSpellMechanics.h
@@ -2337,6 +2427,9 @@ set(lib_MAIN_HEADERS
 	spells/NewHorizonsInfernoSpecialties.h
 	spells/NewHorizonsMindtap.h
 	spells/HeroSpellCastContext.h
+	spells/HeroSpellDamageFollowUp.h
+	spells/ItemGrimoire.h
+	spells/ItemSpellRules.h
 	spells/SpellEffectPreview.h
 	spells/NewHorizonsTimedUtility.h
 	spells/NewHorizonsTimedMagnitudes.h
@@ -2367,7 +2460,6 @@ set(lib_MAIN_HEADERS
 	nativeRules/MechanicsSourceAdapters.h
 	nativeRules/MechanicsAuthoring.h
 	nativeRules/PreparedBonusRule.h
-	spells/NewHorizonsMagicArrow.h
 	spells/NewHorizonsCureHealing.h
 	spells/NewHorizonsMagicInternal.h
 	spells/NewHorizonsMagicPresentation.h
@@ -2387,6 +2479,7 @@ set(lib_MAIN_HEADERS
 	spells/MagicalDamageReduction.h
 	spells/MagicalPenetrationReaders.h
 	spells/IncomingMagicalDamage.h
+	spells/CreatureSpellElements.h
 	spells/ElementalResistanceRows.h
 	spells/MassSpellForecast.h
 	spells/ChainHopForecast.h
@@ -2421,6 +2514,7 @@ set(lib_MAIN_HEADERS
 	spells/ProxyCaster.h
 	spells/SpellAnimationItem.h
 	spells/SpellCostBreakdown.h
+	spells/SpellCostDiscount.h
 	spells/SpellSchoolHandler.h
 	spells/TargetCondition.h
 	spells/ViewSpellInt.h
@@ -2448,6 +2542,7 @@ set(lib_MAIN_HEADERS
 	spells/effects/native/Heal.h
 	spells/effects/native/LifeDrain.h
 	spells/effects/native/Dispel.h
+	spells/effects/native/FrailtyForecast.h
 	spells/effects/native/Timed.h
 	spells/effects/native/StatusHelpers.h
 	spells/effects/native/SpellEffect.h
@@ -2513,6 +2608,8 @@ set(lib_MAIN_HEADERS
 	UnlockGuard.h
 	vcmi_endian.h
 	GameLibrary.h
+	mapObjects/WeeklyPayment.h
+	DifficultyChoices.h
 )
 
 if (NOT ENABLE_MINIMAL_LIB)

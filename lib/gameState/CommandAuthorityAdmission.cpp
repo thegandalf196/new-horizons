@@ -13,10 +13,8 @@
 
 void BattleInfo::validateCommandCaptureSerialization() const
 {
-	heroCommands::validateRevisedRulesSerialization(heroCommandRules, true);
 	newHorizonsCommand::validateRulesSerialization(heroCommandRules, true);
 	newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules, true);
-	newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules, true);
 	heroCommands::validateRules(heroCommandRules);
 }
 

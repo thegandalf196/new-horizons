@@ -604,10 +604,11 @@ void CToggleGroup::setSelected(int id)
 
 void CToggleGroup::setSelectedOnly(int id)
 {
-	for(const auto & button : buttons)
-		button.second->setEnabled(button.first == id);
-
+	// First the choice, for that wakes the button chosen before. The chosen one keeps its highlight.
 	selectionChanged(id);
+	for(const auto & button : buttons)
+		if(button.first != id)
+			button.second->setEnabled(false);
 }
 
 void CToggleGroup::selectionChanged(int to)

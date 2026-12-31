@@ -4,7 +4,7 @@
 # Every launcher and setup window shares one Windows 10/11 look whose palette,
 # title and spacing follow the Linux launcher (tools/linux/PortableLauncherWindow.py).
 if (-not (Get-Variable -Name NHLook -Scope Script -ErrorAction Ignore)) {
-    $script:NHLook = @{Ready=$false; Native=$null; Icon=$null; Root=$PSScriptRoot; Serif=$null}
+    $script:NHLook = @{Ready=$false; Native=$null; Icon=$null; IconFile=$null; Root=$PSScriptRoot; Serif=$null}
 }
 $script:NHLookColors = @{Window='#120e0a'; Text='#efe3c4'; Title='#e2c47c'; Version='#cbb98e'; Beta='#9fc6d6';
     Button='#2e2419'; ButtonText='#f0e3c3'; Border='#a8884f'; Frame='#8c7446'; Hover='#463826'; Pressed='#5a4630';
@@ -30,6 +30,8 @@ function Get-NHNativeLook {
     Add-NHNativeMethod $type 'user32.dll' 'SetProcessDPIAware' ([bool]) @()
     Add-NHNativeMethod $type 'dwmapi.dll' 'DwmSetWindowAttribute' ([int]) @([IntPtr], [int], [int].MakeByRefType(), [int])
     Add-NHNativeMethod $type 'uxtheme.dll' 'SetWindowTheme' ([int]) @([IntPtr], [string], [string])
+    Add-NHNativeMethod $type 'shell32.dll' 'SHGetPropertyStoreForWindow' ([int]) @([IntPtr], [Guid].MakeByRefType(), [IntPtr].MakeByRefType())
+    Add-NHNativeMethod $type 'shell32.dll' 'SHChangeNotify' ([void]) @([int], [uint32], [string], [string])
     $script:NHLook.Native = $type.CreateType()
     return $script:NHLook.Native
 }
@@ -95,16 +97,117 @@ function New-NHLookSerif([single]$Size, [bool]$Bold = $false) {
 }
 
 function Get-NHLookIcon {
-    # The game icon embedded in new-horizons.exe beside these scripts.
+    # The game icon embedded in new-horizons.exe beside these scripts. A setup run
+    # names Setup.exe in IconFile; packages without it keep the game icon.
     if ($null -eq $script:NHLook.Icon) {
         $script:NHLook.Icon = $false
         try {
-            $exe = Join-Path $script:NHLook.Root 'new-horizons.exe'
+            $exe = $script:NHLook['IconFile']
+            if (-not $exe -or -not [IO.File]::Exists($exe)) { $exe = Join-Path $script:NHLook.Root 'new-horizons.exe' }
             if ([IO.File]::Exists($exe)) { $script:NHLook.Icon = [Drawing.Icon]::ExtractAssociatedIcon($exe) }
         } catch { }
     }
     if ($script:NHLook.Icon) { return $script:NHLook.Icon }
     return $null
+}
+
+function Get-NHPropertyStoreType {
+    # propsys.h IPropertyStore, in memory like the calls above. COM calls the methods
+    # by position, so all five stay in the header's order.
+    if ($null -ne $script:NHLook['PropertyStore']) { return $script:NHLook['PropertyStore'] }
+    $name = New-Object Reflection.AssemblyName 'NHPropertyStore'
+    $assembly = [Reflection.Emit.AssemblyBuilder]::DefineDynamicAssembly($name, 'Run')
+    $type = $assembly.DefineDynamicModule('NHPropertyStore').DefineType('NHPropertyStore', 'Public,Interface,Abstract,Import')
+    $guid = [Runtime.InteropServices.GuidAttribute].GetConstructor([Type[]]@([string]))
+    $type.SetCustomAttribute((New-Object Reflection.Emit.CustomAttributeBuilder($guid,
+        [object[]]@('886d8eeb-8cf2-4446-8d02-cdba1dbdcf99'))))
+    $kind = [Runtime.InteropServices.InterfaceTypeAttribute].GetConstructor([Type[]]@([Runtime.InteropServices.ComInterfaceType]))
+    $type.SetCustomAttribute((New-Object Reflection.Emit.CustomAttributeBuilder($kind,
+        [object[]]@([Runtime.InteropServices.ComInterfaceType]::InterfaceIsIUnknown))))
+    $attributes = [Reflection.MethodAttributes]'Public,HideBySig,NewSlot,Abstract,Virtual'
+    $null = $type.DefineMethod('GetCount', $attributes, [void], [Type[]]@([IntPtr]))
+    $null = $type.DefineMethod('GetAt', $attributes, [void], [Type[]]@([int], [IntPtr]))
+    $null = $type.DefineMethod('GetValue', $attributes, [void], [Type[]]@([IntPtr], [IntPtr]))
+    $null = $type.DefineMethod('SetValue', $attributes, [void], [Type[]]@([IntPtr], [IntPtr]))
+    $null = $type.DefineMethod('Commit', $attributes, [void], [Type[]]@())
+    $script:NHLook['PropertyStore'] = $type.CreateType()
+    return $script:NHLook['PropertyStore']
+}
+
+function Set-NHWindowProperties([IntPtr]$Window, $Properties) {
+    # System.AppUserModel.* window properties, written in the given order; a $null
+    # Text removes the property. A failed call throws.
+    $type = Get-NHPropertyStoreType
+    $marshal = [Runtime.InteropServices.Marshal]
+    [Guid]$iid = $type.GUID
+    [IntPtr]$pointer = [IntPtr]::Zero
+    $marshal::ThrowExceptionForHR((Get-NHNativeLook)::SHGetPropertyStoreForWindow($Window, [ref]$iid, [ref]$pointer))
+    $store = $null
+    $key = [IntPtr]::Zero
+    $value = [IntPtr]::Zero
+    try {
+        $store = $marshal::GetObjectForIUnknown($pointer)
+        $key = $marshal::AllocCoTaskMem(20)   # PROPERTYKEY: format GUID, then the property number.
+        $value = $marshal::AllocCoTaskMem(24) # PROPVARIANT: 24 bytes on x64, 16 on x86.
+        $marshal::Copy(([Guid]'9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3').ToByteArray(), 0, $key, 16)
+        foreach ($property in $Properties) {
+            $text = [IntPtr]::Zero
+            try {
+                $marshal::WriteInt32($key, 16, [int]$property.Id)
+                $marshal::Copy((New-Object 'byte[]' 24), 0, $value, 24) # All zero is VT_EMPTY.
+                if ($null -ne $property.Text) {
+                    $text = $marshal::StringToCoTaskMemUni([string]$property.Text)
+                    $marshal::WriteInt16($value, 0, [int16]31) # VT_LPWSTR
+                    $marshal::WriteIntPtr($value, 8, $text)
+                }
+                $null = $type.GetMethod('SetValue').Invoke($store, [object[]]@($key, $value))
+            } finally { $marshal::FreeCoTaskMem($text) } # An [in] argument stays the caller's to free.
+        }
+    } finally {
+        $marshal::FreeCoTaskMem($value)
+        $marshal::FreeCoTaskMem($key)
+        if ($null -ne $store) { $null = $marshal::ReleaseComObject($store) }
+        if ($pointer -ne [IntPtr]::Zero) { $null = $marshal::Release($pointer) }
+    }
+}
+
+function Get-NHTaskbarIdentity {
+    # The EXE the player opened: Setup.exe in a setup run, else the installation's
+    # new-horizons.exe. The launcher names it in NH_LAUNCHER_ENTRY, because the running
+    # scripts may belong to an update whose folder a later update replaces.
+    $setup = $script:NHLook['IconFile']
+    if ($setup -and [IO.File]::Exists($setup)) {
+        return @{Id='NewHorizons.Game.Setup'; Name='New Horizons Setup'; Exe=$setup}
+    }
+    $own = Join-Path (Split-Path -Parent $script:NHLook.Root) 'new-horizons.exe'
+    foreach ($exe in @($env:NH_LAUNCHER_ENTRY, $own)) {
+        if ($exe -and [IO.Path]::IsPathRooted($exe) -and [IO.Path]::GetFileName($exe) -ieq 'new-horizons.exe' -and [IO.File]::Exists($exe)) {
+            return @{Id='NewHorizons.Game.Launcher'; Name='New Horizons'; Exe=$exe}
+        }
+    }
+    return $null
+}
+
+function Set-NHTaskbarIdentity($Form) {
+    # Without an identity of its own the taskbar treats the window as part of
+    # powershell.exe: its icon, its group, and PowerShell when pinned.
+    try {
+        $identity = Get-NHTaskbarIdentity
+        if ($null -eq $identity) { return }
+        Set-NHWindowProperties $Form.Handle @(
+            @{Id=2; Text=('"' + $identity.Exe + '"')} # RelaunchCommand
+            @{Id=4; Text=$identity.Name}              # RelaunchDisplayNameResource
+            @{Id=3; Text=($identity.Exe + ',0')}      # RelaunchIconResource: the EXE's only icon
+            @{Id=5; Text=$identity.Id})               # ID last: setting it refreshes the taskbar
+    } catch { Write-NHLookFault $_ } # Presentation only: the window then groups with PowerShell.
+}
+
+function Clear-NHTaskbarIdentity($Form) {
+    # Windows keeps the memory of properties still set when a window closes.
+    try {
+        if ($null -eq (Get-NHTaskbarIdentity)) { return }
+        Set-NHWindowProperties $Form.Handle @(foreach ($id in @(2, 4, 3, 5)) { @{Id=$id; Text=$null} })
+    } catch { Write-NHLookFault $_ } # Presentation only.
 }
 
 function Set-NHDarkTitleBar($Form) {
@@ -140,12 +243,36 @@ function Start-NHFormLook($Form, [int]$Width, [int]$Height) {
     $Form.ClientSize = New-Object Drawing.Size($Width, $Height)
     $icon = Get-NHLookIcon
     if ($null -ne $icon) { $Form.Icon = $icon } else { $Form.ShowIcon = $false }
-    $Form.add_HandleCreated({ param($sender, $e) Set-NHDarkTitleBar $sender })
+    $Form.add_HandleCreated({ param($sender, $e) Set-NHDarkTitleBar $sender; Set-NHTaskbarIdentity $sender })
+    $Form.add_HandleDestroyed({ param($sender, $e) Clear-NHTaskbarIdentity $sender })
 }
 
 function Complete-NHFormLook($Form) {
     $Form.ResumeLayout($false)
     $Form.PerformLayout()
+}
+
+function New-NHDialogOwner([string]$Title) {
+    # Windows' own folder dialog and message box carry no icon or identity of ours.
+    # Owned by this invisible window they use its taskbar button. $null on failure.
+    $form = $null
+    try {
+        Initialize-NHWindowsLook
+        $form = New-Object Windows.Forms.Form
+        Start-NHFormLook $form 1 1
+        $form.Text = $Title
+        $form.FormBorderStyle = 'None'
+        $form.StartPosition = 'CenterScreen'
+        $form.Opacity = 0
+        Complete-NHFormLook $form
+        $form.Show()
+        $form.Activate()
+        return $form
+    } catch {
+        Write-NHLookFault $_
+        if ($null -ne $form) { $form.Dispose() }
+        return $null
+    }
 }
 
 function Write-NHDisabledButton($Button, $Paint) {
@@ -346,7 +473,7 @@ function Show-AssetImportProgress([int]$Files, [long]$Bytes, [switch]$StartingGa
     $label = New-Object Windows.Forms.Label
     $label.Location = New-Object Drawing.Point(22, 20)
     $label.Size = New-Object Drawing.Size(476, 52)
-    $label.Text = if ($StartingGame) { 'Preparing game artwork and starting New Horizons...' } else { 'Copying and verifying assets. Please keep this window open.' }
+    $label.Text = if ($StartingGame) { 'Starting New Horizons...' } else { 'Copying and verifying assets. Please keep this window open.' }
     $bar = New-Object Windows.Forms.ProgressBar
     $bar.Location = New-Object Drawing.Point(22, 86)
     $bar.Size = New-Object Drawing.Size(476, 16)
@@ -399,7 +526,7 @@ function Show-GameStartupProgress($Progress, [AllowEmptyCollection()][string[]]$
         if ($null -eq $Progress) { $Progress = Show-AssetImportProgress 0 0 -StartingGame }
         if ($null -eq $Progress) { return $null }
         $Progress.Form.Text = 'New Horizons - starting game'
-        $Progress.Label.Text = 'Preparing game artwork and starting New Horizons...'
+        $Progress.Label.Text = 'Starting New Horizons...'
         $Progress.Bar.Style = 'Marquee'
         $Progress.Bar.MarqueeAnimationSpeed = 30
         Update-GameStartupProgress $Progress

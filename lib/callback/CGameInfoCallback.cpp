@@ -28,8 +28,12 @@
 #include "../battle/BattleInfo.h"
 #include "../IGameSettings.h"
 #include "../mapping/CMap.h"
+#include "../gameState/RememberedMap.h"
 #include "../CPlayerState.h"
+#include "../pathfinder/CPathfinder.h"
 #include "../pathfinder/NewHorizonsElusive.h"
+#include "../pathfinder/NewHorizonsProtectedMobility.h"
+#include "../rmg/SealedLands.h"
 
 #define ASSERT_IF_CALLED_WITH_PLAYER if(!getPlayerID()) {logGlobal->error(BOOST_CURRENT_FUNCTION); assert(0);}
 
@@ -48,6 +52,15 @@ const std::set<ArtifactID> & IGameInfoCallback::getRandomArtifactPoolExclusions(
 {
 	static const std::set<ArtifactID> empty;
 	return empty;
+}
+
+std::vector<int3> IGameInfoCallback::getHoles() const
+{
+	std::vector<int3> result;
+	for(const auto * object : gameState().getMap().getObjects())
+		if(object->ID == Obj::HOLE)
+			result.push_back(object->anchorPos());
+	return result;
 }
 
 std::vector<const CGObjectInstance *> IGameInfoCallback::getGuardingCreatures(int3 pos, const CGHeroInstance * hero) const
@@ -142,9 +155,19 @@ TurnTimerInfo CGameInfoCallback::getPlayerTurnTime(PlayerColor color) const
 /*                                                                      */
 /************************************************************************/
 
+const RememberedMap * CGameInfoCallback::knownMap() const
+{
+	const auto & memory = gameState().rememberedObjects;
+	if(!memory.answers())
+		return nullptr;
+	const auto player = getPlayerID();
+	return player && player->isValidPlayer() ? &memory.mapOf(gameState().getPlayerTeam(*player)->id) : nullptr;
+}
+
 const CGObjectInstance * CGameInfoCallback::getObj(const ObjectInstanceID objId, const bool verbose) const
 {
-	const CGObjectInstance * ret = MapInfoCallback::getObj(objId, verbose);
+	const auto * known = knownMap();
+	const CGObjectInstance * ret = known ? known->getObj(objId) : MapInfoCallback::getObj(objId, verbose);
 	if(!ret)
 		return nullptr;
 
@@ -156,6 +179,12 @@ const CGObjectInstance * CGameInfoCallback::getObj(const ObjectInstanceID objId,
 	}
 
 	return ret;
+}
+
+const CGObjectInstance * CGameInfoCallback::getObjInstance(ObjectInstanceID oid) const
+{
+	const auto * known = knownMap();
+	return known ? known->getObjInstance(oid) : MapInfoCallback::getObjInstance(oid);
 }
 
 void CGameInfoCallback::fillUpgradeInfo(const CArmedInstance *obj, SlotID stackPos, UpgradeInfo & out) const
@@ -288,6 +317,10 @@ int CGameInfoCallback::howManyTowns(PlayerColor Player) const
 bool CGameInfoCallback::getTownInfo(const CGObjectInstance * town, InfoAboutTown & dest, const CGObjectInstance * selectedObject) const
 {
 	ERROR_RET_VAL_IF(getPlayerID().has_value() && !isVisibleFor(town, *getPlayerID()), "Town is not visible!", false);  //it's not a town or it's not visible for layer
+	if(const auto * known = knownMap())
+		town = known->getObjInstance(town->id); // The caller may hold a pointer from before.
+	if(!town)
+		return false;
 	bool detailed = hasAccess(town->tempOwner);
 
 	if(town->ID == Obj::TOWN)
@@ -311,12 +344,16 @@ bool CGameInfoCallback::getTownInfo(const CGObjectInstance * town, InfoAboutTown
 int3 CGameInfoCallback::guardingCreaturePosition (int3 pos) const
 {
 	ERROR_RET_VAL_IF(!isVisible(pos), "Tile is not visible!", int3(-1,-1,-1));
+	if(const auto * known = knownMap())
+		return known->guardingCreaturePosition(pos);
 	return gameState().getMap().guardingCreaturePositions[pos];
 }
 
 std::vector<const CGObjectInstance*> CGameInfoCallback::getGuardingCreatures (int3 pos) const
 {
 	ERROR_RET_VAL_IF(!isVisible(pos), "Tile is not visible!", std::vector<const CGObjectInstance*>());
+	if(const auto * known = knownMap())
+		return known->getGuardingCreatures(pos);
 	std::vector<const CGObjectInstance*> ret;
 	for(auto * cr : gameState().guardingCreatures(pos))
 	{
@@ -327,6 +364,8 @@ std::vector<const CGObjectInstance*> CGameInfoCallback::getGuardingCreatures (in
 
 bool CGameInfoCallback::isTileGuardedUnchecked(int3 tile) const
 {
+	if(const auto * known = knownMap())
+		return known->isTileGuardedUnchecked(tile);
 	return !gameState().guardingCreatures(tile).empty();
 }
 
@@ -348,7 +387,8 @@ bool CGameInfoCallback::getHeroInfo(const CGObjectInstance * hero, InfoAboutHero
 		if(ourBattle && ourBattle->playerHasAccessToHeroInfo(*getPlayerID(), h)) //if it's battle we can get enemy hero full data
 			infoLevel = InfoAboutHero::EInfoLevel::INBATTLE;
 		else
-			ERROR_RET_VAL_IF(!isVisible(h->visitablePos()), "That hero is not visible!", false);
+			ERROR_RET_VAL_IF(!isVisible(h->visitablePos())
+				|| gameState().sightWatch.conceals(gameState(), *h, h->visitablePos(), *getPlayerID()), "That hero is not visible!", false);
 	}
 
 	if( (infoLevel == InfoAboutHero::EInfoLevel::BASIC) && nullptr != selectedObject)
@@ -472,6 +512,70 @@ bool CGameInfoCallback::isVisible(int3 pos) const
 	return gameState().isVisibleFor(pos, *getPlayerID());
 }
 
+bool CGameInfoCallback::distinguishesRememberedLand() const
+{
+	return gameState().sightWatch.conceals() && getPlayerID().has_value() && getPlayerID()->isValidPlayer();
+}
+
+bool CGameInfoCallback::isSeenNow(int3 pos) const
+{
+	if(!distinguishesRememberedLand())
+		return isVisible(pos);
+	return getTeamSight().isSeenNow(pos);
+}
+
+TeamSight CGameInfoCallback::getTeamSight() const
+{
+	return gameState().sightWatch.sightOf(gameState(), gameState().getPlayerTeam(*getPlayerID())->id);
+}
+
+uint64_t CGameInfoCallback::getSightRevision() const
+{
+	return gameState().sightWatch.getRevision();
+}
+
+bool CGameInfoCallback::isSeenNow(const CGObjectInstance * obj) const
+{
+	const auto player = getPlayerID();
+	if(!distinguishesRememberedLand() || obj->getOwner() == *player)
+		return isVisible(obj);
+	const auto & gs = gameState();
+	if(obj->ID == Obj::HERO || obj->ID == Obj::BOAT)
+		return gs.isVisibleFor(obj, *player) && isSeenNow(obj->visitablePos());
+	return RememberedObjects::isWatched(gs, gs.getPlayerTeam(*player)->id, ObjectPicture(*obj));
+}
+
+bool CGameInfoCallback::answersFromMemory() const
+{
+	return knownMap() != nullptr;
+}
+
+const HeroSightings::Sightings & CGameInfoCallback::getHeroSightings() const
+{
+	const auto player = getPlayerID();
+	const auto * team = player ? gameState().getPlayerTeam(*player) : nullptr;
+	return gameState().heroSightings.of(team ? team->id : TeamID::NO_TEAM);
+}
+
+uint64_t CGameInfoCallback::getSightingsRevision() const
+{
+	return gameState().heroSightings.getRevision();
+}
+
+std::vector<const CGObjectInstance *> CGameInfoCallback::getKnownObjects() const
+{
+	if(const auto * known = knownMap())
+		return known->getObjects();
+	return gameState().getMap().getObjects();
+}
+
+uint64_t CGameInfoCallback::getMemoryRevision() const
+{
+	const auto player = getPlayerID();
+	const auto * team = player && player->isValidPlayer() ? gameState().getPlayerTeam(*player) : nullptr;
+	return team ? gameState().rememberedObjects.getRevision(team->id) : 0;
+}
+
 bool CGameInfoCallback::isVisibleFor(const CGObjectInstance * obj, PlayerColor player) const
 {
 	return gameState().isVisibleFor(obj, player);
@@ -501,7 +605,8 @@ std::vector <const CGObjectInstance *> CGameInfoCallback::getBlockingObjs( int3 
 	ERROR_RET_VAL_IF(!t, "Not a valid tile requested!", ret);
 
 	for(const auto & objID : t->blockingObjects)
-		ret.push_back(getObj(objID));
+		if(const auto * object = getObj(objID, false)) // a hero or boat out of sight is left out
+			ret.push_back(object);
 	return ret;
 }
 
@@ -526,7 +631,8 @@ std::vector <const CGObjectInstance *> CGameInfoCallback::getVisitableObjs(int3 
 std::vector<const CGObjectInstance *> CGameInfoCallback::getAllVisitableObjs() const
 {
 	std::vector<const CGObjectInstance *> ret;
-	for(auto & obj : gameState().getMap().getObjects())
+	const auto * known = knownMap();
+	for(const auto * obj : known ? known->getObjects() : gameState().getMap().getObjects())
 		if(obj->isVisitable() && obj->ID != Obj::EVENT && isVisible(obj))
 			ret.push_back(obj);
 
@@ -545,8 +651,8 @@ std::vector <const CGObjectInstance *> CGameInfoCallback::getFlaggableObjects(in
 	ERROR_RET_VAL_IF(!t, "Not a valid tile requested!", ret);
 	for(const auto & objectID : t->blockingObjects)
 	{
-		const auto * obj = getObj(objectID);
-		if(obj->tempOwner != PlayerColor::UNFLAGGABLE)
+		const auto * obj = getObj(objectID, false);
+		if(obj && obj->tempOwner != PlayerColor::UNFLAGGABLE)
 			ret.push_back(obj);
 	}
 	return ret;
@@ -567,8 +673,9 @@ std::vector<const CGHeroInstance *> CGameInfoCallback::getAvailableHeroes(const 
 
 const TerrainTile * CGameInfoCallback::getTile(int3 tile, bool verbose) const
 {
+	const auto * known = knownMap();
 	if(isVisible(tile))
-		return &gameState().getMap().getTile(tile);
+		return known ? known->getTileUnchecked(tile) : &gameState().getMap().getTile(tile);
 
 	if(verbose)
 		logGlobal->error("%s: %s", BOOST_CURRENT_FUNCTION, tile.toString() + " is not visible!");
@@ -577,6 +684,8 @@ const TerrainTile * CGameInfoCallback::getTile(int3 tile, bool verbose) const
 
 const TerrainTile * CGameInfoCallback::getTileUnchecked(int3 tile) const
 {
+	if(const auto * known = knownMap())
+		return known->getTileUnchecked(tile);
 	if (isInTheMap(tile))
 		return &gameState().getMap().getTile(tile);
 
@@ -587,6 +696,8 @@ EDiggingStatus CGameInfoCallback::getTileDigStatus(int3 tile, bool verbose) cons
 {
 	if(!isVisible(tile))
 		return EDiggingStatus::UNKNOWN;
+	if(const auto * known = knownMap())
+		return known->getTileDigStatus(tile);
 
 	for(const auto & object : gameState().getMap().getObjects())
 	{
@@ -739,7 +850,21 @@ void CGameInfoCallback::getVisibleTilesInRange(FowTilesType &tiles, int3 pos, in
 
 void CGameInfoCallback::calculatePaths(const std::shared_ptr<PathfinderConfig> & config) const
 {
+	if(const auto * known = knownMap())
+	{
+		CPathfinder pathfinder(*known, config);
+		pathfinder.calculatePaths();
+		return;
+	}
 	gameState().calculatePaths(config);
+}
+
+std::unique_ptr<CPathfinder> CGameInfoCallback::beginPaths(const std::shared_ptr<PathfinderConfig> & config) const
+{
+	const auto * known = knownMap();
+	auto search = std::make_unique<CPathfinder>(known ? static_cast<const IGameInfoCallback &>(*known) : gameState(), config);
+	search->begin();
+	return search;
 }
 
 const CArtifactSet * CGameInfoCallback::getArtSet(const ArtifactLocation & loc) const
@@ -932,7 +1057,19 @@ void CGameInfoCallback::getAllowedSpells(std::vector<SpellID> & out, std::option
 
 bool CGameInfoCallback::checkForVisitableDir(const int3 & src, const int3 & dst) const
 {
+	if(const auto * known = knownMap())
+		return known->checkForVisitableDir(src, dst);
 	const CMap & map = gameState().getMap();
 	const TerrainTile * pom = &map.getTile(dst);
 	return map.checkForVisitableDir(src, pom, dst);
+}
+
+bool CGameInfoCallback::areSealedApart(const int3 & from, const int3 & to) const
+{
+	return rmg::sealedApart(gameState().getMap(), from, to);
+}
+
+bool CGameInfoCallback::crossesProtectedBarrier(const int3 & from, const int3 & to) const
+{
+	return !newHorizonsProtectedMobility::segmentClear(newHorizonsProtectedMobility::enabled(getMagicRules()), gameState().getMap(), from, to);
 }

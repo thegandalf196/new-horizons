@@ -2,7 +2,6 @@
 #include "StdInc.h"
 #include "HistoricalOwnedBonusSnapshot.h"
 #include "../serializer/PreCaravanWorldFixture.h"
-#include "../../lib/battle/PassiveDivineMandateVanguard.h"
 #include "../server/battles/BattleTestFixture.h"
 #include "../server/battles/FullGameSnapshotTypes.h"
 #include "../../lib/battle/NewHorizonsRangefinder.h"
@@ -165,32 +164,4 @@ TEST_F(OgreBulwarkMarkerSerializationTest, CurrentReplayRoundTripsAndHistoricalO
 enum class OwnedLocation { HERO, SLOT, PLAYER, PLAYER_BATTLE, TEAM, GLOBAL, POOL, ARTIFACT };
 class OgreBulwarkOwnedWorldSerializationTest : public OgreBulwarkMarkerSerializationTest,
 	public ::testing::WithParamInterface<OwnedLocation> {};
-}
-
-namespace
-{
-Bonus passiveVanguardRider(int mask)
-{
-	Bonus bonus(BonusDuration::N_TURNS, BonusType::NONE, BonusSource::HERO_COMMAND,
-		mask, BonusSourceID(), BonusSubtypeID(BonusCustomSubtype(1)));
-	bonus.stacking = "vanguard";
-	bonus.valType = BonusValueType::BASE_NUMBER;
-	bonus.turnsRemain = 2;
-	return bonus;
-}
-}
-TEST_F(OgreBulwarkMarkerSerializationTest, PassiveVanguardMalformedCurrentRecordIsRejectedByDirectCodec)
-{
-	startGame();
-	for(const int malformed : {0, 1, 2})
-	{
-		auto bonus = passiveVanguardRider(1);
-		if(malformed == 0) bonus.val = 0;
-		if(malformed == 1) bonus.subtype = BonusSubtypeID(BonusCustomSubtype(0));
-		if(malformed == 2) bonus.turnsRemain = 4;
-		CMemorySerializer bytes;
-		bytes.oser.version = Version::NEW_HORIZONS_PASSIVE_FACTION_SKILLS;
-		EXPECT_THROW(bytes.oser & bonus, std::runtime_error);
-		EXPECT_TRUE(bytes.extractBuffer().empty());
-	}
 }

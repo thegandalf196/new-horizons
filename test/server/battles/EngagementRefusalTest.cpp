@@ -33,11 +33,13 @@ protected:
 		beginCombat();
 	}
 
-	/// Issues `command` for the attacking side, its Divine Mandate riders those of `perks`.
-	void order(HeroCommand command, uint16_t perks)
+	/// Issues `command` for the attacking side's `target`, its Divine Mandate riders those of `perks`.
+	void order(HeroCommand command, uint16_t perks, const CStack * target)
 	{
 		HeroOrderState state;
 		state.command = command;
+		if(heroCommands::needsTarget(command))
+			state.primaryTargetUnitId = target->unitId();
 		state.issuedRound = battle()->getRound();
 		if(perks)
 			state.passiveDivineMandate = newHorizonsPassiveDivineMandate::Policy{1, perks};
@@ -127,35 +129,16 @@ TEST_F(EngagementRefusalTest, ASpellAfterTheAttackTheForecastCannotFollow)
 TEST_F(EngagementRefusalTest, DivineFuryUnderAnOrder)
 {
 	begin();
-	order(HeroCommand::RIPOSTE, 0);
-	EXPECT_EQ(meleeCause("core:crusader"), "");
-	// Holy Wrath, a hero spell, may follow any blow of a striker under the Order.
-	order(HeroCommand::RIPOSTE, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY));
-	EXPECT_EQ(meleeCause("core:crusader"), "Divine Fury");
-}
-
-TEST_F(EngagementRefusalTest, AChargeTheFirstBlowSpends)
-{
-	begin();
-	auto * attacker = addStack(BattleSide::ATTACKER, creatureByName("core:crusader"), BattleHex(2, 5), 10);
-	auto * defender = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(6, 5), 10);
-	ASSERT_TRUE(attacker && defender);
-	calm(attacker, defender);
-	const BattleHex from(5, 5);
-	const int distance = static_cast<int>(battle()->battleGetDistances(attacker, attacker->getPosition())[from.toInt()]);
-	ASSERT_GE(distance, 3);
-	const auto cause = [&](int travel)
+	constexpr auto fury = static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::DIVINE_FURY);
+	const auto causeUnder = [&](HeroCommand command, uint16_t perks)
 	{
-		return battle::engagement::meleeEngagement(*battle(), *attacker, *defender, {from, travel, 0}).unsupported;
+		battle()->setHeroOrderStates(BattleSide::ATTACKER, {});
+		return meleeCause("core:crusader", [&](CStack * striker) { order(command, perks, striker); });
 	};
-	order(HeroCommand::CHARGE, 0);
-	EXPECT_EQ(cause(distance), "");
-	// Knightly Valor's damage is the Charge's: the walk now consumes Charge on a per-walk Order
-	// copy right after the first primary hit, so Charge attacks are described instead of refused.
-	order(HeroCommand::CHARGE, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::KNIGHTLY_VALOR));
-	EXPECT_EQ(cause(distance), "");
-	EXPECT_EQ(cause(2), "");
-	remove(attacker, defender);
+	EXPECT_EQ(causeUnder(HeroCommand::FEINT, 0), "");
+	EXPECT_EQ(causeUnder(HeroCommand::PRESS_THE_ATTACK, fury), "") << "a stance carries no riders";
+	// Holy Wrath, a hero spell, may follow any blow of a striker under the Order.
+	EXPECT_EQ(causeUnder(HeroCommand::FEINT, fury), "Divine Fury");
 }
 
 TEST_F(EngagementRefusalTest, AUnitRisingAgainBeforeALaterBlow)

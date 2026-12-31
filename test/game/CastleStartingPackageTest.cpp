@@ -410,7 +410,7 @@ TEST_F(CommandStartingPackagePolicy, FixedPermissionRequiresCreatureLimiterAndAu
 	bonus->source = BonusSource::ARTIFACT;
 	EXPECT_FALSE(matches("core:griffin"));
 	bonus->source = BonusSource::HERO_SPECIAL;
-	bonus->limiter.reset(); // Sir Mullich's army-wide specialty is not a creature line.
+	bonus->limiter.reset(); // Lady Hortenilla's army-wide specialty is not a creature line.
 	EXPECT_FALSE(matches("core:griffin"));
 	EXPECT_FALSE(newHorizonsCreatures::isCommandSpecialistCreature(
 		hero, development, context.magic, std::nullopt, CreatureID::NONE));

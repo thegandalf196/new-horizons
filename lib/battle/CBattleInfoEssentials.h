@@ -21,6 +21,7 @@ class IBonusBearer;
 struct InfoAboutHero;
 struct TownFortifications;
 class CArmedInstance;
+class CArtifact;
 
 using TStacks = std::vector<const CStack *>;
 using TStackFilter = std::function<bool (const CStack *)>;
@@ -109,7 +110,9 @@ public:
 	std::optional<HeroActionAllowanceState::Selection> battleGetSpellActionAllowance(
 		BattleSide side, SpellID spell) const;
 	/// Selected Order-paying grant after validating any Divine Mandate entitlement.
-	std::optional<HeroActionAllowanceState::Selection> battleGetOrderActionAllowance(BattleSide side) const;
+	/// What pays for the command. Without a command: for one of the four Orders.
+	std::optional<HeroActionAllowanceState::Selection> battleGetOrderActionAllowance(BattleSide side,
+		HeroCommand command = HeroCommand::NONE) const;
 	/// Current saved-rank Divine Mandate view and its unexpired round-limited opportunity.
 	DivineMandateStatus battleGetDivineMandateStatus(BattleSide side) const;
 	/// Returns whether a spell is legal in the current Metamagic window.  The
@@ -118,6 +121,9 @@ public:
 	const CGHeroInstance * battleGetFightingHero(BattleSide side) const; //deprecated for players callback, easy to get wrong
 	/// Hidden is unknown, never proof that an opponent has no hero or policy.
 	virtual VisibleHeroPolicy battleGetVisibleHeroPolicy(BattleSide side) const;
+	/// The Cart or Tent item that stands on the battlefield as this machine unit, or nullptr. Both
+	/// players see the machine, so its item is known to both even where the hero behind it is hidden.
+	const CArtifact * battleGetDeployedMachineItem(const battle::Unit & unit) const;
 	const CArmedInstance * battleGetArmyObject(BattleSide side) const;
 	InfoAboutHero battleGetHeroInfo(BattleSide side) const;
 

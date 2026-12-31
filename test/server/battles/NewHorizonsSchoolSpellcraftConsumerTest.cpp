@@ -72,8 +72,8 @@ protected:
 			attackerSideHero->setSecSkillLevel(skill, required, ChangeValueMode::ABSOLUTE);
 		ASSERT_TRUE(newHorizonsMagic::hasSchoolProficiency(attackerSideHero, spell));
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		startBattle();
 		BattleUnitsChanged remove;
@@ -109,7 +109,7 @@ protected:
 		const auto spell = identified(identity);
 		ASSERT_NO_FATAL_FAILURE(prepare("core:malekith", spell));
 		if(spell == SpellID::IMPLOSION)
-			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MAGIC_MIRROR,
 			BonusSource::OTHER, 100, BonusSourceID()));
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
@@ -146,6 +146,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedCachedMagicArro
 }
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, MalekithReflectedDynamicImplosionKeepsOriginalCoefficient)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(reflectedOriginal("core:implosion"));
 }
 
@@ -202,7 +203,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, GirdPaidVinesChangesOnlyExisting
 	const auto health = enemy->getAvailableHealth();
 	const auto speed = enemy->getMovementRange();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), cast));
-	EXPECT_EQ(health - enemy->getAvailableHealth(), 20 + 11LL * 200 * 160 / (10 * 100));
+	EXPECT_EQ(health - enemy->getAvailableHealth(), 20 + 20LL * 10 * 160 / 100);
 	const auto slow = enemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))
 		.And(Selector::type()(BonusType::STACKS_MOVEMENT_RANGE)));
 	ASSERT_EQ(slow->size(), 1u);
@@ -213,6 +214,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, GirdPaidVinesChangesOnlyExisting
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, ZydarDelayedWallSnapshotsDamageOnceAndKeepsFixedDuration)
 {
+	spellBonusesMultiply = true;
 	const SpellID spell(SpellID::FIRE_WALL);
 	ASSERT_NO_FATAL_FAILURE(prepare("core:zydar", spell));
 	spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
@@ -244,13 +246,14 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, ZydarDelayedWallSnapshotsDamageO
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, StygPlagueStoresEnhancedTickAndWorldSavePreservesPolicy)
 {
+	spellBonusesMultiply = true;
 	const auto spell = identified("new-horizons:plague");
 	ASSERT_NO_FATAL_FAILURE(prepare("core:styg", spell));
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(spell, enemy)));
 	const auto markers = enemy->getBonuses(Selector::source(BonusSource::SPELL_EFFECT, BonusSourceID(spell))
 		.And(Selector::type()(BonusType::COMBAT_EVENT_TRIGGER)));
 	ASSERT_EQ(markers->size(), 1u);
-	EXPECT_EQ(markers->front()->val, 25 + 8LL * 200 * 115 * 160 / (10 * 100 * 100));
+	EXPECT_EQ(markers->front()->val, 25 + 15LL * 10 * 115 * 160 / (100 * 100));
 	const auto heroID = attackerSideHero->id;
 	const auto capturedRules = attackerSideHero->getPrimaryGrowthRules();
 	CGameState restored;
@@ -278,6 +281,7 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, HistoricalAbsenceSurvivesWorldRo
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SavedSchoolMembershipMatchesEitherOnceAndZeroSpellcraftIsInert)
 {
+	spellBonusesMultiply = true;
 	const SpellID spell(SpellID::FIRE_WALL);
 	ASSERT_NO_FATAL_FAILURE(prepare("core:zydar", spell));
 	auto saved = attackerSideHero->getMagicRules();
@@ -327,11 +331,11 @@ TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SandroPaidReanimateUsesCapturedH
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action(spell, ally)));
 	EXPECT_EQ(ally->getAvailableHealth(), 4000 + heroPool);
 	EXPECT_EQ(passiveTarget->getAvailableHealth(), 4000);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 16);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 24);
 	passive.cast(gameHandler->spellcastEnvironment(), {spells::Destination(passiveTarget)});
 	EXPECT_EQ(passiveTarget->getAvailableHealth(), 4000 + passivePool);
 	EXPECT_EQ(ally->getAvailableHealth(), 4000 + heroPool);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 16);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 24);
 }
 
 TEST_F(NewHorizonsSchoolSpellcraftConsumerTest, SchoolIconsRequireTheirCapturedPolicy)

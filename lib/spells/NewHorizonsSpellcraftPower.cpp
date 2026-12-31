@@ -7,12 +7,24 @@
 #include "NewHorizonsMagicInternal.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "SpellDamageBonuses.h"
 #include "../entities/hero/NewHorizonsSchoolSpellcraft.h"
 #include <array>
 
 namespace newHorizonsMagic
 {
 using namespace detail;
+namespace
+{
+bool takesSpellcraft(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell)
+{
+	return hero && rulesActive(rules)
+		&& rules["rulesetVersion"].Float() == SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
+		&& spell.hasValue() && spell.toSpell() && spell.toSpell()->isCommonHeroSpell()
+		&& spellAllowedBySavedRoster(rules, spell) && !isAdventureSpell(rules, spell);
+}
+}
+
 int ordinarySpellPowerCoefficientBasisPoints(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
 	const int additionalSpellPowerComponentPercent)
 {
@@ -20,16 +32,25 @@ int ordinarySpellPowerCoefficientBasisPoints(const JsonNode & rules, const CGHer
 	if(additionalSpellPowerComponentPercent < 0 || additionalSpellPowerComponentPercent > 200)
 		throw std::invalid_argument("Invalid additional Spell Power component percentage");
 
-	if(!hero || !rulesActive(rules)
-		|| rules["rulesetVersion"].Float() != SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
-		|| !spell.hasValue() || !spell.toSpell() || !spell.toSpell()->isCommonHeroSpell()
-		|| !spellAllowedBySavedRoster(rules, spell) || isAdventureSpell(rules, spell))
+	if(!takesSpellcraft(rules, hero, spell))
 		return SPELL_POWER_COEFFICIENT_BASIS_POINTS;
 
 	const int schoolCoefficientPercent = spellPowerCoefficientPercent(rules, hero, spell);
 	const int spellcraftCoefficientPercent = spellcraftEfficiencyPercent(rules, registeredSpellcraftRank(hero));
 	const int combinedCoefficientBasisPoints = schoolCoefficientPercent * spellcraftCoefficientPercent;
 	return combinedCoefficientBasisPoints * (100 + additionalSpellPowerComponentPercent) / 100;
+}
+
+int addedDamageCoefficientBasisPoints(const JsonNode & rules, const CGHeroInstance * hero, SpellID spell,
+	const std::optional<newHorizonsHeroes::SpellcraftSpecialtyFactors> & factors,
+	newHorizonsHeroes::SpellcraftComponent component, const int castBonusBasisPoints)
+{
+	if(!takesSpellcraft(rules, hero, spell))
+		return SPELL_POWER_COEFFICIENT_BASIS_POINTS;
+	const int skills = factors ? newHorizonsHeroes::addedSpellcraftBasisPoints(*factors, component)
+		: 100 * (spellPowerCoefficientPercent(rules, hero, spell) - 100
+			+ spellcraftEfficiencyPercent(rules, registeredSpellcraftRank(hero)) - 100);
+	return SPELL_POWER_COEFFICIENT_BASIS_POINTS + skills + castBonusBasisPoints;
 }
 
 bool isImmediateSpecialtyDamageSpell(SpellID spell)
@@ -51,6 +72,8 @@ int coefficient(const JsonNode & rules, const CGHeroInstance * hero, SpellID spe
 	int additional, newHorizonsHeroes::SpellcraftComponent component)
 {
 	const auto context = newHorizonsHeroes::captureSpellcraftContext(rules, hero, spell, true);
+	if(component != newHorizonsHeroes::SpellcraftComponent::NUMERICAL && newHorizonsSpellDamage::bonusesAdd(rules))
+		return addedDamageCoefficientBasisPoints(rules, hero, spell, context.factors, component, 100 * additional);
 	return context.factors ? newHorizonsHeroes::composeSpellcraftCoefficient(*context.factors, component, additional)
 		: ordinarySpellPowerCoefficientBasisPoints(rules, hero, spell, additional);
 }

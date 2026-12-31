@@ -93,6 +93,7 @@ struct FlankEffects
 	bool shadowAssault = false;
 	bool evasiveShroud = false;
 	bool noEscape = false;
+	bool guarded = false; ///< the attacker gains the Resistance of the Homeland Regalia
 	BattleSide side = BattleSide::NONE; ///< the attacking side, for Shadow Assault's marker
 };
 /// `counter`: the blow answers an attack (makeAttack's counterAttack).
@@ -123,10 +124,12 @@ struct PrimaryHit
 	int64_t unmaskedDamage = 0;
 	bool gone = false; ///< that hit killed the target, its clone, or leaves it to rebirth
 	int64_t temporaryBefore = 0; ///< the target's temporary Health before the blow
+	int64_t enemiesKilled = 0; ///< creatures that the whole packet killed among enemies of the attacker
 };
 /// The effect plans a primary strike leaves, in the order the server sends them: the specialty
 /// events (Undertow, Goblin Frenzy, Vendetta and the like), the ordinary strike, Lance Formation,
-/// Grave Dust, Exposed Weakness, Opening, Quick Redeployment, Crippling Bolt and Parasitism.
+/// Grave Dust, Exposed Weakness, Opening, Quick Redeployment, Crippling Bolt, Parasitism and the
+/// damage a stack gains from a kill.
 DLL_LINKAGE std::vector<newHorizonsOrdinaryStrike::EffectPlan> primaryPlans(const CBattleInfoCallback & battle,
 	const BattleAttackInfo & attack, const PrimaryHit & hit);
 /// What of `plan` reaches `recipient`: all of it while the unit stands, else its receipts and marks.
@@ -145,7 +148,7 @@ DLL_LINKAGE std::vector<uint32_t> noQuarterTargets(const CBattleInfoCallback & b
 /// What No Quarter puts on a unit, replacing what it put there before.
 DLL_LINKAGE std::vector<Bonus> noQuarterEffects();
 
-/// Suppression's effect on the unit it marks, while that unit lives: Speed -1 until it next acts.
+/// Suppression's effect on the unit it marks, while that unit lives: Speed -1 through its next activation.
 DLL_LINKAGE Bonus suppressionSlow();
 
 /// The Defend stance `unit` takes, by its own Defend or after Last Stand saved it: its effects,
@@ -153,14 +156,6 @@ DLL_LINKAGE Bonus suppressionSlow();
 /// from Defending.
 DLL_LINKAGE std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCallback & battle,
 	const battle::Unit & unit, bool holding = true);
-
-
-/// Whether a primary melee blow spends the attacker's Charge Order (travel >= 3, eligible unit).
-DLL_LINKAGE bool chargeConsumedByBlow(const battle::Unit & attacker, int travel, bool ranged, bool counter);
-/// Records the attacker as having spent Charge in `orders` when `chargeConsumedByBlow` holds.
-/// Returns whether `orders` changed.
-DLL_LINKAGE bool consumeCharge(const battle::Unit & attacker, int travel, bool ranged, bool counter,
-	std::vector<HeroOrderState> & orders);
 }
 
 VCMI_LIB_NAMESPACE_END

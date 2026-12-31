@@ -433,7 +433,7 @@ TEST_F(NewHorizonsGraveKnowledgeV2RecoveryTest, BasicKnowledgeUsesCurrentRecover
 	ASSERT_EQ(newHorizonsNecromancy::graveKnowledgeRecoveryPercent(attackerSideHero), 35);
 	ASSERT_FALSE(attackerSideHero->hasActivePerk(newHorizonsNecromancy::SKILL_ID,
 		newHorizonsNecromancy::BLACK_HARVEST_ID)); // Both are mutually exclusive Basic choices.
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 0);
 	gameHandler->battles->startBattle(attackerSideHero, defenderSideHero);
 	damage(own(id("core:skeleton")), 9);

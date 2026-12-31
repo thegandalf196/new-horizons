@@ -1,10 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "NewHorizonsPlacementPower.h"
-#include "NewHorizonsMagicArrow.h"
 #include "NewHorizonsDirectDamage.h"
 #include "ISpellMechanics.h"
 #include "CSpell.h"
+#include "ObstacleCasterProxy.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsRestorationPools.h"
 #include "NewHorizonsCureHealing.h"
@@ -29,13 +29,17 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 		// sharing the same rational pool with its preview and specialty.
 		effectValue = *newHorizonsMagic::reanimateBaseHealingPool(
 			reanimateBattle->getMagicRules(), reanimateHero, owner->getId(),
-			std::max(reanimateHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 0),
+			std::max(reanimateHero->getEffectPower(owner), 0),
 			getCastSpellPowerComponentBonusPercent(), getSpellPowerCoefficientBasisPoints());
 	}
 	else if(value.has_value())
 		effectValue = *value; // Explicit zero is an override, not absence.
 	else if(const auto casterValue = caster->getEffectValue(owner); casterValue != 0)
+	{
 		effectValue = casterValue; // Legacy numeric caster zero means absence.
+		if(const auto * obstacle = dynamic_cast<const ObstacleCasterProxy *>(caster); obstacle && obstacle->sourceObstacle().damageSnapshot)
+			effectValueCounted = newHorizonsSpellDamage::storedCounted(obstacle->getCapturedMdrPenetration());
+	}
 	else
 	{
 	const auto * battle = cb->getBattle();
@@ -45,24 +49,27 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 	const int damagePerkBonusPercent = battle && damageSpell
 		? newHorizonsMagic::spellPowerDamagePerkBonusPercent(battle->getMagicRules(), heroCaster, owner)
 		: 0;
-	const int damageSpecialtyPercent = damageSpell && heroCaster
+	// Earthquake takes no specialty of its own.
+	const int damageSpecialtyPercent = owner->isDamage() && !usesNewHorizonsEarthquake() && heroCaster
 		? heroCaster->getDamageSpellSpecialtyBonusPercent(owner->getId())
 		: 0;
-	const int damageCoefficientBasisPoints = damageSpell
-		? getDirectDamageSpellPowerCoefficientBasisPoints() * (100 + damagePerkBonusPercent) / 100
-		: 10000;
-	const int effectPowerCoefficientBasisPoints = damageSpell
-		? damageCoefficientBasisPoints
-		: spellPowerCoefficientBasisPoints;
 		const int empowerBonusPercent = battle
 			? newHorizonsMagic::empowerSpellBonusPercent(
 				battle->getMagicRules(), caster->getHeroCaster(), owner->getId(), isMassSlow() ? 3 : 1)
 			: 0;
+		static const JsonNode withoutRules;
+		const auto & rules = battle ? battle->getMagicRules() : withoutRules;
+		const auto power = damageSpell ? newHorizonsSpellDamage::powerBonuses(rules, getDirectDamageSpellPowerCoefficientBasisPoints(),
+			damagePerkBonusPercent, empowerBonusPercent, damageSpecialtyPercent)
+			: newHorizonsSpellDamage::PowerBonuses{spellPowerCoefficientBasisPoints, empowerBonusPercent, 0};
+		const bool bonusesAdd = damageSpell && newHorizonsSpellDamage::bonusesAdd(rules);
 		if(usesNewHorizonsEarthquake())
 		{
-			effectValue = newHorizonsMagic::earthquakeRawDamage(
-				battle->getMagicRules()["spells"]["core:earthquake"]["earthquake"], effectPower,
-				damageCoefficientBasisPoints, getEmpowerSpellBonusPercent());
+			const auto & profile = rules["spells"]["core:earthquake"]["earthquake"];
+			effectValue = newHorizonsMagic::earthquakeRawDamage(profile, effectPower,
+				power.coefficientBasisPoints, power.empowerPercent);
+			if(bonusesAdd)
+				effectValueCounted = effectValue - newHorizonsMagic::earthquakeRawDamage(profile, effectPower, 10000, 0);
 		}
 		else if(battle && owner->getJsonKey() == "new-horizons:hydrasVitality"
 			&& newHorizonsMagic::rulesActive(battle->getMagicRules())
@@ -95,39 +102,34 @@ void BaseMechanics::initializeEffectValue(const IBattleCast * event)
 		}
 		else
 		{
-			const auto modifiers = newHorizonsMagic::magicArrowOverchargeModifiers(
-				dynamic_cast<const CGHeroInstance *>(caster));
-			std::optional<int64_t> magicArrowValue;
-			if(battle && newHorizonsMagic::magicArrowOverchargeEnabled(battle->getMagicRules(), owner->getId()))
-			{
-				const int capPower = newHorizonsMagic::requiresMagicArrowChargeRules(battle->getMagicRules()) && heroCaster
-					? heroCaster->getPrimSkillLevel(PrimarySkill::SPELL_POWER) : effectPower;
-				magicArrowValue = newHorizonsMagic::magicArrowDamageBasisPoints(battle->getMagicRules(), owner->getId(),
-					effectPower, getEffectPowerDivisor(), getOvercharge(), modifiers, damageCoefficientBasisPoints,
-					empowerBonusPercent, damageSpecialtyPercent, capPower);
-			}
-
 			std::optional<int64_t> savedValue;
-			if(battle && !magicArrowValue)
+			if(battle)
 			{
 				if(const auto formula = newHorizonsMagic::spellDirectDamage(
-					battle->getMagicRules(), owner->getJsonKey()))
+					battle->getMagicRules(), owner->getJsonKey(), heroCaster != nullptr))
+				{
 					savedValue = formula->evaluateBasisPoints(
-						effectPower, getEffectPowerDivisor(), damageCoefficientBasisPoints, empowerBonusPercent,
-						damageSpecialtyPercent);
+						effectPower, getEffectPowerDivisor(), power.coefficientBasisPoints, power.empowerPercent,
+						power.specialtyPercent);
+					if(bonusesAdd)
+						effectValueCounted = *savedValue - formula->evaluateBasisPoints(effectPower, getEffectPowerDivisor());
+					if(damagePerkBonusPercent > 0)
+						effectValueWithoutPerks = formula->evaluateBasisPoints(effectPower, getEffectPowerDivisor(),
+							getDirectDamageSpellPowerCoefficientBasisPoints(), empowerBonusPercent, damageSpecialtyPercent);
+				}
 			}
 
-			if(magicArrowValue)
-				effectValue = *magicArrowValue;
-			else if(savedValue)
+			if(savedValue)
 				effectValue = *savedValue;
-			else if(effectPowerCoefficientBasisPoints != 10000
-				|| empowerBonusPercent > 0 || damageSpecialtyPercent > 0)
+			else if(power.coefficientBasisPoints != 10000
+				|| power.empowerPercent > 0 || power.specialtyPercent > 0)
 			{
 				const int64_t powerNumerator = static_cast<int64_t>(owner->getBasePower()) * effectPower;
 				effectValue = owner->getLevelPower(effectLevel)
-					+ scaleDamageSpellPowerComponentWithCoefficientBasisPoints(
-						powerNumerator, getEffectPowerDivisor(), effectPowerCoefficientBasisPoints, damageSpecialtyPercent);
+					+ spells::scaleSpellPowerComponentWithCoefficientBasisPoints(powerNumerator, getEffectPowerDivisor(),
+						power.coefficientBasisPoints, power.empowerPercent, power.specialtyPercent);
+				if(bonusesAdd)
+					effectValueCounted = effectValue - owner->getLevelPower(effectLevel) - powerNumerator / getEffectPowerDivisor();
 			}
 			else
 				effectValue = owner->calculateRawEffectValue(effectLevel, effectPower, 1, getEffectPowerDivisor());

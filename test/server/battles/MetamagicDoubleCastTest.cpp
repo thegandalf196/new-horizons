@@ -48,6 +48,7 @@ TEST_F(MetamagicDoubleCastTest, FollowUpIsAcceptedCountedAndOffersNoThirdSpell)
 	EXPECT_EQ(state().usesSpent, 1);
 	EXPECT_EQ(state().completedDoubleCasts, 1);
 	EXPECT_EQ(metamagicDoubleCast::remainingUses(attackerSideHero, state()), 2);
+	EXPECT_EQ(battle()->getWisdomCombatState(ATTACKER).ownActionCasts, 2) << "the Archmage counts both";
 	EXPECT_FALSE(cast(SpellID::SLOW));
 	EXPECT_EQ(state().usesSpent, 1);
 }
@@ -102,7 +103,7 @@ TEST_F(MetamagicDoubleCastTest, OrderCannotBePaidFromTheFollowUpGrant)
 	ASSERT_TRUE(cast(SpellID::BLESS));
 	ASSERT_TRUE(offered());
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(ATTACKER));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(offered());
 	EXPECT_EQ(state().usesSpent, 0);
 }

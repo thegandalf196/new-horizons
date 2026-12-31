@@ -159,8 +159,9 @@ DLL_LINKAGE std::optional<MasterSpellwardSpecialtyRules> masterSpellwardSpecialt
 DLL_LINKAGE void validateMasterSpellwardSerialization(const JsonNode & development, bool supported);
 
 /// Read-only live-hero presentation. No secondary attributes or masteries are
-/// fabricated here. Primary growth is the fixed class vector; version 3 also
-/// exposes the owned skills' independent bonus opportunities.
+/// fabricated here. Primary growth is the fixed class vector, or in version 4 the
+/// percentages for the point of each level. From version 3 the view also exposes
+/// the owned skills' independent bonus opportunities.
 struct DLL_LINKAGE PrimaryGrowthView
 {
 	PrimaryProfile profile;
@@ -168,9 +169,7 @@ struct DLL_LINKAGE PrimaryGrowthView
 	std::array<int, GameConstants::PRIMARY_SKILLS> modified{};
 	std::vector<SkillGrowthChance> extraGrowth;
 	std::array<int, GameConstants::PRIMARY_SKILLS> lastGains{};
-	int powerDivisor = 1;
 	int maximumPrimary = 0;
-	std::array<int, GameConstants::PRIMARY_SKILLS> fixedSpecialtyGrowth{};
 };
 
 DLL_LINKAGE bool usesRules(const JsonNode & rules);

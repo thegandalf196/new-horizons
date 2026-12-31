@@ -68,6 +68,15 @@ std::vector<const CGTownInstance *> TownPortalEffect::getPlayerTeamTowns(SpellCa
 	return TownRelatedAdventureSpellEffect::getPlayerTeamTowns(env, parameters);
 }
 
+int TownPortalEffect::getMovementPointsRequired(const CGHeroInstance * hero) const
+{
+	// The configured amounts are on the legacy Movement scale, above a whole New Horizons day.
+	if(usesNearestControlledTown(hero))
+		return 1;
+
+	return std::max(movementPointsRequired, movementPointsTaken);
+}
+
 int TownPortalEffect::getMovementPointsTaken(const CGHeroInstance * hero, int remainingMovement) const
 {
 	const int nonnegativeRemaining = std::max(0, remainingMovement);
@@ -85,7 +94,8 @@ void TownPortalEffect::configureDialogTitleAndDescription(MetaString & title, Me
 
 ESpellCastResult TownPortalEffect::beginCastExtraChecks(SpellCastEnvironment * env, const AdventureSpellCastParameters & parameters, const std::vector<const CGTownInstance *> &) const
 {
-	if(static_cast<int>(parameters.caster->getHeroCaster()->movementPointsRemaining()) < movementPointsTaken)
+	const auto * hero = parameters.caster->getHeroCaster();
+	if(hero->movementPointsRemaining() < getMovementPointsRequired(hero))
 	{
 		InfoWindow iw;
 		iw.player = parameters.caster->getCasterOwner();
@@ -115,7 +125,7 @@ ESpellCastResult TownPortalEffect::applyAdventureEffects(SpellCastEnvironment * 
 		if(nullptr == destination)
 			return ESpellCastResult::ERROR;
 
-		if(static_cast<int>(parameters.caster->getHeroCaster()->movementPointsRemaining()) < movementPointsRequired)
+		if(parameters.caster->getHeroCaster()->movementPointsRemaining() < getMovementPointsRequired(parameters.caster->getHeroCaster()))
 			return ESpellCastResult::ERROR;
 
 		if(destination->getVisitingHero())
@@ -166,7 +176,7 @@ ESpellCastResult TownPortalEffect::applyAdventureEffects(SpellCastEnvironment * 
 			return ESpellCastResult::ERROR;
 		}
 
-		if(static_cast<int>(parameters.caster->getHeroCaster()->movementPointsRemaining()) < movementPointsRequired)
+		if(parameters.caster->getHeroCaster()->movementPointsRemaining() < getMovementPointsRequired(parameters.caster->getHeroCaster()))
 		{
 			env->complain("This hero has not enough movement points!");
 			return ESpellCastResult::ERROR;

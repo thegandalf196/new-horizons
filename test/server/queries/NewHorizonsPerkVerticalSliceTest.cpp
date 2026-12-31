@@ -34,7 +34,7 @@ constexpr auto rampartHeroId = HeroTypeID(16); // Mephala, a Rampart Warden (cor
 constexpr auto christianHeroId = HeroTypeID(6); // Christian, a Castle Knight.
 constexpr auto sylvanLuckId = "new-horizons:sylvanLuck";
 constexpr auto sorceryMagicId = "new-horizons:sorceryMagic";
-constexpr auto overchargerId = "new-horizons:sorceryMagic.overcharger";
+constexpr auto twinArrowId = "new-horizons:sorceryMagic.twinArrow";
 constexpr auto disciplineId = "new-horizons:discipline";
 constexpr auto inspirationalLeaderId = "new-horizons:discipline.inspirationalLeader";
 constexpr auto havocMagicId = "new-horizons:havocMagic";
@@ -549,7 +549,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 
 	// CGameHandler consumes one global value for the hero-specific skill RNG and
 	// the next one for the server-authored offer seed. Find a reproducible seed
-	// whose real offer includes the active Overcharger candidate.
+	// whose real offer includes the active Twin Arrow candidate.
 	const auto rankLookup = [hero](const std::string & skillId)
 	{
 		return hero->getPerkSkillRank(skillId);
@@ -560,7 +560,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 		CRandomGenerator probe(candidateSeed);
 		probe.nextInt();
 		const auto offerSeed = static_cast<uint64_t>(static_cast<uint32_t>(probe.nextInt()));
-		if(offerContains(hero->getPerkState().prepareOffer(rankLookup, offerSeed, hero->getPerkOfferWeightContext()), overchargerId))
+		if(offerContains(hero->getPerkState().prepareOffer(rankLookup, offerSeed, hero->getPerkOfferWeightContext()), twinArrowId))
 		{
 			rootSeed = candidateSeed;
 			break;
@@ -578,7 +578,7 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	ASSERT_NE(query, nullptr);
 	const auto perk = std::find_if(query->hlu.perks.begin(), query->hlu.perks.end(), [](const auto & candidate)
 	{
-		return candidate.selection.perkId == overchargerId;
+		return candidate.selection.perkId == twinArrowId;
 	});
 	ASSERT_NE(perk, query->hlu.perks.end());
 	const auto perkChoice = static_cast<int>(query->hlu.skills.size()
@@ -587,17 +587,15 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	ASSERT_TRUE(answerChoice(gameHandler, query, perkChoice));
 
 	EXPECT_EQ(hero->level, previousLevel + 1);
-	EXPECT_TRUE(hero->getPerkState().hasSelection(sorceryMagicId, overchargerId));
-	EXPECT_TRUE(hero->hasActivePerk(sorceryMagicId, overchargerId));
+	EXPECT_TRUE(hero->getPerkState().hasSelection(sorceryMagicId, twinArrowId));
+	EXPECT_TRUE(hero->hasActivePerk(sorceryMagicId, twinArrowId));
 	const auto definition = newHorizonsHeroes::perkDefinition(hero->getPerkState().getRules(),
-		sorceryMagicId, overchargerId);
+		sorceryMagicId, twinArrowId);
 	ASSERT_TRUE(definition.has_value());
 	EXPECT_EQ(definition->effect["status"].String(), "active");
 
-	const auto modifiers = newHorizonsMagic::magicArrowOverchargeModifiers(hero);
-	EXPECT_EQ(modifiers.maximumBonus, 1);
-	EXPECT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(gameState()->getMagicRules(),
-		SpellID(SpellID::MAGIC_ARROW), 150, modifiers), 6);
+	const BonusSubtypeID arrow{SpellID(SpellID::MAGIC_ARROW)};
+	EXPECT_EQ(hero->valOfBonuses(BonusType::SPELL_SECOND_TARGET, arrow), 50);
 
 	const auto saved = gameState()->saveToMemory();
 	CGameState restored;
@@ -608,13 +606,10 @@ TEST_F(NewHorizonsPerkVerticalSliceTest, ExperienceOfferChoiceActivatesEffectAnd
 	EXPECT_EQ(restoredHero->getFactionID(), FactionID::RAMPART);
 	EXPECT_EQ(restoredHero->getSecSkillLevel(sylvanLuck), MasteryLevel::BASIC);
 	EXPECT_EQ(restoredHero->getSecSkillLevel(sorceryMagic), MasteryLevel::BASIC);
-	EXPECT_TRUE(restoredHero->getPerkState().hasSelection(sorceryMagicId, overchargerId));
-	EXPECT_TRUE(restoredHero->hasActivePerk(sorceryMagicId, overchargerId));
+	EXPECT_TRUE(restoredHero->getPerkState().hasSelection(sorceryMagicId, twinArrowId));
+	EXPECT_TRUE(restoredHero->hasActivePerk(sorceryMagicId, twinArrowId));
 
-	const auto restoredModifiers = newHorizonsMagic::magicArrowOverchargeModifiers(restoredHero);
-	EXPECT_EQ(restoredModifiers.maximumBonus, 1);
-	EXPECT_EQ(newHorizonsMagic::magicArrowMaxOvercharge(restored.getMagicRules(),
-		SpellID(SpellID::MAGIC_ARROW), 150, restoredModifiers), 6);
+	EXPECT_EQ(restoredHero->valOfBonuses(BonusType::SPELL_SECOND_TARGET, arrow), 50);
 }
 
 TEST_F(NewHorizonsPerkVerticalSliceTest, RampartFactionSkillProgressionAndPerkChoiceSurviveSaveLoad)

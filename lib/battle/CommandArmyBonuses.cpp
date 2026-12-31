@@ -79,7 +79,7 @@ std::vector<Bonus> project(const newHorizonsHeroes::CommandSlotModifiers & modif
 	append(result, BonusType::PRIMARY_SKILL, all.attack, "attack", BonusValueType::ADDITIVE_VALUE, BonusSubtypeID(PrimarySkill::ATTACK));
 	append(result, BonusType::PRIMARY_SKILL, all.defense, "defense", BonusValueType::ADDITIVE_VALUE, BonusSubtypeID(PrimarySkill::DEFENSE));
 	append(result, BonusType::STACKS_INITIATIVE_FLAT, all.initiative, "initiative");
-	// STACKS_SPEED can also be an Initiative fallback: use battlefield movement only.
+	// Flat battlefield movement: percentages of Speed do not scale it.
 	append(result, BonusType::STACKS_MOVEMENT_RANGE, all.speed, "speed");
 	append(result, BonusType::ADDITIONAL_RETALIATION, all.retaliations, "retaliations");
 	append(result, BonusType::LUCK, all.luck, "luck");

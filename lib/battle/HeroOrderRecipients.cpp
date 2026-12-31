@@ -26,39 +26,10 @@ std::vector<uint32_t> recipientIds(const CBattleInfoCallback & battle,
 			|| battle.battleGetOwner(unit) != owner
 			|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(unit))
 			continue;
-		bool covered = false;
-		switch(order.command)
-		{
-			case HeroCommand::PROTECT:
-				covered = unit->unitId() == order.primaryTargetUnitId
-					|| unit->unitId() == order.secondaryTargetUnitId;
-				break;
-			case HeroCommand::SECOND_WIND:
-				covered = unit->unitId() == order.primaryTargetUnitId;
-				break;
-			case HeroCommand::FOCUS_FIRE:
-				covered = unit->isShooter() || (unit->isMeleeAttacker()
-					&& heroCommands::hasCombinedArms(battle.battleGetFightingHero(side)));
-				break;
-			case HeroCommand::HOLD_THE_LINE:
-				covered = std::any_of(order.anchors.begin(), order.anchors.end(),
-					[unit](const HeroOrderAnchor & anchor) { return anchor.unitId == unit->unitId(); });
-				break;
-			case HeroCommand::VANGUARD:
-				covered = order.revision && order.revision->contains(unit->unitId());
-				break;
-			case HeroCommand::FEINT:
-			case HeroCommand::CHARGE:
-			case HeroCommand::FLANK:
-			case HeroCommand::RIPOSTE:
-			case HeroCommand::BRACE:
-				// Shooters can make ordinary melee attacks too. Do not restrict
-				// coverage by future charge travel or an attack specialization.
-				covered = true;
-				break;
-			default:
-				break;
-		}
+		// Focus Fire helps everyone who attacks the marked enemy; a stance is for the whole army, though Hold
+		// the Line and Volley take in only the stacks that were there when the round began.
+		const bool covered = order.covers(unit->unitId())
+			&& (!needsUnmovedStack(order.command) || order.anchorFor(unit->unitId()));
 		if(covered)
 			result.push_back(unit->unitId());
 	}

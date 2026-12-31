@@ -72,6 +72,7 @@
 #include "windows/GUIClasses.h"
 #include "windows/CLevelWindow.h"
 #include "windows/HeroMasteryWindow.h"
+#include "windows/ChampionClassWindow.h"
 #include "windows/CommandEnhancementWindow.h"
 #include "windows/InfoWindows.h"
 #include "windows/QuickRecruitmentWindow.h"
@@ -290,6 +291,9 @@ void CPlayerInterface::yourTurn(QueryID queryID)
 	CTutorialWindow::openWindowFirstTime(TutorialMode::TOUCH_ADVENTUREMAP);
 
 	EVENT_HANDLER_CALLED_BY_CLIENT;
+	// An earlier check may have failed for a passing reason, or another player of this machine saved since.
+	if(!hasQuickSave)
+		hasQuickSave = checkQuickLoadingGame();
 	bugReport::noteAction("turn start");
 	bugReport::noteDate(*cb);
 
@@ -473,6 +477,7 @@ void CPlayerInterface::heroExperienceChanged(const CGHeroInstance * hero, si64 v
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	for(auto ctw : ENGINE->windows().findWindows<IMarketHolder>())
 		ctw->updateExperience();
+	adventureInt->onHeroChanged(hero); // the info box shows the experience
 }
 
 void CPlayerInterface::heroPrimarySkillChanged(const CGHeroInstance * hero, PrimarySkill which, si64 val)
@@ -490,6 +495,14 @@ void CPlayerInterface::heroSecondarySkillChanged(const CGHeroInstance * hero, in
 	localState->verifyPath(hero);
 	adventureInt->onHeroChanged(hero);// secondary skill can change primary skill / mana limit
 	commandProgressionChanged(hero->id);
+}
+
+void CPlayerInterface::heroOutfitChanged(const CGHeroInstance * hero)
+{
+	EVENT_HANDLER_CALLED_BY_CLIENT;
+	for(const auto & window : ENGINE->windows().findWindows<CHeroWindow>())
+		if(window->curHero == hero)
+			window->refreshOutfitButton();
 }
 
 void CPlayerInterface::heroManaPointsChanged(const CGHeroInstance * hero)
@@ -864,12 +877,12 @@ void CPlayerInterface::battleLogMessage(const BattleID & battleID, const std::ve
 	displayLiveBattleLog(battleInt, battleID, lines);
 }
 
-void CPlayerInterface::battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport)
+void CPlayerInterface::battleStackMoved(const BattleID & battleID, const CStack * stack, const BattleHexArray & dest, int distance, bool teleport, BattleDisplacementCause cause)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	BATTLE_EVENT_POSSIBLE_RETURN;
 
-	battleInt->stackMoved(stack, dest, distance, teleport);
+	battleInt->stackMoved(stack, dest, distance, teleport, cause);
 }
 void CPlayerInterface::battleSpellCast(const BattleID & battleID, const BattleSpellCast * sc)
 {
@@ -1147,7 +1160,17 @@ void CPlayerInterface::showBlockingDialog(const std::string &text, const std::ve
 
 		showYesNoDialog(text, [this, askID](){ cb->selectionMade(1, askID); }, [this, askID](){ cb->selectionMade(0, askID); }, intComps);
 	}
-	else if (selection)
+	else if (!selection) // an announcement that the game waits for
+	{
+		CInfoWindow::TCompsInfo shown;
+		for(const auto & component : components)
+			shown.push_back(std::make_shared<CComponent>(component));
+		auto window = CInfoWindow::create(text, playerID, shown);
+		window->buttons.front()->addCallback([this, askID](){ cb->selectionMade(1, askID); });
+		showingDialog->setBusy();
+		ENGINE->windows().pushWindow(window);
+	}
+	else
 	{
 		std::vector<std::shared_ptr<CSelectableComponent>> intComps;
 		for (auto & component : components)
@@ -1286,7 +1309,7 @@ void CPlayerInterface::availableCreaturesChanged( const CGDwelling *town )
 				ki->townChanged(townObj);
 	}
 	else if(town && ENGINE->windows().count() > 0 && (town->ID == Obj::CREATURE_GENERATOR1
-		||  town->ID == Obj::CREATURE_GENERATOR4  ||  town->ID == Obj::WAR_MACHINE_FACTORY))
+		||  town->ID == Obj::CREATURE_GENERATOR4))
 	{
 		for (auto crw : ENGINE->windows().findWindows<CRecruitmentWindow>())
 			if (crw->dwelling == town)
@@ -1895,10 +1918,19 @@ void CPlayerInterface::askToAssembleArtifact(const ArtifactLocation &al)
 	artifactController->askToAssemble(al, true, true);
 }
 
+void CPlayerInterface::verifyPathAfterEquipmentChange(const ObjectInstanceID & holder)
+{
+	// The planned path may cross water or mountains that the hero can no longer cross.
+	const auto * hero = cb->getHero(holder);
+	if(hero && hero->getOwner() == playerID)
+		localState->verifyPath(hero);
+}
+
 void CPlayerInterface::artifactPut(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	garrisonsChanged(al.artHolder, ObjectInstanceID());
 }
 
@@ -1906,6 +1938,7 @@ void CPlayerInterface::artifactRemoved(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	garrisonsChanged(al.artHolder, ObjectInstanceID());
 	artifactController->artifactRemoved();
 }
@@ -1914,6 +1947,9 @@ void CPlayerInterface::artifactMoved(const ArtifactLocation &src, const Artifact
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(dst.artHolder));
+	verifyPathAfterEquipmentChange(src.artHolder);
+	if(dst.artHolder != src.artHolder)
+		verifyPathAfterEquipmentChange(dst.artHolder);
 	garrisonsChanged(src.artHolder, dst.artHolder);
 	artifactController->artifactMoved();
 }
@@ -1927,6 +1963,7 @@ void CPlayerInterface::artifactAssembled(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	artifactController->artifactAssembled();
 }
 
@@ -1934,6 +1971,7 @@ void CPlayerInterface::artifactDisassembled(const ArtifactLocation &al)
 {
 	EVENT_HANDLER_CALLED_BY_CLIENT;
 	adventureInt->onHeroChanged(cb->getHero(al.artHolder));
+	verifyPathAfterEquipmentChange(al.artHolder);
 	artifactController->artifactDisassembled();
 }
 
@@ -1967,6 +2005,14 @@ void CPlayerInterface::tryShowNextPendingDialog()
 	if(!drainFourOfferLevelDialogs())
 		return;
 	for(const auto & window : ENGINE->windows().findWindows<CommandEnhancementWindow>())
+	{
+		if(!ENGINE->windows().isTopWindow(window.get()))
+			return;
+		window->close();
+		if(ENGINE->windows().isTopWindow(window.get()))
+			return;
+	}
+	for(const auto & window : ENGINE->windows().findWindows<ChampionClassWindow>())
 	{
 		if(!ENGINE->windows().isTopWindow(window.get()))
 			return;
@@ -2042,9 +2088,15 @@ void CPlayerInterface::proposeLoadingGame()
 {
 	showYesNoDialog(
 		LIBRARY->generaltexth->allTexts[68],
-		[]()
+		[directory = SavegamePath::getGameDirectoryName(*cb->getStartInfo(), *cb->getMapHeader())]()
 		{
-			if(!GAME->server().endGameplay()) return;
+			// Leaving the game closes its windows and may destroy this function, so its copy is not read after that.
+			GAME->server().leftGameSaveDirectory = directory;
+			if(!GAME->server().endGameplay())
+			{
+				GAME->server().leftGameSaveDirectory.clear();
+				return;
+			}
 			GAME->mainmenu()->menu->switchToTab("load");
 		},
 		nullptr
@@ -2081,10 +2133,12 @@ bool CPlayerInterface::checkQuickLoadingGame(bool verbose)
 	auto error = GAME->server().canQuickLoadGame(quickSavePath);
 	if(error)
 	{
+		// The button only turns grey, so the log has to say why. Checks repeat; one line for each reason is enough.
 		if(verbose)
 			logGlobal->error("Cannot quick load game at %s: %s", quickSavePath, *error);
-		else
-			logGlobal->trace("Cannot quick load game at %s: %s", quickSavePath, *error);
+		else if(quickLoadRefusal != *error)
+			logGlobal->warn("Cannot quick load game at %s: %s", quickSavePath, *error);
+		quickLoadRefusal = *error;
 		hasQuickSave = false;
 		if(cb && adventureInt)
 			adventureInt->updateActiveState();

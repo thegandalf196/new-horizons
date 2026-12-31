@@ -24,7 +24,8 @@ class DLL_LINKAGE TownPortalEffect final : public spells::adventure::TownRelated
 public:
 	TownPortalEffect(const CSpell * s, const JsonNode & config);
 
-	int getMovementPointsRequired() const { return movementPointsRequired; }
+	/// Least Movement the hero must have left to cast the spell.
+	int getMovementPointsRequired(const CGHeroInstance * hero) const;
 	int getMovementPointsTaken(const CGHeroInstance * hero, int remainingMovement) const;
 	bool usesNearestControlledTown(const CGHeroInstance * hero) const;
 	bool townSelectionAllowed(const CGHeroInstance * hero = nullptr) const override;

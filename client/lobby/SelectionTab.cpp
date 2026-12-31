@@ -12,6 +12,8 @@
 #include <tbb/parallel_for.h>
 
 #include "SelectionTab.h"
+#include "SaveOpeningOrder.h"
+#include "SaveReading.h"
 #include "CSelectionBase.h"
 #include "CLobbyScreen.h"
 #include "BattleOnlyModeTab.h"
@@ -108,6 +110,15 @@ bool mapSorter::operator()(const std::shared_ptr<ElementInfo> aaa, const std::sh
 				return aParent;
 			return TextOperations::compareLocalizedStrings(aaa->folderName, bbb->folderName);
 		}
+	}
+
+	if(aaa->newerFormat || bbb->newerFormat) // nothing but the name and the date of these is known
+	{
+		if(sortBy == _changeDate)
+			return aaa->lastWrite < bbb->lastWrite;
+		if(sortBy == _fileName || sortBy == _name)
+			return TextOperations::compareLocalizedStrings(aaa->fileURI, bbb->fileURI);
+		return !aaa->newerFormat && bbb->newerFormat;
 	}
 
 	auto a = aaa->mapHeader.get();
@@ -468,7 +479,10 @@ void SelectionTab::clickReleased(const Point & cursorPosition)
 
 	if(line != -1 && curItems.size() > line)
 	{
-		if(!deleteMode)
+		const size_t index = line + slider->getValue();
+		if(index < curItems.size() && curItems[index]->newerFormat)
+			CInfoWindow::showInfoDialog(LIBRARY->generaltexth->translate("vcmi.lobby.newerSave.help"), {});
+		else if(!deleteMode)
 			select(line);
 		else
 		{
@@ -524,15 +538,15 @@ void SelectionTab::keyPressed(EShortcut key)
 		moveBy = +(int)listItems.size() - 1;
 		break;
 	case EShortcut::MOVE_FIRST:
-		select(-slider->getValue());
+		selectNear(0, 1);
 		return;
 	case EShortcut::MOVE_LAST:
-		select((int)curItems.size() - slider->getValue());
+		selectNear((int)curItems.size() - 1, -1);
 		return;
 	default:
 		return;
 	}
-	select((int)selectionPos - slider->getValue() + moveBy);
+	selectNear((int)selectionPos + moveBy, moveBy < 0 ? -1 : 1);
 }
 
 void SelectionTab::clickDouble(const Point & cursorPosition)
@@ -562,8 +576,9 @@ void SelectionTab::clickDouble(const Point & cursorPosition)
 
 	if(getLine() != -1) //double clicked scenarios list
 	{
-		(static_cast<CLobbyScreen *>(parent))->buttonStart->clickPressed(cursorPosition);
-		(static_cast<CLobbyScreen *>(parent))->buttonStart->clickReleased(cursorPosition);
+		auto & button = static_cast<CSelectionBase *>(parent)->mainButton();
+		button.clickPressed(cursorPosition);
+		button.clickReleased(cursorPosition);
 	}
 }
 
@@ -575,7 +590,9 @@ void SelectionTab::showPopupWindow(const Point & cursorPosition)
 	if(py >= curItems.size())
 		return;
 
-	if(!curItems[py]->isFolder)
+	if(curItems[py]->newerFormat)
+		CRClickPopup::createAndPush(curItems[py]->name + "\n\n" + curItems[py]->date + "\n\n" + LIBRARY->generaltexth->translate("vcmi.lobby.newerSave.help"));
+	else if(!curItems[py]->isFolder)
 	{
 		std::string creationDateTime;
 		std::string author;
@@ -681,6 +698,14 @@ void SelectionTab::filter(int size, bool selectFirst)
 			continue;
 		}
 
+		if(elem->newerFormat)
+		{
+			// its size is unknown
+			if(!size && (!enableUiEnhancements || checkNameFilter(elem->name)))
+				curItems.push_back(elem);
+			continue;
+		}
+
 		if((elem->mapHeader && (!size || elem->mapHeader->width == size)) || tabType == ESelectionScreen::campaignList)
 		{
 			if(!isMapCompatibleWithLobbyPlayerCount(*elem))
@@ -702,7 +727,7 @@ void SelectionTab::filter(int size, bool selectFirst)
 		sort();
 		if(selectFirst)
 		{
-			int firstPos = std::ranges::find_if(curItems, [](std::shared_ptr<ElementInfo> e) { return !e->isFolder; }) - curItems.begin();
+			int firstPos = std::ranges::find_if(curItems, [](const std::shared_ptr<ElementInfo> & e) { return e->canBeSelected(); }) - curItems.begin();
 			if(firstPos < curItems.size())
 			{
 				slider->scrollTo(firstPos);
@@ -771,6 +796,9 @@ void SelectionTab::select(int position)
 	vstd::amax(py, 0);
 	vstd::amin(py, curItems.size() - 1);
 
+	if(curItems[py]->newerFormat)
+		return;
+
 	selectionPos = py;
 
 	if(position < 0)
@@ -817,10 +845,23 @@ void SelectionTab::select(int position)
 		callOnSelect(curItems[py]);
 }
 
+void SelectionTab::selectNear(int position, int step)
+{
+	const int count = curItems.size();
+	if(!count)
+		return;
+
+	position = std::clamp(position, 0, count - 1);
+	while(position >= 0 && position < count && curItems[position]->newerFormat)
+		position += step;
+	if(position >= 0 && position < count)
+		select(position - slider->getValue());
+}
+
 void SelectionTab::selectAbs(int position)
 {
 	if(position == -1)
-		position = std::ranges::find_if(curItems, [](std::shared_ptr<ElementInfo> e) { return !e->isFolder; }) - curItems.begin();
+		position = std::ranges::find_if(curItems, [](const std::shared_ptr<ElementInfo> & e) { return e->canBeSelected(); }) - curItems.begin();
 	select(position - slider->getValue());
 }
 
@@ -911,7 +952,7 @@ bool SelectionTab::selectFileName(std::string fname)
 
 	for(int i = (int)curItems.size() - 1; i >= 0; i--)
 	{
-		if(!curItems[i]->isFolder && boost::to_upper_copy(curItems[i]->fileURI) == fname)
+		if(curItems[i]->canBeSelected() && boost::to_upper_copy(curItems[i]->fileURI) == fname)
 		{
 			slider->scrollTo(i);
 			selectAbs(i);
@@ -921,7 +962,7 @@ bool SelectionTab::selectFileName(std::string fname)
 
 	int firstPos = std::ranges::find_if(curItems, [this](const std::shared_ptr<ElementInfo> & element)
 	{
-		return !element->isFolder
+		return element->canBeSelected()
 			&& (tabType != ESelectionScreen::saveGame || !SavegamePath::isAutosaveName(element->fileURI));
 	}) - curItems.begin();
 	if(firstPos < curItems.size())
@@ -946,7 +987,7 @@ void SelectionTab::selectNewestFile(bool skipAutosaves)
 	std::string newestFile = "";
 	for(const auto & item : curItems)
 	{
-		if(item->isFolder)
+		if(!item->canBeSelected())
 			continue;
 		if(skipAutosaves && SavegamePath::isAutosaveName(item->fileURI))
 			continue;
@@ -969,109 +1010,48 @@ void SelectionTab::selectNewestFile(bool skipAutosaves)
 	selectFileName(newestFile);
 }
 
-std::string SelectionTab::getLastSaveSettingName() const
-{
-	switch(GAME->server().getLoadMode())
-	{
-	case ELoadMode::SINGLE:
-		return "lastScenarioSave";
-	case ELoadMode::CAMPAIGN:
-		return "lastCampaignSave";
-	default:
-		return "";
-	}
-}
-
 void SelectionTab::rememberSave(const std::string & savePath) const
 {
 	Settings lastSave = settings.write["general"]["lastSave"];
 	lastSave->String() = savePath;
-
-	const auto settingName = getLastSaveSettingName();
-	if(!settingName.empty())
-	{
-		Settings modeSave = settings.write["general"][settingName];
-		modeSave->String() = savePath;
-	}
 }
 
-bool SelectionTab::openSaveDirectory(std::string folder)
+void SelectionTab::openNewestSave()
 {
-	if(folder.empty())
-		return false;
+	std::vector<saveOpening::Save> saves;
+	for(const auto & file : resourceFiles)
+		saves.push_back({file, CResourceHandler::get()->getLastWriteTime(file)});
 
-	while(boost::starts_with(folder, "/"))
-		folder.erase(folder.begin());
-	if(!boost::ends_with(folder, "/"))
-		folder += "/";
-
-	const auto previousFolder = curFolder;
-	curFolder = std::move(folder);
-	parseCurrentFolder();
-	filter(-1);
-
-	const bool hasCompatibleSave = std::ranges::any_of(curItems, [](const auto & item)
-	{
-		return !item->isFolder;
-	});
-	if(!hasCompatibleSave)
-	{
-		curFolder = previousFolder;
-		parseCurrentFolder();
-		filter(-1);
-		return false;
-	}
-
-	selectNewestFile();
-	return true;
-}
-
-void SelectionTab::restoreLastSave()
-{
-	const auto settingName = getLastSaveSettingName();
-	if(!settingName.empty())
-	{
-		const auto savePath = settings["general"][settingName].String();
-		if(selectFileName(savePath))
+	for(const auto & save : saveOpening::inOrder(std::move(saves), GAME->server().leftGameSaveDirectory))
+		if(isSaveOffered(save.path) && selectFileName(save.path.getOriginalName()))
 			return;
-	}
 
 	curFolder.clear();
 	parseCurrentFolder();
 	filter(-1);
-
-	auto candidates = curItems;
-	std::ranges::sort(candidates, [](const auto & lhs, const auto & rhs)
-	{
-		if(lhs->lastWrite != rhs->lastWrite)
-			return lhs->lastWrite > rhs->lastWrite;
-		const auto & lhsName = lhs->isFolder ? lhs->folderName : lhs->fileURI;
-		const auto & rhsName = rhs->isFolder ? rhs->folderName : rhs->fileURI;
-		return lhsName > rhsName;
-	});
-
-	for(const auto & candidate : candidates)
-	{
-		if(candidate->isFolder)
-		{
-			if(!boost::starts_with(candidate->folderName, "..") && openSaveDirectory(candidate->folderName))
-				return;
-		}
-		else
-		{
-			selectFileName(candidate->fileURI);
-			return;
-		}
-	}
-
 	selectionPos = curItems.size();
 	if(callOnSelect)
 		callOnSelect(nullptr);
 }
 
+bool SelectionTab::isSaveOffered(const ResourcePath & file) const
+{
+	try
+	{
+		CMapInfo info;
+		info.saveInit(file);
+		return isSaveCompatible(info, GAME->server().getLoadMode());
+	}
+	catch(const std::exception & e) // NOSONAR: malformed saves can throw several exception types
+	{
+		logGlobal->debug("Failed to inspect save %s: %s", file.getOriginalName(), e.what());
+		return false;
+	}
+}
+
 std::shared_ptr<ElementInfo> SelectionTab::getSelectedMapInfo() const
 {
-	return selectionPos >= curItems.size() || curItems[selectionPos]->isFolder ? nullptr : curItems[selectionPos];
+	return selectionPos >= curItems.size() || !curItems[selectionPos]->canBeSelected() ? nullptr : curItems[selectionPos];
 }
 
 void SelectionTab::rememberCurrentSelection()
@@ -1108,7 +1088,7 @@ void SelectionTab::restoreLastSelection()
 		selectFileName(settings["general"]["lastCampaign"].String());
 		break;
 	case ESelectionScreen::loadGame:
-		restoreLastSave();
+		openNewestSave();
 		break;
 	case ESelectionScreen::saveGame:
 		selectNewestFile(true);
@@ -1213,6 +1193,17 @@ void SelectionTab::parseMaps(const std::unordered_set<ResourcePath> & files)
 	logGlobal->debug("Parsing %d maps took %d ms", files.size(), timeElapsed.count());
 }
 
+static std::shared_ptr<ElementInfo> describeNewerSave(const ResourcePath & file, int format)
+{
+	auto info = std::make_shared<ElementInfo>();
+	info->newerFormat = format;
+	info->fileURI = file.getName();
+	info->originalFileURI = file.getOriginalName();
+	info->lastWrite = CResourceHandler::get()->getLastWriteTime(file);
+	info->date = TextOperations::getFormattedDateTimeLocal(info->lastWrite);
+	return info;
+}
+
 std::vector<ResourcePath> SelectionTab::parseSaves(const std::unordered_set<ResourcePath> & files)
 {
 	auto timeStart = std::chrono::steady_clock::now();
@@ -1222,49 +1213,45 @@ std::vector<ResourcePath> SelectionTab::parseSaves(const std::unordered_set<Reso
 	// every entry is written by a single thread only, entries of failed saves stay empty
 	size_t offset = allItems.size();
 	allItems.resize(offset + filesVector.size());
-	std::vector<uint8_t> isUnsupported(filesVector.size(), 0);
+	std::vector<saveReading::Result> results(filesVector.size());
 
-	ELoadMode loadMode = GAME->server().getLoadMode();
+	const ELoadMode loadMode = GAME->server().getLoadMode();
+	const bool showNewer = tabType == ESelectionScreen::loadGame;
 
-	tbb::parallel_for(tbb::blocked_range<size_t>(0, filesVector.size()), [this, &filesVector, &isUnsupported, offset, loadMode](const tbb::blocked_range<size_t> & r)
+	tbb::parallel_for(tbb::blocked_range<size_t>(0, filesVector.size()), [this, &filesVector, &results, offset, loadMode, showNewer](const tbb::blocked_range<size_t> & r)
 	{
 		for(auto i = r.begin(); i != r.end(); i++)
 		{
 			const auto & file = filesVector[i];
-			try
-			{
-				auto mapInfo = std::make_shared<ElementInfo>();
-				mapInfo->saveInit(file);
+			auto mapInfo = std::make_shared<ElementInfo>();
+			results[i] = saveReading::attempt([&mapInfo, &file]() { mapInfo->saveInit(file); });
 
+			if(results[i].outcome == saveReading::Outcome::READ)
+			{
 				if(!isSaveCompatible(*mapInfo, loadMode))
 					mapInfo->mapHeader.reset();
-
 				allItems[offset + i] = mapInfo;
+				continue;
 			}
-			catch(const IdentifierResolutionException & e)
-			{
-				logGlobal->error("Error: Failed to process %s: %s", file.getName(), e.what());
-			}
-			catch(const std::exception & e)
-			{
-				isUnsupported[i] = 1; // IdentifierResolutionException is not relevant -> not ask to delete, when mods are disabled
-				logGlobal->error("Error: Failed to process %s: %s", file.getName(), e.what());
-			}
+
+			logGlobal->warn("Save %s is not listed for loading: %s", file.getName(), results[i].error);
+			if(results[i].outcome == saveReading::Outcome::NEWER && showNewer)
+				allItems[offset + i] = describeNewerSave(file, results[i].format);
 		}
 	});
 
 	allItems.erase(std::remove(allItems.begin() + offset, allItems.end(), nullptr), allItems.end());
 	installTexts(offset);
 
-	std::vector<ResourcePath> unsupported;
+	std::vector<ResourcePath> outdated;
 	for(size_t i = 0; i < filesVector.size(); i++)
-		if(isUnsupported[i])
-			unsupported.push_back(filesVector[i]);
+		if(results[i].outcome == saveReading::Outcome::OUTDATED)
+			outdated.push_back(filesVector[i]);
 
 	auto timeElapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - timeStart);
 	logGlobal->debug("Parsing %d saves took %d ms", filesVector.size(), timeElapsed.count());
 
-	return unsupported;
+	return outdated;
 }
 
 bool SelectionTab::isSaveCompatible(const CMapInfo & info, ELoadMode loadMode) const
@@ -1371,7 +1358,7 @@ void SelectionTab::parseCurrentFolder()
 		parseMaps(currentFiles);
 		break;
 	case ESelectionScreen::loadGame:
-		handleUnsupportedSavegames(parseSaves(currentFiles));
+		offerToDeleteOutdatedSaves(parseSaves(currentFiles));
 		break;
 	case ESelectionScreen::saveGame:
 		parseSaves(currentFiles);
@@ -1404,22 +1391,25 @@ void SelectionTab::parseCurrentFolder()
 	}
 }
 
-void SelectionTab::handleUnsupportedSavegames(const std::vector<ResourcePath> & files)
+void SelectionTab::offerToDeleteOutdatedSaves(const std::vector<ResourcePath> & files)
 {
-	if(GAME->server().isHost() && files.size())
+	if(!GAME->server().isHost() || files.empty())
+		return;
+
+	MetaString text = MetaString::createFromTextID("vcmi.lobby.deleteUnsupportedSave");
+	text.replaceNumber(files.size());
+	const std::string folder = "Saves/" + curFolder;
+	auto deleteAll = [files]()
 	{
-		MetaString text = MetaString::createFromTextID("vcmi.lobby.deleteUnsupportedSave");
-		text.replaceNumber(files.size());
-		CInfoWindow::showYesNoDialog(text.toString(&GAME->translator()), std::vector<std::shared_ptr<CComponent>>(), [files](){
-			for(auto & file : files)
-			{
-				LobbyDelete ld;
-				ld.type = LobbyDelete::EType::SAVEGAME;
-				ld.name = file.getName();
-				GAME->server().sendLobbyPack(ld);
-			}
-		}, nullptr);
-	}
+		for(const auto & file : files)
+		{
+			LobbyDelete ld;
+			ld.type = LobbyDelete::EType::SAVEGAME;
+			ld.name = file.getName();
+			GAME->server().sendLobbyPack(ld);
+		}
+	};
+	CInfoWindow::showYesNoDialogSafely(text.toString(&GAME->translator()) + "\n\n" + folder, deleteAll);
 }
 
 void SelectionTab::parseCampaigns(const std::unordered_set<ResourcePath> & files)
@@ -1496,7 +1486,15 @@ void SelectionTab::installTexts(size_t offset)
 		if(item->campaign)
 			item->textOverlays.emplace_back(item->campaign->getTexts());
 
-		item->name = item->getNameForList(&GAME->translator());
+		if(item->newerFormat)
+		{
+			MetaString name = MetaString::createFromTextID("vcmi.lobby.newerSave");
+			name.replaceRawString(item->originalFileURI.substr(item->originalFileURI.find_last_of('/') + 1));
+			name.replaceNumber(item->newerFormat);
+			item->name = name.toString(&GAME->translator());
+		}
+		else
+			item->name = item->getNameForList(&GAME->translator());
 	}
 }
 
@@ -1587,7 +1585,24 @@ void SelectionTab::ListItem::updateItem(std::shared_ptr<ElementInfo> info, bool 
 	}
 
 	labelName->enable();
-	if(info->campaign)
+	if(info->newerFormat)
+	{
+		labelAmountOfPlayers->disable();
+		labelMapSizeLetter->disable();
+		iconFolder->disable();
+		if(pictureEmptyLine)
+			pictureEmptyLine->enable();
+		if(iconFormat)
+			iconFormat->disable();
+		iconVictoryCondition->disable();
+		iconLossCondition->disable();
+		labelNumberOfCampaignMaps->disable();
+		labelName->setMaxWidth(330);
+		labelName->alignment = ETextAlignment::CENTER;
+		labelName->moveTo(Point(pos.x + LABEL_POS_X - 16 - (ENGINE->isRoeData() ? 22 : 0), labelName->pos.y));
+		color = ColorRGBA(168, 168, 168, 255);
+	}
+	else if(info->campaign)
 	{
 		labelAmountOfPlayers->disable();
 		labelMapSizeLetter->disable();

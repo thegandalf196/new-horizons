@@ -9,6 +9,10 @@
  */
 
 #include "StdInc.h"
+#include "../entities/hero/ItemLimits.h"
+#include "../entities/hero/HeroAttributeScale.h"
+#include "../entities/hero/FightingTroops.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 #include "../entities/hero/NewHorizonsQuartermaster.h"
 #include "GovernorFactionPrograms.h"
 #include "../entities/hero/NewHorizonsDungeonSpecialties.h"
@@ -28,13 +32,16 @@
 #include "../pathfinder/NewHorizonsProtectedMobility.h"
 #include "../pathfinder/NewHorizonsMovement.h"
 #include "../battle/HeroCommand.h"
+#include "../battle/HeroCommandRules.h"
 #include "CGHeroInstance.h"
+#include "TravelItems.h"
 #include "../entities/hero/NewHorizonsHoardedPower.h"
 #include "../entities/hero/NewHorizonsGhostSpecialty.h"
 #include "../entities/hero/NewHorizonsLivingInferno.h"
 #include "../entities/hero/NewHorizonsAerialSupremacy.h"
 #include "../entities/hero/NewHorizonsLearningSpecialties.h"
 #include "../entities/hero/HeroStartingProjection.h"
+#include "../entities/hero/NecromancyItems.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
 #include "../entities/hero/NewHorizonsSkillSpecialtyMarker.h"
 #include "../entities/hero/NewHorizonsLeadership.h"
@@ -85,6 +92,8 @@
 #include "../serializer/JsonSerializeFormat.h"
 #include "../spells/CSpell.h"
 #include "../spells/CSpellHandler.h"
+#include "../spells/ItemGrimoire.h"
+#include "../spells/ItemSpellRules.h"
 #include "../spells/NewHorizonsMagic.h"
 #include "../spells/NewHorizonsSpellAvailability.h"
 #include "../entities/hero/NewHorizonsMasteryEffects.h"
@@ -102,8 +111,8 @@
 
 namespace
 {
-constexpr int32_t bootsOfLevitationWaterWalkCost = 20;
-constexpr int32_t angelWingsFlyCost = 40;
+constexpr int32_t bootsOfLevitationWaterWalkCost = 10;
+constexpr int32_t angelWingsFlyCost = 20;
 
 bool matchesConfiguredHeroBonus(const Bonus & installed, const Bonus & configured)
 {
@@ -303,24 +312,12 @@ bool CGHeroInstance::hasNewHorizonsTerrainAffinity(TerrainId terrain,
 	if(!usesNewHorizonsMovement())
 		return false;
 
-	// The hero's own faction/bonus affinity is sufficient.  Qualify the base
-	// implementation because CGHeroInstance::isNativeTerrain is the legacy
-	// army-wide override below.
-	if(AFactionMember::isNativeTerrain(terrain))
-		return true;
-
-	// An empty army is not an army composed of native creatures.  Without this
-	// guard the old all-of-empty-set behavior would remove every terrain cost.
-	// A projected roster is intentionally used only for this affinity decision;
-	// movement pools remain the hero's own independent values.
+	// Qualify the base implementation because CGHeroInstance::isNativeTerrain is
+	// the legacy army-wide override. A projected roster is intentionally used only
+	// for this affinity decision; movement pools remain the hero's own values.
 	const CCreatureSet & army = projectedArmy ? *projectedArmy : *this;
-	if(army.Slots().empty())
-		return false;
-
-	for(const auto & stack : army.Slots())
-		if(!stack.second->isNativeTerrain(terrain))
-			return false;
-	return true;
+	return newHorizonsMovement::terrainAffinity(AFactionMember::isNativeTerrain(terrain), army.Slots(),
+		[terrain](const auto & stack) { return stack.second->isNativeTerrain(terrain); });
 }
 
 bool CGHeroInstance::isCoastVisitable() const
@@ -445,6 +442,29 @@ void CGHeroInstance::setMovementPoints(int points)
 		movement = std::max(0, points);
 }
 
+ItemDay CGHeroInstance::getItemDay() const
+{
+	auto result = itemDay ? *itemDay : newHorizonsItemDay::recordOfDay(*this);
+	if(!result.worn)
+		result.worn = newHorizonsItemDay::wornItems(*this);
+	return result;
+}
+
+bool CGHeroInstance::wasWornAtDawn(ArtifactID item) const
+{
+	return !itemDay || !itemDay->worn || itemDay->worn->contains(item);
+}
+
+bool CGHeroInstance::acceptsBonus(const Bonus & bonus) const
+{
+	return newHorizonsItemDay::servesWearer(*this, bonus);
+}
+
+void CGHeroInstance::recordItemDay(std::optional<ItemDay> day)
+{
+	itemDay = std::move(day);
+}
+
 int CGHeroInstance::movementPointsLimit() const
 {
 	auto layer = inBoat() ? getBoat()->layer : EPathfindingLayer::LAND;
@@ -495,6 +515,7 @@ CGHeroInstance::CGHeroInstance(IGameInfoCallback * cb)
 	: CArmedInstance(cb, BonusNodeType::HERO, false),
 	CArtifactSet(cb),
 	tacticFormationEnabled(true),
+	openingStance(heroCommands::DEFAULT_OPENING_STANCE),
 	inTownGarrison(false),
 	moveDir(4),
 	movement(UNINITIALIZED_MOVEMENT),
@@ -692,7 +713,11 @@ void CGHeroInstance::initHero(IGameRandomizer & gameRandomizer, bool isFake)
 {
 	assert(validTypes(true));
 	const bool creationInitialization = captureInitialDevelopmentRules(isFake);
-	
+	// A map file in JSON counts the levels of its experience while it is read, before the hero
+	// has any rules to take them by. A new hero takes them below, with all that they give.
+	if(creationInitialization)
+		level = 1;
+
 	if (gender == EHeroGender::DEFAULT)
 		gender = getHeroType()->gender;
 
@@ -1102,6 +1127,7 @@ void CGHeroInstance::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroIn
 				}
 			}
 			smp.val = movementPointsLimit();
+			smp.dailyLimitRefill = true;
 			gameEvents.giveHero(id, h->tempOwner, boatId); //recreates def and adds hero to player
 			gameEvents.setObjPropertyID(id, ObjProperty::ID, Obj(Obj::HERO)); //set ID to 34 AFTER hero gets correct flag color
 			gameEvents.setMovePoints (&smp);
@@ -1183,13 +1209,7 @@ void CGHeroInstance::pickRandomObject(IGameRandomizer & gameRandomizer)
 
 void CGHeroInstance::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 {
-	if(what == ObjProperty::NEW_HORIZONS_BATTLE_TESTED_POWER)
-	{
-		if(identifier != ObjPropertyID(NumericID(identifier.getNum())))
-			throw std::runtime_error("Invalid Battle-Tested property identifier");
-		applyBattleTestedSpellPower(identifier.as<NumericID>().getNum());
-	}
-	else if(what == ObjProperty::PRIMARY_STACK_COUNT)
+	if(what == ObjProperty::PRIMARY_STACK_COUNT)
 		setStackCount(SlotID(0), identifier.getNum());
 	else if(what == ObjProperty::NEW_HORIZONS_LAND_SURVEYOR_LAST_WEEK)
 		newHorizonsLandSurveyorLastWeek = std::max<int32_t>(-1, identifier.as<NumericID>().getNum());
@@ -1223,8 +1243,6 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 		return std::nullopt;
 	newHorizonsHeroes::PrimaryGrowthView result;
 	result.profile = *compiledDevelopment()->profile();
-	result.fixedSpecialtyGrowth = newHorizonsHeroes::sageGrowth(*this);
-	result.fixedSpecialtyGrowth[PrimarySkill::KNOWLEDGE] += newHorizonsHeroes::diligentStudentKnowledge(this, static_cast<int>(level) + 1);
 	for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
 	{
 		result.base[i] = getBasePrimarySkillValue(PrimarySkill(i));
@@ -1257,29 +1275,27 @@ std::optional<newHorizonsHeroes::PrimaryGrowthView> CGHeroInstance::getPrimaryGr
 				opportunity.chancePercent = std::min(100,
 					opportunity.chancePercent * (100 + archerySpecialtyPercent) / 100);
 	result.lastGains = lastPrimaryGains;
-	result.powerDivisor = compiledDevelopment()->powerDivisor();
 	result.maximumPrimary = compiledDevelopment()->maximumPrimary();
 	return result;
 }
 
+double CGHeroInstance::getArmyAttributeStrength() const
+{
+	return sqrt((1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::ATTACK)) * (1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::DEFENSE)));
+}
+
+double CGHeroInstance::getOrderStrength() const
+{
+	// Detached campaign previews have saved ratings but no world's command
+	// rules. Do not dereference a missing callback or invent an Order.
+	if(!cb)
+		return 1.0;
+	return heroCommands::stanceStrength(cb->getHeroCommandRules(), *this);
+}
+
 double CGHeroInstance::getFightingStrength() const
 {
-	if(usesPrimaryGrowth())
-	{
-		// Detached campaign previews have saved ratings but no world's command
-		// rules. Do not dereference a missing callback or invent a troop bonus.
-		if(!cb)
-			return 1.0;
-		const auto & commands = cb->getHeroCommandRules()["commands"];
-		const auto damage = heroCommands::coefficient(commands["charge"]["effects"]["meleeDamagePercent"], *this);
-		const auto reduction = std::min(90, heroCommands::coefficient(commands["holdTheLine"]["effects"]["damageReductionPercent"], *this));
-		// Adventure estimate of one available action, not a passive raw-stat
-		// multiplier and not simultaneous Charge + Hold. Battle AI evaluates
-		// actual affected armies and the shared budget through its normal path.
-		return std::max(1.0 + damage / 100.0, 1.0 / (1.0 - reduction / 100.0));
-	}
-	const auto & skillValues = primarySkills.getSkills();
-	return sqrt((1.0 + 0.05*skillValues[PrimarySkill::ATTACK.getNum()]) * (1.0 + 0.05*skillValues[PrimarySkill::DEFENSE.getNum()]));
+	return usesPrimaryGrowth() ? getArmyAttributeStrength() * getOrderStrength() : getArmyAttributeStrength();
 }
 
 double CGHeroInstance::getMagicStrength() const
@@ -1301,8 +1317,8 @@ double CGHeroInstance::getMagicStrength() const
 	if(usesPrimaryGrowth())
 	{
 		const double fraction = static_cast<double>(getManaAvailable()) / manaLimit();
-		const double power = static_cast<double>(getPrimSkillLevel(PrimarySkill::SPELL_POWER)) / getEffectPowerDivisor(nullptr);
-		const double knowledge = getPrimSkillLevel(PrimarySkill::KNOWLEDGE) / 10.0;
+		const double power = static_cast<double>(heroAttributes::rating(*this, PrimarySkill::SPELL_POWER)) / getEffectPowerDivisor(nullptr);
+		const double knowledge = heroAttributes::rating(*this, PrimarySkill::KNOWLEDGE) / 10.0;
 		return sqrt((1.0 + 0.05 * knowledge * fraction) * (1.0 + 0.05 * power * fraction));
 	}
 	const double manaFraction = static_cast<double>(getManaAvailable()) / manaLimit();
@@ -1312,7 +1328,8 @@ double CGHeroInstance::getMagicStrength() const
 double CGHeroInstance::getHeroStrength() const
 {
 	if(usesPrimaryGrowth())
-		return std::max(getFightingStrength(), getMagicStrength());
+		// One Hero Action a round is an Order or a spell; Attack and Defense help the army all the time.
+		return getArmyAttributeStrength() * std::max(getOrderStrength(), getMagicStrength());
 	return getFightingStrength() * getMagicStrength();
 }
 
@@ -1320,12 +1337,17 @@ uint64_t CGHeroInstance::getValueForDiplomacy() const
 {
 	// H3 formula for hero strength when considering diplomacy skill
 	uint64_t armyStrength = getArmyStrengthPerceivedByOthers();
-	double heroStrength = usesPrimaryGrowth() ? getFightingStrength() : sqrt(
-		(1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::ATTACK)) *
-		(1.0 + 0.05 * getPrimSkillLevel(PrimarySkill::DEFENSE))
-		);
+	return getFightingStrength() * armyStrength;
+}
 
-	return heroStrength * armyStrength;
+ui64 CGHeroInstance::getArmyStrength(int fortLevel) const
+{
+	if(!newHorizonsHeroes::hardLeadership::active(*this))
+		return CCreatureSet::getArmyStrength(fortLevel);
+	ui64 result = 0;
+	for(const auto & [slot, count] : newHorizonsHeroes::fightingTroops(*this))
+		result += strengthOf(getStack(slot), count, fortLevel);
+	return result;
 }
 
 uint64_t CGHeroInstance::getArmyStrengthPerceivedByOthers() const
@@ -1409,54 +1431,66 @@ int32_t CGHeroInstance::getSpellSchoolLevel(const spells::Spell * spell, SpellSc
 	return skill;
 }
 
-int64_t CGHeroInstance::getSpellBonus(const spells::Spell * spell, int64_t base, const battle::Unit * affectedStack) const
+namespace
 {
+/// The increases of a hero's spells in the order in which getSpellBonus applies them, in percent.
+std::array<int32_t, 4> spellBonusStages(const CGHeroInstance & hero, const spells::Spell & spell, const battle::Unit * affectedStack)
+{
+	std::array<int32_t, 4> result{};
 	//applying sorcery secondary skill
+	if(spell.isMagical())
+		result[0] = hero.valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(SpellSchool::ANY)) - 100;
 
-	if(spell->isMagical())
-		base = static_cast<int64_t>(base * (valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(SpellSchool::ANY))) / 100.0);
+	result[1] = hero.valOfBonuses(BonusType::SPECIFIC_SPELL_DAMAGE, BonusSubtypeID(spell.getId()));
 
-	base = static_cast<int64_t>(base * (100 + valOfBonuses(BonusType::SPECIFIC_SPELL_DAMAGE, BonusSubtypeID(spell->getId()))) / 100.0);
-
-	int maxSchoolBonus = 0;
-
-	auto damageSchools = getSpellSchools(spell);
+	auto damageSchools = hero.getSpellSchools(&spell);
 	// Existing elemental artifacts retain their legacy affinity; new school
 	// bonuses can also apply, without stacking the two school multipliers.
-	spell->forEachSchool([&](const SpellSchool & school, bool & stop)
+	spell.forEachSchool([&](const SpellSchool & school, bool & stop)
 	{
 		if(!vstd::contains(damageSchools, school))
 			damageSchools.push_back(school);
 	});
 	for(const auto & cnf : damageSchools)
-		vstd::amax(maxSchoolBonus, valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(cnf)));
-
-	base = static_cast<int64_t>(base * (100 + maxSchoolBonus) / 100.0);
+		vstd::amax(result[2], hero.valOfBonuses(BonusType::SPELL_DAMAGE, BonusSubtypeID(cnf)));
 
 	if(affectedStack) //Hero specials like Solmyr, Deemer
 	{
 		const int targetLevel = affectedStack->creatureLevel();
 		const int assumedLevel = std::max(targetLevel, 1);
-		int spellLevPercent = 0;
 
 		// legacy: value is pre-multiplied by hero level (TIMES_HERO_LEVEL), so rounding is multiply-first; kept unchanged for compatibility
-		spellLevPercent += valOfBonuses(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(spell->getId())) / assumedLevel;
+		result[3] += hero.valOfBonuses(BonusType::SPECIAL_SPELL_LEV, BonusSubtypeID(spell.getId())) / assumedLevel;
 
 		// scaling specialty: raw percent per step with H3-correct divide-first rounding; treat level-0 units (war machines) as level 1
-		spellLevPercent += valOfBonuses(BonusType::SPECIAL_SPELL_SCALING, BonusSubtypeID(spell->getId())) * (level / assumedLevel);
-
-		base = static_cast<int64_t>(base * static_cast<double>(100 + spellLevPercent) / 100.0);
+		result[3] += hero.valOfBonuses(BonusType::SPECIAL_SPELL_SCALING, BonusSubtypeID(spell.getId())) * (hero.level / assumedLevel);
 	}
+	return result;
+}
+}
 
+int64_t CGHeroInstance::getSpellBonus(const spells::Spell * spell, int64_t base, const battle::Unit * affectedStack) const
+{
+	for(const int32_t percent : spellBonusStages(*this, *spell, affectedStack))
+		if(percent != 0)
+			base = static_cast<int64_t>(base * static_cast<double>(100 + percent) / 100.0);
 	return base;
+}
+
+int32_t CGHeroInstance::getSpellBonusPercent(const spells::Spell * spell, const battle::Unit * affectedStack) const
+{
+	const auto stages = spellBonusStages(*this, *spell, affectedStack);
+	return std::accumulate(stages.begin(), stages.end(), 0);
 }
 
 int32_t CGHeroInstance::getElementalSpellDamageBonus(SpellDamageElement element) const
 {
+	// A row without an element counts for every damaging spell.
+	const int32_t everySpell = valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE, BonusSubtypeID());
 	if(element == SpellDamageElement::NONE)
-		return 0;
+		return everySpell;
 	const BonusSubtypeID subtype(BonusCustomSubtype(static_cast<int32_t>(element)));
-	return valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE, subtype);
+	return everySpell + newHorizonsItemLimits::elementDamage(*this, subtype);
 }
 
 int64_t CGHeroInstance::getSpecificSpellBonus(const spells::Spell * spell, int64_t base) const
@@ -1472,17 +1506,19 @@ int32_t CGHeroInstance::getEffectLevel(const spells::Spell * spell) const
 
 int32_t CGHeroInstance::getEffectPower(const spells::Spell * spell) const
 {
-	return getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	const int32_t own = getPrimSkillLevel(PrimarySkill::SPELL_POWER);
+	return spell ? itemSpellRules::spellPowerRating(*this, *spell, own) : heroAttributes::rating(*this, own);
 }
 
 int32_t CGHeroInstance::getEffectPowerDivisor(const spells::Spell * spell) const
 {
-	return usesPrimaryGrowth() ? compiledDevelopment()->powerDivisor() : 1;
+	return usesPrimaryGrowth()
+		? heroAttributes::RATING_PER_POINT * compiledDevelopment()->powerDivisor() / heroAttributes::POWER_STEPS_PER_POINT : 1;
 }
 
 int32_t CGHeroInstance::getEnchantPower(const spells::Spell * spell) const
 {
-	int32_t spellpower = std::max(1, getPrimSkillLevel(PrimarySkill::SPELL_POWER) / getEffectPowerDivisor(spell));
+	int32_t spellpower = std::max(1, getEffectPower(spell) / getEffectPowerDivisor(spell));
 	int32_t durationCommon = valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID());
 	int32_t durationSpecific = valOfBonuses(BonusType::SPELL_DURATION, BonusSubtypeID(spell->getId()));
 
@@ -1782,10 +1818,38 @@ CStackBasicDescriptor CGHeroInstance::calculateNecromancy (const BattleResult &b
 	return CStackBasicDescriptor(selectedCreature, std::max(static_cast<int>(raisedUnits), 1));
 }
 
+bool CGHeroInstance::mayPassNeutralArmies() const
+{
+	return hasActivePerk("new-horizons:diplomacy", "new-horizons:diplomacy.peacemaker")
+		|| newHorizonsItemDay::mapEffect(*this, BonusType::PASSES_NEUTRAL_ARMY) > 0;
+}
+
+bool CGHeroInstance::hasSpentPassage(int32_t week) const
+{
+	if(!hasUsedNewHorizonsPeacemaker(week))
+		return false;
+	static const CSelector spentToday = Selector::type()(BonusType::PASSES_NEUTRAL_ARMY).And(Selector::sourceTypeSel(BonusSource::OTHER));
+	return newHorizonsItemDay::mapEffect(*this, BonusType::PASSES_NEUTRAL_ARMY) < 2 || hasBonus(spentToday);
+}
+
 int CGHeroInstance::getSightRadius() const
 {
 	int baseValue = LIBRARY->engineSettings()->getInteger(EGameSettings::HEROES_BASE_SCOUNTING_RANGE);
-	const int radius = applyBonuses(BonusType::SIGHT_RADIUS, baseValue);
+	int radius = applyBonuses(BonusType::SIGHT_RADIUS, baseValue);
+	const TConstBonusListPtr bonuses = getBonusesOfType(BonusType::SIGHT_RADIUS);
+	const auto idle = [this](const auto & bonus)
+	{
+		return bonus->source == BonusSource::ARTIFACT
+			&& newHorizonsItemDay::beginsTomorrow(*this, bonus->sid.template as<ArtifactID>());
+	};
+	if(std::ranges::any_of(*bonuses, idle))
+	{
+		BonusList counting;
+		for(const auto & bonus : *bonuses)
+			if(!idle(bonus))
+				counting.push_back(bonus);
+		radius = counting.totalValue(baseValue);
+	}
 	const int scouting = hasActivePerk("new-horizons:logistics", "new-horizons:logistics.scouting") ? 5 : 0;
 	return static_cast<int>(std::min<int64_t>(static_cast<int64_t>(radius) + scouting,
 		std::numeric_limits<int>::max()));
@@ -1895,18 +1959,18 @@ int32_t CGHeroInstance::getSpellCost(const spells::Spell * sp) const
 			const auto sources = getSourcesForSpell(sp->getId());
 			if(sp->getId() == waterWalkSpellID()
 				&& vstd::contains(sources, BonusSourceID(bootsOfLevitationArtifactID())))
-				return bootsOfLevitationWaterWalkCost;
+				return newHorizonsMagic::listedAdventureCost(rules, bootsOfLevitationWaterWalkCost);
 			if(sp->getId() == flySpellID()
 				&& vstd::contains(sources, BonusSourceID(angelWingsArtifactID())))
-				return angelWingsFlyCost;
+				return newHorizonsMagic::listedAdventureCost(rules, angelWingsFlyCost);
 		}
 		return listedCost;
 	}
 	const int rank = newHorizonsMagic::wisdomRank(this);
 	const int cost = rank == MasteryLevel::NONE ? listedCost
 		: newHorizonsMagic::wisdomAdjustedCost(listedCost, 1, rank);
-	return newHorizonsHeroes::chosenSpecialtyAdjustedCost(cost,
-		compiledDevelopment()->chosenManaDiscount(getHeroTypeID(), sp->getId()));
+	return itemSpellRules::reducedCost(*this, *sp, newHorizonsHeroes::chosenSpecialtyAdjustedCost(cost,
+		compiledDevelopment()->chosenManaDiscount(getHeroTypeID(), sp->getId())));
 }
 
 void CGHeroInstance::pushPrimSkill( PrimarySkill which, int val )
@@ -1966,7 +2030,7 @@ int64_t CGHeroInstance::getHighLoreManaBonus(int projectedKnowledge) const
 		|| !perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 		|| !hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"))
 		return 0;
-	const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
+	const int64_t knowledge = std::max(0, heroAttributes::knowledgeMana(*this, projectedKnowledge));
 	const auto ordinaryIntelligenceGain = std::max<int64_t>(0,
 		knowledge * newHorizonsMagic::spellPointsIntelligenceMaximumPercent(getMagicRules()) / 100 - knowledge);
 	return newHorizonsHeroes::druidSpecialtyExtra(ordinaryIntelligenceGain,
@@ -1991,7 +2055,7 @@ int32_t CGHeroInstance::getArcanePreparationBufferBonus() const
 		|| !newHorizonsMagic::spellPointRulesActive(getMagicRules())
 		|| !hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence"))
 		return 0;
-	const int64_t knowledge = std::max<int64_t>(0, getPrimSkillLevel(PrimarySkill::KNOWLEDGE));
+	const int64_t knowledge = std::max(0, heroAttributes::knowledgeMana(*this, getPrimSkillLevel(PrimarySkill::KNOWLEDGE)));
 	const int64_t intelligence = std::max<int64_t>(0,
 		knowledge * newHorizonsMagic::spellPointsIntelligenceMaximumPercent(getMagicRules()) / 100 - knowledge);
 	if(intelligence == 0)
@@ -2043,9 +2107,12 @@ si32 CGHeroInstance::manaLimit() const
 
 si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPercentage) const
 {
+	const int ownMana = heroAttributes::knowledgeMana(*this, projectedKnowledge);
+	if(ownMana <= 0)
+		return 0; // No Skill, perk or specialty gives Mana to a hero without Knowledge.
 	if(newHorizonsMagic::spellPointRulesActive(getMagicRules()))
 	{
-		const int64_t knowledge = std::max<int64_t>(0, projectedKnowledge);
+		const int64_t knowledge = ownMana;
 		const bool intelligence = perkState.hasSelection("new-horizons:wisdom", "new-horizons:wisdom.intelligence")
 			&& hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.intelligence");
 		const int32_t percent = intelligence
@@ -2056,10 +2123,10 @@ si32 CGHeroInstance::manaLimitForKnowledge(int projectedKnowledge, int legacyPer
 			knowledgeCapacity + getHighLoreManaBonus(projectedKnowledge) + getBottomlessMindManaBonus(), std::numeric_limits<si32>::max()));
 	}
 
-	// Existing cache has a 1000% (ten mana/Knowledge) base. Normalize that
-	// base to one in the new scale, preserving Intelligence/artifact modifiers.
+	// The cached percentage has a base of 1000%, ten Mana a point of Knowledge. The points of a
+	// New Horizons hero already count so much here, so only the modifiers remain.
 	const int percentageBase = usesPrimaryGrowth() ? 1000 : 100;
-	const auto value = static_cast<int64_t>(projectedKnowledge) * legacyPercentage / percentageBase;
+	const auto value = static_cast<int64_t>(ownMana) * legacyPercentage / percentageBase;
 	return std::clamp<int64_t>(value, 0, std::numeric_limits<int32_t>::max());
 }
 
@@ -2175,6 +2242,12 @@ int32_t CGHeroInstance::getIconIndex() const
 
 std::string CGHeroInstance::getClassNameTextID() const
 {
+	const auto * champion = getChampionClass();
+	return champion ? champion->nameTextID : getBaseClassNameTextID();
+}
+
+std::string CGHeroInstance::getBaseClassNameTextID() const
+{
 	if (isCampaignGem())
 		return "core.genrltxt.735";
 	return getHeroClass()->getNameTextID();
@@ -2208,7 +2281,10 @@ CGHeroInstance::ArtPlacementMap CGHeroInstance::putArtifact(const ArtifactPositi
 
 	if(ArtifactUtils::isSlotEquipment(pos))
 		attachToSource(*art);
-	return CArtifactSet::putArtifact(pos, art);
+	auto placement = CArtifactSet::putArtifact(pos, art);
+	if(ArtifactUtils::isSlotEquipment(pos))
+		wornItemsChanged();
+	return placement;
 }
 
 void CGHeroInstance::removeArtifact(const ArtifactPosition & pos)
@@ -2218,7 +2294,10 @@ void CGHeroInstance::removeArtifact(const ArtifactPosition & pos)
 
 	CArtifactSet::removeArtifact(pos);
 	if(ArtifactUtils::isSlotEquipment(pos))
+	{
 		detachFromSource(*art);
+		wornItemsChanged();
+	}
 }
 
 bool CGHeroInstance::hasSpellbook() const
@@ -2353,6 +2432,9 @@ std::vector<BonusSourceID> CGHeroInstance::getSourcesForSpell(const SpellID & sp
 		else if(spellId == flySpellID())
 			addArtifactGrantSource(BonusType::FLYING_MOVEMENT, angelWingsArtifactID());
 	}
+
+	if(const auto grimoire = itemGrimoire::sourceOf(*this, spellId))
+		sources.push_back(*grimoire);
 
 	const BonusSourceID legacyScrollSource{ArtifactID(ArtifactID::SPELL_SCROLL)};
 	for(const auto bonusList = getBonusesOfType(BonusType::SPELL, spellId); const auto & bonus : *bonusList)
@@ -2613,7 +2695,7 @@ int CGHeroInstance::getNewHorizonsNecromancyRank() const
 
 int32_t CGHeroInstance::getNewHorizonsNecromancyAmplifierBonusPercent() const
 {
-	if(!usesNewHorizonsNecromancy())
+	if(newHorizonsNecromancy::raisingRank(*this) == 0)
 		return 0;
 
 	int32_t result = 0;
@@ -2766,7 +2848,7 @@ bool CGHeroInstance::hasVisions(const CGObjectInstance * target, BonusSubtypeID 
 	//VISIONS spell support
 	const int visionsMultiplier = valOfBonuses(BonusType::VISIONS, subtype);
 
-	int visionsRange = visionsMultiplier * getPrimSkillLevel(PrimarySkill::SPELL_POWER) / getEffectPowerDivisor(nullptr);
+	int visionsRange = visionsMultiplier * heroAttributes::rating(*this, PrimarySkill::SPELL_POWER) / getEffectPowerDivisor(nullptr);
 
 	if (visionsMultiplier > 0)
 		vstd::amax(visionsRange, 3); //minimum range is 3 tiles, but only if VISIONS bonus present

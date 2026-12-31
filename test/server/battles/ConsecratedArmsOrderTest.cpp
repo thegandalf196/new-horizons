@@ -39,8 +39,8 @@ protected:
 		ASSERT_TRUE(enabled(attackerSideHero->getPerkState().getRules()));
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(SKILL)),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->initializeSpellPoints(0, 0);
 		// Shield capacity is captured for original army slots during localInit.
@@ -66,7 +66,7 @@ protected:
 			}
 		throw std::logic_error("Missing original prayer fixture stack");
 	}
-	void grant(const battle::Unit & unit, Prayer prayer, Policy policy = Policy{1}, int faith = 200)
+	void grant(const battle::Unit & unit, Prayer prayer, Policy policy = Policy{1}, int faith = 10)
 	{
 		auto effects = orderEffects(*battle(), battle()->playerToSide(battle()->battleGetOwner(&unit)),
 			{unit.unitId()}, {prayer}, policy, faith);
@@ -84,7 +84,7 @@ TEST_F(ConsecratedArmsOrderTest, AcceptedOrderGrantsPrayerWithoutSpellOrAddition
 	ASSERT_TRUE(newHorizonsWarfare::usesRules(battle()->getHeroCommandRules()));
 	ASSERT_TRUE(newHorizonsWarfare::enabled(attackerSideHero));
 	const auto serial = battle()->getActivationSerial();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	const auto & allowances = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	EXPECT_TRUE(std::ranges::none_of(allowances.grants, [](const auto & grant)
 	{
@@ -101,6 +101,18 @@ TEST_F(ConsecratedArmsOrderTest, AcceptedOrderGrantsPrayerWithoutSpellOrAddition
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), 0);
 	EXPECT_FALSE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(activePrayerCount(*recipient), 1);
+}
+
+TEST_F(ConsecratedArmsOrderTest, AStanceGrantsNoPrayer)
+{
+	ASSERT_NO_FATAL_FAILURE(prepare());
+	const auto * recipient = battle()->battleActiveUnit();
+	ASSERT_NE(recipient, nullptr);
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_EQ(activePrayerCount(*recipient), 0);
+	advanceRound();
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
+	EXPECT_EQ(activePrayerCount(*recipient), 1) << "an Order does";
 }
 
 TEST_F(ConsecratedArmsOrderTest, PaidLightSpellDoesNotCreateTheRetiredDivineMandateOrder)
@@ -144,7 +156,7 @@ TEST_F(ConsecratedArmsOrderTest, PaidLightSpellDoesNotCreateTheRetiredDivineMand
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(side).active);
 	EXPECT_FALSE(battle()->battleGetDivineMandateStatus(side).pendingFollowup);
 	EXPECT_FALSE(battle()->battleGetOrderActionAllowance(side));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	EXPECT_EQ(battle()->getHeroActionAllowances(side), allowances);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
 	EXPECT_EQ(server.casts.size(), casts + 1);
@@ -169,7 +181,7 @@ TEST_F(ConsecratedArmsOrderTest, GrantNamesRecipientsAndPlaysOnePrayerVisualForB
 	server.battleAnimations.clear();
 	server.battleLogLines.clear();
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemyTarget()));
 	ASSERT_EQ(server.battleAnimations.size(), 1);
 	const auto & animation = server.battleAnimations.front();
 	const auto * prayer = SpellID(SpellID::PRAYER).toSpell();
@@ -236,8 +248,8 @@ TEST_F(ConsecratedArmsOrderTest, CurrentCatalogueOffersAllBasicChoicesAndOnlyOne
 	EXPECT_TRUE(policy.has(Perk::UNSHAKABLE_FAITH));
 	EXPECT_TRUE(policy.has(Perk::FERVENT_INVOCATION));
 	EXPECT_TRUE(policy.has(Perk::ANTIPHONAL_PRAYER));
-	EXPECT_EQ(potencyFaith(200, policy), 400);
-	EXPECT_EQ(duration(200, policy), 3);
+	EXPECT_EQ(potencyFaith(10, policy), 20);
+	EXPECT_EQ(duration(10, policy), 3);
 }
 
 TEST_F(ConsecratedArmsOrderTest, AllSixCoexistAndSamePrayerRefreshDoesNotStack)
@@ -271,7 +283,7 @@ TEST_F(ConsecratedArmsOrderTest, LiturgyRefreshesOtherDurationAndSelectedPrayerR
 	const auto * unit = battle()->battleActiveUnit();
 	grant(*unit, Prayer::DIVINE_PURPOSE, Policy{1}, 100);
 	advanceRound();
-	Policy liturgy{3, static_cast<uint16_t>(Perk::LIVING_LITURGY), 100, 100};
+	Policy liturgy{3, static_cast<uint16_t>(Perk::LIVING_LITURGY), 5, 5};
 	grant(*unit, Prayer::STEADFAST_SOUL, liturgy, 400);
 	const auto old = activePrayer(*unit, Prayer::DIVINE_PURPOSE);
 	const auto selected = activePrayer(*unit, Prayer::STEADFAST_SOUL);
@@ -280,7 +292,7 @@ TEST_F(ConsecratedArmsOrderTest, LiturgyRefreshesOtherDurationAndSelectedPrayerR
 	EXPECT_EQ(old->potencyFaith, 100);
 	EXPECT_EQ(old->remainingRounds, 4);
 	EXPECT_EQ(old->policy.perks, 0);
-	EXPECT_EQ(selected->potencyFaith, 500);
+	EXPECT_EQ(selected->potencyFaith, 405);
 	EXPECT_TRUE(selected->policy.has(Perk::LIVING_LITURGY));
 }
 
@@ -309,7 +321,7 @@ TEST_F(ConsecratedArmsOrderTest, DauntlessReducesOnlyProvokedMeleeRetaliation)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto * unit = battle()->battleActiveUnit();
-	grant(*unit, Prayer::DAUNTLESS_ASSAULT, Policy{1}, 200);
+	grant(*unit, Prayer::DAUNTLESS_ASSAULT, Policy{1}, 10);
 	BattleAttackInfo hit(unit, unit, 0, false);
 	DamageEstimation normal;
 	normal.damage = {1000, 1000};
@@ -392,7 +404,7 @@ TEST_F(ConsecratedArmsOrderTest, UnstackedDecoderRejectsDuplicateAndInactivePray
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	auto * duplicate = original(BattleSide::ATTACKER, SlotID(1), BattleHex(leftHex));
-	const auto bonuses = prayerBonuses(Prayer::UNBROKEN_VOW, 200, Policy{1}, 3, 1);
+	const auto bonuses = prayerBonuses(Prayer::UNBROKEN_VOW, 10, Policy{1}, 3, 1);
 	duplicate->addNewBonus(std::make_shared<Bonus>(bonuses.front()));
 	duplicate->addNewBonus(std::make_shared<Bonus>(bonuses.front()));
 	EXPECT_THROW(activePrayers(*duplicate), std::runtime_error);
@@ -410,7 +422,7 @@ TEST_F(ConsecratedArmsOrderTest, EliminatedPrimaryStillPaysSurvivingCommunionAll
 	auto * ally = original(BattleSide::ATTACKER, SlotID(2), BattleHex(rightHex));
 	grant(*primary, Prayer::VICARIOUS_REDEMPTION);
 	grant(*ally, Prayer::VICARIOUS_REDEMPTION,
-		Policy{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 50, 100}, 150);
+		Policy{2, static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS), 3, 5}, 7);
 	battle::RedemptionEvent event;
 	BattleStackAttacked hit;
 	hit.stackAttacked = primary->unitId();
@@ -476,8 +488,8 @@ TEST_F(ConsecratedArmsOrderTest, EqualPayloadPrayerRemovalKeepsDistinctIdentitie
 	for(int selected = 0; selected < 6; ++selected)
 		for(int candidate = 0; candidate < 6; ++candidate)
 		{
-			const auto left = prayerBonuses(static_cast<Prayer>(selected), 200, Policy{1}, 3, 6);
-			const auto right = prayerBonuses(static_cast<Prayer>(candidate), 200, Policy{1}, 3, 6);
+			const auto left = prayerBonuses(static_cast<Prayer>(selected), 10, Policy{1}, 3, 6);
+			const auto right = prayerBonuses(static_cast<Prayer>(candidate), 10, Policy{1}, 3, 6);
 			EXPECT_EQ(battle::matchesStackEffectRemoval(left.front(), right.front()), selected == candidate);
 		}
 }
@@ -507,7 +519,7 @@ TEST_F(ConsecratedArmsOrderTest, AJudgmentAndAFaithWardAreNotForecast)
 	};
 	EXPECT_EQ(cause(), "");
 	// The server drops an affliction Unshakable Faith turns away from its packet; the walk cannot.
-	grant(*struck, Prayer::STEADFAST_SOUL, Policy{3, static_cast<uint16_t>(Perk::UNSHAKABLE_FAITH), 100, 100});
+	grant(*struck, Prayer::STEADFAST_SOUL, Policy{3, static_cast<uint16_t>(Perk::UNSHAKABLE_FAITH), 5, 5});
 	EXPECT_EQ(cause(), "an Unshakable Faith ward on a struck unit");
 	// A judgment deals magical damage after each blow.
 	grant(*striker, Prayer::HEAVENS_JUDGMENT);

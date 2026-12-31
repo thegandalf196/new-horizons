@@ -59,6 +59,8 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int)
 		return failure(L"Cannot locate the New Horizons package.");
 	const std::wstring runtime = ownPath.substr(0, separator) + L"\\runtime";
 	const std::wstring script = runtime + L"\\Start-New-Horizons.ps1";
+	// An update also puts this program into older installations and starts their scripts
+	// with it: require nothing here that Update-NHOriginalLauncher.ps1 does not check first.
 	if(!ordinaryFile(script) || !ordinaryFile(runtime + L"\\Launch-Process.ps1")
 		|| !ordinaryFile(runtime + L"\\Setup-Progress.ps1")
 		|| !ordinaryFile(runtime + L"\\new-horizons.exe"))

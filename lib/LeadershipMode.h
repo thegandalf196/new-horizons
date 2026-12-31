@@ -12,13 +12,13 @@
 
 /// Match-wide Leadership rule, chosen before a fresh world starts and captured
 /// by the authoritative host. Wire values are stable save data.
-/// Players see the modes as Unlimited (NO), Restrained (SOFT) and Capped (HARD); the
+/// Players see the modes as Off (NO), Soft (SOFT) and Hard (HARD); the
 /// enum names, keys ("no", "soft", "hard") and wire values are stable and unchanged.
 enum class LeadershipMode : int8_t
 {
 	NO = 0,   ///< Leadership has no gameplay effect; every stack fights at full strength.
 	SOFT = 1, ///< Oversized stacks keep their troops; extra creatures attack at square-root efficiency.
-	HARD = 2  ///< Leadership caps the creatures a hero may admit to each stack; admitted troops fight at full strength.
+	HARD = 2  ///< Leadership caps the creatures a hero may admit to each stack; only that many of a stack go into battle, at full strength.
 };
 
 namespace leadershipModes

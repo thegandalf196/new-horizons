@@ -13,6 +13,7 @@
 #include "../entities/hero/NewHorizonsLeadership.h"
 #include "CGCreature.h"
 #include "CGHeroInstance.h"
+#include "ItemDay.h"
 
 #include "../texts/CGeneralTextHandler.h"
 #include "../CConfigHandler.h"
@@ -37,7 +38,6 @@
 namespace
 {
 constexpr const char * DIPLOMACY_ENVOY_PERK_ID = "new-horizons:diplomacy.envoy";
-constexpr const char * DIPLOMACY_PEACEMAKER_PERK_ID = "new-horizons:diplomacy.peacemaker";
 constexpr const char * DIPLOMACY_TRIBUTE_PERK_ID = "new-horizons:diplomacy.tribute";
 constexpr ui32 DIPLOMACY_ENVOY_RANGE_SQUARED = 25;
 
@@ -277,28 +277,20 @@ MetaString CGCreature::getPopupText(const CGHeroInstance * hero) const
 	if (settings["general"]["enableUiEnhancements"].Bool())
 	{
 		hoverName.append(getMonsterLevelText());
-		hoverName.appendTextID("vcmi.adventureMap.monsterThreat.title");
-
-		int choice;
-		uint64_t armyStrength = getArmyStrength();
-		uint64_t heroStrength = hero->getTotalStrength();
-		double ratio = static_cast<double>(armyStrength) / heroStrength;
-		if (ratio < 0.1)  choice = 0;
-		else if (ratio < 0.25) choice = 1;
-		else if (ratio < 0.6)  choice = 2;
-		else if (ratio < 0.9)  choice = 3;
-		else if (ratio < 1.1)  choice = 4;
-		else if (ratio < 1.3)  choice = 5;
-		else if (ratio < 1.8)  choice = 6;
-		else if (ratio < 2.5)  choice = 7;
-		else if (ratio < 4)    choice = 8;
-		else if (ratio < 8)    choice = 9;
-		else if (ratio < 20)   choice = 10;
-		else                   choice = 11;
-
-		hoverName.appendTextID("vcmi.adventureMap.monsterThreat.levels", choice);
+		hoverName.append(getThreatText(*hero));
 	}
 	return hoverName;
+}
+
+MetaString CGCreature::getThreatText(const CGHeroInstance & hero) const
+{
+	// Lowest strength of this army, relative to the hero's, for every level but the first.
+	constexpr std::array levels{0.1, 0.25, 0.6, 0.9, 1.1, 1.3, 1.8, 2.5, 4.0, 8.0, 20.0};
+	const double ratio = static_cast<double>(getArmyStrength()) / hero.getTotalStrength();
+
+	MetaString text = MetaString::createFromTextID("vcmi.adventureMap.monsterThreat.title");
+	text.appendTextID("vcmi.adventureMap.monsterThreat.levels", static_cast<int>(std::ranges::upper_bound(levels, ratio) - levels.begin()));
+	return text;
 }
 
 MetaString CGCreature::getPopupText(PlayerColor player) const
@@ -352,15 +344,17 @@ void CGCreature::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstan
 					? -1 : h->getNewHorizonsRecruitmentPactExpiryDay());
 		}
 		else if(forecast.eligible && action == FIGHT
-			&& h->hasActivePerk(newHorizonsDiplomacy::SKILL_ID, DIPLOMACY_PEACEMAKER_PERK_ID)
-			&& !h->hasUsedNewHorizonsPeacemaker(week))
+			&& h->mayPassNeutralArmies() && !h->hasSpentPassage(week))
 		{
+			GiveBonus spent(GiveBonus::ETarget::OBJECT, h->id, Bonus(BonusDuration::ONE_DAY,
+				BonusType::PASSES_NEUTRAL_ARMY, BonusSource::OTHER, 0, BonusSourceID()));
+			gameEvents.giveHeroBonus(&spent);
 			updateDiplomacyWeeklyState(gameEvents, *h, week, id, h->getNewHorizonsTributeLastWeek(),
 				pactArmed ? -1 : h->getNewHorizonsRecruitmentPactExpiryDay());
 
 			InfoWindow info;
 			info.player = h->tempOwner;
-			info.text.appendRawString("Peacemaker allows your hero to pass this neutral stack without combat for the rest of this week.");
+			info.text.appendRawString("Your hero may pass this neutral stack without combat for the rest of this week.");
 			info.components.emplace_back(ComponentType::CREATURE, getCreatureID(), forecast.joiningAmount);
 			info.type = EInfoWindowMode::MODAL;
 			gameEvents.showInfoDialog(&info);
@@ -486,11 +480,12 @@ newHorizonsDiplomacy::Forecast CGCreature::getNewHorizonsDiplomacyForecast(const
 	input.skillRank = hero.getPerkSkillRank(newHorizonsDiplomacy::SKILL_ID);
 	input.negotiator = hero.hasActivePerk(newHorizonsDiplomacy::SKILL_ID,
 		newHorizonsDiplomacy::NEGOTIATOR_ID);
+	input.itemPoints = newHorizonsItemDay::mapEffect(hero, BonusType::NEUTRAL_JOINING_THRESHOLD);
 	input.grandDiplomat = hero.hasActivePerk(newHorizonsDiplomacy::SKILL_ID,
 		newHorizonsDiplomacy::GRAND_DIPLOMAT_ID);
 	input.recruitmentPact = hero.hasNewHorizonsRecruitmentPact(cb->getCalendar().getCurrentDay());
 	input.legendaryReputation = hero.canUseNewHorizonsLegendaryReputation(cb->getCalendar().getMonth());
-	input.heroArmyValue = hero.getArmyStrength();
+	input.heroArmyValue = hero.getArmyStrengthPerceivedByOthers();
 	input.joiningAmount = getStackCount(SlotID(0));
 	input.encounterEligible = diplomacyEligible
 		&& (tempOwner == PlayerColor::UNFLAGGABLE || tempOwner == PlayerColor::NEUTRAL)
@@ -501,7 +496,7 @@ newHorizonsDiplomacy::Forecast CGCreature::getNewHorizonsDiplomacyForecast(const
 	if(creature)
 	{
 		input.creatureArmyValue = getArmyStrength();
-		input.goldCostPerCreature = creature->getRecruitCost(EGameResID::GOLD);
+		input.goldCostPerCreature = newHorizonsItemDay::joiningPrice(hero, creature->getRecruitCost(EGameResID::GOLD));
 		input.commonCause = hero.hasActivePerk(newHorizonsDiplomacy::SKILL_ID,
 			newHorizonsDiplomacy::COMMON_CAUSE_ID)
 			&& creature->getFactionID() == hero.getFactionID();
@@ -904,7 +899,7 @@ void CGCreature::battleFinished(IGameEventCallback & gameEvents, const CGHeroIns
 		giveReward(gameEvents, hero);
 		gameEvents.removeObject(this, hero->getOwner());
 	}
-	else if(result.winner == BattleSide::NONE) // draw
+	else if(result.winner == BattleSide::NONE || stacks.empty()) // draw, or only summoned guards were left and they are gone
 	{
 		// guarded reward is lost forever on draw
 		gameEvents.removeObject(this, result.attacker);

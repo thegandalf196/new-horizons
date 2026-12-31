@@ -67,6 +67,7 @@ protected:
 		{
 			for(auto & cost : magicRules["spells"]["core:chainLightning"]["costs"].Vector())
 				cost.Integer() = 1;
+			magicRules.Struct().erase("listedCostPercent");
 		}
 		newHorizonsMagic::validateRules(magicRules);
 		map->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magicRules);
@@ -221,7 +222,7 @@ protected:
 		if(includeMetamagic)
 			grantBasicMetamagic(attackerSideHero);
 		prepareAttackerSpellbook(attackerSideHero);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		startBattle();
 		auto * target = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex), 1000);
 		beginCombat();
@@ -239,18 +240,17 @@ protected:
 		return target;
 	}
 
-	bool issueMagicArrow(CStack * target, int overcharge = 0)
+	bool issueMagicArrow(CStack * target)
 	{
-		return issueHeroSpell(SpellID::MAGIC_ARROW, target, overcharge);
+		return issueHeroSpell(SpellID::MAGIC_ARROW, target);
 	}
 
-	bool issueHeroSpell(SpellID spell, CStack * target, int overcharge = 0)
+	bool issueHeroSpell(SpellID spell, CStack * target)
 	{
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
 		action.side = BattleSide::ATTACKER;
 		action.spell = spell;
-		action.spellOvercharge = overcharge;
 		action.aimToUnit(target);
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action);
 	}
@@ -274,11 +274,11 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	auto * target = prepareBattleWithSpellFamiliarity(MasteryLevel::EXPERT);
 	ASSERT_NE(target, nullptr);
 	const auto * magicArrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
-	ASSERT_EQ(attackerSideHero->getListedSpellCost(magicArrow), 4);
+	ASSERT_EQ(attackerSideHero->getListedSpellCost(magicArrow), 6);
 	const auto wisdomCost = newHorizonsMagic::wisdomAdjustedCost(
 		attackerSideHero->getListedSpellCost(magicArrow), 1, MasteryLevel::EXPERT);
-	ASSERT_EQ(wisdomCost, 3);
-	const auto breakdown = readSpellCostBreakdown(magicArrow, 4);
+	ASSERT_EQ(wisdomCost, 4);
+	const auto breakdown = readSpellCostBreakdown(magicArrow, 6);
 	EXPECT_EQ(breakdown.finalCost, wisdomCost);
 	const auto wisdomStage = std::find_if(breakdown.stages.begin(), breakdown.stages.end(), [](const auto & stage)
 	{
@@ -292,15 +292,15 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	ASSERT_NE(preparedStage, breakdown.stages.end());
 	EXPECT_LT(std::distance(breakdown.stages.begin(), wisdomStage),
 		std::distance(breakdown.stages.begin(), preparedStage));
-	EXPECT_EQ(wisdomStage->before, 4);
-	EXPECT_EQ(wisdomStage->after, 3);
+	EXPECT_EQ(wisdomStage->before, 6);
+	EXPECT_EQ(wisdomStage->after, 4);
 	EXPECT_EQ(preparedStage->after, breakdown.finalCost);
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 
 	const auto firstMana = attackerSideHero->getManaAvailable();
-	ASSERT_TRUE(issueMagicArrow(target, 4));
-	EXPECT_EQ(firstMana - attackerSideHero->getManaAvailable(), wisdomCost + 71)
-		<< "The first cast has no Familiarity discount; q4 adds its full 71 Mana surcharge";
+	ASSERT_TRUE(issueMagicArrow(target));
+	EXPECT_EQ(firstMana - attackerSideHero->getManaAvailable(), wisdomCost)
+		<< "The first cast has no Familiarity discount";
 	EXPECT_EQ(battle()->getWisdomCombatState(BattleSide::ATTACKER).priorCasts(SpellID::MAGIC_ARROW), 1);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
 	EXPECT_FALSE(battle()->hasCompletedHeroSpellCast(BattleSide::DEFENDER));
@@ -309,7 +309,8 @@ TEST_F(NewHorizonsSpellFamiliarityTest, FirstSpellHasNoDiscountAndParticularSpel
 	endRound();
 	ASSERT_EQ(battle()->getRound(), firstRound + 1);
 	EXPECT_TRUE(battle()->hasCompletedHeroSpellCast(BattleSide::ATTACKER));
-	EXPECT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::MAGIC_ARROW).toSpell(), attackerSideHero), wisdomCost);
+	EXPECT_EQ(battle()->battleGetSpellCost(SpellID(SpellID::MAGIC_ARROW).toSpell(), attackerSideHero),
+		newHorizonsWisdom::familiarityCost(wisdomCost, 1));
 	const auto laterMana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(issueMagicArrow(target));
 	EXPECT_EQ(laterMana - attackerSideHero->getManaAvailable(), newHorizonsWisdom::familiarityCost(wisdomCost, 1))

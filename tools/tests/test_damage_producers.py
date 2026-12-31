@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "CI"))
 
-from check_damage_producers import ATTACK, CALLER, MAGIC, PRODUCERS, RANGED, SPELL, UNCLASSIFIED, file_issues, main
+from check_damage_producers import ATTACK, AUTHOR, CALLER, MAGIC, PRODUCERS, RANGED, SPELL, UNCLASSIFIED, file_issues, main
 import check_magic_resistance_sources
 import check_resistance_sources
 
@@ -45,6 +45,13 @@ class DamageProducerTest(unittest.TestCase):
 
     def test_a_reclassified_producer_must_be_listed(self):
         self.assertTrue(issues(HIT % LITERAL % UNCLASSIFIED, [(MAGIC, WHY)]))
+
+    def test_a_new_way_for_a_spell_to_deal_damage_must_say_how_it_meets_the_stance(self):
+        way = "const auto damage = spell.adjustRawDamage(caster, target, raw);\nreturn %s;\n"
+        through = way % "newHorizonsMetamagic::deferredSpellDamage(damage, captured, author, battle, target, owner)"
+        self.assertTrue(issues(way % "damage"))
+        self.assertEqual(file_issues(PATH, through, None, stance=(1, AUTHOR, WHY)), [])
+        self.assertTrue(file_issues(PATH, way % "damage", None, stance=(1, AUTHOR, WHY)))
 
     def test_a_removed_producer_must_leave_the_list(self):
         self.assertTrue(issues("int unrelated; // prepareAttacked\n", [(MAGIC, WHY)]))

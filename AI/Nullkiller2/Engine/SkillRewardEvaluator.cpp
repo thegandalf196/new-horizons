@@ -135,6 +135,7 @@ float RewardEvaluator::getSkillReward(const CGObjectInstance * target, const CGH
 	case Obj::SCHOOL_OF_WAR:
 	case Obj::MARLETTO_TOWER:
 	case Obj::MERCENARY_CAMP:
+	case Obj::WAR_MACHINE_FACTORY:
 		return 1;
 	case Obj::TREE_OF_KNOWLEDGE:
 	case Obj::LEARNING_STONE:

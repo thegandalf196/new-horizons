@@ -55,10 +55,10 @@ int64_t ObstacleCasterProxy::getSpellBonus(const Spell * spell, int64_t base, co
 		|| newHorizonsMagic::isFireWall(SpellID(obs.ID))) && obs.damageSnapshot)
 		return base;
 
-	if(actualCaster)
-		return std::max<int64_t>(actualCaster->getSpellBonus(spell, base, affectedStack), obs.minimalDamage);
-
-	return std::max<int64_t>(base, obs.minimalDamage);
+	const int64_t damage = std::max<int64_t>(actualCaster ? actualCaster->getSpellBonus(spell, base, affectedStack) : base, obs.minimalDamage);
+	if(obs.obstacleType == CObstacleInstance::MOAT && affectedStack && affectedStack->hasBonusOfType(BonusType::FORTIFICATION_DAMAGE_RECEIVED))
+		return damage * std::max(0, 100 + affectedStack->valOfBonuses(BonusType::FORTIFICATION_DAMAGE_RECEIVED)) / 100;
+	return damage;
 }
 
 int32_t ObstacleCasterProxy::getEffectPowerDivisor(const Spell * spell) const

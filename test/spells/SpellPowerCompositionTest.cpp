@@ -27,7 +27,7 @@ TEST(SpellPowerComposition, CoefficientEmpowerAndSpecialtyKeepOneFinalFloor)
 	EXPECT_EQ(scaleSpellPowerComponentWithCoefficientBasisPoints(19, 10, 10000, 10), 2);
 	EXPECT_EQ(scaleSpellPowerComponentWithCoefficientBasisPoints(20, 3, 14500, 25, 15), 13);
 	EXPECT_EQ(scaleSpellPowerComponentWithCoefficientBasisPoints(38, 10, 10000), 3);
-	const newHorizonsMagic::DirectDamageFormula formula{100, 20};
+	const newHorizonsMagic::DirectDamageFormula formula{100, 40};
 	EXPECT_EQ(formula.evaluateBasisPoints(0, 3, 14500, 25, 15), 100);
 	EXPECT_EQ(formula.evaluateBasisPoints(1, 3, 14500, 25, 15), 113);
 }
@@ -119,7 +119,7 @@ TEST_F(SpellPowerCompositionBattleTest, WarcastingRankAndPreviousOrderDoNotBoost
 		EXPECT_EQ(value(SpellID::MAGIC_ARROW), arrow);
 		EXPECT_EQ(value(SpellID::CURE), cure);
 	}
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 	EXPECT_EQ(value(SpellID::MAGIC_ARROW), arrow);
 	EXPECT_EQ(value(SpellID::CURE), cure);
@@ -210,11 +210,11 @@ TEST_F(SpellPowerCompositionBattleTest, PlacementCardsUseUniformOutputAndEarthqu
 		{
 			const auto ordinary = std::string_view(key) == "new-horizons:verdantPrison"
 				? newHorizonsMagic::verdantPrisonHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(), 0, false)
-				: newHorizonsMagic::transfigureHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(), 0, 1, false);
+				: newHorizonsMagic::transfigureHitPoints(spell->getLevelInfo(0).battleEffects["transfigureMatter"], mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(), 0, 1, false);
 			EXPECT_EQ(preview.primary->value, mechanics->adjustMetamagicMagnitude(ordinary, nullptr));
 		}
 	}
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 500, ChangeValueMode::ABSOLUTE);
 	const auto id = SpellID(SpellID::EARTHQUAKE);
 	const auto preview = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *id.toSpell(), battle());
 	ASSERT_TRUE(preview.secondary);

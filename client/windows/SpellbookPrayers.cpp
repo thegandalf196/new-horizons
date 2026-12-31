@@ -22,7 +22,7 @@ using passiveFactionSkillPresentation::prayerSummary;
 
 std::string grantHint(const consecratedArms::Policy & policy)
 {
-	return policy.chosen ? "Chosen when this hero issues an Order" : "Granted automatically by Orders";
+	return policy.chosen ? "Chosen when this hero issues a Command" : "Granted automatically by Commands";
 }
 
 class PrayerDetails final : public CInfoWindow
@@ -108,13 +108,13 @@ public:
 std::string prayerDetails(Prayer prayer, const consecratedArms::Policy & policy, int faith)
 {
 	const std::string automatic = std::string(policy.chosen
-		? "When this hero issues an Order, this page opens: choose a prayer, then the stack among the Order's "
-			"recipients that receives it. Close the book to issue the Order without a prayer. "
-		: "Orders grant prayers automatically to their recipients. ")
+		? "When this hero issues a Command, this page opens: choose a prayer, then the stack among the Command's "
+			"recipients that receives it. Close the book to issue the Command without a prayer. "
+		: "Commands grant prayers automatically to their recipients. ")
 		+ "These entries provide information and cannot be cast from the spellbook.";
 	if(!policy.rank)
 		return std::string(prayerSummary(prayer))
-			+ "\n\nLearn Consecrated Arms to grant these effects through Orders. "
+			+ "\n\nLearn Consecrated Arms to grant these effects through Commands. "
 			"Strength depends on Faith and the acquired rank and perks.\n\n" + automatic;
 	const auto potency = consecratedArms::potencyFaith(faith, policy);
 	const auto rounds = consecratedArms::duration(faith, policy);
@@ -128,10 +128,10 @@ std::string prayerDetails(Prayer prayer, const consecratedArms::Policy & policy,
 		result += "\n\nSacred Accord strengthens prayers when the recipient has several distinct prayers. "
 			"The values above show one active prayer.";
 	if(policy.has(consecratedArms::Perk::ANTIPHONAL_PRAYER))
-		result += policy.chosen ? "\nAntiphonal Prayer: choose two different prayers with each Order."
-			: "\nAntiphonal Prayer grants two different prayers with each Order.";
+		result += policy.chosen ? "\nAntiphonal Prayer: choose two different prayers with each Command."
+			: "\nAntiphonal Prayer grants two different prayers with each Command.";
 	if(policy.has(consecratedArms::Perk::LIVING_LITURGY))
-		result += "\nLiving Liturgy refreshes existing prayers when an Order grants new prayers.";
+		result += "\nLiving Liturgy refreshes existing prayers when a Command grants new prayers.";
 	return result;
 }
 }
@@ -158,7 +158,7 @@ SpellbookPrayers::SpellbookPrayers(Rect bounds, int rightColumn, bool large,
 	elements.push_back(std::make_shared<CLabel>(8 + entryWidth / 2, 42, FONT_TINY,
 		ETextAlignment::CENTER, Colors::BLACK, "Faith " + std::to_string(faith)));
 	const std::string hint = policy.rank ? grantHint(policy)
-		: "Learn Consecrated Arms to grant prayers through Orders";
+		: "Learn Consecrated Arms to grant prayers through Commands";
 	hintLabel = std::make_shared<CMultiLineLabel>(Rect(rightColumn, 16, entryWidth, 46),
 		FONT_TINY, ETextAlignment::CENTER, Colors::BLACK, hint);
 	const int rowHeight = large ? 115 : 86;

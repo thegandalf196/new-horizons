@@ -86,7 +86,7 @@ void activateFixturePerks(JsonNode & rules, const std::vector<std::string> & per
 				perk["effect"]["status"].String() = "active";
 	}
 }
-JsonNode savedFormula(int base = 20, int coefficient = 20)
+JsonNode savedFormula(int base = 20, int coefficient = 40)
 {
 	// Rebuild the entire v2 policy before supplying the experiment's Arrow terms.
 	auto rules = historicalCrusadeRules(JsonNode(JsonPath::builtin("config/newHorizonsMagic")), 2);
@@ -100,7 +100,7 @@ JsonNode savedV3Formula()
 {
 	JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	rules["spells"][arrowKey]["directDamage"]["base"].Integer() = 20;
-	rules["spells"][arrowKey]["directDamage"]["powerCoefficient"].Integer() = 10;
+	rules["spells"][arrowKey]["directDamage"]["powerCoefficient"].Integer() = 20;
 	return rules;
 }
 
@@ -197,7 +197,7 @@ public:
 };
 }
 
-TEST(NewHorizonsHavocDirectDamage, CanonicalLevelOneRosterUsesSavedV2FormulasAndFiveMana)
+TEST(NewHorizonsHavocDirectDamage, CanonicalLevelOneRosterUsesSavedV2FormulasAndThreeMana)
 {
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsMagic"));
 	ASSERT_EQ(rules["rulesetVersion"].Integer(), 3);
@@ -208,9 +208,9 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalLevelOneRosterUsesSavedV2FormulasAnd
 		int32_t coefficient;
 	};
 	for(const auto & expected : std::vector<Expected>{
-		{"core:fireball", 25, 8},
-		{"core:iceBolt", 45, 10},
-		{"core:lightningBolt", 20, 15}})
+		{"core:fireball", 25, 15},
+		{"core:iceBolt", 45, 20},
+		{"core:lightningBolt", 20, 30}})
 	{
 		const auto & record = rules["spells"][expected.id];
 		ASSERT_EQ(record["level"].Integer(), 1) << expected.id;
@@ -218,9 +218,9 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalLevelOneRosterUsesSavedV2FormulasAnd
 		EXPECT_EQ(record["schools"].Vector().front().String(), "new-horizons:havoc") << expected.id;
 		ASSERT_EQ(record["costs"].Vector().size(), 4u) << expected.id;
 		for(const auto & cost : record["costs"].Vector())
-			EXPECT_EQ(cost.Integer(), 5) << expected.id;
+			EXPECT_EQ(cost.Integer(), 3) << expected.id;
 		EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, expected.id, 20, 10),
-			expected.base + expected.coefficient * 2) << expected.id;
+			expected.base + expected.coefficient) << expected.id;
 	}
 
 	EXPECT_GT(newHorizonsMagic::directDamageValue(rules, "core:iceBolt", 20, 10),
@@ -248,8 +248,8 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalFrostRingAndInfernoUseDetailedRoster
 		int32_t coefficient;
 	};
 	for(const auto & expected : std::vector<Expected>{
-		{"core:frostRing", 2, 8, 55, 11},
-		{"core:inferno", 3, 13, 70, 12}})
+		{"core:frostRing", 2, 4, 55, 20},
+		{"core:inferno", 3, 7, 70, 25}})
 	{
 		const auto & record = rules["spells"][expected.id];
 		EXPECT_EQ(record["level"].Integer(), expected.level) << expected.id;
@@ -257,7 +257,7 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalFrostRingAndInfernoUseDetailedRoster
 		for(const auto & cost : record["costs"].Vector())
 			EXPECT_EQ(cost.Integer(), expected.cost) << expected.id;
 		EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, expected.id, 20, 10),
-			expected.base + expected.coefficient * 2) << expected.id;
+			expected.base + expected.coefficient) << expected.id;
 	}
 }
 
@@ -268,9 +268,9 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalLandMineUsesDetailedRosterValues)
 	EXPECT_EQ(record["level"].Integer(), 2);
 	ASSERT_EQ(record["costs"].Vector().size(), 4u);
 	for(const auto & cost : record["costs"].Vector())
-		EXPECT_EQ(cost.Integer(), 8);
+		EXPECT_EQ(cost.Integer(), 4);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, "core:landMine", 0, 10), 60);
-	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, "core:landMine", 100, 10), 170);
+	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, "core:landMine", 100, 10), 160);
 }
 
 TEST(NewHorizonsHavocDirectDamage, CanonicalFireWallUsesDetailedRosterValues)
@@ -280,7 +280,7 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalFireWallUsesDetailedRosterValues)
 	EXPECT_EQ(record["level"].Integer(), 3);
 	ASSERT_EQ(record["costs"].Vector().size(), 4u);
 	for(const auto & cost : record["costs"].Vector())
-		EXPECT_EQ(cost.Integer(), 12);
+		EXPECT_EQ(cost.Integer(), 6);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, "core:fireWall", 0, 10), 40);
 	EXPECT_EQ(newHorizonsMagic::directDamageValue(rules, "core:fireWall", 100, 10), 140);
 }
@@ -297,9 +297,9 @@ TEST(NewHorizonsHavocDirectDamage, CanonicalHighLevelSpellsUseDetailedRosterValu
 		int64_t powerHundred;
 	};
 	for(const Expected expected : {
-		Expected{"core:chainLightning", 4, 17, 130, 310},
-		Expected{"core:meteorShower", 4, 18, 110, 260},
-		Expected{"core:armageddon", 5, 24, 150, 330},
+		Expected{"core:chainLightning", 4, 9, 130, 305},
+		Expected{"core:meteorShower", 4, 9, 110, 260},
+		Expected{"core:armageddon", 5, 12, 150, 325},
 	})
 	{
 		const auto & record = rules["spells"][expected.id];
@@ -427,8 +427,7 @@ protected:
 		ASSERT_GE(sorceryMagic, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(sorceryMagic), sorceryRank,
 			ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower,
-			ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		if(selectTemporalist)
 			attackerSideHero->applyPerkSelection({"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalist"});
 	}
@@ -470,6 +469,7 @@ protected:
 		forceRealHeroScale = true;
 		usePerks = true;
 		authoredRules = savedV3Formula();
+		authoredRules.Struct().erase("listedCostPercent"); // The written costs are the costs here.
 		selectedSpellKey = "core:lightningBolt";
 		authoredRules["spells"][selectedSpellKey]["directDamage"]["base"].Integer() = 20;
 		authoredRules["spells"][selectedSpellKey]["directDamage"]["powerCoefficient"].Integer() = 20;
@@ -478,7 +478,7 @@ protected:
 		prepare();
 		selectEmpowerSpell();
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 		const auto wisdom = SecondarySkill(SecondarySkill::decode("new-horizons:wisdom"));
 		ASSERT_TRUE(wisdom.hasValue());
 		attackerSideHero->setSecSkillLevel(wisdom, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -517,9 +517,9 @@ protected:
 		forceRealHeroScale = true;
 		selectedSpellKey = "core:iceBolt";
 		prepare();
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), expectedVersion);
-		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 5);
+		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 
 		auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"),
 			BattleHex(rightHex - 1), 1000);
@@ -558,7 +558,7 @@ protected:
 		EXPECT_EQ(adjacent->getAvailableHealth(), adjacentHealthBefore);
 		EXPECT_EQ(target->getMovementRange(), movementBefore - (legacySlow ? 2u : 0u));
 		EXPECT_EQ(target->getInitiative(), initiativeBefore);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 5);
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	}
 
 	void configure(spells::BattleCast & cast, std::optional<int64_t> value)
@@ -642,10 +642,10 @@ class NewHorizonsHavocDamagePerkTest : public NewHorizonsDirectDamageMechanicsTe
 
 INSTANTIATE_TEST_SUITE_P(V3SchoolRank, NewHorizonsSlowRankTest,
 	::testing::Values(
-		SlowRankCase{0, 100, -30, "NoSchoolRank"},
-		SlowRankCase{1, 115, -31, "Basic"},
-		SlowRankCase{2, 130, -33, "Advanced"},
-		SlowRankCase{3, 145, -34, "Expert"}),
+		SlowRankCase{0, 100, -28, "NoSchoolRank"},
+		SlowRankCase{1, 115, -29, "Basic"},
+		SlowRankCase{2, 130, -30, "Advanced"},
+		SlowRankCase{3, 145, -31, "Expert"}),
 	[](const ::testing::TestParamInfo<SlowRankCase> & info)
 	{
 		return std::string(info.param.name);
@@ -672,14 +672,14 @@ INSTANTIATE_TEST_SUITE_P(CenteredSpell, NewHorizonsControlledBlastDamageTest,
 
 INSTANTIATE_TEST_SUITE_P(ActiveHavocPerk, NewHorizonsHavocDamagePerkTest,
 	::testing::Values(
-		HavocDamagePerkCase{"core:fireball", pyromancerPerkKey, 15, 25, 8, 0, "PyromancerFireballAtZero"},
-		HavocDamagePerkCase{"core:fireball", pyromancerPerkKey, 15, 25, 8, 20, "PyromancerFireballWithPower"},
-		HavocDamagePerkCase{"core:inferno", pyromancerPerkKey, 15, 70, 12, 0, "PyromancerInfernoAtZero"},
-		HavocDamagePerkCase{"core:inferno", pyromancerPerkKey, 15, 70, 12, 20, "PyromancerInfernoWithPower"},
-		HavocDamagePerkCase{"core:iceBolt", cryomancerPerkKey, 20, 45, 10, 0, "CryomancerIceBoltAtZero"},
-		HavocDamagePerkCase{"core:iceBolt", cryomancerPerkKey, 20, 45, 10, 20, "CryomancerIceBoltWithPower"},
-		HavocDamagePerkCase{"core:frostRing", cryomancerPerkKey, 20, 55, 11, 0, "CryomancerFrostRingAtZero"},
-		HavocDamagePerkCase{"core:frostRing", cryomancerPerkKey, 20, 55, 11, 20, "CryomancerFrostRingWithPower"}),
+		HavocDamagePerkCase{"core:fireball", pyromancerPerkKey, 15, 25, 15, 0, "PyromancerFireballAtZero"},
+		HavocDamagePerkCase{"core:fireball", pyromancerPerkKey, 15, 25, 15, 1, "PyromancerFireballWithPower"},
+		HavocDamagePerkCase{"core:inferno", pyromancerPerkKey, 15, 70, 25, 0, "PyromancerInfernoAtZero"},
+		HavocDamagePerkCase{"core:inferno", pyromancerPerkKey, 15, 70, 25, 1, "PyromancerInfernoWithPower"},
+		HavocDamagePerkCase{"core:iceBolt", cryomancerPerkKey, 20, 45, 20, 0, "CryomancerIceBoltAtZero"},
+		HavocDamagePerkCase{"core:iceBolt", cryomancerPerkKey, 20, 45, 20, 1, "CryomancerIceBoltWithPower"},
+		HavocDamagePerkCase{"core:frostRing", cryomancerPerkKey, 20, 55, 20, 0, "CryomancerFrostRingAtZero"},
+		HavocDamagePerkCase{"core:frostRing", cryomancerPerkKey, 20, 55, 20, 1, "CryomancerFrostRingWithPower"}),
 	[](const ::testing::TestParamInfo<HavocDamagePerkCase> & info)
 	{
 		return std::string(info.param.name);
@@ -689,9 +689,9 @@ INSTANTIATE_TEST_SUITE_P(ActiveHavocPerk, NewHorizonsHavocDamagePerkTest,
 TEST_P(NewHorizonsSlowRankTest, SavedV3MagnitudeDurationPreviewAndAuthoritativeCastAgree)
 {
 	const auto rank = GetParam();
-	prepareSlow(newHorizonsMagic::CURRENT_RULESET_VERSION, rank.rank, 50);
+	prepareSlow(newHorizonsMagic::CURRENT_RULESET_VERSION, rank.rank, 40);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
-	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 50);
+	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 40);
 	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, spell, rank.rank);
 	EXPECT_NE(description.find("Fixed base duration: 2 rounds"), std::string::npos);
 	EXPECT_NE(description.find("before target-specific specialties"), std::string::npos);
@@ -767,9 +767,9 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, RealHeroLegalityAiPredictionAndAuth
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
-	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 24);
+	ASSERT_EQ(attackerSideHero->getEffectPower(spell), 20);
 	ASSERT_EQ(battle()->battleGetOwner(battle()->battleActiveUnit()), PlayerColor(0));
 	spells::Target destination;
 	destination.emplace_back(target);
@@ -778,7 +778,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, RealHeroLegalityAiPredictionAndAuth
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	ASSERT_EQ(mechanics->getEffectValue(), 44);
+	ASSERT_EQ(mechanics->getEffectValue(), 40);
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
 	BattleAction action;
@@ -787,30 +787,29 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, RealHeroLegalityAiPredictionAndAuth
 	action.spell = spell->getId();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 44);
+	EXPECT_EQ(before - target->getAvailableHealth(), 40);
 	EXPECT_LT(attackerSideHero->getManaAvailable(), mana);
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 44) << "Rejected second hero action must not apply damage";
+	EXPECT_EQ(before - target->getAvailableHealth(), 40) << "Rejected second hero action must not apply damage";
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePredictionAndAuthoritativeManaPath)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowUsesTheSamePredictionAndAuthoritativeManaPath)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 6, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
 	spells::Target destination;
 	destination.emplace_back(target);
 	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(4);
 	auto mechanics = spell->battleMechanics(&legal);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 745);
+	EXPECT_EQ(mechanics->getEffectValue(), 194);
 
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
@@ -819,53 +818,10 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeUsesTheSamePred
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = spell->getId();
-	action.spellOvercharge = 4;
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 745);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 75);
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, OverchargerExtendsPredictionAndAuthoritativeCastToSixPoints)
-{
-	forceRealHeroScale = true;
-	usePerks = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	setTestSpellPointTotal(attackerSideHero, 200);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 150, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->setSecSkillLevel(
-		SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")), 1, ChangeValueMode::ABSOLUTE);
-	attackerSideHero->applyPerkSelection(
-		{"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.overcharger"});
-
-	spells::Target destination;
-	destination.emplace_back(target);
-	spells::BattleCast tooMuch(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	tooMuch.setOvercharge(7);
-	spells::detail::ProblemImpl excessProblem;
-	EXPECT_FALSE(spell->battleMechanics(&tooMuch)->canBeCast(excessProblem));
-
-	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(6);
-	auto mechanics = spell->battleMechanics(&legal);
-	spells::detail::ProblemImpl problem;
-	ASSERT_TRUE(mechanics->canBeCast(problem));
-	ASSERT_TRUE(mechanics->canBeCastAt(destination, problem));
-	EXPECT_EQ(mechanics->getEffectValue(), 1227);
-
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-
-	BattleAction action;
-	action.actionType = EActionType::HERO_SPELL;
-	action.side = BattleSide::ATTACKER;
-	action.spell = spell->getId();
-	action.spellOvercharge = 6;
-	action.aimToUnit(target);
-	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(before - target->getAvailableHealth(), 1227);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 140);
+	EXPECT_EQ(before - target->getAvailableHealth(), 194);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTenPointsOfHostileResistanceAndMatchesPrediction)
@@ -873,6 +829,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellPenetrationIgnoresTenPointsOfH
 	forceRealHeroScale = true;
 	usePerks = true;
 	authoredRules = savedV3Formula();
+	selectedSpellKey = "core:lightningBolt"; // Magic Arrow ignores Magic Resistance.
 	prepare();
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
 
@@ -1017,7 +974,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V3SchoolRanksScaleOnlySavedCoeffici
 	authoredRules = savedV3Formula();
 	authoredRules["spells"][arrowKey]["schools"].Vector().push_back(JsonNode("new-horizons:havoc"));
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const SecondarySkill sorcery(SecondarySkill::decode("new-horizons:sorceryMagic"));
 	const SecondarySkill havoc(SecondarySkill::decode("new-horizons:havocMagic"));
 	attackerSideHero->setSecSkillLevel(sorcery, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
@@ -1025,7 +982,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V3SchoolRanksScaleOnlySavedCoeffici
 	const auto formula = newHorizonsMagic::spellDirectDamage(battle()->getMagicRules(), arrowKey);
 	ASSERT_TRUE(formula);
 	EXPECT_EQ(formula->base, 20);
-	EXPECT_EQ(formula->powerCoefficient, 10);
+	EXPECT_EQ(formula->powerCoefficient, 20);
 
 	const std::array<int64_t, 4> expected{120, 135, 150, 165};
 	const std::array<int, 4> expectedPercent{100, 115, 130, 145};
@@ -1061,10 +1018,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V3SchoolRanksScaleOnlySavedCoeffici
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellcraftComposesWithSchoolRanksInBasisPointsAndLeavesTheBaseFixed)
 {
+	spellBonusesMultiply = true;
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const SecondarySkill sorcery(SecondarySkill::decode("new-horizons:sorceryMagic"));
 	const SecondarySkill spellcraft(SecondarySkill::decode("new-horizons:spellcraft"));
 	attackerSideHero->setSecSkillLevel(sorcery, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
@@ -1105,18 +1063,19 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, SpellcraftComposesWithSchoolRanksIn
 	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 208);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellUsesFinalWisdomAdjustedCostThresholdOfTwelve)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellNeedsAFinalCostOfSix)
 {
-	// Basic Wisdom turns listed cost 12 into 11 (not eligible) and listed cost
-	// 13 into 12 (eligible). The two cases exercise the boundary through saved
+	// Basic Wisdom turns listed cost 6 into 5 (not eligible) and listed cost
+	// 7 into 6 (eligible). The two cases exercise the boundary through saved
 	// perk selection, the cast mechanics, the CSpell estimate, AI preview, and
 	// authoritative application.
-	verifyEmpowerSpellCostThreshold(12, 11, 260, 0);
+	verifyEmpowerSpellCostThreshold(6, 5, 140, 0);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellAppliesAtWisdomAdjustedCostTwelve)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, EmpowerSpellAppliesAtAFinalCostOfSix)
 {
-	verifyEmpowerSpellCostThreshold(13, 12, 320, 25);
+	spellBonusesMultiply = true;
+	verifyEmpowerSpellCostThreshold(7, 6, 170, 25);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, GenericDamageFormulaUsesTheSameRankCoefficientWithoutMovingItsBase)
@@ -1128,7 +1087,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, GenericDamageFormulaUsesTheSameRank
 	authoredRules["spells"][selectedSpellKey].Struct().erase("implosion");
 	authoredRules.setOverrideFlag(true);
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(spell->isDamage());
@@ -1147,7 +1106,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, CureScalesOnlyItsSpellPowerTermAndT
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto * cure = SpellID(SpellID::CURE).toSpell();
 	ASSERT_NE(cure, nullptr);
 	const SecondarySkill light(SecondarySkill::decode("new-horizons:lightMagic"));
@@ -1162,7 +1121,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, CureScalesOnlyItsSpellPowerTermAndT
 			<< "The fixed 25 HP remains unchanged";
 	}
 	const auto description = newHorizonsMagic::spellDescriptionForHero(attackerSideHero, cure, 0);
-	EXPECT_NE(description.find("Base healing: 25 + 2.175 \u00d7 Spell Power HP"), std::string::npos);
+	EXPECT_NE(description.find("Base healing: 25 + 43.5 \u00d7 Spell Power HP"), std::string::npos);
 	EXPECT_NE(description.find("Expert School: 145% of normal healing from Spell Power."), std::string::npos);
 }
 
@@ -1171,7 +1130,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V2SavedDamageFormulaIgnoresInstalle
 	forceRealHeroScale = true;
 	authoredRules = savedFormula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 	EXPECT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), 2);
@@ -1187,13 +1146,13 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, V3IceBoltIsDamageOnlyInAuthoritativ
 	verifyIceBoltSavedProfile(false, newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION, 65);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPowerDamageAndFiveMana)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPowerDamageAndThreeMana)
 {
 	forceRealHeroScale = true;
 	selectedSpellKey = "core:lightningBolt";
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 5);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
 	auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	const auto healthBefore = target->getAvailableHealth();
 	const auto adjacentBefore = adjacent->getAvailableHealth();
@@ -1206,7 +1165,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, LightningBoltUsesCanonicalHighPower
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), 170);
 	EXPECT_EQ(adjacent->getAvailableHealth(), adjacentBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 5);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTargetAndAdjacentOnly)
@@ -1214,7 +1173,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTar
 	forceRealHeroScale = true;
 	selectedSpellKey = "core:fireball";
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	auto * adjacent = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	auto * distant = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 2), 1000);
 	ASSERT_TRUE(vstd::contains(BattleHexArray::getNeighbouringTiles(target->getPosition()), adjacent->getPosition()));
@@ -1229,10 +1188,10 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FireballAppliesCanonicalDamageToTar
 	action.spell = spell->getId();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 41);
-	EXPECT_EQ(adjacentBefore - adjacent->getAvailableHealth(), 41);
+	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 40);
+	EXPECT_EQ(adjacentBefore - adjacent->getAvailableHealth(), 40);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 5);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 3);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamagesOnlyTheSurroundingRing)
@@ -1243,7 +1202,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamages
 	selectedSpellKey = "core:frostRing";
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	const auto havoc = SecondarySkill(SecondarySkill::decode(havocMagicKey));
 	ASSERT_TRUE(havoc.hasValue());
 	attackerSideHero->setSecSkillLevel(havoc, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
@@ -1272,7 +1231,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, FrostRingLeavesCenterSafeAndDamages
 	for(size_t index = 0; index < ring.size(); ++index)
 		EXPECT_EQ(ringBefore[index] - ring[index]->getAvailableHealth(), expectedDamage) << "ring index " << index;
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 12);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCanonicalFormula)
@@ -1280,7 +1239,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCan
 	forceRealHeroScale = true;
 	selectedSpellKey = "core:inferno";
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 	auto * inner = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(rightHex - 1), 1000);
 	auto * outer = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex - 2), 1000);
 	auto * distant = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(rightHex + 3), 1000);
@@ -1295,11 +1254,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, InfernoDamagesItsBroadRadiusWithCan
 	action.spell = spell->getId();
 	action.aimToHex(target->getPosition());
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 94);
-	EXPECT_EQ(innerBefore - inner->getAvailableHealth(), 94);
-	EXPECT_EQ(outerBefore - outer->getAvailableHealth(), 94);
+	EXPECT_EQ(targetBefore - target->getAvailableHealth(), 95);
+	EXPECT_EQ(innerBefore - inner->getAvailableHealth(), 95);
+	EXPECT_EQ(outerBefore - outer->getAvailableHealth(), 95);
 	EXPECT_EQ(distant->getAvailableHealth(), distantBefore);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 13);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 7);
 }
 
 TEST_P(NewHorizonsControlledBlastDamageTest, AcceptedCenteredCastSpareOnlyItsFriendlyCenter)
@@ -1448,6 +1407,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, ActiveControlledBlastDoesNotExemptA
 
 TEST_P(NewHorizonsHavocDamagePerkTest, ScalesOnlySpellPowerDamageAndMatchesAcceptedCast)
 {
+	spellBonusesMultiply = true;
 	const auto & testCase = GetParam();
 	forceRealHeroScale = true;
 	usePerks = true;
@@ -1527,7 +1487,7 @@ protected:
 		authoredRules = savedV3Formula();
 		selectedSpellKey = "core:lightningBolt";
 		prepare();
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, rawSpellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, rawSpellPower);
 		const auto havoc = SecondarySkill(SecondarySkill::decode(havocMagicKey));
 		const auto spellcraft = SecondarySkill(SecondarySkill::decode("new-horizons:spellcraft"));
 		ASSERT_TRUE(havoc.hasValue());
@@ -1581,16 +1541,16 @@ protected:
 		action.side = BattleSide::ATTACKER;
 		action.spell = spell->getId();
 		action.aimToUnit(target);
-		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 5);
+		ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 		EXPECT_EQ(before - target->getAvailableHealth(), expectedDamage);
-		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 5);
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 9);
 	}
 };
 
-TEST_F(NewHorizonsStormcallerComponentTest, NondivisibleRawPowerUsesOneComponentFloorInPaidCastAndDetachedPreview)
+TEST_F(NewHorizonsStormcallerComponentTest, FractionalDamageUsesOneComponentFloorInPaidCastAndDetachedPreview)
 {
-	ASSERT_NO_FATAL_FAILURE(verifyComponent(23, 65));
+	ASSERT_NO_FATAL_FAILURE(verifyComponent(20, 59));
 }
 
 TEST_F(NewHorizonsStormcallerComponentTest, ZeroPowerRetainsTheFixedBaseInPaidCastAndDetachedPreview)
@@ -1599,12 +1559,12 @@ TEST_F(NewHorizonsStormcallerComponentTest, ZeroPowerRetainsTheFixedBaseInPaidCa
 }
 
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeForecastCopiesWoundsAndTemporaryHealth)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowHealthChangeForecastCopiesWoundsAndTemporaryHealth)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 6, ChangeValueMode::ABSOLUTE);
 
 	int64_t initialWound = 1;
 	target->editHealth()->damage(initialWound);
@@ -1618,12 +1578,11 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 	spells::Target aim;
 	aim.emplace_back(target);
 	spells::BattleCast legal(battle(), attackerSideHero, spells::Mode::HERO, spell);
-	legal.setOvercharge(4);
 	auto mechanics = spell->battleMechanics(&legal);
 	spells::detail::ProblemImpl problem;
 	ASSERT_TRUE(mechanics->canBeCast(problem));
 	ASSERT_TRUE(mechanics->canBeCastAt(aim, problem));
-	ASSERT_EQ(mechanics->getEffectValue(), 520);
+	ASSERT_EQ(mechanics->getEffectValue(), 140);
 
 	// Compute expected casualties by applying the selected raw damage to a real
 	// detached copy of the wounded, temporarily reinforced stack.
@@ -1645,7 +1604,7 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 		return false;
 	});
 	EXPECT_EQ(forecast.hpDelta, expectedHealthDelta);
-	EXPECT_EQ(forecast.hpDelta, -520);
+	EXPECT_EQ(forecast.hpDelta, -140);
 	EXPECT_EQ(forecast.unitsDelta, expectedUnitsDelta);
 
 	// The hover-style forecast mutates only its copy. The original stack still
@@ -1659,38 +1618,35 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowOverchargeHealthChangeFor
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = spell->getId();
-	action.spellOvercharge = 4;
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
 	EXPECT_EQ(healthBefore - target->getAvailableHealth(), -forecast.hpDelta);
 	EXPECT_EQ(countBefore - target->getCount(), -forecast.unitsDelta);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrowBaseButNotOverchargeSurcharge)
+TEST_F(NewHorizonsDirectDamageMechanicsTest, WisdomDiscountsMagicArrow)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 6, ChangeValueMode::ABSOLUTE);
 	const int wisdomId = SecondarySkill::decode("new-horizons:wisdom");
 	ASSERT_GE(wisdomId, 0);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(wisdomId), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 
-	// Magic Arrow is listed at four mana. Expert Wisdom discounts the base to
-	// ceil(4 * .70) = 3; the q4 surcharge of 71 is then added in full.
-	ASSERT_EQ(attackerSideHero->getListedSpellCost(spell), 4);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
-	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 3);
+	// Magic Arrow is listed at six Mana. Expert Wisdom discounts it to 4.
+	ASSERT_EQ(attackerSideHero->getListedSpellCost(spell), 6);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 4);
+	ASSERT_EQ(battle()->battleGetSpellCost(spell, attackerSideHero), 4);
 
 	const auto mana = attackerSideHero->getManaAvailable();
 	BattleAction action;
 	action.actionType = EActionType::HERO_SPELL;
 	action.side = BattleSide::ATTACKER;
 	action.spell = spell->getId();
-	action.spellOvercharge = 4;
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 74);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
 }
 
 
@@ -1972,32 +1928,12 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, PlannedTemporalistInAnOlderSnapshot
 	EXPECT_EQ(slowBonuses->front()->turnsRemain, ordinaryDuration);
 }
 
-TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsOutOfRangeOverchargeAtomically)
-{
-	forceRealHeroScale = true;
-	authoredRules = savedV3Formula();
-	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	const auto before = target->getAvailableHealth();
-	const auto mana = attackerSideHero->getManaAvailable();
-
-	BattleAction tooMuch;
-	tooMuch.actionType = EActionType::HERO_SPELL;
-	tooMuch.side = BattleSide::ATTACKER;
-	tooMuch.spell = spell->getId();
-	tooMuch.spellOvercharge = 5; // SP 100 permits only four.
-	tooMuch.aimToUnit(target);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), tooMuch));
-	EXPECT_EQ(target->getAvailableHealth(), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
-}
-
 TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBeforeSpendingManaOrAction)
 {
 	forceRealHeroScale = true;
 	authoredRules = savedV3Formula();
 	prepare();
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	const auto before = target->getAvailableHealth();
 	const auto mana = attackerSideHero->getManaAvailable();
 
@@ -2005,7 +1941,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBefor
 	missingTarget.actionType = EActionType::HERO_SPELL;
 	missingTarget.side = BattleSide::ATTACKER;
 	missingTarget.spell = spell->getId();
-	missingTarget.spellOvercharge = 4;
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), missingTarget));
 	EXPECT_EQ(target->getAvailableHealth(), before);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana);
@@ -2014,23 +1949,6 @@ TEST_F(NewHorizonsDirectDamageMechanicsTest, MagicArrowRejectsMissingTargetBefor
 	valid.aimToUnit(target);
 	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), valid))
 		<< "Rejected target must leave the shared hero action available";
-}
-
-TEST_F(NewHorizonsDirectDamageMechanicsTest, LegacyMagicArrowRejectsOverchargeWithoutMutation)
-{
-	savedEnabled = false;
-	prepare();
-	const auto legacyHealth = target->getAvailableHealth();
-	const auto legacyMana = attackerSideHero->getManaAvailable();
-	BattleAction legacy;
-	legacy.actionType = EActionType::HERO_SPELL;
-	legacy.side = BattleSide::ATTACKER;
-	legacy.spell = spell->getId();
-	legacy.spellOvercharge = 1;
-	legacy.aimToUnit(target);
-	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), legacy));
-	EXPECT_EQ(target->getAvailableHealth(), legacyHealth);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), legacyMana);
 }
 
 TEST_F(NewHorizonsDirectDamageMechanicsTest, LegacyWisdomDoesNotDiscountMagicArrow)
@@ -2243,7 +2161,7 @@ protected:
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(school)),
 				MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		}
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->initializeSpellPoints(20, permanentBuffer);
 		const SecondarySkill skill(SecondarySkill::decode("new-horizons:luck"));
@@ -2332,10 +2250,11 @@ protected:
 
 TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund)
 {
+	selectedSpellKey = "core:lightningBolt";
 	prepareLuckySpell();
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")),
 		MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 3);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 6);
 	const auto beforeRandom = randomizerBytes();
 	auto invalid = spellAction();
 	invalid.setTarget(battle::Target{spells::Destination(BattleHex::INVALID)});
@@ -2359,7 +2278,7 @@ TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(randomizerBytes(), expectedWire.extractBuffer());
 	EXPECT_EQ(hp - target->getAvailableHealth(), 2 * baselineDamage);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 18); // Paid three, refunded floor(three/2).
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17); // Paid six, refunded three.
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);
 	const auto casts = server.castsOf(spell->getId());
 	ASSERT_FALSE(casts.empty());
@@ -2368,12 +2287,12 @@ TEST_F(HeroLuckSpellTest, PaidDiscountedSpellSharesOneLuckDrawForDamageAndRefund
 	EXPECT_EQ(*receipt, *expectedReceipt);
 	EXPECT_TRUE(receipt->has(newHorizonsHeroLuck::Proc::ErraticMana));
 	EXPECT_TRUE(receipt->has(newHorizonsHeroLuck::Proc::DruidicLuck));
-	EXPECT_EQ(casts.back().announcement.paidHeroManaCost, 3);
+	EXPECT_EQ(casts.back().announcement.paidHeroManaCost, 6);
 }
 
 TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnlyOriginalPayer)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareLuckySpell(1, 3, 1, true));
+	ASSERT_NO_FATAL_FAILURE(prepareLuckySpell(1, 8, 1, true));
 	ASSERT_EQ(spell->getId(), SpellID::MAGIC_ARROW);
 	ASSERT_NE(walker, nullptr);
 	const auto preparedRound = battle()->battleGetRound();
@@ -2386,7 +2305,7 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	ASSERT_EQ(battle()->battleGetActionController(walker), PlayerColor(0));
 	ASSERT_TRUE(battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, spell->getId()));
 	ASSERT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	ASSERT_EQ(attackerSideHero->getBufferSpellPoints(), 4);
+	ASSERT_EQ(attackerSideHero->getBufferSpellPoints(), 9);
 	ASSERT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 1);
 	ASSERT_FALSE(newHorizonsHeroLuck::hasLuckyDay(attackerSideHero));
 	ASSERT_TRUE(newHorizonsHeroLuck::hasErraticMana(attackerSideHero));
@@ -2414,7 +2333,7 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	const auto defenderBuffer = defenderSideHero->getBufferSpellPoints();
 	const auto defenderTemporary = battle()->getSide(BattleSide::DEFENDER).temporaryBufferRemaining;
 	const auto defenderLedger = battle()->getHeroActionAllowances(BattleSide::DEFENDER);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 4);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 6);
 	const auto casterLedger = battle()->getHeroActionAllowances(BattleSide::ATTACKER);
 	const auto round = battle()->battleGetRound();
 	ASSERT_EQ(casterLedger.remainingCounts(round).heroActions, 1u);
@@ -2441,14 +2360,14 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 	EXPECT_EQ(*accepted.heroLuck, *receipt);
 	EXPECT_EQ(accepted.reflectedCres, std::set<uint32_t>{target->unitId()});
 	EXPECT_EQ(accepted.affectedCres, std::vector<uint32_t>{walker->unitId()});
-	EXPECT_EQ(accepted.paidHeroManaCost, 4);
+	EXPECT_EQ(accepted.paidHeroManaCost, 6);
 	EXPECT_EQ(accepted.side, BattleSide::ATTACKER);
 	EXPECT_TRUE(accepted.castByHero);
 	EXPECT_TRUE(accepted.activeCast);
-	// Paid4 from temporary1/permanent3; refundfloor(4/2)=2 to permanent,
+	// Paid 6 from temporary 1 and permanent 8; the refund of 3 goes to permanent,
 	// not temporary or the reflecting side. No Normal charge occurred.
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 2);
+	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 6);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 	EXPECT_EQ(defenderSideHero->getNormalSpellPoints(), defenderNormal);
 	EXPECT_EQ(defenderSideHero->getBufferSpellPoints(), defenderBuffer);
@@ -2463,10 +2382,11 @@ TEST_F(HeroLuckSpellTest, PaidMagicMirrorInheritsOneHeroLuckReceiptAndRefundsOnl
 
 TEST_F(HeroLuckSpellTest, PaidRefundRestoresNormalBeforePermanentAndTemporaryBuffers)
 {
+	selectedSpellKey = "core:lightningBolt"; // one Mana from each Buffer, seven from Normal
 	prepareLuckySpell(1, 1, 1);
-	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 4);
+	ASSERT_EQ(attackerSideHero->getSpellCost(spell), 9);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 17);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 }
@@ -2474,10 +2394,10 @@ TEST_F(HeroLuckSpellTest, PaidRefundRestoresNormalBeforePermanentAndTemporaryBuf
 
 TEST_F(HeroLuckSpellTest, PaidRefundRestoresPermanentBufferBeforeTemporaryBuffer)
 {
-	prepareLuckySpell(1, 3, 1);
+	prepareLuckySpell(1, 8, 1);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
-	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 2);
+	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 6);
 	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).temporaryBufferRemaining, 0);
 }
 
@@ -2504,7 +2424,7 @@ TEST_P(NonpositiveHeroLuckSpellTest, InvalidAndAcceptedCastsDoNotDrawLuckOrProc)
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), spellAction()));
 	EXPECT_EQ(randomizerBytes(), expectedWire.extractBuffer());
 	EXPECT_EQ(hp - target->getAvailableHealth(), damage);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 16);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14);
 	const auto casts = server.castsOf(spell->getId());
 	ASSERT_FALSE(casts.empty());
 	EXPECT_FALSE(casts.back().announcement.heroLuck);
@@ -2527,7 +2447,7 @@ TEST_F(HeroLuckSpellTest, PaidPlagueCapturesCriticalDamageForLaterNaturalActivat
 	const auto marker = markers->front();
 	EXPECT_EQ(marker->val, 2 * unboostedTick);
 	EXPECT_EQ(target->getAvailableHealth(), hp);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14); // Eleven paid; five refunded.
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 11); // Eighteen paid; nine refunded.
 	ASSERT_TRUE(reachActivation(target));
 	const auto beforeCompletion = target->getAvailableHealth();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
@@ -2567,7 +2487,7 @@ TEST_F(HeroLuckSpellTest, PaidFireWallCapturesCriticalDamageOnceAcrossWireAndMov
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeMove(walker, BattleHex(73))));
 	EXPECT_EQ(hp - walker->getAvailableHealth(), 2 * raw);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14); // Twelve paid; six refunded.
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 11); // Eighteen paid; nine refunded.
 	EXPECT_EQ(server.castsOf(spell->getId()).size(), 1u);
 }
 
@@ -2619,7 +2539,7 @@ TEST_F(HeroLuckSpellTest, PaidSoulChainKeepsAuthoredRatioAndCapturesIndependentD
 	decoded.parameters = std::make_shared<BonusParameters>(changed);
 	EXPECT_EQ(marker->parameters->toJsonNode()["damageMultiplierPercent"].Integer(), 200);
 	EXPECT_EQ(newHorizonsSoulChain::linkFor(secondary)->damageMultiplierPercent, 200);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 14);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 11);
 }
 
 TEST_F(HeroLuckSpellTest, PaidCriticalHexEffectCodecReplaysAfterAttackWithoutBranchMutation)

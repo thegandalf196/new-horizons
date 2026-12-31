@@ -13,6 +13,7 @@
 #include "../../../lib/battle/NewHorizonsOffense.h"
 #include "../../../lib/battle/engagement/EngagementAfterHit.h"
 #include "../../../lib/battle/engagement/EngagementCache.h"
+#include "../../../lib/bonuses/BonusParameters.h"
 #include "../../../lib/spells/CSpell.h"
 
 /// Attacks the description must either follow exactly or report, with the reason, as not described.
@@ -145,6 +146,22 @@ TEST_F(EngagementCasesTest, StateTheFirstHitEndsIsFollowed)
 			grantUntil(defender, BonusType::PRIMARY_SKILL, BonusDuration::UNTIL_BEING_ATTACKED, 20, BonusSubtypeID(PrimarySkill::DEFENSE));
 		});
 	}
+}
+
+TEST_F(EngagementCasesTest, AKillStrengthensTheNextBlowOfTheStack)
+{
+	startGame();
+	startBattle();
+	beginCombat();
+	verifyRows(Striker::DOUBLE, Target::PLAIN, [](CStack * attacker, CStack * defender)
+	{
+		for(auto * stack : {attacker, defender})
+		{
+			auto gain = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::KILL_DAMAGE, BonusSource::OTHER, 25, BonusSourceID());
+			gain->parameters = std::make_shared<BonusParameters>(50);
+			stack->addNewBonus(gain);
+		}
+	});
 }
 
 TEST_F(EngagementCasesTest, BastionSoftensOnlyTheFirstBlow)
@@ -525,6 +542,39 @@ TEST_F(EngagementCasesTest, ADescriptionScopeReadsAChangedUnitAgain)
 	grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::BLIND)));
 	EXPECT_EQ(describe().afterHit[0].size(), 1u) << "the attacker gained a chance since the first description";
 	remove(attacker, defender);
+}
+
+TEST_F(EngagementCasesTest, AStackPetrifiedByThePreemptiveStrikeAnswersNoMore)
+{
+	startGame();
+	ASSERT_NO_FATAL_FAILURE(learn(attackerSideHero, "new-horizons:battlecraft",
+		{"new-horizons:battlecraft.entrench", "new-horizons:battlecraft.preEmptiveStrike", "new-horizons:battlecraft.battlefieldMastery"}));
+	startBattle();
+	beginCombat();
+	int petrifiedBeforeAnswering = 0;
+	int answers = 0;
+	afterAttack = [&](const CStack * attacker, const CStack * defender)
+	{
+		const auto strikes = std::ranges::count_if(server.attacks, [attacker](const BattleAttack & made)
+		{
+			return made.stackAttacking == attacker->unitId();
+		});
+		const bool answered = std::ranges::any_of(server.attacks, [](const BattleAttack & made) { return made.counter(); });
+		answers += answered ? 1 : 0;
+		if(!defender->alive() || !defender->isFrozen())
+			return;
+		EXPECT_FALSE(answered) << "a petrified stack struck back";
+		petrifiedBeforeAnswering += strikes == 2 ? 1 : 0;
+	};
+	// A stack that Holds and is then given another action, as Second Wind does.
+	verifyRows(Striker::SINGLE, Target::PLAIN, [this](CStack * attacker, CStack *)
+	{
+		spend(attacker, [](battle::CUnitState & state) { state.defending = true; });
+		grant(attacker, BonusType::SPELL_AFTER_ATTACK, 50, BonusSubtypeID(SpellID(SpellID::STONE_GAZE)));
+	}, {{10, 30}, {20, 20}});
+	afterAttack = {};
+	EXPECT_GT(petrifiedBeforeAnswering, 0);
+	EXPECT_GT(answers, 0);
 }
 
 TEST_F(EngagementCasesTest, DefiantAnswersThroughAParalyzingGaze)

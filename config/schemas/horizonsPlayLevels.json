@@ -1,0 +1,57 @@
+{
+	"type" : "object",
+	"$schema" : "http://json-schema.org/draft-04/schema",
+	"title" : "Computer play levels",
+	"description" : "What the computer player does on each piece: everything for the King, and only the differences for the others",
+	"required" : [ "king", "queen", "rook", "knight", "pawn" ],
+	"additionalProperties" : false,
+	"definitions" : {
+		"piece" : {
+			"type" : "object",
+			"additionalProperties" : false,
+			"properties" : {
+				"heroTargets" : {
+					"type" : "array",
+					"items" : {
+						"type" : "object",
+						"required" : [ "day", "heroes" ],
+						"additionalProperties" : false,
+						"properties" : {
+							"day" : { "type" : "integer", "minimum" : 1 },
+							"heroes" : { "type" : "integer", "minimum" : 0 }
+						}
+					}
+				},
+				"heroesPerTown" : { "type" : "integer", "minimum" : 0 },
+				"secondArmy" : { "type" : "number", "minimum" : 0 },
+				"routeDays" : { "type" : "integer", "minimum" : 1 },
+				"followUps" : { "type" : "integer", "minimum" : 0 },
+				"hallDays" : { "type" : "number", "minimum" : 0 },
+				"caravanDays" : { "type" : "integer", "minimum" : 0 },
+				"acceptRatio" : { "type" : "number", "minimum" : 0.1, "maximum" : 1 },
+				"playerRatio" : { "type" : "number", "minimum" : 0.1, "maximum" : 1 },
+				"attackDays" : { "type" : "number", "minimum" : 0 },
+				"lossShare" : { "type" : "number", "minimum" : 0 },
+				"tournamentGuardRatio" : { "type" : "number", "minimum" : 0.1, "maximum" : 1 },
+				"tournamentRivalRatio" : { "type" : "number", "minimum" : 0.1, "maximum" : 1 },
+				"dwellingDays" : { "type" : "integer", "minimum" : 0 },
+				"tradesAhead" : { "type" : "boolean" },
+				"urgentShare" : { "type" : "number", "minimum" : 0 },
+				"exposure" : { "type" : "number", "minimum" : 0 },
+				"waits" : { "type" : "boolean" },
+				"blocksShooters" : { "type" : "boolean" },
+				"heroActionShare" : { "type" : "number", "minimum" : 0, "maximum" : 1 }
+			}
+		}
+	},
+	"properties" : {
+		"king" : {
+			"allOf" : [ { "$ref" : "#/definitions/piece" } ],
+			"required" : [ "heroTargets", "heroesPerTown", "secondArmy", "routeDays", "followUps", "hallDays", "caravanDays", "acceptRatio", "playerRatio", "attackDays", "lossShare", "tournamentGuardRatio", "tournamentRivalRatio", "dwellingDays", "tradesAhead", "urgentShare", "exposure", "waits", "blocksShooters", "heroActionShare" ]
+		},
+		"queen" : { "$ref" : "#/definitions/piece" },
+		"rook" : { "$ref" : "#/definitions/piece" },
+		"knight" : { "$ref" : "#/definitions/piece" },
+		"pawn" : { "$ref" : "#/definitions/piece" }
+	}
+}

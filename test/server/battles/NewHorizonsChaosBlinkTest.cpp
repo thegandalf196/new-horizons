@@ -82,8 +82,8 @@ protected:
 
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(blinkSpell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -221,7 +221,7 @@ TEST_F(NewHorizonsChaosBlinkTest, PreviewChecksDoubleWideLandingFootprint)
 
 TEST_F(NewHorizonsChaosBlinkTest, BasicChaosSkillLegitimatelyActivatesBlinkmasterAndChangesSharedPreview)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(87, true));
+	ASSERT_NO_FATAL_FAILURE(prepare(100, true));
 	const auto blinkPreview = preview(friendly);
 	ASSERT_TRUE(blinkPreview);
 	EXPECT_EQ(blinkPreview->radius, 3);
@@ -268,7 +268,7 @@ TEST_F(NewHorizonsChaosBlinkTest, FriendlyBlinkIgnoresResistanceAndMirrorAndOnly
 	EXPECT_EQ(friendly->counterAttacks.available(), attacksBefore);
 	EXPECT_FALSE(friendly->hasBonus(entangleBindSelector));
 	EXPECT_TRUE(friendly->hasBonus(classicBindSelector));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 6);
 	EXPECT_EQ(enemy->getPosition(), BattleHex(14, 5)) << "A friendly Mirror must not reflect Blink.";
 }
 
@@ -319,7 +319,7 @@ TEST_F(NewHorizonsChaosBlinkTest, HostileMagicMirrorReflectsBlinkOntoTheFriendly
 	EXPECT_EQ(enemy->getPosition(), enemyOrigin);
 	EXPECT_NE(friendly->getPosition(), friendlyOrigin)
 		<< "A reflected hostile cast should resolve on the caster's friendly stack.";
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 6);
 }
 
 TEST_F(NewHorizonsChaosBlinkTest, EmptySelectedLandingRingRejectsBeforeManaOrHeroAction)

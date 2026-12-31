@@ -9,6 +9,7 @@
  */
 #pragma once
 
+#include "../mapObjects/ItemDay.h"
 #include "../networkPacks/NetPackVisitor.h"
 
 #include <set>
@@ -35,13 +36,19 @@ private:
 	CGameState & gs;
 	std::set<ObjectInstanceID> spellPointHeroes;
 	bool spellPointBonusGraphChanged = false;
+	/// What the items of each hero with changed equipment added to Movement before the packet.
+	std::map<ObjectInstanceID, newHorizonsItemDay::WornMovement> itemMovementBefore;
 
 	void removeDefeatedHero(CGObjectInstance * obj, PlayerColor initiator);
 	void applyPrevalidatedRebalanceStacks(RebalanceStacks & pack);
+	/// Every packet that changes equipment calls this before the change.
+	void equipmentChanges(const ObjectInstanceID & artHolder);
 
 public:
 	/// Reconcile once after the complete packet, never during a bulk equipment swap.
 	void reconcileSpellPointCapacity();
+	/// Takes away the Movement of removed items, once after the complete packet.
+	void settleItemDay();
 	bool needsSpellPointReconciliation() const
 	{
 		return spellPointBonusGraphChanged || !spellPointHeroes.empty();
@@ -112,6 +119,8 @@ public:
 	void visitHeroMasteryChosen(HeroMasteryChosen & pack) override;
 	void visitHeroCommandProgression(HeroCommandProgression & pack) override;
 	void visitHeroCommandEnhancementChosen(HeroCommandEnhancementChosen & pack) override;
+	void visitHeroChampionClassDialog(HeroChampionClassDialog & pack) override;
+	void visitHeroChampionClassChosen(HeroChampionClassChosen & pack) override;
 	void visitCommanderLevelUp(CommanderLevelUp & pack) override;
 	void visitBattleStart(BattleStart & pack) override;
 	void visitBattleSetActiveStack(BattleSetActiveStack & pack) override;
@@ -129,6 +138,7 @@ public:
 	void visitPlayerStartsTurn(PlayerStartsTurn & pack) override;
 	void visitNewObject(NewObject & pack) override;
 	void visitSetAvailableArtifacts(SetAvailableArtifacts & pack) override;
+	void visitSetMerchantReservation(SetMerchantReservation & pack) override;
 	void visitSetHouseOfWisdomScrolls(SetHouseOfWisdomScrolls & pack) override;
 	void visitSetNewHorizonsAdventureSpellUnlock(SetNewHorizonsAdventureSpellUnlock & pack) override;
 	void visitSetNewHorizonsAdventureSpellState(SetNewHorizonsAdventureSpellState & pack) override;
@@ -148,11 +158,13 @@ public:
 	void visitInfoWindow(InfoWindow & pack) override;
 	void visitChangeFormation(ChangeFormation & pack) override;
 	void visitChangeTactics(ChangeTactics & pack) override;
+	void visitChangeOpeningStance(ChangeOpeningStance & pack) override;
 	void visitChangeTownName(ChangeTownName & pack) override;
 	void visitChangeSpells(ChangeSpells & pack) override;
 	void visitSetAvailableHero(SetAvailableHero & pack) override;
 	void visitChangeObjectVisitors(ChangeObjectVisitors & pack) override;
 	void visitChangeArtifactsCostume(ChangeArtifactsCostume & pack) override;
+	void visitHeroOutfitChanged(HeroOutfitChanged & pack) override;
 	void visitNewArtifact(NewArtifact & pack) override;
 	void visitBattleUpdateGateState(BattleUpdateGateState & pack) override;
 	void visitPlayerCheated(PlayerCheated & pack) override;
@@ -179,6 +191,7 @@ public:
 	void visitBattleNextRound(BattleNextRound & pack) override;
 	void visitBattleDeploymentPhaseChanged(BattleDeploymentPhaseChanged & pack) override;
 	void visitBattleCancelled(BattleCancelled & pack) override;
+	void visitTournamentFightEnded(TournamentFightEnded & pack) override;
 	void visitBattleResultsApplied(BattleResultsApplied & pack) override;
 	void visitBattleEnded(BattleEnded & pack) override;
 	void visitBattleResultAccepted(BattleResultAccepted & pack) override;

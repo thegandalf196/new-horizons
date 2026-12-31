@@ -16,6 +16,7 @@ namespace horizons
 {
 class Strategy;
 class TownLedger;
+enum class SecondLook;
 struct Destination
 {
 	ObjectInstanceID object = ObjectInstanceID::NONE;
@@ -39,6 +40,7 @@ struct Advance
 	std::optional<int3> teleportExit;
 	bool activateTeleport = false;
 	SpellID spell = SpellID::NONE;
+	std::optional<ObjectInstanceID> uncounted; ///< an army whose number the hero has to learn first: no steps then
 	bool handover = false; ///< to an own hero, to give it this army
 };
 DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroInstance & hero, const HeroCampaign & campaign,
@@ -48,6 +50,9 @@ DLL_LINKAGE std::optional<Advance> planAdventure(CCallback & cb, const CGHeroIns
 /// Whether the hero stands in an own town a visible enemy army could take, and staying helps: with it
 /// the town holds, or it is the last one.
 bool holdsThreatenedTown(CCallback & cb, const CGHeroInstance & hero, const Strategy & strategy);
+/// Whether the hero has to look at its goal again before it goes in: nobody of its team sees the place now, so that what
+/// is known of it may be out of date. Never without Fog of War.
+DLL_LINKAGE bool needsSecondLook(const CCallback & cb, const Destination & goal, SecondLook setting);
 /// Today's leg of the walk to another hero of the same player, for a meeting the planner itself did not choose.
 /// `worth` is what the meeting yields, on the scale of the planner's rewards.
 DLL_LINKAGE std::optional<Advance> planRendezvous(CCallback & cb, const CGHeroInstance & hero, const CGHeroInstance & other,
@@ -70,6 +75,7 @@ struct TownNeeds
 {
 	std::set<ObjectInstanceID> besieged, exposed, harbours;
 	std::map<ObjectInstanceID,double> escorts; ///< visiting heroes that carry only a small army, with the room left in it
+	bool troopsFirst = false; ///< before anything is built
 };
 bool developTowns(CCallback & cb, std::set<std::pair<ObjectInstanceID,int>> & attempts, Spending spending,
 	const TownNeeds & needs, TownLedger & ledger);
@@ -81,5 +87,5 @@ DLL_LINKAGE int buildingPriority(BuildingID id, bool towardsHall);
 /// What one more hero is worth: its troops, its days of walking and a governor for a town without one.
 DLL_LINKAGE double hireWorth(double troops, size_t heroes, bool freeSeat);
 /// Gold recruitment leaves untouched for a hall upgrade that only lacks gold; 0 when it is too far away.
-DLL_LINKAGE int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome);
+DLL_LINKAGE int treasuryReserve(int stepCost, int hallTotal, int gold, int dailyIncome, double hallDays);
 }

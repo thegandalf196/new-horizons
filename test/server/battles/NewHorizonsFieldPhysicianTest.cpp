@@ -80,7 +80,7 @@ protected:
 	{
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), value, ChangeValueMode::ABSOLUTE);
 	}
-	void prepare(const char * hero = "core:rion", int power = 10, bool healer = false, const char * advancedMachinePerk = nullptr)
+	void prepare(const char * hero = "core:rion", int power = 20, bool healer = false, const char * advancedMachinePerk = nullptr)
 	{
 		startGame();
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode(hero)));
@@ -103,8 +103,8 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::FIRST_AID_TENT, ArtifactPosition::MACH3);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::CURE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		attackerSideHero->clearSlots();
 		defenderSideHero->clearSlots();
@@ -136,7 +136,7 @@ protected:
 	}
 	void castAndExpect(int64_t expected)
 	{
-		ASSERT_NO_FATAL_FAILURE(injure(patient, 120));
+		ASSERT_NO_FATAL_FAILURE(injure(patient, 140));
 		const auto health = patient->getAvailableHealth();
 		const auto count = patient->getCount();
 		spells::BattleCast preview(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::CURE).toSpell());
@@ -177,18 +177,18 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidCureDoublesBothComponentsWhenOnlyWound
 	const auto description = attackerSideHero->getSpecialtyPresentation().description;
 	EXPECT_NE(description.find("Cure and First Aid Tent"), std::string::npos);
 	EXPECT_NE(description.find("includes Cure's fixed healing"), std::string::npos);
-	ASSERT_NO_FATAL_FAILURE(castAndExpect(50 + 30));
+	ASSERT_NO_FATAL_FAILURE(castAndExpect(50 + 60));
 }
 TEST_F(NewHorizonsFieldPhysicianTest, PaidHealerCureKeepsScaledFixedAndPowerFloorsSeparate)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 10, true));
-	ASSERT_NO_FATAL_FAILURE(castAndExpect(50 + 40)); // floor(15*1.15)=17; twice17, then floor(*1.20)=40.
+	ASSERT_NO_FATAL_FAILURE(prepare("core:rion", 20, true));
+	ASSERT_NO_FATAL_FAILURE(castAndExpect(50 + 81)); // floor(30*1.15)=34; twice 34, then floor(*1.20)=81.
 }
 TEST_F(NewHorizonsFieldPhysicianTest, GemHealerCureKeepsItsOldPowerOnlySpecialty)
 {
 	historicalGemPolicy = true;
-	ASSERT_NO_FATAL_FAILURE(prepare("core:gem", 10, true));
-	ASSERT_NO_FATAL_FAILURE(castAndExpect(25 + 40));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:gem", 20, true));
+	ASSERT_NO_FATAL_FAILURE(castAndExpect(25 + 81));
 }
 TEST_F(NewHorizonsFieldPhysicianTest, HistoricalAbsentRionKeepsOrdinaryCureAndPolicyAbsenceThroughSave)
 {
@@ -201,14 +201,14 @@ TEST_F(NewHorizonsFieldPhysicianTest, HistoricalAbsentRionKeepsOrdinaryCureAndPo
 	ASSERT_NE(restored.getHero(heroID), nullptr);
 	EXPECT_FALSE(newHorizonsHeroes::fieldPhysicianRules(restored.getHero(heroID)->getPrimaryGrowthRules()));
 	EXPECT_EQ(newHorizonsMagic::cureHealingBudget(restored.getHero(heroID), 10, 10000), 40);
-	ASSERT_NO_FATAL_FAILURE(castAndExpect(40));
+	ASSERT_NO_FATAL_FAILURE(castAndExpect(55));
 }
 
 TEST_F(NewHorizonsFieldPhysicianTest, FirstLevelCureFloorsFixedAndPowerBonusesIndependently)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	attackerSideHero->level = 1;
-	ASSERT_NO_FATAL_FAILURE(castAndExpect(26 + 15));
+	ASSERT_NO_FATAL_FAILURE(castAndExpect(26 + 31));
 }
 TEST_F(NewHorizonsFieldPhysicianTest, GuardianSpiritReceivesNoFieldPhysicianBonus)
 {
@@ -228,7 +228,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, CapturedRionWithLegacyMagicKeepsOrdinaryCu
 	const auto spell = SpellID(SpellID::CURE).toSpell();
 	ASSERT_TRUE(newHorizonsHeroes::fieldPhysicianRules(attackerSideHero->getPrimaryGrowthRules()));
 	ASSERT_FALSE(newHorizonsMagic::cureEnabled(attackerSideHero->getMagicRules(), spell->getId()));
-	const auto ordinary = spell->calculateRawEffectValue(attackerSideHero->getEffectLevel(spell), 10, 1,
+	const auto ordinary = spell->calculateRawEffectValue(attackerSideHero->getEffectLevel(spell), 20, 1,
 		attackerSideHero->getEffectPowerDivisor(spell));
 	ASSERT_GT(ordinary, 0);
 	ASSERT_LT(ordinary, 120);
@@ -245,7 +245,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, VerdishCreatureTentBudgetDoesNotImproveCur
 {
 	herbalPolicy = true;
 	// Ordnance Supplies (the old Forager slot) leaves the Tent's Supply unchanged.
-	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 10, false, "new-horizons:quartermaster.forager"));
+	ASSERT_NO_FATAL_FAILURE(prepare("core:verdish", 20, false, "new-horizons:quartermaster.forager"));
 	ASSERT_NO_FATAL_FAILURE(injure(patient, patient->getMaxHealth() + 3));
 	ASSERT_NO_FATAL_FAILURE(reachTent());
 	EXPECT_EQ(battle()->battleGetFirstAidHealingOutput(tent), 40);
@@ -291,7 +291,7 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidCureRestoresOriginalCasualtyAfterHeali
 	action.spell = SpellID::CURE;
 	action.aimToUnit(patient);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(patient->getAvailableHealth() - before, 80);
+	EXPECT_EQ(patient->getAvailableHealth() - before, 110);
 	EXPECT_EQ(patient->getCount(), 10);
 	EXPECT_EQ(patient->getKilled(), 0);
 }
@@ -308,6 +308,6 @@ TEST_F(NewHorizonsFieldPhysicianTest, PaidCureAcceptsHealthyTopCreatureWithOutst
 	action.spell = SpellID::CURE;
 	action.aimToUnit(patient);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), action));
-	EXPECT_EQ(patient->getAvailableHealth() - before, 80);
+	EXPECT_EQ(patient->getAvailableHealth() - before, 110);
 	EXPECT_EQ(patient->getCount(), 10);
 }

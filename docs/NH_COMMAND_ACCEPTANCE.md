@@ -1,10 +1,19 @@
 # Orders acceptance contract
 
 Canonical behavior is in the [private game-design canon](https://github.com/thegandalf196/new-horizons-docs/blob/main/canon/game-design.md).
-The current eight Orders are Charge, Focus Fire, Riposte, Hold the Line, Brace,
-Feint, Vanguard and Second Wind. Captured historical rules retain Protect and
-Flank with their original identities and effects. Doctrine is not active New
-Horizons gameplay.
+Orders are of two kinds: a hero has four stances and four Commands. The code and
+the data call both kinds commands (`HeroCommand`) and the second kind `order`.
+Their numbers are data:
+`config/newHorizonsCombat.json`, checked by
+`config/schemas/newHorizonsCombatV5.json`.
+
+| Stance (whole army) | Command (one stack, one round) |
+| --- | --- |
+| Hold the Line, Press the Attack, Spread Out, Volley | Second Wind, Focus Fire, Feint, Stand Ready |
+
+Charge, Riposte, Brace, Vanguard, Protect and Flank are retired. Their numbers in
+`HeroCommand` and their `heroCommands::key` names stay reserved, and no rules can
+offer them.
 
 ## Required checks
 
@@ -16,29 +25,36 @@ Horizons gameplay.
   is retired; no finite Order payment or exhaustion pool is restored.
 - Rejected/cancelled commands preserve state and allowances atomically. Verify
   ownership, controller, phase, action-spent and legacy-rule contexts.
-- Different Orders coexist under their own recipient/lifetime rules; reissuing
-  an Order replaces its applicable prior state rather than duplicating benefits.
+- A stance has no target and a Command always has one. Both are validated by
+  `battleGetHeroOrderTargetRejection`.
+- A side has exactly one stance or none. It stays in force until another is chosen,
+  also while a Command is given. Choosing the stance in force is refused.
+- `BattleInfo::nextRound` drops the stance's record for the round and makes a new
+  one. Hold the Line and Volley therefore count the hex where each stack stands when
+  the round begins.
+- The army enters battle in the stance stored on its hero, at no Hero Action. The
+  server chooses it for computer heroes.
+- A strength is `base + attack x A + defense x D` in attribute points, limited by the
+  command's `cap`. Points that a perk or an item adds (`heroCommands::addedPercent`:
+  Shield Master, Spearhead, Combined Arms, `ORDER_DAMAGE`) lift the cap by the same
+  amount. Warcasting, doublings and Countercharge stay within that lifted cap
+  (`heroCommands::finalCap`), and the interface shows it. A stance's price is a multiplier of
+  its own, outside the shared damage bonus and the Resistance cap.
+- A stance chosen in the middle of a round leaves out the stacks that have already
+  changed hexes in it, if it is one for stacks that keep their place.
+- Perks and Divine Mandate riders that ask for a Command count for the four Commands
+  only. A stance neither receives nor spends the bonuses of the first Command.
+- A carried Feint or Stand Ready lasts for the whole next round with all its parts;
+  a carried Focus Fire ends for each stack with its next activation.
+- A stack that cannot act or may not retaliate does not strike first.
+- Every damage of a hero's spell meets the stance of its target, also when it comes
+  later or from an obstacle (`CI/check_damage_producers.py`).
+- Second Wind cannot be given to the same stack in two rounds running.
+- Live, preview and AI values come from the same functions
+  (`heroCommands::finalPercent`, `battleHeroCommandPercent`).
 - Forecasts preserve live state and deterministic RNG. Validate copy-on-write
   branches, target status, expiry, initiative and downstream damage.
-- Save/load retains representable state and historical contexts; unsupported
-  formats reject required new state rather than dropping it. Do not reinterpret
-  captured Protect, Flank, Encirclement, Shield Master, Combined Arms or Crusader
-  behavior using current defaults.
-- Feint reduces physical retaliation damage only; its final reduction remains
-  capped at 60% after Warfare, Warcasting and Combined Arms modifiers. Vanguard
-  grants native bonuses to its eligible issue-time recipients; verify refresh,
-  expiry, stasis and coexistence with other Orders.
-- Formation rating replaces only Second Wind damage, Feint potency and Vanguard
-  duration inputs formerly supplied by numerical Leadership. Preserve the other
-  Attack/Defense formulas and Vanguard potency/Initiative, including their
-  existing rounding, fixed bases, movement terms and caps. Live, preview and AI
-  must consume the same captured policy and component-specific efficiency.
-  Fresh formation rating is floor((Attack + Defense) / 2); its retired Command
-  coefficient is zero. Historical captured coefficients keep their meaning.
-- Spearhead adds 5 percentage points to Charge damage; Shield Master adds 5
-  percentage points to Hold the Line physical damage reduction. Combined Arms
-  retains the half-strength Focus Fire melee benefit and adds 5 percentage
-  points to Feint reduction. Validate these against captured perk coefficients.
+- Save/load keeps the stance, its record, the Commands and the opening stance.
 - Show availability, disabled reasons, targeting, effect values/durations and
   meaningful causal logs. Cancellation, modal return and battle shutdown work.
 - Numerical combat logs use the authoritative resolved calculation, with defined
@@ -50,9 +66,9 @@ Horizons gameplay.
 ## Source and evidence
 
 Principal source surfaces are `lib/battle/`, `server/battles/`,
-`AI/BattleAI/`, `client/battle/` and `client/battle/BattleHeroActionWindow.cpp`.
+`AI/HorizonsBattleAI/`, `client/battle/` and `client/battle/BattleHeroActionWindow.cpp`.
 Focused fixtures include `test/server/battles/NewHorizonsCommandTest.cpp`,
-`NewHorizonsProtectLinkTest.cpp` and
+`HeroCommandTest.cpp`, `StancesAndOrdersTest.cpp` and
 `test/battle/NewHorizonsOrderBadgeHelpTest.cpp`.
 Choose additional Order-specific fixtures for the behavior actually changed.
 

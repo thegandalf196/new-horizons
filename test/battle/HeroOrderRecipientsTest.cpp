@@ -97,35 +97,33 @@ protected:
 };
 }
 
-TEST_F(HeroOrderRecipientsTest, ProtectAndSecondWindHaveOnlySelectedRecipients)
+TEST_F(HeroOrderRecipientsTest, OrdersForOneStackHaveOnlyThatRecipient)
 {
-	auto protect = order(HeroCommand::PROTECT);
-	protect.primaryTargetUnitId = 10;
-	protect.secondaryTargetUnitId = 20;
-	EXPECT_EQ(recipients(protect), (std::vector<uint32_t>{10, 20}));
-	auto wind = order(HeroCommand::SECOND_WIND);
-	wind.primaryTargetUnitId = 20;
-	EXPECT_EQ(recipients(wind), (std::vector<uint32_t>{20}));
-}
-
-TEST_F(HeroOrderRecipientsTest, EnemySelectionsAreExcludedAndShootersCanChargeOrFlank)
-{
-	auto focus = order(HeroCommand::FOCUS_FIRE);
-	focus.primaryTargetUnitId = 40;
-	EXPECT_EQ(recipients(focus), (std::vector<uint32_t>{20}));
-	for(const auto command : {HeroCommand::CHARGE, HeroCommand::FLANK, HeroCommand::RIPOSTE, HeroCommand::BRACE})
+	for(const auto command : {HeroCommand::SECOND_WIND, HeroCommand::FEINT, HeroCommand::STAND_READY})
 	{
 		auto state = order(command);
-		state.primaryTargetUnitId = 40;
-		EXPECT_EQ(recipients(state), (std::vector<uint32_t>{10, 20, 30}));
+		state.primaryTargetUnitId = 20;
+		EXPECT_EQ(recipients(state), (std::vector<uint32_t>{20}));
 	}
 }
 
-TEST_F(HeroOrderRecipientsTest, HoldUsesCapturedAnchorsAndDeduplicates)
+TEST_F(HeroOrderRecipientsTest, FocusFireAndTheFreeStancesTakeInTheWholeArmy)
 {
-	auto hold = order(HeroCommand::HOLD_THE_LINE);
-	hold.anchors = {{20, 100}, {20, 100}, {40, 110}};
-	EXPECT_EQ(recipients(hold), (std::vector<uint32_t>{20}));
+	auto focus = order(HeroCommand::FOCUS_FIRE);
+	focus.primaryTargetUnitId = 40;
+	EXPECT_EQ(recipients(focus), (std::vector<uint32_t>{10, 20, 30}));
+	for(const auto command : {HeroCommand::PRESS_THE_ATTACK, HeroCommand::SPREAD_OUT})
+		EXPECT_EQ(recipients(order(command)), (std::vector<uint32_t>{10, 20, 30}));
+}
+
+TEST_F(HeroOrderRecipientsTest, HoldAndVolleyTakeInTheStacksWithAPlace)
+{
+	for(const auto command : {HeroCommand::HOLD_THE_LINE, HeroCommand::VOLLEY})
+	{
+		auto stance = order(command);
+		stance.anchors = {{20, 100}, {40, 110}};
+		EXPECT_EQ(recipients(stance), (std::vector<uint32_t>{20}));
+	}
 }
 
 TEST_F(HeroOrderRecipientsTest, DeadGhostAndNonCreatureRecipientsAreExcluded)
@@ -133,12 +131,12 @@ TEST_F(HeroOrderRecipientsTest, DeadGhostAndNonCreatureRecipientsAreExcluded)
 	ON_CALL(*units[0], alive()).WillByDefault(Return(false));
 	ON_CALL(*units[1], isGhost()).WillByDefault(Return(true));
 	ON_CALL(*units[2], unitSlot()).WillByDefault(Return(SlotID::COMMANDER_SLOT_PLACEHOLDER));
-	EXPECT_TRUE(recipients(order(HeroCommand::RIPOSTE)).empty());
+	EXPECT_TRUE(recipients(order(HeroCommand::PRESS_THE_ATTACK)).empty());
 }
 
 TEST_F(HeroOrderRecipientsTest, InvalidContextAndStaleRoundFailClosed)
 {
-	auto state = order(HeroCommand::CHARGE);
+	auto state = order(HeroCommand::PRESS_THE_ATTACK);
 	EXPECT_TRUE(heroCommands::recipientIds(callback, BattleSide::NONE, state).empty());
 	EXPECT_TRUE(heroCommands::recipientIds(callback, static_cast<BattleSide>(127), state).empty());
 	state.issuedRound = 2;

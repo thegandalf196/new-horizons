@@ -10,6 +10,7 @@
 #include "StdInc.h"
 #include "../../lib/mapObjects/NewHorizonsRecruitersContacts.h"
 #include "AIUtility.h"
+#include "ItemEffectScore.h"
 #include "AIGateway.h"
 #include "Goals/Goals.h"
 #include "Helpers/NewHorizonsMuster.h"
@@ -29,8 +30,10 @@
 #include "../../lib/mapObjects/MapObjects.h"
 #include "../../lib/mapObjects/Quest.h"
 #include "../../lib/mapping/TerrainTile.h"
+#include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/gameState/QuestInfo.h"
 #include "../../lib/IGameSettings.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/bonuses/Limiters.h"
 #include "../../lib/bonuses/Propagators.h"
 #include "../../lib/spells/CSpellHandler.h"
@@ -293,7 +296,8 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		return static_cast<double>(affectedStrength) / totalStrength;
 	};
 
-	const auto & getArmyPercentageWithBonus = [&](BonusType type)
+	const auto isUndead = [](const IBonusBearer & creature) { return creature.hasBonusOfType(BonusType::UNDEAD); };
+	const auto getArmyPercentage = [&](const auto & belongs)
 	{
 		uint64_t totalStrength = 0;
 		uint64_t affectedStrength = 0;
@@ -301,7 +305,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		for (const auto & slot : hero->Slots())
 		{
 			uint64_t unitStrength = slot.second->getPower();
-			if (slot.second->hasBonusOfType(type))
+			if (belongs(*slot.second))
 				affectedStrength += unitStrength;
 			totalStrength += unitStrength;
 		}
@@ -320,7 +324,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		for (auto spellID : LIBRARY->spellh->getDefaultAllowed())
 		{
 			auto spell = spellID.toEntity(LIBRARY);
-			if (!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID)
+			if (!newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID)
 				|| !vstd::contains(hero->getSpellSchools(spell), school))
 				continue;
 
@@ -347,7 +351,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 			if (hero->getSpellLevel(spell) != level)
 				continue;
 			if(newHorizonsMagic::rulesActive(hero->getMagicRules())
-				&& (!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID)
+				&& (!newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID)
 					|| (hero->getHeroType() && hero->getHeroType()->excludedSpells.count(spellID))
 					|| !hero->cb->isAllowed(spellID)
 					|| !spell->isCommonHeroSpell() || !spell->isCombat()))
@@ -382,7 +386,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		case BonusType::STACK_HEALTH:
 			return getArmyRatioAffectedByLimiter();
 		case BonusType::MORALE:
-			return getArmyRatioAffectedByLimiter() * (1 - getArmyPercentageWithBonus(BonusType::UNDEAD)); // TODO: other unaffected, e.g. Golems
+			return getArmyRatioAffectedByLimiter() * (1 - getArmyPercentage(isUndead)); // TODO: other unaffected, e.g. Golems
 		case BonusType::LUCK:
 			return getArmyRatioAffectedByLimiter(); // Do we have luck?
 		case BonusType::PRIMARY_SKILL:
@@ -418,9 +422,9 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 		}
 		case BonusType::PERCENTAGE_DAMAGE_BOOST:
 			if (bonus->subtype == BonusCustomSubtype::damageTypeRanged)
-				return veryRelevant * getArmyPercentageWithBonus(BonusType::SHOOTER);
+				return veryRelevant * getArmyPercentage(battle::shoots) * getArmyRatioAffectedByLimiter();
 			if (bonus->subtype == BonusCustomSubtype::damageTypeMelee)
-				return veryRelevant * (1 - getArmyPercentageWithBonus(BonusType::SHOOTER));
+				return veryRelevant * (1 - getArmyPercentage(battle::shoots)) * getArmyRatioAffectedByLimiter();
 			return 0;
 		case BonusType::MANA_PERCENTAGE_REGENERATION:
 		case BonusType::MANA_REGENERATION:
@@ -431,7 +435,7 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 			return hero->hasBonusOfType(BonusType::LEARN_BATTLE_SPELL_LEVEL_LIMIT_PRE_BATTLE) ? relevant : notRelevant;
 		case BonusType::NO_DISTANCE_PENALTY:
 		case BonusType::NO_WALL_PENALTY:
-			return getArmyPercentageWithBonus(BonusType::SHOOTER) * veryRelevant;
+			return getArmyPercentage(battle::shoots) * veryRelevant;
 		case BonusType::SPELLS_OF_SCHOOL:
 			if (!hero->hasSpellbook())
 				return notRelevant;
@@ -450,6 +454,9 @@ double getArtifactBonusRelevance(const CGHeroInstance * hero, const std::shared_
 //		case BonusType::SIGHT_RADIUS:
 	}
 
+	if(bonus->type == BonusType::RESISTANCE || itemEffectScore::worth(*bonus) != 0)
+		return itemEffectScore::reach(*hero, *bonus);
+
 	return 1.0;
 }
 
@@ -458,19 +465,24 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 	switch (bonus->type)
 	{
 		case BonusType::MOVEMENT:
+		{
+			// A straight step costs 10 Movement; one percent of the daily pool is worth two points.
+			const int points = bonus->valType == BonusValueType::ADDITIVE_VALUE || bonus->valType == BonusValueType::BASE_NUMBER
+				? bonus->val : bonus->val * newHorizonsMovement::BASE_DAILY_MOVEMENT / 100;
 			if (bonus->subtype == BonusCustomSubtype::heroMovementLand)
-				return bonus->val * 20;
+				return points * 200;
 			if (bonus->subtype == BonusCustomSubtype::heroMovementSea)
-				return bonus->val * 10;
+				return points * 100;
 			return 0;
+		}
 		case BonusType::STACKS_SPEED:
-			return bonus->val * 8000;
+			return bonus->val * 5000; // reach only; Initiative has its own worth
 		case BonusType::MORALE:
 			return bonus->val * 1500;
 		case BonusType::LUCK:
 			return bonus->val * 1000;
-		case BonusType::PRIMARY_SKILL:
-			return bonus->val * 1000;
+		case BonusType::PRIMARY_SKILL: // a limiter picks troops; a point of the hero's own is worth more
+			return bonus->val * (bonus->limiter ? 1000 : 5000);
 		case BonusType::SURRENDER_DISCOUNT:
 			return 0; // irrelevant in gameplay
 		case BonusType::WATER_WALKING:
@@ -502,7 +514,7 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 		case BonusType::MANA_PERCENTAGE_REGENERATION:
 			return bonus->val * 150;
 		case BonusType::MANA_REGENERATION:
-			return bonus->val * 500;
+			return bonus->val * 1000;
 		case BonusType::SPELLS_OF_SCHOOL:
 			return 20000;
 		case BonusType::SPELLS_OF_LEVEL:
@@ -527,11 +539,10 @@ int32_t getArtifactBonusScoreImpl(const std::shared_ptr<Bonus> & bonus)
 		case BonusType::NO_WALL_PENALTY:
 			return 5000;
 	}
-	return 0;
+	return itemEffectScore::worth(*bonus);
 	// Additional bonuses to consider from H3 artifacts:
 	// MIND_IMMUNITY
 	// BLOCK_MAGIC_ABOVE
-	// SPELL_IMMUNITY
 	// NEGATE_ALL_NATURAL_IMMUNITIES
 	// SPELL_RESISTANCE_AURA
 	// SPELL
@@ -594,7 +605,7 @@ int64_t getArtifactScoreForHero(const CGHeroInstance * hero, const CArtifactInst
 	if (artifact->isScroll())
 	{
 		auto spellID = artifact->getScrollSpellID();
-		if(!newHorizonsMagic::spellAllowedBySavedRoster(hero->getMagicRules(), spellID))
+		if(!newHorizonsMagic::spellAllowedByHeroRoster(hero->getMagicRules(), spellID))
 			return 0;
 		auto spell = spellID.toEntity(LIBRARY);
 
@@ -610,28 +621,25 @@ int64_t getArtifactScoreForHero(const CGHeroInstance * hero, const CArtifactInst
 	if (type->getId() == ArtifactID::SPELLBOOK)
 		return 0;
 
-	const auto scoreForHero = [hero](const std::shared_ptr<Bonus> & bonus)
-	{
-		if(bonus->type == BonusType::MANA_REGENERATION && bonus->source == BonusSource::ARTIFACT
-			&& bonus->valType == BonusValueType::BASE_NUMBER)
-			if(const auto recovery = newHorizonsHeroes::capabilityArtifactManaRegeneration(
-				hero->getCapabilityRules(), bonus->sid.as<ArtifactID>(), hero->manaLimit()))
-				return static_cast<int64_t>(*recovery) * 500;
-		return static_cast<int64_t>(getArtifactBonusScore(bonus));
-	};
 	for (const auto & bonus : type->getExportedBonusList())
-		totalScore += getArtifactBonusRelevance(hero, bonus) * scoreForHero(bonus);
+		totalScore += getArtifactBonusRelevance(hero, bonus) * getArtifactBonusScore(bonus);
 
 	if (type->hasParts())
 	{
 		for (const auto & part : type->getConstituents())
 		{
 			for (const auto & bonus : part->getExportedBonusList())
-				totalScore += getArtifactBonusRelevance(hero, bonus) * scoreForHero(bonus);
+				totalScore += getArtifactBonusRelevance(hero, bonus) * getArtifactBonusScore(bonus);
 		}
 	}
 
 	return totalScore;
+}
+
+int straightStepCost(const CGHeroInstance & hero)
+{
+	constexpr int CLASSIC_STEP_COST = 100;
+	return hero.usesNewHorizonsMovement() ? newHorizonsMovement::ORTHOGONAL_STEP_COST : CLASSIC_STEP_COST;
 }
 
 bool isWeeklyRevisitable(const PlayerColor & playerID, const CGObjectInstance * obj)

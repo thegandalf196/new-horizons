@@ -221,7 +221,7 @@ public:
 	{
 		StartInfo si;
 		si.mapname = "anything";//does not matter, map service mocked
-		si.difficulty = 0;
+		si.setDifficultyLevel(0);
 		si.mode = EStartMode::NEW_GAME;
 
 		std::unique_ptr<CMapHeader> header = mapService.loadMapHeader(ResourcePath(si.mapname));
@@ -331,7 +331,7 @@ public:
 
 		StartInfo si;
 		si.mapname = "tiny";
-		si.difficulty = 0;
+		si.setDifficultyLevel(0);
 		si.mode = EStartMode::NEW_GAME;
 
 		std::unique_ptr<CMapHeader> header = tinyMapService->loadMapHeader(ResourcePath(si.mapname));
@@ -439,7 +439,7 @@ public:
 	void configureCaster(CGHeroInstance * hero, SpellID spell, int spellpower)
 	{
 		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellpower, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 		for(auto school : {SecondarySkill::AIR_MAGIC, SecondarySkill::FIRE_MAGIC, SecondarySkill::WATER_MAGIC, SecondarySkill::EARTH_MAGIC})
 			hero->setSecSkillLevel(school, 3, ChangeValueMode::ABSOLUTE);
 
@@ -658,8 +658,8 @@ TEST_F(BattleSpellCastTest, battleResurrection)
 
 	attacker->setSecSkillLevel(SecondarySkill::EARTH_MAGIC, 3, ChangeValueMode::ABSOLUTE);
 	attacker->addSpellToSpellbook(SpellID::RESURRECTION);
-	attacker->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-	attacker->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+	attacker->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+	attacker->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attacker, attacker->manaLimit());
 
 	if(!attacker->getArt(ArtifactPosition::SPELLBOOK)) // A second spellbook cannot take the occupied slot.
@@ -799,7 +799,7 @@ TEST_F(BattleSpellCastTest, chainLightningChainsToDistinctUnits)
 		.playerActive(PlayerColor(0))
 		.playerActive(PlayerColor(1))
 		.hero({5, 5, 0}, HeroTypeID(0), PlayerColor(0))
-			.heroPrimary(0, 0, 20, 20)
+			.heroPrimary(0, 0, 1, 20)
 			.heroEquipped({{ArtifactPosition::SPELLBOOK, ArtifactID::SPELLBOOK}})
 			.heroSpells({SpellID(SpellID::CHAIN_LIGHTNING)})
 			.heroGarrison({{pikeman, 1}}) // token army so the battle is valid
@@ -1172,9 +1172,8 @@ struct SpellLevScaleCase
 static int64_t ordinaryHypnotizeHealthCap(const CGHeroInstance * hero)
 {
 	const CSpell * spell = SpellID(SpellID::HYPNOTIZE).toSpell();
-	const int64_t heroSpellPower = hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER);
 	const int64_t spellPowerComponent = static_cast<int64_t>(spell->getBasePower())
-		* heroSpellPower * 145 / (100LL * hero->getEffectPowerDivisor(spell));
+		* hero->getEffectPower(spell) * 145 / (100LL * hero->getEffectPowerDivisor(spell));
 	return spell->getLevelPower(MasteryLevel::EXPERT) + spellPowerComponent;
 }
 
@@ -1628,13 +1627,7 @@ TEST_P(SecondarySkillSpecialty, scalesSkillBonus)
 	const int64_t withoutSpec = skillContribution(adelaideIdx, c);
 
 	ASSERT_GT(withoutSpec, 0) << c.name << ": skill provides no measurable bonus";
-	// mysticism specialty has a hidden +1 flat mana regeneration
-	if (c.skillIdx == 8)
-	{
-		EXPECT_EQ(withSpec, applyPercentDown(withoutSpec, 5 * c.heroLevel) + 1) << c.name;
-	} else {
-		EXPECT_EQ(withSpec, applyPercentDown(withoutSpec, 5 * c.heroLevel)) << c.name;
-	}	
+	EXPECT_EQ(withSpec, applyPercentDown(withoutSpec, 5 * c.heroLevel)) << c.name;
 }
 
 INSTANTIATE_TEST_SUITE_P(Heroes, SecondarySkillSpecialty, ::testing::Values(

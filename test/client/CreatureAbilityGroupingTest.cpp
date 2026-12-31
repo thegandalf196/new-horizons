@@ -29,8 +29,8 @@ TEST(CreatureAbilityGrouping, SpellImmunitiesListEverySpell)
 TEST(CreatureAbilityGrouping, OnHitEffectsShareOneCardAndKeepDistinctChances)
 {
 	// Dragon Fly: Dispel and Weakness always; differing chances stay on their own lines.
-	const auto card = creatureAbilityGrouping::onHitEffects({{100, "Dispel"}, {100, "Weakness"}, {20, "Acid"}});
-	EXPECT_EQ(card.description, "{On-hit Effects}\nAlways: Dispel and Weakness\n20% chance: Acid");
+	const auto card = creatureAbilityGrouping::onHitEffects({{10000, "Dispel"}, {10000, "Weakness"}, {2000, "Acid"}, {1250, "Curse"}});
+	EXPECT_EQ(card.description, "{On-hit Effects}\nAlways: Dispel and Weakness\n20% chance: Acid\n12.5% chance: Curse");
 }
 
 #include "../../client/windows/SylvanStatusArt.h"

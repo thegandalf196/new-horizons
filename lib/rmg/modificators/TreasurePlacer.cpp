@@ -11,6 +11,7 @@
 #include "StdInc.h"
 #include "TreasurePlacer.h"
 #include "../CRmgTemplate.h"
+#include "../CMapGenOptions.h"
 #include "../CMapGenerator.h"
 #include "../Functions.h"
 #include "ObjectManager.h"
@@ -33,6 +34,7 @@
 #include "../../mapping/CMap.h"
 #include "../../mapping/CMapEditManager.h"
 #include "../../spells/CSpellHandler.h"
+#include "../../spells/NewHorizonsMagic.h"
 #include "../../spells/NewHorizonsSpellAvailability.h"
 #include "../../IGameSettings.h"
 
@@ -61,6 +63,7 @@ void TreasurePlacer::process()
 	addAllPossibleObjects();
 	// Override with custom objects
 	objects.patchWithZoneConfig(zone, this);
+	objects.applyRichness(map.getMapGenOptions().getRichness());
 
 	auto * m = zone.getModificator<ObjectManager>();
 	if(m)
@@ -414,6 +417,23 @@ void TreasurePlacer::addPandoraBoxesWithCreatures()
 	}
 }
 
+/// The spells a random box may teach: those a hero can learn under this map's rules, in random order.
+/// Generation precedes CGameState's captured rules, so they come from the generated map's settings.
+template<typename Predicate>
+static std::vector<SpellID> randomTaughtSpells(const RmgMap & map, vstd::RNG & rand, size_t count, const Predicate & predicate)
+{
+	const auto & rules = map.mapInstance->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS);
+	std::vector<SpellID> spells;
+	for(const auto spellID : LIBRARY->spellh->getDefaultAllowed())
+		if(map.isAllowedSpell(spellID) && newHorizonsMagic::spellAvailableForOrdinaryAcquisition(rules, spellID)
+			&& predicate(rules, spellID))
+			spells.push_back(spellID);
+	RandomGeneratorUtil::randomShuffle(spells, rand);
+	if(spells.size() > count)
+		spells.resize(count);
+	return spells;
+}
+
 void TreasurePlacer::addPandoraBoxesWithSpells()
 {
 	ObjectInfo oi(Obj::PANDORAS_BOX, 0);
@@ -425,19 +445,11 @@ void TreasurePlacer::addPandoraBoxesWithSpells()
 			auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::PANDORAS_BOX, 0);
 			auto obj = std::dynamic_pointer_cast<CGPandoraBox>(factory->create(map.mapInstance->cb, nullptr));
 
-			std::vector <const CSpell *> spells;
-			for(auto spellID : LIBRARY->spellh->getDefaultAllowed())
-			{
-				if(map.isAllowedSpell(spellID) && spellID.toSpell()->getLevel() == i)
-					spells.push_back(spellID.toSpell());
-			}
-			
-			RandomGeneratorUtil::randomShuffle(spells, zone.getRand());
 			Rewardable::VisitInfo reward;
-			for(int j = 0; j < std::min(12, static_cast<int>(spells.size())); j++)
+			reward.reward.spells = randomTaughtSpells(map, zone.getRand(), 12, [i](const JsonNode & rules, SpellID spell)
 			{
-				reward.reward.spells.push_back(spells[j]->id);
-			}
+				return newHorizonsMagic::spellLevel(rules, spell) == i;
+			});
 			reward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
 			obj->configuration.info.push_back(reward);
 			
@@ -458,19 +470,16 @@ void TreasurePlacer::addPandoraBoxesWithSpells()
 			auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::PANDORAS_BOX, 0);
 			auto obj = std::dynamic_pointer_cast<CGPandoraBox>(factory->create(map.mapInstance->cb, nullptr));
 
-			std::vector <const CSpell *> spells;
-			for(auto spellID : LIBRARY->spellh->getDefaultAllowed())
-			{
-				if(map.isAllowedSpell(spellID) && spellID.toSpell()->hasSchool(SpellSchool(i)))
-					spells.push_back(spellID.toSpell());
-			}
-			
-			RandomGeneratorUtil::randomShuffle(spells, zone.getRand());
+			// New Horizons spells belong to its own schools, not to the four original ones.
+			SpellSchool school(i);
+			const auto & schools = map.mapInstance->getSettings().getValue(EGameSettings::MAGIC_NEW_HORIZONS)["schools"].Vector();
+			if(!schools.empty())
+				school = SpellSchool(SpellSchool::decode(RandomGeneratorUtil::nextItem(schools, zone.getRand())->String()));
 			Rewardable::VisitInfo reward;
-			for(int j = 0; j < std::min(15, static_cast<int>(spells.size())); j++)
+			reward.reward.spells = randomTaughtSpells(map, zone.getRand(), 15, [school](const JsonNode & rules, SpellID spell)
 			{
-				reward.reward.spells.push_back(spells[j]->id);
-			}
+				return vstd::contains(newHorizonsMagic::spellSchools(rules, spell), school);
+			});
 			reward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
 			obj->configuration.info.push_back(reward);
 			
@@ -490,19 +499,8 @@ void TreasurePlacer::addPandoraBoxesWithSpells()
 		auto factory = LIBRARY->objtypeh->getHandlerFor(Obj::PANDORAS_BOX, 0);
 		auto obj = std::dynamic_pointer_cast<CGPandoraBox>(factory->create(map.mapInstance->cb, nullptr));
 
-		std::vector <const CSpell *> spells;
-		for(auto spellID : LIBRARY->spellh->getDefaultAllowed())
-		{
-			if(map.isAllowedSpell(spellID))
-				spells.push_back(spellID.toSpell());
-		}
-		
-		RandomGeneratorUtil::randomShuffle(spells, zone.getRand());
 		Rewardable::VisitInfo reward;
-		for(int j = 0; j < std::min(60, static_cast<int>(spells.size())); j++)
-		{
-			reward.reward.spells.push_back(spells[j]->id);
-		}
+		reward.reward.spells = randomTaughtSpells(map, zone.getRand(), 60, [](const JsonNode &, SpellID) { return true; });
 		reward.visitType = Rewardable::EEventType::EVENT_FIRST_VISIT;
 		obj->configuration.info.push_back(reward);
 		
@@ -715,8 +713,9 @@ bool TreasurePlacer::isGuardNeededForTreasure(int value)
 	return zone.monsterStrength != EMonsterStrength::ZONE_NONE && value > minGuardedValue;
 }
 
-std::vector<ObjectInfo*> TreasurePlacer::prepareTreasurePile(const CTreasureInfo& treasureInfo)
+std::vector<ObjectInfo*> TreasurePlacer::prepareTreasurePile(const CTreasureInfo& treasureInfo, bool & leftOut)
 {
+	leftOut = false;
 	std::vector<ObjectInfo*> objectInfos;
 	int maxValue = treasureInfo.max;
 	int minValue = treasureInfo.min;
@@ -731,26 +730,33 @@ std::vector<ObjectInfo*> TreasurePlacer::prepareTreasurePile(const CTreasureInfo
 		auto * oi = getRandomObject(desiredValue, currentValue, !hasLargeObject);
 		if(!oi) //fail
 			break;
-		
-		bool visitableFromTop = true;
-		for(auto & t : oi->templates)
-			if(!t->isVisitableFromTop())
-				visitableFromTop = false;
-		
-		if(visitableFromTop)
+		// The player wants fewer of these. Its place stays empty but counts, so the other kinds keep their numbers.
+		if(oi->placedPercent < 100 && zone.getRand().nextInt(1, 100) > oi->placedPercent)
 		{
-			objectInfos.push_back(oi);
+			leftOut = true;
 		}
 		else
 		{
-			objectInfos.insert(objectInfos.begin(), oi); //large object shall at first place
-			hasLargeObject = true;
+			bool visitableFromTop = true;
+			for(auto & t : oi->templates)
+				if(!t->isVisitableFromTop())
+					visitableFromTop = false;
+
+			if(visitableFromTop)
+			{
+				objectInfos.push_back(oi);
+			}
+			else
+			{
+				objectInfos.insert(objectInfos.begin(), oi); //large object shall at first place
+				hasLargeObject = true;
+			}
+
+			//remove from possible objects
+			assert(oi->maxPerZone);
+			oi->maxPerZone--;
 		}
-		
-		//remove from possible objects
-		assert(oi->maxPerZone);
-		oi->maxPerZone--;
-		
+
 		currentValue += oi->value;
 
 		if (currentValue >= minValue)
@@ -972,6 +978,11 @@ void TreasurePlacer::createTreasures(ObjectManager& manager)
 	//place biggest treasures first at large distance, place smaller ones inbetween
 	auto treasureInfo = zone.getTreasureInfo();
 	std::ranges::sort(treasureInfo, valueComparator);
+	const int placedPercent = map.getMapGenOptions().getRichness().placedTreasurePercent();
+	if(placedPercent == 0)
+		return;
+	for(auto & tier : treasureInfo)
+		tier.density = static_cast<ui16>((tier.density * placedPercent + 50) / 100);
 
 	//sort treasures by ascending value so we can stop checking treasures with too high value
 	objects.sortPossibleObjects();
@@ -998,7 +1009,13 @@ void TreasurePlacer::createTreasures(ObjectManager& manager)
 		size_t emergencyLoopFinish = 0;
 		while(treasures.size() < count && emergencyLoopFinish < count)
 		{
-			auto treasurePileInfos = prepareTreasurePile(*t);
+			bool leftOut = false;
+			auto treasurePileInfos = prepareTreasurePile(*t, leftOut);
+			if (treasurePileInfos.empty() && leftOut)
+			{
+				--count;
+				continue;
+			}
 			if (treasurePileInfos.empty())
 			{
 				emergencyLoopFinish++; //Exit potentially infinite loop for bad settings
@@ -1226,6 +1243,44 @@ void TreasurePlacer::ObjectPool::patchWithZoneConfig(const Zone & zone, Treasure
 	}
 	*/
 	// TODO: Consider adding custom Pandora boxes with arbitrary content
+}
+
+/// A place where a hero gains experience, attributes or a Skill without a fight. What also gives resources or an
+/// artifact counts as those.
+bool TreasurePlacer::ObjectPool::trainsHeroes(CompoundMapObjectID id)
+{
+	const auto category = getObjectCategory(id);
+	if(category != ObjectConfig::EObjectCategory::BONUS && category != ObjectConfig::EObjectCategory::OTHER)
+		return false;
+	if(LIBRARY->objtypeh->getObjectHandlerName(id.primaryID) != "configurable")
+		return false;
+	const auto info = LIBRARY->objtypeh->getHandlerFor(id.primaryID, id.secondaryID)->getObjectInfo();
+	return info->givesExperience() || info->givesPrimarySkills() || info->givesSecondarySkills();
+}
+
+void TreasurePlacer::ObjectPool::applyRichness(const rmg::MapRichness & richness)
+{
+	if(richness == rmg::MapRichness())
+		return;
+	const auto optionFor = [&](const ObjectInfo & object)
+	{
+		const auto id = object.getCompoundID();
+		return trainsHeroes(id) ? std::optional(rmg::RichnessOption::TRAINING) : rmg::MapRichness::optionOf(getObjectCategory(id));
+	};
+	for(auto & object : possibleObjects)
+	{
+		const auto option = optionFor(object);
+		const int percent = option ? richness.chancePercent(*option) : 100;
+		if(percent > 100)
+		{
+			object.probability = static_cast<ui16>(std::min<int>(object.probability * percent / 100, std::numeric_limits<ui16>::max()));
+			// Most zones have their one Temple or Rally Flag already, so a better chance alone would not show.
+			if(*option == rmg::RichnessOption::BONUS_PLACES && object.maxPerZone < std::numeric_limits<ui16>::max())
+				object.maxPerZone *= 2;
+		}
+		else
+			object.placedPercent = static_cast<ui8>(percent);
+	}
 }
 
 std::vector<ObjectInfo> & TreasurePlacer::ObjectPool::getPossibleObjects()

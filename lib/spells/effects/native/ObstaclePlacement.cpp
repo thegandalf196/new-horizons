@@ -3,6 +3,8 @@
 #include "../../../entities/hero/NewHorizonsConfluxSpellSpecialties.h"
 #include "ObstaclePlacement.h"
 #include "../../ISpellMechanics.h"
+#include "../../NewHorizonsMagic.h"
+#include "../../../battle/AccessibilityInfo.h"
 #include "../../../combatScripts/NativeJsonParameters.h"
 #include <vcmi/spells/Spell.h>
 
@@ -52,11 +54,12 @@ bool ObstaclePlacement::selectedQuicksand(const Mechanics & mechanics)
 bool ObstaclePlacement::selectedValid(const Mechanics & mechanics, const Target & target, int count)
 {
 	if(static_cast<int>(target.size()) != count) return false;
+	const auto accessibility = mechanics.battle()->getAccessibility();
 	std::bitset<GameConstants::BFIELD_SIZE> seen;
 	for(const auto & destination : target)
 	{
 		const auto hex = destination.hexValue;
-		if(destination.unitValue || !hex.isAvailable() || seen[hex.toInt()] || !structure::hexAvailable(*mechanics.battle(), hex, true)) return false;
+		if(destination.unitValue || !hex.isAvailable() || seen[hex.toInt()] || !newHorizonsMagic::placedSpellHexIsLegal(*mechanics.battle(), accessibility, hex, mechanics.getCasterSide())) return false;
 		seen.set(hex.toInt());
 	}
 	return true;
@@ -85,7 +88,7 @@ bool ObstaclePlacement::applicableTarget(Problem & problem, const Mechanics * me
 	if(target.empty()) return status::reject(mechanics, &problem);
 	for(const auto & destination : target)
 		for(const auto & path : paths(options(mechanics->getCasterSide())["shape"]))
-			if(!structure::hexAvailable(*mechanics->battle(), shape(destination.hexValue, path), true)) return status::reject(mechanics, &problem);
+			if(!structure::hexAvailable(*mechanics->battle(), shape(destination.hexValue, path), true, mechanics->getCasterSide())) return status::reject(mechanics, &problem);
 	return true;
 }
 
@@ -133,6 +136,9 @@ SpellCreatedObstacle ObstaclePlacement::descriptor(const Mechanics & mechanics, 
 	result.animation = AnimationPath::builtin(assets["animation"].String());
 	result.removalAnimation = AnimationPath::builtin(assets["removalAnimation"].String());
 	result.customSize = footprint;
+	// The picture belongs to the shape in the spell's data. When the code puts more hexes than that into
+	// one obstacle, as for the Fire Wall, the picture has to be drawn on every hex.
+	result.renderAtEachHex = footprint.size() > paths(assets["shape"]).size();
 	return result;
 }
 }

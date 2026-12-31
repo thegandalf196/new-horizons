@@ -118,7 +118,6 @@ BattleInterface::BattleInterface(const BattleID & battleID, const CCreatureSet *
 	actionsController.reset( new BattleActionsController(*this));
 	effectsController.reset(new BattleEffectsController(*this));
 	obstacleController.reset(new BattleObstacleController(*this));
-	installMagicArrowOverchargeUI();
 	installShadowGiftUI();
 	installSelectiveDispelUI();
 	installPurifyUI();
@@ -398,9 +397,11 @@ void BattleInterface::stackRemoved(uint32_t stackID)
 	windowObject->updateQueue();
 }
 
-void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport)
+void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport, BattleDisplacementCause cause)
 {
-	if(teleport && !hasQueuedStage(EAnimationEvents::BEFORE_HIT)) battleCartEffectsPresentation::stackPushed(*this, stack, destHex);
+	// Blink, Teleport and the like carry no cause: only a spell that drags a stack does.
+	if(cause == BattleDisplacementCause::MAGICAL) battleCartEffectsPresentation::stackPulled(*this, stack, destHex);
+	else if(teleport && !hasQueuedStage(EAnimationEvents::BEFORE_HIT)) battleCartEffectsPresentation::stackPushed(*this, stack, destHex);
 	else if(teleport) stacksController->stackTeleported(stack, destHex, distance);
 	else stacksController->stackMoved(stack, destHex, distance);
 }
@@ -515,6 +516,7 @@ void BattleInterface::giveCommand(EActionType action, const std::vector<BattleHe
 	for(auto & tile : tiles)
 		ba.aimToHex(tile);
 	ba.spell = spell;
+	ba.enchantedAttack = action == EActionType::SHOOT && actionsController && actionsController->chosenEnchantment() > 0;
 
 	if(action == EActionType::HERO_SPELL)
 	{
@@ -993,8 +995,8 @@ void BattleInterface::startAction(const BattleAction & action)
 	if(action.actionType == EActionType::HERO_COMMAND
 		&& (action.side == BattleSide::ATTACKER || action.side == BattleSide::DEFENDER))
 	{
-		const bool usesLedger = heroCommands::supportedByRules(
-			getBattle()->getBattle()->getHeroCommandRules(), HeroCommand::CHARGE);
+		const bool usesLedger = heroCommands::enabled(
+			getBattle()->getBattle()->getHeroCommandRules());
 		const auto & ledger = getBattle()->getBattle()->getHeroActionAllowances(action.side);
 		if((usesLedger && ledger.currentRound == getBattle()->battleGetRound() && !ledger.grants.empty())
 			|| (!usesLedger && !getBattle()->getBattle()->getHeroCommandUsed(action.side)))

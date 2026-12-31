@@ -4,7 +4,6 @@
 #include "NewHorizonsRuleValidation.h"
 #include "../../spells/NewHorizonsMetamagicDoubleCast.h"
 #include "../../spells/NewHorizonsMetamagicResolution.h"
-#include <array>
 
 namespace newHorizonsHeroes
 {
@@ -13,6 +12,13 @@ namespace
 using detail::fields;
 using detail::integer;
 using detail::require;
+
+constexpr int MAXIMUM_FAITH_BONUS = 20;
+
+bool faithBonus(const JsonNode & value)
+{
+	return value.getType() == JsonNode::JsonType::DATA_INTEGER && integer(value, 0, MAXIMUM_FAITH_BONUS);
+}
 
 void validateConsecratedArms(const JsonNode & policy)
 {
@@ -26,15 +32,16 @@ void validateConsecratedArms(const JsonNode & policy)
 	else
 		fields(policy, {"version", "potencyFaithBonusByRank", "ferventInvocationAdditionalFaith"});
 	const auto & ranks = policy["potencyFaithBonusByRank"];
-	static constexpr std::array<int, 4> expected = {0, 0, 50, 100};
-	require(ranks.isVector() && ranks.Vector().size() == expected.size(),
+	require(ranks.isVector() && ranks.Vector().size() == 4,
 		"Consecrated Arms requires four captured rank Faith bonuses");
-	for(size_t index = 0; index < expected.size(); ++index)
-		require(ranks.Vector()[index].getType() == JsonNode::JsonType::DATA_INTEGER
-			&& ranks.Vector()[index].Integer() == expected[index],
-			"Consecrated Arms has an unsupported rank Faith bonus");
-	require(policy["ferventInvocationAdditionalFaith"].getType() == JsonNode::JsonType::DATA_INTEGER
-		&& policy["ferventInvocationAdditionalFaith"].Integer() == 100,
+	int64_t lower = 0;
+	for(const auto & rank : ranks.Vector())
+	{
+		require(faithBonus(rank) && rank.Integer() >= lower,
+			"Consecrated Arms rank Faith bonuses must not fall with the rank");
+		lower = rank.Integer();
+	}
+	require(faithBonus(policy["ferventInvocationAdditionalFaith"]),
 		"Consecrated Arms requires its captured Fervent Invocation bonus");
 }
 }

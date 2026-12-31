@@ -338,7 +338,7 @@ public:
 	void setMainTurnDistanceLimit(uint8_t distanceLimit) { turnDistanceLimit[HeroRole::MAIN] = distanceLimit; }
 	void setTownsAndDwellings(
 		const std::vector<const CGTownInstance *> & towns,
-		const std::set<const CGObjectInstance *> & visitableObjs);
+		const std::vector<const CGObjectInstance *> & visitableObjs);
 	const std::set<const CGHeroInstance *> getAllHeroes() const;
 	void clear();
 	bool calculateHeroChain();

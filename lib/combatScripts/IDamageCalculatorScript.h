@@ -143,8 +143,6 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int executionerDamagePercent = 0;
 	/// Additive direct damage component from a canonical New Horizons Order.
 	int heroOrderDamagePercent = 0;
-	/// Fractional Combined Arms premium; kept separate so half-percent values survive to final damage rounding.
-	double combinedArmsDamagePercent = 0.0;
 	/// Battle-long additive creature attack/retaliation damage from Bloodrage.
 	int bloodrageDamagePercent = 0;
 	/// Additive melee premium from a positional Shroud of Malassa flank.
@@ -165,6 +163,7 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 	int battlecraftWaitDamagePercent = 0;
 	/// Additive damage premium supplied by the current Relentless Assault chain.
 	int relentlessAssaultDamagePercent = 0;
+	int enchantedDamagePercent = 0;
 	/// Independent physical reduction while Defending under Battlecraft.
 	int battlecraftDefendReductionPercent = 0;
 	/// Physical damage reduction supplied by the defending stack's canonical Order.
@@ -303,8 +302,6 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 		s("executionerDamagePercent", executionerDamagePercent,
 			"Conditional melee damage premium supplied by the active Executioner perk.");
 		s("heroOrderDamagePercent", heroOrderDamagePercent, "Direct damage component from the active canonical Order.");
-		s("combinedArmsDamagePercent", combinedArmsDamagePercent,
-			"Fractional damage component supplied by the active Combined Arms perk.");
 		s("bloodrageDamagePercent", bloodrageDamagePercent,
 			"Battle-long additive creature attack and retaliation damage from Bloodrage.");
 		s("shroudFlankingDamagePercent", shroudFlankingDamagePercent,
@@ -323,6 +320,8 @@ struct DLL_LINKAGE DamageAttackInfo final : public scripting::ApiSerializable<Da
 			"Independent ranged physical reduction from Pavise against a Defending target.");
 		s("battlecraftWaitDamagePercent", battlecraftWaitDamagePercent,
 			"One-shot physical damage premium earned by Waiting under Battlecraft.");
+		s("enchantedDamagePercent", enchantedDamagePercent,
+			"Damage premium of an attack that the hero enchants with Mana.");
 		s("relentlessAssaultDamagePercent", relentlessAssaultDamagePercent,
 			"Physical damage premium for an eligible attack action in the Expert Offense target streak.");
 		s("battlecraftDefendReductionPercent", battlecraftDefendReductionPercent,

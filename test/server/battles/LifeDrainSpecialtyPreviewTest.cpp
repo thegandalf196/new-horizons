@@ -25,6 +25,7 @@ class LifeDrainSpecialtyPreviewTest : public CastleSpecialtyTest,
 
 TEST_P(LifeDrainSpecialtyPreviewTest, CurrentCasterBookAndNativeTargetPreviewMatchAcceptedDamage)
 {
+	spellBonusesMultiply = true;
 	const auto test = GetParam();
 	if(test.historical)
 		stripped = {"earthboundDrain"};

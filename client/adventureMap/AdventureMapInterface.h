@@ -40,6 +40,7 @@ class CInfoBar;
 class CMinimap;
 class MapAudioPlayer;
 class TurnTimerWidget;
+class TournamentCounter;
 enum class EAdventureState;
 
 struct MapDrawingInfo;
@@ -75,6 +76,7 @@ private:
 	std::shared_ptr<AdventureMapWidget> widget;
 	std::shared_ptr<AdventureMapShortcuts> shortcuts;
 	std::shared_ptr<TurnTimerWidget> watches;
+	std::shared_ptr<TournamentCounter> tournamentCounter;
 
 private:
 	EAdventureState getState() const;

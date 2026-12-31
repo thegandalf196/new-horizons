@@ -20,6 +20,7 @@
 #include "NewHorizonsSylvanTacticsV2.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusList.h"
+#include "../entities/hero/HomelandRegalia.h"
 
 #include <algorithm>
 #include <limits>
@@ -103,6 +104,7 @@ FlankEffects flankEffects(const CBattleInfoCallback & battle, const battle::Unit
 	const auto * hero = battle.battleGetOwnerHero(&attacker);
 	result.noEscape = newHorizonsShroud::hasNoEscape(hero) && result.flanking;
 	result.evasiveShroud = newHorizonsShroud::hasEvasiveShroud(hero) && result.flanking;
+	result.guarded = result.flanking && newHorizonsShroud::rank(hero) > 0 && homelandRegalia::worn(hero);
 	result.ambusher = result.flanking && newHorizonsShroud::ambusherDamagePercent(hero, &attacker) > 0;
 	result.side = battle.playerToSide(battle.battleGetOwner(&attacker));
 	result.shadowAssault = result.flanking
@@ -112,16 +114,16 @@ FlankEffects flankEffects(const CBattleInfoCallback & battle, const battle::Unit
 
 namespace
 {
-/// Skip a debuff the target already carries at least as strongly.
+/// Skip a debuff the target already carries at least as strongly and as long.
 std::vector<Bonus> strongerTideDebuffs(const battle::Unit & target, std::vector<Bonus> candidates)
 {
-	const auto existing = target.getBonuses(CSelector(newHorizonsElementalTides::isTideDebuff));
+	const auto existing = target.getUnstackedBonuses(CSelector(newHorizonsElementalTides::isTideDebuff));
 	std::erase_if(candidates, [&existing](const Bonus & candidate)
 	{
 		return existing && std::ranges::any_of(*existing, [&candidate](const auto & bonus)
 		{
 			return bonus->stacking == candidate.stacking && bonus->type == candidate.type
-				&& bonus->subtype == candidate.subtype && std::abs(bonus->val) >= std::abs(candidate.val);
+				&& bonus->subtype == candidate.subtype && bonus->duration == candidate.duration && std::abs(bonus->val) >= std::abs(candidate.val);
 		});
 	});
 	return candidates;
@@ -182,26 +184,6 @@ std::optional<newHorizonsArmorer::DefendStance> defendStance(const CBattleInfoCa
 		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(&unit)
 		&& newHorizonsDiscipline::hasHoldFast(battle.battleGetOwnerHero(&unit));
 	return newHorizonsArmorer::buildDefendStance(&unit, holdFastApplies);
-}
-
-bool chargeConsumedByBlow(const battle::Unit & attacker, int travel, bool ranged, bool counter)
-{
-	return !ranged && !counter && travel >= 3 && !attacker.isGhost() && !attacker.isTurret()
-		&& !attacker.hasBonusOfType(BonusType::SIEGE_WEAPON)
-		&& attacker.unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER;
-}
-
-bool consumeCharge(const battle::Unit & attacker, int travel, bool ranged, bool counter,
-	std::vector<HeroOrderState> & orders)
-{
-	if(!chargeConsumedByBlow(attacker, travel, ranged, counter))
-		return false;
-	const auto charge = std::ranges::find(orders, HeroCommand::CHARGE, &HeroOrderState::command);
-	if(charge == orders.end() || charge->containsConsumed(attacker.unitId()))
-		return false;
-	auto & consumed = charge->consumedUnitIds;
-	consumed.insert(std::lower_bound(consumed.begin(), consumed.end(), attacker.unitId()), attacker.unitId());
-	return true;
 }
 }
 

@@ -176,6 +176,43 @@
 			}
 		}
 	},
+	"warMachineFactory" : {
+		"index" : 106,
+		"handler": "configurable",
+		"name" : "Siege Workshop",
+		"base" : {
+			"sounds" : {
+				"ambient" : ["LOOPFACT"],
+				"visit" : ["MILITARY"]
+			}
+		},
+		"types" : {
+			"object" : {
+				"index" : 0,
+				"aiValue" : 1500,
+				"rmg" : {
+					"zoneLimit"	: 1,
+					"value"		: 1500,
+					"rarity"	: 50
+				},
+
+				"onVisitedMessage" : "This hero has already received training from this Siege Workshop.",
+				"description" : "Permanently increases Siege and Supply by 20 each, once per hero.",
+				"visitMode" : "hero",
+				"selectMode" : "selectFirst",
+				"rewards" : [
+					{
+						"message" : "The Siege Workshop permanently increases this hero's Siege and Supply by 20 each.",
+						// As much as the Ballista Yard of a Stronghold adds to Siege
+						"bonuses" : [
+							{ "type" : "SIEGE_RATING", "val" : 20 },
+							{ "type" : "SUPPLY_RATING", "val" : 20 }
+						]
+					}
+				]
+			}
+		}
+	},
 	"starAxis" :{
 		"index" : 61,
 		"handler": "configurable",

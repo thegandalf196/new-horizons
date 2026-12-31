@@ -37,6 +37,17 @@ int activeRank(const CGTownInstance & town, ProjectType type)
 	return factionProjectBuildingPresent(town, type) && canWorkOnProject(town)
 		? std::clamp(currentLevel(town, type), 0, 5) : 0;
 }
+
+int reservoirBuffer(int rank)
+{
+	return 25 + 5 * rank;
+}
+
+/// Siege Spell Power that the project adds to the building's own.
+int stormcloudsSpellPower(int rank)
+{
+	return rank >= 3 ? 1 : 0;
+}
 }
 
 bool factionProjectType(ProjectType type)
@@ -100,7 +111,7 @@ std::optional<ProjectQuote> factionProjectQuote(const CGTownInstance & town, Pro
 	if(type == ProjectType::STORMCLOUDS)
 	{
 		quote.dailyIncomeIncrease[GameResID::SULFUR] = 1;
-		quote.effectDescription = "Brimstone Stormclouds: +" + std::to_string(2 * rank)
+		quote.effectDescription = "Brimstone Stormclouds: +" + std::to_string(stormcloudsSpellPower(rank))
 			+ " siege Spell Power and +" + std::to_string(rank) + " Sulfur per day from this project.";
 	}
 	if(type == ProjectType::LIBRARY_OBSERVATORY)
@@ -113,8 +124,8 @@ std::optional<ProjectQuote> factionProjectQuote(const CGTownInstance & town, Pro
 		quote.effectDescription = "Portal source selections per week " + std::to_string(rank)
 			+ " -> " + std::to_string(rank + 1) + ". All recruitment uses the external dwelling's shared stock.";
 	if(type == ProjectType::ARCANE_RESERVOIR)
-		quote.effectDescription = "Weekly Reservoir grant " + std::to_string(50 + 10 * (rank - 1))
-			+ " -> " + std::to_string(50 + 10 * rank) + " Buffer Spell Points for one visiting hero.";
+		quote.effectDescription = "Weekly Reservoir grant " + std::to_string(reservoirBuffer(rank - 1))
+			+ " -> " + std::to_string(reservoirBuffer(rank)) + " Buffer Spell Points for one visiting hero.";
 	if(type == ProjectType::VISITING_FELLOWS)
 		quote.effectDescription = "Commission one additional eligible scroll offer for this House of Wisdom. "
 			"The scroll stays on offer until it is bought or the next monthly restock replaces the stock.";
@@ -150,7 +161,7 @@ bool canSelectFactionPortalSource(const CGTownInstance & town, int week)
 
 int factionReservoirBuffer(const CGTownInstance & town)
 {
-	return 50 + 10 * activeRank(town, ProjectType::ARCANE_RESERVOIR);
+	return reservoirBuffer(activeRank(town, ProjectType::ARCANE_RESERVOIR));
 }
 
 int factionBufferReward(const IObjectInterface * object, int ordinary)
@@ -164,7 +175,7 @@ int factionBufferReward(const IObjectInterface * object, int ordinary)
 
 int factionBrimstoneSpellPowerBonus(const CGTownInstance & town)
 {
-	return 2 * activeRank(town, ProjectType::STORMCLOUDS);
+	return stormcloudsSpellPower(activeRank(town, ProjectType::STORMCLOUDS));
 }
 
 int factionBrimstoneDailySulfurBonus(const CGTownInstance & town)

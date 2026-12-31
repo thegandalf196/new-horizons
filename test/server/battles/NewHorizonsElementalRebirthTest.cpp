@@ -439,7 +439,7 @@ TEST_F(NewHorizonsElementalRebirthTest, IndependentSpellReductionLeavesUnbonused
 	applyWard.toAdd.emplace_back(protectedUnit->unitId(), std::vector<Bonus>{ward});
 	gameHandler->sendAndApply(applyWard);
 
-	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto * spell = SpellID(SpellID::LIGHTNING_BOLT).toSpell();
 	ASSERT_NE(spell, nullptr);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&cast);

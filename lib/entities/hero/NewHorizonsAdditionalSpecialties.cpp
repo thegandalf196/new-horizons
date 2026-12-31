@@ -44,7 +44,7 @@ bool usesConvertedCreatureSpecialty(const CGHeroInstance * hero)
 bool replacesGenericCreatureSpecialty(const CGHeroInstance * hero)
 {
 	const auto * inferno = infernoRules(hero, "core:pyre");
-	return newHorizonsConfluxCombat::replacesGeneric(hero) || newHorizonsStrongholdCombat::hasStrongman(hero) || hasOrdinaryCreatureSpecialty(hero) || hasSageOfTheAges(hero) || hasWheelOfFortune(hero)
+	return newHorizonsConfluxCombat::replacesGeneric(hero) || hasOrdinaryCreatureSpecialty(hero) || hasSageOfTheAges(hero) || hasWheelOfFortune(hero)
 		|| hasManaLeeches(hero) || hasSerpentsEmbrace(hero)
 		|| hasParalyzingGaze(hero) || hasForestAmbush(hero) || hasPetrifyingBlood(hero) || hasLivingInferno(hero) || hasAerialSupremacy(hero) || hasDreadCavalry(hero)
 		|| (inferno && inferno->hellfireBattery.has_value());

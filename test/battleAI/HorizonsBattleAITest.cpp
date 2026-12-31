@@ -1,5 +1,6 @@
 #include "../StdInc.h"
 #include "../server/battles/HeroCommandFixture.h"
+#include "../server/battles/HiddenObstacleTestUtils.h"
 #include "../PerkStateFixture.h"
 #include "../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../lib/callback/AIFactory.h"
@@ -44,13 +45,15 @@ protected:
 			captureLegacyPerkOfferPolicy(*map);
 	}
 
-	void connect()
+	void connect(EComputerPlay piece = EComputerPlay::KING)
 	{
 		callback = std::make_shared<Capture>();
 		callback->onBattleStarted(battle());
 		controller = AIFactory::createBattleAI("HorizonsBattleAI");
 		ASSERT_TRUE(controller);
-		controller->initBattleInterface(nullptr, callback);
+		AutocombatPreferences preferences;
+		preferences.play = piece;
+		controller->initBattleInterface(nullptr, callback, preferences);
 	}
 
 	void select(const CStack * unit)
@@ -116,7 +119,7 @@ TEST_F(HorizonsBattleAITest, EngagedInfantryIssuesAnOrderThatCanHelpAStationaryA
 	select(infantry);
 	ASSERT_TRUE(callback->sent);
 	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_COMMAND);
-	EXPECT_NE(callback->sent->command, HeroCommand::CHARGE);
+	EXPECT_NE(callback->sent->command, HeroCommand::PRESS_THE_ATTACK);
 	ASSERT_TRUE(submitCaptured());
 }
 
@@ -196,6 +199,40 @@ TEST_F(HorizonsBattleAITest, MagicArrowSkipsReadyMirrorScalesThatWouldTurnItOnto
 	ASSERT_TRUE(submitCaptured());
 	EXPECT_EQ(ally->getAvailableHealth(), allyHealth);
 	EXPECT_TRUE(dragons->alive());
+}
+
+TEST_F(HorizonsBattleAITest, TwinArrowDrawsTheArrowToTheStackWithAValuableNeighbour)
+{
+	useCommands = false;
+	startGame();
+	giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
+	attackerSideHero->addSpellToSpellbook(SpellID::MAGIC_ARROW);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::SPELL_SECOND_TARGET,
+		BonusSource::OTHER, 50, BonusSourceID(), BonusSubtypeID(SpellID(SpellID::MAGIC_ARROW)))); // What Twin Arrow gives.
+	setTestSpellPointTotal(attackerSideHero, 100);
+	startBattle();
+	auto * ally = addStack(BattleSide::ATTACKER, CreatureID::ARCHER, BattleHex(2, 5), 60);
+	// Equal stacks. The nearest enemy of the first is a peasant, that of the other two is the other of them.
+	auto * besideThePeasant = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 1), 40);
+	addStack(BattleSide::DEFENDER, creatureByName("core:peasant"), BattleHex(13, 1), 1);
+	auto * left = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(12, 9), 40);
+	auto * right = addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, 9), 40);
+	beginCombat();
+	connect();
+	select(ally);
+	ASSERT_TRUE(callback->sent);
+	ASSERT_EQ(callback->sent->actionType, EActionType::HERO_SPELL);
+	ASSERT_EQ(callback->sent->spell, SpellID::MAGIC_ARROW);
+	ASSERT_EQ(callback->sent->target.size(), 1u);
+	const auto * chosen = battle()->battleGetUnitByPos(callback->sent->target.front().hexValue);
+	EXPECT_NE(chosen, besideThePeasant);
+	EXPECT_TRUE(chosen == left || chosen == right);
+	const auto leftHealth = left->getAvailableHealth();
+	const auto rightHealth = right->getAvailableHealth();
+	ASSERT_TRUE(submitCaptured());
+	EXPECT_LT(left->getAvailableHealth(), leftHealth);
+	EXPECT_LT(right->getAvailableHealth(), rightHealth);
 }
 
 TEST_F(HorizonsBattleAITest, SlowGoesToTheStackWhoseMagicResistanceShrinksItLeast)
@@ -307,42 +344,67 @@ class HorizonsBattleAIGateTest : public HorizonsBattleAITest
 			if(auto * hero = dynamic_cast<CGHeroInstance *>(object.get()); hero && hero->getOwner() == PlayerColor(0))
 				hero->setHeroType(HeroTypeID(HeroTypeID::decode("core:calh")));
 	}
+
+protected:
+	void openInfernoBattle()
+	{
+		startGame();
+		const CreatureID imp(CreatureID::decode("core:imp"));
+		const StackLocation origin(attackerSideHero->id, SlotID(0));
+		ASSERT_TRUE(gameHandler->changeStackType(origin, imp.toCreature()));
+		ASSERT_TRUE(gameHandler->changeStackCount(origin, 12, ChangeValueMode::ABSOLUTE));
+		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:demonicGating")),
+			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+		auto & perks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
+		perkStateFixture::editRules(perks, [](JsonNode & rules) { rules["demonicGatingPolicy"]["version"].Integer() = 2; });
+		perks.replaceSelected({});
+		attackerSideHero->setDemonicReserve({});
+		startBattle();
+		beginCombat();
+		connect();
+	}
+
+	/// Answers the hero's prompts until the active stack itself acts.
+	void decideStackAction()
+	{
+		const auto * active = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
+		ASSERT_EQ(active->creatureId(), CreatureID(CreatureID::decode("core:imp")));
+		for(int prompt = 0; prompt < 3; ++prompt)
+		{
+			controller->activeStack(BattleID(0), active);
+			ASSERT_TRUE(callback->sent);
+			if(callback->sent->actionType != EActionType::HERO_COMMAND)
+				break;
+			ASSERT_TRUE(submitCaptured());
+		}
+		ASSERT_EQ(callback->sent->actionType, EActionType::DEMONIC_GATING);
+	}
 };
 
 TEST_F(HorizonsBattleAIGateTest, DistantOriginalInfernoStackOpensATemporaryGate)
 {
 	if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
 		GTEST_SKIP() << "Requires New Horizons content";
-	startGame();
-	const CreatureID imp(CreatureID::decode("core:imp"));
-	const StackLocation origin(attackerSideHero->id, SlotID(0));
-	ASSERT_TRUE(gameHandler->changeStackType(origin, imp.toCreature()));
-	ASSERT_TRUE(gameHandler->changeStackCount(origin, 12, ChangeValueMode::ABSOLUTE));
-	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:demonicGating")),
-		MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	auto & perks = const_cast<newHorizonsHeroes::PerkState &>(attackerSideHero->getPerkState());
-	perkStateFixture::editRules(perks, [](JsonNode & rules) { rules["demonicGatingPolicy"]["version"].Integer() = 2; });
-	perks.replaceSelected({});
-	attackerSideHero->setDemonicReserve({});
-	startBattle();
-	beginCombat();
-	connect();
-	const auto * active = battle()->battleGetStackByID(battle()->battleActiveUnit()->unitId());
-	ASSERT_EQ(active->creatureId(), imp);
-	for(int prompt = 0; prompt < 3; ++prompt)
-	{
-		controller->activeStack(BattleID(0), active);
-		ASSERT_TRUE(callback->sent);
-		if(callback->sent->actionType != EActionType::HERO_COMMAND)
-			break;
-		ASSERT_TRUE(submitCaptured());
-	}
-	ASSERT_EQ(callback->sent->actionType, EActionType::DEMONIC_GATING);
+	ASSERT_NO_FATAL_FAILURE(openInfernoBattle());
+	ASSERT_NO_FATAL_FAILURE(decideStackAction());
 	ASSERT_TRUE(submitCaptured());
 	const auto & arrivals = battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates;
 	ASSERT_EQ(arrivals.size(), 1u);
 	EXPECT_TRUE(arrivals.front().temporary);
 	EXPECT_EQ(arrivals.front().count, 3);
+}
+
+TEST_F(HorizonsBattleAIGateTest, AGateOverAMineTheStackCannotSeeIsTaken)
+{
+	if(!vstd::contains(LIBRARY->modh->getActiveMods(), GameConstants::NEW_HORIZONS_MOD_SCOPE))
+		GTEST_SKIP() << "Requires New Horizons content";
+	ASSERT_NO_FATAL_FAILURE(openInfernoBattle());
+	for(int tile = 0; tile < GameConstants::BFIELD_SIZE; ++tile)
+		if(const BattleHex hex(tile); hex.isAvailable() && !battle()->battleGetUnitByPos(hex, true))
+			hiddenObstacles::place(*battle(), SpellID::LAND_MINE, BattleSide::DEFENDER, hex);
+	ASSERT_NO_FATAL_FAILURE(decideStackAction());
+	EXPECT_TRUE(submitCaptured());
+	EXPECT_EQ(battle()->getSide(BattleSide::ATTACKER).pendingDemonicGates.size(), 1u);
 }
 
 class HorizonsSupportMachineTest : public HorizonsBattleAITest
@@ -550,6 +612,19 @@ TEST_F(HorizonsBattleAITest, ReservesUncontestedInfantryMoveUntilTheOpponentComm
 	ASSERT_TRUE(callback->sent);
 	ASSERT_EQ(callback->sent->actionType, EActionType::WALK);
 	ASSERT_TRUE(submitCaptured());
+}
+
+TEST_F(HorizonsBattleAITest, aKnightAdvancesWhereAKingLetsTheOpponentCome)
+{
+	useCommands = false;
+	startGame();
+	startBattle();
+	beginCombat();
+	connect(EComputerPlay::KNIGHT);
+	select(battle()->battleGetStackByID(battle()->battleAliveUnits(BattleSide::ATTACKER).front()->unitId()));
+	ASSERT_TRUE(callback->sent);
+	EXPECT_EQ(callback->sent->actionType, EActionType::WALK);
+	EXPECT_TRUE(submitCaptured());
 }
 
 TEST_F(HorizonsBattleAITest, WalksIntoContactToDenyAVolleyWhenRetaliationWouldKillTheBlocker)

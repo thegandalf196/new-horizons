@@ -14,6 +14,7 @@
 #include "../../gameState/CGameState.h"
 #include "../../mapObjects/CGCreature.h"
 #include "../../mapObjects/CGHeroInstance.h"
+#include "../../mapObjects/ItemDay.h"
 #include "../../networkPacks/PacksForClient.h"
 
 #include <array>
@@ -51,6 +52,7 @@ CGHeroInstance & validateOffer(CGameState & state, const LegendaryAdmission & re
 	input.encounterEligible = true;
 	input.skillRank = hero->getPerkSkillRank(SKILL_ID);
 	input.negotiator = hero->hasActivePerk(SKILL_ID, NEGOTIATOR_ID);
+	input.itemPoints = newHorizonsItemDay::mapEffect(*hero, BonusType::NEUTRAL_JOINING_THRESHOLD);
 	input.grandDiplomat = hero->hasActivePerk(SKILL_ID, GRAND_DIPLOMAT_ID);
 	input.commonCause = hero->hasActivePerk(SKILL_ID, COMMON_CAUSE_ID)
 		&& hero->getFactionID() == creature->getFactionID();
@@ -58,7 +60,7 @@ CGHeroInstance & validateOffer(CGameState & state, const LegendaryAdmission & re
 	input.legendaryReputation = true;
 	input.heroArmyValue = hero->getArmyStrength();
 	input.joiningAmount = receipt.originalQuantity;
-	input.goldCostPerCreature = creature->getRecruitCost(EGameResID::GOLD);
+	input.goldCostPerCreature = newHorizonsItemDay::joiningPrice(*hero, creature->getRecruitCost(EGameResID::GOLD));
 	input.creatureArmyValue = receipt.originalArmyValue;
 	const auto forecast = resolveForecast(input);
 	if(!forecast.legendaryReputation || forecast.normalGoldCost != receipt.normalGoldCost)

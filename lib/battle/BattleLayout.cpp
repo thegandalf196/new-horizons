@@ -15,6 +15,7 @@
 #include "../callback/IGameInfoCallback.h"
 #include "../mapObjects/army/CArmedInstance.h"
 #include "../json/JsonNode.h"
+#include "../entities/hero/FightingTroops.h"
 
 BattleLayout BattleLayout::createDefaultLayout(const IGameInfoCallback & gameInfo, const CArmedInstance * attacker, const CArmedInstance * defender)
 {
@@ -56,17 +57,19 @@ BattleLayout BattleLayout::createLayout(const IGameInfoCallback & gameInfo, cons
 	for (size_t i = 0; i < 4; ++i)
 		result.warMachines[BattleSide::DEFENDER][i] = loadHex(config["defenderWarMachines"][i]);
 
+	const auto attackers = newHorizonsHeroes::fightingTroops(*attacker).size();
+	const auto defenders = newHorizonsHeroes::fightingTroops(*defender).size();
 	if (attacker->formation == EArmyFormation::LOOSE && !config["attackerUnitsLoose"].isNull())
-		result.units[BattleSide::ATTACKER] = loadUnits(config["attackerUnitsLoose"][attacker->stacksCount() - 1]);
+		result.units[BattleSide::ATTACKER] = loadUnits(config["attackerUnitsLoose"][attackers - 1]);
 	else if (attacker->formation == EArmyFormation::TIGHT && !config["attackerUnitsTight"].isNull())
-		result.units[BattleSide::ATTACKER] = loadUnits(config["attackerUnitsTight"][attacker->stacksCount() - 1]);
+		result.units[BattleSide::ATTACKER] = loadUnits(config["attackerUnitsTight"][attackers - 1]);
 	else
 		result.units[BattleSide::ATTACKER] = loadUnits(config["attackerUnits"]);
 
 	if (defender->formation == EArmyFormation::LOOSE && !config["defenderUnitsLoose"].isNull())
-		result.units[BattleSide::DEFENDER] = loadUnits(config["defenderUnitsLoose"][defender->stacksCount() - 1]);
+		result.units[BattleSide::DEFENDER] = loadUnits(config["defenderUnitsLoose"][defenders - 1]);
 	else if (defender->formation == EArmyFormation::TIGHT && !config["defenderUnitsTight"].isNull())
-		result.units[BattleSide::DEFENDER] = loadUnits(config["defenderUnitsTight"][defender->stacksCount() - 1]);
+		result.units[BattleSide::DEFENDER] = loadUnits(config["defenderUnitsTight"][defenders - 1]);
 	else
 		result.units[BattleSide::DEFENDER] = loadUnits(config["defenderUnits"]);
 

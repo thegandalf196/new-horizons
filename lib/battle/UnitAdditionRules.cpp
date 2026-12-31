@@ -6,7 +6,6 @@
  */
 #include "StdInc.h"
 #include "UnitAdditionRules.h"
-#include "NewHorizonsOffense.h"
 #include "UnitCreatureResolver.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../spells/NewHorizonsSorcery.h"
@@ -74,16 +73,4 @@ void battle::validateRebirthAdditionSide(const UnitInfo & info)
 {
 	if(info.side != BattleSide::ATTACKER && info.side != BattleSide::DEFENDER)
 		throw std::runtime_error("Invalid Rebirth output side");
-}
-
-bool battle::unitAdditionNeedsVengeance(const Unit & unit, const HeroOrderState * orderState,
-	int32_t round, const CGHeroInstance * hero)
-{
-	if(orderState && orderState->issuedRound == round
-		&& hero && hero->hasActivePerk(newHorizonsOffense::SKILL, newHorizonsOffense::VENGEANCE))
-		return unit.alive() && !unit.isGhost() && !unit.isTurret()
-			&& !unit.hasBonusOfType(BonusType::SIEGE_WEAPON)
-			&& unit.unitSlot() != SlotID::COMMANDER_SLOT_PLACEHOLDER
-			&& !newHorizonsOffense::hasVengeanceRetaliationBonus(&unit);
-	return false;
 }

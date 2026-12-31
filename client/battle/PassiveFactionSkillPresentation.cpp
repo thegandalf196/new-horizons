@@ -58,7 +58,7 @@ std::optional<SkillStatusText> divineMandate(const CGHeroInstance & hero,
 			battle.getBattle()->getPassiveDivineMandateUses(side)};
 		const auto remaining = newHorizonsPassiveDivineMandate::remainingActivations(policy, used);
 		return SkillStatusText{std::to_string(remaining) + " / " + std::to_string(total),
-			"Issuing an Order can automatically cast one useful known Light spell."
+			"Issuing a Command can automatically cast one useful known Light spell."
 			"\n\nFree activations remaining: " + std::to_string(remaining) + " of " + std::to_string(total)
 			+ ". The spell costs no Mana or additional Hero Action."
 			" No activation is spent when no useful spell is available."

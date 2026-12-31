@@ -24,24 +24,16 @@ inline MetaString sourceAndExpiry(const HeroOrderState & state, BattleSide side,
 		|| state.issuedRound <= 0 || !state.hasScheduledRecipients(currentRound))
 		return {};
 
-	if(state.command == HeroCommand::VANGUARD && state.revision)
-	{
-		MetaString result;
-		result.appendRawString(std::string(side == BattleSide::ATTACKER ? "Attacker" : "Defender")
-			+ " Order issued in round " + std::to_string(state.issuedRound)
-			+ "; expires at the end of round " + std::to_string(state.revision->expiresAfterRound)
-			+ " (" + std::to_string(std::max(0, state.revision->expiresAfterRound - currentRound + 1))
-			+ " rounds remaining, including this round).");
-		return result;
-	}
-
 	MetaString result = MetaString::createFromTextID(currentRound == state.issuedRound
 		? "new-horizons.combat.orderBadge.sourceExpiry"
+		: state.carriedForWholeRound() ? "new-horizons.combat.orderBadge.carriedRound"
 		: "new-horizons.combat.orderBadge.carriedExpiry");
 	result.replaceTokenTextID("%SOURCE%", side == BattleSide::ATTACKER
 		? "new-horizons.combat.orderBadge.attacker"
 		: "new-horizons.combat.orderBadge.defender");
-	result.replaceTokenNumber("%ROUND%", state.issuedRound);
+	// Feint and Stand Ready with a carry last for the next round too.
+	const bool longer = currentRound == state.issuedRound && state.carriedForWholeRound();
+	result.replaceTokenNumber("%ROUND%", state.issuedRound + (longer ? state.effectRounds() - 1 : 0));
 	return result;
 }
 }

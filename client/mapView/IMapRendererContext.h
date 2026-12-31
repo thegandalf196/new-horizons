@@ -15,6 +15,7 @@ class int3;
 class Point;
 class CGObjectInstance;
 class ObjectInstanceID;
+class TeamSight;
 struct TerrainTile;
 struct CGPath;
 
@@ -44,8 +45,11 @@ public:
 	/// returns tile by selected coordinates. Coordinates MUST be valid
 	virtual const TerrainTile & getMapTile(const int3 & coordinates) const = 0;
 
-	/// returns all objects visible on specified tile
+	/// returns all objects visible on specified tile. Beyond the edge of the map, those that reach over it
 	virtual const MapObjectsList & getObjects(const int3 & coordinates) const = 0;
+
+	/// returns the tile of the map next to one beyond its edge
+	virtual int3 nearestInMap(const int3 & coordinates) const = 0;
 
 	/// returns specific object by ID, or nullptr if not found
 	virtual const CGObjectInstance * getObject(ObjectInstanceID objectID) const = 0;
@@ -55,6 +59,12 @@ public:
 
 	/// returns true if specified tile is visible in current context
 	virtual bool isVisible(const int3 & coordinates) const = 0;
+
+	/// if true, explored land that nobody watches now is shown darkened
+	virtual bool showRememberedLand() const = 0;
+
+	/// tells which tiles are explored and watched now. Asked only with showRememberedLand()
+	virtual TeamSight getSight() const = 0;
 
 	/// returns true if specified object is the currently active hero
 	virtual bool isActiveHero(const CGObjectInstance* obj) const = 0;

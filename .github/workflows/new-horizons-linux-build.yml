@@ -1,0 +1,189 @@
+name: New Horizons Linux build
+
+# Compiles a work branch on a hosted runner, in the container of the Ubuntu
+# release the developers play and test on, so the binaries run there unchanged.
+# Nothing here has or needs the original Heroes III data: games run locally on
+# the downloaded build (tools/ci/fetch_hosted_linux_build.py).
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta, 'ci/**']
+
+permissions:
+  contents: read
+  # Reads earlier runs' compiler-cache artifacts (see tools/ci/windows_test_cache.py).
+  actions: read
+
+# A running build finishes; newer pushes replace the one waiting run.
+concurrency:
+  group: new-horizons-linux-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'thegandalf196/new-horizons' && (github.ref == 'refs/heads/beta' || startsWith(github.ref, 'refs/heads/ci/'))
+    runs-on: ubuntu-24.04
+    container:
+      # ubuntu:26.04
+      image: ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    timeout-minutes: 300
+    env:
+      LANG: C.UTF-8
+      DEBIAN_FRONTEND: noninteractive
+      PYTHONDONTWRITEBYTECODE: '1'
+      # Compiler cache handed from run to run as an artifact: an Actions cache of
+      # a branch is invisible to other branches, and the repository's 10 GB cache
+      # budget is taken by the Windows release build.
+      WARM_CACHE_ARTIFACT: nh-linux-build-cache-v1
+      CCACHE_NOHASHDIR: '1'
+      CCACHE_SLOPPINESS: include_file_ctime,include_file_mtime,pch_defines,time_macros
+      CCACHE_MAXSIZE: 8G
+      BUILD_ROOT: build/linux
+      SDL3_PREFIX: build/sdl3
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Name the paths as the container sees them
+        # The github.workspace and runner.temp expressions give the host's paths.
+        run: |
+          {
+            echo "NH_TEMP=$RUNNER_TEMP"
+            echo "CCACHE_DIR=$RUNNER_TEMP/ccache"
+            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+          } >> "$GITHUB_ENV"
+
+      - name: Install the build packages
+        # The SDL3 back ends are those of the Linux package; SDL3 itself is built below.
+        run: |
+          set -euo pipefail
+          apt-get update -qq
+          apt-get install -qq -y --no-install-recommends \
+            ca-certificates git curl patch python3 binutils file \
+            cmake g++ ninja-build ccache pkg-config \
+            zlib1g-dev libminizip-dev libsquish-dev libtbb-dev liblzma-dev libcurl4-openssl-dev \
+            libboost-dev libboost-filesystem-dev libboost-program-options-dev \
+            libboost-date-time-dev libboost-iostreams-dev \
+            libavformat-dev libavcodec-dev libavutil-dev libswscale-dev libswresample-dev \
+            libasound2-dev libpulse-dev libsndio-dev libdbus-1-dev libudev-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev \
+            libxkbcommon-dev libwayland-dev libdecor-0-dev wayland-protocols \
+            libdrm-dev libgbm-dev libgl-dev libgles-dev libegl-dev \
+            libfreetype-dev libharfbuzz-dev libpng-dev libtiff-dev libwebp-dev \
+            libflac-dev libvorbis-dev libopusfile-dev libmpg123-dev libxmp-dev > /dev/null
+          g++ --version | head -1
+          ldd --version | head -1
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch the pinned test framework only
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --depth 1 test/googletest
+
+      - name: Choose an earlier run to warm the compiler cache
+        id: warm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 tools/ci/windows_test_cache.py select --repository "$GITHUB_REPOSITORY" --branch-first
+          --name "$WARM_CACHE_ARTIFACT" --sha "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" --run-id "$GITHUB_RUN_ID"
+
+      - name: Restore the compiler cache
+        if: steps.warm.outputs.primary != ''
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ env.WARM_CACHE_ARTIFACT }}
+          path: ${{ env.NH_TEMP }}/nh-warm
+          run-id: ${{ steps.warm.outputs.primary }}
+          github-token: ${{ github.token }}
+
+      - name: Unpack the compiler cache
+        run: |
+          set -euo pipefail
+          mkdir -p "$CCACHE_DIR"
+          if [[ -f "$NH_TEMP/nh-warm/ccache.tar" ]]; then
+            tar -xf "$NH_TEMP/nh-warm/ccache.tar" -C "$CCACHE_DIR"
+            rm -r "$NH_TEMP/nh-warm"
+          fi
+          ccache --zero-stats
+          ccache --show-stats
+          date +%s > "$NH_TEMP/cache-mark"
+
+      - name: Build the pinned SDL3 libraries
+        run: tools/ci/build_linux_sdl3.sh "$NH_TEMP/sdl3-work" "$SDL3_PREFIX"
+
+      - name: Configure as the local builds do
+        id: configure
+        # Listing vcmitest's cases is deferred to test time.
+        run: |
+          set -euo pipefail
+          maps="-ffile-prefix-map=$PWD/$BUILD_ROOT=nh-build -ffile-prefix-map=$PWD=nh-source"
+          cmake -S . -B "$BUILD_ROOT" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG' \
+            -DCMAKE_CXX_FLAGS="$maps" -DCMAKE_C_FLAGS="$maps" \
+            -DCMAKE_PREFIX_PATH="$PWD/$SDL3_PREFIX" -DCMAKE_BUILD_RPATH_USE_ORIGIN=ON \
+            -DENABLE_CCACHE=ON -DENABLE_SDL3=ON -DENABLE_CLIENT=ON -DENABLE_TEST=ON \
+            -DENABLE_PCH=ON -DENABLE_NH_UNITY_BUILD=ON -DNH_UNITY_BUILD_BATCH_SIZE=8 -DENABLE_NULLKILLER2_AI=ON \
+            -DENABLE_LAUNCHER=OFF -DENABLE_EDITOR=OFF -DENABLE_SERVER=OFF -DENABLE_LOBBY=OFF \
+            -DENABLE_TRANSLATIONS=OFF -DENABLE_INNOEXTRACT=OFF -DENABLE_DISCORD=OFF \
+            -DCMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE=PRE_TEST
+
+      - name: Compile the game, its libraries and vcmitest
+        id: compile
+        run: |
+          set -euo pipefail
+          started=$(date +%s)
+          cmake --build "$BUILD_ROOT" --target vcmiclient vcmitest --parallel "$(nproc)" -- -k 0
+          echo "Compiled in $(( $(date +%s) - started )) s on $(nproc) processors." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Load vcmitest and list its cases (no game data)
+        run: |
+          set -euo pipefail
+          cases=$("$BUILD_ROOT/bin/vcmitest" --gtest_list_tests | grep -c '^  ')
+          echo "vcmitest lists $cases cases." | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$cases" -gt 0
+
+      - name: Pack the build with its manifest
+        run: |
+          set -euo pipefail
+          mkdir "$NH_TEMP/package"
+          python3 tools/ci/pack_hosted_linux_build.py --build "$BUILD_ROOT" --sdl3 "$SDL3_PREFIX/lib" \
+            --commit "$GITHUB_SHA" --output "$NH_TEMP/package" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: New-Horizons-Linux-build-${{ github.sha }}
+          path: ${{ env.NH_TEMP }}/package
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Keep only the cache entries this run used
+        id: trim
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          ccache --show-stats --verbose
+          ccache --evict-older-than "$(( $(date +%s) - $(cat "$NH_TEMP/cache-mark") + 5 ))s"
+          mkdir -p "$NH_TEMP/nh-warm"
+          tar -cf "$NH_TEMP/nh-warm/ccache.tar" -C "$CCACHE_DIR" .
+          {
+            echo '```'
+            ccache --show-stats
+            du -h "$NH_TEMP/nh-warm/ccache.tar" | cut -f1 | sed 's/$/ compiler cache handed on/'
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand the compiler cache to the next run
+        if: ${{ !cancelled() && steps.trim.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.WARM_CACHE_ARTIFACT }}
+          path: ${{ env.NH_TEMP }}/nh-warm
+          # ccache entries are compressed already.
+          compression-level: 0
+          retention-days: ${{ github.ref == 'refs/heads/beta' && 5 || 2 }}

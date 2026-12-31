@@ -111,8 +111,8 @@ protected:
 		const auto spell = stormOfDaggersSpell();
 		ASSERT_NE(spell, SpellID::NONE);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -158,7 +158,7 @@ protected:
 	{
 		for(auto * hero : {attackerSideHero, defenderSideHero})
 		{
-			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+			hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 			ASSERT_LE(hero->luckVal(), 0);
 		}
 		// Four permanent Buffer points exercise the normal-pool remainder charge.
@@ -337,7 +337,7 @@ protected:
 		ASSERT_EQ(expectedLedger.grants.size(), 1u);
 		ASSERT_TRUE(expectedLedger.consumeAllowance(allowance->grantId,
 			HeroActionAllowanceState::ActionKind::SPELL, round));
-		ASSERT_EQ(attackerSideHero->getSpellCost(stormOfDaggersSpell().toSpell()), 8);
+		ASSERT_EQ(attackerSideHero->getSpellCost(stormOfDaggersSpell().toSpell()), 12);
 		spells::BattleCast liveProbe(battle(), attackerSideHero, spells::Mode::HERO, stormOfDaggersSpell().toSpell());
 		auto liveMechanics = stormOfDaggersSpell().toSpell()->battleMechanics(&liveProbe);
 		ASSERT_TRUE(liveMechanics->setStormOfDaggersTargetCount(2));
@@ -356,11 +356,11 @@ protected:
 		EXPECT_EQ(mirrorRecipientSnapshot(*battle()), expected.units);
 		EXPECT_EQ(mirrorRandomizerBytes(*gameHandler->randomizer), expected.random);
 		auto expectedResources = beforeResources;
-		expectedResources[0] -= 4; // Four permanent Buffer, then four Normal.
-		expectedResources[1] -= 4;
-		expectedResources[3] += 8;
+		expectedResources[1] -= 4; // The permanent Buffer pays before Normal Mana.
+		expectedResources[0] -= 8;
+		expectedResources[3] += 12;
 		if(scenario.triggeredHeroLuck)
-			expectedResources[0] += 4; // One refund4 restores original Normal charge, not Buffer.
+			expectedResources[0] += 6; // One refund of half, back to Normal Mana first.
 		EXPECT_EQ(mirrorResources(), expectedResources);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::ATTACKER), expectedLedger);
 		EXPECT_EQ(battle()->getHeroActionAllowances(BattleSide::DEFENDER), defenderLedger);
@@ -373,7 +373,7 @@ protected:
 		EXPECT_TRUE(receipt.castByHero);
 		EXPECT_TRUE(receipt.activeCast);
 		EXPECT_EQ(receipt.heroLuck, expected.heroLuck);
-		EXPECT_EQ(receipt.paidHeroManaCost, 8);
+		EXPECT_EQ(receipt.paidHeroManaCost, 12);
 		EXPECT_TRUE(receipt.reflectedCres.empty());
 		EXPECT_EQ(receipt.affectedCres, expected.affected);
 		EXPECT_TRUE(receipt.resistedCres.empty());
@@ -408,7 +408,7 @@ TEST_F(NewHorizonsStormOfDaggersTest, SharedForecastMatchesCanonicalPoolAndEqual
 	const auto * spell = spellId.toSpell();
 	ASSERT_NE(spell, nullptr);
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spellId));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 8);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spellId, MasteryLevel::NONE), 12);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
 
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell);
@@ -454,8 +454,8 @@ TEST_F(NewHorizonsStormOfDaggersTest, SavedSorceryRankScalesOnlySpellPowerTerm)
 
 	attackerSideHero->setSecSkillLevel(sorcery, MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
-	spells::BattleCast half(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
-	EXPECT_EQ(spell.toSpell()->battleMechanics(&half)->getStormOfDaggersDamagePerTarget(1), 47);
+	spells::BattleCast onePoint(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
+	EXPECT_EQ(spell.toSpell()->battleMechanics(&onePoint)->getStormOfDaggersDamagePerTarget(1), 75);
 }
 
 TEST_F(NewHorizonsStormOfDaggersTest, AuthoritativeCastDamagesEveryChosenEnemyWithPerTargetResistance)
@@ -479,7 +479,7 @@ TEST_F(NewHorizonsStormOfDaggersTest, AuthoritativeCastDamagesEveryChosenEnemyWi
 	EXPECT_EQ(beforeHealth[0] - selected[0]->getAvailableHealth(), 85);
 	EXPECT_EQ(beforeHealth[1] - selected[1]->getAvailableHealth(), resistedForecast);
 	EXPECT_EQ(beforeHealth[2] - selected[2]->getAvailableHealth(), 85);
-	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 12);
 	ASSERT_EQ(server.castsOf(stormOfDaggersSpell()).size(), 1u);
 	EXPECT_EQ(server.castsOf(stormOfDaggersSpell()).front().damage,
 		85 + resistedForecast + 85);

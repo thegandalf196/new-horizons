@@ -1,5 +1,6 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "UndeadArmyMarks.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../OriginalDataRequirement.h"
 #include "../ReleasedEstatesCaptures.h"
@@ -199,6 +200,7 @@ TEST_F(CaravanStateTest, IssuedIdentifierRemainsProtectedAfterCargoIsGone)
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	useHistoricalTavernPrices();
 	testReleasedCaptures::dropHazardousBeastsBonuses(gameState()->getMap());
+	historicalWorldTest::dropUndeadArmyMarks(*gameState());
 	CMemorySerializer initial;
 	initial.oser.version = ESerializationVersion::NEW_HORIZONS_BATTLE_STALEMATE;
 	ASSERT_NO_THROW(initial.oser & *gameState());

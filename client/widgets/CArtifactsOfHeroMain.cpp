@@ -48,6 +48,9 @@ void CArtifactsOfHeroMain::keyPressed(EShortcut key)
 
 		if (loadIdx != -1)
 		{
+			// The item on the cursor could be a part of the costume.
+			if(getPickedArtifact())
+				return;
 			shortcutPressed = true;
 			GAME->interface()->cb->manageHeroCostume(getHero()->id, loadIdx, false);
 			return;

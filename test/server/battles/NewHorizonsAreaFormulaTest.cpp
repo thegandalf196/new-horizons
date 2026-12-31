@@ -38,17 +38,17 @@ protected:
 		const SpellID id(SpellID::FIREBALL);
 		const auto * spell = id.toSpell();
 		attackerSideHero->addSpellToSpellbook(id);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 24, ChangeValueMode::ABSOLUTE);
-		ASSERT_EQ(attackerSideHero->getEffectPower(spell), 24);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 2, ChangeValueMode::ABSOLUTE);
+		ASSERT_EQ(attackerSideHero->getEffectPower(spell), 40);
 		ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell), 10);
 		const auto * friendly = addStack(BattleSide::ATTACKER, creatureByName("pikeman"), BattleHex(70), 100);
 		const auto * first = addStack(BattleSide::DEFENDER, creatureByName("pikeman"), BattleHex(71), 100);
 		const auto * second = addStack(BattleSide::DEFENDER, creatureByName("pikeman"), BattleHex(72), 100);
 		const auto * distant = addStack(BattleSide::DEFENDER, creatureByName("pikeman"), BattleHex(120), 100);
-		const auto expected = useFormula ? int64_t{68} : spell->calculateDamage(attackerSideHero);
+		const auto expected = useFormula ? int64_t{60} : spell->calculateDamage(attackerSideHero);
 		ASSERT_GT(expected, 0);
 		if(!useFormula)
-			ASSERT_NE(expected, 68) << "Legacy control must discriminate the saved formula";
+			ASSERT_NE(expected, 60) << "Legacy control must discriminate the saved formula";
 		spells::BattleCast probe(battle(), attackerSideHero, spells::Mode::HERO, spell);
 		ASSERT_EQ(spell->battleMechanics(&probe)->getEffectValue(), expected);
 		const auto friendlyHealth = friendly->getAvailableHealth();
@@ -74,7 +74,7 @@ protected:
 		EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - cost);
 		EXPECT_EQ(battle()->battleActiveUnit(), active);
 		EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
-		EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+		EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	}
 };
 

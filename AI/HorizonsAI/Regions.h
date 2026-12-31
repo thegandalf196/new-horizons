@@ -17,8 +17,6 @@ struct DLL_LINKAGE KnownMap
 {
 	/// Water ends the land; only a boat crosses it.
 	enum class Tile : uint8_t { HIDDEN, SOLID, OPEN, WATER };
-	/// What a step from the tile costs. A road counts only between two road tiles.
-	enum class Ground : uint8_t { PLAIN, ROUGH, SAND, ROAD };
 	/// Something that stops an army until it is beaten or unlocked, with every tile it holds.
 	struct Blocker
 	{
@@ -27,7 +25,8 @@ struct DLL_LINKAGE KnownMap
 	};
 	int3 size;
 	std::vector<Tile> tiles;
-	std::vector<Ground> ground;
+	std::vector<TerrainId> terrain; ///< What a step from the tile costs depends on who takes it.
+	std::vector<bool> road; ///< Counts only between two such tiles.
 	std::vector<Blocker> blockers;
 	/// Known one-way connections between distant tiles; a two-way gate is listed in both directions.
 	std::vector<std::pair<int3,int3>> passages;

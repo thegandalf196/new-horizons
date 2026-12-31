@@ -48,7 +48,7 @@ protected:
 		const auto spell = reanimateSpell();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		const auto shadowMagic = SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL));
 		ASSERT_GE(shadowMagic, 0);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(shadowMagic), MasteryLevel::ADVANCED,
@@ -120,14 +120,14 @@ protected:
 
 TEST_F(NewHorizonsReanimateTest, SavedV3IdentityAndRawSpellPowerUseOneSchoolSpellcraftFloor)
 {
-	prepare(1);
+	prepare(20);
 	const auto spell = reanimateSpell();
 	const auto rules = battle()->getBattle()->getMagicRules();
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 	ASSERT_TRUE(newHorizonsMagic::reanimateEnabled(rules, spell));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 4);
 	for(int mastery = 0; mastery < 4; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 16);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, mastery), 24);
 
 	JsonNode savedV2 = rules;
 	savedV2["rulesetVersion"].Integer() = newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION;
@@ -139,7 +139,7 @@ TEST_F(NewHorizonsReanimateTest, SavedV3IdentityAndRawSpellPowerUseOneSchoolSpel
 	EXPECT_FALSE(newHorizonsMagic::reanimateEnabled(missingRow, spell));
 
 	JsonNode badCost = rules;
-	badCost["spells"][std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)]["costs"].Vector()[0].Integer() = 15;
+	badCost["spells"][std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)]["costs"].Vector()[0].Integer() = -1;
 	EXPECT_FALSE(newHorizonsMagic::reanimateEnabled(badCost, spell));
 
 	const auto shadow = SecondarySkill(SecondarySkill::decode(std::string(newHorizonsMagic::SHADOW_MAGIC_SKILL)));

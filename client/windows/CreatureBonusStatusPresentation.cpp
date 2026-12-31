@@ -14,8 +14,11 @@
 #include "../battle/ArcaneInspirationPresentation.h"
 #include "../battle/CurrentFactionSkillPresentation.h"
 #include "../../lib/CStack.h"
+#include "../../lib/battle/CreatureAbilityChance.h"
 #include "../../lib/battle/Unit.h"
 #include "../../lib/bonuses/BonusParameters.h"
+#include "../../lib/bonuses/ItemEffects.h"
+#include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
@@ -58,7 +61,8 @@ std::optional<Row> groupedRow(const IBonusBearer & bonusSource, const CStackInst
 					entries.emplace_back(percent, creature->getNamePluralTranslated());
 			}
 			else if(const auto * spell = bonus->subtype.as<SpellID>().toSpell())
-				entries.emplace_back(percent, spell->getNameTranslated());
+				entries.emplace_back(creatureAbilityChance::isChance(*bonus)
+					? creatureAbilityChance::effectiveBasisPoints(bonusSource, percent * 100) : percent, spell->getNameTranslated());
 		}
 		card = first.type == BonusType::HATE ? creatureAbilityGrouping::hatred(entries)
 			: first.type == BonusType::SPELL_AFTER_ATTACK ? creatureAbilityGrouping::onHitEffects(entries)
@@ -165,6 +169,20 @@ std::vector<Row> visibleRows(const IBonusBearer & bonusSource, const CStackInsta
 			}
 		if(!row.description.empty() && !bonus->hidden)
 			rows.push_back(std::move(row));
+	}
+	return rows;
+}
+
+std::vector<Row> itemRows(const IBonusBearer & bonusSource)
+{
+	std::vector<Row> rows;
+	for(auto & item : itemEffects::onCreature(bonusSource))
+	{
+		Row row;
+		row.description = "{" + item.artifact.toArtifact()->getNameTranslated() + "}\n" + item.text;
+		row.bonusSource = BonusSource::ARTIFACT;
+		row.artifact = item.artifact;
+		rows.push_back(std::move(row));
 	}
 	return rows;
 }

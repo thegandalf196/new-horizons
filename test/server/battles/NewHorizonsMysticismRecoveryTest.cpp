@@ -93,7 +93,7 @@ protected:
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(skill)), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->applyPerkSelection({skill, profile.front()["perk"].String()});
 		ASSERT_TRUE(attackerSideHero->hasActivePerk("new-horizons:wisdom", "new-horizons:wisdom.mysticism"));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(attackerSideHero->manaLimit(), 100);
 		attackerSideHero->initializeSpellPoints(normal, buffer);
 		for(auto * hero : {attackerSideHero, defenderSideHero})
@@ -140,33 +140,33 @@ TEST_F(NewHorizonsMysticismRecoveryTest, DailyCoreFloorsLevelScalingAndOrdinaryM
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	EXPECT_EQ(newHorizonsHeroes::originalMysticismRecovery(*attackerSideHero), 10);
-	EXPECT_EQ(attackerSideHero->manaRegain(), 20);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 30); // Knowledge 10, and Mysticism with +100%
 	attackerSideHero->level = 1;
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->manaRegain(), 5); // floor(5*5/100)=0.
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 4); // 2 + 2, and floor(2 x 5%) = 0
 	attackerSideHero->level = std::numeric_limits<uint32_t>::max();
-	EXPECT_EQ(attackerSideHero->manaRegain(), 10);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 6);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 13);
 }
-TEST_F(NewHorizonsMysticismRecoveryTest, RealArtifactsCompeteInsteadOfReceivingTheMysticismMultiplier)
+TEST_F(NewHorizonsMysticismRecoveryTest, RealArtifactsAddToMysticismWithoutItsMultiplier)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:charmOfMana")), ArtifactPosition::MISC1);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:talismanOfMana")), ArtifactPosition::MISC2);
 	giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode("core:mysticOrbOfMana")), ArtifactPosition::MISC3);
-	EXPECT_EQ(attackerSideHero->manaRegain(), 31); // 1+5+10+15, not doubled.
-	EXPECT_EQ(newHorizonsHeroes::victoryMysticismRecovery(*attackerSideHero), 5); // Quarter of D20, not artifact31.
+	EXPECT_EQ(attackerSideHero->manaRegain(), 48); // 10 + 20 + 3 + 6 + 9
+	EXPECT_EQ(newHorizonsHeroes::victoryMysticismRecovery(*attackerSideHero), 5); // a quarter of what Mysticism adds, without the items
 }
 TEST_F(NewHorizonsMysticismRecoveryTest, JaegarSamplesOnlyNormalStrictlyBelowHalfOnCompletedGlobalDay)
 {
 	subject = "core:jaegar";
 	ASSERT_NO_FATAL_FAILURE(prepare(49, 1000));
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 74);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(false), 69);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 84);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(false), 79);
 	attackerSideHero->setNormalSpellPoints(50);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 70);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 80);
 	attackerSideHero->setNormalSpellPoints(51);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 71);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 81);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 1000);
 }
 TEST_F(NewHorizonsMysticismRecoveryTest, ActualNewTurnExcludesInitialJaegarExtraThenAppliesCompletedDaySample)
@@ -177,10 +177,10 @@ TEST_F(NewHorizonsMysticismRecoveryTest, ActualNewTurnExcludesInitialJaegarExtra
 	gameHandler->onNewTurn();
 	ASSERT_TRUE(recoveryServer.lastTurn);
 	EXPECT_EQ(recoveryServer.lastTurn->day, 1u);
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 30);
 	attackerSideHero->setNormalSpellPoints(49);
 	gameHandler->onNewTurn();
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 74);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 84);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 13);
 }
 TEST_F(NewHorizonsMysticismRecoveryTest, ManaFastingDoesNotAlterDailyMysticismOrMovementAndNormalCapacityClips)
@@ -189,8 +189,8 @@ TEST_F(NewHorizonsMysticismRecoveryTest, ManaFastingDoesNotAlterDailyMysticismOr
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")), MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	attackerSideHero->applyPerkSelection({"new-horizons:wisdom", "new-horizons:wisdom.manaFasting"});
 	attackerSideHero->setMovementPoints(25);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true, 100), 20);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(false, 100), 20);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true, 100), 30);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(false, 100), 30);
 	attackerSideHero->setNormalSpellPoints(95);
 	EXPECT_EQ(attackerSideHero->getManaNewTurn(true, 100), 100);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 13);
@@ -253,7 +253,7 @@ TEST_F(NewHorizonsMysticismRecoveryTest, AbsentCaptureKeepsOrdinaryMysticism)
 {
 	captured = false;
 	ASSERT_NO_FATAL_FAILURE(prepare(7, 13));
-	EXPECT_EQ(attackerSideHero->manaRegain(), 10);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 20);
 	ASSERT_NO_FATAL_FAILURE(finish());
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 7);
 	EXPECT_TRUE(recoveryServer.restorations.empty());
@@ -265,7 +265,7 @@ TEST_F(NewHorizonsMysticismRecoveryTest, InactiveMysticismDisablesAllRecoveryWit
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")), MasteryLevel::NONE, ChangeValueMode::ABSOLUTE);
 	EXPECT_TRUE(newHorizonsHeroes::hasCapturedDeepTrance(*attackerSideHero));
 	EXPECT_EQ(newHorizonsHeroes::firstCombatMysticismRecovery(*attackerSideHero), 0);
-	EXPECT_EQ(attackerSideHero->manaRegain(), 1);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 10);
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 0);
 }
 TEST_F(NewHorizonsMysticismRecoveryTest, RosicFirstCombatBudgetUsesOriginalMysticismNotEnhancedDailyFloor)
@@ -281,7 +281,7 @@ TEST_F(NewHorizonsMysticismRecoveryTest, CapturedRecoveryDoesNotTransferToAnothe
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:christian")));
-	EXPECT_EQ(attackerSideHero->manaRegain(), 10);
+	EXPECT_EQ(attackerSideHero->manaRegain(), 20);
 	EXPECT_EQ(newHorizonsHeroes::victoryMysticismRecovery(*attackerSideHero), 0);
 	EXPECT_FALSE(newHorizonsHeroes::hasCapturedDeepTrance(*attackerSideHero));
 }
@@ -290,7 +290,7 @@ TEST_F(NewHorizonsMysticismRecoveryTest, RealArmageddonDrawHasNoWellspringVictor
 	ASSERT_NO_FATAL_FAILURE(prepare(7, 13));
 	giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	defenderSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:havocMagic")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+	defenderSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	defenderSideHero->addSpellToSpellbook(SpellID::ARMAGEDDON);
 	defenderSideHero->initializeSpellPoints(100, 0);
 	startBattle();
@@ -323,8 +323,8 @@ TEST_F(NewHorizonsMysticismRecoveryTest, CapturedPresentationStatesActualGlobalD
 	EXPECT_EQ(text.name, "Ritual Reserve");
 	EXPECT_NE(text.description.find("5% per hero level"), std::string::npos);
 	EXPECT_NE(text.description.find("completed global-day boundary"), std::string::npos);
-	EXPECT_NE(text.description.find("50% of the original"), std::string::npos);
-	EXPECT_NE(text.description.find("25 Normal Spell Points"), std::string::npos);
+	EXPECT_NE(text.description.find("50% of what Mysticism adds"), std::string::npos);
+	EXPECT_NE(text.description.find("Mysticism adds 25 Mana a day"), std::string::npos);
 	EXPECT_EQ(text.description.find("EndTurn snapshot"), std::string::npos);
 	auto old = attackerSideHero->getPrimaryGrowthRules();
 	old.Struct().erase("recoverySpecialties");

@@ -445,7 +445,7 @@ bool ObjectManager::createRequiredObjects()
 	{
 		rmg::Object rmgObject(objInfo.obj);
 		rmgObject.setTemplate(zone.getTerrainType(), zone.getRand());
-		bool guarded = addGuard(rmgObject, objInfo.guardStrength, (objInfo.obj->ID == Obj::MONOLITH_TWO_WAY));
+		bool guarded = addGuard(rmgObject, objInfo.guardStrength, (objInfo.obj->ID == Obj::MONOLITH_TWO_WAY), objInfo.guardPercent);
 
 		Zone::Lock lock(zone.areaMutex);
 		auto path = placeAndConnectObject(zone.areaPossible().get(), rmgObject, 3, guarded, false, OptimizeType::DISTANCE);
@@ -490,7 +490,7 @@ bool ObjectManager::createRequiredObjects()
 
 		rmg::Object rmgObject(objInfo.obj);
 		rmgObject.setTemplate(zone.getTerrainType(), zone.getRand());
-		bool guarded = addGuard(rmgObject, objInfo.guardStrength, (objInfo.obj->ID == Obj::MONOLITH_TWO_WAY));
+		bool guarded = addGuard(rmgObject, objInfo.guardStrength, (objInfo.obj->ID == Obj::MONOLITH_TWO_WAY), objInfo.guardPercent);
 		auto path = placeAndConnectObject(zone.areaPossible().get(), rmgObject,
 										  [this, &rmgObject](const int3 & tile)
 		{
@@ -725,7 +725,7 @@ void ObjectManager::placeObject(rmg::Object & object, bool guarded, bool updateD
 	}
 }
 
-std::shared_ptr<CGCreature> ObjectManager::chooseGuard(si32 strength, bool zoneGuard)
+std::shared_ptr<CGCreature> ObjectManager::chooseGuard(si32 strength, bool zoneGuard, int amountPercent)
 {
 	//precalculate actual (randomized) monster strength based on this post
 	//http://forum.vcmi.eu/viewtopic.php?p=12426#12426
@@ -776,6 +776,10 @@ std::shared_ptr<CGCreature> ObjectManager::chooseGuard(si32 strength, bool zoneG
 		amount = strength / creId.toEntity(LIBRARY)->getAIValue();
 	}
 	
+	// The kind of troops stays as it would be, only their number changes.
+	if(amountPercent != 100)
+		amount = std::max(1, (amount * amountPercent + 50) / 100);
+
 	auto guardFactory = LIBRARY->objtypeh->getHandlerFor(Obj::MONSTER, creId);
 
 	auto guard = std::dynamic_pointer_cast<CGCreature>(guardFactory->create(map.mapInstance->cb, nullptr));
@@ -786,9 +790,9 @@ std::shared_ptr<CGCreature> ObjectManager::chooseGuard(si32 strength, bool zoneG
 	return guard;
 }
 
-bool ObjectManager::addGuard(rmg::Object & object, si32 strength, bool zoneGuard)
+bool ObjectManager::addGuard(rmg::Object & object, si32 strength, bool zoneGuard, int amountPercent)
 {
-	auto guard = chooseGuard(strength, zoneGuard);
+	auto guard = chooseGuard(strength, zoneGuard, amountPercent);
 	if(!guard)
 		return false;
 	

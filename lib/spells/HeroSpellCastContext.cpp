@@ -4,6 +4,7 @@
  */
 #include "StdInc.h"
 #include "HeroSpellCastContext.h"
+#include "ItemSpellRules.h"
 #include "CSpell.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsSpellAvailability.h"
@@ -27,6 +28,10 @@ int32_t HeroSpellCastContext::componentBonusPercent() const
 	const int combined = static_cast<int>((100LL + arcaneFocus) * grandFormula * (100 + consecrated)
 		* (100 + counterpressure) * (100 + concentration) * (100 + crossSchool) / 10000000000LL);
 	return combined - 100;
+}
+int32_t HeroSpellCastContext::addedBasisPoints() const
+{
+	return 100 * (arcaneFocus + (grandFormula - 100) + consecrated + counterpressure + concentration + crossSchool) + kindling;
 }
 HeroSpellCastContext heroSpellCastContext(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback & callback, bool concentrated, bool automaticHeroCast)
@@ -82,6 +87,26 @@ bool heroCastExtendAvailable(const CGHeroInstance & hero, const CSpell & spell,
 	return battle && (side == BattleSide::ATTACKER || side == BattleSide::DEFENDER)
 		&& battle->getSideHero(side) == &hero
 		&& newHorizonsSpellcraft::extendAvailable(*battle, side, spell, effectLevel);
+}
+std::optional<BonusSubtypeID> helpfulOrHarmful(const CSpell & spell)
+{
+	if(spell.isPositive())
+		return BonusSubtypeID(BonusCustomSubtype::spellsHelpful);
+	if(spell.isNegative())
+		return BonusSubtypeID(BonusCustomSubtype::spellsHarmful);
+	return std::nullopt;
+}
+int32_t itemDurationRounds(const CGHeroInstance & hero, const CSpell & spell, int32_t effectLevel)
+{
+	const auto kind = helpfulOrHarmful(spell);
+	return kind && newHorizonsSpellcraft::roundTemporary(spell, effectLevel) ? hero.valOfBonuses(BonusType::SPELL_DURATION, *kind) : 0;
+}
+int32_t heroCastExtraRounds(const CGHeroInstance & hero, const CSpell & spell, const CBattleInfoCallback * callback)
+{
+	const int32_t effectLevel = std::clamp(hero.getEffectLevel(&spell), 0, 3);
+	return itemDurationRounds(hero, spell, effectLevel)
+		+ (callback ? itemSpellRules::firstTimedSpellRounds(hero, spell, *callback) : 0)
+		+ (callback && heroCastExtendAvailable(hero, spell, *callback, effectLevel) ? 1 : 0);
 }
 int32_t brimstoneSpellPowerBonus(const CGHeroInstance & hero, const CBattleInfoCallback & callback)
 {

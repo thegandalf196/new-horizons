@@ -242,13 +242,6 @@ TEST_F(CapturedRulePersistenceTest, CompiledHeroAndWorldCapabilitiesMatchValidat
 			EXPECT_EQ(attackerSideHero->getCapturedSiegeOutput(rank * 100, output),
 				newHorizonsHeroes::capabilitySiegeOutput(captured, rank * 100, output));
 	}
-	for(const auto key : {"core:charmOfMana", "core:talismanOfMana", "core:mysticOrbOfMana"})
-		for(int mana : {-1, 0, 1, 100, std::numeric_limits<int>::max()})
-		{
-			const ArtifactID artifact(ArtifactID::decode(key));
-			EXPECT_EQ(hero->artifactManaRegeneration(artifact, mana),
-				newHorizonsHeroes::capabilityArtifactManaRegeneration(captured, artifact, mana));
-		}
 	const auto aura = hero->glyphsOfFearAura();
 	const auto rawAura = newHorizonsHeroes::capabilityGlyphsOfFearAura(captured);
 	ASSERT_EQ(aura.has_value(), rawAura.has_value());

@@ -131,7 +131,7 @@ TEST_F(AcceptedHeroSpellAllowanceTest, StaleDivineMandateReceiptCannotSpendPerCo
 	ASSERT_EQ(newHorizonsPassiveDivineMandate::capturePolicy(attackerSideHero).rank, 1);
 	cast.spellID = SpellID::CURE;
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedByBattleRoster(*battle(), cast.spellID));
-	cast.automaticHeroCast.issuingOrder = HeroCommand::CHARGE;
+	cast.automaticHeroCast.issuingOrder = HeroCommand::PRESS_THE_ATTACK;
 	cast.automaticHeroCast.issuingRound = battle()->getRound();
 	ASSERT_NO_THROW(cast.automaticHeroCast.validateShape());
 	advanceRound();

@@ -17,7 +17,7 @@
 
 namespace
 {
-const newHorizonsImplosion::Rules DEFAULT{1200, 10, 3000, 3, 1};
+const newHorizonsImplosion::Rules DEFAULT{1200, 200, 3000, 3, 1};
 
 class NewHorizonsImplosionTest : public HeroCommandFixture
 {
@@ -50,7 +50,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::IMPLOSION);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, power, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, power);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:sorceryMagic")),
 			rank, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);

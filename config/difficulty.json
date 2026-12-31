@@ -1,42 +1,41 @@
-//Configured difficulty
+// "startingResources": what a player starts with on each step. The new-game screen chooses one step for
+// human players and one for computer players; the amounts are the same for both.
+// "human" and "ai": bonuses of the players on the step chosen for them. These rows keep the names of the
+// chess pieces, which mods use: pawn = lavish, knight = ample, rook = fair, queen = meagre, king = none.
+// The chess piece of the new-game screen (how the computer plays) chooses nothing here.
 {
+	"startingResources":
+	{
+		"lavish": { "wood" : 30, "mercury": 15, "ore": 30, "sulfur": 15, "crystal": 15, "gems": 15, "gold": 30000 },
+		"ample": { "wood" : 20, "mercury": 10, "ore": 20, "sulfur": 10, "crystal": 10, "gems": 10, "gold": 20000 },
+		"fair": { "wood" : 15, "mercury": 7, "ore": 15, "sulfur": 7, "crystal": 7, "gems": 7, "gold": 15000 },
+		"meagre": { "wood" : 10, "mercury": 4, "ore": 10, "sulfur": 4, "crystal": 4, "gems": 4, "gold": 10000 },
+		"none": { "wood" : 0, "mercury": 0, "ore": 0, "sulfur": 0, "crystal": 0, "gems": 0, "gold": 0 }
+	},
 	"human":
 	{
 		"pawn":
 		{
-			"resources": { "wood" : 30, "mercury": 15, "ore": 30, "sulfur": 15, "crystal": 15, "gems": 15, "gold": 30000 },
-			//on easiest difficulty wandering creatures act as if hero had one more level of Diplomacy
-			"globalBonuses": [
-				{
-					"type" : "WANDERING_CREATURES_JOIN_BONUS",
-					"val" : 1,
-					"valueType" : "BASE_NUMBER",
-					"sourceType" : "OTHER"
-				}
-			],
+			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"knight":
 		{
-			"resources": { "wood" : 20, "mercury": 10, "ore": 20, "sulfur": 10, "crystal": 10, "gems": 10, "gold": 20000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"rook":
 		{
-			"resources": { "wood" : 15, "mercury": 7, "ore": 15, "sulfur": 7, "crystal": 7, "gems": 7, "gold": 15000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"queen":
 		{
-			"resources": { "wood" : 10, "mercury": 4, "ore": 10, "sulfur": 4, "crystal": 4, "gems": 4, "gold": 10000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"king":
 		{
-			"resources": { "wood" : 0, "mercury": 0, "ore": 0, "sulfur": 0, "crystal": 0, "gems": 0, "gold": 0 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		}
@@ -45,34 +44,28 @@
 	{
 		"pawn":
 		{
-			"resources": { "wood" : 5, "mercury": 2, "ore": 5, "sulfur": 2, "crystal": 2, "gems": 2, "gold": 5000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"knight":
 		{
-			"resources": { "wood" : 10, "mercury": 4, "ore": 10, "sulfur": 4, "crystal": 4, "gems": 4, "gold": 7500 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"rook":
 		{
-			"resources": { "wood" : 15, "mercury": 7, "ore": 15, "sulfur": 7, "crystal": 7, "gems": 7, "gold": 10000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"queen":
 		{
-			"resources": { "wood" : 15, "mercury": 7, "ore": 15, "sulfur": 7, "crystal": 7, "gems": 7, "gold": 10000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		},
 		"king":
 		{
-			"resources": { "wood" : 15, "mercury": 7, "ore": 15, "sulfur": 7, "crystal": 7, "gems": 7, "gold": 10000 },
 			"globalBonuses": [],
 			"battleBonuses": []
 		}
-	},
+	}
 }
-

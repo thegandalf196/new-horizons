@@ -530,6 +530,7 @@ protected:
 				hero->setExperience(LIBRARY->heroh->reqExp(level), ChangeValueMode::ABSOLUTE);
 				handler.expGiven(hero);
 			}
+			answerChampionClass(handler, hero);
 			const auto query = openChoice(hero);
 			ASSERT_NE(query, nullptr);
 			ASSERT_EQ(query->hlu.reachedLevel, level);
@@ -545,6 +546,7 @@ protected:
 			ASSERT_LT(static_cast<size_t>(choice), query->hlu.skills.size() + query->hlu.perks.size());
 			++acceptedDecisions;
 			EXPECT_EQ(hero->level, level + hero->getChoices().count()) << "every gained level waits for its choice";
+			answerChampionClass(handler, hero);
 			if(const auto continuation = openChoice(hero))
 				EXPECT_EQ(continuation->hlu.reachedLevel, level + 1);
 			ASSERT_NO_THROW(state.validate());

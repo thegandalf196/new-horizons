@@ -33,6 +33,7 @@ TEST_F(RampartCombatSpecialtyTest, GiantSlayerRaisesDamagePerRankStepAndScalesWi
 
 TEST_F(RampartCombatSpecialtyTest, GiantSlayerHolyWrathCountsTheTargetsStepsAboveCore)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(specialist("core:coronius"));
 	ASSERT_NO_FATAL_FAILURE(book(attackerSideHero, SpellID(SpellID::decode("new-horizons:holyWrath")),
 		"new-horizons:lightMagic"));

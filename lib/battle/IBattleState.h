@@ -87,6 +87,8 @@ public:
 		static const SeizeInitiativeState empty;
 		return empty;
 	}
+	/// A scheduled fight of Tournament mode: nobody leaves it, and its results never reach the armies.
+	virtual bool isTournamentFight() const { return false; }
 	virtual const battleStalemate::State & getStalemateState() const
 	{
 		static const battleStalemate::State empty;
@@ -180,6 +182,10 @@ public:
 	}
 	virtual HeroCommand getActiveDoctrine(BattleSide side) const { return HeroCommand::NONE; }
 	virtual HeroCommand getActiveOrder(BattleSide side) const { return HeroCommand::NONE; }
+	/// The stance in force (heroCommands::STANCES); NONE without a hero or without Order rules.
+	virtual HeroCommand getStance(BattleSide side) const { return HeroCommand::NONE; }
+	/// Whether anything, its own walk or a push, has changed the stack's place since the round began.
+	virtual bool changedPlaceThisRound(uint32_t unitId) const { return false; }
 	/// Conservative raw environmental Order/mark presence. Unknown implementations
 	/// retain their caller's saved-rules fallback; false proves no stored state.
 	virtual std::optional<bool> heroOrderDamageStatePresence() const { return {}; }

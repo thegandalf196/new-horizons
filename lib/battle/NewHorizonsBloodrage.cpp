@@ -9,6 +9,7 @@
 #include "SideInBattle.h"
 #include "BattleInfo.h"
 #include "../callback/IGameInfoCallback.h"
+#include "../entities/hero/HomelandRegalia.h"
 
 #include "../mapObjects/CGHeroInstance.h"
 
@@ -48,7 +49,12 @@ bool validSnapshot(const SideInBattle & side)
 		return false;
 	const auto baseCap = newHorizonsBloodrage::capForRank(side.bloodrageRank);
 	const auto extendedCap = newHorizonsBloodrage::capForRank(side.bloodrageRank, true);
-	return (side.bloodrageCapPercent == baseCap || side.bloodrageCapPercent == extendedCap)
+	const bool known = std::ranges::any_of(std::array{0, homelandRegalia::BLOODRAGE_CEILING}, [&](int more)
+	{
+		return (more == 0 || side.bloodrageRank > 0)
+			&& (side.bloodrageCapPercent == baseCap + more || side.bloodrageCapPercent == extendedCap + more);
+	});
+	return known
 		&& side.bloodrageDamagePercent <= side.bloodrageCapPercent;
 }
 
@@ -174,7 +180,9 @@ bool hasAvatarOfRage(const CGHeroInstance * hero)
 
 int capForHero(const CGHeroInstance * hero)
 {
-	return capForRank(rank(hero), hasEndlessBloodshed(hero));
+	const int heroRank = rank(hero);
+	return capForRank(heroRank, hasEndlessBloodshed(hero))
+		+ (heroRank > 0 && homelandRegalia::worn(hero) ? homelandRegalia::BLOODRAGE_CEILING : 0);
 }
 
 bool hasFirstBlood(const CGHeroInstance * hero)
@@ -196,7 +204,8 @@ int initialDamagePercent(const CGHeroInstance * hero)
 {
 	const int heroRank = rank(hero);
 	if(heroRank <= 0) return 0;
-	const int charges = newHorizonsStrongholdCombat::battleHungryCharges(hero) + (hasWarDrums(hero) ? 1 : 0);
+	const int charges = newHorizonsStrongholdCombat::battleHungryCharges(hero) + (hasWarDrums(hero) ? 1 : 0)
+		+ (homelandRegalia::worn(hero) ? homelandRegalia::BLOODRAGE_STEPS : 0);
 	return std::min(capForHero(hero), charges * incrementForRank(heroRank));
 }
 

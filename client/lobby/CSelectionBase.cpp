@@ -12,8 +12,12 @@
 #include "CSelectionBase.h"
 #include "CBonusSelection.h"
 #include "CLobbyScreen.h"
+#include "DifficultyCard.h"
+#include "MapFactsPanel.h"
+#include "NewGameMode.h"
 #include "OptionsTab.h"
 #include "RandomMapTab.h"
+#include "ScenarioCardLayout.h"
 #include "SelectionTab.h"
 
 #include "../CPlayerInterface.h"
@@ -53,6 +57,9 @@
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/entities/faction/CTownHandler.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/StartInfo.h"
+#include "../../lib/tournament/Tournament.h"
+#include "../../lib/tournament/TournamentSides.h"
 
 ISelectionScreenInfo::ISelectionScreenInfo(ESelectionScreen ScreenType)
 	: screenType(ScreenType)
@@ -130,22 +137,13 @@ void CSelectionBase::keyPressed(EShortcut key)
 
 void CSelectionBase::toggleTab(std::shared_ptr<CIntObject> tab)
 {
-	if(curTab && curTab->isActive())
-	{
+	if(curTab)
 		curTab->disable();
-	}
+	tab->enable();
+	curTab = tab;
 
-	if(curTab != tab)
-	{
-		tab->enable();
-		curTab = tab;
-	}
-	else
-	{
-		curTab.reset();
-	}
-
-	if(tabSel->showRandom && tab != tabOpt)
+	// The players' step keeps the list as it is: going back must find the same map chosen.
+	if(tabSel->showRandom && tab == tabRand)
 	{
 		tabSel->showRandom = false;
 		tabSel->setCurrentFolder("");
@@ -153,6 +151,11 @@ void CSelectionBase::toggleTab(std::shared_ptr<CIntObject> tab)
 	}
 
 	ENGINE->windows().totalRedraw();
+}
+
+CButton & CSelectionBase::mainButton()
+{
+	return *buttonStart;
 }
 
 InfoCard::InfoCard()
@@ -163,10 +166,18 @@ InfoCard::InfoCard()
 	pos.x += 393;
 	pos.y += 6;
 
+	if(SEL->screenType != ESelectionScreen::campaignList)
+	{
+		using namespace scenarioCardLayout;
+		boxesSummary = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsCardSummary.png"), LEFT, SUMMARY_TOP);
+		boxesMapStep = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsCardMapStep.png"), LEFT, MAP_STEP_TOP);
+		boxesMatch = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsCardMatch.png"), LEFT, MATCH_TOP);
+		boxesConditions = std::make_shared<CPicture>(ImagePath::builtin("newHorizonsCardConditions.png"), LEFT, LOWER_TOP);
+	}
 	labelSaveDate = std::make_shared<CLabel>(305, 38, FONT_SMALL, ETextAlignment::BOTTOMRIGHT, Colors::WHITE);
 	labelMapSize = std::make_shared<CLabel>(327, 57, FONT_TINY, ETextAlignment::CENTER, Colors::WHITE);
 	mapName = std::make_shared<CLabel>(26, 39, FONT_BIG, ETextAlignment::TOPLEFT, Colors::YELLOW, "", SEL->screenType == ESelectionScreen::campaignList ? 325 : 280);
-	Rect descriptionRect(26, 149, 320, 115);
+	Rect descriptionRect(scenarioCardLayout::DESCRIPTION_LEFT, scenarioCardLayout::MATCH_TOP + scenarioCardLayout::DESCRIPTION_TEXT_DROP, scenarioCardLayout::DESCRIPTION_WIDTH, 115);
 	mapDescription = std::make_shared<CTextBox>("", descriptionRect, 1);
 	if(!ENGINE->isRoeData())
 		playerListBg = std::make_shared<CPicture>(ImagePath::builtin("CHATPLUG.bmp"), 16, 276);
@@ -185,53 +196,55 @@ InfoCard::InfoCard()
 	}
 	else
 	{
-		background = std::make_shared<CPicture>(ImagePath::builtin("GSELPOP1.bmp"), 0, 0);
-		parent->addChild(background.get());
-		auto it = vstd::find(parent->children, this); //our position among parent children
-		parent->children.insert(it, background.get()); //put BG before us
-		parent->children.pop_back();
-		pos.w = background->pos.w;
-		pos.h = background->pos.h;
-		iconsMapSizes = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRMPSZ"), 0, 0, 313, 25);
-		iconsMapSizes->setFrame(iconsMapSizes->size() - 1); // use last available frame as "custom" icon
-
-		iconDifficulty = std::make_shared<CToggleGroup>(0);
-		{
-			constexpr std::array difButns = {"GSPBUT3.DEF", "GSPBUT4.DEF", "GSPBUT5.DEF", "GSPBUT6.DEF", "GSPBUT7.DEF"};
-
-			for(int i = 0; i < 5; i++)
-			{
-				auto button = std::make_shared<CToggleButton>(Point(110 + i * 32, 450), AnimationPath::builtin(difButns[i]), LIBRARY->generaltexth->zelp[24 + i]);
-
-				iconDifficulty->addToggle(i, button);
-				if(SEL->screenType != ESelectionScreen::newGame)
-					button->block(true);
-			}
-		}
-
-		flagbox = std::make_shared<CFlagBox>(Rect(24, 400, 335, 23));
-		labelMapDiff = std::make_shared<CLabel>(33, 430, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[494]);
-		labelPlayerDifficulty = std::make_shared<CLabel>(133, 430, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[492] + ":");
-		labelRating = std::make_shared<CLabel>(290, 430, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[218] + ":");
-		labelScenarioName = std::make_shared<CLabel>(26, 22, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[495]);
-		labelScenarioDescription = std::make_shared<CLabel>(26, 132, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[496]);
-		labelVictoryCondition = std::make_shared<CLabel>(26, 283, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[497]);
-		labelLossCondition = std::make_shared<CLabel>(26, 339, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[498]);
-		iconsVictoryCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRVICT"), 0, 0, 24, 302);
-		iconsLossCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRLOSS"), 0, 0, 24, 359);
-
-		labelVictoryConditionText = std::make_shared<CLabel>(60, 307, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
-		labelLossConditionText = std::make_shared<CLabel>(60, 366, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
-
-		labelDifficulty = std::make_shared<CLabel>(62, 472, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
-		labelDifficultyPercent = std::make_shared<CLabel>(311, 472, FONT_SMALL, ETextAlignment::CENTER, Colors::WHITE);
-
-		labelGroupPlayers = std::make_shared<CLabelGroup>(FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
-		disableLabelRedraws();
+		createScenarioCard();
 	}
 	setChat(false);
 	if (GAME->server().inLobbyRoom())
 		setChat(true); // FIXME: less ugly version?
+}
+
+void InfoCard::createScenarioCard()
+{
+	OBJECT_CONSTRUCTION;
+	background = std::make_shared<CPicture>(ImagePath::builtin("GSELPOP1.bmp"), 0, 0);
+	parent->addChild(background.get());
+	auto it = vstd::find(parent->children, this); //our position among parent children
+	parent->children.insert(it, background.get()); //put BG before us
+	parent->children.pop_back();
+	pos.w = background->pos.w;
+	pos.h = background->pos.h;
+	iconsMapSizes = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRMPSZ"), 0, 0, 313, 25);
+	iconsMapSizes->setFrame(iconsMapSizes->size() - 1); // use last available frame as "custom" icon
+	labelScenarioName = std::make_shared<CLabel>(26, 22, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[495]);
+	labelScenarioDescription = std::make_shared<CLabel>(scenarioCardLayout::DESCRIPTION_LEFT, scenarioCardLayout::MATCH_TOP + scenarioCardLayout::DESCRIPTION_HEADING_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[496]);
+
+	createConditions();
+	using Mode = DifficultyCard::Mode;
+	const bool savedGame = SEL->screenType == ESelectionScreen::loadGame || SEL->screenType == ESelectionScreen::saveGame;
+	const Mode mode = SEL->screenType == ESelectionScreen::newGame ? Mode::CHOOSE : savedGame ? Mode::ONLY_CHOSEN : Mode::READ_ONLY;
+	const Point lastBox(scenarioCardLayout::LEFT, scenarioCardLayout::LOWER_TOP + scenarioCardLayout::LAST_BOX_DROP);
+	difficulty = std::make_shared<DifficultyCard>(lastBox, mode);
+	mapFacts = std::make_shared<MapFactsPanel>(lastBox);
+	labelSummary = std::make_shared<CLabel>(scenarioCardLayout::DESCRIPTION_LEFT, scenarioCardLayout::SUMMARY_TEXT_TOP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+	labelSummary->setAutoRedraw(false);
+
+	labelGroupPlayers = std::make_shared<CLabelGroup>(FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE);
+	disableLabelRedraws();
+}
+
+void InfoCard::createConditions()
+{
+	OBJECT_CONSTRUCTION;
+	using namespace scenarioCardLayout;
+	const int victoryTop = LOWER_TOP + VICTORY_DROP;
+	const int lossTop = LOWER_TOP + LOSS_DROP;
+	iconsVictoryCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRVICT"), 0, 0, CONDITION_ICON_LEFT, victoryTop + CONDITION_ICON_DROP);
+	iconsLossCondition = std::make_shared<CAnimImage>(AnimationPath::builtin("SCNRLOSS"), 0, 0, CONDITION_ICON_LEFT, lossTop + CONDITION_ICON_DROP);
+	labelVictoryCondition = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, victoryTop + CONDITION_HEADING_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[497]);
+	labelLossCondition = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, lossTop + CONDITION_HEADING_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::YELLOW, LIBRARY->generaltexth->allTexts[498]);
+	labelVictoryConditionText = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, victoryTop + CONDITION_TEXT_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
+	labelLossConditionText = std::make_shared<CLabel>(CONDITION_TEXT_LEFT, lossTop + CONDITION_TEXT_DROP, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, "", 290);
+	flagbox = std::make_shared<CFlagBox>(Rect(24, LOWER_TOP + FLAGS_DROP + 4, 335, 23));
 }
 
 void InfoCard::disableLabelRedraws()
@@ -242,8 +255,6 @@ void InfoCard::disableLabelRedraws()
 	mapDescription->label->setAutoRedraw(false);
 	labelVictoryConditionText->setAutoRedraw(false);
 	labelLossConditionText->setAutoRedraw(false);
-	labelDifficulty->setAutoRedraw(false);
-	labelDifficultyPercent->setAutoRedraw(false);
 }
 
 void InfoCard::changeSelection()
@@ -275,19 +286,11 @@ void InfoCard::changeSelection()
 		mapSizeIconFrame = selectionScreen->tabRand->getCustomMapSizeIconFrame();
 	iconsMapSizes->setFrame(std::min<size_t>(mapSizeIconFrame, iconsMapSizes->size() - 1));
 
-	iconsVictoryCondition->setFrame(header->victoryIconIndex);
-	labelVictoryConditionText->setText(header->victoryMessage.toString(&GAME->translator()));
-	iconsLossCondition->setFrame(header->defeatIconIndex);
-	labelLossConditionText->setText(header->defeatMessage.toString(&GAME->translator()));
-	flagbox->recreate();
-	labelDifficulty->setText(GAME->translator().translate("core.arraytxt", 142 + vstd::to_underlying(mapInfo->mapHeader->difficulty)));
-	iconDifficulty->setSelected(SEL->getCurrentDifficulty());
-	if(SEL->screenType == ESelectionScreen::loadGame || SEL->screenType == ESelectionScreen::saveGame)
-		for(auto & button : iconDifficulty->buttons)
-			button.second->setEnabled(button.first == SEL->getCurrentDifficulty());
-
-	const std::array<std::string, 5> difficultyPercent = {"80%", "100%", "130%", "160%", "200%"};
-	labelDifficultyPercent->setText(difficultyPercent[SEL->getCurrentDifficulty()]);
+	showConditions(*mapInfo);
+	flagbox->recreate(mapStep);
+	difficulty->show(*SEL->getStartInfo(), header->difficulty);
+	if(mapStep)
+		mapFacts->showMap(*mapInfo);
 
 	OBJECT_CONSTRUCTION;
 	// FIXME: We recreate them each time because CLabelGroup don't use smart pointers
@@ -311,6 +314,50 @@ void InfoCard::changeSelection()
 	}
 }
 
+void InfoCard::showConditions(const CMapInfo & map)
+{
+	const auto & header = *map.mapHeader;
+	const auto playable = std::ranges::count_if(header.players, [](const PlayerInfo & seat) { return seat.canAnyonePlay(); });
+	const int levels = header.levels();
+	auto summary = MetaString::createFromTextID(levels == 1 ? "vcmi.lobby.map.summary.oneLevel" : levels == 2 ? "vcmi.lobby.map.summary.twoLevels" : "vcmi.lobby.map.summary.moreLevels");
+	summary.replaceNumber(playable);
+	if(levels > 2)
+		summary.replaceNumber(levels);
+	labelSummary->setText(summary.toString(&GAME->translator()));
+
+	const auto & match = SEL->getStartInfo()->extraOptionsInfo.tournament;
+	if(SEL->screenType != ESelectionScreen::newGame || !match)
+	{
+		iconsVictoryCondition->setFrame(header.victoryIconIndex);
+		labelVictoryConditionText->setText(header.victoryMessage.toString(&GAME->translator()));
+		iconsLossCondition->setFrame(header.defeatIconIndex);
+		labelLossConditionText->setText(header.defeatMessage.toString(&GAME->translator()));
+		return;
+	}
+
+	// A tournament replaces the conditions of the map.
+	constexpr int STANDARD_VICTORY_ICON = 11;
+	constexpr int STANDARD_LOSS_ICON = 3;
+	iconsVictoryCondition->setFrame(STANDARD_VICTORY_ICON);
+	iconsLossCondition->setFrame(STANDARD_LOSS_ICON);
+	auto victory = MetaString::createFromTextID(mapStep ? "vcmi.tournament.lobby.victory" : "vcmi.tournament.lobby.victory.scheduled");
+	auto loss = MetaString::createFromTextID(std::string(mapStep ? "vcmi.tournament.lobby.loss" : "vcmi.tournament.lobby.loss.scheduled")
+		+ (match->heroReturns ? ".heroReturns" : ""));
+	if(!mapStep)
+	{
+		const int needed = match->fights() / 2 + 1;
+		std::string days;
+		for(const int day : match->days)
+			days += (days.empty() ? "" : ", ") + std::to_string(day);
+		victory.replaceNumber(needed);
+		victory.replaceNumber(match->fights());
+		victory.replaceRawString(days);
+		loss.replaceNumber(needed);
+	}
+	labelVictoryConditionText->setText(victory.toString(&GAME->translator()));
+	labelLossConditionText->setText(loss.toString(&GAME->translator()));
+}
+
 void InfoCard::clearSelection()
 {
 	labelSaveDate->setText("");
@@ -321,12 +368,11 @@ void InfoCard::clearSelection()
 		return;
 
 	labelMapSize->setText("");
+	labelSummary->setText("");
 
 	labelVictoryConditionText->setText("");
 	labelLossConditionText->setText("");
-	iconDifficulty->deactivate();
-	labelDifficulty->setText("");
-	labelDifficultyPercent->setText("");
+	difficulty->clear();
 }
 
 void InfoCard::toggleChat()
@@ -338,78 +384,57 @@ void InfoCard::setChat(bool activateChat)
 {
 	if(showChat == activateChat)
 		return;
-
-	if(activateChat)
-	{
-		if(SEL->screenType == ESelectionScreen::campaignList)
-		{
-			labelCampaignDescription->disable();
-		}
-		else
-		{
-			labelScenarioDescription->disable();
-			labelVictoryCondition->disable();
-			labelLossCondition->disable();
-			iconsVictoryCondition->disable();
-			labelVictoryConditionText->disable();
-			iconsLossCondition->disable();
-			labelLossConditionText->disable();
-			labelGroupPlayers->enable();
-			labelMapDiff->disable();
-			labelPlayerDifficulty->disable();
-			labelRating->disable();
-			labelDifficulty->disable();
-			labelDifficultyPercent->disable();
-			flagbox->disable();
-			iconDifficulty->disable();
-			mapDescription->disable();
-			chat->enable();
-			pvpBox->enable();
-			if(playerListBg)
-				playerListBg->enable();
-		}
-		if (GAME->server().inLobbyRoom())
-		{
-			buttonInvitePlayers->enable();
-			buttonOpenGlobalLobby->enable();
-		}
-	}
-	else
-	{
-		buttonInvitePlayers->disable();
-		buttonOpenGlobalLobby->disable();
-		mapDescription->enable();
-		chat->disable();
-		pvpBox->disable();
-		if(playerListBg)
-			playerListBg->disable();
-
-		if(SEL->screenType == ESelectionScreen::campaignList)
-		{
-			labelCampaignDescription->enable();
-		}
-		else
-		{
-			labelScenarioDescription->enable();
-			labelVictoryCondition->enable();
-			labelLossCondition->enable();
-			iconsVictoryCondition->enable();
-			iconsLossCondition->enable();
-			labelVictoryConditionText->enable();
-			labelLossConditionText->enable();
-			labelGroupPlayers->disable();
-			labelMapDiff->enable();
-			labelPlayerDifficulty->enable();
-			labelRating->enable();
-			labelDifficulty->enable();
-			labelDifficultyPercent->enable();
-			flagbox->enable();
-			iconDifficulty->enable();
-		}
-	}
-
 	showChat = activateChat;
+
+	const bool campaign = SEL->screenType == ESelectionScreen::campaignList;
+	const bool inRoom = GAME->server().inLobbyRoom();
+	buttonInvitePlayers->setEnabled(showChat && inRoom);
+	buttonOpenGlobalLobby->setEnabled(showChat && inRoom);
+	chat->setEnabled(showChat && !campaign);
+	pvpBox->setEnabled(showChat && !campaign);
+	if(playerListBg)
+		playerListBg->setEnabled(showChat && !campaign);
+
+	if(campaign)
+		labelCampaignDescription->setEnabled(!showChat);
+	else
+		showScenarioParts();
 	ENGINE->windows().totalRedraw();
+}
+
+void InfoCard::showMapStep(bool on)
+{
+	mapStep = on;
+	showScenarioParts();
+}
+
+void InfoCard::showScenarioParts()
+{
+	using namespace scenarioCardLayout;
+	const int top = mapStep ? MAP_STEP_TOP : MATCH_TOP;
+	const int textTop = top + DESCRIPTION_TEXT_DROP;
+	labelScenarioDescription->moveTo(pos.topLeft() + Point(DESCRIPTION_LEFT, top + DESCRIPTION_HEADING_DROP));
+	mapDescription->moveTo(pos.topLeft() + Point(DESCRIPTION_LEFT, textTop));
+	mapDescription->resize(Point(DESCRIPTION_WIDTH, LOWER_TOP - DESCRIPTION_BOTTOM_GAP - textTop));
+
+	// Saved games and battles have a button in that place.
+	const bool battle = SEL->screenType == ESelectionScreen::newGame && GAME->server().newGameMode == NewGameMode::BATTLE;
+	const bool summary = !mapStep && !battle && SEL->screenType != ESelectionScreen::loadGame;
+	boxesSummary->setEnabled(summary);
+	labelSummary->setEnabled(summary);
+
+	const bool scenario = !showChat;
+	boxesMapStep->setEnabled(scenario && mapStep);
+	boxesMatch->setEnabled(scenario && !mapStep);
+	mapFacts->setEnabled(scenario && mapStep);
+	difficulty->setEnabled(scenario && !mapStep);
+	labelScenarioDescription->setEnabled(scenario);
+	mapDescription->setEnabled(scenario);
+	const std::initializer_list<CIntObject *> conditions = {boxesConditions.get(), labelVictoryCondition.get(), labelLossCondition.get(),
+		iconsVictoryCondition.get(), iconsLossCondition.get(), labelVictoryConditionText.get(), labelLossConditionText.get(), flagbox.get()};
+	for(auto * part : conditions)
+		part->setEnabled(scenario);
+	labelGroupPlayers->setEnabled(showChat);
 }
 
 CChatBox::CChatBox(const Rect & rect)
@@ -585,17 +610,28 @@ CFlagBox::CFlagBox(const Rect & rect)
 	labelEnemies = std::make_shared<CLabel>(133, 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE, LIBRARY->generaltexth->allTexts[391] + ":");
 }
 
-void CFlagBox::recreate()
+void CFlagBox::recreate(bool mapStep)
 {
 	flagsAllies.clear();
 	flagsEnemies.clear();
+	labelOneRival.reset();
 	OBJECT_CONSTRUCTION;
 	const int alliesX = 5 + (int)labelAllies->getWidth();
 	const int enemiesX = 5 + 133 + (int)labelEnemies->getWidth();
-	for(auto i = GAME->server().si->playerInfos.cbegin(); i != GAME->server().si->playerInfos.cend(); i++)
+	const auto sides = tournament::requestedSides(*GAME->server().si);
+	const bool rivalOpen = sides && mapStep;
+	if(rivalOpen)
+		labelOneRival = std::make_shared<CLabel>(enemiesX, 0, FONT_SMALL, ETextAlignment::TOPLEFT, Colors::WHITE,
+			LIBRARY->generaltexth->translate("vcmi.tournament.lobby.oneRival"));
+	for(const auto & [color, seat] : GAME->server().si->playerInfos)
 	{
-		auto flag = std::make_shared<CAnimImage>(AnimationPath::builtin("ITGFLAGS.DEF"), i->first.getNum(), 0);
-		if(i->first == GAME->server().myFirstColor() || GAME->server().getPlayerTeamId(i->first) == GAME->server().getPlayerTeamId(GAME->server().myFirstColor()))
+		if(sides && !vstd::contains(*sides, color))
+			continue;
+		const bool ally = color == GAME->server().myFirstColor() || GAME->server().getPlayerTeamId(color) == GAME->server().getPlayerTeamId(GAME->server().myFirstColor());
+		if(rivalOpen && color != sides->front())
+			continue;
+		auto flag = std::make_shared<CAnimImage>(AnimationPath::builtin("ITGFLAGS.DEF"), color.getNum(), 0);
+		if(ally && (!sides || color == sides->front()))
 		{
 			flag->moveTo(Point(pos.x + alliesX + (int)flagsAllies.size()*flag->pos.w, pos.y));
 			flagsAllies.push_back(flag);

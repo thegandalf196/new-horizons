@@ -145,7 +145,7 @@ protected:
 		ASSERT_TRUE(attackerSideHero->hasActivePerk(std::string(NATURE_MAGIC), std::string(GEOMANCER)));
 	}
 
-	void prepareField(const int spellPower = 10, const bool geomancer = false)
+	void prepareField(const int spellPower = 20, const bool geomancer = false)
 	{
 		allowGeomancer = geomancer;
 		startGame();
@@ -154,8 +154,8 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::EARTHQUAKE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -187,8 +187,8 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		attackerSideHero->addSpellToSpellbook(SpellID::EARTHQUAKE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		const auto towns = gameState()->getPlayerState(PlayerColor(1))->getTowns();
@@ -310,16 +310,16 @@ TEST_F(NewHorizonsEarthquakeTest, ActualFieldCastHitsGroundUnitsCreatesTerrainAn
 	const auto active = battle()->battleActiveUnit();
 
 	ASSERT_TRUE(castField(fieldCenter));
-	EXPECT_EQ(friendlyGround->getAvailableHealth(), friendlyHealth - 39); // 30 + floor(0.8 * 10 SP * 1.15 Basic Nature)
-	EXPECT_EQ(hostileGround->getAvailableHealth(), hostileHealth - 39);
+	EXPECT_EQ(friendlyGround->getAvailableHealth(), friendlyHealth - 47); // 30 + floor(15 * 1 SP * 1.15 Basic Nature)
+	EXPECT_EQ(hostileGround->getAvailableHealth(), hostileHealth - 47);
 	EXPECT_EQ(hostileFlyer->getAvailableHealth(), flyingHealth);
 	EXPECT_EQ(friendlyImmune->getAvailableHealth(), immuneHealth);
 	EXPECT_EQ(distant->getAvailableHealth(), distantHealth);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
-	EXPECT_EQ(cost, 12);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
+	EXPECT_EQ(cost, 18);
 	EXPECT_EQ(battle()->battleActiveUnit(), active);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
-	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(friendlyGround->valOfBonuses(BonusType::MORALE), friendlyMorale);
 	EXPECT_EQ(friendlyGround->valOfBonuses(BonusType::STACKS_SPEED), friendlySpeed);
 	EXPECT_EQ(friendlyGround->valOfBonuses(BonusType::PRIMARY_SKILL,
@@ -386,10 +386,10 @@ TEST_F(NewHorizonsEarthquakeTest, SiegeCastSelectsNearestDistinctSectionsAndUses
 	const auto * spell = SpellID(SpellID::EARTHQUAKE).toSpell();
 	ASSERT_NE(spell, nullptr);
 	const auto cost = battle()->battleGetSpellCost(spell, attackerSideHero);
-	ASSERT_EQ(cost, 12);
+	ASSERT_EQ(cost, 18);
 	advanceToAttackerAction();
 	ASSERT_TRUE(castField(selectedHex));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 12);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 18);
 
 	int32_t damagedSections = 0;
 	for(const auto & [part, hpBefore] : before)
@@ -430,7 +430,7 @@ TEST_F(NewHorizonsEarthquakeTest, GeomancerDealsTwentyFivePercentMoreDamageToThe
 TEST_F(NewHorizonsEarthquakeTest, SavedV3WithoutEarthquakeRowFallsBackToLegacyNoTargetSiegeMode)
 {
 	removeEarthquakeRow = true;
-	prepareSiege(10, false);
+	prepareSiege(20, false);
 	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), newHorizonsMagic::CURRENT_RULESET_VERSION);
 	ASSERT_FALSE(newHorizonsMagic::earthquakeRulesEnabled(battle()->getMagicRules(), SpellID::EARTHQUAKE));
 	leaveOnlyGateWithOneStructuralHP();
@@ -445,7 +445,7 @@ TEST_F(NewHorizonsEarthquakeTest, SavedV3WithoutEarthquakeRowFallsBackToLegacyNo
 TEST_F(NewHorizonsEarthquakeTest, SavedV2EarthquakeAlsoRetainsLegacyNoTargetSiegeMode)
 {
 	useSavedV2 = true;
-	prepareSiege(10, false);
+	prepareSiege(20, false);
 	ASSERT_EQ(battle()->getMagicRules()["rulesetVersion"].Integer(), newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION);
 	ASSERT_FALSE(newHorizonsMagic::earthquakeRulesEnabled(battle()->getMagicRules(), SpellID::EARTHQUAKE));
 	leaveOnlyGateWithOneStructuralHP();

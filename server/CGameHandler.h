@@ -51,6 +51,7 @@ class CBaseForGHApply;
 class PlayerMessageProcessor;
 class BattleProcessor;
 class TurnOrderProcessor;
+class TournamentProcessor;
 class TurnTimerHandler;
 class QueriesProcessor;
 class CObjectVisitQuery;
@@ -60,6 +61,11 @@ class IGameServer;
 namespace newHorizonsHeroes
 {
 struct PerkOfferCandidate;
+}
+
+namespace newHorizonsOutfits
+{
+struct Plan;
 }
 
 namespace scripting
@@ -77,6 +83,7 @@ public:
 	std::unique_ptr<QueriesProcessor> queries;
 	std::unique_ptr<TurnStartVisitScheduler> turnStartVisitScheduler;
 	std::unique_ptr<TurnOrderProcessor> turnOrder;
+	std::unique_ptr<TournamentProcessor> tournament;
 	std::unique_ptr<TurnTimerHandler> turnTimerHandler;
 	std::unique_ptr<NewTurnProcessor> newTurnProcessor;
 	std::unique_ptr<GameRandomizer> randomizer;
@@ -177,6 +184,11 @@ public:
 	bool bulkMoveArtifacts(const PlayerColor & player, ObjectInstanceID srcId, ObjectInstanceID dstId, bool swap, bool equipped, bool backpack);
 	bool manageBackpackArtifacts(const PlayerColor & player, const ObjectInstanceID & heroID, const ManageBackpackArtifacts::ManageCmd & sortType);
 	bool saveArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx);
+	/// The hero takes off the outfit worn now and puts on the other one.
+	bool switchHeroOutfit(const PlayerColor & player, const ObjectInstanceID & heroID);
+	/// Carries out a plan and tells the player what it could not do. `kind` is the text that names an outfit or a costume. False if nothing could be moved.
+	bool dressHero(const PlayerColor & player, const CGHeroInstance & hero, const newHorizonsOutfits::Plan & plan,
+		const char * kind, const std::string & number);
 	bool switchArtifactsCostume(const PlayerColor & player, const ObjectInstanceID & heroID, uint32_t costumeIdx);
 	bool eraseArtifactByClient(const ArtifactLocation & al);
 
@@ -256,6 +268,7 @@ public:
 	bool buildBoat( ObjectInstanceID objid, PlayerColor player );
 	bool setFormation( ObjectInstanceID hid, EArmyFormation formation );
 	bool setTactics( ObjectInstanceID hid, bool enabled );
+	bool setOpeningStance(ObjectInstanceID hid, HeroCommand stance);
 	bool setTownName( ObjectInstanceID tid, std::string & name );
 	bool tradeResources(const IMarket *market, ui32 amountToSell, PlayerColor player, GameResID toSell, GameResID toBuy);
 	bool sacrificeCreatures(const IMarket * market, const CGHeroInstance * hero, const std::vector<SlotID> & slot, const std::vector<ui32> & count);

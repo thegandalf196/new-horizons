@@ -3,8 +3,9 @@
 #include "NewHorizonsGenieSageFixture.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/entities/hero/NewHorizonsHeroRules.h"
+#include <numeric>
 using NewHorizonsGenieSageTest = NewHorizonsGenieSageFixture;
-TEST_F(NewHorizonsGenieSageTest, ThaneStartsHistorianAndGainsTwoRawRatingsWithoutExtraRng)
+TEST_F(NewHorizonsGenieSageTest, ThaneStartsHistorianAndHisSpecialtyAddsNothingToTheLevelRoll)
 {
 	startAs("core:thane");
 	ASSERT_EQ(attackerSideHero->level, 1);
@@ -14,15 +15,13 @@ TEST_F(NewHorizonsGenieSageTest, ThaneStartsHistorianAndGainsTwoRawRatingsWithou
 	EXPECT_FALSE(attackerSideHero->hasActivePerk("new-horizons:learning", "new-horizons:learning.scholar"));
 	const auto view = attackerSideHero->getPrimaryGrowthView();
 	ASSERT_TRUE(view);
-	EXPECT_EQ(view->fixedSpecialtyGrowth, (std::array<int, 4>{0, 0, 2, 2})) << "The revised Academy row: +2/+2";
 	for(int i = 0; i < 4; ++i)
 		EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill(i)), view->profile.starting[i]);
 	ASSERT_TRUE(view->extraGrowth.empty());
 	const auto before = wire(*gameHandler->randomizer);
 	const auto gains = gameHandler->randomizer->rollPrimarySkillsForLevelup(attackerSideHero);
 	EXPECT_EQ(wire(*gameHandler->randomizer), before);
-	for(int i = 0; i < 4; ++i)
-		EXPECT_EQ(gains[i], view->profile.growth[i] + (i >= 2 ? 2 : 0));
+	EXPECT_EQ(std::accumulate(gains.begin(), gains.end(), 0), 1);
 	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
 	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
 	gameHandler->expGiven(attackerSideHero);
@@ -38,8 +37,6 @@ TEST_F(NewHorizonsGenieSageTest, HistoricalThaneRetainsScholarAndOrdinaryGrowth)
 	EXPECT_TRUE(attackerSideHero->hasActivePerk("new-horizons:learning", "new-horizons:learning.scholar"));
 	const auto view = attackerSideHero->getPrimaryGrowthView();
 	ASSERT_TRUE(view);
-	EXPECT_EQ(view->fixedSpecialtyGrowth, (std::array<int, 4>{}));
-	EXPECT_EQ(gameHandler->randomizer->rollPrimarySkillsForLevelup(attackerSideHero), view->profile.growth);
 }
 TEST_F(NewHorizonsGenieSageTest, BestowIsExplicitFixedSingleTargetAndConsumesOneCharge)
 {
@@ -174,33 +171,6 @@ TEST_F(NewHorizonsGenieSageTest, OrdinaryMisfortuneReplacesTurnOfFateWithoutAddi
 	ASSERT_NO_FATAL_FAILURE(passive(enemy, SpellID::MISFORTUNE, attackerSideHero));
 	EXPECT_EQ(enemy->valOfBonuses(BonusType::LUCK), initial);
 	EXPECT_FALSE(luckFamily(*enemy, SpellID::MISFORTUNE)->empty());
-}
-
-TEST_F(NewHorizonsGenieSageTest, GainedRatingsSurviveHeroReloadWithoutRetroactiveOrDuplicatedGrowth)
-{
-	startAs("core:thane");
-	const auto before = attackerSideHero->getPrimaryGrowthView();
-	ASSERT_TRUE(before);
-	gameHandler->onAdvInterfaceReady(attackerSideHero->getOwner());
-	attackerSideHero->setExperience(LIBRARY->heroh->reqExp(2), ChangeValueMode::ABSOLUTE);
-	gameHandler->expGiven(attackerSideHero);
-	// Rebuild exported primary bonuses through the real game-state load path.
-	CMemorySerializer memory;
-	memory.oser & *gameState();
-	CGameState restoredState;
-	memory.iser.cb = &restoredState;
-	memory.iser.loadingGamestate = true;
-	memory.iser & restoredState;
-	const auto * restored = restoredState.getHero(attackerSideHero->id);
-	ASSERT_NE(restored, nullptr);
-	EXPECT_EQ(restored->level, 2);
-	for(int i = 0; i < 4; ++i)
-		EXPECT_EQ(restored->getBasePrimarySkillValue(PrimarySkill(i)),
-			before->base[i] + before->profile.growth[i] + (i >= 2 ? 2 : 0));
-	const auto next = gameHandler->randomizer->rollPrimarySkillsForLevelup(restored);
-	for(int i = 0; i < 4; ++i)
-		EXPECT_EQ(next[i], before->profile.growth[i] + (i >= 2 ? 2 : 0));
-	EXPECT_EQ(restored->getSpecialtyPresentation().name, "Sage of the Ages");
 }
 
 TEST_F(NewHorizonsGenieSageTest, NamedFriendlyCastDoesNotDrawAnOutcomeFromTheRandomWishPool)

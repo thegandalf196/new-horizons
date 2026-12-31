@@ -45,15 +45,15 @@ class ApprovedFactionHandoffsTest(unittest.TestCase):
     def test_rank_policies_capture_exact_approved_values(self):
         self.validator.validate(self.rules)
         self.assertEqual(self.rules['divineMandatePolicy'], {
-            'version': 4, 'potencyFaithBonusByRank': [0, 0, 50, 100],
-            'ferventInvocationAdditionalFaith': 100, 'chosen': True})
+            'version': 4, 'potencyFaithBonusByRank': [0, 0, 3, 5],
+            'ferventInvocationAdditionalFaith': 5, 'chosen': True})
         self.assertEqual(self.rules['metamagicPolicy'], {
             'version': 7, 'usesPerCombatByRank': [0, 1, 2, 3], 'followUpMustDiffer': True,
             'halonAdditionalUses': 1,
-            'arcaneWardSpellPowerMultiplier': 5, 'manaSiphonMana': 4,
-            'deepReservesAdditionalUses': 1, 'formulaReserveMana': 3,
+            'arcaneWardSpellPowerMultiplier': 100, 'manaSiphonMana': 2,
+            'deepReservesAdditionalUses': 1, 'formulaReserveMana': 2,
             'arcaneCycleRoundInterval': 3, 'afterglowAdditionalRounds': 1,
-            'crescendoSpellPowerPerSpentUse': 5, 'cleansingWeaveEffects': 1,
+            'crescendoSpellPowerPerSpentUse': 1, 'crescendoMaximumSpellPower': 3, 'cleansingWeaveEffects': 1,
             'grandWeavingAdditionalUses': 2, 'spellstormManaReductionPercent': 25,
             'spellstormDoubleCastThreshold': 3})
 

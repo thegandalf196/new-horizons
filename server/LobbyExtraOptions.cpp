@@ -20,6 +20,8 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		pack.extraOptionsInfo.validateNeutralArmySize();
 		pack.extraOptionsInfo.validateRecruitmentGrowth();
 		pack.extraOptionsInfo.validateLeadershipMode();
+		if(pack.extraOptionsInfo.tournament)
+			pack.extraOptionsInfo.tournament->validate();
 	}
 	catch(const std::exception &)
 	{
@@ -32,10 +34,14 @@ void ApplyOnServerNetPackVisitor::visitLobbySetExtraOptions(LobbySetExtraOptions
 		|| pack.extraOptionsInfo.requestedLeadershipMode() != current.requestedLeadershipMode()
 		|| pack.extraOptionsInfo.governors.value_or(true) != current.governors.value_or(true)
 		|| pack.extraOptionsInfo.requestedDaysMarch() != current.requestedDaysMarch()
-		|| pack.extraOptionsInfo.requestedCaravans() != current.requestedCaravans();
+		|| pack.extraOptionsInfo.requestedCaravans() != current.requestedCaravans()
+		|| pack.extraOptionsInfo.tournament != current.tournament;
+	const bool fogChanged = pack.extraOptionsInfo.requestedFogOfWar() != current.requestedFogOfWar();
 	const bool freshScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::NEW_GAME
 		&& (!srv.mi || !srv.mi->mapHeader || !srv.mi->mapHeader->battleOnly);
-	if(changed && !freshScenario)
+	// The campaign screen offers this one rule.
+	const bool campaignScenario = srv.getState() == EServerState::LOBBY && srv.si->mode == EStartMode::CAMPAIGN;
+	if((changed && !freshScenario) || (fogChanged && !freshScenario && !campaignScenario))
 	{
 		result = false;
 		return;

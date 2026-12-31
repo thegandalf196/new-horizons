@@ -75,6 +75,8 @@ public:
 	void sortBackpackArtifactsBySlot(const ObjectInstanceID hero) override;
 	void sortBackpackArtifactsByCost(const ObjectInstanceID hero) override;
 	void sortBackpackArtifactsByClass(const ObjectInstanceID hero) override;
+	void switchHeroOutfit(ObjectInstanceID hero) override;
+	void chooseLentPerk(ObjectInstanceID hero, const std::string & perkId) override;
 	void manageHeroCostume(ObjectInstanceID hero, size_t costumeIdx, bool saveCostume) override;
 	void eraseArtifactByClient(const ArtifactLocation & al) override;
 	bool buildBuilding(const CGTownInstance *town, BuildingID buildingID) override;
@@ -98,6 +100,7 @@ public:
 	void trade(const ObjectInstanceID marketId, EMarketMode mode, const std::vector<TradeItemSell> & id1, const std::vector<TradeItemBuy> & id2, const std::vector<ui32> & val1, const CGHeroInstance * hero = nullptr) override;
 	void setFormation(const CGHeroInstance * hero, EArmyFormation mode) override;
 	void setTactics(const CGHeroInstance * hero, bool enabled) override;
+	void setOpeningStance(const CGHeroInstance * hero, HeroCommand stance) override;
 	void setTownName(const CGTownInstance * town, std::string & name) override;
 	void recruitHero(const CGObjectInstance *townOrTavern, const CGHeroInstance *hero, const HeroTypeID & nextHero=HeroTypeID::NONE) override;
 	void save(const std::string &fname, bool notifySuccess) override;

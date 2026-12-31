@@ -48,7 +48,7 @@ protected:
 		startGame();
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:brissa")));
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		select(attackerSideHero, newHorizonsElementalAttunement::SKILL_ID, "elementalConduit", 1);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:natureMagic")), 1, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
@@ -74,7 +74,7 @@ protected:
 		gameHandler->sendAndApply(quiet);
 		beginCombat(); activate(victim);
 		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-			BattleAction::makeHeroCommand(BattleSide::DEFENDER, HeroCommand::BRACE)));
+			BattleAction::makeTargetedHeroCommand(BattleSide::DEFENDER, HeroCommand::FEINT, victim->unitId())));
 		ASSERT_EQ(defenderSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 60);
 		ASSERT_EQ(victim->elementalAttunementPassives().physicalReductionBasisPoints, 1500);
 		ASSERT_TRUE(newHorizonsCommand::unbrokenRanks(*battle(), victim));

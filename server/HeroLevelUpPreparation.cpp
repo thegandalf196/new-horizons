@@ -16,7 +16,7 @@ void drawOffer(CGameHandler & handler, const CGHeroInstance * hero, HeroLevelUp 
 		newHorizonsLevelUp::prepareChoices(handler, hero, offer);
 	});
 	offer.optionalRerollAvailable = newHorizonsHeroes::quickStudyRerollInterval(hero->getPerkState().getRules())
-		&& hero->hasActivePerk("new-horizons:learning", "new-horizons:learning.connoisseur")
+		&& newHorizonsLevelUp::mayExchangeOffer(*hero)
 		&& (!newHorizonsLevelUp::rerollCandidates(handler, *hero, offer, 0).empty()
 			|| !newHorizonsLevelUp::rerollCandidates(handler, *hero, offer, 1).empty());
 }
@@ -57,7 +57,7 @@ GainedHeroLevel newHorizonsLevelUp::gainAttributes(CGameHandler & handler, const
 	gained.level = static_cast<int32_t>(hero->level) + 1;
 	gained.primary = primarySkill;
 	gained.gains = gains;
-	gained.offerSeed = handler.randomizer->drawHeroOfferSeed(hero);
+	gained.offerSeed = handler.randomizer->heroLevelSeed(heroLevelDraws::Kind::SKILL_OFFER, hero, gained.level);
 	return gained;
 }
 

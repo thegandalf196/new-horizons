@@ -68,7 +68,7 @@ protected:
 		if(selectConservation && wisdomRank >= 2 && !plannedManaConservation)
 			attackerSideHero->applyPerkSelection({wisdomSkill, manaConservationPerk});
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
@@ -204,7 +204,7 @@ TEST_F(NewHorizonsManaConservationTest, MalformedHeroPaymentDoesNotMutateEitherS
 	EXPECT_EQ(battle()->getSide(BattleSide::DEFENDER).acceptedHeroManaSpent, 0);
 }
 
-TEST_F(NewHorizonsManaConservationTest, ResultRestoresAtMostTwentyNormalPointsAndPreservesBuffer)
+TEST_F(NewHorizonsManaConservationTest, ResultRestoresAtMostTenNormalPointsAndPreservesBuffer)
 {
 	prepare();
 	gameHandler->setManaPoints(attackerSideHero->id, 0);
@@ -213,7 +213,7 @@ TEST_F(NewHorizonsManaConservationTest, ResultRestoresAtMostTwentyNormalPointsAn
 	attackerSide.acceptedHeroManaSpent = 500;
 	finishWithAttackerVictory();
 
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 20);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), 10);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 13);
 }
 

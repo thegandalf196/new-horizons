@@ -56,8 +56,8 @@ TEST(AcademySpecialtyRules, ShippedTableCapturesEveryRow)
 	EXPECT_FALSE(rules.practiceMakesPerfect) << "Retired for Spell Sculptor";
 	EXPECT_EQ(rules.stormLord->chainLightningLevel, 10);
 	EXPECT_EQ(rules.inexhaustibleKnowledge->minimumMana, 1);
-	EXPECT_EQ(rules.sageOfTheAges->spellPowerPerLevel, 2);
-	EXPECT_EQ(rules.sageOfTheAges->knowledgePerLevel, 2);
+	EXPECT_EQ(rules.sageOfTheAges->levelStep, 6);
+	EXPECT_EQ(rules.sageOfTheAges->perStep, (std::array<int, 4>{0, 0, 1, 1}));
 }
 
 TEST(AcademySpecialtyRules, LevelScalingFollowsTheTable)
@@ -97,14 +97,14 @@ TEST(AcademySpecialtyRules, LevelScalingFollowsTheTable)
 	EXPECT_EQ(divisor(1), 1950);
 	EXPECT_EQ(divisor(20), 1000);
 	EXPECT_EQ(divisor(30), 1000);
-	// Aine: x(1.5 + 0.075 x level), x3 at level 20 and above.
+	// Aine: x(3 + 0.15 x level), x6 at level 20 and above.
 	const auto & wealth = *rules.wellspringOfWealth;
 	const auto multiplier = [&wealth](int level)
 	{ return std::min(wealth.maximumGoldPerManaPermille, wealth.goldPerManaPermille + wealth.goldPerManaPermillePerLevel * level); };
-	EXPECT_EQ(multiplier(1), 1575);
-	EXPECT_EQ(multiplier(10), 2250);
-	EXPECT_EQ(multiplier(20), 3000);
-	EXPECT_EQ(multiplier(25), 3000);
+	EXPECT_EQ(multiplier(1), 3150);
+	EXPECT_EQ(multiplier(10), 4500);
+	EXPECT_EQ(multiplier(20), 6000);
+	EXPECT_EQ(multiplier(25), 6000);
 }
 
 TEST(AcademySpecialtyRules, BetaOneCaptureKeepsEveryOldAcademySpecialty)
@@ -143,7 +143,7 @@ TEST(AcademySpecialtyRules, MalformedRowsAreRejected)
 	rejects("inexhaustibleKnowledge", "manaPermille", 0);
 	rejects("inexhaustibleKnowledge", "minimumMana", -1);
 	rejects("focusMagicSpecialty", "rangedPermillePerLevel", -1);
-	rejects("sageOfTheAges", "spellPowerPerLevel", 11);
+	rejects("sageOfTheAges", "levelStep", 0);
 	auto extra = academyShippedHeroes();
 	extra["revisedSpecialties"]["stormLord"]["unknown"].Integer() = 1;
 	EXPECT_THROW(academySpecialtyRules(extra), std::runtime_error);
@@ -275,14 +275,14 @@ TEST_F(AcademyStartingProfiles, RevisedSpecialtiesPresentTheirNameLevelValuesAnd
 		{"core:neela", "Hardened", "10% at hero level 1, +0.5% per further level, up to 20%"},
 		{"core:rissa", "Spoils of Alchemy", "every 1950 Gold"},
 		{"core:astral", "Spell Sculptor", "10% at hero level 1, +2% per further level, up to 50%"},
-		{"core:aine", "Wellspring of Wealth", "x 1.575"},
+		{"core:aine", "Wellspring of Wealth", "x 3.15"},
 		{"core:solmyr", "Storm Lord", "3% at hero level 1, +3% per further level, up to 60%"},
 		{"core:fafner", "Serpent’s Embrace", "2% at hero level 1, +2% per further level, up to 40%"},
 		{"core:josephine", "Gold Standard", "10% at hero level 1, +1% per further level, up to 30%"},
 		{"core:halon", "Nullifying Shot", "a 20% chance to dispel"},
 		{"core:theodorus", "Inexhaustible Knowledge", "4% at hero level 1, +0.2% per further level, up to 20%"},
 		{"core:cyra", "Arcane Aim", "2 more Ranged Attack (2 at hero level 1, +1 every 10 further levels, up to 4)"},
-		{"core:thane", "Sage of the Ages", "+2 Spell Power and +2 Knowledge"}};
+		{"core:thane", "Sage of the Ages", "+1 Spell Power and +1 Knowledge every 6 levels"}};
 	for(const auto & [key, name, scaling] : expected)
 	{
 		const auto presentation = resolveSpecialtyPresentation(academyHero(key), rules, magic, std::nullopt);

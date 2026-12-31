@@ -1,10 +1,12 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "../../test/StdInc.h"
 #include "AdventurePlanner.h"
+#include "DwellingGoal.h"
 #include "Reinforcements.h"
 #include "GuardForecast.h"
 #include "Marketplace.h"
 #include "RewardRows.h"
+#include "../HorizonsBattleAI/PlayLevels.h"
 #include "../../test/OriginalDataRequirement.h"
 #include "../../test/mock/TinyMapGameTest.h"
 #include "../../lib/GameLibrary.h"
@@ -100,6 +102,40 @@ TEST_F(HorizonsAdventurePlanner, aKeymastersTentIsAGoalOnlyUntilThePlayerHasVisi
 	EXPECT_TRUE(!again || again->objective.object != tent->id) << "The visited tent must not draw the hero back";
 }
 
+TEST_F(HorizonsAdventurePlanner, aSiegeWorkshopIsATrainerThatEachHeroVisitsOnce)
+{
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder map(EMapFormat::SOD);
+	map.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({10,10,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.hero({30,30,0},HeroTypeID(1),player).heroGarrison({{CreatureID::ARCHER,5}})
+		.plainObject({15,10,0},Obj::WAR_MACHINE_FACTORY);
+	startWithMap(std::move(map));
+	revealMap(player);
+	auto * hero = findHeroAt({10,10,0});
+	const auto * other = findHeroAt({30,30,0});
+	ASSERT_TRUE(hero && other);
+	hero->setMovementPoints(2000);
+	const auto * workshop = findObjectAt({15,10,0});
+	ASSERT_NE(workshop,nullptr);
+	const auto & settings = horizons::adventureSettings();
+	EXPECT_EQ(settings.rewardFor(*workshop,player,hero),settings.value(Obj::MERCENARY_CAMP));
+	auto cb = makeCallback(player);
+	const auto first = horizons::planAdventure(*cb,*hero,{});
+	ASSERT_TRUE(first);
+	EXPECT_EQ(first->objective.object,workshop->id);
+
+	ChangeObjectVisitors visit;
+	visit.mode = ChangeObjectVisitors::VISITOR_ADD_HERO;
+	visit.hero = hero->id;
+	visit.object = workshop->id;
+	apply(visit);
+	EXPECT_EQ(settings.rewardFor(*workshop,player,hero),0);
+	EXPECT_GT(settings.rewardFor(*workshop,player,other),0) << "another hero of the player may still train there";
+	const auto again = horizons::planAdventure(*cb,*hero,{});
+	EXPECT_TRUE(!again || again->objective.object != workshop->id);
+}
+
 TEST_F(HorizonsAdventurePlanner, consumedDirectedEdgeCannotSpendMovementAgain)
 {
 	const PlayerColor player(0);
@@ -137,8 +173,8 @@ TEST_F(HorizonsAdventurePlanner, shootersForecastLowerAttritionAgainstSlowMeleeT
 	const auto * melee = expectAt<CGCreature>({10,10,0});
 	const auto * shooters = expectAt<CGCreature>({18,10,0});
 	ASSERT_TRUE(hero && melee && shooters);
-	const auto slow = horizons::forecastGuard(*hero,*hero,*melee);
-	const auto ranged = horizons::forecastGuard(*hero,*hero,*shooters);
+	const auto slow = horizons::forecastGuard(*hero,*melee);
+	const auto ranged = horizons::forecastGuard(*hero,*shooters);
 	EXPECT_LT(slow.lossFactor,ranged.lossFactor);
 }
 
@@ -250,6 +286,32 @@ TEST_F(HorizonsCappedPlanner, poolingGivesTheCarrierOnlyWhatItsStackLimitsAdmit)
 	ASSERT_TRUE(pooled);
 	const double archer = CreatureID(CreatureID::ARCHER).toCreature()->getAIValue();
 	EXPECT_DOUBLE_EQ(pooled->value,static_cast<double>(limit - 2) * archer) << "Up to the Archers' limit and not one more";
+	EXPECT_TRUE(horizons::hasRoomForPaidJoiners(*carrier,CreatureID::ARCHER,limit - 2));
+	EXPECT_FALSE(horizons::hasRoomForPaidJoiners(*carrier,CreatureID::ARCHER,limit - 1)) << "They come whole or not at all";
+	EXPECT_FALSE(horizons::hasRoomForPaidJoiners(*carrier,CreatureID::SKELETON,1)) << "All slots are taken";
+}
+
+TEST_F(HorizonsCappedPlanner, creaturesOverTheLimitAreNoStrength)
+{
+	namespace hard = newHorizonsHeroes::hardLeadership;
+	const PlayerColor player(0);
+	TinyH3M::TinyH3MBuilder scenario(EMapFormat::SOD);
+	scenario.size(36,false).playerActive(player).playerActive(PlayerColor(1))
+		.hero({8,8,0},HeroTypeID(0),player).heroGarrison({{CreatureID::ARCHER,1}})
+		.monster({14,8,0},CreatureID::SKELETON,100);
+	startWithMap(std::move(scenario));
+	auto * hero = findHeroAt({8,8,0});
+	ASSERT_TRUE(hero);
+	const auto limit = static_cast<int>(hard::maximum(*hero,CreatureID::ARCHER,hard::slotsOf(*hero)));
+	const auto * guard = dynamic_cast<const CGCreature *>(gameState()->getMap().getObjects<CGCreature>().front());
+	ASSERT_TRUE(guard);
+	hero->setStackCount(SlotID(0),limit);
+	const double strength = horizons::fieldStrength(*hero);
+	const double losses = horizons::forecastGuard(*hero,*guard).lossFactor;
+	hero->setStackCount(SlotID(0),limit + 200);
+	ASSERT_EQ(static_cast<int>(hard::maximum(*hero,CreatureID::ARCHER,hard::slotsOf(*hero))),limit);
+	EXPECT_DOUBLE_EQ(horizons::fieldStrength(*hero),strength);
+	EXPECT_DOUBLE_EQ(horizons::forecastGuard(*hero,*guard).lossFactor,losses);
 }
 
 TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
@@ -263,13 +325,13 @@ TEST(HorizonsTownEconomy, hallUpgradesAndTheirRequirementsAreBuiltFirst)
 
 TEST(HorizonsTownEconomy, recruitmentLeavesTheGoldOfANearHallUpgrade)
 {
-	const auto days = static_cast<int>(horizons::adventureSettings().goals.hallDays);
+	const auto days = static_cast<int>(horizons::playLevel(EComputerPlay::KING).hallDays);
 	ASSERT_GE(days,1);
-	EXPECT_EQ(horizons::treasuryReserve(5000,5000,4000,1000),5000) << "One day short: keep the price";
-	EXPECT_EQ(horizons::treasuryReserve(5000,5000,9000,1000),5000) << "Affordable but not yet built today";
-	EXPECT_EQ(horizons::treasuryReserve(5000,2000 + 1000 * (days + 1),2000,1000),0)
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,4000,1000,days),5000) << "One day short: keep the price";
+	EXPECT_EQ(horizons::treasuryReserve(5000,5000,9000,1000,days),5000) << "Affordable but not yet built today";
+	EXPECT_EQ(horizons::treasuryReserve(5000,2000 + 1000 * (days + 1),2000,1000,days),0)
 		<< "The hall and what it still requires are further away than that: dwellings and the army come first";
-	EXPECT_EQ(horizons::treasuryReserve(0,0,2000,1000),0);
+	EXPECT_EQ(horizons::treasuryReserve(0,0,2000,1000,days),0);
 }
 
 TEST(HorizonsTownEconomy, aHireIsWorthItsTroopsItsWalkingAndAnEmptyOffice)
@@ -283,13 +345,13 @@ TEST(HorizonsTownEconomy, aHireIsWorthItsTroopsItsWalkingAndAnEmptyOffice)
 
 TEST(HorizonsTownEconomy, theWantedNumberOfHeroesGrowsWithTheDaysAndTheTowns)
 {
-	horizons::HeroSettings settings;
-	settings.targets = {{1,2},{7,4}};
-	settings.perTown = 1;
-	EXPECT_EQ(settings.target(1,1),2);
-	EXPECT_EQ(settings.target(6,1),2);
-	EXPECT_EQ(settings.target(7,1),4);
-	EXPECT_EQ(settings.target(30,3),6);
+	horizons::PlayLevel level = horizons::playLevel(EComputerPlay::KING);
+	level.heroTargets = {{1,2},{7,4}};
+	level.heroesPerTown = 1;
+	EXPECT_EQ(level.heroTarget(1,1),2);
+	EXPECT_EQ(level.heroTarget(6,1),2);
+	EXPECT_EQ(level.heroTarget(7,1),4);
+	EXPECT_EQ(level.heroTarget(30,3),6);
 }
 
 TEST_F(HorizonsCappedPlanner, theHeroWhoMayCommandMoreReceivesTheArmy)
@@ -400,6 +462,33 @@ TEST_F(HorizonsMarketplace, stockAnotherPlannedStructureNeedsIsNeverSold)
 	EXPECT_EQ(sold(plan,GameResID::ORE), 10) << "only the ore beyond both structures";
 	EXPECT_EQ(sold(plan,GameResID::GEMS), 35);
 	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the reserved gold stays";
+}
+
+TEST_F(HorizonsMarketplace, aPartIsTradedOnlyForWhatIsSavedFor)
+{
+	// Thirty spare ore buy three of the eight wood.
+	const auto treasury = stock(2,40,0,5000);
+	const auto cost = stock(10,10,0,5000);
+	EXPECT_TRUE(horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket).empty());
+	const auto plan = horizons::planExchanges(treasury, cost, {}, marketGoods, singleMarket, true);
+	EXPECT_EQ(bought(plan,GameResID::WOOD), 3);
+	EXPECT_EQ(sold(plan,GameResID::ORE), 30);
+	EXPECT_EQ(sold(plan,GameResID::GOLD), 0) << "the gold is part of the price";
+}
+
+TEST_F(HorizonsMarketplace, savingLeavesWhatIncomeBringsInTime)
+{
+	const auto income = stock(1,0,0,1000);
+	const auto bill = [&](int) { return stock(5,10,0,6000); };
+	const auto never = [](const ResourceSet &, const ResourceSet &) { return false; };
+	EXPECT_EQ(horizons::firstPayableDay(stock(2,10,0,2000), income, 1, 10, bill, never), 4) << "4000 gold are missing";
+	EXPECT_EQ(horizons::firstPayableDay(stock(2,10,0,9000), income, 0, 10, bill, never), 3) << "three wood are missing";
+	EXPECT_FALSE(horizons::firstPayableDay(stock(2,10,0,2000), income, 1, 3, bill, never));
+	EXPECT_FALSE(horizons::firstPayableDay(stock(2,9,0,2000), income, 1, 10, bill, never)) << "nothing brings ore";
+	const auto held = horizons::heldBack(stock(5,10,0,6000), income, 4);
+	EXPECT_EQ(held[GameResID::WOOD], 1);
+	EXPECT_EQ(held[GameResID::ORE], 10);
+	EXPECT_EQ(held[GameResID::GOLD], 2000);
 }
 
 TEST_F(HorizonsMarketplace, spareStockIsSoldForMissingGold)

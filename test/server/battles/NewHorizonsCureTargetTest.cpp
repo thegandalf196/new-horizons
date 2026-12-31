@@ -51,7 +51,7 @@ protected:
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID::CURE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		startBattle();
 		BattleUnitsChanged remove;
@@ -153,7 +153,7 @@ TEST_F(NewHorizonsCureTargetTest, FrozenRejectsNonLivingWaterWithoutSpendingOrRe
 	action.target.clear();
 	action.aimToUnit(target);
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), attackerSideHero->getOwner(), action));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 4);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 6);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), casts + 1);
 	EXPECT_FALSE(newHorizonsFrozen::isFrozen(*target));
 	EXPECT_TRUE(newHorizonsFrozen::isFrozen(*water));

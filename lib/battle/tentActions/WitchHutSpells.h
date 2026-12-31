@@ -22,6 +22,6 @@ DLL_LINKAGE std::vector<SpellID> witchHutBuffs(const CBattleInfoCallback & battl
 	const battle::Unit & healer, const battle::Unit & patient, int spellPower);
 /// Regeneration and Hydra's Vitality are otherwise hero-only spells: a hero's cast,
 /// or the Mire Coven Lodge casting them as a passive Tent ability.
-DLL_LINKAGE bool heroOrWitchHutCast(const CBattleInfoCallback & battle, spells::Mode mode,
+DLL_LINKAGE bool heroItemOrWitchHutCast(const CBattleInfoCallback & battle, spells::Mode mode,
 	const spells::Caster * caster, const CGHeroInstance * castingHero);
 }

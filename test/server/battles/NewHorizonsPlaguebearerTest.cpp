@@ -99,8 +99,8 @@ protected:
 				}
 		}
 		ASSERT_TRUE(hero->hasActivePerk(newHorizonsPlague::SKILL, prerequisite));
-		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		hero->addSpellToSpellbook(spell);
 		hero->addSpellToSpellbook(SpellID::DISPEL);

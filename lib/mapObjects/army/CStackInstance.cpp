@@ -14,6 +14,7 @@
 #include "../CGHeroInstance.h"
 #include "../NewHorizonsGlyphsOfFear.h"
 #include "../CGTownInstance.h"
+#include "../../battle/CreatureAbilityChance.h"
 #include "../../battle/NewHorizonsDiscipline.h"
 #include "../../pathfinder/NewHorizonsMarchLeft.h"
 
@@ -39,7 +40,7 @@ CStackInstance::CStackInstance(IGameInfoCallback * cb, BonusNodeType nodeType, b
 	, GameCallbackHolder(cb)
 	, nativeTerrain(this, Selector::type()(BonusType::TERRAIN_NATIVE))
 	, initiative(this, Selector::type()(BonusType::STACKS_INITIATIVE_BASE))
-	, initiativePresence(this, Selector::type()(BonusType::STACKS_INITIATIVE_BASE))
+	, initiativeFlat(this, Selector::type()(BonusType::STACKS_INITIATIVE_FLAT))
 	, totalExperience(0)
 {
 }
@@ -184,7 +185,7 @@ void CStackInstance::setCount(TQuantity newCount)
 std::string CStackInstance::bonusToString(const std::shared_ptr<Bonus> & bonus) const
 {
 	if(!bonus->description.empty())
-		return bonus->description.toString(LIBRARY->staticTexts());
+		return creatureAbilityChance::fillDescription(bonus->description.toString(LIBRARY->staticTexts()), *bonus, *this);
 	else
 		return LIBRARY->getBth()->bonusToString(bonus, this);
 }
@@ -315,7 +316,7 @@ PlayerColor CStackInstance::getOwner() const
 int32_t CStackInstance::getInitiative(int turn) const
 {
 	if(turn == 0)
-		return initiativePresence.hasBonus() ? initiative.getValue() : ACreature::getInitiative();
+		return initiative.getValue() + initiativeFlat.getValue();
 
 	return ACreature::getInitiative(turn);
 }

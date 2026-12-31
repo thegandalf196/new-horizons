@@ -30,9 +30,6 @@ public:
 	EActionType actionType; //use ActionType enum for values
 
 	SpellID spell;
-	/// Selected Sorcery Magic Arrow charge level, not an additional Mana amount.
-	/// Zero selects the ordinary cast; the saved rules determine each level's full price.
-	si32 spellOvercharge = 0;
 	/// Requests the target-aware Selective Dispel mode. The server validates
 	/// the spell, hero and saved perk before accepting this optional mode.
 	bool spellSelectiveDispel = false;
@@ -64,6 +61,9 @@ public:
 	/// Marks a Skirmisher move-and-shoot command, distinct from ordinary melee
 	/// WALK_AND_ATTACK so the server can validate the selected firing hex.
 	bool archerySkirmisherAttack = false;
+	/// Asks for an enchanted attack or shot, paid with the hero's Mana (EnchantedAttack.h); the server
+	/// validates class, Mana and kind of action.
+	bool enchantedAttack = false;
 	/// Consecrated Arms 4: chosen prayer ordinals (one, or two with Antiphonal
 	/// Prayer) and their single recipient among the Order's recipients.
 	static constexpr uint32_t NO_PRAYER_RECIPIENT = std::numeric_limits<uint32_t>::max();
@@ -76,7 +76,6 @@ public:
 	static BattleAction makeNoAction(const battle::Unit * stack);
 	static BattleAction makeHeroCommand(BattleSide side, HeroCommand command);
 	static BattleAction makeTargetedHeroCommand(BattleSide side, HeroCommand command, uint32_t targetUnitId);
-	static BattleAction makePairedHeroCommand(BattleSide side, HeroCommand command, uint32_t firstUnitId, uint32_t secondUnitId);
 
 	static BattleAction makeHeal(const battle::Unit * healer, const battle::Unit * healed);
 	static BattleAction makeDefend(const battle::Unit * stack);
@@ -134,7 +133,6 @@ public:
 		h & spell;
 		h & target;
 		h & perfectMoment;
-		h & spellOvercharge;
 		h & spellSelectiveDispel;
 		h & spellCureAffliction;
 		h & spellMassSlow;
@@ -142,6 +140,7 @@ public:
 		h & command;
 		h & gatingCreature;
 		h & archerySkirmisherAttack;
+		h & enchantedAttack;
 		h & spellShadowGiftSacrificePercent;
 		h & spellPurifyChoices;
 		h & spellCurePhysicalAffliction;

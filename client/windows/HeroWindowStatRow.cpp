@@ -213,15 +213,11 @@ void CHeroWindow::refreshPrimarySkills()
 	const bool hasGrowthView = curHero->getPrimaryGrowthView().has_value();
 	for(size_t g=0; g<primSkillAreas.size(); ++g)
 	{
-		const auto readout = heroReadouts::primary(*curHero, static_cast<int>(g), newHorizonsLayout);
+		const auto readout = heroReadouts::primary(*curHero, static_cast<int>(g));
 		primSkillAreas[g]->component.value = curHero->getPrimSkillLevel(static_cast<PrimarySkill>(g));
 		primSkillValues[g]->setText(readout.value);
 		if(hasGrowthView)
-		{
 			primSkillAreas[g]->text = readout.help;
-			if(newHorizonsLayout)
-				growthValues[g]->setText(readout.growth);
-		}
 	}
 }
 

@@ -39,10 +39,10 @@ bool hasNewHorizonsView(const CGHeroInstance & hero);
 /// False in a No Leadership match: readouts omit Leadership entirely.
 bool showsLeadership(const CGHeroInstance * hero);
 
-/// A primary skill column: value, the saved per-level growth ("+N", only when
-/// `withGrowth`) and the right-click text. Without a growth view the text is the
-/// original description of the skill.
-Cell primary(const CGHeroInstance & hero, int skill, bool withGrowth);
+/// A primary skill column: value and the right-click text. Without a growth view the
+/// text is the original description of the skill. The chances of the next level belong
+/// to HeroClassOddsWindow.
+Cell primary(const CGHeroInstance & hero, int skill);
 Experience experience(const CGHeroInstance & hero);
 /// Leadership including the Authority rank, with its next-level growth; "--" when the hero has none.
 Cell leadership(const CGHeroInstance & hero);

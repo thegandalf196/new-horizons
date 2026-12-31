@@ -20,6 +20,7 @@
 #include "../bonuses/BonusParameters.h"
 #include "../serializer/JsonDeserializer.h"
 #include "../serializer/JsonSerializer.h"
+#include "../entities/hero/ItemLimits.h"
 
 #include <vcmi/Faction.h>
 #include <vcmi/FactionService.h>
@@ -114,7 +115,7 @@ int32_t Unit::getElementalSpellDamageBonus(SpellDamageElement element) const
 	if(element == SpellDamageElement::NONE)
 		return 0;
 	const BonusSubtypeID subtype(BonusCustomSubtype(static_cast<int32_t>(element)));
-	return valOfBonuses(BonusType::ELEMENTAL_SPELL_DAMAGE, subtype);
+	return newHorizonsItemLimits::elementDamage(*this, subtype);
 }
 
 const BattleHexArray & Unit::getSurroundingHexes(const BattleHex & assumedPosition) const

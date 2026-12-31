@@ -110,7 +110,6 @@ JsonNode actionData(const StartAction & packet)
 	value["actionType"].Integer() = static_cast<int>(packet.ba.actionType);
 	value["command"].Integer() = static_cast<int>(packet.ba.command);
 	value["actionText"].String() = packet.ba.toString();
-	value["spellOvercharge"].Integer() = packet.ba.spellOvercharge;
 	spell(value, packet.ba.spell);
 	if(packet.ba.target.size() > 4096)
 		throw std::runtime_error("Action target list exceeds export limit");
@@ -124,12 +123,10 @@ JsonNode actionData(const StartAction & packet)
 	if(packet.orderState)
 	{
 		auto & order = value["orderState"];
-		order["fieldScope"].String() = "issuance identity and targets; full snapshot remains in source packet";
+		order["fieldScope"].String() = "issuance identity and target; full snapshot remains in source packet";
 		order["command"].Integer() = static_cast<int>(packet.orderState->command);
 		order["issuedRound"].Integer() = packet.orderState->issuedRound;
 		order["primaryTargetUnitID"].Integer() = packet.orderState->primaryTargetUnitId;
-		order["secondaryTargetUnitID"].Integer() = packet.orderState->secondaryTargetUnitId;
-		order["hasRevision"].Bool() = packet.orderState->revision.has_value();
 	}
 	return value;
 }

@@ -7,7 +7,7 @@ TEST_F(NewHorizonsLifeDrainTest, CanonicalDamageAndHealingUseActualInflictedHeal
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	spells::BattleCast spellCast(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
 	EXPECT_FALSE(attackerSideHero->hasActivePerk(shadowMagicSkillId, bloodDrinkerPerkId));
-	EXPECT_EQ(lifeDrainSpell().toSpell()->battleMechanics(&spellCast)->getEffectValue(), 205);
+	EXPECT_EQ(lifeDrainSpell().toSpell()->battleMechanics(&spellCast)->getEffectValue(), 200);
 	ASSERT_GT(friendly->getMaxHealth(), 150);
 	injure(friendly, 150);
 	const auto enemyBefore = enemy->getAvailableHealth();
@@ -29,13 +29,13 @@ TEST_F(NewHorizonsLifeDrainTest, CanonicalDamageAndHealingUseActualInflictedHeal
 	EXPECT_EQ(mechanics->getAffectedStacks(targetPair).size(), 2);
 
 	ASSERT_TRUE(cast(enemy, friendly));
-	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 205);
-	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 123);
+	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 200);
+	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 120);
 	EXPECT_EQ(friendly->getCount(), countBefore);
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 5);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 9);
 	EXPECT_TRUE(std::ranges::any_of(server.battleLogLines, [](const std::string & line)
 	{
-		return line.find("Life Drain restores 123") != std::string::npos;
+		return line.find("Life Drain restores 120") != std::string::npos;
 	})) << ::testing::PrintToString(server.battleLogLines);
 }
 
@@ -44,13 +44,13 @@ TEST_F(NewHorizonsLifeDrainTest, BasicShadowMagicUnselectedBloodDrinkerKeepsSixt
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:angel", 1000, MasteryLevel::BASIC));
 	EXPECT_FALSE(attackerSideHero->hasActivePerk(shadowMagicSkillId, bloodDrinkerPerkId));
 	spells::BattleCast spellCast(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
-	EXPECT_EQ(lifeDrainSpell().toSpell()->battleMechanics(&spellCast)->getEffectValue(), 232);
+	EXPECT_EQ(lifeDrainSpell().toSpell()->battleMechanics(&spellCast)->getEffectValue(), 226);
 	const auto manaBeforePreview = attackerSideHero->getManaAvailable();
 	const auto row = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *lifeDrainSpell().toSpell(), battle());
 	ASSERT_TRUE(row.primary);
 	ASSERT_TRUE(row.secondary);
 	EXPECT_EQ(row.labelKey, "new-horizons.spellbook.effect.lifeDrain");
-	EXPECT_EQ(row.primary->value, 232);
+	EXPECT_EQ(row.primary->value, 226);
 	EXPECT_EQ(row.secondary->value, 60);
 	EXPECT_EQ(row.secondary->scale, 1);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforePreview);
@@ -59,7 +59,7 @@ TEST_F(NewHorizonsLifeDrainTest, BasicShadowMagicUnselectedBloodDrinkerKeepsSixt
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
 	const auto actualDamage = enemyBefore - enemy->getAvailableHealth();
-	EXPECT_EQ(actualDamage, 232);
+	EXPECT_EQ(actualDamage, 226);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 60 / 100);
 }
 
@@ -68,14 +68,14 @@ TEST_F(NewHorizonsLifeDrainTest, AcceptedBasicBloodDrinkerRaisesHealingToSeventy
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:angel", 1000, MasteryLevel::BASIC, true));
 	ASSERT_TRUE(attackerSideHero->hasActivePerk(shadowMagicSkillId, bloodDrinkerPerkId));
 	spells::BattleCast spellCast(battle(), attackerSideHero, spells::Mode::HERO, lifeDrainSpell().toSpell());
-	EXPECT_EQ(lifeDrainSpell().toSpell()->battleMechanics(&spellCast)->getEffectValue(), 232)
+	EXPECT_EQ(lifeDrainSpell().toSpell()->battleMechanics(&spellCast)->getEffectValue(), 226)
 		<< "Basic Shadow Magic's 115% coefficient is shared with the unselected comparison";
 	const auto manaBeforePreview = attackerSideHero->getManaAvailable();
 	const auto row = newHorizonsMagic::spellEffectPreview(*attackerSideHero, *lifeDrainSpell().toSpell(), battle());
 	ASSERT_TRUE(row.primary);
 	ASSERT_TRUE(row.secondary);
 	EXPECT_EQ(row.labelKey, "new-horizons.spellbook.effect.lifeDrain");
-	EXPECT_EQ(row.primary->value, 232);
+	EXPECT_EQ(row.primary->value, 226);
 	EXPECT_EQ(row.secondary->value, 75);
 	EXPECT_EQ(row.secondary->scale, 1);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBeforePreview);
@@ -84,7 +84,7 @@ TEST_F(NewHorizonsLifeDrainTest, AcceptedBasicBloodDrinkerRaisesHealingToSeventy
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
 	const auto actualDamage = enemyBefore - enemy->getAvailableHealth();
-	EXPECT_EQ(actualDamage, 232);
+	EXPECT_EQ(actualDamage, 226);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 75 / 100);
 }
 
@@ -111,7 +111,7 @@ TEST_F(NewHorizonsLifeDrainTest, AFullHealthAllyIsStillALegalRecipient)
 	const auto enemyBefore = enemy->getAvailableHealth();
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
-	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 205);
+	EXPECT_EQ(enemyBefore - enemy->getAvailableHealth(), 200);
 	EXPECT_EQ(friendly->getAvailableHealth(), allyBefore);
 }
 
@@ -124,7 +124,7 @@ TEST_F(NewHorizonsLifeDrainTest, HealingPoolRepairsWoundsThenRestoresOriginalCas
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
 	EXPECT_EQ(friendly->getCount(), 2);
-	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 123);
+	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 120);
 }
 
 TEST_F(NewHorizonsLifeDrainTest, OverkillCannotBeConvertedIntoExtraHealing)
@@ -135,7 +135,7 @@ TEST_F(NewHorizonsLifeDrainTest, OverkillCannotBeConvertedIntoExtraHealing)
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
 	const auto actualDamage = enemyBefore - enemy->getAvailableHealth();
-	EXPECT_LT(actualDamage, 205);
+	EXPECT_LT(actualDamage, 200);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 60 / 100);
 }
 
@@ -150,27 +150,16 @@ TEST_F(NewHorizonsLifeDrainTest, DamageReductionAlsoReducesDependentHealing)
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
 	const auto actualDamage = enemyBefore - enemy->getAvailableHealth();
-	EXPECT_LT(actualDamage, 205);
+	EXPECT_LT(actualDamage, 200);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 60 / 100);
 }
 
 TEST_F(NewHorizonsLifeDrainTest, UndeadFriendlyStacksCanReceiveHealing)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare(100, "core:skeleton"));
-	// Native grass gives both enemy Pikemen Initiative5; the Skeleton has4.
-	// Let their ordinary activations finish before the attacker's Hero Action.
-	const auto roundBefore = battle()->getRound();
-	std::set<uint32_t> defended;
-	for(int step = 0; step < 2; ++step)
-	{
-		const auto * defender = battle()->battleActiveUnit();
-		ASSERT_TRUE(defender == enemy || defender == otherEnemy);
-		ASSERT_TRUE(defended.insert(defender->unitId()).second);
-		ASSERT_EQ(battle()->battleGetActionController(defender), PlayerColor(1));
-		ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1),
-			BattleAction::makeDefend(defender)));
-	}
-	ASSERT_EQ(battle()->getRound(), roundBefore);
+	// Native grass gives the enemy Pikemen Speed and no Initiative. All three stacks have
+	// the same Initiative, so the attacker acts first.
+	ASSERT_EQ(friendly->getInitiative(), enemy->getInitiative());
 	ASSERT_EQ(battle()->battleActiveUnit(), friendly);
 	injure(friendly, 1);
 	const auto countBefore = friendly->getCount();
@@ -218,7 +207,7 @@ TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerUsesOnlyActualDamageAfterOverkill)
 	ASSERT_TRUE(cast(enemy, friendly));
 	const auto actualDamage = enemyBefore - enemy->getAvailableHealth();
 	EXPECT_GT(actualDamage, 0);
-	EXPECT_LT(actualDamage, 232);
+	EXPECT_LT(actualDamage, 226);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 75 / 100);
 }
 
@@ -234,7 +223,7 @@ TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerUsesDamageAfterMagicalReduction)
 	ASSERT_TRUE(cast(enemy, friendly));
 	const auto actualDamage = enemyBefore - enemy->getAvailableHealth();
 	EXPECT_GT(actualDamage, 0);
-	EXPECT_LT(actualDamage, 232);
+	EXPECT_LT(actualDamage, 226);
 	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, actualDamage * 75 / 100);
 }
 
@@ -247,7 +236,7 @@ TEST_F(NewHorizonsLifeDrainTest, BloodDrinkerPoolPermanentlyRestoresOriginalCasu
 	const auto allyBefore = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
 	EXPECT_EQ(friendly->getCount(), 2);
-	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 174);
+	EXPECT_EQ(friendly->getAvailableHealth() - allyBefore, 169);
 }
 
 TEST_F(NewHorizonsLifeDrainTest, NonLivingFriendlyStacksCanReceiveHealing)
@@ -295,12 +284,12 @@ TEST_F(NewHorizonsLifeDrainTest, MirrorScalesWithoutAnEligibleEnemyLetTheDrainLa
 	const auto casts = server.castsOf(lifeDrainSpell()).size();
 	ASSERT_TRUE(cast(enemy, friendly));
 	EXPECT_NE(mirrorRecipientSnapshot(*battle()), before);
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 5);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 9);
 	const auto completed = server.castsOf(lifeDrainSpell());
 	ASSERT_EQ(completed.size(), casts + 1);
 	EXPECT_TRUE(completed.back().announcement.reflectedCres.empty());
 	EXPECT_FALSE(completed.back().announcement.affectedCres.empty());
-	EXPECT_EQ(completed.back().announcement.paidHeroManaCost, 5);
+	EXPECT_EQ(completed.back().announcement.paidHeroManaCost, 9);
 	EXPECT_TRUE(newHorizonsMirrorScales::ready(*enemy));
 }
 
@@ -357,7 +346,7 @@ TEST_F(NewHorizonsLifeDrainTest, HealthyTopCreatureWithCasualtyReceivesPermanent
 	ASSERT_EQ(friendly->getSurvivingMissingHealth(), 0);
 	const auto before = friendly->getAvailableHealth();
 	ASSERT_TRUE(cast(enemy, friendly));
-	EXPECT_EQ(friendly->getAvailableHealth() - before, 123);
+	EXPECT_EQ(friendly->getAvailableHealth() - before, 120);
 	EXPECT_EQ(friendly->getCount(), 2);
 	EXPECT_EQ(friendly->getKilled(), 0);
 }

@@ -35,7 +35,8 @@ std::shared_ptr<Context> context()
 void validateWorld(const CGameState & game, const CBattleInfoCallback & battle)
 {
 	const auto * start = game.getInitialStartInfo();
-	require(start && start->mode == EStartMode::NEW_GAME && start->difficulty == 1
+	require(start && start->mode == EStartMode::NEW_GAME && start->startingResources == EStartingResources::AMPLE
+		&& start->computerStartingResources == EStartingResources::MEAGRE
 		&& ResourcePath(start->mapname, EResType::MAP) == ResourcePath(
 			"Maps/ordinary48-normal-garrison-ice200-three-human-neutral-owner.vmap", EResType::MAP),
 		"Fixture requires fixed ordinary Normal new game");
@@ -60,7 +61,7 @@ void validateWorld(const CGameState & game, const CBattleInfoCallback & battle)
 		&& hero->getSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"))) > 0
 		&& newHorizonsMagic::hasSchoolProficiency(hero, cure)
 		&& newHorizonsMagic::spellAllowedByBattleRoster(battle, cure)
-		&& battle.battleGetSpellCost(cure.toSpell(), hero) == 4 && hero->getManaAvailable() >= 4
+		&& battle.battleGetSpellCost(cure.toSpell(), hero) == 2 && hero->getManaAvailable() >= 2
 		&& battle.battleGetSpellActionAllowance(BattleSide::ATTACKER, cure).has_value()
 		&& battle.battleCanCastSpell(hero, spells::Mode::HERO) == ESpellCastProblem::OK
 		&& battle.getBattle()->getCastSpells(BattleSide::ATTACKER) == 0

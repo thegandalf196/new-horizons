@@ -72,26 +72,13 @@ inline bool belowNoQuarterThreshold(int64_t currentHealth, int64_t maximumHealth
 	return currentHealth < quarter || (currentHealth == quarter && maximumHealth % 4 != 0);
 }
 
-inline Bonus vengeanceRetaliationBonus()
+/// The stack under Stand Ready may retaliate once more in each round of the Order.
+inline Bonus vengeanceRetaliationBonus(int32_t rounds)
 {
 	Bonus bonus(BonusDuration::N_TURNS, BonusType::ADDITIONAL_RETALIATION,
 		BonusSource::HERO_COMMAND, 1,
-		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::RIPOSTE))));
-	bonus.turnsRemain = 1;
+		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::STAND_READY))));
+	bonus.turnsRemain = rounds;
 	return bonus;
-}
-
-inline bool hasVengeanceRetaliationBonus(const IBonusBearer * unit)
-{
-	if(!unit)
-		return false;
-	const auto matching = unit->getAllBonuses(CSelector([](const Bonus * bonus)
-	{
-		return bonus && bonus->duration == BonusDuration::N_TURNS && bonus->turnsRemain > 0
-			&& bonus->source == BonusSource::HERO_COMMAND
-			&& bonus->sid == BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::RIPOSTE)))
-			&& bonus->type == BonusType::ADDITIONAL_RETALIATION && bonus->val == 1;
-	}));
-	return matching && !matching->empty();
 }
 }

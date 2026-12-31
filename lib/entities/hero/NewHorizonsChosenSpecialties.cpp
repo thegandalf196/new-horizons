@@ -13,15 +13,14 @@
 #include "../../spells/NewHorizonsMagic.h"
 #include "../../spells/NewHorizonsSpellAvailability.h"
 #include "../../spells/CSpell.h"
+#include "../../spells/SpellCostDiscount.h"
 
 namespace newHorizonsHeroes
 {
 int chosenSpecialtyAdjustedCost(int cost, int discountPercent)
 {
 	detail::require(cost >= 0 && discountPercent >= 0 && discountPercent <= 100, "Chosen specialty cost");
-	if(discountPercent == 0)
-		return cost;
-	return static_cast<int>(std::max<int64_t>(1, (static_cast<int64_t>(cost) * (100 - discountPercent) + 99) / 100));
+	return spellCostDiscount::apply(cost, 100 - discountPercent);
 }
 
 bool resolveChosenSpecialtyPresentation(const CHero & hero, const JsonNode & development,

@@ -54,7 +54,7 @@ protected:
 			attackerSideHero->applyPerkSelection({SPELLCRAFT, std::string(newHorizonsSpellcraft::EXTEND_SPELL)});
 		ASSERT_EQ(attackerSideHero->hasActivePerk(SPELLCRAFT, std::string(newHorizonsSpellcraft::CONCENTRATION)), concentration);
 		ASSERT_EQ(attackerSideHero->hasActivePerk(SPELLCRAFT, std::string(newHorizonsSpellcraft::EXTEND_SPELL)), extend);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->removeAllSpells();
 		for(const auto * key : {"core:magicArrow", "core:haste", "core:fireball", "new-horizons:forceLance", "new-horizons:phantomArmy"})
@@ -93,6 +93,7 @@ protected:
 
 TEST_F(NewHorizonsSpellcraftTargetDurationTest, ConcentrationScalesOnlyThePowerComponentAndPaidDamageMatches)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare(true, false));
 	const auto id = spell("core:magicArrow");
 	spells::BattleCast unclassified(battle(), attackerSideHero, spells::Mode::HERO, id.toSpell());

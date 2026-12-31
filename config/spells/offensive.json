@@ -96,7 +96,7 @@
 		"targetType": "CREATURE",
 
 		"animation":{
-			"affect":["C05SPE0"]
+			"affect":["NH_implosionBlast"]
 		},
 		"sounds": {
 			"cast": "DECAY"

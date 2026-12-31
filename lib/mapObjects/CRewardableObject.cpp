@@ -58,6 +58,12 @@ void CRewardableObject::onHeroVisit(IGameEventCallback & gameEvents, const CGHer
 		gameEvents.sendAndApply(cov);
 	}
 
+	if(takesFlag)
+	{
+		visitWeeklyStructure(gameEvents, hero);
+		return;
+	}
+
 	if(hasPendingBankCreatureReward())
 	{
 		// Retry only the stored troops. Resources, artifacts and other rewards
@@ -155,6 +161,13 @@ void CRewardableObject::markAsVisited(IGameEventCallback & gameEvents, const CGH
 void CRewardableObject::grantReward(IGameEventCallback & gameEvents, ui32 rewardID, const CGHeroInstance * hero) const
 {
 	gameEvents.setObjPropertyValue(id, ObjProperty::REWARD_SELECT, rewardID);
+	if(takesFlag)
+	{
+		WeeklyPayment payment;
+		payment.reward = static_cast<int32_t>(rewardID);
+		payment.takenBonuses = weeklyVisitBonus(hero, payment).kinds;
+		recordWeeklyPayment(gameEvents, payment);
+	}
 	// Caitlin's donation uses her level before the chest Experience applies.
 	newHorizonsRewardable::grantChestDonation(gameEvents, configuration, rewardID, *hero, ID);
 	grantRewardBeforeLevelup(gameEvents, configuration.info.at(rewardID), hero);
@@ -195,6 +208,10 @@ bool CRewardableObject::wasVisitedBefore(const CGHeroInstance * contextHero) con
 
 bool CRewardableObject::wasVisited(PlayerColor player) const
 {
+	// A flag is worth a visit whenever a rival or nobody has it, and none while the team holds it.
+	if(takesFlag)
+		return getOwner().isValidPlayer() && cb->getPlayerRelations(player, getOwner()) != PlayerRelations::ENEMIES;
+
 	switch (configuration.visitMode)
 	{
 		case Rewardable::VISIT_UNLIMITED:
@@ -234,6 +251,9 @@ bool CRewardableObject::wasVisited(const CGHeroInstance * h) const
 
 MetaString CRewardableObject::getDisplayTextImpl(PlayerColor player, const CGHeroInstance * hero, bool includeDescription) const
 {
+	if(takesFlag)
+		return getWeeklyStructureText(player, includeDescription);
+
 	MetaString result = getObjectName();
 	if(hasPendingBankCreatureReward() && wasScouted(player))
 	{
@@ -409,6 +429,9 @@ void CRewardableObject::setPropertyDer(ObjProperty what, ObjPropertyID identifie
 		case ObjProperty::REWARD_CLEARED:
 			onceVisitableObjectCleared = identifier.getNum();
 			break;
+		case ObjProperty::NEW_HORIZONS_WEEKLY_PAYMENT:
+			weeklyPayment = WeeklyPayment::fromNumber(identifier.getNum());
+			break;
 	}
 }
 
@@ -435,6 +458,8 @@ void CRewardableObject::newTurn(IGameEventCallback & gameEvents, IGameRandomizer
 			gameEvents.setObjPropertyValue(id, ObjProperty::REWARD_CLEARED, false);
 			ChangeObjectVisitors cov(ChangeObjectVisitors::VISITOR_CLEAR, id);
 			gameEvents.sendAndApply(cov);
+			if(takesFlag)
+				payWeeklyOwner(gameEvents);
 		}
 	}
 }
@@ -452,6 +477,8 @@ void CRewardableObject::serializeJsonOptions(JsonSerializeFormat & handler)
 {
 	CArmedInstance::serializeJsonOptions(handler);
 	handler.serializeStruct("rewardable", static_cast<Rewardable::Interface&>(*this));
+	if(takesFlag)
+		serializeJsonOwner(handler);
 }
 
 void CRewardableObject::initializeGuards()

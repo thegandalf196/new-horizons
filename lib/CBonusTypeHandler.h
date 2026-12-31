@@ -32,6 +32,10 @@ private:
 	std::map<int, ImagePath> valueIcons;
 	std::map<int, std::string> subtypeDescriptions;
 	std::map<int, std::string> valueDescriptions;
+	/// Text identifiers of what an artifact with this bonus does for a creature.
+	std::string itemEffect;
+	std::string itemEffectLimit;
+	std::map<int, std::string> itemEffectSubtypes;
 	std::string identifier;
 
 	bool creatureNature = false;
@@ -48,6 +52,9 @@ public:
 
 	std::string bonusToString(const std::shared_ptr<Bonus> & bonus, const IBonusBearer * bearer) const override;
 	std::string bonusToString(const std::shared_ptr<Bonus> & bonus) const;
+	/// What this one bonus of an artifact does for a creature, without the other sources of the same
+	/// bonus. Empty for a bonus that has no such text, which is one that acts on the hero or the map.
+	std::string itemEffectToString(const Bonus & bonus) const;
 	ImagePath bonusToGraphics(const std::shared_ptr<Bonus> & bonus) const override;
 
 	std::vector<JsonNode> loadLegacyData() override;
@@ -61,10 +68,12 @@ public:
 
 	std::vector<BonusType> getAllObjets() const;
 private:
-	std::string bonusToString(const std::shared_ptr<Bonus> & bonus, int bonusValue) const;
+	/// magnitude: the value as the text shows it.
+	std::string bonusToString(const std::shared_ptr<Bonus> & bonus, int bonusValue, const std::string & magnitude) const;
 	std::string combatScriptToString(const std::shared_ptr<Bonus> & bonus, const std::string & magnitude) const;
 	std::string describeParameter(const JsonNode & value, const std::string & entityType) const;
 	void loadItem(const JsonNode & source, CBonusType & dest, const std::string & name) const;
+	void loadItemEffect(const JsonNode & source, CBonusType & dest) const;
 
 	std::vector<std::shared_ptr<CBonusType> > bonusTypes; //index = BonusType
 };

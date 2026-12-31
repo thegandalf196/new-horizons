@@ -11,13 +11,13 @@
 namespace newHorizonsCreatureAbilityHelp
 {
 std::vector<InnateAbilityHelp> translatedInnateAbilities(std::string_view creatureKey,
-	const JsonNode * capturedRules, int32_t summonRounds, bool usesCommandSlots)
+	const JsonNode * capturedRules, int32_t summonRounds, bool usesCommandSlots, const IBonusBearer * bearer)
 {
 	auto result = innateAbilities(creatureKey, capturedRules,
 		LIBRARY->generaltexth->translate("new-horizons.creature.freezingTouch.compact"),
 		LIBRARY->generaltexth->translate("new-horizons.creature.freezingTouch.help"), summonRounds,
 		LIBRARY->generaltexth->translate("new-horizons.creature.soulHarvest.compact"),
-		LIBRARY->generaltexth->translate("new-horizons.creature.soulHarvest.help"));
+		LIBRARY->generaltexth->translate("new-horizons.creature.soulHarvest.help"), bearer);
 	const CreatureID creature(CreatureID::decode(std::string(creatureKey)));
 	if(usesCommandSlots && creature.hasValue() && newHorizonsCreatures::hasIntrinsicAssimilation(creature))
 		result.push_back({LIBRARY->generaltexth->translate("new-horizons.command.assimilation.name"),

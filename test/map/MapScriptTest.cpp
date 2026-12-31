@@ -205,7 +205,7 @@ public:
 
 		StartInfo si;
 		si.mapname = "tiny";
-		si.difficulty = 0;
+		si.setDifficultyLevel(0);
 		si.mode = EStartMode::NEW_GAME;
 
 		auto header = mapService->loadMapHeader(ResourcePath(si.mapname));
@@ -485,7 +485,8 @@ TEST_F(MapScriptTest, grantPointsRespectMode)
 	EXPECT_EQ(gameEventCallback->manaPointsSet[0].second, baseMana + 5) << "mode 0 adds to the current mana";
 	EXPECT_EQ(gameEventCallback->manaPointsSet[1].second, 3)            << "mode 2 sets the total directly";
 	ASSERT_EQ(gameEventCallback->movePointsSet.size(), 1u);
-	EXPECT_EQ(gameEventCallback->movePointsSet[0].second, baseMove + 100) << "mode 0 adds to the current movement";
+	ASSERT_TRUE(hero->usesNewHorizonsMovement());
+	EXPECT_EQ(gameEventCallback->movePointsSet[0].second, baseMove + 10) << "mode 0 adds the scripted 100, a tenth of it on the New Horizons scale";
 }
 
 TEST_F(MapScriptTest, grantCreaturesToHireChangesTownPool)

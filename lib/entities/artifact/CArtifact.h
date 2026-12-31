@@ -27,13 +27,13 @@ protected:
 		: fused(false){};
 
 	std::vector<const CArtifact *> constituents; // Artifacts IDs a combined artifact consists of, or nullptr.
-	std::set<const CArtifact *> partOf; // Reverse map of constituents - combined arts that include this art
+	std::vector<const CArtifact *> partOf; // Reverse map of constituents - combined arts that include this art, by id
 	bool fused;
 
 public:
 	bool isCombined() const;
 	const std::vector<const CArtifact *> & getConstituents() const;
-	const std::set<const CArtifact *> & getPartOf() const;
+	const std::vector<const CArtifact *> & getPartOf() const;
 	void setFused(bool isFused);
 	bool isFused() const;
 	bool hasParts() const;
@@ -104,6 +104,7 @@ class DLL_LINKAGE CArtifact final : public Artifact, public CBonusSystemNode,
 	FactionID manufacturer = FactionID::NONE;
 	// Bearer Type => ids of slots where artifact can be placed
 	std::map<ArtBearer, std::vector<ArtifactPosition>> possibleSlots;
+	std::vector<ArtifactPosition> alsoOccupied;
 
 public:
 	/// Bonuses that are created for each instance of artifact
@@ -146,6 +147,9 @@ public:
 	std::string nodeName() const override;
 	void addNewBonus(const std::shared_ptr<Bonus> & b) override;
 	const std::map<ArtBearer, std::vector<ArtifactPosition>> & getPossibleSlots() const;
+	/// Slots of a hero that the worn artifact fills beside its own, such as the left hand of a two-handed weapon.
+	/// They hold a lock with the same artifact.
+	const std::vector<ArtifactPosition> & getAlsoOccupied() const;
 
 	bool canBePutAt(const CArtifactSet * artSet, ArtifactPosition slot = ArtifactPosition::FIRST_AVAILABLE, bool assumeDestRemoved = false) const;
 	// Is used for testing purposes only

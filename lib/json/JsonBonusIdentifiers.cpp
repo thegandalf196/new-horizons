@@ -54,7 +54,7 @@ void JsonBonusIdentifiers::requestSubtype(BonusType type, const JsonNode & node,
 		return;
 	}
 
-	const auto entityType = bonusSubtypeEntityType(type);
+	const auto entityType = bonusSubtypeEntityType(type, node.String());
 
 	if(entityType == EntityTypeEnum::NONE)
 	{

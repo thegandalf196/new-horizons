@@ -78,7 +78,7 @@ protected:
 
 		server = std::make_unique<GameHandlerTestServer>(gameState(), PlayerColor(0));
 		gameHandler = std::make_unique<CGameHandler>(*server, gameState());
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 100);
 		hero->setMovementPoints(1000);
 		hero->addSpellToSpellbook(SpellID(SpellID::TOWN_PORTAL));
@@ -89,6 +89,19 @@ protected:
 		hero->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::SPELL,
 			BonusSource::OTHER, rank, BonusSourceID(), BonusSubtypeID(townPortal)));
 		ASSERT_EQ(hero->getSpellSchoolLevel(townPortal.toSpell()), rank);
+	}
+
+	void castAndExpectArrival()
+	{
+		const auto mana = hero->getManaAvailable();
+		AdventureSpellCastParameters parameters;
+		parameters.caster = hero;
+		parameters.pos = int3();
+		ASSERT_TRUE(townPortal.toSpell()->adventureCast(spellEnvironment(), parameters));
+		EXPECT_EQ(hero->visitablePos(), town->visitablePos());
+		EXPECT_EQ(hero->movementPointsRemaining(), 0);
+		EXPECT_EQ(hero->getManaAvailable(), mana - hero->getSpellCost(townPortal.toSpell()));
+		EXPECT_TRUE(hero->hasNewHorizonsAdventureSpellCastToday());
 	}
 
 	SpellCastEnvironment * spellEnvironment()
@@ -192,8 +205,55 @@ TEST_P(NewHorizonsTownPortalRankTest, EveryRankIgnoresFartherDestinationAndUsesN
 	ASSERT_TRUE(townPortal.toSpell()->adventureCast(spellEnvironment(), parameters));
 	EXPECT_EQ(hero->visitablePos(), nearest->visitablePos());
 	EXPECT_EQ(hero->movementPointsRemaining(), 0u);
-	EXPECT_EQ(hero->getManaAvailable(), mana - 50);
+	EXPECT_EQ(hero->getManaAvailable(), mana - 25);
 	EXPECT_TRUE(hero->hasNewHorizonsAdventureSpellCastToday());
+}
+
+// An ordinary day is shorter than the legacy amounts of Movement the spell is configured with.
+TEST_P(NewHorizonsTownPortalRankTest, OrdinaryFreshDaySuffices)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame(true, true));
+	ASSERT_NO_FATAL_FAILURE(forceEffectRank(GetParam()));
+	hero->setMovementPoints(hero->movementPointsLimit());
+	ASSERT_LT(hero->movementPointsRemaining(), 300);
+	castAndExpectArrival();
+}
+
+TEST_P(NewHorizonsTownPortalRankTest, LastPointOfMovementSuffices)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame(true, true));
+	ASSERT_NO_FATAL_FAILURE(forceEffectRank(GetParam()));
+	hero->setMovementPoints(1);
+	castAndExpectArrival();
+}
+
+TEST_P(NewHorizonsTownPortalRankTest, SpentHeroIsRefusedWithoutCost)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame(true, true));
+	ASSERT_NO_FATAL_FAILURE(forceEffectRank(GetParam()));
+	hero->setMovementPoints(0);
+	const auto mana = hero->getManaAvailable();
+	const auto position = hero->visitablePos();
+	AdventureSpellCastParameters parameters;
+	parameters.caster = hero;
+	parameters.pos = int3();
+	EXPECT_TRUE(townPortal.toSpell()->adventureCast(spellEnvironment(), parameters));
+	EXPECT_EQ(hero->visitablePos(), position);
+	EXPECT_EQ(hero->getManaAvailable(), mana);
+	EXPECT_FALSE(hero->hasNewHorizonsAdventureSpellCastToday());
+}
+
+TEST_F(NewHorizonsTownPortalMovementTest, LegacyCastStillNeedsConfiguredMovement)
+{
+	ASSERT_NO_FATAL_FAILURE(startGame(false, true));
+	hero->setMovementPoints(299);
+	const auto position = hero->visitablePos();
+	AdventureSpellCastParameters parameters;
+	parameters.caster = hero;
+	parameters.pos = int3();
+	EXPECT_TRUE(townPortal.toSpell()->adventureCast(spellEnvironment(), parameters));
+	EXPECT_EQ(hero->visitablePos(), position);
+	EXPECT_EQ(hero->movementPointsRemaining(), 299);
 }
 
 INSTANTIATE_TEST_SUITE_P(AllRanks, NewHorizonsTownPortalRankTest, ::testing::Values(0, 1, 2, 3));

@@ -26,7 +26,7 @@ struct Refit
 	double gain = 0; ///< strength the army gains, in creature AI value
 };
 /// The exchanges that make the hero's army strongest, best first. A hero with seven weak stacks can
-/// recruit nothing, however much gold and stock wait, and under Capped Leadership a stack that
+/// recruit nothing, however much gold and stock wait, and under Hard Leadership a stack that
 /// is full never grows: only a better creature in its slot does. The army gains no more than `room`.
 DLL_LINKAGE std::vector<Refit> planRefits(CCallback & cb, const CGTownInstance & town, const CGHeroInstance & hero, int reserve,
 	double room = std::numeric_limits<double>::max());

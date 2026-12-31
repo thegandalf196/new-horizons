@@ -51,12 +51,17 @@ TEST(NewHorizonsWisdomState, CurrentWireRoundtripPreservesHistoryAndBranchCopies
 	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
 	WisdomCombatState state;
 	state.recordCompletedCast(SpellID::HASTE, 1);
+	state.recordOwnActionCast(1);
 	state.recordCompletedCast(SpellID::BLESS, 2);
+	EXPECT_THROW(state.recordOwnActionCast(1), std::invalid_argument);
 	CMemorySerializer bytes;
 	bytes.oser & state;
 	WisdomCombatState loaded;
 	bytes.iser & loaded;
 	EXPECT_EQ(loaded.completedCasts, state.completedCasts);
+	EXPECT_EQ(loaded.ownActionCasts, 1);
+	EXPECT_TRUE(loaded.castInRound(1));
+	EXPECT_FALSE(loaded.castInRound(2));
 	EXPECT_EQ(loaded.lastCastRound, 2);
 	EXPECT_EQ(loaded.momentumBonusPercent(2), 10);
 	auto branch = loaded;
@@ -105,7 +110,7 @@ protected:
 		ASSERT_NO_FATAL_FAILURE(startGame(withTown));
 		attackerSideHero->setHeroType(HeroTypeID(HeroTypeID::decode("core:solmyr")));
 		ASSERT_NO_FATAL_FAILURE(learn(basic, advanced, expert));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::MAGIC_ARROW}) attackerSideHero->addSpellToSpellbook(spell);
@@ -185,14 +190,14 @@ TEST_F(NewHorizonsWisdomRevisionTest, InsightAndArchmageWorkWithoutMetamagicAndS
 TEST_F(NewHorizonsWisdomRevisionTest, SageKnowledgeIsDerivedExactlyOnceAndIntelligenceUsesIt)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.intelligence", "new-horizons:wisdom.manaConservation", "new-horizons:wisdom.sage"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 151);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 151);
-	EXPECT_EQ(attackerSideHero->manaLimit(), 196);
-	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->modified[PrimarySkill::KNOWLEDGE], 151);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 12);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 12);
+	EXPECT_EQ(attackerSideHero->manaLimit(), 156);
+	EXPECT_EQ(attackerSideHero->getPrimaryGrowthView()->modified[PrimarySkill::KNOWLEDGE], 12);
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:wisdom")), 2, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 101);
-	EXPECT_EQ(attackerSideHero->manaLimit(), 131);
+	EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 10);
+	EXPECT_EQ(attackerSideHero->manaLimit(), 130);
 }
 TEST_F(NewHorizonsWisdomRevisionTest, ScholarDiscountUsesVisitingOwnerOnlyAndCeilsEveryResource)
 {
@@ -244,35 +249,35 @@ TEST_F(NewHorizonsWisdomRevisionTest, ScholarDiscountUsesVisitingOwnerOnlyAndCei
 TEST_F(NewHorizonsWisdomRevisionTest, FastingIsVictoryAndNoCastGatedAndCappedToNormalCapacity)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.intelligence", "new-horizons:wisdom.manaFasting"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 13);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, false, false), 0);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, true), 0);
-	setTestSpellPointTotal(attackerSideHero, 130);
+	setTestSpellPointTotal(attackerSideHero, 129);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 1);
-	setTestSpellPointTotal(attackerSideHero, 131);
+	setTestSpellPointTotal(attackerSideHero, 130);
 	EXPECT_EQ(newHorizonsWisdom::fastingRecovery(*attackerSideHero, true, false), 0);
 }
-TEST_F(NewHorizonsWisdomRevisionTest, MysticismRecoversAtDayStartWithMinimumAndMaximumCaps)
+TEST_F(NewHorizonsWisdomRevisionTest, MysticismDoublesDayStartRecoveryUpToCapacity)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.mysticism"));
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 41, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 4, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 0);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 5);
-	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 101, ChangeValueMode::ABSOLUTE);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 10);
-	setTestSpellPointTotal(attackerSideHero, 100);
-	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 101);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 8);
+	attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 20);
+	setTestSpellPointTotal(attackerSideHero, 90);
+	EXPECT_EQ(attackerSideHero->getManaNewTurn(true), 100);
 }
 
-TEST_F(NewHorizonsWisdomRevisionTest, ConservationUsesActualGrossSpendFloorAndTwentyPointCap)
+TEST_F(NewHorizonsWisdomRevisionTest, ConservationUsesActualGrossSpendFloorAndTenPointCap)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:wisdom.intelligence", "new-horizons:wisdom.manaConservation"));
 	setTestSpellPointTotal(attackerSideHero, 1);
 	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 4), 0);
 	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 9), 1);
-	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 101), 20);
+	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 101), 10);
 	setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit() - 1);
 	EXPECT_EQ(newHorizonsWisdom::conservationRecovery(*attackerSideHero, 101), 1);
 }

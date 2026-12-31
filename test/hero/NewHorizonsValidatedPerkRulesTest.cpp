@@ -1,6 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
-#include "../../lib/entities/hero/NewHorizonsPerkRules.h"
+#include "../../lib/battle/NewHorizonsSylvanTactics.h"
+#include "../../lib/entities/hero/NewHorizonsPerkState.h"
+#include "../OriginalDataRequirement.h"
 #include <stdexcept>
 #include <type_traits>
 
@@ -28,6 +30,36 @@ TEST(NewHorizonsValidatedPerkRules, EveryDefinitionMatchesTheStrictRawLookup)
 				perkDefinition(rules, skill, perk["id"].String()));
 	EXPECT_FALSE(view.definition("missing:skill", "missing:perk"));
 	EXPECT_FALSE(view.definition("new-horizons:offense", "missing:perk"));
+}
+
+TEST(NewHorizonsValidatedPerkRules, AHeroAnswersFromItsOwnRulesLikeTheStrictRawLookup)
+{
+	// A hero's rules name Skills by identifier, which only a loaded game can resolve.
+	VCMI_TEST_REQUIRE_ORIGINAL_DATA();
+	const auto rules = canonicalRules();
+	PerkState state;
+	state.replaceRules(rules);
+	for(const auto & [skill, row] : rules["skills"].Struct())
+	{
+		EXPECT_EQ(state.findSkill(skill), perkSkill(state.getRules(), skill)) << skill;
+		for(const auto & perk : row["perks"].Vector())
+			EXPECT_EQ(state.findPerk(skill, perk["id"].String()),
+				perkDefinition(state.getRules(), skill, perk["id"].String())) << perk["id"].String();
+	}
+	EXPECT_FALSE(state.findSkill("missing:skill"));
+	EXPECT_FALSE(state.findPerk("new-horizons:offense", "missing:perk"));
+	EXPECT_EQ(newHorizonsSylvanTactics::capturedSkillName(state), newHorizonsSylvanTactics::capturedSkillName(state.getRules()));
+	for(int rank = 0; rank <= 4; ++rank)
+		EXPECT_EQ(newHorizonsSylvanTactics::capturedRankDescription(state, rank),
+			newHorizonsSylvanTactics::capturedRankDescription(state.getRules(), rank)) << rank;
+}
+
+TEST(NewHorizonsValidatedPerkRules, AHeroWithoutRulesHasNoDefinitions)
+{
+	const PerkState state;
+	EXPECT_FALSE(state.findSkill("new-horizons:offense"));
+	EXPECT_FALSE(state.findPerk("new-horizons:offense", "new-horizons:offense.executioner"));
+	EXPECT_EQ(newHorizonsSylvanTactics::capturedSkillName(state), "Sylvan Luck");
 }
 
 TEST(NewHorizonsValidatedPerkRules, EmptyHistoricalRulesStillHaveNoDefinitions)

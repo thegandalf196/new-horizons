@@ -8,6 +8,7 @@
 #include "../../mapObjects/army/CStackBasicDescriptor.h"
 #include "../../networkPacks/ArtifactLocation.h"
 #include "../../networkPacks/PacksForClient.h"
+#include "../../pathfinder/NewHorizonsMovement.h"
 
 namespace scripting::nativeMap
 {
@@ -109,7 +110,9 @@ void Runtime::reward(IGameEventCallback & server, Continuation & context, const 
 			spellPoints(server, target, expression(server, context, node["amount"]), node["mode"].Integer()); break;
 		case HotaScriptActions::MOVEMENT_POINTS:
 		{
-			const int amount = expression(server, context, node["amount"]), mode = node["mode"].Integer();
+			// The script names its amount on the original scale, one straight step being 100.
+			const int written = expression(server, context, node["amount"]), mode = node["mode"].Integer();
+			const int amount = target.usesNewHorizonsMovement() ? newHorizonsMovement::fromOriginalScale(written) : written;
 			const int current = target.movementPointsRemaining();
 			server.setMovePoints(target.id, mode == 0 ? current + amount : mode == 1 ? std::max(0, current - amount) : amount); break;
 		}

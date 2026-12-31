@@ -46,7 +46,8 @@ DLL_LINKAGE std::vector<CreatureID> availableTypes(const CBattleInfoCallback & b
 	const battle::Unit & source, BattleSide side);
 DLL_LINKAGE TQuantity summonedCount(const CGHeroInstance & hero, TQuantity currentCount);
 DLL_LINKAGE int placementRange(const CGHeroInstance & hero);
-DLL_LINKAGE bool footprintHasObstacle(const CBattleInfoCallback & battle,
+/// Does an obstacle that `side` can see lie under the footprint? One it cannot see never stops its Gate.
+DLL_LINKAGE bool footprintHasKnownObstacle(const CBattleInfoCallback & battle,
 	BattleHex position, bool doubleWide, BattleSide side);
 /// Complete pre-commit request validation, including a declared Mobile Gate
 /// path. Optional no-movement uses the ordinary one-destination representation.

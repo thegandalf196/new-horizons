@@ -16,6 +16,10 @@ rejects a call that names none. This check pins what the compiler cannot:
   `magical` argument, so the declaration's default never chooses a kind.
 * DIRECT_HEALTH: every lib/server/client call that damages a unit state
   directly, with the reason it is not a hit.
+* STANCE: every production call of CSpell::adjustRawDamage, the arithmetic all
+  spell damage goes through, with how the damage meets the stance of the army
+  it hits (Spread Out lowers hero spells, Volley raises them). A new way for a
+  spell to deal damage fails until it says so.
 * Unclassified damage takes no Resistance, so every entry that is or can be
   unclassified carries its reason.
 
@@ -63,7 +67,7 @@ PRODUCERS = {
     "lib/battle/ArcaneReprisal.cpp": [(MAGIC, "Arcane Reprisal")],
     "lib/battle/NewHorizonsPlague.cpp": [(MAGIC, "Plague")],
     "lib/combatScripts/nativeEvents/NativeEventPackets.cpp": [(CALLER, "nativeEvents::damage")],
-    "lib/spells/NewHorizonsMetamagicOverflow.cpp": [(SPELL, "Metamagic overflow of the cast spell")],
+    "lib/spells/SecondarySpellHits.cpp": [(SPELL, "the spill and the second hit of the cast spell")],
     "lib/spells/effects/native/NativeForceLance.cpp": [(SPELL, "Force Lance, a magical spell")],
     "server/CGameHandler.cpp": [(MAGIC, "Soul Chain echo")],
     "server/battles/BattleActionProcessor.cpp": [
@@ -83,6 +87,11 @@ PRODUCERS = {
     "server/battles/BattleCreatureBurn.cpp": [(MAGIC, "creature Burn")],
     "server/battles/BattleDemonicGatingArrival.cpp": [(MAGIC, "Demonic Gating hellfire")],
     "server/battles/BattleFlowProcessor.cpp": [(MAGIC, "Divine Retribution payout")],
+    "server/battles/ItemFallenEnemies.cpp": [(MELEE, "the sweep of a two-handed sword through a second enemy")],
+    "server/battles/ItemRoundEffects.cpp": [
+        (UNCLASSIFIED, "the blood price of an artifact: a health cost, not a hit"),
+        (MAGIC, "the echo of a spell at the start of the next round"),
+    ],
     "server/battles/TentMultiTargetExecution.cpp": [(MAGIC, "Tent fumes")],
 }
 
@@ -102,11 +111,31 @@ DAMAGE_CALLERS = {
     "lib/spells/RunicReturn.cpp": [(MAGIC, "the Runic return of damage Magic Resistance kept out of a spell")],
     "lib/spells/effects/native/DamageApplication.cpp": [
         (SPELL, "spell damage; a moat is a non-magical spell, so its damage is unclassified (recorded exception: terrain)"),
+        (SPELL, "the arc of a spell to a second enemy next to its target"),
         (SPELL, "spell damage with an overflow witness; moats as above"),
     ],
     "lib/spells/effects/native/LifeDrain.cpp": [(SPELL, "life drain of the cast spell")],
     "lib/spells/effects/native/NativeOrderedNature.cpp": [(SPELL, "ordered Nature damage of the cast spell")],
 }
+
+# How damage meets the stance: newHorizonsMetamagic::spellDamage() asks for its author, a direct call of
+# battleHeroSpellDamageAfterStance() is always a hero's, NO_STANCE needs a reason, PREVIEW has no target.
+AUTHOR, HERO, NO_STANCE, PREVIEW = "spellDamage(", "battleHeroSpellDamageAfterStance(", "NO_STANCE", "PREVIEW"
+# path -> (number of adjustRawDamage calls, how each meets the stance, what they are).
+STANCE = {
+    "lib/spells/SpellRecipientDamage.cpp": (2, AUTHOR, "a direct hit, and a share of a cast on a further stack"),
+    "lib/spells/NewHorizonsNaturesWrath.cpp": (1, AUTHOR, "Nature's Wrath"),
+    "lib/spells/NewHorizonsPandemonium.cpp": (1, AUTHOR, "Pandemonium"),
+    "lib/spells/NewHorizonsDivineRetribution.cpp": (1, AUTHOR, "Divine Retribution"),
+    "lib/combatScripts/nativeEvents/NativeAttackEventRules.cpp": (1, AUTHOR, "damage of a stored effect"),
+    "lib/battle/NewHorizonsPlague.cpp": (1, AUTHOR, "Plague"),
+    "lib/battle/NewHorizonsSoulChain.cpp": (1, AUTHOR, "Soul Chain, the author OTHER: a share of damage that met a stance"),
+    "lib/spells/NewHorizonsMetamagicOverflow.cpp": (1, HERO, "Metamagic overflow"),
+    "lib/spells/NewHorizonsMetamagicCompletion.cpp": (1, HERO, "Metamagic discharge"),
+    "lib/spells/RunicReturn.cpp": (1, NO_STANCE, "a return of damage by the bearer's own Magic Resistance, not a hero's spell"),
+    "lib/spells/SpellDamageBonuses.cpp": (1, PREVIEW, "previewDamage(): the spellbook's numbers without a target"),
+}
+RAW_DAMAGE = re.compile(r"(?:\.|->)\s*adjustRawDamage\s*\(")
 
 # path -> (number of direct unit-state damage calls, why none of them is a hit that needs a kind).
 DIRECT_HEALTH = {
@@ -128,6 +157,7 @@ DIRECT_HEALTH = {
     "lib/battle/ProjectedBattleWorldArenaForecast.cpp": (1, "forecast arena; no packet"),
     "lib/battle/SupportMachineMarkers.cpp": (1, "destroys a support machine by its markers"),
     "lib/spells/NewHorizonsMetamagicOverflow.cpp": (2, "spell preview on a copy"),
+    "lib/spells/SecondarySpellHits.cpp": (1, "spell preview on a copy"),
     "lib/spells/effects/native/Damage.cpp": (1, "spell preview on a copy"),
     "lib/spells/effects/native/DamageApplication.cpp": (1, "spell preview on a copy"),
     "lib/spells/effects/native/LifeDrain.cpp": (2, "spell preview on a copy"),
@@ -281,13 +311,25 @@ def compare(relative: str, what: str, table: str, actual: list[str], expected: l
     return issues
 
 
+def stance_issues(relative: str, source: str, row: tuple[int, str, str] | None) -> list[str]:
+    count, (reviewed, how, _) = len(RAW_DAMAGE.findall(source)), row or (0, NO_STANCE, "")
+    if count != reviewed:
+        return [f"{relative}: {count} adjustRawDamage call(s), reviewed {reviewed}; a hero's spell must meet the stance of"
+                " its target, see STANCE in CI/check_damage_producers.py"]
+    if how in (AUTHOR, HERO) and how.lower() not in source.lower():
+        return [f"{relative}: its spell damage no longer goes through {how})"]
+    return []
+
+
 def file_issues(relative: str, text: str, expected: list[tuple[str, str]] | None,
-                expected_callers: list[tuple[str, str]] | None = None, direct: tuple[int, str] | None = None) -> list[str]:
+                expected_callers: list[tuple[str, str]] | None = None, direct: tuple[int, str] | None = None,
+                stance: tuple[int, str, str] | None = None) -> list[str]:
     source = code(text)
     actual, issues = producers(relative, source)
     issues += compare(relative, "damage producers", "PRODUCERS", actual, expected)
     called, more = callers(relative, source)
     issues += more + compare(relative, "nativeEvents::damage callers", "DAMAGE_CALLERS", called, expected_callers)
+    issues += stance_issues(relative, source, stance)
     if relative.startswith(DIRECT_ROOTS) and relative != UNIT_STATE:
         count, reviewed = len(DIRECT.findall(source)), direct[0] if direct else 0
         if count != reviewed:
@@ -309,11 +351,13 @@ def main(root: Path = Path(__file__).resolve().parents[1]) -> int:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        if "prepareAttacked" not in text and "damage" not in text:
+        if "prepareAttacked" not in text and "damage" not in text and "adjustRawDamage" not in text:
             continue
         seen.add(relative)
-        issues += file_issues(relative, text, PRODUCERS.get(relative), DAMAGE_CALLERS.get(relative), DIRECT_HEALTH.get(relative))
-    for name, table in (("PRODUCERS", PRODUCERS), ("DAMAGE_CALLERS", DAMAGE_CALLERS), ("DIRECT_HEALTH", DIRECT_HEALTH)):
+        issues += file_issues(relative, text, PRODUCERS.get(relative), DAMAGE_CALLERS.get(relative), DIRECT_HEALTH.get(relative),
+                              STANCE.get(relative))
+    for name, table in (("PRODUCERS", PRODUCERS), ("DAMAGE_CALLERS", DAMAGE_CALLERS), ("DIRECT_HEALTH", DIRECT_HEALTH),
+                        ("STANCE", STANCE)):
         issues += [f"{relative}: listed in {name} but not found" for relative in sorted(table.keys() - seen)]
     for issue in issues:
         print(issue, file=sys.stderr)

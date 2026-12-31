@@ -73,7 +73,7 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, rules);
 		JsonNode magic = (legacy || historicalSaveContext) ? JsonNode() : JsonNode(JsonPath::builtin("config/newHorizonsMagic"));
 		if(historicalDamage)
-			magic["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer() = 2;
+			magic["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer() = 4;
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 		if(historicalSaveContext)
 		{
@@ -106,8 +106,8 @@ protected:
 	}
 	void combat(const std::string & creature = "core:pikeman")
 	{
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic")),
 			MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
@@ -195,14 +195,15 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FreshDefaultUsesExactNativeProducerAndD
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedBaseAndCost)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
-	ASSERT_EQ(battle()->getMagicRules()["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 20);
+	ASSERT_EQ(battle()->getMagicRules()["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 40);
 	ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(holyWrath().toSpell()), 10);
 	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast baseCast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
 	EXPECT_EQ(holyWrath().toSpell()->battleMechanics(&baseCast)->getEffectValue(), 40);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
 	const auto mechanics = holyWrath().toSpell()->battleMechanics(&cast);
 	ASSERT_NO_FATAL_FAILURE(expectCastingPremises(*mechanics, 0));
@@ -214,13 +215,14 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidOrdinaryDamagePreservesFixedB
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paid());
 	EXPECT_EQ(hp - target->getAvailableHealth(), 374);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 18);
 	ASSERT_EQ(server.castsOf(holyWrath()).size(), 1u);
 	EXPECT_EQ(server.castsOf(holyWrath()).front().damage, 374);
 }
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidUndeadKeepsSingleClassificationMultiplier)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat("core:skeleton"));
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
@@ -234,6 +236,7 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidUndeadKeepsSingleClassificati
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, ActualPaidInfernoKeepsSingleClassificationMultiplier)
 {
+	spellBonusesMultiply = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat("core:imp"));
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
@@ -343,11 +346,12 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, FalseKeyAndRawReaderRejectOldAdmissionB
 
 TEST_F(NewHorizonsCoroniusHolyWrathTest, CapturedEarlierCoefficientKeepsPaidDamageAndCost)
 {
+	spellBonusesMultiply = true;
 	historicalDamage = true;
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	ASSERT_NO_FATAL_FAILURE(combat());
 	const auto & rules = battle()->getMagicRules();
-	ASSERT_EQ(rules["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 2);
+	ASSERT_EQ(rules["spells"]["new-horizons:holyWrath"]["directDamage"]["powerCoefficient"].Integer(), 4);
 	spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, holyWrath().toSpell());
 	const auto unclassified = holyWrath().toSpell()->battleMechanics(&cast);
 	ASSERT_NO_FATAL_FAILURE(expectCastingPremises(*unclassified, 0));
@@ -359,5 +363,5 @@ TEST_F(NewHorizonsCoroniusHolyWrathTest, CapturedEarlierCoefficientKeepsPaidDama
 	const auto mana = attackerSideHero->getManaAvailable();
 	ASSERT_TRUE(paid());
 	EXPECT_EQ(hp - target->getAvailableHealth(), 73);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 11);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 18);
 }

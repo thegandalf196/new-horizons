@@ -10,7 +10,6 @@
 #include "../CUnitState.h"
 #include "../ConsecratedArmsCombat.h"
 #include "../DamagePayloadPreparation.h"
-#include "../HeroCommandRevision.h"
 #include "../IBattleState.h"
 #include "../NewHorizonsAcademySpecialties.h"
 #include "../NewHorizonsBattlecraft.h"
@@ -33,7 +32,8 @@ namespace
 {
 bool magicShotImmunityNegated(const battle::Unit & target)
 {
-	return target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide);
+	return target.hasBonusOfType(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide)
+		&& target.valOfBonuses(BonusType::NEGATE_ALL_NATURAL_IMMUNITIES, BonusCustomSubtype::immunityBattleWide) == 0;
 }
 
 int16_t resistanceFactValue(double value)
@@ -41,28 +41,12 @@ int16_t resistanceFactValue(double value)
 	return static_cast<int16_t>(std::clamp(std::lround(value), 0L, 10000L));
 }
 
-/// Orders: the payload lists one reduction per Order in the order of the
-/// recorded causes, after the Shield of Faith rider when there is one.
 void resistanceOrderFacts(const DamagePayloadPreparation & p, AttackFacts & facts)
 {
-	const auto & percents = p.payload.heroOrderDamageReductionPercents;
-	const auto & causes = p.causes.defenderOrderCauses;
-	if(percents.size() < causes.size())
-		return;
-	const size_t riders = percents.size() - causes.size();
-	for(size_t index = 0; index < riders; ++index)
-		facts.shieldOfFaithPercent = std::max(facts.shieldOfFaithPercent, resistanceFactValue(percents[index]));
-	for(size_t index = 0; index < causes.size(); ++index)
+	for(const auto & reduction : p.orderReductions)
 	{
-		const auto value = resistanceFactValue(percents[riders + index]);
-		switch(causes[index])
-		{
-		case HeroCommand::HOLD_THE_LINE: facts.holdTheLinePercent = std::max(facts.holdTheLinePercent, value); break;
-		case HeroCommand::RIPOSTE: facts.ripostePercent = std::max(facts.ripostePercent, value); break;
-		case HeroCommand::PROTECT: facts.protectPercent = std::max(facts.protectPercent, value); break;
-		case HeroCommand::FEINT: facts.feintPercent = std::max(facts.feintPercent, value); break;
-		default: break;
-		}
+		auto & fact = reduction.order == HeroCommand::HOLD_THE_LINE ? facts.holdTheLinePercent : facts.shieldOfFaithPercent;
+		fact = std::max(fact, resistanceFactValue(reduction.percent));
 	}
 }
 
@@ -122,7 +106,7 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 	resistanceOrderFacts(p, facts);
 	const auto & payload = p.payload;
 	// The hero is asked for only when a number of the payload needs its origin.
-	const bool heroBorne = facts.holdTheLinePercent > 0 || payload.newHorizonsArmorerReductionPercent > 0
+	const bool heroBorne = payload.newHorizonsArmorerReductionPercent > 0
 		|| payload.battlecraftDefendReductionPercent > 0;
 	const auto * hero = p.readDefenderHero(battle, attack);
 	facts.defenderHeroLevel = hero ? static_cast<int16_t>(std::clamp<int>(hero->level, 1, 1000)) : 0;
@@ -131,8 +115,6 @@ void prepareAttackFacts(const CBattleInfoCallback & battle, const BattleAttackIn
 		facts.holdoutBasisPoints = static_cast<int16_t>(newHorizonsHeroes::holdoutResistanceBasisPoints(hero));
 	if(!heroBorne || !hero)
 		return;
-	facts.shieldMaster = facts.holdTheLinePercent > 0
-		&& heroCommands::revisedPerkBonus(state->getHeroCommandRules(), hero, HeroCommand::HOLD_THE_LINE) > 0;
 	facts.armorerSpecialist = payload.newHorizonsArmorerReductionPercent > 0
 		&& hero->getSkillSpecialtyCoreBonusPercent(SecondarySkill(SecondarySkill::ARMORER)) > 0;
 	if(payload.battlecraftDefendReductionPercent > 0)

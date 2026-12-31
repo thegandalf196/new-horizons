@@ -10,7 +10,6 @@
 #include "NewHorizonsWarfare.h"
 #include "HeroCommandCoefficientMath.h"
 #include "../bonuses/BonusList.h"
-#include "../bonuses/PrimarySkillPolicy.h"
 #include "../mapObjects/CGHeroInstance.h"
 
 namespace heroCommands
@@ -43,8 +42,7 @@ int CoefficientInputs::primary(PrimarySkill skill) const
 {
 	if(!projectedPrimary)
 		return hero.getPrimSkillLevel(skill); // Native adapter only; no owned error fallback.
-	return primarySkillPolicy::projectedValue(skill, *projectedPrimary,
-		hero.usesPrimaryGrowth() ? std::optional<int>(hero.compiledDevelopment()->maximumPrimary()) : std::nullopt);
+	return hero.getProjectedPrimSkillLevel(skill, *projectedPrimary);
 }
 
 int attributeEfficiencyPercent(const CGHeroInstance & hero, PrimarySkill attribute, int divineMandateEfficiencyBonusPercent, bool includeCommanderPerks)
@@ -52,6 +50,7 @@ int attributeEfficiencyPercent(const CGHeroInstance & hero, PrimarySkill attribu
 	const auto warfare = newHorizonsWarfare::policy(&hero);
 	int efficiency = efficiencyPercent(hero) + std::clamp(divineMandateEfficiencyBonusPercent, 0,
 		warfare ? 2000 : (newHorizonsCommand::usesPerkRules(&hero) ? 60 : 15));
+	efficiency += hero.valOfBonuses(BonusType::ORDER_EFFICIENCY);
 	if(includeCommanderPerks && attribute == PrimarySkill::ATTACK
 		&& hero.hasActivePerk(COMMAND_SKILL, AGGRESSIVE_COMMANDER_PERK))
 		efficiency += warfare ? warfare->aggressiveEfficiencyBonusPercent : BASIC_COMMANDER_EFFICIENCY_BONUS_PERCENT;
@@ -66,6 +65,9 @@ int coefficient(const JsonNode & effect, const CoefficientInputs & inputs,
 {
 	const int attackEfficiency = attributeEfficiencyPercent(inputs.policy(), PrimarySkill::ATTACK, divineMandateEfficiencyBonusPercent, includeCommanderPerks);
 	const int defenseEfficiency = attributeEfficiencyPercent(inputs.policy(), PrimarySkill::DEFENSE, divineMandateEfficiencyBonusPercent, includeCommanderPerks);
+	if(effect["cap"].isNumber())
+		return cappedCoefficient(effect, inputs.primary(PrimarySkill::ATTACK), inputs.primary(PrimarySkill::DEFENSE),
+			attackEfficiency, defenseEfficiency);
 	return coefficientMath::boundedCoefficient({effect["base"].Float(), effect["attack"].Float() * attackEfficiency / 100.0,
 		effect["defense"].Float() * defenseEfficiency / 100.0},
 		{1, inputs.primary(PrimarySkill::ATTACK), inputs.primary(PrimarySkill::DEFENSE)});

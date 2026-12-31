@@ -87,7 +87,7 @@ protected:
 		for(int x = origin.x - 2; x <= origin.x + 8; ++x)
 			for(int y = origin.y - 2; y <= origin.y + 8; ++y)
 				map()->getTile({x, y, 0}).terrainType = ETerrainId::GRASS;
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 100);
 		hero->setMovementPoints(2000);
 		server = std::make_unique<GameHandlerTestServer>(gameState(), PlayerColor(0));
@@ -110,7 +110,7 @@ protected:
 	{
 		const auto before = hero->getManaAvailable();
 		ASSERT_TRUE(cast(SpellID(SpellID::decode("core:fly"))));
-		EXPECT_EQ(hero->getManaAvailable(), before - 60);
+		EXPECT_EQ(hero->getManaAvailable(), before - 30);
 		ASSERT_TRUE(hero->getTurnInfo(0)->hasFlyingMovement());
 		EXPECT_EQ(hero->getProtectedAdventureFlightLayer(), EPathfindingLayer::LAND);
 	}
@@ -274,7 +274,7 @@ TEST_F(NewHorizonsProtectedMobilityTest, PaidDimensionDoorBlockedSegmentDoesNotC
 	EXPECT_EQ(hero->visitablePos(), origin);
 	map()->setProtectedAdventureMobilityTiles({});
 	ASSERT_TRUE(cast(spell, destination));
-	EXPECT_EQ(hero->getManaAvailable(), before - 80);
+	EXPECT_EQ(hero->getManaAvailable(), before - 40);
 	EXPECT_EQ(hero->movementPointsRemaining(), 0u);
 	EXPECT_EQ(hero->visitablePos(), destination);
 	EXPECT_EQ(hero->getProtectedAdventureFlightLayer(), EPathfindingLayer::LAND);
@@ -315,7 +315,7 @@ TEST_F(NewHorizonsProtectedMobilityTest, PaidWaterWalkAutoRouteCanLandOnItsLastM
 	const auto spell = SpellID(SpellID::decode("core:waterWalk"));
 	const auto mana = hero->getManaAvailable();
 	ASSERT_TRUE(cast(spell));
-	ASSERT_EQ(hero->getManaAvailable(), mana - 30);
+	ASSERT_EQ(hero->getManaAvailable(), mana - 15);
 	ASSERT_TRUE(hero->getTurnInfo(0)->hasWaterWalking());
 	ASSERT_TRUE(hero->hasNewHorizonsAdventureSpellCastToday());
 
@@ -350,7 +350,7 @@ TEST_F(NewHorizonsProtectedMobilityTest, PaidWaterWalkAutoRouteCanLandOnItsLastM
 	ASSERT_TRUE(move(shore, EPathfindingLayer::LAND));
 	EXPECT_EQ(hero->movementPointsRemaining(), 0);
 	EXPECT_EQ(hero->visitablePos(), shore);
-	EXPECT_EQ(hero->getManaAvailable(), mana - 30);
+	EXPECT_EQ(hero->getManaAvailable(), mana - 15);
 }
 
 TEST_F(NewHorizonsProtectedMobilityTest, TypedReceiptRejectsStaleSourceAndForgedSurfaceBeforeMutation)

@@ -6,6 +6,7 @@
 #include "StdInc.h"
 
 #include "HeroCommandFixture.h"
+#include "HiddenObstacleTestUtils.h"
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../spells/HistoricalCrusadeRules.h"
 
@@ -14,8 +15,10 @@
 #include "../../../lib/battle/CObstacleInstance.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/Problem.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
 #include "../../../lib/spells/effects/Effect.h"
+#include "../../../lib/texts/CGeneralTextHandler.h"
 
 namespace
 {
@@ -41,7 +44,7 @@ JsonNode magicRulesForVersion(int version)
 
 int64_t expectedHealthPool(int spellPower, int64_t footprint, int coefficientPercent)
 {
-	return 80LL + 2LL * spellPower * coefficientPercent / 100 + 50LL * footprint;
+	return 40LL + 1LL * spellPower * coefficientPercent / 100 + 25LL * footprint; // a point of Spell Power is a rating of 20
 }
 
 SpellID transfigureMatter()
@@ -97,7 +100,7 @@ protected:
 		const auto sorcery = SecondarySkill::decode(sorcerySkill);
 		ASSERT_GE(sorcery, 0);
 		ASSERT_EQ(gameState()->getMagicRules()["rulesetVersion"].Integer(), magicRulesVersion);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(sorcery), sorceryRank, ChangeValueMode::ABSOLUTE);
 		if(selectMatterShaper)
 			attackerSideHero->applyPerkSelection({sorcerySkill, matterShaperPerk});
@@ -120,9 +123,14 @@ protected:
 				remove.changedStacks.emplace_back(unit->unitId(), UnitChanges::EOperation::REMOVE);
 		gameHandler->sendAndApply(remove);
 
+		activateStack(active);
+	}
+
+	void activateStack(const CStack * stack)
+	{
 		BattleSetActiveStack activate;
 		activate.battleID = BattleID(0);
-		activate.stack = active->unitId();
+		activate.stack = stack->unitId();
 		activate.reason = BattleUnitTurnReason::TURN_QUEUE;
 		gameHandler->sendAndApply(activate);
 	}
@@ -197,13 +205,13 @@ protected:
 	CStack * enemy = nullptr;
 };
 
-TEST_F(TransfigureMatterPerkTest, CanonicalManaCostIsEightAtEverySorceryRank)
+TEST_F(TransfigureMatterPerkTest, CanonicalManaCostIsFourAtEverySorceryRank)
 {
 	startGame();
 	const auto spell = transfigureMatter();
 	ASSERT_NE(spell, SpellID::NONE);
 	for(int mastery = 0; mastery < 4; ++mastery)
-		EXPECT_EQ(newHorizonsMagic::spellCost(gameState()->getMagicRules(), spell, mastery), 8);
+		EXPECT_EQ(newHorizonsMagic::spellCost(gameState()->getMagicRules(), spell, mastery), 12);
 }
 
 TEST_F(TransfigureMatterPerkTest, ConvertsPhysicalFootprintIntoExactTemporaryGolemHealth)
@@ -234,7 +242,23 @@ TEST_F(TransfigureMatterPerkTest, ConvertsPhysicalFootprintIntoExactTemporaryGol
 	EXPECT_TRUE(golems.front()->isSummoned());
 	EXPECT_EQ(golems.front()->getPosition(), obstacle->pos);
 	EXPECT_TRUE(battle()->obstacles.empty());
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 8);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 12);
+}
+
+TEST_F(TransfigureMatterPerkTest, OnlyMinesTheCasterSeesTakeTheRoomOfTheGolems)
+{
+	prepare(false, 40);
+	const auto obstacle = addPhysicalObstacle(20, BattleHex(8, 5));
+	std::vector<std::shared_ptr<SpellCreatedObstacle>> mines;
+	for(const auto hex : obstacle->getAffectedTiles())
+		mines.push_back(hiddenObstacles::place(*battle(), SpellID::LAND_MINE, BattleSide::DEFENDER, hex));
+	for(const auto & mine : mines)
+		mine->revealed = true;
+	EXPECT_FALSE(castAt(obstacle->pos));
+	for(const auto & mine : mines)
+		mine->revealed = false;
+	EXPECT_TRUE(castAt(obstacle->pos));
+	EXPECT_EQ(diamondGolems().size(), 1u);
 }
 
 TEST_F(TransfigureMatterPerkTest, SchoolRankScalesOnlySpellPowerTermAndPreviewMatchesCast)
@@ -269,6 +293,48 @@ TEST_F(TransfigureMatterPerkTest, SchoolRankScalesOnlySpellPowerTermAndPreviewMa
 	const auto golems = diamondGolems();
 	ASSERT_EQ(golems.size(), 1u);
 	EXPECT_EQ(golems.front()->getAvailableHealth(), expectedHealth);
+	EXPECT_TRUE(battle()->obstacles.empty());
+}
+
+TEST_F(TransfigureMatterPerkTest, OnlyOneStackOfTransfiguredGolemsStandsAtATime)
+{
+	prepare(false, 40);
+	addStack(BattleSide::ATTACKER, creatureByName("core:diamondGolem"), BattleHex(2, 8), 1); // the army's own, not summoned
+	const auto first = addPhysicalObstacle(20, BattleHex(8, 5));
+	const auto second = addPhysicalObstacle(21, BattleHex(8, 8));
+	ASSERT_TRUE(castAt(first->pos));
+	ASSERT_EQ(diamondGolems().size(), 2u);
+	const auto * summoned = diamondGolems().back();
+
+	for(int round = 0; round < 2; ++round)
+	{
+		advanceRound();
+		activateStack(active);
+		const auto manaBefore = attackerSideHero->getManaAvailable();
+		spells::detail::ProblemImpl problem;
+		EXPECT_FALSE(transfigureMatter().toSpell()->canBeCast(problem, battle(), spells::Mode::HERO, attackerSideHero));
+		std::vector<std::string> reasons;
+		problem.getAll(reasons);
+		ASSERT_EQ(reasons.size(), 1u);
+		EXPECT_EQ(reasons.front(), LIBRARY->generaltexth->translate("new-horizons.transfigureMatter.golemsStand"));
+		EXPECT_FALSE(castAt(second->pos));
+		EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore);
+		EXPECT_EQ(battle()->obstacles.size(), 1u);
+		EXPECT_EQ(diamondGolems().size(), 2u);
+	}
+
+	auto dead = summoned->acquireState();
+	int64_t damage = dead->getAvailableHealth();
+	dead->damage(damage);
+	BattleUnitsChanged kill;
+	kill.battleID = BattleID(0);
+	kill.changedStacks.emplace_back(summoned->unitId(), UnitChanges::EOperation::UPDATE);
+	kill.changedStacks.back().data = dead->save();
+	kill.changedStacks.back().healthDelta = -damage;
+	gameHandler->sendAndApply(kill);
+	ASSERT_FALSE(summoned->alive());
+
+	EXPECT_TRUE(castAt(second->pos));
 	EXPECT_TRUE(battle()->obstacles.empty());
 }
 

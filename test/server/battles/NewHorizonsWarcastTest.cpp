@@ -13,7 +13,6 @@
 #include "../../../lib/GameConstants.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/battle/BattleAttackInfo.h"
-#include "../../../lib/battle/HeroCommandRevision.h"
 #include "../../../lib/battle/NewHorizonsWarcast.h"
 #include "../../../lib/bonuses/Bonus.h"
 #include "../../../lib/bonuses/BonusList.h"
@@ -79,7 +78,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::CURSE})
 			attackerSideHero->addSpellToSpellbook(SpellID(spell));
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 20, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 2, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 200);
 		startBattle();
 		BattleUnitsChanged remove;
@@ -141,8 +140,8 @@ TEST_F(NewHorizonsWarcastTest, OnlyStacksCarryingTheHerosOwnBeneficialSpellAreWa
 	ASSERT_TRUE(castOn(attackerSideHero, SpellID::BLESS, cast)) << "a real hero cast forges too";
 	advanceRound(); // The cast spent this round's Hero Action.
 	activate(enchanted);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto state = order(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	const auto state = order(HeroCommand::FOCUS_FIRE);
 	EXPECT_EQ(state.warcastPercentFor(enchanted->unitId()), 20);
 	EXPECT_EQ(state.warcastPercentFor(plain->unitId()), 0) << "an enemy caster's spell does not count";
 	EXPECT_EQ(state.warcastPercentFor(enemy->unitId()), 0);
@@ -165,7 +164,7 @@ TEST_F(NewHorizonsWarcastTest, RankLayeredEnchantmentAndGrandConvergenceSetTheSh
 TEST_F(NewHorizonsWarcastTest, ShareIsCapturedOnceAndADispelAfterCommitChangesNothing)
 {
 	arena(MasteryLevel::ADVANCED);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	SetStackEffect dispel;
 	dispel.battleID = BattleID(0);
 	std::vector<Bonus> removed;
@@ -175,29 +174,26 @@ TEST_F(NewHorizonsWarcastTest, ShareIsCapturedOnceAndADispelAfterCommitChangesNo
 	dispel.toRemove.emplace_back(enchanted->unitId(), removed);
 	gameHandler->sendAndApply(dispel);
 	EXPECT_EQ(ownBeneficialSpellCount(*enchanted, PlayerColor(0)), 0);
-	EXPECT_EQ(order(HeroCommand::RIPOSTE).warcastPercentFor(enchanted->unitId()), 35);
+	EXPECT_EQ(order(HeroCommand::FOCUS_FIRE).warcastPercentFor(enchanted->unitId()), 35);
 }
 
-TEST_F(NewHorizonsWarcastTest, RiposteIsStrongerOnlyOnTheWarcastStack)
+TEST_F(NewHorizonsWarcastTest, FocusFireIsStrongerOnlyForTheWarcastStack)
 {
 	arena(MasteryLevel::EXPERT);
-	const auto ordinaryRetaliation = strike(plain, enemy, true);
-	ASSERT_EQ(strike(enchanted, enemy, true), ordinaryRetaliation);
-	const auto ordinaryIncoming = strike(enemy, plain);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_GT(strike(plain, enemy, true), ordinaryRetaliation);
-	EXPECT_GT(strike(enchanted, enemy, true), strike(plain, enemy, true));
-	EXPECT_LT(strike(enemy, plain), ordinaryIncoming);
-	EXPECT_LT(strike(enemy, enchanted), strike(enemy, plain));
+	attackerSideHero->setPrimarySkill(PrimarySkill::ATTACK, 5, ChangeValueMode::ABSOLUTE);
+	const auto ordinary = strike(plain, enemy);
+	ASSERT_EQ(strike(enchanted, enemy), ordinary);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	EXPECT_GT(strike(plain, enemy), ordinary);
+	EXPECT_GT(strike(enchanted, enemy), strike(plain, enemy));
 }
 
 TEST_F(NewHorizonsWarcastTest, WithoutTheSkillTheSameOrderTreatsBothStacksAlike)
 {
 	arena(0);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_TRUE(order(HeroCommand::RIPOSTE).warcast.recipients.empty());
-	EXPECT_EQ(strike(enchanted, enemy, true), strike(plain, enemy, true));
-	EXPECT_EQ(strike(enemy, enchanted), strike(enemy, plain));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	EXPECT_TRUE(order(HeroCommand::FOCUS_FIRE).warcast.recipients.empty());
+	EXPECT_EQ(strike(enchanted, enemy), strike(plain, enemy));
 }
 
 TEST_F(NewHorizonsWarcastTest, KindledEdgeAndEnchantedSteelRaiseWarcastAttacksWhileTheOrderLasts)
@@ -206,14 +202,14 @@ TEST_F(NewHorizonsWarcastTest, KindledEdgeAndEnchantedSteelRaiseWarcastAttacksWh
 	enemy->addNewBonus(std::make_shared<Bonus>(BonusDuration::ONE_BATTLE, BonusType::PRIMARY_SKILL,
 		BonusSource::OTHER, 40, BonusSourceID(), BonusSubtypeID(PrimarySkill::DEFENSE)));
 	ASSERT_EQ(strike(enchanted, enemy), strike(plain, enemy));
-	// Hold the Line changes only incoming damage, so any outgoing difference is the riders.
+	// Hold the Line costs both stacks the same damage, so any difference is the riders.
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_TRUE(riderActive(*battle(), enchanted, HeroOrderState::WARCAST_KINDLED));
 	EXPECT_TRUE(riderActive(*battle(), enchanted, HeroOrderState::WARCAST_STEEL));
 	EXPECT_FALSE(riderActive(*battle(), plain, HeroOrderState::WARCAST_KINDLED));
 	EXPECT_GT(strike(enchanted, enemy), strike(plain, enemy));
 	advanceRound();
-	EXPECT_FALSE(riderActive(*battle(), enchanted, HeroOrderState::WARCAST_KINDLED)) << "the Order has ended";
+	EXPECT_FALSE(riderActive(*battle(), enchanted, HeroOrderState::WARCAST_KINDLED)) << "it strengthens the round of the choice";
 }
 
 TEST_F(NewHorizonsWarcastTest, WardedRanksAddsFifteenPercentMagicalReductionToWarcastStacks)
@@ -222,7 +218,7 @@ TEST_F(NewHorizonsWarcastTest, WardedRanksAddsFifteenPercentMagicalReductionToWa
 	if(!battle()->battleUsesNewHorizonsMultiplicativeMDR())
 		GTEST_SKIP() << "Requires the multiplicative magical damage rules";
 	ASSERT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(enchanted), 0);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(enchanted), WARDED_REDUCTION_BASIS_POINTS);
 	EXPECT_EQ(battle()->battleGetPerkMagicalReductionBasisPoints(plain), 0);
 }
@@ -231,7 +227,7 @@ TEST_F(NewHorizonsWarcastTest, OpeningExposesAnEnemyHitByAWarcastStack)
 {
 	arena(MasteryLevel::ADVANCED, {KINDLED_EDGE, OPENING});
 	EXPECT_EQ(openingSpellDamagePercent(*battle(), attackerSideHero, enemy), 0);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	activate(enchanted);
 	ASSERT_TRUE(attack(enchanted, enemy->getPosition()));
 	EXPECT_TRUE(enemy->hasBonus(CSelector([](const Bonus * bonus) { return isExposedMarker(bonus, BattleSide::ATTACKER); })));
@@ -259,9 +255,9 @@ TEST_F(NewHorizonsWarcastTest, FieldEnchanterCutsTwoManaOnStacksUnderAnOrder)
 	const auto ordinary = cost(plain);
 	ASSERT_GT(ordinary, 1);
 	EXPECT_EQ(cost(enchanted), ordinary);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	EXPECT_EQ(cost(enchanted), std::max(1, ordinary - FIELD_ENCHANTER_MANA));
-	EXPECT_EQ(cost(plain), std::max(1, ordinary - FIELD_ENCHANTER_MANA)) << "every stack is under Riposte";
+	EXPECT_EQ(cost(plain), std::max(1, ordinary - FIELD_ENCHANTER_MANA)) << "every stack is under Focus Fire";
 	const auto * slow = SpellID(SpellID::SLOW).toSpell();
 	spells::BattleCast hostile(battle(), attackerSideHero, spells::Mode::HERO, slow);
 	spells::Target aim;
@@ -269,15 +265,15 @@ TEST_F(NewHorizonsWarcastTest, FieldEnchanterCutsTwoManaOnStacksUnderAnOrder)
 	EXPECT_EQ(slow->battleMechanics(&hostile)->getTargetAwareManaCost(aim), battle()->battleGetSpellCost(slow, attackerSideHero));
 }
 
-TEST_F(NewHorizonsWarcastTest, CommandersMeditationRestoresThreeManaOncePerRound)
+TEST_F(NewHorizonsWarcastTest, CommandersMeditationRestoresManaOncePerRound)
 {
 	arena(MasteryLevel::BASIC, {COMMANDERS_MEDITATION});
 	ASSERT_GT(attackerSideHero->manaLimit(), 10);
 	setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit() - 10);
 	const auto before = attackerSideHero->getManaAvailable();
 	ASSERT_LE(before + MEDITATION_MANA, attackerSideHero->manaLimit());
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	EXPECT_TRUE(order(HeroCommand::RIPOSTE).warcast.meditation);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	EXPECT_TRUE(order(HeroCommand::FOCUS_FIRE).warcast.meditation);
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), before + MEDITATION_MANA);
 	const auto second = battle()->battlePrepareHeroOrderState(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE, {});
 	if(second)
@@ -297,7 +293,7 @@ TEST_F(NewHorizonsWarcastTest, SustainingCommandExtendsAnExpiringSpellOnce)
 		return result;
 	};
 	ASSERT_EQ(turns(), 1);
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
 	EXPECT_EQ(turns(), 2);
 	EXPECT_TRUE(plain->hasBonus(CSelector(isSustainedMarker)));
 	advanceRound();
@@ -310,32 +306,16 @@ TEST_F(NewHorizonsWarcastTest, SustainingCommandExtendsAnExpiringSpellOnce)
 TEST_F(NewHorizonsWarcastTest, UnbrokenCommandCarriesTheOrderOnWarcastStacksIntoTheNextRound)
 {
 	arena(MasteryLevel::EXPERT, {FIELD_ENCHANTER, WARDED_RANKS, UNBROKEN_COMMAND});
-	ASSERT_TRUE(issue(HeroCommand::RIPOSTE));
-	const auto state = order(HeroCommand::RIPOSTE);
+	ASSERT_TRUE(issue(HeroCommand::FOCUS_FIRE, enemy));
+	const auto state = order(HeroCommand::FOCUS_FIRE);
 	EXPECT_TRUE(state.warcast.unbroken);
 	EXPECT_EQ(state.divineDisciplineRecipientUnitIds, std::vector<uint32_t>{enchanted->unitId()});
 	const auto round = battle()->battleGetRound();
 	advanceRound();
-	const auto carried = battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::RIPOSTE);
+	const auto carried = battle()->battleGetHeroOrderState(BattleSide::ATTACKER, HeroCommand::FOCUS_FIRE);
 	ASSERT_TRUE(carried);
 	EXPECT_TRUE(carried->scheduledFor(enchanted->unitId(), round + 1));
 	EXPECT_FALSE(carried->scheduledFor(plain->unitId(), round + 1));
-}
-
-TEST_F(NewHorizonsWarcastTest, VanguardRaisesWarcastAttackDefenseAndInitiativeButNotMorale)
-{
-	arena(MasteryLevel::EXPERT);
-	ASSERT_TRUE(issue(HeroCommand::VANGUARD));
-	const auto state = order(HeroCommand::VANGUARD);
-	ASSERT_TRUE(state.revision);
-	const auto boosted = heroCommands::activeVanguardBonuses(enchanted);
-	const auto ordinary = heroCommands::activeVanguardBonuses(plain);
-	ASSERT_TRUE(boosted);
-	ASSERT_TRUE(ordinary);
-	EXPECT_EQ(boosted->initiativePercent, std::min(state.revision->vanguardInitiativeCap,
-		scaled(ordinary->initiativePercent, 50)));
-	EXPECT_EQ(boosted->statBonus, std::min(state.revision->vanguardStatCap, scaled(ordinary->statBonus, 50)));
-	EXPECT_EQ(battle()->battleGetMorale(enchanted), battle()->battleGetMorale(plain));
 }
 
 TEST_F(NewHorizonsWarcastTest, FocusFireWarcastsEveryShooterThroughAnEnemyCarryingTheHerosHex)
@@ -355,8 +335,9 @@ TEST_F(NewHorizonsWarcastTest, FocusFireWarcastsEveryShooterThroughAnEnemyCarryi
 TEST(NewHorizonsWarcastPersistence, OrderSnapshotRoundTripsAndRejectsMalformedShape)
 {
 	HeroOrderState source;
-	source.command = HeroCommand::RIPOSTE;
+	source.command = HeroCommand::FOCUS_FIRE;
 	source.issuedRound = 3;
+	source.primaryTargetUnitId = 5;
 	source.warcast.recipients = {{2, 35}, {7, 45}};
 	source.warcast.riders = HeroOrderState::WARCAST_KINDLED | HeroOrderState::WARCAST_OPENING;
 	source.warcast.meditation = true;

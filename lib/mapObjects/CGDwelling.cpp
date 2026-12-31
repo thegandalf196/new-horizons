@@ -189,7 +189,6 @@ void CGDwelling::initObj(IGameRandomizer & gameRandomizer)
 	{
 	case Obj::CREATURE_GENERATOR1:
 	case Obj::CREATURE_GENERATOR4:
-	case Obj::WAR_MACHINE_FACTORY:
 		{
 			getObjectHandler()->configureObject(this, gameRandomizer);
 			assert(!creatures.empty());
@@ -220,6 +219,10 @@ void CGDwelling::setPropertyDer(ObjProperty what, ObjPropertyID identifier)
 
 void CGDwelling::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstance * h) const
 {
+	// Only a game saved before the Siege Workshop became a training site still has it as a dwelling. It sells nothing.
+	if(ID == Obj::WAR_MACHINE_FACTORY)
+		return;
+
 	const auto calendar = cb->getCalendar();
 	const int week = newHorizonsMuster::absoluteWeek(calendar.getCurrentDay(), calendar.getDaysInWeek());
 	// Ownership must qualify at entry, before this visit can capture the object.
@@ -282,7 +285,7 @@ void CGDwelling::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstan
 	}
 
 	// TODO this shouldn't be hardcoded
-	if(relations == PlayerRelations::ENEMIES && ID != Obj::WAR_MACHINE_FACTORY && ID != Obj::REFUGEE_CAMP)
+	if(relations == PlayerRelations::ENEMIES && ID != Obj::REFUGEE_CAMP)
 	{
 		gameEvents.setOwner(this, h->tempOwner);
 	}
@@ -313,8 +316,6 @@ void CGDwelling::onHeroVisit(IGameEventCallback & gameEvents, const CGHeroInstan
 		for(const auto & elem : creatures)
 			bd.text.replaceNamePlural(elem.second[0]);
 	}
-	else if(ID == Obj::WAR_MACHINE_FACTORY)
-		bd.text.appendTextID("core.advevent.157"); //{War Machine Factory} Would you like to purchase War Machines?
 	else
 		throw std::runtime_error("Illegal dwelling!");
 
@@ -352,7 +353,7 @@ std::vector<Component> CGDwelling::getPopupComponents(PlayerColor player) const
 			for (auto const & creature : creatureLevel.second)
 			{
 				if (canSeeUnitAmount)
-					result.emplace_back(ComponentType::CREATURE, creature, creatures.front().first);
+					result.emplace_back(ComponentType::CREATURE, creature, creatureLevel.first);
 				else
 					result.emplace_back(ComponentType::CREATURE, creature);
 			}
@@ -387,7 +388,6 @@ void CGDwelling::serializeJsonOptions(JsonSerializeFormat & handler)
 {
 	switch (ID.toEnum())
 	{
-	case Obj::WAR_MACHINE_FACTORY:
 	case Obj::REFUGEE_CAMP:
 		//do nothing
 		break;
@@ -408,7 +408,6 @@ const IOwnableObject * CGDwelling::asOwnable() const
 {
 	switch (ID.toEnum())
 	{
-		case Obj::WAR_MACHINE_FACTORY:
 		case Obj::REFUGEE_CAMP:
 			return nullptr; // can't be owned
 		default:
@@ -430,7 +429,7 @@ AnimationPath CGDwelling::getKingdomOverviewImage() const
 
 std::vector<CreatureID> CGDwelling::providedCreatures() const
 {
-	if (ID == Obj::WAR_MACHINE_FACTORY || ID == Obj::REFUGEE_CAMP)
+	if (ID == Obj::REFUGEE_CAMP)
 		return {};
 
 	std::vector<CreatureID> result;

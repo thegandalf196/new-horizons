@@ -150,7 +150,7 @@ void CMapEditManager::insertObject(std::shared_ptr<CGObjectInstance> obj)
 	execute(std::make_unique<CInsertObjectOperation>(map, obj));
 }
 
-void CMapEditManager::insertObjects(const std::set<std::shared_ptr<CGObjectInstance>>& objects)
+void CMapEditManager::insertObjects(const std::vector<std::shared_ptr<CGObjectInstance>>& objects)
 {
 	auto composedOperation = std::make_unique<CComposedOperation>(map);
 	for(auto obj : objects)
@@ -172,8 +172,11 @@ void CMapEditManager::removeObject(CGObjectInstance * obj)
 
 void CMapEditManager::removeObjects(std::set<CGObjectInstance *> & objects)
 {
+	// Undo gives the objects new ids in reverse order, so the order must not depend on addresses
+	std::vector<CGObjectInstance *> ordered(objects.begin(), objects.end());
+	std::ranges::sort(ordered, {}, [](const CGObjectInstance * obj){ return obj->id; });
 	auto composedOperation = std::make_unique<CComposedOperation>(map);
-	for(auto obj : objects)
+	for(auto * obj : ordered)
 	{
 		composedOperation->addOperation(std::make_unique<CRemoveObjectOperation>(map, obj));
 	}

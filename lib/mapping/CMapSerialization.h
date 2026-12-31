@@ -10,14 +10,20 @@
 #pragma once
 
 #include "CMap.h"
+#include "../serializer/WorldWriteChecks.h"
 
 template <typename Handler>
 inline void CMap::serialize(Handler &h)
 {
 	validateMapTownWriteCompatibility(h);
-	validateMapRulesWriteCompatibility(h);
-	validateMapSpecialtiesWriteCompatibility(h);
-	validateMapHeroAndBonusWriteCompatibility(h);
+	// Every check in these three lists must also stand in the world's own lists
+	// (CGameStateWriteCompatibility.h), which run on the map before it is written.
+	if(!worldCheckedMap(h, *this))
+	{
+		validateMapRulesWriteCompatibility(h);
+		validateMapSpecialtiesWriteCompatibility(h);
+		validateMapHeroAndBonusWriteCompatibility(h);
+	}
 
 	serializeMapFields(h);
 	serializeMapExtensions(h);
@@ -77,8 +83,6 @@ void CMap::validateMapSpecialtiesWriteCompatibility(Handler & h) const
 		validateNewHorizonsOffensiveStartSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_OFFENSIVE_START_SPECIALTIES));
 	if(h.saving)
 		validateNewHorizonsRemainingSpellSpecialtySerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_REMAINING_SPELL_SPECIALTIES));
-	if(h.saving)
-		validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 	if(h.saving)
 		validateNewHorizonsGlyphsOfFearSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 	if(h.saving)

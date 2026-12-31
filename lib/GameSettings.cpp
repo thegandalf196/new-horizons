@@ -75,6 +75,7 @@ GameSettings::~GameSettings() = default;
 const std::vector<GameSettings::SettingOption> GameSettings::settingProperties = {
 		{EGameSettings::BANKS_SHOW_GUARDS_COMPOSITION,                    "banks",     "showGuardsComposition"                },
 		{EGameSettings::ARTIFACTS_RANDOM_POOL_EXCLUSIONS,                 "artifacts", "randomPoolExclusions"                 },
+		{EGameSettings::ARTIFACTS_MERCHANTS_STOCK_COLLECTIONS,            "artifacts", "merchantsStockCollections"            },
 		{EGameSettings::BONUSES_GLOBAL,                                   "bonuses",   "global"                               },
 		{EGameSettings::BONUSES_PER_HERO,                                 "bonuses",   "perHero"                              },
 		{EGameSettings::CAMPAIGN_UNLOCK_ALL,                              "campaign",  "unlockAll"                            },

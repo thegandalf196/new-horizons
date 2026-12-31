@@ -32,6 +32,7 @@ class HoardedPowerDaily : public TinyMapGameTest
 {
 protected:
 	bool historical = false;
+	int manaPerKnowledge = 20;
 	Services * gameServices() override { return LIBRARY; }
 	void configurePlayer(PlayerSettings & settings) const override { settings.bonus = PlayerStartingBonus::GOLD; }
 	void mapLoaded(CMap * loaded) override
@@ -42,8 +43,10 @@ protected:
 			heroes["revisedSpecialties"].Struct().erase("hoardedPower");
 		heroes.setOverrideFlag(true); // Captured absence replaces the installed row.
 		loaded->overrideGameSetting(EGameSettings::HEROES_NEW_HORIZONS, heroes);
-		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS,
-			JsonNode(JsonPath::builtin("config/newHorizonsMagic")));
+		// A small recovery beside a large maximum shows overflow and room apart.
+		JsonNode magic(JsonPath::builtin("config/newHorizonsMagic"));
+		magic["spellPoints"]["manaPerKnowledge"].Integer() = manaPerKnowledge;
+		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, magic);
 	}
 	void start(bool nagashOwned = true)
 	{
@@ -55,12 +58,7 @@ protected:
 	}
 	void prepare(CGHeroInstance * hero, int normal = 100, int buffer = 0)
 	{
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
-		// Pin the ordinary fixed amount without depending on future starting perks.
-		auto recovery = std::make_shared<Bonus>(BonusDuration::PERMANENT,
-			BonusType::MANA_REGENERATION, BonusSource::OTHER, 5, BonusSourceID());
-		recovery->valType = BonusValueType::INDEPENDENT_MAX;
-		hero->addNewBonus(recovery);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 5, ChangeValueMode::ABSOLUTE);
 		ASSERT_EQ(hero->manaLimit(), 100);
 		ASSERT_EQ(hero->manaRegain(), 5);
 		hero->initializeSpellPoints(normal, buffer);
@@ -163,7 +161,7 @@ TEST_F(HoardedPowerDaily, ExpiredCapacityIsDiscardedBeforeRecoveryAndCannotRetur
 	auto * hero = findHeroAt({5, 5, 0});
 	ASSERT_NO_FATAL_FAILURE(prepare(hero));
 	auto capacity = std::make_shared<Bonus>(BonusDuration::ONE_DAY, BonusType::PRIMARY_SKILL,
-		BonusSource::OTHER, 100, BonusSourceID(), BonusSubtypeID(PrimarySkill::KNOWLEDGE));
+		BonusSource::OTHER, 5, BonusSourceID(), BonusSubtypeID(PrimarySkill::KNOWLEDGE));
 	hero->addNewBonus(capacity);
 	ASSERT_EQ(hero->manaLimit(), 200);
 	hero->initializeSpellPoints(200, 0);
@@ -257,16 +255,13 @@ TEST_F(HoardedPowerDaily, RepeatedOwnedRosterReferenceStillEarnsOnlyOneRecovery)
 
 TEST_F(HoardedPowerDaily, LevelOneTwentyFiveManaStartsWithoutBufferThenCapsAtTwo)
 {
+	manaPerKnowledge = 25;
 	ASSERT_NO_FATAL_FAILURE(start());
 	auto * hero = findHeroAt({5, 5, 0});
-	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 25, ChangeValueMode::ABSOLUTE);
+	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1, ChangeValueMode::ABSOLUTE);
 	ASSERT_EQ(hero->level, 1);
 	ASSERT_EQ(hero->manaLimit(), 25);
 	ASSERT_EQ(hoardedPowerCap(*hero), 2);
-	auto recovery = std::make_shared<Bonus>(BonusDuration::PERMANENT, BonusType::MANA_REGENERATION,
-		BonusSource::OTHER, 1, BonusSourceID());
-	recovery->valType = BonusValueType::INDEPENDENT_MIN;
-	hero->addNewBonus(recovery);
 	ASSERT_EQ(hero->manaRegain(), 1);
 	hero->initializeSpellPoints(25, 0);
 	turn(1);
@@ -306,7 +301,7 @@ TEST_F(HoardedPowerDaily, UnlistedPoolDiscardsExpiredCapacityWithoutGrantingDail
 	ASSERT_NE(hero, nullptr);
 	ASSERT_NO_FATAL_FAILURE(prepare(hero));
 	auto capacity = std::make_shared<Bonus>(BonusDuration::N_DAYS, BonusType::PRIMARY_SKILL,
-		BonusSource::OTHER, 100, BonusSourceID(), BonusSubtypeID(PrimarySkill::KNOWLEDGE));
+		BonusSource::OTHER, 5, BonusSourceID(), BonusSubtypeID(PrimarySkill::KNOWLEDGE));
 	capacity->turnsRemain = 1;
 	hero->addNewBonus(capacity);
 	ASSERT_EQ(hero->manaLimit(), 200);

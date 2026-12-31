@@ -37,8 +37,8 @@ protected:
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
 		const SecondarySkill chaos(SecondarySkill::decode("new-horizons:chaosMagic"));
 		attackerSideHero->setSecSkillLevel(chaos, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		startTerrainBattle(TerrainId::GRASS);
 		BattleUnitsChanged remove;
@@ -122,7 +122,7 @@ TEST_F(NewHorizonsPolymorphLifecycleTest, PaidRegisteredEnemyCastPreservesHPAndU
 	const auto origin = target->getPosition();
 	const auto access = battle()->getAccessibility(target);
 	const auto mana = attackerSideHero->getManaAvailable();
-	EXPECT_EQ(battle()->battleGetSpellCost(polymorph().toSpell(), attackerSideHero), 12);
+	EXPECT_EQ(battle()->battleGetSpellCost(polymorph().toSpell(), attackerSideHero), 18);
 	ASSERT_TRUE(cast(polymorph()));
 	ASSERT_TRUE(target->hasBattleForm());
 	EXPECT_EQ(target->getAvailableHealth(), hp);
@@ -132,7 +132,7 @@ TEST_F(NewHorizonsPolymorphLifecycleTest, PaidRegisteredEnemyCastPreservesHPAndU
 	const auto nearest = access.nearestLegalPosition(origin, target->doubleWide(), target->unitSide());
 	ASSERT_TRUE(nearest);
 	EXPECT_EQ(target->getPosition(), *nearest);
-	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 12);
+	EXPECT_EQ(mana - attackerSideHero->getManaAvailable(), 18);
 	EXPECT_EQ(target->getBattleFormRoundsRemaining(), 2);
 	EXPECT_EQ(newHorizonsDebuffStatuses::snapshot(*target).count(), 1u);
 }

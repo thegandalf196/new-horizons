@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "selection": "Dark force: a violet whirl is dragged into a black ball, crushed to a point and bursts white and violet",
+  "approval": "Owner-selected 2026-12-31 from three previews; selected, not final: the owner judges it in the playable build. Rendered check recorded separately.",
+  "binding": "config/spells/offensive.json, implosion, animation.affect. Twenty frames of 176x168, centred on the middle of the upper edge of the target hex, like the original effect.",
+  "entries": [
+    {
+      "resource": "SPRITES/NH_implosionBlast.json",
+      "selection": "Implosion battle effect, animation descriptor",
+      "origin": "New Horizons descriptor; no raster pixels.",
+      "sha256": "c471a004f5a03f28530eebcaba7764c36d1318d79f4d3bee78c1b3b77819198f"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/00.png",
+      "selection": "Implosion battle effect, frame 1 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "f6e95ed28f8a470f484c810408388b808fa03e246b1cfdb75f87c44c15cdcafa"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/01.png",
+      "selection": "Implosion battle effect, frame 2 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "2da397ea66e0b36f6ba5e6cf2f44d10f7abc4f685e1274da401244f1b0cec264"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/02.png",
+      "selection": "Implosion battle effect, frame 3 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "1838023d1bd4ec7f281da8d18a8d0fa1a2371cd564f9e5e30b198dc9dda6a643"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/03.png",
+      "selection": "Implosion battle effect, frame 4 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "b303da69d05b2b11b053727e6fddf9d429ccb64cfad942eec0854f599b2f9eeb"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/04.png",
+      "selection": "Implosion battle effect, frame 5 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "916d735e00a1bdd9d6e0f9a574b5d79a596d0576275056f899270271040849d8"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/05.png",
+      "selection": "Implosion battle effect, frame 6 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "66425a4cbfd154a7b8c3b05d02d407d7561dfa1108b4a617abb91514c7dfaf7a"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/06.png",
+      "selection": "Implosion battle effect, frame 7 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "746ed72a71b32530f222126e08da72a61ec96da716b64b4c96828aed4e9c470e"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/07.png",
+      "selection": "Implosion battle effect, frame 8 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "6218628da6f195980cdef02337d0d68f8b82d8b8a1c5b5316cd35834f46bb60e"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/08.png",
+      "selection": "Implosion battle effect, frame 9 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "8fd4fb41c8748769760f645f4e627cea2c7a05e9c729a2fb84ad8add29c85629"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/09.png",
+      "selection": "Implosion battle effect, frame 10 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "5db5651d8f89424303b43cbfb6c3b86de477d04f930eb1d25c6380dafc36032e"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/10.png",
+      "selection": "Implosion battle effect, frame 11 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "999f5b28ffcbc82e37d12da8e04e48a90565078f607fe472d2f018a5bd1bb641"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/11.png",
+      "selection": "Implosion battle effect, frame 12 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "22120dd34d890805518177faa1abbba9c72e9730f11111480840515d16d42733"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/12.png",
+      "selection": "Implosion battle effect, frame 13 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "89c932834da92b0a9243364a6b2a14ac9b6c71c5a58ff87f6037b8d790f98100"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/13.png",
+      "selection": "Implosion battle effect, frame 14 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "578f48d7d2fb06aab4ae3a0e2888e4f26a95dcbd6f1a49fc0b62999bbddcc04e"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/14.png",
+      "selection": "Implosion battle effect, frame 15 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "b34447278464b9f2f85c9931a7d72c823365632550836e149fde87601695e3b1"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/15.png",
+      "selection": "Implosion battle effect, frame 16 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "3fc3586d94140c5882593bdf606ed8232da21fe25d0faa669120dbdc437a8403"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/16.png",
+      "selection": "Implosion battle effect, frame 17 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "40629e03f825a816eb534c713c4d8e7c22267bc07f994ea7a543a4976b4bf444"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/17.png",
+      "selection": "Implosion battle effect, frame 18 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "3eb95e57de23102030864854d1eef4f97adb17bab9cc09f9cf5d5ed529edbd37"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/18.png",
+      "selection": "Implosion battle effect, frame 19 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "ac175cf0fd0a864ff1468d0726e1b61b951d689ee972f037fb89014ed6cd3118"
+    },
+    {
+      "resource": "SPRITES/NH_implosionBlast/19.png",
+      "selection": "Implosion battle effect, frame 20 of 20",
+      "origin": "New Horizons artwork: key stages painted with image generation, cut out, reduced and arranged into frames with hard edges and a limited palette. No original-game pixels.",
+      "sha256": "e6880e0202641c3c749e8c2e964a9127d602c9ada538d6bb347f76ce2ed08566"
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
+#include "../entities/artifact/CArtifact.h"
 #include "../network/InitializationProfile.h"
 #include "CGHeroInstance.h"
 #include "../GameLibrary.h"
+#include "../battle/HeroCommand.h"
 #include "../callback/IGameInfoCallback.h"
 #include "../IGameSettings.h"
 #include "../callback/IGameRandomizer.h"
@@ -12,6 +14,8 @@
 #include "../entities/hero/NewHorizonsCommandAdmission.h"
 #include "../entities/hero/NewHorizonsFourOfferProgression.h"
 #include "../entities/hero/CHeroClass.h"
+#include "../entities/hero/CHeroHandler.h"
+#include "../entities/hero/LentPerks.h"
 #include <stdexcept>
 
 namespace
@@ -120,8 +124,10 @@ newHorizonsHeroes::PerkId CGHeroInstance::getPerkId(std::string_view skill, std:
 
 bool CGHeroInstance::hasActivePerk(const newHorizonsHeroes::PerkId & perk) const
 {
-	const auto * definition = perkState.selectedDefinition(perk);
-	return definition && definition->active && getSecSkillLevel(definition->skill) >= definition->requiredRank;
+	const auto * catalogue = perkState.compiledCatalogue();
+	const auto * definition = catalogue ? catalogue->definition(perk) : nullptr;
+	return definition && definition->active && getSecSkillLevel(definition->skill) >= definition->requiredRank
+		&& (perkState.hasSelection(perk) || newHorizonsLentPerks::lends(*this, perk));
 }
 
 bool CGHeroInstance::hasActivePerk(newHorizonsHeroes::BuiltinCombatPerk perk) const
@@ -269,6 +275,88 @@ void CGHeroInstance::restoreCommandProgression(const JsonNode & node)
 	nodeHasChanged();
 }
 
+const newHorizonsHeroes::ChampionClassRules * CGHeroInstance::getChampionClassRules() const
+{
+	const auto & rules = compiledDevelopment()->championClasses;
+	return rules ? &*rules : nullptr;
+}
+
+const newHorizonsHeroes::ChampionClass * CGHeroInstance::getChampionClass() const
+{
+	const auto * rules = championClass.empty() ? nullptr : getChampionClassRules();
+	return rules ? rules->find(championClass) : nullptr;
+}
+
+bool CGHeroInstance::canChooseChampionClass() const
+{
+	const auto * rules = getChampionClassRules();
+	if(!rules || !championClass.empty())
+		return false;
+	// The experience counts, not only the level: the class is asked before the choices of the levels just gained.
+	return static_cast<int>(level) >= rules->level || exp >= static_cast<TExpType>(LIBRARY->heroh->reqExp(rules->level));
+}
+
+void CGHeroInstance::chooseChampionClass(const std::string & id)
+{
+	if(!canChooseChampionClass())
+		throw std::runtime_error("The hero has no champion class to choose now");
+	restoreChampionClass(id);
+	nodeHasChanged();
+}
+
+void CGHeroInstance::restoreChampionClass(const std::string & id)
+{
+	const auto previous = std::exchange(championClass, id);
+	const auto * chosen = getChampionClass();
+	if(!id.empty() && !chosen)
+	{
+		championClass = previous;
+		throw std::runtime_error("Unknown champion class " + id);
+	}
+	refreshChampionBonuses();
+}
+
+int CGHeroInstance::wornItemCount() const
+{
+	int result = 0;
+	for(const auto & [slot, info] : artifactsWorn)
+	{
+		const auto * item = info.locked ? nullptr : info.getArt();
+		if(!item || slot == ArtifactPosition::SPELLBOOK || item->getType()->getWarMachine() != CreatureID::NONE)
+			continue;
+		result += std::max<int>(1, item->getPartsInfo().size());
+	}
+	return result;
+}
+
+void CGHeroInstance::refreshChampionBonuses()
+{
+	removeBonuses(Selector::sourceType()(BonusSource::CHAMPION_CLASS));
+	if(const auto * chosen = getChampionClass())
+		for(const auto & bonus : chosen->heroBonuses(wornItemCount()))
+			addNewBonus(bonus);
+}
+
+void CGHeroInstance::wornItemsChanged()
+{
+	const auto * chosen = getChampionClass();
+	if(chosen && std::ranges::any_of(chosen->bonuses, [](const auto & row) { return row.wornItemLimit > 0; }))
+		refreshChampionBonuses();
+}
+
+void CGHeroInstance::validateChampionClass() const
+{
+	if(!championClass.empty() && !getChampionClass())
+		throw std::runtime_error("Unknown champion class " + championClass);
+}
+
+void CGHeroInstance::dropChampionClassBelowItsLevel()
+{
+	const auto * rules = getChampionClassRules();
+	if(!championClass.empty() && rules && static_cast<int>(level) < rules->level)
+		restoreChampionClass({});
+}
+
 JsonNode CGHeroInstance::choicesToJson() const
 {
 	auto node = choices.toJson();
@@ -288,6 +376,8 @@ void CGHeroInstance::validateCommandSerialization() const
 {
 	newHorizonsEstates::validateHoarderReceipt(newHorizonsHoarderLastWeek);
 	choices.validate(static_cast<int32_t>(level));
+	if(openingStance != HeroCommand::NONE && !heroCommands::isStance(openingStance))
+		throw std::runtime_error("Invalid opening stance of a hero");
 	const auto rules = getArmyCommandRules();
 	if(commandLevelEventPending && (!rules || !choices.current))
 		throw std::runtime_error("A hero's Command level waits for no choice");

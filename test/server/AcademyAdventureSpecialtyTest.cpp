@@ -100,16 +100,16 @@ TEST_F(AcademyAdventureSpecialtyTest, WellspringOfWealthPaysGoldFromHerManaInste
 {
 	ASSERT_NO_FATAL_FAILURE(startAcademy("core:aine"));
 	EXPECT_EQ(heroSpecialtyIncome(*specialist, EGameResID::GOLD), 0) << "The flat 350 Gold is retired";
-	setTestSpellPointTotal(specialist, 40);
-	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 40 * 1575 / 1000) << "x1.575 at level 1";
+	setTestSpellPointTotal(specialist, 30);
+	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 30 * 3150 / 1000) << "x3.15 at level 1";
 	const auto withMana = specialist->dailyIncome()[EGameResID::GOLD];
 	setTestSpellPointTotal(specialist, 0);
-	EXPECT_EQ(withMana - specialist->dailyIncome()[EGameResID::GOLD], 63) << "Her own income carries it; spent Mana is income lost";
+	EXPECT_EQ(withMana - specialist->dailyIncome()[EGameResID::GOLD], 94) << "Her own income carries it; spent Mana is income lost";
 	specialist->level = 20;
-	setTestSpellPointTotal(specialist, 40);
-	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 120) << "x3 from level 20";
+	setTestSpellPointTotal(specialist, 30);
+	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 180) << "x6 from level 20";
 	specialist->level = 30;
-	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 120);
+	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*specialist), 180);
 	EXPECT_EQ(newHorizonsHeroes::wellspringOfWealthGold(*ordinary), 0);
 	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Wellspring of Wealth");
 }
@@ -181,28 +181,21 @@ TEST_F(BetaOneAcademyAdventureTest, HistoricalJosephinePaysTheOrdinaryUpgradeCos
 		(gold.toCreature()->getFullRecruitCost() - iron.toCreature()->getFullRecruitCost())[EGameResID::GOLD]);
 }
 
-TEST_F(AcademyAdventureSpecialtyTest, SageOfTheAgesGrantsTwoAndTwoPerGainedLevel)
+TEST_F(AcademyAdventureSpecialtyTest, SageOfTheAgesGivesSpellPowerAndKnowledgeEverySixLevels)
 {
 	ASSERT_NO_FATAL_FAILURE(startAcademy("core:thane"));
 	EXPECT_TRUE(newHorizonsHeroes::hasSageOfTheAges(specialist));
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*specialist), (std::array<int, 4>{0, 0, 2, 2}));
+	const auto * rule = newHorizonsHeroes::primaryByLevel(*specialist);
+	ASSERT_NE(rule, nullptr);
+	EXPECT_EQ(rule->at(5), (std::array<int, 4>{0, 0, 0, 0}));
+	EXPECT_EQ(rule->at(6), (std::array<int, 4>{0, 0, 1, 1}));
+	EXPECT_EQ(rule->at(18), (std::array<int, 4>{0, 0, 3, 3}));
 	EXPECT_EQ(specialist->getSpecialtyPresentation().name, "Sage of the Ages");
 	const auto world = reload();
 	const auto * loaded = world->getHero(specialist->id);
 	ASSERT_NE(loaded, nullptr);
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*loaded), (std::array<int, 4>{0, 0, 2, 2})) << "The captured row is saved";
-}
-
-TEST_F(BetaOneAcademyAdventureTest, BetaOneThaneKeepsOneAndOneThroughSaveAndLoad)
-{
-	ASSERT_NO_FATAL_FAILURE(startAcademy("core:thane"));
-	EXPECT_TRUE(newHorizonsHeroes::hasSageOfTheAges(specialist)) << "Sage of the Ages itself was already captured";
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*specialist), (std::array<int, 4>{0, 0, 1, 1}));
-	const auto world = reload();
-	const auto * loaded = world->getHero(specialist->id);
-	ASSERT_NE(loaded, nullptr);
-	EXPECT_EQ(newHorizonsHeroes::sageGrowth(*loaded), (std::array<int, 4>{0, 0, 1, 1})) << "Old captures keep +1/+1";
-	EXPECT_NE(loaded->getSpecialtyPresentation().description.find("+1 Spell Power and +1 Knowledge"), std::string::npos);
+	ASSERT_NE(newHorizonsHeroes::primaryByLevel(*loaded), nullptr);
+	EXPECT_EQ(*newHorizonsHeroes::primaryByLevel(*loaded), *rule) << "The captured row is saved";
 }
 
 TEST_F(AcademyAdventureSpecialtyTest, RetiredPracticeAndRevisedRowsSurviveSaveAndLoad)

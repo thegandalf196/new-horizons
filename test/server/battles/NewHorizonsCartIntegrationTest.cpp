@@ -14,6 +14,7 @@
 #include "../../../lib/battle/CUnitState.h"
 #include "../../../lib/battle/ProjectedUnitEnvironmentState.h"
 #include "../../../lib/spells/CSpell.h"
+#include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/MagicalDamageReduction.h"
 #include "../../../lib/modding/CModHandler.h"
 #include "../../../lib/networkPacks/PacksForClientBattle.h"
@@ -44,7 +45,7 @@ protected:
 		if(expert)
 			attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode("new-horizons:quartermaster")), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
 		if(attackerSpellPower > 0)
-			attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, attackerSpellPower, ChangeValueMode::ABSOLUTE);
+			setSpellPowerRating(attackerSideHero, attackerSpellPower);
 		giveArtifact(attackerSideHero, ArtifactID(ArtifactID::decode(artifact)), ArtifactPosition::MACH2);
 		attackerSideHero->clearSlots();
 		ASSERT_TRUE(attackerSideHero->setCreature(SlotID(0), creatureByName(creature), 20));
@@ -165,7 +166,7 @@ TEST_P(CartIntegrationSupply, ReliquaryTurnsKillsIntoSpellPowerLostWithTheReliqu
 	ASSERT_NO_FATAL_FAILURE(prepare("new-horizons:soulReliquary", "core:skeleton", expert, "core:pikeman", 140));
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquaryBaseSpellPower,
 		attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
-	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 140);
+	ASSERT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), 7);
 	const auto * enemy = enemyStack();
 	ASSERT_NE(enemy, nullptr);
 	kill(*enemy, 10);
@@ -173,9 +174,17 @@ TEST_P(CartIntegrationSupply, ReliquaryTurnsKillsIntoSpellPowerLostWithTheReliqu
 	ASSERT_TRUE(enemy->alive());
 	kill(*archer, 3); // own losses do not
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
-	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), expert ? 60 : 30);
+	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), expert ? 3 : 1);
+	const auto * arrow = SpellID(SpellID::MAGIC_ARROW).toSpell();
+	const auto castPower = [&]
+	{
+		const spells::BattleCast probe(battle(), attackerSideHero, spells::Mode::HERO, arrow);
+		return arrow->battleMechanics(&probe)->getEffectPower();
+	};
+	EXPECT_EQ(castPower(), 20 * (7 + (expert ? 3 : 1))) << "a gained point is worth a point of the hero";
 	ASSERT_NO_FATAL_FAILURE(destroyCart());
 	EXPECT_EQ(newHorizonsCartEffects::reliquarySpellPower(*battle(), *attackerSideHero), 0);
+	EXPECT_EQ(castPower(), 140);
 	kill(*enemy, 5);
 	EXPECT_EQ(battle()->getCartEffectState(BattleSide::ATTACKER).reliquarySouls, 30);
 }

@@ -37,25 +37,6 @@ bool hasWheelOfFortune(const CGHeroInstance * hero)
 	return hero && hero->getHeroTypeID() == HeroTypeID(HeroTypeID::decode("core:iona"))
 		&& hero->compiledDevelopment()->genieSage;
 }
-std::array<int, GameConstants::PRIMARY_SKILLS> sageGrowth(const CGHeroInstance & hero)
-{
-	if(!hasSageOfTheAges(&hero))
-		return {};
-	// The revised Academy row (+2/+2); a capture without it keeps the original +1/+1.
-	return sageOfTheAgesGrowth(hero).value_or(std::array<int, GameConstants::PRIMARY_SKILLS>{0, 0, 1, 1});
-}
-std::array<int, GameConstants::PRIMARY_SKILLS> completeSageGrowth(const CGHeroInstance & hero,
-	std::array<int, GameConstants::PRIMARY_SKILLS> gains)
-{
-	const auto extra = sageGrowth(hero);
-	for(size_t i = 0; i < gains.size(); ++i)
-	{
-		if(gains[i] > std::numeric_limits<int>::max() - extra[i])
-			throw std::overflow_error("Sage of the Ages primary growth overflow");
-		gains[i] += extra[i];
-	}
-	return gains;
-}
 bool resolveGenieSagePresentation(const CHero & hero, const JsonNode & rules,
 	SpecialtyPresentation & result)
 {
@@ -64,10 +45,8 @@ bool resolveGenieSagePresentation(const CHero & hero, const JsonNode & rules,
 	if(hero.getJsonKey() == "core:thane")
 	{
 		result.name = "Sage of the Ages";
-		result.summary = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to ordinary growth.";
 		result.artwork = detail::identitySpecialtyArtwork(hero.getJsonKey(), "sageOfTheAges");
 		result.skill = SecondarySkill(SecondarySkill::decode("new-horizons:learning"));
-		result.description = "Gain +1 Spell Power and +1 Knowledge on each level gained, in addition to normal class growth. No additional ratings are granted at level 1.";
 		return true;
 	}
 	if(hero.getJsonKey() != "core:iona")

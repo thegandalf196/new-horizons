@@ -287,6 +287,11 @@ void BridgeAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhance
 		pose(bridge::enhancementQuestion(offer, id));
 }
 
+void BridgeAI::heroGotChampionClass(const CGHeroInstance * hero, QueryID id)
+{
+	pose(bridge::championClassQuestion(*hero, id));
+}
+
 void BridgeAI::commanderGotLevel(const CCommanderInstance *, std::vector<ui32>, QueryID id)
 {
 	pose(bridge::plainQuestion(id, "commander_level"));

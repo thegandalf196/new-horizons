@@ -11,11 +11,16 @@
 #include <stdexcept>
 
 CStack::CStack(const CStackInstance * Base, const PlayerColor & O, int I, BattleSide Side, const SlotID & S):
+	CStack(Base, Base->getCount(), O, I, Side, S)
+{
+}
+
+CStack::CStack(const CStackInstance * Base, TQuantity amount, const PlayerColor & O, int I, BattleSide Side, const SlotID & S):
 	CBonusSystemNode(BonusNodeType::STACK_BATTLE),
 	base(Base),
 	ID(I),
 	typeID(Base->getId()),
-	baseAmount(Base->getCount()),
+	baseAmount(amount),
 	owner(O),
 	slot(S),
 	side(Side)

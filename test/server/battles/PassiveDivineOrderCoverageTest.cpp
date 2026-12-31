@@ -3,7 +3,6 @@
 #include "HeroCommandFixture.h"
 #include "../../../lib/battle/PassiveDivineMandate.h"
 #include "../../../lib/battle/HeroOrderEffects.h"
-#include "../../../lib/battle/HeroCommandRoyalStandard.h"
 #include "../../../lib/battle/CPlayerBattleCallback.h"
 #include "../../../lib/GameLibrary.h"
 #include "../../../lib/CStack.h"
@@ -44,22 +43,6 @@ protected:
 			2, static_cast<uint16_t>(newHorizonsPassiveDivineMandate::Perk::RIGHTEOUS_DISCIPLINE)};
 		return result;
 	}
-	HeroOrderState vanguard(CStack * target, int duration, bool withRiders = true)
-	{
-		auto state = order(HeroCommand::VANGUARD);
-		if(!withRiders)
-			state.passiveDivineMandate->perks = 0;
-		state.revision.emplace();
-		state.revision->recipientUnitIds = {target->unitId()};
-		state.revision->vanguardStatBonus = 1;
-		state.revision->vanguardInitiativePercent = 5;
-		state.revision->expiresAfterRound = state.issuedRound + duration - 1;
-		state.revision->potencyFinalized = true;
-		install(state);
-		heroCommands::applyIssuedOrderGrants(*battle(),
-			heroCommands::prepareIssuedOrderGrants(*battle(), BattleSide::ATTACKER, state));
-		return state;
-	}
 	void install(const HeroOrderState & value)
 	{
 		value.validateShape();
@@ -67,31 +50,18 @@ protected:
 	}
 };
 
-TEST_F(PassiveDivineOrderCoverageTest, ConsumedChargeRemovesDerivedRetaliationWithoutOrdinaryCacheLatch)
+TEST_F(PassiveDivineOrderCoverageTest, AStanceCarriesNoRiders)
 {
 	prepare();
 	const auto baseline = friendly->counterAttacks.total();
-	auto state = order(HeroCommand::CHARGE);
-	install(state);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
-	state.consumedUnitIds = {friendly->unitId()};
-	install(state);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline);
-	EXPECT_EQ(other->counterAttacks.total(), baseline + 1);
-}
-
-TEST_F(PassiveDivineOrderCoverageTest, BrokenHoldCannotRearmDerivedRetaliationAtOriginalAnchor)
-{
-	prepare();
-	const auto baseline = friendly->counterAttacks.total();
-	auto state = order(HeroCommand::HOLD_THE_LINE);
-	state.anchors = {{friendly->unitId(), friendly->getPosition().toInt()}};
-	install(state);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
-	state.holdBrokenUnitIds = {friendly->unitId()};
-	install(state);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline);
-	EXPECT_EQ(newHorizonsPassiveDivineMandate::activeOrderRiders(*battle(), friendly).extraRetaliations, 0);
+	for(const auto stance : heroCommands::STANCES)
+	{
+		auto state = order(stance);
+		if(heroCommands::needsUnmovedStack(stance))
+			state.anchors = {{friendly->unitId(), friendly->getPosition().toInt()}};
+		install(state);
+		EXPECT_EQ(friendly->counterAttacks.total(), baseline) << heroCommands::key(stance);
+	}
 }
 
 TEST_F(PassiveDivineOrderCoverageTest, SecondWindCoversOnlyItsActiveRecipient)
@@ -113,32 +83,23 @@ TEST_F(PassiveDivineOrderCoverageTest, OrdinaryExpiryRemovesAllDerivedRetaliatio
 {
 	prepare();
 	const auto baseline = friendly->counterAttacks.total();
-	install(order(HeroCommand::RIPOSTE));
+	auto state = order(HeroCommand::FEINT);
+	state.primaryTargetUnitId = friendly->unitId();
+	install(state);
 	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
 	advanceRound();
 	EXPECT_EQ(friendly->counterAttacks.total(), baseline);
 }
 
-
-
-
-TEST_F(PassiveDivineOrderCoverageTest, RecastWithoutRiderRemovesEarlierNativeMarker)
+TEST_F(PassiveDivineOrderCoverageTest, AnOrderForOneStackCoversThatStackAndFollowsItsOwningSide)
 {
 	prepare();
 	const auto baseline = friendly->counterAttacks.total();
-	vanguard(friendly, 3);
+	auto state = order(HeroCommand::FEINT);
+	state.primaryTargetUnitId = friendly->unitId();
+	install(state);
 	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
-	vanguard(friendly, 1, false);
-	ASSERT_TRUE(heroCommands::activeVanguardBonuses(friendly));
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline);
-}
-
-TEST_F(PassiveDivineOrderCoverageTest, VanguardEntitlementUsesCapturedEffectiveOwningSide)
-{
-	prepare();
-	const auto baseline = friendly->counterAttacks.total();
-	vanguard(friendly, 3);
-	EXPECT_EQ(friendly->counterAttacks.total(), baseline + 1);
+	EXPECT_EQ(other->counterAttacks.total(), baseline);
 	auto hypnosis = std::make_shared<Bonus>(BonusDuration::ONE_BATTLE,
 		BonusType::HYPNOTIZED, BonusSource::OTHER, 1, BonusSourceID());
 	friendly->addNewBonus(hypnosis);

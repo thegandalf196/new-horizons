@@ -79,12 +79,12 @@ TEST(WarfareState, OlderLedgerReadClearsReusedHistoryWithoutInventingPastOrders)
 TEST(WarfareState, IssuanceSnapshotCannotBeRewrittenByProgressUpdates)
 {
 	HeroOrderState original;
-	original.command = HeroCommand::CHARGE;
+	original.command = HeroCommand::HOLD_THE_LINE;
 	original.issuedRound = 1;
 	original.battlePlanEfficiencyBonusPercent = 20;
 	original.heroicSpiritEfficiencyBonusPercent = 25;
 	auto progress = original;
-	progress.consumedUnitIds = {0};
+	progress.holdBrokenUnitIds = {0};
 	EXPECT_TRUE(heroCommands::sameIssuance(original, progress));
 	progress.battlePlanEfficiencyBonusPercent = 0;
 	EXPECT_FALSE(heroCommands::sameIssuance(original, progress));

@@ -92,7 +92,7 @@ protected:
 			JsonNode(JsonPath::builtin("config/newHorizonsPerks")));
 	}
 
-	void prepare(const int spellPower = 21, const int rulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION,
+	void prepare(const int spellPower = 20, const int rulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION,
 		const std::string_view enemyCreature = "core:peasant")
 	{
 		magicRulesVersion = rulesVersion;
@@ -100,8 +100,8 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(verdantPrisonSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::HASTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -234,12 +234,12 @@ TEST_F(NewHorizonsVerdantPrisonTest, FullRingGetsExactPoolAndOrdinaryTemporaryCr
 	ASSERT_NE(forecast, nullptr);
 	const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		battle()->getMagicRules(), attackerSideHero, spell);
-	EXPECT_EQ(forecast->hpDelta, expectedPool(21, coefficient));
+	EXPECT_EQ(forecast->hpDelta, expectedPool(20, coefficient));
 	ASSERT_NE(forecast->unitType, nullptr);
 	EXPECT_EQ(forecast->unitType->getJsonKey(), dendroidGuardKey);
 
 	ASSERT_TRUE(castAt(enemy->getPosition()));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), 1000 - 12);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), 1000 - 18);
 	const auto summoned = temporaryGuards();
 	ASSERT_EQ(summoned.size(), ring.size());
 	const auto maxHealth = summonedGuardMaxHealth();
@@ -373,7 +373,7 @@ TEST_F(NewHorizonsVerdantPrisonTest, DoubleWideTargetUsesTheUnionFootprintFromEi
 {
 	// Centaur is double-wide but has no level-3 spell immunity, so this exercises
 	// the footprint union rather than testing the dragon's unrelated immunity.
-	ASSERT_NO_FATAL_FAILURE(prepare(21, newHorizonsMagic::CURRENT_RULESET_VERSION, "core:centaur"));
+	ASSERT_NO_FATAL_FAILURE(prepare(20, newHorizonsMagic::CURRENT_RULESET_VERSION, "core:centaur"));
 	ASSERT_TRUE(enemy->doubleWide());
 	const auto headRing = ringAt(enemy->getPosition());
 	const auto tailRing = ringAt(enemy->occupiedHex());
@@ -399,7 +399,7 @@ TEST_F(NewHorizonsVerdantPrisonTest, DoubleWideTargetUsesTheUnionFootprintFromEi
 
 TEST_F(NewHorizonsVerdantPrisonTest, WardenAppliesToWholeFractionalSchoolScaledPoolBeforeFinalFloor)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(1));
+	ASSERT_NO_FATAL_FAILURE(prepare(20));
 	selectVerdantWarden();
 	const auto spell = verdantPrisonSpell();
 	const auto coefficient = newHorizonsMagic::spellPowerCoefficientBasisPoints(
@@ -407,9 +407,9 @@ TEST_F(NewHorizonsVerdantPrisonTest, WardenAppliesToWholeFractionalSchoolScaledP
 	ASSERT_EQ(coefficient, 13000);
 	const auto forecast = preview(enemy->getPosition());
 	ASSERT_NE(forecast, nullptr);
-	EXPECT_EQ(forecast->hpDelta, 229)
-		<< "floor((180 + 3 x 1 x 130%) x 125%) is 229";
-	EXPECT_EQ(forecast->hpDelta, expectedPool(1, coefficient, 125));
+	EXPECT_EQ(forecast->hpDelta, 322)
+		<< "floor((180 + 60 x 1 x 130%) x 125%) is 322";
+	EXPECT_EQ(forecast->hpDelta, expectedPool(20, coefficient, 125));
 	const auto legalRingBeforeCast = ringAt(enemy->getPosition());
 	ASSERT_FALSE(legalRingBeforeCast.empty());
 
@@ -436,7 +436,7 @@ TEST_F(NewHorizonsVerdantPrisonTest, NoLegalRingRejectsBeforeManaOrHeroAction)
 }
 TEST_F(NewHorizonsVerdantPrisonTest, SavedV2RejectsBeforeManaOrHeroAction)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(21, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION));
+	ASSERT_NO_FATAL_FAILURE(prepare(20, newHorizonsMagic::DIRECT_DAMAGE_RULESET_VERSION));
 	const auto v2ManaBefore = attackerSideHero->getManaAvailable();
 	EXPECT_FALSE(castAt(enemy->getPosition()));
 	EXPECT_EQ(attackerSideHero->getManaAvailable(), v2ManaBefore);

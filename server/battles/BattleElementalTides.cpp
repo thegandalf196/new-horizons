@@ -146,11 +146,13 @@ void afterAttack(CGameHandler & game, const CBattleInfoCallback & battle, const 
 		MetaString line;
 		using Kind = strikeAftermath::TideDebuff::Kind;
 		line.appendRawString(debuff.kind == Kind::WATER_SLOW
-			? "The Water Tide slows %s: Speed and Initiative -%d% until its next activation."
+			? "The Water Tide slows %s: Initiative -%d% until its next activation, Speed -%d% through it."
 			: debuff.kind == Kind::EMBER_WAKE ? "Ember Wake lowers %s's Defense by %d% until its next activation."
-			: "Riptide slows %s: Speed and Initiative -%d% until its next activation.");
+			: "Riptide slows %s: Initiative -%d% until its next activation, Speed -%d% through it.");
 		target->addNameReplacement(line, target->getCount());
 		line.replaceNumber(debuff.percent);
+		if(debuff.kind != Kind::EMBER_WAKE)
+			line.replaceNumber(debuff.percent);
 		logTideLine(game, battle, std::move(line));
 	}
 }

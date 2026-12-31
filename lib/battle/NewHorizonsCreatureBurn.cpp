@@ -11,6 +11,7 @@
 #include "../CCreatureHandler.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
+#include "../bonuses/BonusSelector.h"
 #include "../entities/hero/NewHorizonsOrdinaryCreatureSpecialties.h"
 #include <limits>
 #include <stdexcept>
@@ -38,16 +39,25 @@ template<class Identities> bool burnHero(HeroTypeID hero, const Identities & ide
 {
 	return hero == identities.rashka() || hero == identities.ignissa();
 }
-int coefficient(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+/// A hero's specialty, or an item with MELEE_BURN.
+template<class Identities> bool burnSource(const Bonus & bonus, const Identities & identities)
 {
-	if(!attack.attacker || !attack.defender || attack.shooting || !attack.physicalDamage
-		|| attack.secondaryAttack || attack.bracePreemptive || attack.preemptiveDamagePercent > 0
-		|| attack.cleaveDamagePercent > 0 || !attack.attacker->alive() || !attack.defender->alive()
-		|| attack.attacker->isGhost() || attack.defender->isGhost()
-		|| !newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
-		|| battle.battleGetOwner(attack.attacker) == battle.battleGetOwner(attack.defender)
-		|| newHorizonsMagicalAbilityDamage::fireImmune(*attack.defender))
-		return 0;
+	if(bonus.source == BonusSource::ARTIFACT)
+		return bonus.sid.as<ArtifactID>().hasValue();
+	return bonus.source == BonusSource::HERO_SPECIAL && burnHero(bonus.sid.as<HeroTypeID>(), identities);
+}
+bool mayBurn(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	return attack.attacker && attack.defender && !attack.shooting && attack.physicalDamage
+		&& !attack.secondaryAttack && !attack.bracePreemptive && attack.preemptiveDamagePercent <= 0
+		&& attack.cleaveDamagePercent <= 0 && attack.attacker->alive() && attack.defender->alive()
+		&& !attack.attacker->isGhost() && !attack.defender->isGhost()
+		&& newHorizonsCombatSkills::isOrdinaryCreatureAttacker(attack.attacker)
+		&& battle.battleGetOwner(attack.attacker) != battle.battleGetOwner(attack.defender)
+		&& !newHorizonsMagicalAbilityDamage::fireImmune(*attack.defender);
+}
+int specialtyPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
 	for(const auto & [hero, creature] : {std::pair{"core:rashka", "core:efreet"},
 		std::pair{"core:ignissa", "core:fireElemental"}})
 	{
@@ -65,13 +75,18 @@ int coefficient(const CBattleInfoCallback & battle, const BattleAttackInfo & att
 	}
 	return 0;
 }
+int itemPercent(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
+{
+	return attack.attacker->mayHaveBonusType(BonusType::MELEE_BURN) && battle.battleUsesNewHorizonsMultiplicativeMDR()
+		? std::max(0, attack.attacker->valOfBonuses(BonusType::MELEE_BURN)) : 0;
+}
 }
 template<class Identities> bool validateBurn(const Bonus * bonus, const Identities & identities)
 {
 	if(!bonus || (bonus->stacking != IDENTITY && bonus->statusIdentity != "ordinaryCreatureBurn"))
 		return false;
 	if(bonus->stacking != IDENTITY || bonus->statusIdentity != "ordinaryCreatureBurn"
-		|| bonus->source != BonusSource::HERO_SPECIAL || !burnHero(bonus->sid.as<HeroTypeID>(), identities)
+		|| !burnSource(*bonus, identities)
 		|| bonus->type != BonusType::NONE || bonus->subtype != BonusSubtypeID()
 		|| bonus->duration != BonusDuration::ONE_BATTLE || bonus->turnsRemain != 0
 		|| bonus->val <= 0 || bonus->valType != BonusValueType::BASE_NUMBER
@@ -126,19 +141,30 @@ int32_t damageBudget(int64_t actualBodyHealthLoss, int percent)
 }
 bool eligible(const CBattleInfoCallback & battle, const BattleAttackInfo & attack)
 {
-	return coefficient(battle, attack) > 0;
+	return mayBurn(battle, attack) && (itemPercent(battle, attack) > 0 || specialtyPercent(battle, attack) > 0);
 }
 newHorizonsOrdinaryStrike::EffectPlan plan(const CBattleInfoCallback & battle,
 	const BattleAttackInfo & attack, int64_t actualBodyHealthLoss)
 {
 	newHorizonsOrdinaryStrike::EffectPlan result;
-	const auto budget = damageBudget(actualBodyHealthLoss, coefficient(battle, attack));
+	if(actualBodyHealthLoss <= 0 || !mayBurn(battle, attack))
+		return result;
+	const int fromSpecialty = specialtyPercent(battle, attack);
+	const auto budget = damageBudget(actualBodyHealthLoss, fromSpecialty + itemPercent(battle, attack));
 	if(budget <= 0)
 		return result;
 	const auto hero = HeroTypeID(HeroTypeID::decode(attack.retaliation
 		&& newHorizonsHeroes::ordinaryCreatureSpecialtyValue(battle, *attack.attacker, "core:rashka") > 0
 		? "core:rashka" : "core:ignissa"));
 	Bonus next = marker(hero, attack.attacker->unitId(), budget);
+	if(fromSpecialty <= 0)
+	{
+		const auto item = attack.attacker->getBonus(Selector::type()(BonusType::MELEE_BURN));
+		if(!item || item->source != BonusSource::ARTIFACT)
+			return result;
+		next.source = BonusSource::ARTIFACT;
+		next.sid = item->sid;
+	}
 	next.abilityDescriptor = creatureAbility::nativeAffliction(creatureAbility::Native::ORDINARY_BURN,
 		creatureAbility::Family::CREATURE_ABILITY, battle.battleGetOwner(attack.attacker));
 	const auto existingBurns = attack.defender->getUnstackedBonuses(CSelector([](const Bonus * bonus) { return isBurn(bonus); }));

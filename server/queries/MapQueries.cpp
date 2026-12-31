@@ -137,6 +137,9 @@ bool CGarrisonDialogQuery::blocksPack(const CPackForServer * pack) const
 	if(auto tactics = dynamic_cast<const SetTactics*>(pack))
 		return !vstd::contains(ourIds, tactics->hid);
 
+	if(auto stance = dynamic_cast<const SetOpeningStance*>(pack))
+		return !vstd::contains(ourIds, stance->hid);
+
 	return CDialogQuery::blocksPack(pack);
 }
 
@@ -241,7 +244,8 @@ void CHeroMovementQuery::onExposure(QueryPtr topQuery)
 {
 	assert(players.size() == 1);
 
-	if(visitDestAfterVictory && hero->tempOwner == players[0]) //hero still alive, so he won with the guard
+	// The hero won if it is still alive and stands where it went: a beaten tournament hero is back in a town.
+	if(visitDestAfterVictory && hero->tempOwner == players[0] && hero->anchorPos() == tmh.end)
 	{
 		logGlobal->trace("Hero %s after victory over guard finishes visit to %s", hero->getNameTextID(), tmh.end.toString());
 		//finish movement

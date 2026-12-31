@@ -99,7 +99,7 @@ protected:
 		const auto skill = SecondarySkill(SecondarySkill::decode(arcaneInspiration::SKILL));
 		ASSERT_TRUE(skill.hasValue());
 		attackerSideHero->setSecSkillLevel(skill, rank, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		for(const auto spell : {SpellID::BLESS, SpellID::MAGIC_ARROW}) attackerSideHero->addSpellToSpellbook(spell);
 		setTestSpellPointTotal(attackerSideHero, 1000);
@@ -178,7 +178,7 @@ TEST_F(ArcaneInspirationBattleTest, FriendlySuccessfulCastInspiresButDoesNotGran
 	EXPECT_EQ(arcaneInspiration::activeProfile(*actor, PlayerColor(0)).corePercent, 5);
 	EXPECT_EQ(arcaneInspiration::activeProfile(*victim, PlayerColor(1)).corePercent, 0);
 	EXPECT_FALSE(castOn(attackerSideHero, SpellID::MAGIC_ARROW, victim));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 	EXPECT_FALSE(actor->hasBonus(CSelector(arcaneInspiration::isActive)));
 }

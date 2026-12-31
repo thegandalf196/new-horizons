@@ -3,6 +3,7 @@
 #include "BattleTestFixture.h"
 #include "BattleStartSnapshotFixture.h"
 #include "../../../lib/GameLibrary.h"
+#include "../../../lib/bonuses/BonusSelector.h"
 #include "../../../lib/GameSettings.h"
 #include "../../../lib/gameState/ReplayLog.h"
 #include "../../../lib/network/NetworkInterface.h"
@@ -95,7 +96,7 @@ TEST(ActivationInputReadyProtocolTest, FileConnectionAndReplayRejectReservedEqui
 {
 	auto endpoint = std::make_shared<Endpoint>();
 	GameConnection connection(endpoint);
-	for(const int value : {1163, 1164, 1175, 1208, static_cast<int>(ESerializationVersion::CURRENT) + 1})
+	for(const int value : {1163, 1164, 1175, 1208, 1225, static_cast<int>(ESerializationVersion::CURRENT) + 1})
 	{
 		const auto version = static_cast<ESerializationVersion>(value);
 		EXPECT_FALSE(isSupportedNewHorizonsVersion(version));
@@ -225,6 +226,8 @@ TEST_F(ActivationInputReadyTest, HistoricalBattleSnapshotDefaultsReadinessToIdle
 	auto completed = ready(prepared);
 	gameState()->apply(completed);
 	constexpr auto version = ESerializationVersion::NEW_HORIZONS_CONFLUX_SPECIALTIES;
+	// The markers of battle moments for items came later, and this format refuses them.
+	battle()->removeBonuses(Selector::type()(BonusType::BATTLE_MOMENT));
 	CMemorySerializer wire;
 	wire.oser.version = wire.iser.version = version;
 	battleStartFixture::writeDescriptors(*battle(), wire);

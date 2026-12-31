@@ -44,7 +44,11 @@ void postHorses(CGameHandler & handler, const CGTownInstance & town, const CGHer
 	const int64_t limit = static_cast<int64_t>(hero.movementPointsLimit()) + carried;
 	const auto clamped = static_cast<int32_t>(std::min<int64_t>(limit, std::numeric_limits<int32_t>::max()));
 	if(hero.movementPointsLimit() > oldLimit && hero.movementPointsRemaining() != clamped)
-		handler.setMovePoints(hero.id, clamped);
+	{
+		SetMovePoints refill(hero.id, clamped);
+		refill.dailyLimitRefill = true;
+		handler.sendAndApply(refill);
+	}
 }
 }
 

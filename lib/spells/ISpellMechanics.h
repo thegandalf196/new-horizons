@@ -31,6 +31,8 @@
 #include "NewHorizonsVengefulVines.h"
 #include "NewHorizonsLifeDrainProjection.h"
 #include "SpellEffectScalingProfile.h"
+#include "SpellDamageBonuses.h"
+#include "HeroSpellCastContext.h"
 #include "../entities/hero/NewHorizonsSchoolSpellcraft.h"
 
 struct Query;
@@ -142,13 +144,12 @@ public:
 
 	virtual OptionalValue getEffectPower() const = 0;
 	virtual OptionalValue getEffectDuration() const = 0;
+	/// The given duration replaces every duration that the spell computes itself.
+	virtual bool isEffectDurationExact() const { return false; }
 	virtual bool isConcentrated() const { return false; }
 	virtual bool hasSpellcraftTargetSnapshot() const { return false; }
 	virtual std::optional<newHorizonsHeroes::SpellcraftCastContext> getSpellcraftContext() const { return std::nullopt; }
 	virtual std::optional<int32_t> getHerbalSurgeonRegenerationPercent() const { return std::nullopt; }
-	/// Additional mana selected for a spell-specific cast option.  The default
-	/// keeps old callers and non-Sorcery spells unchanged.
-	virtual OptionalValue getOvercharge() const { return std::nullopt; }
 	/// Reserved historical Cure selection metadata; current casts require NONE.
 	virtual SpellID getCureAffliction() const { return SpellID::NONE; }
 	virtual std::string getCurePhysicalAffliction() const { return {}; }
@@ -192,13 +193,13 @@ public:
 
 	OptionalValue getEffectPower() const override;
 	OptionalValue getEffectDuration() const override;
+	bool isEffectDurationExact() const override { return effectDurationExact; }
 	bool isConcentrated() const override { return concentration; }
 	bool hasSpellcraftTargetSnapshot() const override { return concentrationClassified; }
 	std::optional<newHorizonsHeroes::SpellcraftCastContext> getSpellcraftContext() const override { return spellcraftContext; }
 	std::optional<int32_t> getHerbalSurgeonRegenerationPercent() const override { return herbalSurgeonRegenerationPercent; }
 	/// One unboosted deterministic target pass precedes final numerical construction.
 	std::unique_ptr<Mechanics> mechanicsForTarget(const Target & target) const;
-	OptionalValue getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
 	std::string getCureProjectionKind() const override;
@@ -219,7 +220,7 @@ public:
 
 	void setEffectPower(Value value);
 	void setEffectDuration(Value value);
-	void setOvercharge(Value value);
+	void setExactEffectDuration(Value value);
 	void setCureAffliction(SpellID value);
 	void setCurePhysicalAffliction(std::string value);
 	/// Internal detached evaluation outcome, never a submitted action or accepted live cast option.
@@ -255,6 +256,7 @@ private:
 	OptionalValue effectPower;
 	///actual spell-power affecting effect duration
 	OptionalValue effectDuration;
+	bool effectDurationExact = false;
 
 	bool concentration = false;
 	bool concentrationClassified = false;
@@ -264,8 +266,6 @@ private:
 
 	///for Archangel-like casting
 	OptionalValue64 effectValue;
-	///Additional mana selected for a spell-specific cast option.
-	OptionalValue overcharge;
 	/// Reserved historical Cure source selection, retained for wire compatibility.
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
@@ -354,8 +354,6 @@ public:
 	{ throw std::logic_error("Custom mechanics cannot certify an Overflow projection outcome"); }
 	virtual const newHorizonsMetamagic::CastProfile * getMetamagicCastProfile() const { return nullptr; }
 	virtual int32_t getTargetAwareManaCost(const Target & target) const;
-	/// Captured optional Mana surcharge; mechanics without that cast input use zero.
-	virtual IBattleCast::Value getOvercharge() const { return 0; }
 	Target getHandOfFateCollateralPool(const battle::Unit * primary) const;
 	int64_t adjustMetamagicMagnitude(int64_t ordinary, const battle::Unit * recipient) const;
 	int32_t adjustMetamagicDuration(int32_t ordinary, const battle::Unit * recipient) const;
@@ -411,6 +409,13 @@ public:
 	/// Direct damage only: does not strengthen a mixed spell's control/duration terms.
 	virtual int32_t getDirectDamageSpellPowerCoefficientBasisPoints() const
 	{ return getSpellPowerCoefficientBasisPoints(); }
+	/// The coefficient of direct damage as a product, whatever the rules say of the bonuses to spell damage.
+	/// Healing by a damage spell keeps it.
+	virtual int32_t multipliedDirectDamageCoefficientBasisPoints() const
+	{ return getDirectDamageSpellPowerCoefficientBasisPoints(); }
+	/// Damage whose Spell Power part takes the coefficient of statuses: Poison and Pandemonium.
+	virtual int32_t getStatusDamageSpellPowerCoefficientBasisPoints() const
+	{ return getSpellPowerCoefficientBasisPoints(); }
 	/// Recipient-specific second-action Crown multiplier, captured before payment.
 	virtual int32_t getCrownAndAltarBonusPercent(const battle::Unit * target) const { return 0; }
 	int64_t scaleRecipientSpellPowerComponent(int64_t numerator, int64_t divisor, const battle::Unit * target) const;
@@ -448,6 +453,8 @@ public:
 	/// for a zero-based target index, or -1 otherwise.
 	int32_t getNewHorizonsChainLightningRetentionPercent(int32_t targetIndex) const;
 	virtual IBattleCast::Value getEffectDuration() const = 0;
+	/// Rounds that an item or other source fixed for this cast, instead of the spell's own rule.
+	virtual std::optional<int32_t> getExactEffectDuration() const { return std::nullopt; }
 	/// Applies cast-specific modifiers to a script-supplied fixed duration.
 	virtual IBattleCast::Value adjustEffectDuration(IBattleCast::Value baseDuration) const { return baseDuration; }
 	virtual int32_t getExtendSpellBonusRounds() const { return 0; }
@@ -550,6 +557,8 @@ public:
 	}
 	virtual int64_t applySpellBonus(int64_t value, const battle::Unit * target) const = 0;
 	virtual int64_t applySpecificSpellBonus(int64_t value) const = 0;
+	/// getEffectValue() of a damage spell with applySpellBonus(), by the rule for the bonuses to spell damage.
+	virtual int64_t spellBonusedEffectValue() const { return applySpellBonus(getEffectValue(), nullptr); }
 	virtual int64_t calculateRawEffectValue(int32_t basePowerMultiplier, int32_t levelPowerMultiplier) const = 0;
 	/// Scales an explicitly Spell-Power-derived numerator before applying its divisor.
 	/// Fixed base terms must be added by the caller after this calculation.
@@ -564,6 +573,8 @@ public:
 	int32_t getFrailtyDefenseLossBasisPoints() const;
 	virtual int32_t getFrailtyRecipientMultiplierBasisPoints(const battle::Unit *) const { return 10000; }
 	int64_t getHexOfPainFlatDamage() const;
+	/// Hex of Pain and Plague: the damage that the status keeps, with the bonuses that count when it is cast.
+	newHorizonsSpellDamage::StatusDamage getStatusDamage() const;
 	int64_t getDivineRetributionCap(const battle::Unit * recipient) const;
 	int64_t getRecipientDivineRetributionCap(const battle::Unit * recipient) const;
 	std::optional<int32_t> getRecipientDivineRetributionPayoutBasisPoints(const battle::Unit * recipient) const;
@@ -616,6 +627,9 @@ public:
 	int32_t getHerbalSurgeonRegenerationPercent() const override { return herbalSurgeonRegenerationPercent; }
 	int32_t getDamageSpellPowerCoefficientBasisPoints() const override;
 	int32_t getDirectDamageSpellPowerCoefficientBasisPoints() const override;
+	int32_t getStatusDamageSpellPowerCoefficientBasisPoints() const override;
+	int32_t multipliedDirectDamageCoefficientBasisPoints() const override
+	{ return spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE); }
 	int32_t getHeroLuckDamageMultiplierPercent() const override;
 	virtual ~BaseMechanics();
 
@@ -636,10 +650,10 @@ public:
 	int32_t getConsecratedCastingBonusPercent() const;
 	int32_t getCastSpellPowerComponentBonusPercent() const override;
 	IBattleCast::Value getEffectDuration() const override;
+	std::optional<int32_t> getExactEffectDuration() const override { return exactEffectDuration; }
 	IBattleCast::Value adjustEffectDuration(IBattleCast::Value baseDuration) const override;
-	int32_t getExtendSpellBonusRounds() const override { return extendSpellEligible ? 1 : 0; }
+	int32_t getExtendSpellBonusRounds() const override { return extraDurationRounds; }
 	IBattleCast::Value64 getEffectValue() const override;
-	IBattleCast::Value getOvercharge() const override;
 	SpellID getCureAffliction() const override;
 	std::string getCurePhysicalAffliction() const override;
 	std::string getCureProjectionKind() const override;
@@ -687,6 +701,7 @@ public:
 	IBattleCast::Value64 getRecipientEffectValue(const battle::Unit * target) const override;
 	int64_t applySpellBonus(int64_t value, const battle::Unit * target) const override;
 	int64_t applySpecificSpellBonus(int64_t value) const override;
+	int64_t spellBonusedEffectValue() const override;
 	int64_t calculateRawEffectValue(int32_t basePowerMultiplier, int32_t levelPowerMultiplier) const override;
 	Target canonicalizeTarget(const Target & aim) const override;
 
@@ -721,12 +736,17 @@ protected:
 private:
 	void initializeEffectDuration(const IBattleCast * event);
 	newHorizonsHeroes::SpellcraftCastContext spellcraftContext;
+	std::optional<int32_t> exactEffectDuration;
 	int32_t herbalSurgeonRegenerationPercent = 0;
 	void captureOriginalSpellSpecialties(const IBattleCast * event);
 	void initializeHeroCastContext(const IBattleCast * event);
 	void initializeCastPower(const IBattleCast * event);
 	void initializeEffectValue(const IBattleCast * event);
 	int32_t spellcraftCoefficient(newHorizonsHeroes::SpellcraftComponent component) const;
+	int32_t damageCoefficient(newHorizonsHeroes::SpellcraftComponent component) const;
+	newHorizonsMagic::HeroSpellCastContext castContext() const;
+	/// The part of getEffectValue() that bonuses of the caster added, for rules where they add.
+	int64_t effectValueBonusPart() const;
     IBattleCast::Value rangeLevel;
 	IBattleCast::Value effectLevel;
 
@@ -737,7 +757,7 @@ private:
 	int32_t crossSchoolFormulaBonusPercent = 0;
 	int32_t kindlingBonusBasisPoints = 0;
 	int32_t concentrationBonusPercent = 0;
-	bool extendSpellEligible = false;
+	int32_t extraDurationRounds = 0; // Extend Spell and items
 	/// Consecrated Casting's Spell Power component bonus captured for this cast.
 	int32_t consecratedCastingBonusPercent = 0;
 	std::vector<uint32_t> crownAndAltarRecipientUnitIds;
@@ -750,10 +770,11 @@ private:
 
 	///raw damage/heal amount
 	IBattleCast::Value64 effectValue;
+	/// The value without the perk percentage, the part that a perk against a kind of target adds to.
+	std::optional<int64_t> effectValueWithoutPerks;
+	int64_t effectValueCounted = 0;
 	bool effectValueWasOverridden = false;
 	int32_t stormOfDaggersTargetCount = 0;
-	///Additional mana selected for a spell-specific cast option.
-	IBattleCast::Value overcharge = 0;
 	SpellID cureAffliction = SpellID::NONE;
 	std::string curePhysicalAffliction;
 	std::string cureProjectionKind;

@@ -57,14 +57,14 @@ protected:
 		loaded->overrideGameSetting(EGameSettings::MAGIC_NEW_HORIZONS, rules);
 	}
 
-	void prepare(int spellPower = 50)
+	void prepare(int spellPower = 60)
 	{
 		startGame();
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(holyArmorSpell());
 		attackerSideHero->addSpellToSpellbook(holyWrathSpell());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 
 		startBattle();
@@ -107,20 +107,20 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 	const auto spell = holyArmorSpell();
 	ASSERT_NE(spell, SpellID::NONE);
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 8);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 12);
 
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
 	ASSERT_TRUE(lightMagic.hasValue());
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
 	const int coefficientBasisPoints = newHorizonsMagic::spellPowerCoefficientBasisPoints(
 		battle()->getMagicRules(), attackerSideHero, spell);
-	// Magic Resistance min(40, 25 + 0.15 x Spell Power) at Spell Power 50.
-	const int expectedReduction = 25 + std::min(15, 3 * 50 * coefficientBasisPoints / 200000);
+	// Magic Resistance min(40, 25 + 0.15 x Spell Power) at a rating of 60.
+	const int expectedReduction = 25 + std::min(15, 3 * 60 * coefficientBasisPoints / 200000);
 	const auto beforeMana = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(
 		BattleID(0), PlayerColor(0), holyArmorAction(friendly)));
-	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 8);
+	EXPECT_EQ(beforeMana - attackerSideHero->getManaAvailable(), 12);
 
 	const auto applied = holyArmorBonuses(friendly);
 	ASSERT_EQ(applied->size(), 1u);
@@ -135,7 +135,7 @@ TEST_F(NewHorizonsHolyArmorTest, AuthoritativeCastUsesSavedLightCoefficientAndKe
 
 TEST_F(NewHorizonsHolyArmorTest, MagicResistanceIsCappedAtFortyPercent)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(150));
+	ASSERT_NO_FATAL_FAILURE(prepare(160));
 	const auto lightMagic = SecondarySkill(SecondarySkill::decode("new-horizons:lightMagic"));
 	ASSERT_TRUE(lightMagic.hasValue());
 	attackerSideHero->setSecSkillLevel(lightMagic, MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);

@@ -69,6 +69,7 @@ public:
 	const JsonNode & getMagicRules() const override { return subject->getBattle()->getMagicRules(); }
 	std::shared_ptr<const nativeRules::CapturedRuleDocument> getCapturedMagicRules() const override { return subject->getBattle()->getCapturedMagicRules(); }
 	const SeizeInitiativeState & getSeizeInitiativeState() const override { return subject->getBattle()->getSeizeInitiativeState(); }
+	bool isTournamentFight() const override { return subject->getBattle()->isTournamentFight(); }
 	const battleStalemate::State & getStalemateState() const override { return subject->getBattle()->getStalemateState(); }
 	const newHorizonsCrisisCommand::State & getCrisisCommandState() const override
 	{
@@ -115,6 +116,8 @@ public:
 	bool getHeroCommandUsed(BattleSide side) const override { return subject->getBattle()->getHeroCommandUsed(side); }
 	HeroCommand getActiveDoctrine(BattleSide side) const override { return subject->getBattle()->getActiveDoctrine(side); }
 	HeroCommand getActiveOrder(BattleSide side) const override { return subject->getBattle()->getActiveOrder(side); }
+	HeroCommand getStance(BattleSide side) const override { return subject->getBattle()->getStance(side); }
+	bool changedPlaceThisRound(uint32_t unitId) const override { return subject->getBattle()->changedPlaceThisRound(unitId); }
 	std::vector<HeroOrderState> getHeroOrderStates(BattleSide side) const override
 	{
 		return subject->getBattle()->getHeroOrderStates(side);

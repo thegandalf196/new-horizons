@@ -15,6 +15,7 @@
 #include "ISpellMechanics.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "NewHorizonsImplosion.h"
 #include "../GameLibrary.h"
@@ -76,9 +77,9 @@ bool describeEarthquake(std::string & result, const CGHeroInstance * hero, const
 		const auto & parameters = hero->getMagicRules()["spells"]["core:earthquake"]["earthquake"];
 		const int structuralDamage = parameters["structuralDamage"].Integer() * (geomancer ? 125 : 100) / 100;
 		result = "Siege: select an intact fortification section. Damages that section and the nearest eligible "
-			"wall, gate or tower sections, up to min(4, 2 + floor(scaled Spell Power / 80)). Each loses "
+			"wall, gate or tower sections, up to min(4, 2 + floor(Spell Power / 4)). Each loses "
 			+ std::to_string(structuralDamage) + " structural HP. Field combat: select a radius-2 area. "
-			"Grounded stacks on either side take 30 + 0.8 x scaled Spell Power damage before defenses. "
+			"Grounded stacks on either side take 30 + 15 x Spell Power damage before defenses. "
 			"Fractured Ground lasts " + std::to_string(geomancer ? 4 : 3)
 			+ " rounds before eligible duration extensions; each entered hex costs one extra movement point. "
 			"Flying travel ignores this cost. No Initiative, Attack, Defense or retaliation penalty. "
@@ -96,9 +97,9 @@ bool describeMisfortune(std::string & result, const CGHeroInstance * hero, const
 		&& spellAllowedBySavedRoster(hero->getMagicRules(), spell->getId()))
 	{
 		result = "Target one enemy stack. Positive Luck cannot trigger; negative Luck is unchanged. "
-			"Favorable random creature abilities use max(25%, 75% - 0.25% x scaled Spell Power) "
+			"Favorable random creature abilities use max(25%, 75% - 5% x Spell Power) "
 			"of their normal probability. Deterministic abilities remain deterministic. "
-			"Ordinary duration is min(4, 3 + floor(scaled Spell Power / 80)) rounds, "
+			"Ordinary duration is min(4, 3 + floor(Spell Power / 4)) rounds, "
 			"before eligible cast-specific duration extensions. School rank and Spellcraft scale "
 			"only the Spell Power terms, not the fixed base or the 25% floor.";
 		if(hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.misfortuneWeaver"))
@@ -157,7 +158,7 @@ bool describeForgetfulness(std::string & result, const CGHeroInstance * hero, co
 		result = "Target one enemy stack. It may only move, make basic melee attacks, Wait and Defend. "
 			"Shooting, activated abilities, special attacks, triggered creature abilities and creature spellcasting "
 			"are suppressed. Ordinary retaliation and structural creature properties remain unchanged. "
-			"Duration = min(3, 1 + floor(scaled Spell Power / 80)) rounds before eligible duration extensions. "
+			"Duration = min(3, 1 + floor(Spell Power / 4)) rounds before eligible duration extensions. "
 			"School rank scales the Spell Power term, not the fixed base or cap; Expert never makes this a mass spell.";
 		if(hero->hasActivePerk("new-horizons:chaosMagic", "new-horizons:chaosMagic.mindbreaker"))
 			result += " Mindbreaker also suppresses intrinsic passive offensive abilities for this duration.";
@@ -174,7 +175,7 @@ bool describeImplosion(std::string & result, const CGHeroInstance * hero, const 
 		result = "Deals min(" + std::to_string(profile.maximumBasisPoints / 100.0)
 			+ "%, " + std::to_string(profile.baseBasisPoints / 100.0)
 			+ "% + " + std::to_string(profile.powerBasisPointsPerSpellPower / 100.0)
-			+ "% x scaled Spell Power) of the target's current aggregate Health before magical defenses. "
+			+ "% x Spell Power) of the target's current aggregate Health before magical defenses. "
 			"School rank scales only the Spell Power term, not the base or cap. "
 			"After resolved damage, other living stacks within " + std::to_string(profile.pullRadius)
 			+ " hexes are pulled one legal hex closer. Closest stacks move first, then clockwise from northeast. "
@@ -189,7 +190,7 @@ bool describePoison(std::string & result, const CGHeroInstance * hero, const spe
 	if(hero && physicalPoisonEnabled(hero->getMagicRules(), spell->getId()))
 	{
 		result = "Target one enemy living stack. It suffers physical Poison damage on its next three activations: "
-			"20 + 0.5 x Spell Power, then 1.5x and 2x that amount. Nature rank scales only the Spell Power term. "
+			"20 + 10 x Spell Power, then 1.5x and 2x that amount. Nature rank scales only the Spell Power term. "
 			"The affliction does not spread; Cure removes it, while Dispel does not.";
 		return true;
 	}
@@ -275,13 +276,13 @@ bool describeSorrow(std::string & result, const CGHeroInstance * hero, const spe
 		const bool mass = spellVariantBase(rules, spell->getId()) != spell->getId();
 		result = std::string(mass ? "Targets every eligible enemy stack for " : "Targets one enemy stack for ") + std::to_string(duration)
 			+ (duration == 1 ? " round. " : " rounds. ")
-			+ "Morale penalty = min(3, 1 + floor(scaled raw Hero Spell Power / 70)). "
+			+ "Morale penalty = min(3, 1 + floor(Spell Power / 4)). "
 			"Saved v3 Shadow rank scales the Spell Power term by 100% / 115% / 130% / 145% at no rank / Basic / "
 			"Advanced / Expert; Spellcraft efficiency multiplies the School factor. "
 			+ std::string(mass ? "The Mass cast affects every eligible enemy stack. " : "The ordinary cast is single-target at every rank. ")
 			+ "Current Shadow School factor: "
 			+ std::to_string(schoolCoefficient) + "%; combined School and Spellcraft factor: "
-			+ percentFromBasisPoints(combinedCoefficient) + ". At Spell Power " + std::to_string(spellPower)
+			+ percentFromBasisPoints(combinedCoefficient) + ". At Spell Power " + std::to_string(spellPower / heroAttributes::RATING_PER_POINT)
 			+ ", the ordinary penalty is -" + std::to_string(penalty) + " Morale. "
 			"Morale remains subject to the global legal range.";
 		if(duration > SORROW_BASE_DURATION_ROUNDS)
@@ -302,6 +303,8 @@ void applyBaseDescription(std::string & result, const CGHeroInstance * hero, con
 	if(describeEarthquake(result, hero, spell))
 		return;
 	if(describeSorcerySpell(result, hero, spell))
+		return;
+	if(describeCoreSpell(result, hero, spell))
 		return;
 	if(describeMisfortune(result, hero, spell))
 		return;
@@ -335,7 +338,7 @@ namespace presentation
 void appendSpellTraits(std::string & result, const spells::Spell * spell)
 {
 	const auto * own = dynamic_cast<const CSpell *>(spell);
-	if(!own || (own->getMagicPenetration() <= 0 && !own->piercesImmunities()))
+	if(!own || (own->getMagicPenetration() <= 0 && !own->piercesImmunities() && !own->ignoresMagicResistance()))
 		return;
 	const auto text = [](const char * key) { return LIBRARY->generaltexth->translate(key); };
 	std::string traits;
@@ -345,6 +348,11 @@ void appendSpellTraits(std::string & result, const spells::Spell * spell)
 		traits = text("new-horizons.spellBook.magicPenetration");
 		boost::replace_first(traits, "%VALUE%", std::to_string(own->getMagicPenetration()));
 		help = text("new-horizons.spellBook.magicPenetration.help");
+	}
+	if(own->ignoresMagicResistance())
+	{
+		traits += (traits.empty() ? "" : " ") + text("new-horizons.spellBook.ignoresMagicResistance");
+		help += (help.empty() ? "" : "\n") + text("new-horizons.spellBook.ignoresMagicResistance.help");
 	}
 	if(own->piercesImmunities())
 	{
@@ -367,7 +375,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"core:bless", "Make one friendly stack always roll its maximum creature damage."},
 	{"new-horizons:massBless", "Make all eligible friendly stacks always roll their maximum creature damage."},
 	{"core:chainLightning", "Strike one stack with lightning that jumps to nearby creatures, including allies, weakening with each jump."},
-	{"new-horizons:masterChainLightning", "Strike up to four stacks with lightning that jumps between nearby creatures, including allies, weakening with each jump."},
+	{"new-horizons:masterChainLightning", "Strike up to four stacks, or five from Advanced Havoc Magic, with lightning that jumps between nearby creatures, including allies, weakening with each jump."},
 	{"new-horizons:frailty", "Reduce one enemy stack's Creature Defense for the rest of battle; repeated casts strengthen the reduction."},
 	{"new-horizons:summonLivingArmor", "Summon temporary Living Armor with high Melee and Ranged Resistance that takes extra magical damage."},
 	{"new-horizons:focusMagic", "Enchant one friendly stack with +6/8/10 Ranged Attack, 3/4/5 ordinary ammo (Ammo Cart refills), Range 6 if it has none, and Magic Shot. On a unit that already has Magic Shot, upgrades it to Superior Magic Shot (+15% Magic Penetration)."},
@@ -423,12 +431,12 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"core:inferno", "Burn creatures in an area, including allies."},
 	{"core:landMine", "Place concealed explosive mines that damage enemy creatures stepping on them."},
 	{"core:lightningBolt", "Deal lightning damage to one enemy stack."},
-	{"core:magicArrow", "Deal magical damage to one enemy stack; Overcharge lets you spend more Mana for a stronger hit."},
+	{"core:magicArrow", "Deal a little magical damage to one enemy stack, whatever its Magic Resistance."},
 	{"core:meteorShower", "Damage creatures in an area, including allies, and damage nearby fortifications."},
 	{"core:misfortune", "Prevent one enemy stack's positive Luck from triggering and reduce the chance of its favorable random abilities."},
 	{"new-horizons:poison", "Poison one living enemy stack with increasing physical damage over its next three activations; Cure removes it, Dispel does not."},
 	{"core:quicksand", "Place concealed patches that stop walking creatures when entered; flying creatures ignore them."},
-	{"new-horizons:transfigureMatter", "Turn one ordinary physical obstacle into temporary Diamond Golems."},
+	{"new-horizons:transfigureMatter", "Turn one ordinary physical obstacle into temporary Diamond Golems. A hero can have only one such stack at a time."},
 	{"core:resurrection", "Heal one friendly stack and permanently restore fallen creatures, up to its battle-start capacity."},
 	{"core:slow", "Temporarily reduce one enemy stack's Speed and Initiative."},
 	{"new-horizons:massSlow", "Temporarily reduce every eligible enemy stack's Speed and Initiative with a weaker version of Slow."},

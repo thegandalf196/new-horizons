@@ -36,6 +36,14 @@ TEST(SpellPointPresentationTest, HiddenCapacityWithBufferIsNotInferredFromTotal)
 	EXPECT_EQ(spellPointPresentation::tooltip(80, -1, 50).find("Maximum Spell Points"), std::string::npos);
 }
 
+TEST(SpellPointPresentationTest, HeroCardFoldsTheBufferIntoTheCurrentAmount)
+{
+	EXPECT_EQ(spellPointPresentation::cardText(75, 50), "75/50");
+	EXPECT_EQ(spellPointPresentation::cardText(250, 200), "250/200");
+	EXPECT_EQ(spellPointPresentation::cardText(1250, 1000), "1k/1k");
+	EXPECT_EQ(spellPointPresentation::cardText(80, -1), "80");
+}
+
 TEST(SpellPointPresentationTest, HiddenMaximumIsNotInvented)
 {
 	EXPECT_EQ(spellPointPresentation::readout(80, -1, 0), "80");

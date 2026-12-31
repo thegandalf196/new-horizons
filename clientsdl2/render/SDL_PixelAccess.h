@@ -11,6 +11,8 @@
 
 #include "SDL_Extensions.h"
 
+#include "render/TranslucentPixel.h"
+
 #include <SDL_endian.h>
 #include <SDL_pixels.h>
 
@@ -118,12 +120,32 @@ struct ColorPutter
 	static inline void PutColor(uint8_t *&ptr, const uint8_t & R, const uint8_t & G, const uint8_t & B, const uint8_t & A);
 	static inline void PutColorAlphaSwitch(uint8_t *&ptr, const uint8_t & R, const uint8_t & G, const uint8_t & B, const uint8_t & A);
 	static inline void PutColorAlpha(uint8_t *&ptr, const SDL_Color & Color);
+	static inline uint8_t GetAlpha(const uint8_t * ptr);
+	/// For a target pixel that is not opaque: keeps a translucent color translucent
+	static inline void PutColorOnTransparent(uint8_t * ptr, uint8_t R, uint8_t G, uint8_t B, uint8_t A);
 };
 
 template<int bpp>
 inline void ColorPutter<bpp>::PutColorAlpha(uint8_t *&ptr, const SDL_Color & Color)
 {
 	PutColor(ptr, Color.r, Color.g, Color.b, Color.a);
+}
+
+template<int bpp>
+inline uint8_t ColorPutter<bpp>::GetAlpha(const uint8_t * ptr)
+{
+	return Channels::px<bpp>::a.get(ptr);
+}
+
+template<int bpp>
+inline void ColorPutter<bpp>::PutColorOnTransparent(uint8_t * ptr, uint8_t R, uint8_t G, uint8_t B, uint8_t A)
+{
+	using Pixel = Channels::px<bpp>;
+	const auto result = layOver({R, G, B, A}, {Pixel::r.get(ptr), Pixel::g.get(ptr), Pixel::b.get(ptr), Pixel::a.get(ptr)});
+	Pixel::r.set(ptr, result[0]);
+	Pixel::g.set(ptr, result[1]);
+	Pixel::b.set(ptr, result[2]);
+	Pixel::a.set(ptr, result[3]);
 }
 
 template<int bpp>

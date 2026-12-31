@@ -6,6 +6,7 @@
 #include "NewHorizonsTimedBuffMagnitude.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "CSpell.h"
+#include "../entities/hero/HeroAttributeScale.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <algorithm>
 #include <array>
@@ -69,11 +70,11 @@ bool describeSlow(std::string & result, const CGHeroInstance * hero, const spell
 			+ std::string(rankName) + " (School factor " + std::to_string(schoolCoefficientPercent)
 			+ "%, combined School and Spellcraft factor " + percentFromBasisPoints(combinedCoefficientBasisPoints)
 			+ "). " + (newHorizonsSorceryRevision::slowAffectsSpeed(rules) ? "Speed and Initiative reduction" : "Initiative reduction")
-			+ " = min(50%, 20% + floor(Spell Power x combined coefficient / 5)); "
+			+ " = min(50%, 20% + floor(4 x Spell Power x combined coefficient)); "
 			"current reduction before target-specific specialties at Spell Power "
-			+ std::to_string(spellPower) + ": " + std::to_string(displayedReduction)
+			+ std::to_string(spellPower / heroAttributes::RATING_PER_POINT) + ": " + std::to_string(displayedReduction)
 			+ "%. This estimate excludes the Inferno defender's Brimstone Stormclouds "
-			"+66 Spell Power bonus, which can further affect the battle cast.";
+			"+3 Spell Power bonus, which can further affect the battle cast.";
 		if(chronomancer) result += " Chronomancer strengthens the reduction by 20%, capped at 60%, before mass normalization.";
 		if(newHorizonsSorceryRevision::spellbinderBonus(hero, spell->getId()) > 0)
 			result += " Spellbinder adds 2 ordinary rounds.";

@@ -78,7 +78,7 @@ protected:
 		gameHandler->sendAndApply(remove);
 	}
 
-	void prepare(int spellPower = 50)
+	void prepare(int spellPower = 60)
 	{
 		startGame();
 		ASSERT_NE(heavenlyGaleSpell(), SpellID::NONE);
@@ -87,12 +87,12 @@ protected:
 		attackerSideHero->addSpellToSpellbook(heavenlyGaleSpell());
 		attackerSideHero->addSpellToSpellbook(holyArmorSpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::FIREBALL);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
 		giveArtifact(defenderSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		defenderSideHero->addSpellToSpellbook(SpellID::FIREBALL);
-		defenderSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(defenderSideHero, spellPower);
 		setTestSpellPointTotal(defenderSideHero, 1000);
 
 		startBattle();
@@ -148,18 +148,18 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AuthoritativeCastCoversTheFriendlyArmyAtThir
 	ASSERT_NO_FATAL_FAILURE(prepare());
 	const auto spell = heavenlyGaleSpell();
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(attackerSideHero->getMagicRules(), spell));
-	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 13);
+	EXPECT_EQ(newHorizonsMagic::spellCost(attackerSideHero->getMagicRules(), spell, MasteryLevel::NONE), 21);
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 
 	ASSERT_TRUE(cast(spell, friendly));
-	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 13);
+	EXPECT_EQ(manaBefore - attackerSideHero->getManaAvailable(), 21);
 	for(const auto * unit : {friendly, secondFriendly})
 	{
 		const auto applied = galeBonuses(unit);
 		ASSERT_NE(applied, nullptr);
 		ASSERT_EQ(applied->size(), 1u);
-		EXPECT_EQ(applied->front()->val, 3000)
-			<< "Ranged Resistance 25 plus 0.10 x 50 Spell Power";
+		EXPECT_EQ(applied->front()->val, 3100)
+			<< "Ranged Resistance 25 plus 0.10 x a rating of 60";
 		EXPECT_EQ(applied->front()->turnsRemain, 2);
 	}
 	EXPECT_TRUE(galeBonuses(enemyShooter)->empty());
@@ -182,8 +182,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, LightRankScalesOnlyTheSpellPowerTerm)
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3075)
-		<< "Basic Light scales the 500-basis-point Spell Power term by 115%, while the 2500-basis-point base stays fixed";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3190)
+		<< "Basic Light scales the 600-basis-point Spell Power term by 115%, while the 2500-basis-point base stays fixed";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTerm)
@@ -200,8 +200,8 @@ TEST_F(NewHorizonsHeavenlyGaleTest, SchoolAndSpellcraftScaleOnlyTheSpellPowerTer
 	EXPECT_EQ(coefficient, 12650);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3132)
-		<< "School and Spellcraft scale the 500-basis-point Spell Power term together; the fixed base remains 2500";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3259)
+		<< "School and Spellcraft scale the 600-basis-point Spell Power term together; the fixed base remains 2500";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesOnlyTheHeavenlyGaleSpellPowerTerm)
@@ -210,18 +210,18 @@ TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesOnlyTheHeavenlyGaleSpellPowerTerm
 	selectAegis();
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3280)
-		<< "Advanced Light and Aegis scale only the 500-basis-point Spell Power term, not the fixed 2500-basis-point base";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3436)
+		<< "Advanced Light and Aegis scale only the 600-basis-point Spell Power term, not the fixed 2500-basis-point base";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, AegisCombinesWithTheSchoolCoefficientBeforeFinalFractionalRounding)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(3));
+	ASSERT_NO_FATAL_FAILURE(prepare(20));
 	selectAegis();
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 2546)
-		<< "30 basis points x 130% Advanced Light x 120% Aegis = 46.8, floored once";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 2812)
+		<< "200 basis points x 130% Advanced Light x 120% Aegis";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, WarcastingDoesNotScaleTheSpellPowerTerm)
@@ -230,15 +230,15 @@ TEST_F(NewHorizonsHeavenlyGaleTest, WarcastingDoesNotScaleTheSpellPowerTerm)
 	const auto skill = SecondarySkill(SecondarySkill::decode(warcastingSkill));
 	ASSERT_TRUE(skill.hasValue());
 	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 
 	spells::BattleCast castEvent(battle(), attackerSideHero, spells::Mode::HERO, heavenlyGaleSpell().toSpell());
 	const auto mechanics = heavenlyGaleSpell().toSpell()->battleMechanics(&castEvent);
 	ASSERT_TRUE(cast(heavenlyGaleSpell(), friendly));
 	ASSERT_EQ(galeBonuses(friendly)->size(), 1u);
-	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3000)
-		<< "The 2500-point base and 500-point Spell Power term are independent of Warcasting";
+	EXPECT_EQ(galeBonuses(friendly)->front()->val, 3100)
+		<< "The 2500-point base and 600-point Spell Power term are independent of Warcasting";
 }
 
 TEST_F(NewHorizonsHeavenlyGaleTest, EmpowerScalesOnlyTheSpellPowerTerm)
@@ -258,7 +258,7 @@ TEST_F(NewHorizonsHeavenlyGaleTest, EmpowerScalesOnlyTheSpellPowerTerm)
 		attackerSideHero->getMagicRules(), attackerSideHero, spell);
 	ASSERT_EQ(empower, 25);
 	const auto expectedTerm = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
-		500, 1, coefficient, empower);
+		600, 1, coefficient, empower);
 	spells::BattleCast castEvent(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
 	ASSERT_EQ(spell.toSpell()->battleMechanics(&castEvent)->getEmpowerSpellBonusPercent(), empower);
 
@@ -301,7 +301,7 @@ TEST_F(NewHorizonsHeavenlyGaleTest, PhysicalShotsAndSiegeProjectilesAreReducedBu
 		std::pair{towerBefore, galeTower}})
 	{
 		ASSERT_GT(before, 0);
-		EXPECT_NEAR(static_cast<double>(after), static_cast<double>(before) * 7000 / 10000, 1.0);
+		EXPECT_NEAR(static_cast<double>(after), static_cast<double>(before) * 6900 / 10000, 1.0); // 25% and 2% for each of 3 points
 	}
 	EXPECT_EQ(galeMelee, meleeBefore);
 	EXPECT_EQ(galeSpellLike, spellLikeBefore);
@@ -331,13 +331,13 @@ TEST_F(NewHorizonsHeavenlyGaleTest, RangedResistanceRemainsBoundedByTheFiftyPerc
 
 TEST_F(NewHorizonsHeavenlyGaleTest, AegisScalesHolyArmorBeforeItsFractionalPowerTermIsRounded)
 {
-	ASSERT_NO_FATAL_FAILURE(prepare(13));
+	ASSERT_NO_FATAL_FAILURE(prepare(20));
 	selectAegis();
 	ASSERT_TRUE(cast(holyArmorSpell(), friendly));
 	const auto armor = friendly->getAllBonuses(Selector::source(BonusSource::SPELL_EFFECT,
 		BonusSourceID(holyArmorSpell())).And(Selector::type()(BonusType::SPELL_DAMAGE_REDUCTION)));
 	ASSERT_NE(armor, nullptr);
 	ASSERT_EQ(armor->size(), 1u);
-	EXPECT_EQ(armor->front()->val, 28)
-		<< "Advanced Light and Aegis scale Holy Armor's 39/20 Spell Power term together before flooring; its fixed 25% base is unchanged";
+	EXPECT_EQ(armor->front()->val, 29)
+		<< "Advanced Light and Aegis scale Holy Armor's 3-point Spell Power term together before flooring; its fixed 25% base is unchanged";
 }

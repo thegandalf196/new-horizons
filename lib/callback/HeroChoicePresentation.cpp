@@ -41,6 +41,9 @@ void presentHeroChoice(CGameInterface & receiver, const CGHeroInstance & hero)
 			hero.getCommandState(), hero.getArmyCommandRules()))
 			receiver.heroGotCommandEnhancement(*offer, choice.id);
 		break;
+	case HeroChoiceKind::CHAMPION_CLASS:
+		receiver.heroGotChampionClass(&hero, choice.id);
+		break;
 	case HeroChoiceKind::COMMANDER:
 		if(const auto * commander = hero.getCommander())
 			receiver.commanderGotLevel(commander, choice.commanderSkills, choice.id);

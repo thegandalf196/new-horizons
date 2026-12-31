@@ -17,8 +17,7 @@ town reinforcement in Beta 13. Governors, regional administration, interception 
 regional logistics remain future work. The single-expeditionary-Hero experiment is
 outside this scope.
 Doctrine is retired, apart from narrowly necessary historical-save reading.
-The Sorcery roster uses Magic Arrow with Overcharge, not the superseded Magic
-Missile summary. See [release scope](NH_VERSION_1_0_SCOPE.md).
+The Sorcery roster uses Magic Arrow, not the superseded Magic Missile summary. See [release scope](NH_VERSION_1_0_SCOPE.md).
 
 Current phase is Phase 2: stabilization and integration. The Phase 1 exit decision
 is in [NH_PHASE1_EXIT_AUDIT.md](NH_PHASE1_EXIT_AUDIT.md). The 0.85 experimental
@@ -61,12 +60,11 @@ older files are rejected without conversion or deletion, as described in
 Expanded Hero Attack/Defense ratings feed the specified command/formula systems,
 not unchanged original creature damage arithmetic.
 
-Class growth totals twenty deterministic primary points per level. Starting
-attributes are five times the class vector; base attributes follow
-`Attribute(L) = growth * (L + 4)`. Skills add no Attribute points at level-up;
+A hero starts with six Primary Attribute points set by the class and gains one
+point per level, rolled by the class percentages. Skills add no Attribute points at level-up;
 only games started before 0.95.0-beta.1 keep the bonus rolls of Offense, Archery,
 Armorer, Spellcraft and Wisdom that they saved. There is no level-ten transition.
-Knowledge supplies base Normal Spell Point capacity. The 0.92.0 progression
+Each point of Knowledge supplies 10 maximum Normal Spell Points. The 0.92.0 progression
 profile uses four fixed weighted level-up offers and one accepted advancement,
 with full live perk pools for the offered parent Skills. Rank and perk prerequisites
 remain distinct; external Skill teaching does not automatically grant perks.

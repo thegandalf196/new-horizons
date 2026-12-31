@@ -46,6 +46,12 @@ void StartInfo::applyMapStartOptions(CMap & map) const
 	if(mode == EStartMode::NEW_GAME && !map.battleOnly && extraOptionsInfo.recruitmentGrowthPercent)
 		map.overrideGameSetting(EGameSettings::CREATURES_RECRUITMENT_GROWTH_PERCENT,
 			JsonNode(*extraOptionsInfo.recruitmentGrowthPercent));
+	if(mode == EStartMode::NEW_GAME && !map.battleOnly && extraOptionsInfo.tournament)
+	{
+		// One hero per side: taverns and prisons, the interface and the AI all ask these two limits.
+		map.overrideGameSetting(EGameSettings::HEROES_PER_PLAYER_ON_MAP_CAP, JsonNode(1));
+		map.overrideGameSetting(EGameSettings::HEROES_PER_PLAYER_TOTAL_CAP, JsonNode(1));
+	}
 }
 
 void StartInfo::validateNecromancyPolicySerialization() const
@@ -95,6 +101,30 @@ bool PlayerSettings::isControlledByHuman() const
 	return !connectedPlayerIDs.empty();
 }
 
+std::optional<std::string> StartInfo::differenceFromMatch(const StartInfo & running) const
+{
+	if(startTime != running.startTime)
+		return "Different initial start time.";
+	if(mapname != running.mapname)
+		return "Different map name.";
+	if(difficulty != running.difficulty)
+		return "Different difficulty.";
+	if(startingResources != running.startingResources)
+		return "Different starting resources.";
+	if(computerStartingResources != running.computerStartingResources)
+		return "Different starting resources of the computer.";
+	if(playerInfos.size() != running.playerInfos.size())
+		return "Different number of players.";
+	// The numbers of the connected players are given anew by each lobby, so only the kind of each seat counts.
+	const bool sameSeats = std::ranges::equal(playerInfos, running.playerInfos, [](const auto & left, const auto & right)
+	{
+		return left.first == right.first && left.second.isControlledByHuman() == right.second.isControlledByHuman();
+	});
+	if(!sameSeats)
+		return "Different players.";
+	return std::nullopt;
+}
+
 PlayerSettings & StartInfo::getIthPlayersSettings(const PlayerColor & no)
 {
 	if(playerInfos.find(no) != playerInfos.end())
@@ -136,6 +166,25 @@ EMapDifficulty StartInfo::getDifficulty() const
 	return static_cast<EMapDifficulty>(difficulty);
 }
 
+EComputerPlay StartInfo::getComputerPlay() const
+{
+	return savedBeforeChoices ? EComputerPlay::KING : difficultyChoices::computerPlay(difficulty);
+}
+
+difficultyChoices::Choices StartInfo::getDifficultyChoices() const
+{
+	return {difficultyChoices::computerPlay(difficulty), startingResources, computerStartingResources};
+}
+
+void StartInfo::setDifficultyLevel(ui8 level)
+{
+	const auto choices = difficultyChoices::ofLevel(level);
+	difficulty = static_cast<ui8>(choices.play);
+	startingResources = choices.human;
+	computerStartingResources = choices.computer;
+	savedBeforeChoices = false;
+}
+
 void LobbyInfo::verifyStateBeforeStart(bool ignoreNoHuman) const
 {
 	if(!mi || !mi->mapHeader)
@@ -162,6 +211,15 @@ void LobbyInfo::verifyStateBeforeStart(bool ignoreNoHuman) const
 	{
 		if(!si->mapGenOptions->checkOptions())
 			throw std::domain_error(LIBRARY->generaltexth->translate("core.genrltxt.751"));
+	}
+
+	if(si->extraOptionsInfo.tournament && si->mode == EStartMode::NEW_GAME && !mi->mapHeader->battleOnly)
+	{
+		const auto humans = std::ranges::count_if(si->playerInfos, [](const auto & seat) { return seat.second.isControlledByHuman(); });
+		if(si->playerInfos.size() < 2)
+			throw std::domain_error(LIBRARY->generaltexth->translate("vcmi.tournament.error.onePlayer"));
+		if(humans > 1)
+			throw std::domain_error(LIBRARY->generaltexth->translate("vcmi.tournament.error.twoHumans"));
 	}
 }
 

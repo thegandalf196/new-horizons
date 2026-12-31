@@ -24,7 +24,8 @@ REPLACED = {'runtime/Start-New-Horizons.ps1'}
 ADDED = {'Setup.exe', 'runtime/Complete-Assets.ps1', 'runtime/MANUAL-SETUP-IDENTITY.json'}
 SOURCES = (
     'license.txt', 'win/bootstrap/NewHorizonsBootstrap.cpp', 'win/bootstrap/BootstrapArguments.h',
-    'win/bootstrap/CMakeLists.txt', 'win/WindowsFileInfo.rc.in', 'clientapp/icons/new-horizons.ico',
+    'win/bootstrap/CMakeLists.txt', 'win/WindowsFileInfo.rc.in',
+    'clientapp/icons/new-horizons.ico', 'clientapp/icons/new-horizons-setup.ico',
     'cmake_modules/VersionDefinition.cmake', 'tools/windows/Start-New-Horizons.ps1',
     'tools/windows/Complete-Assets.ps1', 'tools/windows/Launch-Process.ps1',
     'tools/windows/Setup-Progress.ps1', 'tools/windows/tests/Manual-Setup-Smoke.ps1',

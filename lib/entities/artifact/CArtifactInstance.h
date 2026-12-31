@@ -90,6 +90,8 @@ class DLL_LINKAGE CArtifactInstance final
 	ArtifactID artTypeID;
 
 	void init();
+	/// An artifact of an older save takes the values its type has now.
+	void refreshInstanceBonuses();
 	/// Retired Ammo Cart Stores: formats since Cart Stores carry one byte per artifact.
 	/// Writers store "full" (-1); readers validate an older value and discard it.
 	static constexpr int8_t LEGACY_FULL_CART_STORES = -1;
@@ -97,6 +99,8 @@ class DLL_LINKAGE CArtifactInstance final
 	static void validateLegacyCartStores(int8_t value);
 
 public:
+	/// The hero whom this item serves today as a way to travel; see newHorizonsItemDay in TravelItems.h.
+	HeroTypeID servesToday;
 
 	CArtifactInstance(IGameInfoCallback *cb, const CArtifact * art);
 	CArtifactInstance(IGameInfoCallback *cb);
@@ -125,10 +129,17 @@ public:
 			h & legacyCartStores;
 			validateLegacyCartStores(legacyCartStores);
 		}
+		if(h.hasFeature(Handler::Version::NEW_HORIZONS_OUTFITS))
+			h & servesToday;
+		else if(!h.saving)
+			servesToday = HeroTypeID::NONE;
 
 		if(!h.saving && h.loadingGamestate)
 		{
 			init();
+			// These values are stored with the item; the last format change also changed those of the resource carts.
+			if(!h.hasFeature(Handler::Version::NEW_HORIZONS_ITEM_EFFECTS))
+				refreshInstanceBonuses();
 		}
 	}
 };

@@ -27,13 +27,14 @@ TEST(NewHorizonsMetamagicDoubleCast, InstalledPolicySevenDecodesEveryAuthoredVal
 	EXPECT_EQ(policy->usesPerCombatByRank, (std::array<int32_t, 4>{0, 1, 2, 3}));
 	EXPECT_TRUE(policy->followUpMustDiffer);
 	EXPECT_EQ(policy->halonAdditionalUses, 1);
-	EXPECT_EQ(policy->arcaneWardSpellPowerMultiplier, 5);
-	EXPECT_EQ(policy->manaSiphonMana, 4);
+	EXPECT_EQ(policy->arcaneWardSpellPowerMultiplier, 100);
+	EXPECT_EQ(policy->manaSiphonMana, 2);
 	EXPECT_EQ(policy->deepReservesAdditionalUses, 1);
-	EXPECT_EQ(policy->formulaReserveMana, 3);
+	EXPECT_EQ(policy->formulaReserveMana, 2);
 	EXPECT_EQ(policy->arcaneCycleRoundInterval, 3);
 	EXPECT_EQ(policy->afterglowAdditionalRounds, 1);
-	EXPECT_EQ(policy->crescendoSpellPowerPerSpentUse, 5);
+	EXPECT_EQ(policy->crescendoSpellPowerPerSpentUse, 1);
+	EXPECT_EQ(policy->crescendoMaximumSpellPower, 3);
 	EXPECT_EQ(policy->cleansingWeaveEffects, 1);
 	EXPECT_EQ(policy->grandWeavingAdditionalUses, 2);
 	EXPECT_EQ(policy->spellstormManaReductionPercent, 25);

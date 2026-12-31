@@ -1,5 +1,6 @@
 #include "StdInc.h"
 #include "HeroActions.h"
+#include "CastFollowUps.h"
 #include "DecisionCensus.h"
 #include "BeastValuations.h"
 #include "OrderForecast.h"
@@ -8,11 +9,13 @@
 #include "SpellAims.h"
 #include "SpellForecast.h"
 #include "FocusMagicTactics.h"
+#include "LastTroops.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/ConsecratedArmsChoice.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/MetamagicDoubleCast.h"
 #include "../../lib/battle/NewHorizonsCrisisCommand.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "../../lib/battle/NewHorizonsShadowGift.h"
@@ -23,8 +26,8 @@
 #include "../../lib/spells/MirrorScales.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
 #include "../../lib/spells/NewHorizonsPurify.h"
-#include "../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../lib/spells/NewHorizonsSpellAvailability.h"
+#include "../../lib/spells/SecondarySpellHits.h"
 #include "../../lib/spells/effects/Effect.h"
 #include "../../lib/CCreatureHandler.h"
 
@@ -36,6 +39,10 @@ struct Offer
 	double score = 0;
 	const std::set<HeroCommand> * refusedOrders = nullptr;
 	horizonsCombat::DecisionCensus * census = nullptr;
+	/// Orders that cost nothing compete only with each other, and any gain is enough.
+	bool ordersAreFree = false;
+	std::optional<BattleAction> bestFreeOrder;
+	double freeOrderScore = 0;
 
 	void consider(BattleAction action, double value)
 	{
@@ -43,6 +50,15 @@ struct Offer
 			return;
 		if(census)
 			census->scored(action, value);
+		if(ordersAreFree && action.actionType == EActionType::HERO_COMMAND && !heroCommands::isStance(action.command))
+		{
+			if(value > freeOrderScore)
+			{
+				freeOrderScore = value;
+				bestFreeOrder = std::move(action);
+			}
+			return;
+		}
 		if(value > score)
 		{
 			score = value;
@@ -50,10 +66,6 @@ struct Offer
 		}
 	}
 };
-
-/// Every Order an older or current rule set can offer, for the debug record.
-constexpr std::array LISTED_ORDERS{HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::FOCUS_FIRE, HeroCommand::RIPOSTE,
-	HeroCommand::BRACE, HeroCommand::FEINT, HeroCommand::VANGUARD, HeroCommand::SECOND_WIND, HeroCommand::PROTECT, HeroCommand::FLANK};
 
 /// Built on first use: a hero with nothing to choose from costs no estimate.
 class LazyOutlook
@@ -75,6 +87,12 @@ public:
 	}
 };
 
+double followUps(const CPlayerBattleCallback & battle, const CGHeroInstance & hero, LazyOutlook & outlook,
+	const spells::Mechanics & mechanics, const battle::Target & aim, const horizonsCombat::CastPrice & price)
+{
+	return horizonsCombat::gainsFromCasting(hero) ? horizonsCombat::castFollowUps(battle, hero, outlook.get(), mechanics, aim, price) : 0;
+}
+
 void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack & actor, const BattleAction & stackAction,
 	LazyOutlook & outlook)
 {
@@ -82,7 +100,7 @@ void orders(Offer & result, const CPlayerBattleCallback & battle, const CStack &
 		return;
 	const auto side = battle.battleGetMySide();
 	bool any = false;
-	for(const auto command : LISTED_ORDERS)
+	for(const auto command : heroCommands::CANONICAL_COMMANDS)
 		if(battle.battleCanBeginHeroCommand(side, command))
 		{
 			any = true;
@@ -139,6 +157,9 @@ double affectedValue(const CPlayerBattleCallback & battle, const CStack & actor,
 		else if(weight > 0 && !unit->hasBonusFrom(BonusSource::SPELL_EFFECT, BonusSourceID(spell.getId())))
 			score += chance * horizonsCombat::armyValue(*unit) * weight * (friendly == spell.isPositive() ? 1 : -1);
 	}
+	if(const auto second = secondarySpellHits::forecast(mechanics, aim))
+		if(const auto * unit = battle.battleGetUnitByID(second->recipient))
+			score += horizonsCombat::healthValue(*unit, std::clamp<int64_t>(second->damage, 0, unit->getAvailableHealth()));
 	return score;
 }
 
@@ -210,11 +231,25 @@ double sacrificeValue(const CPlayerBattleCallback & battle, const CStack & actor
 		- horizonsCombat::healthValue(subject, paid);
 }
 
+/// The value of one Mana beside the value a cast wins. Keeping a small pool has campaign value even without an Order.
+constexpr double MANA_POINT_VALUE = 2.0;
+constexpr double LARGE_CAST_FACTOR = 3.0;
+}
+
+/// The price of a cast. It is higher for a cast that takes more than half of the hero's Mana.
+double horizonsCombat::manaPrice(const CGHeroInstance & hero, int cost)
+{
+	return cost * MANA_POINT_VALUE * (2LL * cost > hero.getManaAvailable() ? LARGE_CAST_FACTOR : 1.0);
+}
+
+namespace
+{
+using horizonsCombat::manaPrice;
+
 void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero,
-	const CStack & actor, const CSpell & spell, int charge, int sacrifice, bool massSlow)
+	const CStack & actor, const CSpell & spell, LazyOutlook & outlook, int sacrifice, bool massSlow)
 {
 	spells::BattleCast cast(&battle, &hero, spells::Mode::HERO, &spell);
-	cast.setOvercharge(charge);
 	cast.setShadowGiftSacrificePercent(sacrifice);
 	cast.setMassSlow(massSlow);
 	const auto mechanics = spell.battleMechanics(&cast);
@@ -231,11 +266,10 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 		action.actionType = EActionType::HERO_SPELL;
 		action.side = battle.battleGetMySide();
 		action.spell = spell.getId();
-		action.spellOvercharge = charge;
 		action.spellShadowGiftSacrificePercent = sacrifice;
 		action.spellMassSlow = massSlow;
 		action.setTarget(aim);
-		result.consider(std::move(action), benefit - cost * (2LL * cost > hero.getManaAvailable() ? 3.0 : 1.0));
+		result.consider(std::move(action), benefit + followUps(battle, hero, outlook, *mechanics, aim, {benefit, cost}) - manaPrice(hero, cost));
 	};
 	if(massSlow)
 		consider({battle::Destination(BattleHex::INVALID)});
@@ -245,19 +279,13 @@ void selectedVariant(Offer & result, const CPlayerBattleCallback & battle, const
 				consider({battle::Destination(unit)});
 }
 
-/// The mana a cast costs beside the value it wins. Keeping a small pool has campaign value even without an Order.
-double manaPrice(const CGHeroInstance & hero, int cost)
-{
-	return cost * (2LL * cost > hero.getManaAvailable() ? 3.0 : 1.0);
-}
-
 void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
-	const CSpell & spell, const horizonsCombat::RoundOutlook & outlook)
+	const CSpell & spell, LazyOutlook & outlook)
 {
 	spells::BattleCast cast(&battle, &hero, spells::Mode::HERO, &spell);
 	const auto mechanics = spell.battleMechanics(&cast);
 	const double shown = horizonsCombat::shownStrength(battle, hero, spell);
-	for(const auto & aim : horizonsCombat::spellAims(battle, outlook, hero, spell, *mechanics, shown))
+	for(const auto & aim : horizonsCombat::spellAims(battle, outlook.get(), hero, spell, *mechanics, shown))
 	{
 		BattleAction action;
 		action.actionType = EActionType::HERO_SPELL;
@@ -269,12 +297,13 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 			cast.setPurifyChoices(action.spellPurifyChoices);
 		}
 		mechanics->setStormOfDaggersTargetCount(static_cast<int32_t>(aim.size()));
-		if(!mechanics->canBeCastAt(aim))
+		if(!mechanics->canBeCastAt(aim) || horizonsCombat::killsLastTroops(battle, *mechanics, aim))
 			continue;
 		const int cost = mechanics->getTargetAwareManaCost(aim);
 		if(cost > hero.getManaAvailable())
 			continue;
-		const double benefit = horizonsCombat::spellForecast({battle, actor, hero, spell, outlook, *mechanics, aim, shown});
+		const double effect = horizonsCombat::spellForecast({battle, actor, &hero, spell, outlook.get(), *mechanics, aim, shown});
+		const double benefit = effect + followUps(battle, hero, outlook, *mechanics, aim, {effect, cost});
 		if(spell.getId() == SpellID(SpellID::FIRE_WALL) && aim.size() > 1)
 		{
 			// The action names one end of the line and its direction.
@@ -287,6 +316,17 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 	}
 }
 
+/// An open Double Cast offer makes the hero able to cast, but not to repeat the first spell. The
+/// server asks the same question of the request.
+bool refusedAsFollowUp(const CPlayerBattleCallback & battle, BattleSide side, SpellID spell)
+{
+	BattleAction request;
+	request.actionType = EActionType::HERO_SPELL;
+	request.side = side;
+	request.spell = spell;
+	return metamagicDoubleCast::actionRefusal(battle, request).has_value();
+}
+
 void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
 	LazyOutlook & outlook)
 {
@@ -296,7 +336,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 	for(const auto & registered : LIBRARY->spellh->objects)
 	{
 		const auto * spell = registered.get();
-		if(!spell || !spell->isCombat() || !hero.canCastThisSpell(spell))
+		if(!spell || !spell->isCombat() || !hero.canCastThisSpell(spell) || refusedAsFollowUp(battle, side, spell->getId()))
 			continue;
 		if(result.census && result.census->enabled())
 			result.census->reached(spell->getJsonKey(), spell->canBeCast(&battle, spells::Mode::HERO, &hero)
@@ -306,25 +346,16 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 		if(spell->getJsonKey() == newHorizonsShadowGift::SPELL_ID && newHorizonsMagic::shadowGiftEnabled(rules, id))
 		{
 			for(const int tier : {10, 20, 30})
-				selectedVariant(result, battle, hero, actor, *spell, 0, tier, false);
+				selectedVariant(result, battle, hero, actor, *spell, outlook, tier, false);
 			continue;
-		}
-		if(id == SpellID::MAGIC_ARROW && newHorizonsMagic::magicArrowOverchargeEnabled(rules, id))
-		{
-			const int power = newHorizonsMagic::requiresMagicArrowChargeRules(rules)
-				? hero.getPrimSkillLevel(PrimarySkill::SPELL_POWER) : hero.getEffectPower(spell);
-			const int maxCharge = newHorizonsMagic::magicArrowMaxOvercharge(rules, id, power,
-				newHorizonsMagic::magicArrowOverchargeModifiers(&hero));
-			for(int charge = 1; charge <= maxCharge; ++charge)
-				selectedVariant(result, battle, hero, actor, *spell, charge, 0, false);
 		}
 		if(id == SpellID::SLOW && !newHorizonsMagic::hasDistinctMassSlow(rules) && !battle.battleWasTemporalFieldUsed(side)
 			&& hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.temporalField"))
-			selectedVariant(result, battle, hero, actor, *spell, 0, 0, true);
+			selectedVariant(result, battle, hero, actor, *spell, outlook, 0, true);
 		if(horizonsCombat::hasForecast(*spell))
 		{
 			if(hero.getManaAvailable() > 0 && spell->canBeCast(&battle, spells::Mode::HERO, &hero))
-				forecastSpell(result, battle, hero, actor, *spell, outlook.get());
+				forecastSpell(result, battle, hero, actor, *spell, outlook);
 			continue;
 		}
 		const double weight = durationWeight(*spell);
@@ -342,7 +373,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 			continue;
 		auto scoreAim = [&](const battle::Target & aim)
 		{
-			if(!mechanics->canBeCastAt(aim))
+			if(!mechanics->canBeCastAt(aim) || horizonsCombat::killsLastTroops(battle, *mechanics, aim))
 				return;
 			const auto cost = mechanics->getTargetAwareManaCost(aim);
 			if(cost > hero.getManaAvailable())
@@ -365,7 +396,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 						nearest = std::min(nearest, int(BattleHex::getDistance(aim.front().hexValue, enemy->getPosition())));
 				score *= 1.0 + 0.20 / std::max(nearest, 1);
 			}
-			score -= manaPrice(hero, cost);
+			score += followUps(battle, hero, outlook, *mechanics, aim, {score, cost}) - manaPrice(hero, cost);
 			BattleAction action;
 			action.actionType = EActionType::HERO_SPELL;
 			action.stackNumber = -1;
@@ -414,6 +445,15 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 }
 }
 
+/// A creature that casts instead of walking to its prey makes one attack less.
+static double postponedAttack(const CStack & actor, const horizonsCombat::RoundOutlook & outlook)
+{
+	const auto * own = outlook.of(&actor);
+	if(!own || own->approach == 0 || actor.hasMovedThisActivation())
+		return 0;
+	return own->output * std::pow(outlook.persistence(), own->approach);
+}
+
 std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCallback & battle, const CStack & actor, double alternative)
 {
 	if(!actor.canCast() || actor.hasBonusOfType(BonusType::RANDOM_SPELLCASTER))
@@ -422,6 +462,7 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 	choices.score = alternative;
 	const auto abilities = actor.getBonuses(Selector::type()(BonusType::SPELLCASTER));
 	newHorizonsPuppetMaster::ActionControllerCaster caster(&actor, battle.battleGetActionController(&actor));
+	LazyOutlook outlook(battle, actor);
 	for(const auto & ability : *abilities)
 	{
 		if(ability->parameters)
@@ -432,7 +473,8 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 			continue;
 		const auto weight = durationWeight(*spell);
 		const bool revive = raisesCreatures(*spell);
-		if(!spell->isDamage() && !revive && weight == 0 && id != SpellID(SpellID::CURE))
+		const bool weighed = spell->isDamage() || revive || weight > 0 || id == SpellID(SpellID::CURE);
+		if(!weighed && !hasForecast(*spell))
 			continue;
 		spells::BattleCast cast(&battle, &caster, spells::Mode::CREATURE_ACTIVE, spell);
 		int level = ability->val;
@@ -449,7 +491,9 @@ std::optional<BattleAction> horizonsCombat::creatureAction(const CPlayerBattleCa
 			const battle::Target aim{battle::Destination(target)};
 			if(!mechanics->canBeCastAt(aim))
 				continue;
-			const double value = revive ? reinforcementValue(cast, aim, *spell)
+			const double value = !weighed ? spellForecast({battle, actor, nullptr, *spell, outlook.get(), *mechanics, aim,
+					shownStrength(*mechanics, *target)}) - postponedAttack(actor, outlook.get())
+				: revive ? reinforcementValue(cast, aim, *spell)
 				: affectedValue(battle, actor, *spell, *mechanics, aim, weight);
 			choices.consider(BattleAction::makeCreatureSpellcast(&actor, aim, id), value);
 		}
@@ -466,8 +510,16 @@ bool horizonsCombat::orderRequired(const CPlayerBattleCallback & battle)
 		|| battle.getBattle()->getCrisisCommandState().chooser() == side;
 }
 
+bool horizonsCombat::isFreeOrder(const CPlayerBattleCallback & battle, const BattleAction & action)
+{
+	if(action.actionType != EActionType::HERO_COMMAND)
+		return false;
+	const auto paying = battle.battleGetOrderActionAllowance(battle.battleGetMySide(), action.command);
+	return paying && paying->source == HeroActionAllowanceState::GrantSource::CHAMPION_CLASS;
+}
+
 std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallback & battle, const CStack & actor,
-	const BattleAction & stackAction, bool useSpells, DecisionCensus * census)
+	const BattleAction & stackAction, bool useSpells, double leastShare, DecisionCensus * census)
 {
 	const auto * hero = battle.battleGetMyHero();
 	if(!hero)
@@ -478,9 +530,17 @@ std::optional<BattleAction> horizonsCombat::heroAction(const CPlayerBattleCallba
 		census->openHeroPrompt();
 	if(orderRequired(battle))
 		choices.score = -std::numeric_limits<double>::infinity();
+	else if(leastShare > 0)
+		for(const auto * unit : battle.battleAliveUnits(battle.battleGetMySide()))
+			choices.score += leastShare * armyValue(*unit);
+	const auto paying = battle.battleGetOrderActionAllowance(battle.battleGetMySide());
+	choices.ordersAreFree = paying && paying->source == HeroActionAllowanceState::GrantSource::CHAMPION_CLASS;
 	LazyOutlook outlook(battle, actor);
 	orders(choices, battle, actor, stackAction, outlook);
-	if(useSpells && !orderRequired(battle))
+	// A free Order comes first; the hero is asked again for its action.
+	if(choices.bestFreeOrder)
+		choices.best = std::move(choices.bestFreeOrder);
+	else if(useSpells && !orderRequired(battle))
 		spellsForHero(choices, battle, *hero, actor, outlook);
 	if(census)
 		census->closeHeroPrompt(choices.best ? &*choices.best : nullptr);

@@ -1,0 +1,6 @@
+{
+	// Magic Arrow is weak, but Magic Resistance does not reduce it. Immunities still stop it.
+	"core:magicArrow": {
+		"ignoresMagicResistance": true
+	}
+}

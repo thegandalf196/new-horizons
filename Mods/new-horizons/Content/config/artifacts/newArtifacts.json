@@ -1,0 +1,4916 @@
+{
+	"starChartRobe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"price": {
+				"type": "SPELL_COST_PERCENTAGE",
+				"subtype": "new-horizons:sorcery",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/starChartRobe-44.png",
+			"scenarioBonus": "nh/artifacts/starChartRobe-58x64.png",
+			"map": "nh/artifacts/starChartRobe-map.png"
+		},
+		"text": {
+			"name": "Star-Chart Robe",
+			"description": "While equipped, the hero's Sorcery spells cost 20% less Mana.",
+			"event": "In a roofless observatory a blue robe hangs over the telescope. The stars sewn on it are in their right places."
+		}
+	},
+	"savantVest": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"experience": {
+				"type": "HERO_EXPERIENCE_GAIN_PERCENT",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/savantVest-44.png",
+			"scenarioBonus": "nh/artifacts/savantVest-58x64.png",
+			"map": "nh/artifacts/savantVest-map.png"
+		},
+		"text": {
+			"name": "Vest of the Savant",
+			"description": "While equipped, the hero gains 10% more experience.",
+			"event": "A red vest with gold thread lies folded on a pile of books. Its pockets are full of notes, and all of them are useful."
+		}
+	},
+	"graveclothShroud": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			},
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			},
+			"living": {
+				"type": "MORALE",
+				"val": -1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/graveclothShroud-44.png",
+			"scenarioBonus": "nh/artifacts/graveclothShroud-58x64.png",
+			"map": "nh/artifacts/graveclothShroud-map.png"
+		},
+		"text": {
+			"name": "Gravecloth Shroud",
+			"description": "While equipped, your Undead have +10% Melee and Ranged Resistance. The living creatures in your army have -1 Morale.",
+			"event": "The tomb is open and empty. Only the shroud remains, and it is still folded around somebody who is not there."
+		}
+	},
+	"emberweaveRobe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"frost": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": -15,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/emberweaveRobe-44.png",
+			"scenarioBonus": "nh/artifacts/emberweaveRobe-58x64.png",
+			"map": "nh/artifacts/emberweaveRobe-map.png"
+		},
+		"text": {
+			"name": "Emberweave Robe",
+			"description": "While equipped, the hero's Fire spells deal 15% more damage and the hero's Frost spells 15% less. Artifacts add at most 60% to the damage of one element.",
+			"event": "The weaver's hut has burned to the ground. In the ashes lies a red robe without a single scorch."
+		}
+	},
+	"tidesilkRobe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"frost": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": -15,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tidesilkRobe-44.png",
+			"scenarioBonus": "nh/artifacts/tidesilkRobe-58x64.png",
+			"map": "nh/artifacts/tidesilkRobe-map.png"
+		},
+		"text": {
+			"name": "Tidesilk Robe",
+			"description": "While equipped, the hero's Frost spells deal 15% more damage and the hero's Fire spells 15% less. Artifacts add at most 60% to the damage of one element.",
+			"event": "The tide has left a robe of blue silk on the stones. It is dry, and cold to the touch."
+		}
+	},
+	"blackironPlate": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"movement": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/blackironPlate-44.png",
+			"scenarioBonus": "nh/artifacts/blackironPlate-58x64.png",
+			"map": "nh/artifacts/blackironPlate-map.png"
+		},
+		"text": {
+			"name": "Blackiron Fluted Plate",
+			"description": "While equipped, your creatures have +10% Melee Resistance. The hero has 20 less land Movement.",
+			"event": "It takes two soldiers to lift the black breastplate out of the ditch. You put it on, and your horse sighs."
+		}
+	},
+	"lamellar": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 800,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/lamellar-44.png",
+			"scenarioBonus": "nh/artifacts/lamellar-58x64.png",
+			"map": "nh/artifacts/lamellar-map.png"
+		},
+		"text": {
+			"name": "Lamellar of the Eastern March",
+			"description": "While equipped, your creatures have +8% Ranged Resistance.",
+			"event": "A coat of laced steel plates hangs in an empty border post. Broken arrowheads are stuck between the laces, and none went through."
+		}
+	},
+	"captainTabard": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"leadership": {
+				"type": "LEADERSHIP",
+				"val": 300,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/captainTabard-44.png",
+			"scenarioBonus": "nh/artifacts/captainTabard-58x64.png",
+			"map": "nh/artifacts/captainTabard-map.png"
+		},
+		"text": {
+			"name": "Muster-Captain's Tabard",
+			"description": "While equipped, the hero has +300 Leadership.",
+			"event": "A tabard in blue and white lies on a drum beside an old mustering field. As soon as you wear it, people begin to stand in line."
+		}
+	},
+	"serjeantKettleHat": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1, 4]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/serjeantKettleHat-44.png",
+			"scenarioBonus": "nh/artifacts/serjeantKettleHat-58x64.png",
+			"map": "nh/artifacts/serjeantKettleHat-map.png"
+		},
+		"text": {
+			"name": "Serjeant's Kettle Hat",
+			"description": "While equipped, your creatures of levels 1 to 3 have +5% Ranged Resistance.",
+			"event": "A wide steel hat rolls out from under a hedge. The dents on top tell of many arrows and one very good nap."
+		}
+	},
+	"doctorCap": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"knowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"experience": {
+				"type": "HERO_EXPERIENCE_GAIN_PERCENT",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/doctorCap-44.png",
+			"scenarioBonus": "nh/artifacts/doctorCap-58x64.png",
+			"map": "nh/artifacts/doctorCap-map.png"
+		},
+		"text": {
+			"name": "Doctor's Velvet Cap",
+			"description": "While equipped, the hero has +1 Knowledge and gains 5% more experience.",
+			"event": "A velvet cap with a white feather marks the page of an open book. You take the cap, and finish the page."
+		}
+	},
+	"moonsilverCirclet": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/moonsilverCirclet-44.png",
+			"scenarioBonus": "nh/artifacts/moonsilverCirclet-58x64.png",
+			"map": "nh/artifacts/moonsilverCirclet-map.png"
+		},
+		"text": {
+			"name": "Moonsilver Circlet",
+			"description": "While equipped, the hero casts Shadow spells with +2 Spell Power.",
+			"event": "A silver crescent shines at the bottom of a dark pool. By daylight the pool is empty."
+		}
+	},
+	"antleredHelm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"charge": {
+				"type": "ORDER_DAMAGE",
+				"subtype": "orderPressTheAttack",
+				"val": 8,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/antleredHelm-44.png",
+			"scenarioBonus": "nh/artifacts/antleredHelm-58x64.png",
+			"map": "nh/artifacts/antleredHelm-map.png"
+		},
+		"text": {
+			"name": "Antlered War Helm",
+			"description": "While equipped, the stance Press the Attack gives 8 points more damage.",
+			"event": "A helm with antlers hangs in a tree at the edge of a clearing. The ground below it is torn up by hooves."
+		}
+	},
+	"paleDeathMask": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"enemies": {
+				"type": "MORALE",
+				"val": -2,
+				"valueType": "ADDITIVE_VALUE",
+				"propagator": "BATTLE_WIDE",
+				"propagationUpdater": "BONUS_OWNER_UPDATER",
+				"limiters": [
+					"OPPOSITE_SIDE"
+				]
+			},
+			"living": {
+				"type": "MORALE",
+				"val": -1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/paleDeathMask-44.png",
+			"scenarioBonus": "nh/artifacts/paleDeathMask-58x64.png",
+			"map": "nh/artifacts/paleDeathMask-map.png"
+		},
+		"text": {
+			"name": "Pale Death Mask",
+			"description": "While equipped, enemy creatures have -2 Morale in battle. The living creatures in your own army have -1 Morale.",
+			"event": "A white mask looks up at you from an open coffin. When you have put it on, your soldiers stop talking."
+		}
+	},
+	"skyCowl": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementAir",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			},
+			"flyers": {
+				"type": "STACKS_INITIATIVE_BASE",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_INITIATIVE_BASE",
+						"bonusSourceType": "CREATURE_ABILITY"
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "FLYING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/skyCowl-44.png",
+			"scenarioBonus": "nh/artifacts/skyCowl-58x64.png",
+			"map": "nh/artifacts/skyCowl-map.png"
+		},
+		"text": {
+			"name": "Feathered Sky-Cowl",
+			"description": "While equipped, the hero's Air spells deal 10% more damage, and your flying creatures have +1 Initiative. Artifacts add at most 60% to the damage of one element.",
+			"event": "High on a cliff, in a nest much too large for any eagle, lies a helm with a beak and two white wings."
+		}
+	},
+	"poacherJerkin": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"ambush": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAgainstNeutral"
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/poacherJerkin-44.png",
+			"scenarioBonus": "nh/artifacts/poacherJerkin-58x64.png",
+			"map": "nh/artifacts/poacherJerkin-map.png"
+		},
+		"text": {
+			"name": "Poacher's Jerkin",
+			"description": "While equipped, your creatures have +2 Initiative in the first round of battles against neutral creatures.",
+			"event": "A leather jerkin full of throwing knives is stuffed into a hollow tree. Somebody meant to come back for it."
+		}
+	},
+	"hideHarness": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"defiance": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 12,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAgainstStronger"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hideHarness-44.png",
+			"scenarioBonus": "nh/artifacts/hideHarness-58x64.png",
+			"map": "nh/artifacts/hideHarness-map.png"
+		},
+		"text": {
+			"name": "Chieftain's Hide Harness",
+			"description": "While equipped, your creatures deal +12% damage in a battle that begins with the enemy army stronger than yours.",
+			"event": "On a mound of old shields sits a harness of hide and tusks. The chieftain who wore it never counted the enemy."
+		}
+	},
+	"confessorCassock": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"light": {
+				"type": "FIRST_SCHOOL_SPELL_FREE",
+				"subtype": "new-horizons:light",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/confessorCassock-44.png",
+			"scenarioBonus": "nh/artifacts/confessorCassock-58x64.png",
+			"map": "nh/artifacts/confessorCassock-map.png"
+		},
+		"text": {
+			"name": "Confessor's Cassock",
+			"description": "While equipped, the first Light spell that the hero casts in each battle costs no Mana.",
+			"event": "The door of the little chapel creaks. On the bench lies a black cassock, and in its sleeve a list of other people's sins."
+		}
+	},
+	"marshalHelm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"orders": {
+				"type": "ORDER_EFFICIENCY",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marshalHelm-44.png",
+			"scenarioBonus": "nh/artifacts/marshalHelm-58x64.png",
+			"map": "nh/artifacts/marshalHelm-map.png"
+		},
+		"text": {
+			"name": "Marshal's Plumed Helm",
+			"description": "While equipped, every Order uses 15 percentage points more of the hero's Attack and Defense.",
+			"event": "A helm with a red plume stands on a map table in a tent that nobody has struck. The last orders are still under it."
+		}
+	},
+	"astrologerTurban": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"stars": {
+				"type": "WEEKDAY_SPELL_POWER",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/astrologerTurban-44.png",
+			"scenarioBonus": "nh/artifacts/astrologerTurban-58x64.png",
+			"map": "nh/artifacts/astrologerTurban-map.png"
+		},
+		"text": {
+			"name": "Astrologer's Turban",
+			"description": "While equipped, the hero casts the spells of one School with +2 Spell Power each day: Light on the first day of the week, then Nature, Havoc, Sorcery, Chaos and Shadow. On the seventh day all Schools have +1.",
+			"event": "An old man sells you his turban for a cup of water. He knew you would come, he says, but not what you would do."
+		}
+	},
+	"cinderDiadem": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENT_SPELL_COST",
+				"subtype": "spellElementFire",
+				"val": -1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/cinderDiadem-44.png",
+			"scenarioBonus": "nh/artifacts/cinderDiadem-58x64.png",
+			"map": "nh/artifacts/cinderDiadem-map.png"
+		},
+		"text": {
+			"name": "Cinder Diadem",
+			"description": "While equipped, the hero's Fire spells cost 1 less Mana, but at least 1.",
+			"event": "A crown of small flames burns in a cold hearth. It warms your hand and does not hurt."
+		}
+	},
+	"laurelOfVictory": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"march": {
+				"type": "QUICK_VICTORY_MOVEMENT",
+				"val": 30,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 3
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/laurelOfVictory-44.png",
+			"scenarioBonus": "nh/artifacts/laurelOfVictory-58x64.png",
+			"map": "nh/artifacts/laurelOfVictory-map.png"
+		},
+		"text": {
+			"name": "Laurel of Quiet Victory",
+			"description": "While equipped, the hero recovers 30 Movement after a victory within 3 rounds, once a day.",
+			"event": "A golden wreath hangs on a milestone. The road before it is empty, and so is the battlefield behind it."
+		}
+	},
+	"envoyDoublet": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"price": {
+				"type": "JOINING_PRICE",
+				"val": -25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/envoyDoublet-44.png",
+			"scenarioBonus": "nh/artifacts/envoyDoublet-58x64.png",
+			"map": "nh/artifacts/envoyDoublet-map.png"
+		},
+		"text": {
+			"name": "Envoy's Doublet",
+			"description": "While equipped, creatures that offer to join the hero ask 25% less Gold.",
+			"event": "In a chest marked with a foreign seal you find a doublet of the finest cut. Dressed like this, one gets better prices."
+		}
+	},
+	"linenVestment": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"points": {
+				"type": "MANA_REGENERATION",
+				"val": 5,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/linenVestment-44.png",
+			"scenarioBonus": "nh/artifacts/linenVestment-58x64.png",
+			"map": "nh/artifacts/linenVestment-map.png"
+		},
+		"text": {
+			"name": "Undyed Linen Vestment",
+			"description": "While equipped, the hero recovers 5 more Mana each day.",
+			"event": "The monks have left, and the washing still hangs on the line. The plain linen robe smells of soap and quiet."
+		}
+	},
+	"wolfHeaddress": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"attack": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "attack",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"anyOf",
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "griffin",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "boar",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "goblinWolfRider",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "hellHound",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "unicorn",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "roc",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "behemoth",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "basilisk",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "gorgon",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "wyvern",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "manticore",
+						"includeUpgrades": true
+					}
+				]
+			},
+			"initiative": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"anyOf",
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "griffin",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "boar",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "goblinWolfRider",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "hellHound",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "unicorn",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "roc",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "behemoth",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "basilisk",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "gorgon",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "wyvern",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "manticore",
+						"includeUpgrades": true
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/wolfHeaddress-44.png",
+			"scenarioBonus": "nh/artifacts/wolfHeaddress-58x64.png",
+			"map": "nh/artifacts/wolfHeaddress-map.png"
+		},
+		"text": {
+			"name": "Wolf-Pelt Headdress",
+			"description": "While equipped, Griffins, Boars, Wolf Riders, Hell Hounds, Unicorns, Rocs, Behemoths, Basilisks, Gorgons, Wyverns, Manticores and their upgrades have +2 Attack and +1 Initiative.",
+			"event": "A wolf's head stares at you from a pole. When you lift it down, the wolves in the hills begin to howl."
+		}
+	},
+	"mitreOfQuietHours": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"cure": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:cure",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"resurrection": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:resurrection",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"reanimate": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:reanimate",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"regeneration": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:regeneration",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"massRegeneration": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:massRegeneration",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mitreOfQuietHours-44.png",
+			"scenarioBonus": "nh/artifacts/mitreOfQuietHours-58x64.png",
+			"map": "nh/artifacts/mitreOfQuietHours-map.png"
+		},
+		"text": {
+			"name": "Mitre of Quiet Hours",
+			"description": "While equipped, the hero casts Cure, Regeneration, Re-animate and Resurrection with +3 Spell Power.",
+			"event": "In the sickroom of an abandoned abbey a white mitre lies on the last bed. The sheets are clean."
+		}
+	},
+	"circletOfTheGlade": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"summonTrolls": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:summonTrolls",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"elementalConvergence": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:elementalConvergence",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"summonLivingArmor": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "new-horizons:summonLivingArmor",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"fireElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:fireElemental",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"waterElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:waterElemental",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"airElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:airElemental",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"earthElemental": {
+				"type": "SINGLE_SPELL_POWER",
+				"subtype": "core:earthElemental",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/circletOfTheGlade-44.png",
+			"scenarioBonus": "nh/artifacts/circletOfTheGlade-58x64.png",
+			"map": "nh/artifacts/circletOfTheGlade-map.png"
+		},
+		"text": {
+			"name": "Circlet of the Glade",
+			"description": "While equipped, the hero casts spells that summon creatures with +3 Spell Power.",
+			"event": "A ring of ferns grows in the grass, and in its middle lies another one, made of gold. Something in the trees is watching."
+		}
+	},
+	"greenwoodBrigandine": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"patience": {
+				"type": "WAIT_ATTACK_DAMAGE",
+				"subtype": "damageTypeRanged",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greenwoodBrigandine-44.png",
+			"scenarioBonus": "nh/artifacts/greenwoodBrigandine-58x64.png",
+			"map": "nh/artifacts/greenwoodBrigandine-map.png"
+		},
+		"text": {
+			"name": "Greenwood Brigandine",
+			"description": "While equipped, your shooters deal +10% ranged damage with their first shot after they Wait.",
+			"event": "A green brigandine sits in the fork of an oak, next to a cold supper for one. The view of the road is excellent."
+		}
+	},
+	"greenwoodHood": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 4,
+				"valueType": "BASE_NUMBER"
+			},
+			"range": {
+				"type": "SHOOTING_RANGE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greenwoodHood-44.png",
+			"scenarioBonus": "nh/artifacts/greenwoodHood-58x64.png",
+			"map": "nh/artifacts/greenwoodHood-map.png"
+		},
+		"text": {
+			"name": "Greenwood Hood",
+			"description": "While equipped, the hero sees 4 tiles farther, and your shooters have +1 Range in the first round of each battle.",
+			"event": "A green hood hangs on a branch above the trail. You did not see it until you nearly walked into it."
+		}
+	},
+	"bastionGreatHelm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"morale": {
+				"type": "ENEMY_MORALE_REDUCTION",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"confusion": {
+				"type": "SPELL_IMMUNITY",
+				"subtype": "new-horizons:confusion",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bastionGreatHelm-44.png",
+			"scenarioBonus": "nh/artifacts/bastionGreatHelm-58x64.png",
+			"map": "nh/artifacts/bastionGreatHelm-map.png"
+		},
+		"text": {
+			"name": "Bastion Great Helm",
+			"description": "While equipped, your creatures lose 50% less Morale to enemy spells and items and are immune to Confusion.",
+			"event": "The great helm lies in the breach of a fallen wall. There is a crack in the stone below it, and none in the helm."
+		}
+	},
+	"mireScaleHauberk": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"poison": {
+				"type": "AFFLICTION_DAMAGE_RECEIVED",
+				"val": -50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mireScaleHauberk-44.png",
+			"scenarioBonus": "nh/artifacts/mireScaleHauberk-58x64.png",
+			"map": "nh/artifacts/mireScaleHauberk-map.png"
+		},
+		"text": {
+			"name": "Mire-Scale Hauberk",
+			"description": "While equipped, your creatures take 50% less damage from Poison and Plague and have +5% Melee Resistance.",
+			"event": "Out of the bog sticks a sleeve of green scales. It takes a horse and two ropes, but the hauberk comes out clean."
+		}
+	},
+	"crownOfKnuckles": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"rise": {
+				"type": "FIRST_FALLEN_RISES",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"IS_UNDEAD"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/crownOfKnuckles-44.png",
+			"scenarioBonus": "nh/artifacts/crownOfKnuckles-58x64.png",
+			"map": "nh/artifacts/crownOfKnuckles-map.png"
+		},
+		"text": {
+			"name": "Crown of Knuckles",
+			"description": "While equipped, the first of your Undead stacks destroyed in each battle rises again in the next round with 20% of its creatures.",
+			"event": "Five skeletons sit around a table and play dice with their own knuckles. The winner is wearing the rest."
+		}
+	},
+	"sunSceptre": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"dread": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": -2,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE",
+				"propagationUpdater": "BONUS_OWNER_UPDATER",
+				"limiters": [
+					"OPPOSITE_SIDE",
+					"IS_UNDEAD"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/sunSceptre-44.png",
+			"scenarioBonus": "nh/artifacts/sunSceptre-58x64.png",
+			"map": "nh/artifacts/sunSceptre-map.png"
+		},
+		"text": {
+			"name": "Ivory Sun Sceptre",
+			"description": "While equipped, the hero casts Light spells with +3 Spell Power, and enemy Undead have -2 Initiative.",
+			"event": "The crypt has been empty for years, but its walls are bright. In the middle of the floor stands a sceptre with a small sun on top."
+		}
+	},
+	"outriderSabre": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"pass": {
+				"type": "IGNORES_OPPORTUNITY_ATTACKS",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"anyOf",
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "cavalier",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "goblinWolfRider",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "blackKnight",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "nomad",
+						"includeUpgrades": true
+					},
+					{
+						"type": "CREATURE_TYPE_LIMITER",
+						"creature": "boar",
+						"includeUpgrades": true
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/outriderSabre-44.png",
+			"scenarioBonus": "nh/artifacts/outriderSabre-58x64.png",
+			"map": "nh/artifacts/outriderSabre-map.png"
+		},
+		"text": {
+			"name": "Outrider's Sabre",
+			"description": "While equipped, Cavaliers, Wolf Riders, Black Knights, Nomads, Boars and their upgrades never provoke attacks of opportunity.",
+			"event": "A riderless horse follows you all day. In the evening you find the sabre on its saddle."
+		}
+	},
+	"hoarfrostShard": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"frost": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"slow": {
+				"type": "SPELL_AFTER_ATTACK",
+				"subtype": "slow",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"addInfo": [0, 2]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hoarfrostShard-44.png",
+			"scenarioBonus": "nh/artifacts/hoarfrostShard-58x64.png",
+			"map": "nh/artifacts/hoarfrostShard-map.png"
+		},
+		"text": {
+			"name": "Hoarfrost Shard",
+			"description": "While equipped, the hero's Frost spells deal 15% more damage. The melee attacks of your creatures have a 10% chance to Slow the target. Artifacts add at most 60% to the damage of one element.",
+			"event": "A blade of ice is frozen into the river. The river melts in spring, the villagers say, but the blade never does."
+		}
+	},
+	"marrowWand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"curse": {
+				"type": "SPELL_DURATION",
+				"subtype": "core:curse",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"sorrow": {
+				"type": "SPELL_DURATION",
+				"subtype": "core:sorrow",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"frailty": {
+				"type": "SPELL_DURATION",
+				"subtype": "new-horizons:frailty",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			},
+			"doom": {
+				"type": "SPELL_DURATION",
+				"subtype": "new-horizons:doom",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marrowWand-44.png",
+			"scenarioBonus": "nh/artifacts/marrowWand-58x64.png",
+			"map": "nh/artifacts/marrowWand-map.png"
+		},
+		"text": {
+			"name": "Marrow Wand",
+			"description": "While equipped, the hero's Curse, Sorrow, Frailty and Doom last 1 round longer.",
+			"event": "A bird's skull looks at you from the end of a long bone. It seems to disagree with your plans."
+		}
+	},
+	"gatebreakerMace": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"constructs": {
+				"type": "HATES_TRAIT",
+				"subtype": "NON_LIVING",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/gatebreakerMace-44.png",
+			"scenarioBonus": "nh/artifacts/gatebreakerMace-58x64.png",
+			"map": "nh/artifacts/gatebreakerMace-map.png"
+		},
+		"text": {
+			"name": "Gatebreaker Mace",
+			"description": "While equipped, your creatures deal +15% damage to golems, gargoyles, elementals and other creatures that are neither living nor Undead.",
+			"event": "The gate is open because it is in pieces, and among the pieces lies a mace. The owner went in and did not need it any more."
+		}
+	},
+	"geodeFocus": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/geodeFocus-44.png",
+			"scenarioBonus": "nh/artifacts/geodeFocus-58x64.png",
+			"map": "nh/artifacts/geodeFocus-map.png"
+		},
+		"text": {
+			"name": "Geode Focus",
+			"description": "While equipped, the hero casts Nature spells with +2 Spell Power.",
+			"event": "You crack a dull grey stone and look into a cave full of violet light. Somewhere inside, water is dripping."
+		}
+	},
+	"gravekeeperLantern": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			},
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/gravekeeperLantern-44.png",
+			"scenarioBonus": "nh/artifacts/gravekeeperLantern-58x64.png",
+			"map": "nh/artifacts/gravekeeperLantern-map.png"
+		},
+		"text": {
+			"name": "Gravekeeper's Lantern",
+			"description": "While equipped, the hero sees 2 tiles farther and casts Shadow spells with +1 Spell Power.",
+			"event": "A lantern burns on a fresh grave. There is no oil in it, and no wick."
+		}
+	},
+	"spikedBuckler": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"spikes": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "fireShield",
+				"val": 8,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "fireShield"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/spikedBuckler-44.png",
+			"scenarioBonus": "nh/artifacts/spikedBuckler-58x64.png",
+			"map": "nh/artifacts/spikedBuckler-map.png"
+		},
+		"text": {
+			"name": "Brawler's Spiked Buckler",
+			"description": "While equipped, enemies that hit your creatures in melee take 8% of that damage as Fire damage.",
+			"event": "A small round shield hangs above the door of a burned tavern. There is something on the spike."
+		}
+	},
+	"firstChargeHorn": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"charge": {
+				"type": "STACKS_SPEED",
+				"val": 2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/firstChargeHorn-44.png",
+			"scenarioBonus": "nh/artifacts/firstChargeHorn-58x64.png",
+			"map": "nh/artifacts/firstChargeHorn-map.png"
+		},
+		"text": {
+			"name": "Horn of the First Charge",
+			"description": "While equipped, your creatures have +2 Speed in the first round of each battle.",
+			"event": "On a windy hill a horn is blowing by itself. Your horses begin to run before you can stop them."
+		}
+	},
+	"companyPennon": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"pride": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1, 4]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/companyPennon-44.png",
+			"scenarioBonus": "nh/artifacts/companyPennon-58x64.png",
+			"map": "nh/artifacts/companyPennon-map.png"
+		},
+		"text": {
+			"name": "Company Pennon",
+			"description": "While equipped, your creatures of levels 1 to 3 have +1 Morale.",
+			"event": "Of the whole company only the flag has come back. Your youngest soldiers ask to carry it."
+		}
+	},
+	"marshbackShield": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"melee": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_SPEED",
+						"bonusSourceType": "CREATURE_ABILITY",
+						"bonusMaxValue": 5
+					}
+				]
+			},
+			"ranged": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "STACKS_SPEED",
+						"bonusSourceType": "CREATURE_ABILITY",
+						"bonusMaxValue": 5
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marshbackShield-44.png",
+			"scenarioBonus": "nh/artifacts/marshbackShield-58x64.png",
+			"map": "nh/artifacts/marshbackShield-map.png"
+		},
+		"text": {
+			"name": "Marshback Shield",
+			"description": "While equipped, your creatures with a natural Speed of 5 or less have +10% Melee and Ranged Resistance.",
+			"event": "What you took for a stone in the swamp is a shell. Its former owner was never in a hurry either."
+		}
+	},
+	"parryingDagger": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"parry": {
+				"type": "ADDITIONAL_RETALIATION",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/parryingDagger-44.png",
+			"scenarioBonus": "nh/artifacts/parryingDagger-58x64.png",
+			"map": "nh/artifacts/parryingDagger-map.png"
+		},
+		"text": {
+			"name": "Parrying Dagger",
+			"description": "While equipped, each of your creature stacks can retaliate 1 more time in each round.",
+			"event": "Two duelists lie in the morning grass. Only one of them had a second dagger, and it did not help."
+		}
+	},
+	"handOfTallow": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"sleep": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": -3,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE",
+				"propagationUpdater": "BONUS_OWNER_UPDATER",
+				"limiters": [
+					"OPPOSITE_SIDE",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/handOfTallow-44.png",
+			"scenarioBonus": "nh/artifacts/handOfTallow-58x64.png",
+			"map": "nh/artifacts/handOfTallow-map.png"
+		},
+		"text": {
+			"name": "Hand of Tallow",
+			"description": "While equipped, enemy creatures have -3 Initiative in the first round of each battle.",
+			"event": "Five small flames burn on the fingers of a wax hand. The guards around it are fast asleep."
+		}
+	},
+	"copperStormRod": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"arc": {
+				"type": "SPELL_ARC",
+				"subtype": "core:lightningBolt",
+				"val": 40,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/copperStormRod-44.png",
+			"scenarioBonus": "nh/artifacts/copperStormRod-58x64.png",
+			"map": "nh/artifacts/copperStormRod-map.png"
+		},
+		"text": {
+			"name": "Copper Storm Rod",
+			"description": "While equipped, the hero's Lightning Bolt also hits one enemy next to the target for 40% of its damage.",
+			"event": "A copper rod stands alone on the hill. The grass around it is black, and it hums a little when you come near."
+		}
+	},
+	"ritualWaveDagger": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"mana": {
+				"type": "COMBAT_MANA_BONUS",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"blood": {
+				"type": "OPENING_BLOOD_PRICE",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ritualWaveDagger-44.png",
+			"scenarioBonus": "nh/artifacts/ritualWaveDagger-58x64.png",
+			"map": "nh/artifacts/ritualWaveDagger-map.png"
+		},
+		"text": {
+			"name": "Ritual Wave-Dagger",
+			"description": "While equipped, the hero has 10 more Mana in each battle. When a battle begins, 3% of your largest living stack die, at least one creature.",
+			"event": "The blade is wavy like water, and the altar below it is very clean. Your soldiers would like to leave now."
+		}
+	},
+	"kilnheartFalchion": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			},
+			"burn": {
+				"type": "MELEE_BURN",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/kilnheartFalchion-44.png",
+			"scenarioBonus": "nh/artifacts/kilnheartFalchion-58x64.png",
+			"map": "nh/artifacts/kilnheartFalchion-map.png"
+		},
+		"text": {
+			"name": "Kilnheart Falchion",
+			"description": "While equipped, the hero's Fire spells deal 10% more damage. The melee attacks of your creatures set the target on fire: at its next turn it takes 10% of that damage again. Artifacts add at most 60% to the damage of one element.",
+			"event": "The potter used it to stir the kiln. The kiln has been cold for a hundred years, and the blade still glows."
+		}
+	},
+	"serpentWand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"poison": {
+				"type": "POISON_DAMAGE",
+				"val": 30,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/serpentWand-44.png",
+			"scenarioBonus": "nh/artifacts/serpentWand-58x64.png",
+			"map": "nh/artifacts/serpentWand-map.png"
+		},
+		"text": {
+			"name": "Serpent Wand",
+			"description": "While equipped, the Poison that the hero's spells and creatures cause deals 30% more damage.",
+			"event": "You reach for a stick, and the stick bites the air next to your hand. After that you get along."
+		}
+	},
+	"goldenSickle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"nature": {
+				"type": "SPELL_COST_PERCENTAGE",
+				"subtype": "new-horizons:nature",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"cure": {
+				"type": "SINGLE_SPELL_COST",
+				"subtype": "core:cure",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"resurrection": {
+				"type": "SINGLE_SPELL_COST",
+				"subtype": "core:resurrection",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"reanimate": {
+				"type": "SINGLE_SPELL_COST",
+				"subtype": "new-horizons:reanimate",
+				"val": -15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/goldenSickle-44.png",
+			"scenarioBonus": "nh/artifacts/goldenSickle-58x64.png",
+			"map": "nh/artifacts/goldenSickle-map.png"
+		},
+		"text": {
+			"name": "Golden Sickle",
+			"description": "While equipped, the hero's Nature spells, and Cure, Re-animate and Resurrection, cost 15% less Mana.",
+			"event": "Under an old oak lies a golden sickle. The mistletoe above it has grown back since."
+		}
+	},
+	"raidersBeardedAxe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"first": {
+				"type": "FIRST_MELEE_DAMAGE",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/raidersBeardedAxe-44.png",
+			"scenarioBonus": "nh/artifacts/raidersBeardedAxe-58x64.png",
+			"map": "nh/artifacts/raidersBeardedAxe-map.png"
+		},
+		"text": {
+			"name": "Raider's Bearded Axe",
+			"description": "While equipped, each of your creature stacks deals +15% damage with its first melee attack or retaliation in a battle.",
+			"event": "A longship rots on the beach. The axe in its mast is as sharp as on the first day, and that was always the best one."
+		}
+	},
+	"quillOfEdicts": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"edict": {
+				"type": "BUILDING_COST",
+				"val": -10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/quillOfEdicts-44.png",
+			"scenarioBonus": "nh/artifacts/quillOfEdicts-58x64.png",
+			"map": "nh/artifacts/quillOfEdicts-map.png"
+		},
+		"text": {
+			"name": "Quill of Edicts",
+			"description": "While equipped, buildings cost 10% less Gold, Wood and Ore in a town of yours where the hero stands. The hero must have worn the quill since the morning.",
+			"event": "A white quill lies on a desk in an abandoned hall. When you touch it, it begins to write an order in your name."
+		}
+	},
+	"honestScales": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"price": {
+				"type": "RECRUITMENT_COST",
+				"val": -5,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/honestScales-44.png",
+			"scenarioBonus": "nh/artifacts/honestScales-58x64.png",
+			"map": "nh/artifacts/honestScales-map.png"
+		},
+		"text": {
+			"name": "Honest Scales",
+			"description": "While equipped, the hero pays 5% less Gold for creatures. The hero must have worn the scales since the morning.",
+			"event": "The merchant went bankrupt, and everybody liked him. His scales are for sale, at exactly the right price."
+		}
+	},
+	"swingingCenser": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"smoke": {
+				"type": "ROUND_CLEANSE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/swingingCenser-44.png",
+			"scenarioBonus": "nh/artifacts/swingingCenser-58x64.png",
+			"map": "nh/artifacts/swingingCenser-map.png"
+		},
+		"text": {
+			"name": "Swinging Censer",
+			"description": "While equipped, at the start of each round, 1 harmful spell or Poison ends on one of your creature stacks: the one that would last longest.",
+			"event": "Smoke hangs between the pillars, but there is no fire and no priest. The censer swings by itself."
+		}
+	},
+	"stillWaterShield": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"turn": {
+				"type": "MAGIC_MIRROR",
+				"val": 100,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/stillWaterShield-44.png",
+			"scenarioBonus": "nh/artifacts/stillWaterShield-58x64.png",
+			"map": "nh/artifacts/stillWaterShield-map.png"
+		},
+		"text": {
+			"name": "Still-Water Shield",
+			"description": "While equipped, once in each battle, the first harmful spell that the enemy hero casts on a single stack of yours hits the nearest enemy stack instead.",
+			"event": "You look into the mountain lake, and your face looks back a little late. When you reach in, you hold a shield."
+		}
+	},
+	"liddedGrimoire": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"page": {
+				"type": "OPEN_PAGE_SPELL",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/liddedGrimoire-44.png",
+			"scenarioBonus": "nh/artifacts/liddedGrimoire-58x64.png",
+			"map": "nh/artifacts/liddedGrimoire-map.png"
+		},
+		"text": {
+			"name": "Lidded Grimoire",
+			"description": "While equipped, the hero can cast one combat spell of levels 1 to 3 from the open page. The page turns every week, and the book shows the next one.",
+			"event": "The book on the lectern opens one eye. It looks at you, turns a page, and closes the eye again."
+		}
+	},
+	"constellationMantle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"veil": {
+				"type": "FIRST_HOSTILE_SPELL",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/constellationMantle-44.png",
+			"scenarioBonus": "nh/artifacts/constellationMantle-58x64.png",
+			"map": "nh/artifacts/constellationMantle-map.png"
+		},
+		"text": {
+			"name": "Constellation Mantle",
+			"description": "While equipped, the first harmful spell of the enemy hero that reaches your army in each battle deals 50% less damage, and its effects last half as long, but at least 1 round.",
+			"event": "You wake up under a blanket that was not there before. It is full of stars, and the night above you has a hole."
+		}
+	},
+	"ermineCape": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"tour": {
+				"type": "TOWN_VISIT_GOLD",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ermineCape-44.png",
+			"scenarioBonus": "nh/artifacts/ermineCape-58x64.png",
+			"map": "nh/artifacts/ermineCape-map.png"
+		},
+		"text": {
+			"name": "Regent's Ermine Cape",
+			"description": "While equipped, each town of yours pays 500 Gold when the hero arrives there, once a week. The hero must have worn the cape since the morning.",
+			"event": "A cape of white fur hangs over an empty throne. The dust on the seat is thick, and the taxes were never collected."
+		}
+	},
+	"rooftopCloak": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"disguise": {
+				"type": "DISGUISED",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/rooftopCloak-44.png",
+			"scenarioBonus": "nh/artifacts/rooftopCloak-58x64.png",
+			"map": "nh/artifacts/rooftopCloak-map.png"
+		},
+		"text": {
+			"name": "Rooftop Runner's Cloak",
+			"description": "While equipped, enemies who look at the hero's army see neither its numbers nor its kinds of creatures.",
+			"event": "A dark cloak flutters on a chimney, three streets from the nearest ladder. In its pocket are nine different names."
+		}
+	},
+	"leafFallCloak": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"paths": {
+				"type": "ROUGH_TERRAIN_DISCOUNT",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/leafFallCloak-44.png",
+			"scenarioBonus": "nh/artifacts/leafFallCloak-58x64.png",
+			"map": "nh/artifacts/leafFallCloak-map.png"
+		},
+		"text": {
+			"name": "Leaf-Fall Cloak",
+			"description": "While equipped, each step on difficult ground costs the hero 25 points less, but never less than a step on normal ground.",
+			"event": "A heap of red and golden leaves lies on the path. When you walk through it, it gets up and settles on your shoulders."
+		}
+	},
+	"mothInAmber": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"memory": {
+				"type": "KEEPS_LAST_SPELL",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mothInAmber-44.png",
+			"scenarioBonus": "nh/artifacts/mothInAmber-58x64.png",
+			"map": "nh/artifacts/mothInAmber-map.png"
+		},
+		"text": {
+			"name": "Moth in Amber",
+			"description": "While equipped, after a victory, the last helpful spell with a duration that the hero cast is kept. The next battle opens with it on all your creatures for 2 rounds. The Chosen cannot be kept.",
+			"event": "A drop of amber as large as a fist, and a moth in it. It has just opened its wings, for a thousand years now."
+		}
+	},
+	"beadsOfTheLongNight": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"resolve": {
+				"type": "FIRST_LOSS_MORALE",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 2
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/beadsOfTheLongNight-44.png",
+			"scenarioBonus": "nh/artifacts/beadsOfTheLongNight-58x64.png",
+			"map": "nh/artifacts/beadsOfTheLongNight-map.png"
+		},
+		"text": {
+			"name": "Beads of the Long Night",
+			"description": "While equipped, when the first of your stacks has been destroyed in a battle, your other creatures have +2 Morale for the next 2 rounds.",
+			"event": "A string of wooden beads lies on a cold bed. Each one is worn smooth, and you count one for everybody you remember."
+		}
+	},
+	"sealOfTheEmptyChair": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"rule": {
+				"type": "EMPTY_TOWN_GOLD",
+				"val": 150,
+				"valueType": "ADDITIVE_VALUE",
+				"propagator": "PLAYER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/sealOfTheEmptyChair-44.png",
+			"scenarioBonus": "nh/artifacts/sealOfTheEmptyChair-58x64.png",
+			"map": "nh/artifacts/sealOfTheEmptyChair-map.png"
+		},
+		"text": {
+			"name": "Seal of the Empty Chair",
+			"description": "While equipped, each town of yours in which no hero stands brings 150 more Gold every day.",
+			"event": "The council has met without its ruler for forty years, and it has never met late. The seal lies on the empty chair."
+		}
+	},
+	"ringOfSecondThoughts": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"again": {
+				"type": "LEVEL_OFFER_SWAP",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ringOfSecondThoughts-44.png",
+			"scenarioBonus": "nh/artifacts/ringOfSecondThoughts-58x64.png",
+			"map": "nh/artifacts/ringOfSecondThoughts-map.png"
+		},
+		"text": {
+			"name": "Ring of Second Thoughts",
+			"description": "While equipped, at each new level the hero may exchange one of the two offered Skills once. The hero must wear the ring when the level is reached.",
+			"event": "The opal is green when you pick it up and blue when you put it down. You pick it up again."
+		}
+	},
+	"briarBloodRing": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"thirst": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "vampirism",
+				"val": 1000,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					},
+					[
+						"noneOf",
+						{
+							"type": "HAS_ANOTHER_BONUS_LIMITER",
+							"bonusType": "SHOOTER"
+						}
+					]
+				]
+			},
+			"thorns": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": -1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					},
+					[
+						"noneOf",
+						{
+							"type": "HAS_ANOTHER_BONUS_LIMITER",
+							"bonusType": "SHOOTER"
+						}
+					]
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/briarBloodRing-44.png",
+			"scenarioBonus": "nh/artifacts/briarBloodRing-58x64.png",
+			"map": "nh/artifacts/briarBloodRing-map.png"
+		},
+		"text": {
+			"name": "Briar-Blood Ring",
+			"description": "While equipped, your living creatures that do not shoot heal by 10% of the damage they deal in melee and have -1 Defense. The fallen do not return.",
+			"event": "A rose grows through a rusted glove. The ring on its finger has thorns on the inside."
+		}
+	},
+	"wallWalkerGreaves": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"storm": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 10,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAttackingTown"
+					}
+				]
+			},
+			"cover": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentAttackingTown"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/wallWalkerGreaves-44.png",
+			"scenarioBonus": "nh/artifacts/wallWalkerGreaves-58x64.png",
+			"map": "nh/artifacts/wallWalkerGreaves-map.png"
+		},
+		"text": {
+			"name": "Wall-Walker Greaves",
+			"description": "While equipped, when you attack a town, your creatures deal +10% damage and have +5% Ranged Resistance.",
+			"event": "Two steel boots stand on top of a ruined wall, side by side. Whoever wore them was the first one up."
+		}
+	},
+	"curlToedSlippers": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"awake": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/curlToedSlippers-44.png",
+			"scenarioBonus": "nh/artifacts/curlToedSlippers-58x64.png",
+			"map": "nh/artifacts/curlToedSlippers-map.png"
+		},
+		"text": {
+			"name": "Curl-Toed Slippers",
+			"description": "While equipped, your creatures have +3 Initiative in the first round of each battle, so the hero can act sooner too.",
+			"event": "Next to a bed in a tower stands a pair of velvet slippers. They are already warm, and they point to the door."
+		}
+	},
+	"softstepBoots": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"pass": {
+				"type": "PASSES_NEUTRAL_ARMY",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/softstepBoots-44.png",
+			"scenarioBonus": "nh/artifacts/softstepBoots-58x64.png",
+			"map": "nh/artifacts/softstepBoots-map.png"
+		},
+		"text": {
+			"name": "Softstep Boots",
+			"description": "While equipped, the hero may pass 1 neutral army a day without a battle. The hero must have worn the boots since the morning.",
+			"event": "You hear nothing, turn around, and find a pair of fur boots standing behind you. You are sure that they were not there."
+		}
+	},
+	"brassAstrolabe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"sea": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementSea",
+				"val": 40,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/brassAstrolabe-44.png",
+			"scenarioBonus": "nh/artifacts/brassAstrolabe-58x64.png",
+			"map": "nh/artifacts/brassAstrolabe-map.png"
+		},
+		"text": {
+			"name": "Brass Astrolabe",
+			"description": "While equipped, the hero has 40 more sea Movement and sees 2 tiles farther.",
+			"event": "The ship's bones lie high on the beach, far above any tide. The brass astrolabe in the cabin insists that this is the sea."
+		}
+	},
+	"ferrymanReliquary": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"return": {
+				"type": "LOSSES_RETURN",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ferrymanReliquary-44.png",
+			"scenarioBonus": "nh/artifacts/ferrymanReliquary-58x64.png",
+			"map": "nh/artifacts/ferrymanReliquary-map.png"
+		},
+		"text": {
+			"name": "Reliquary of the Ferryman",
+			"description": "While equipped, after a victory, 15% of the creatures that you lost of one kind return: of the kind whose losses were worth most.",
+			"event": "At the ford stands a small silver box with a hand of bone. The palm is open. You put a coin into it, and it closes."
+		}
+	},
+	"weightedDice": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"luck": {
+				"type": "LUCK",
+				"val": 3,
+				"valueType": "BASE_NUMBER",
+				"propagator": "BATTLE_WIDE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/weightedDice-44.png",
+			"scenarioBonus": "nh/artifacts/weightedDice-58x64.png",
+			"map": "nh/artifacts/weightedDice-map.png"
+		},
+		"text": {
+			"name": "Weighted Dice",
+			"description": "While equipped, all creatures in a battle, on both sides, have +3 Luck.",
+			"event": "Two dice lie on the floor of a prison cell, and both show a six. You throw them, and they show a six."
+		}
+	},
+	"mirrorOfTheOtherSide": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"glimpse": {
+				"type": "MIRRORED_SPELL",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mirrorOfTheOtherSide-44.png",
+			"scenarioBonus": "nh/artifacts/mirrorOfTheOtherSide-58x64.png",
+			"map": "nh/artifacts/mirrorOfTheOtherSide-map.png"
+		},
+		"text": {
+			"name": "Mirror of the Other Side",
+			"description": "While equipped, when a battle against a hero begins, your hero can cast one of their combat spells of levels 1 to 3 until the battle ends: the one with the highest level that your hero cannot cast.",
+			"event": "The mirror shows the room behind you, but somebody else stands in your place. They are reading aloud."
+		}
+	},
+	"bottledMandrake": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"brew": {
+				"type": "WEEKLY_OPENING_SPELL",
+				"subtype": "new-horizons:regeneration",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bottledMandrake-44.png",
+			"scenarioBonus": "nh/artifacts/bottledMandrake-58x64.png",
+			"map": "nh/artifacts/bottledMandrake-map.png"
+		},
+		"text": {
+			"name": "Bottled Mandrake",
+			"description": "While equipped, the first battle of each week opens with Regeneration on your living creatures for 3 rounds. The hero must have carried the bottle since the morning.",
+			"event": "A root with a face sleeps in a green bottle. Do not pull the cork, says the label. Under it, in another hand: only once a week."
+		}
+	},
+	"jadeToad": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"trade": {
+				"type": "MARKETPLACE_ACCESS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"propagator": "PLAYER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/jadeToad-44.png",
+			"scenarioBonus": "nh/artifacts/jadeToad-58x64.png",
+			"map": "nh/artifacts/jadeToad-map.png"
+		},
+		"text": {
+			"name": "Jade Toad",
+			"description": "While equipped, you trade as if you owned 1 more Marketplace.",
+			"event": "A jade toad sits on a pile of copper coins in an empty market. When you take a coin, it blinks."
+		}
+	},
+	"hornToeBoots": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"snow": {
+				"type": "NO_TERRAIN_PENALTY",
+				"subtype": "snow",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"rough": {
+				"type": "NO_TERRAIN_PENALTY",
+				"subtype": "rough",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"snowSpeed": {
+				"type": "STACKS_SPEED",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "snow"
+					}
+				]
+			},
+			"roughSpeed": {
+				"type": "STACKS_SPEED",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "rough"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hornToeBoots-44.png",
+			"scenarioBonus": "nh/artifacts/hornToeBoots-58x64.png",
+			"map": "nh/artifacts/hornToeBoots-map.png"
+		},
+		"text": {
+			"name": "Horn-Toe Boots",
+			"description": "While equipped, snow and rough ground cost the hero no extra Movement. In battles on them your creatures have +1 Speed.",
+			"event": "The footprints in the snow belong to a goat with very large hooves. They end at a pair of boots."
+		}
+	},
+	"cinderWalkers": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"embers": {
+				"type": "FIRE_WALL_PROTECTION",
+				"val": 0,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"movement": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/cinderWalkers-44.png",
+			"scenarioBonus": "nh/artifacts/cinderWalkers-58x64.png",
+			"map": "nh/artifacts/cinderWalkers-map.png"
+		},
+		"text": {
+			"name": "Cinder Walkers",
+			"description": "While equipped, Fire Walls do not harm your creatures. The hero has 10 more land Movement.",
+			"event": "The field has burned down, and one row of footprints leads through the ashes. The boots at its end still smoke."
+		}
+	},
+	"bearskinMantle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"steady": {
+				"type": "SPELL_SLOW_REDUCTION",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bearskinMantle-44.png",
+			"scenarioBonus": "nh/artifacts/bearskinMantle-58x64.png",
+			"map": "nh/artifacts/bearskinMantle-map.png"
+		},
+		"text": {
+			"name": "Bearskin Mantle",
+			"description": "While equipped, harmful spells take 50% less Speed from your creatures, and Entangle holds them for 1 round less, but at least 1.",
+			"event": "The bear is asleep, you think. Then you see that it is only the fur, and that the bear has gone on without it."
+		}
+	},
+	"ravenMantle": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"sight": {
+				"type": "SIGHT_RADIUS",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"omen": {
+				"type": "BLOODIED_ENEMY_MORALE",
+				"val": -2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ravenMantle-44.png",
+			"scenarioBonus": "nh/artifacts/ravenMantle-58x64.png",
+			"map": "nh/artifacts/ravenMantle-map.png"
+		},
+		"text": {
+			"name": "Raven Mantle",
+			"description": "While equipped, the hero sees 3 tiles farther. In battle, enemy stacks that have lost half of their creatures when a round begins have -2 Morale in that round.",
+			"event": "Twelve ravens sit on the gallows. When you come closer they fly up, and a cloak of black feathers stays behind."
+		}
+	},
+	"mantleOfTheWhiteRoad": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"stops": {
+				"type": "VISIT_MOVEMENT",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mantleOfTheWhiteRoad-44.png",
+			"scenarioBonus": "nh/artifacts/mantleOfTheWhiteRoad-58x64.png",
+			"map": "nh/artifacts/mantleOfTheWhiteRoad-map.png"
+		},
+		"text": {
+			"name": "Mantle of the White Road",
+			"description": "While equipped, once a day, the hero recovers 25 Movement on arriving in a town, at a shrine or at a place that teaches. The hero must have worn the mantle since the morning.",
+			"event": "A white cloak hangs on a signpost with one arm. The hem is grey with the dust of very many roads."
+		}
+	},
+	"jailersKey": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"last": {
+				"type": "GUARDED_TREASURE",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/jailersKey-44.png",
+			"scenarioBonus": "nh/artifacts/jailersKey-58x64.png",
+			"map": "nh/artifacts/jailersKey-map.png"
+		},
+		"text": {
+			"name": "Jailer's Key",
+			"description": "While equipped, the hero finds 25% more Gold and resources in guarded treasure places.",
+			"event": "The last cell of the old prison is open. It is empty except for the key, which hangs on the inside."
+		}
+	},
+	"ringOfTheLastTenant": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"tenant": {
+				"type": "FALLEN_BECOME_SKELETONS",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/ringOfTheLastTenant-44.png",
+			"scenarioBonus": "nh/artifacts/ringOfTheLastTenant-58x64.png",
+			"map": "nh/artifacts/ringOfTheLastTenant-map.png"
+		},
+		"text": {
+			"name": "Ring of the Last Tenant",
+			"description": "While equipped, after a victory, each kind of living creature of which nothing is left in your army leaves 25% of its fallen as Skeletons.",
+			"event": "The house has been for rent for a hundred years. On the table lie a ring and a note: the last tenant has not left."
+		}
+	},
+	"saplingRing": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"growth": {
+				"type": "HP_REGENERATION",
+				"val": 5,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/saplingRing-44.png",
+			"scenarioBonus": "nh/artifacts/saplingRing-58x64.png",
+			"map": "nh/artifacts/saplingRing-map.png"
+		},
+		"text": {
+			"name": "Sapling Ring",
+			"description": "While equipped, your living creatures heal 5 Health every round. The fallen do not return.",
+			"event": "A young tree has grown through a ring. You wait for a while, and the tree politely lets go of it."
+		}
+	},
+	"mossfootBoots": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"swamp": {
+				"type": "NO_TERRAIN_PENALTY",
+				"subtype": "swamp",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			},
+			"hidden": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "swamp"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mossfootBoots-44.png",
+			"scenarioBonus": "nh/artifacts/mossfootBoots-58x64.png",
+			"map": "nh/artifacts/mossfootBoots-map.png"
+		},
+		"text": {
+			"name": "Mossfoot Boots",
+			"description": "While equipped, swamp costs the hero no extra Movement. In battles on swamp your creatures have +10% Ranged Resistance.",
+			"event": "Two green hummocks stand in the swamp, exactly one step apart. You put your feet into them, and they walk."
+		}
+	},
+	"acornOfTheFirstOak": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"oak": {
+				"type": "STACK_HEALTH",
+				"val": 10,
+				"valueType": "PERCENT_TO_BASE",
+				"limiters": [
+					{
+						"type": "FACTION_LIMITER",
+						"faction": "core:rampart"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/acornOfTheFirstOak-44.png",
+			"scenarioBonus": "nh/artifacts/acornOfTheFirstOak-58x64.png",
+			"map": "nh/artifacts/acornOfTheFirstOak-map.png"
+		},
+		"text": {
+			"name": "Acorn of the First Oak",
+			"description": "While equipped, the Rampart creatures in your army have +10% Health.",
+			"event": "The oldest tree in the forest drops an acorn onto your head. It does not feel like an accident."
+		}
+	},
+	"bottledStorm": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"lightningBolt": {
+				"type": "SPELL_ECHO",
+				"subtype": "core:lightningBolt",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"chainLightning": {
+				"type": "SPELL_ECHO",
+				"subtype": "core:chainLightning",
+				"val": 50,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bottledStorm-44.png",
+			"scenarioBonus": "nh/artifacts/bottledStorm-58x64.png",
+			"map": "nh/artifacts/bottledStorm-map.png"
+		},
+		"text": {
+			"name": "Bottled Storm",
+			"description": "While equipped, the hero's first Lightning Bolt or Chain Lightning in each battle strikes its first target again when the next round begins, for 50% of the damage.",
+			"event": "The bottle is no larger than a thumb, and there is weather in it. Far away, you hear it thunder."
+		}
+	},
+	"stormFeatherStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"air": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementAir",
+				"val": 25,
+				"valueType": "BASE_NUMBER"
+			},
+			"initiative": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": 1,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/stormFeatherStaff-44.png",
+			"scenarioBonus": "nh/artifacts/stormFeatherStaff-58x64.png",
+			"map": "nh/artifacts/stormFeatherStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of Nine Feathers",
+			"description": "While equipped, the hero's Air spells deal 25% more damage. Your creatures have +1 Initiative. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"event": "Nine feathers hang on a staff in still air, and all nine of them are moving."
+		}
+	},
+	"bankedFireStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"fire": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementFire",
+				"val": 25,
+				"valueType": "BASE_NUMBER"
+			},
+			"havoc": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:havoc",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/bankedFireStaff-44.png",
+			"scenarioBonus": "nh/artifacts/bankedFireStaff-58x64.png",
+			"map": "nh/artifacts/bankedFireStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Banked Fire",
+			"description": "While equipped, the hero's Fire spells deal 25% more damage. The hero has +2 Spell Power for Havoc spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"event": "The ashes of the camp are cold. The staff that someone pushed into them is not."
+		}
+	},
+	"rootstoneStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"earth": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementEarth",
+				"val": 20,
+				"valueType": "BASE_NUMBER"
+			},
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/rootstoneStaff-44.png",
+			"scenarioBonus": "nh/artifacts/rootstoneStaff-58x64.png",
+			"map": "nh/artifacts/rootstoneStaff-map.png"
+		},
+		"text": {
+			"name": "Rootstone Staff",
+			"description": "While equipped, the hero's Earth spells deal 20% more damage. The hero has +3 Spell Power for Nature spells. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"event": "A root holds a boulder in its fist. When you pull, the root comes along and the boulder does not let go."
+		}
+	},
+	"openQuestionStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"spellPower": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "spellpower",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			},
+			"knowledge": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "knowledge",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/openQuestionStaff-44.png",
+			"scenarioBonus": "nh/artifacts/openQuestionStaff-58x64.png",
+			"map": "nh/artifacts/openQuestionStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Open Question",
+			"description": "While equipped, the hero has +2 Spell Power and +1 Knowledge. It takes both hands.",
+			"event": "Two scholars have argued over this staff for thirty years. They give it to you so that they can argue about you."
+		}
+	},
+	"longMarchStandard": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"leadership": {
+				"type": "LEADERSHIP",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"morale": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/longMarchStandard-44.png",
+			"scenarioBonus": "nh/artifacts/longMarchStandard-58x64.png",
+			"map": "nh/artifacts/longMarchStandard-map.png"
+		},
+		"text": {
+			"name": "Standard of the Long March",
+			"description": "While equipped, the hero has +500 Leadership. Your creatures have +1 Morale. It takes both hands.",
+			"event": "A torn flag stands on the pass. Four armies carried it up here, and nobody carried it down."
+		}
+	},
+	"greatArbalest": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"bolts": {
+				"type": "ENEMY_DEFENCE_REDUCTION",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE",
+				"effectRange": "ONLY_DISTANCE_FIGHT",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"slow": {
+				"type": "STACKS_INITIATIVE_FLAT",
+				"val": -2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"SHOOTER_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greatArbalest-44.png",
+			"scenarioBonus": "nh/artifacts/greatArbalest-58x64.png",
+			"map": "nh/artifacts/greatArbalest-map.png"
+		},
+		"text": {
+			"name": "Great Arbalest",
+			"description": "While equipped, the ranged attacks of your creatures ignore 25% of the target's Defense. Your shooters have -2 Initiative. It takes both hands.",
+			"event": "It takes two people to draw this crossbow. Both of them have left, in opposite directions."
+		}
+	},
+	"heartwoodBow": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"range": {
+				"type": "SHOOTING_RANGE",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/heartwoodBow-44.png",
+			"scenarioBonus": "nh/artifacts/heartwoodBow-58x64.png",
+			"map": "nh/artifacts/heartwoodBow-map.png"
+		},
+		"text": {
+			"name": "Heartwood Bow",
+			"description": "While equipped, your shooters have +2 Range. It takes both hands.",
+			"event": "The bow was cut from the middle of a very old yew. It bends, but it lets you know that it need not."
+		}
+	},
+	"greeningStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"growth": {
+				"type": "HP_REGENERATION",
+				"val": 10,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "LIVING"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/greeningStaff-44.png",
+			"scenarioBonus": "nh/artifacts/greeningStaff-58x64.png",
+			"map": "nh/artifacts/greeningStaff-map.png"
+		},
+		"text": {
+			"name": "Greening Staff",
+			"description": "While equipped, the hero has +3 Spell Power for Nature spells. Your living creatures heal 10 Health every round. The fallen do not return. It takes both hands.",
+			"event": "You lean the staff against a wall for the night. In the morning it has leaves, and so has the wall."
+		}
+	},
+	"quarrymanPick": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"armor": {
+				"type": "ENEMY_DEFENCE_REDUCTION",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"effectRange": "ONLY_MELEE_FIGHT",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"ore": {
+				"type": "GENERATE_RESOURCE",
+				"subtype": "resource.ore",
+				"val": 2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/quarrymanPick-44.png",
+			"scenarioBonus": "nh/artifacts/quarrymanPick-58x64.png",
+			"map": "nh/artifacts/quarrymanPick-map.png"
+		},
+		"text": {
+			"name": "Quarryman's Great Pick",
+			"description": "While equipped, the melee attacks of your creatures ignore 15% of the target's Defense. Brings 2 Ore each day. It takes both hands.",
+			"event": "The quarry closed when the rock ran out. The pick is still in the last block, up to the handle."
+		}
+	},
+	"shipbreakerAnchor": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"swing": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"deck": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "TERRAIN_LIMITER",
+						"terrain": "water"
+					}
+				]
+			},
+			"weight": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/shipbreakerAnchor-44.png",
+			"scenarioBonus": "nh/artifacts/shipbreakerAnchor-58x64.png",
+			"map": "nh/artifacts/shipbreakerAnchor-map.png"
+		},
+		"text": {
+			"name": "Shipbreaker Anchor",
+			"description": "While equipped, your creatures deal 10% more melee damage, and 20% more in battles at sea. The hero has 20 less land Movement. It takes both hands.",
+			"event": "A ship lies on the beach with a hole in its side. The anchor that made the hole belongs to another ship."
+		}
+	},
+	"longNoonStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"light": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:light",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"blessings": {
+				"type": "SPELL_DURATION",
+				"subtype": "spellsHelpful",
+				"val": 1,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/longNoonStaff-44.png",
+			"scenarioBonus": "nh/artifacts/longNoonStaff-58x64.png",
+			"map": "nh/artifacts/longNoonStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Long Noon",
+			"description": "While equipped, the hero has +3 Spell Power for Light spells, and the hero's helpful spells last 1 round longer. It takes both hands.",
+			"event": "The sundial has no shadow. A staff leans on it, and near the staff it has been noon since yesterday."
+		}
+	},
+	"tidewardenTrident": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"melee": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 8,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"water": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tidewardenTrident-44.png",
+			"scenarioBonus": "nh/artifacts/tidewardenTrident-58x64.png",
+			"map": "nh/artifacts/tidewardenTrident-map.png"
+		},
+		"text": {
+			"name": "Tidewarden's Trident",
+			"description": "While equipped, your creatures deal 8% more melee damage. The hero's Frost spells deal 15% more damage. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"event": "The tide goes out farther than it should. At the lowest mark a trident is waiting to be relieved."
+		}
+	},
+	"balladLute": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"willing": {
+				"type": "NEUTRAL_JOINING_THRESHOLD",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"morale": {
+				"type": "MORALE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/balladLute-44.png",
+			"scenarioBonus": "nh/artifacts/balladLute-58x64.png",
+			"map": "nh/artifacts/balladLute-map.png"
+		},
+		"text": {
+			"name": "Ballad Lute",
+			"description": "While equipped, neutral armies are 10% more willing to join the hero. Your creatures have +1 Morale. It takes both hands.",
+			"event": "The singer sold the lute for a horse and a head start. The songs, it seems, were about real people."
+		}
+	},
+	"chainedCodex": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"level1": {
+				"type": "SPELLS_OF_LEVEL",
+				"subtype": "spellLevel1",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"level2": {
+				"type": "SPELLS_OF_LEVEL",
+				"subtype": "spellLevel2",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"level3": {
+				"type": "SPELLS_OF_LEVEL",
+				"subtype": "spellLevel3",
+				"val": 3,
+				"valueType": "BASE_NUMBER"
+			},
+			"weight": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "spellpower",
+				"val": -2,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/chainedCodex-44.png",
+			"scenarioBonus": "nh/artifacts/chainedCodex-58x64.png",
+			"map": "nh/artifacts/chainedCodex-map.png"
+		},
+		"text": {
+			"name": "The Chained Codex",
+			"description": "While equipped, the hero knows every spell of levels 1 to 3. The hero has -2 Spell Power. It takes both hands.",
+			"event": "The library lent out everything except this book. You take the chain as well."
+		}
+	},
+	"mootSplitter": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"melee": {
+				"type": "PERCENTAGE_DAMAGE_BOOST",
+				"subtype": "damageTypeMelee",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"open": {
+				"type": "PRIMARY_SKILL",
+				"subtype": "defence",
+				"val": -2,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					"allOf",
+					"CREATURES_ONLY",
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/mootSplitter-44.png",
+			"scenarioBonus": "nh/artifacts/mootSplitter-58x64.png",
+			"map": "nh/artifacts/mootSplitter-map.png"
+		},
+		"text": {
+			"name": "Moot-Splitter Great Axe",
+			"description": "While equipped, your creatures deal 15% more melee damage and have -2 Defense. It takes both hands.",
+			"event": "The council table is in two halves. The axe that settled the matter still stands between them."
+		}
+	},
+	"deepShellStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"water": {
+				"type": "ELEMENTAL_SPELL_DAMAGE",
+				"subtype": "spellElementWater",
+				"val": 25,
+				"valueType": "BASE_NUMBER"
+			},
+			"slow": {
+				"type": "ELEMENT_SPELL_SLOW",
+				"subtype": "spellElementWater",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/deepShellStaff-44.png",
+			"scenarioBonus": "nh/artifacts/deepShellStaff-58x64.png",
+			"map": "nh/artifacts/deepShellStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Deep Shell",
+			"description": "While equipped, the hero's Frost spells deal 25% more damage and Slow the enemies that they hurt for 1 round. Artifacts add at most 60% to the damage of one element. It takes both hands.",
+			"event": "A shell sits on the staff and holds its breath. When you put your ear to it, it does not sound like the sea. It sounds like the bottom."
+		}
+	},
+	"crookOfMercy": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"mending": {
+				"type": "ROUND_MENDING",
+				"val": 30,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/crookOfMercy-44.png",
+			"scenarioBonus": "nh/artifacts/crookOfMercy-58x64.png",
+			"map": "nh/artifacts/crookOfMercy-map.png"
+		},
+		"text": {
+			"name": "Crook of Mercy",
+			"description": "While equipped, at the start of each round your most wounded living stack heals 30 Health plus 20 for each point of the hero's Spell Power. The fallen do not return. It takes both hands.",
+			"event": "The shepherd counts the flock every evening. The crook, you learn, also counts it at night."
+		}
+	},
+	"lastVigilStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"shadow": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:shadow",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"vigil": {
+				"type": "FALLEN_ENEMIES_RISE",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/lastVigilStaff-44.png",
+			"scenarioBonus": "nh/artifacts/lastVigilStaff-58x64.png",
+			"map": "nh/artifacts/lastVigilStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Last Vigil",
+			"description": "While equipped, the hero has +3 Spell Power for Shadow spells. When a living enemy stack is destroyed, 25% of it rises as Skeletons on your side until the battle ends. It takes both hands.",
+			"event": "Somebody has kept watch at this grave for a very long time. You are told that the shift is over, and that it is yours now."
+		}
+	},
+	"pilgrimBellStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"road": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"bell": {
+				"type": "MORALE",
+				"val": 2,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					{
+						"type": "HAS_ANOTHER_BONUS_LIMITER",
+						"bonusType": "BATTLE_MOMENT",
+						"bonusSubtype": "momentFirstRound"
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/pilgrimBellStaff-44.png",
+			"scenarioBonus": "nh/artifacts/pilgrimBellStaff-58x64.png",
+			"map": "nh/artifacts/pilgrimBellStaff-map.png"
+		},
+		"text": {
+			"name": "Pilgrim's Bell-Staff",
+			"description": "While equipped, the hero has 20 more land Movement. Your creatures have +2 Morale in the first round of a battle. It takes both hands.",
+			"event": "The pilgrim rang the bell at every crossroads, so that the road would know who was coming."
+		}
+	},
+	"harvesterScythe": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"harvest": {
+				"type": "MANA_FROM_FALLEN",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/harvesterScythe-44.png",
+			"scenarioBonus": "nh/artifacts/harvesterScythe-58x64.png",
+			"map": "nh/artifacts/harvesterScythe-map.png"
+		},
+		"text": {
+			"name": "Harvester's War Scythe",
+			"description": "While equipped, the hero recovers 3 Mana for each enemy stack that is destroyed in battle. It takes both hands.",
+			"event": "The field is cut to the last stalk. It was not a field of wheat."
+		}
+	},
+	"vowKeeper": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"sweep": {
+				"type": "MELEE_SWEEP",
+				"val": 25,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/vowKeeper-44.png",
+			"scenarioBonus": "nh/artifacts/vowKeeper-58x64.png",
+			"map": "nh/artifacts/vowKeeper-map.png"
+		},
+		"text": {
+			"name": "Vow-Keeper Greatsword",
+			"description": "While equipped, the melee attacks of your creatures also hit one other enemy next to the target for 25% of their damage. It takes both hands.",
+			"event": "A vow is written on the blade, on both sides. It is a long blade, and it was a long vow."
+		}
+	},
+	"gatewardenHalberd": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"answer": {
+				"type": "RETALIATION_DAMAGE",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"guard": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 1000,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					"UNIT_DEFENDING"
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/gatewardenHalberd-44.png",
+			"scenarioBonus": "nh/artifacts/gatewardenHalberd-58x64.png",
+			"map": "nh/artifacts/gatewardenHalberd-map.png"
+		},
+		"text": {
+			"name": "Gatewarden's Halberd",
+			"description": "While equipped, your creatures that Hold deal 15% more damage when they retaliate. Your creatures that defend have +10% Melee Resistance. It takes both hands.",
+			"event": "The gate has rotted away. The warden's halberd still stands across the opening, and nobody has gone through."
+		}
+	},
+	"longReachGlaive": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"reach": {
+				"type": "OPPORTUNITY_ATTACKS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					},
+					[
+						"noneOf",
+						"SHOOTER_ONLY"
+					]
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/longReachGlaive-44.png",
+			"scenarioBonus": "nh/artifacts/longReachGlaive-58x64.png",
+			"map": "nh/artifacts/longReachGlaive-map.png"
+		},
+		"text": {
+			"name": "Long-Reach Glaive",
+			"description": "While equipped, each of your melee creatures can make 1 more attack of opportunity each round. It takes both hands.",
+			"event": "The smith was asked for a sword and paid for a spear. The smith was a careful person."
+		}
+	},
+	"boarSpear": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"level6": {
+				"type": "HATES_LEVEL",
+				"subtype": "creatureLevel6",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"level7": {
+				"type": "HATES_LEVEL",
+				"subtype": "creatureLevel7",
+				"val": 15,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/boarSpear-44.png",
+			"scenarioBonus": "nh/artifacts/boarSpear-58x64.png",
+			"map": "nh/artifacts/boarSpear-map.png"
+		},
+		"text": {
+			"name": "Boar-Spear of the Hunt",
+			"description": "While equipped, your creatures deal 15% more damage to creatures of levels 6 and 7. It takes both hands.",
+			"event": "The crossbar on the spear keeps the boar away from the hunter. Someone has moved it up, for something longer than a boar."
+		}
+	},
+	"thinMoonStaff": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"first": {
+				"type": "FIRST_SPELL_POWER",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 25
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/thinMoonStaff-44.png",
+			"scenarioBonus": "nh/artifacts/thinMoonStaff-58x64.png",
+			"map": "nh/artifacts/thinMoonStaff-map.png"
+		},
+		"text": {
+			"name": "Staff of the Thin Moon",
+			"description": "While equipped, the hero's first spell in each battle has +3 Spell Power and ignores 25 points of Magic Resistance. It takes both hands.",
+			"event": "The new moon is caught in the fork of the staff. It is very thin and it is very sharp."
+		}
+	},
+	"headsmanBroadblade": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"dread": {
+				"type": "EXECUTION_DREAD",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 3
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/headsmanBroadblade-44.png",
+			"scenarioBonus": "nh/artifacts/headsmanBroadblade-58x64.png",
+			"map": "nh/artifacts/headsmanBroadblade-map.png"
+		},
+		"text": {
+			"name": "Headsman's Broadblade",
+			"description": "While equipped, when your creatures destroy an enemy stack in melee, all other enemies lose 1 Morale until the battle ends, up to 3. It takes both hands.",
+			"event": "The sword has no point. It has never needed one."
+		}
+	},
+	"elderBriar": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"thorns": {
+				"type": "COMBAT_EVENT_TRIGGER",
+				"subtype": "fireShield",
+				"val": 15,
+				"valueType": "BASE_NUMBER",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				],
+				"stacking": "fireShield"
+			},
+			"nature": {
+				"type": "SCHOOL_SPELL_POWER",
+				"subtype": "new-horizons:nature",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/elderBriar-44.png",
+			"scenarioBonus": "nh/artifacts/elderBriar-58x64.png",
+			"map": "nh/artifacts/elderBriar-map.png"
+		},
+		"text": {
+			"name": "Elder Briar",
+			"description": "While equipped, enemies that hit your creatures in melee take 15% of that damage as Fire damage. The hero has +1 Spell Power for Nature spells. It takes both hands.",
+			"event": "The club has grown thorns on the handle as well. It likes you, or you would have noticed them sooner."
+		}
+	},
+	"tomeOfShadow": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "RELIC",
+		"value": 20000,
+		"bonuses": {
+			"spells": {
+				"type": "SPELLS_OF_SCHOOL",
+				"subtype": "new-horizons:shadow",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tomeOfShadow-44.png",
+			"scenarioBonus": "nh/artifacts/tomeOfShadow-58x64.png",
+			"map": "nh/artifacts/tomeOfShadow-map.png"
+		},
+		"text": {
+			"name": "Tome of Shadow",
+			"description": "While equipped, the hero can cast every Shadow spell that their rank in Shadow Magic allows.",
+			"event": "The book lies open, and the page is darker than the ink. You can read it only when you do not look straight at it."
+		}
+	},
+	"tomeOfChaos": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "RELIC",
+		"value": 20000,
+		"bonuses": {
+			"spells": {
+				"type": "SPELLS_OF_SCHOOL",
+				"subtype": "new-horizons:chaos",
+				"val": 0,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/tomeOfChaos-44.png",
+			"scenarioBonus": "nh/artifacts/tomeOfChaos-58x64.png",
+			"map": "nh/artifacts/tomeOfChaos-map.png"
+		},
+		"text": {
+			"name": "Tome of Chaos",
+			"description": "While equipped, the hero can cast every Chaos spell that their rank in Chaos Magic allows.",
+			"event": "One page laughs and the next one weeps. When you turn back, they have changed places."
+		}
+	},
+	"foundationMaul": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 30,
+				"valueType": "BASE_NUMBER"
+			},
+			"stone": {
+				"type": "HATES_TRAIT",
+				"subtype": "NON_LIVING",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/foundationMaul-44.png",
+			"scenarioBonus": "nh/artifacts/foundationMaul-58x64.png",
+			"map": "nh/artifacts/foundationMaul-map.png"
+		},
+		"text": {
+			"name": "Foundation Maul",
+			"description": "While equipped, increases the hero's Siege by 30. Your creatures deal 20% more damage to creatures that are neither living nor Undead. Artifacts add at most 40 Siege in total. It takes both hands.",
+			"event": "The first stone of the town was set with this maul. It would remember how to take it out again."
+		}
+	},
+	"threshingFlail": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"alsoOccupies": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"chain": {
+				"type": "RESISTANCE_PENETRATION",
+				"subtype": "resistanceMelee",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:offense.breakthrough"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/threshingFlail-44.png",
+			"scenarioBonus": "nh/artifacts/threshingFlail-58x64.png",
+			"map": "nh/artifacts/threshingFlail-map.png"
+		},
+		"text": {
+			"name": "Threshing Flail",
+			"description": "While equipped, the melee attacks of your creatures ignore 5 points of the target's Melee Resistance. A hero with Advanced Offense has the perk Breakthrough. It takes both hands.",
+			"event": "The barn door is locked, but there is a round hole in it, and another one in the wall behind."
+		}
+	},
+	"headsmanMask": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"HEAD"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"finish": {
+				"type": "HATES_DEPLETED",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:offense.executioner"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/headsmanMask-44.png",
+			"scenarioBonus": "nh/artifacts/headsmanMask-58x64.png",
+			"map": "nh/artifacts/headsmanMask-map.png"
+		},
+		"text": {
+			"name": "Mask of the Headsman",
+			"description": "While equipped, your creatures deal 5% more damage to stacks with fewer than half of their creatures. A hero with Basic Offense has the perk Executioner.",
+			"event": "A black hood lies on the block. It has two holes for the eyes and none for the ears."
+		}
+	},
+	"hazelWand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RIGHT_HAND"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"first": {
+				"type": "FIRST_SPELL_COST",
+				"val": -1,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:spellcraft.arcaneFocus"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/hazelWand-44.png",
+			"scenarioBonus": "nh/artifacts/hazelWand-58x64.png",
+			"map": "nh/artifacts/hazelWand-map.png"
+		},
+		"text": {
+			"name": "Hazel Wand",
+			"description": "While equipped, the hero's first spell in each battle costs 1 Mana less. A hero with Basic Spellcraft has the perk Arcane Focus.",
+			"event": "You break a straight twig from a hazel bush. The bush does not mind, and the twig seems to have been waiting."
+		}
+	},
+	"siegePavise": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"cover": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceRanged",
+				"val": 500,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					"SHOOTER_ONLY"
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:armorer.pavise"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/siegePavise-44.png",
+			"scenarioBonus": "nh/artifacts/siegePavise-58x64.png",
+			"map": "nh/artifacts/siegePavise-map.png"
+		},
+		"text": {
+			"name": "Siege Pavise",
+			"description": "While equipped, your shooters have +5% Ranged Resistance. A hero with Basic Armorer has the perk Pavise.",
+			"event": "A tall shield stands alone in the field. Behind it the grass is still flat where someone waited out the arrows."
+		}
+	},
+	"splitlightPrism": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "RELIC",
+		"value": 12000,
+		"bonuses": {
+			"choice": {
+				"type": "LENT_PERK_CHOICE",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/splitlightPrism-44.png",
+			"scenarioBonus": "nh/artifacts/splitlightPrism-58x64.png",
+			"map": "nh/artifacts/splitlightPrism-map.png"
+		},
+		"text": {
+			"name": "Splitlight Prism",
+			"description": "While equipped, the hero has one more Basic perk for battle, of a Skill that the hero has at Expert rank. To choose it, click that Skill in the hero window, and then a perk that you have not taken. You can choose another perk each week.",
+			"event": "One ray of light goes into the glass, and many come out. Each of them shows a road that you did not take."
+		}
+	},
+	"oathTorque": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"oath": {
+				"type": "GENERAL_DAMAGE_PREMY",
+				"val": 3,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"noRetreat": {
+				"type": "BATTLE_CAN_FLEE",
+				"val": -100,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"noSurrender": {
+				"type": "BATTLE_CAN_SURRENDER",
+				"val": -100,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:discipline.veteranCohesion"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/oathTorque-44.png",
+			"scenarioBonus": "nh/artifacts/oathTorque-58x64.png",
+			"map": "nh/artifacts/oathTorque-map.png"
+		},
+		"text": {
+			"name": "Oath-Torque",
+			"description": "While equipped, your creatures deal 3% more damage. The hero cannot flee or surrender. A hero with Advanced Discipline has the perk Veteran Cohesion.",
+			"event": "Two wolf heads look at each other across the opening of the ring. They have sworn something, and now so have you."
+		}
+	},
+	"pilgrimSandals": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"FEET"
+		],
+		"class": "TREASURE",
+		"value": 1500,
+		"bonuses": {
+			"road": {
+				"type": "MOVEMENT",
+				"subtype": "heroMovementLand",
+				"val": 10,
+				"valueType": "ADDITIVE_VALUE"
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:learning.historian",
+				"addInfo": 1
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/pilgrimSandals-44.png",
+			"scenarioBonus": "nh/artifacts/pilgrimSandals-58x64.png",
+			"map": "nh/artifacts/pilgrimSandals-map.png"
+		},
+		"text": {
+			"name": "Pilgrim's Sandals",
+			"description": "While equipped, the hero has 10 more land Movement. A hero with Basic Learning has the perk Historian. The perk begins on the day after the hero puts the sandals on.",
+			"event": "A pair of sandals stands at the door of a chapel. The soles are thin, and the pilgrim has gone on without them."
+		}
+	},
+	"slowAdvanceDrum": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"melee": {
+				"type": "WAIT_ATTACK_DAMAGE",
+				"subtype": "damageTypeMelee",
+				"val": 4,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"ranged": {
+				"type": "WAIT_ATTACK_DAMAGE",
+				"subtype": "damageTypeRanged",
+				"val": 4,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:battlecraft.reserve"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/slowAdvanceDrum-44.png",
+			"scenarioBonus": "nh/artifacts/slowAdvanceDrum-58x64.png",
+			"map": "nh/artifacts/slowAdvanceDrum-map.png"
+		},
+		"text": {
+			"name": "Drum of the Slow Advance",
+			"description": "While equipped, your creatures deal 4% more damage with their first attack after they Wait. A hero with Basic Battlecraft has the perk Reserve.",
+			"event": "The drummer beats one stroke for each step, and there is a long time between the steps. Nobody has ever stopped them."
+		}
+	},
+	"captainGorget": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"NECK"
+		],
+		"class": "MAJOR",
+		"value": 6000,
+		"bonuses": {
+			"guard": {
+				"type": "RESISTANCE",
+				"subtype": "resistanceMelee",
+				"val": 300,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			},
+			"perk": {
+				"type": "LENT_PERK",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"stacking": "new-horizons:battlecraft.tactics"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/captainGorget-44.png",
+			"scenarioBonus": "nh/artifacts/captainGorget-58x64.png",
+			"map": "nh/artifacts/captainGorget-map.png"
+		},
+		"text": {
+			"name": "Captain's Gorget",
+			"description": "While equipped, your creatures have +3% Melee Resistance. A hero with Basic Battlecraft has the perk Tactics.",
+			"event": "The collar of steel is engraved with a small map. It is the plan of a battle that was won before noon."
+		}
+	},
+	"herbalistBasket": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"LEFT_HAND"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"supply": {
+				"type": "SUPPLY_RATING",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"herbs": {
+				"type": "SMALL_LOSSES_RETURN",
+				"val": 5,
+				"valueType": "ADDITIVE_VALUE",
+				"addInfo": 3
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/herbalistBasket-44.png",
+			"scenarioBonus": "nh/artifacts/herbalistBasket-58x64.png",
+			"map": "nh/artifacts/herbalistBasket-map.png"
+		},
+		"text": {
+			"name": "Herbalist's Basket",
+			"description": "While equipped, increases the hero's Supply by 15. After a victory, 5% of the lost creatures of levels 1 to 3 return, counted for each kind. Artifacts add at most 40 Supply in total.",
+			"event": "Mushrooms, bandages and a blue bottle. The herbalist has written on every one of them what it must never be mixed with."
+		}
+	},
+	"breachPauldron": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 15,
+				"valueType": "BASE_NUMBER"
+			},
+			"cover": {
+				"type": "FORTIFICATION_DAMAGE_RECEIVED",
+				"val": -20,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/breachPauldron-44.png",
+			"scenarioBonus": "nh/artifacts/breachPauldron-58x64.png",
+			"map": "nh/artifacts/breachPauldron-map.png"
+		},
+		"text": {
+			"name": "Breach Pauldron",
+			"description": "While equipped, increases the hero's Siege by 15. The towers and the moat of an enemy town deal 20% less damage to your creatures. Artifacts add at most 40 Siege in total.",
+			"event": "The iron plate has been hit by a stone from a tower. The stone lies next to it, in two pieces."
+		}
+	},
+	"smithIronBand": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"RING"
+		],
+		"class": "MINOR",
+		"value": 3000,
+		"bonuses": {
+			"siege": {
+				"type": "SIEGE_RATING",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			},
+			"supply": {
+				"type": "SUPPLY_RATING",
+				"val": 10,
+				"valueType": "BASE_NUMBER"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/smithIronBand-44.png",
+			"scenarioBonus": "nh/artifacts/smithIronBand-58x64.png",
+			"map": "nh/artifacts/smithIronBand-map.png"
+		},
+		"text": {
+			"name": "Smith's Iron Band",
+			"description": "While equipped, increases the hero's Siege by 10 and the hero's Supply by 10. Artifacts add at most 40 of each in total.",
+			"event": "A plain ring of iron hangs from a nail in the smithy. It fits every wheel, and, as it turns out, your finger."
+		}
+	},
+	"homelandRegalia": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "RELIC",
+		"value": 17000,
+		"components": [
+			"core:statesmansMedal",
+			"core:diplomatsRing",
+			"core:ambassadorsSash",
+			"laurelOfVictory"
+		],
+		"bonuses": {
+			"homeland": {
+				"type": "HOMELAND_REGALIA",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/homelandRegalia-44.png",
+			"scenarioBonus": "nh/artifacts/homelandRegalia-58x64.png",
+			"map": "nh/artifacts/homelandRegalia-map.png"
+		},
+		"text": {
+			"name": "Homeland Regalia",
+			"description": "While equipped, the Skill that only the hero's own town teaches is almost one rank stronger, and it has one more effect. The parts keep their own effects.",
+			"event": "Sash, medal, ring and laurel lie together again. In the towns they come from, people would stand up."
+		}
+	},
+	"marshalPanoply": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "RELIC",
+		"value": 30000,
+		"components": [
+			"marshalHelm",
+			"captainTabard",
+			"longMarchStandard"
+		],
+		"bonuses": {
+			"order": {
+				"type": "FIRST_ORDER_LASTS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/marshalPanoply-44.png",
+			"scenarioBonus": "nh/artifacts/marshalPanoply-58x64.png",
+			"map": "nh/artifacts/marshalPanoply-map.png"
+		},
+		"text": {
+			"name": "Marshal's Panoply",
+			"description": "While equipped, the hero's first Command in each battle also holds through the next round. It takes both hands. The parts keep their own effects.",
+			"event": "The helmet, the coat and the flag of one marshal. The orders are still in the pocket of the coat."
+		}
+	},
+	"livingWall": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "RELIC",
+		"value": 18000,
+		"components": [
+			"bastionGreatHelm",
+			"blackironPlate",
+			"gatewardenHalberd"
+		],
+		"bonuses": {
+			"wall": {
+				"type": "HOLDING_RETALIATIONS",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE",
+				"limiters": [
+					{
+						"type": "CREATURE_LEVEL_LIMITER",
+						"parameters": [1]
+					}
+				]
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/livingWall-44.png",
+			"scenarioBonus": "nh/artifacts/livingWall-58x64.png",
+			"map": "nh/artifacts/livingWall-map.png"
+		},
+		"text": {
+			"name": "The Living Wall",
+			"description": "While equipped, each of your stacks can retaliate 1 more time each round while it Holds. It takes both hands. The parts keep their own effects.",
+			"event": "They stood in the gap where the wall had been. After some time nobody could tell the difference."
+		}
+	},
+	"breakerHarness": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"TORSO"
+		],
+		"class": "RELIC",
+		"value": 11000,
+		"components": [
+			"core:tunicOfTheCyclopsKing",
+			"breachPauldron",
+			"wallWalkerGreaves"
+		],
+		"bonuses": {
+			"opening": {
+				"type": "OPENING_CATAPULT",
+				"val": 1,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/breakerHarness-44.png",
+			"scenarioBonus": "nh/artifacts/breakerHarness-58x64.png",
+			"map": "nh/artifacts/breakerHarness-map.png"
+		},
+		"text": {
+			"name": "The Breaker's Harness",
+			"description": "While equipped, the hero's Catapult fires once before the battle begins when the hero attacks a town. The parts keep their own effects.",
+			"event": "You put on the tunic, the plate and the boots, and look at the town. A stone in the wall moves a little."
+		}
+	},
+	"fourElements": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"MISC"
+		],
+		"class": "RELIC",
+		"value": 24000,
+		"components": [
+			"core:orbOfTheFirmament",
+			"core:orbOfSilt",
+			"core:orbOfTempestuousFire",
+			"core:orbOfDrivingRain"
+		],
+		"bonuses": {
+			"change": {
+				"type": "CHANGED_ELEMENT_DAMAGE",
+				"val": 20,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/fourElements-44.png",
+			"scenarioBonus": "nh/artifacts/fourElements-58x64.png",
+			"map": "nh/artifacts/fourElements-map.png"
+		},
+		"text": {
+			"name": "The Four Elements",
+			"description": "While equipped, after a damaging spell of one element, the hero's next damaging spell of a different element deals 20% more damage. Artifacts add at most 60% to the damage of one element. The parts keep their own effects.",
+			"event": "The four orbs turn around each other. None of them wants to be first, and none of them wants to be last."
+		}
+	},
+	"nightVestments": {
+		"type": [
+			"HERO"
+		],
+		"slot": [
+			"SHOULDERS"
+		],
+		"class": "RELIC",
+		"value": 15000,
+		"components": [
+			"moonsilverCirclet",
+			"constellationMantle",
+			"thinMoonStaff"
+		],
+		"bonuses": {
+			"silence": {
+				"type": "ENEMY_FIRST_SPELL_COST",
+				"val": 100,
+				"valueType": "ADDITIVE_VALUE"
+			}
+		},
+		"graphics": {
+			"image": "nh/artifacts/nightVestments-44.png",
+			"scenarioBonus": "nh/artifacts/nightVestments-58x64.png",
+			"map": "nh/artifacts/nightVestments-map.png"
+		},
+		"text": {
+			"name": "Vestments of the Night",
+			"description": "While equipped, the first spell of the enemy hero in each battle costs 100% more Mana. It takes both hands. The parts keep their own effects.",
+			"event": "The moon, the stars and the dark between them. Whoever speaks first on such a night pays for it."
+		}
+	}
+}

@@ -20,6 +20,7 @@
 #include "FrozenStatusPresentation.h"
 #include "StackSpellStatusPresentation.h"
 #include "../windows/CreatureDefensePresentation.h"
+#include "../windows/MachineDamagePresentation.h"
 
 #include "../widgets/Images.h"
 #include "../widgets/MiscWidgets.h"
@@ -584,26 +585,13 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 	OBJECT_CONSTRUCTION;
 	refreshBonusDescriptionCache(stack);
 	displayedSummonRounds = stack->alive() ? stack->summonRoundsRemaining : 0;
-	if(displayedSummonRounds > 0)
-	{
-		const auto help = summonLifetimePresentation::tooltip(displayedSummonRounds);
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(10, 6, 58, 64), help, help));
-	}
+	badgeCount = 0;
 
 	icons.push_back(std::make_shared<CAnimImage>(AnimationPath::builtin("TWCRPORT"),
 		battleCallback ? supportEquipmentPresentation::unitIconIndex(*battleCallback, *stack) : stack->creatureId().getNum() + 2, 0, 10, 6));
 	labels.push_back(std::make_shared<CLabel>(10 + 58, 6 + 64, FONT_MEDIUM, ETextAlignment::BOTTOMRIGHT, Colors::WHITE, TextOperations::formatMetric(stack->getCount(), 4)));
 
-	int damageMultiplier = 1;
-	if (stack->hasBonusOfType(BonusType::SIEGE_WEAPON))
-	{
-		static const auto bonusSelector =
-			Selector::sourceTypeSel(BonusSource::ARTIFACT).Or(
-															  Selector::sourceTypeSel(BonusSource::HERO_BASE_SKILL)).And(
-					Selector::typeSubtype(BonusType::PRIMARY_SKILL, BonusSubtypeID(PrimarySkill::ATTACK)));
-
-		damageMultiplier += stack->valOfBonuses(bonusSelector);
-	}
+	const int damageMultiplier = machineDamagePresentation::multiplier(*stack);
 
 	auto attack = std::to_string(LIBRARY->creatures()->getByIndex(stack->creatureIndex())->getAttack(stack->isShooter())) + "(" + std::to_string(stack->getAttack(stack->isShooter())) + ")";
 	const auto currentDefense = creatureDefensePresentation::query(*stack, stack->isShooter());
@@ -685,11 +673,18 @@ void StackInfoBasicPanel::initializeData(const CStack * stack)
 	if(!incomingSoulChain.empty())
 	{
 		const auto tooltip = soulChainPrimaryTooltip(incomingSoulChain);
-		labels.push_back(std::make_shared<CLabel>(47, 155, EFonts::FONT_TINY, ETextAlignment::TOPLEFT, Colors::YELLOW, "SOUL"));
-		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(Rect(46, 153, 28, 13), tooltip, tooltip));
+		appendBadge(LIBRARY->generaltexth->translate("new-horizons.combat.stackBadge.soulChain"), tooltip);
 	}
 
 	appendVitalStatus(stack);
+	if(displayedSummonRounds > 0)
+	{
+		// The badges above answer for their own strips of the portrait.
+		const auto help = summonLifetimePresentation::tooltip(displayedSummonRounds);
+		const int covered = badgeCount * BADGE_HEIGHT;
+		statusTooltips.push_back(std::make_shared<LRClickableAreaWText>(
+			Rect(PORTRAIT.x, PORTRAIT.y + covered, PORTRAIT.w, PORTRAIT.h - covered), help, help));
+	}
 
 	//spells
 	static const Point firstPos(15, 206); // position of 1st spell box

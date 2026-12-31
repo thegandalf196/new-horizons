@@ -5,6 +5,7 @@
 #include "../../../lib/battle/NewHorizonsOpportunityAttack.h"
 #include "../../../lib/battle/NewHorizonsShroud.h"
 #include "../../../lib/battle/NewHorizonsStun.h"
+#include "../../../lib/battle/ReachabilityInfo.h"
 #include "../../../lib/battle/engagement/Engagement.h"
 #include "../../../lib/json/JsonNode.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
@@ -223,6 +224,53 @@ TEST_F(NewHorizonsOpportunityAttackTest, SkirmisherVeiledMovementForecastRefusal
 	attackerSideHero->applyPerkSelection({std::string(newHorizonsShroud::SKILL_ID), std::string(newHorizonsShroud::VEILED_MOVEMENT_PERK_ID)});
 	EXPECT_FALSE(newHorizonsOpportunityAttack::moverExempt(*battle(), *swords, false));
 	EXPECT_TRUE(newHorizonsOpportunityAttack::moverExempt(*battle(), *swords, true));
+}
+
+TEST_F(NewHorizonsOpportunityAttackTest, AWideStackWalkingThroughUnitsIsNeverRootedOnTopOfOne)
+{
+	startGame();
+	const int shroud = SecondarySkill::decode(std::string(newHorizonsShroud::SKILL_ID));
+	ASSERT_GE(shroud, 0);
+	attackerSideHero->setSecSkillLevel(SecondarySkill(shroud), MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	startBattle();
+	clearStacks();
+	beginCombat();
+
+	// The straight way to the goal leads through the bystander, and the Dendroids touch it from the
+	// hex where the cavaliers' front is past the bystander and their back still on it.
+	const BattleHex between(5, 5);
+	const BattleHex astride(6, 5);
+	const BattleHex clear(7, 5);
+	const BattleHex goal(9, 5);
+	auto * cavaliers = place(BattleSide::ATTACKER, "core:cavalier", BattleHex(4, 5), 30, 300);
+	auto * swords = place(BattleSide::ATTACKER, "core:swordsman", between.cloneInDirection(BattleHex::BOTTOM_LEFT), 10, 200);
+	auto * bystander = place(BattleSide::DEFENDER, "core:pikeman", between, 200, 100);
+	auto * dendroids = place(BattleSide::DEFENDER, "core:dendroidGuard", astride.cloneInDirection(BattleHex::TOP_RIGHT), 3, 100);
+	ASSERT_TRUE(cavaliers && swords && bystander && dendroids);
+	bystander->addNewBonus(std::make_shared<Bonus>(newHorizonsStun::marker())); // it lets them go
+	ASSERT_TRUE(cavaliers->getHexes(astride).contains(between));
+	const auto reach = battle()->getReachability(cavaliers);
+	ASSERT_EQ(reach.predecessors[clear.toInt()], astride);
+	ASSERT_EQ(reach.predecessors[astride.toInt()], between);
+	EXPECT_TRUE(newHorizonsOpportunityAttack::sharesFootprint(*battle(), *cavaliers, between));
+	EXPECT_TRUE(newHorizonsOpportunityAttack::sharesFootprint(*battle(), *cavaliers, astride));
+	EXPECT_FALSE(newHorizonsOpportunityAttack::sharesFootprint(*battle(), *cavaliers, clear));
+
+	activate(cavaliers);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeMove(cavaliers, goal)));
+	EXPECT_EQ(dendroids->opportunityAttacksUsed, 1);
+	EXPECT_TRUE(cavaliers->hasBonusOfType(BonusType::BIND_EFFECT));
+	EXPECT_EQ(cavaliers->getPosition(), clear) << "rooted on the first hex where they stand alone";
+	EXPECT_FALSE(cavaliers->getHexes().contains(between));
+
+	// The bystander's hex still names the bystander, so its enemies can attack it.
+	EXPECT_EQ(battle()->battleGetStackByPos(between, true), bystander);
+	const auto before = bystander->getAvailableHealth();
+	activate(swords);
+	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
+		BattleAction::makeMeleeAttack(swords, bystander, swords->getPosition())));
+	EXPECT_LT(bystander->getAvailableHealth(), before);
 }
 
 TEST_F(NewHorizonsOpportunityAttackTest, ForcedDisplacementProvokesAndSerializationRoundTripsAt1211)

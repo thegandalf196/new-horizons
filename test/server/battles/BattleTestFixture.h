@@ -128,6 +128,10 @@ public:
 	/// rather than cast, because some of the creatures that need it are undead and refuse the spell.
 	static void forceMaximumDamage(CStack * stack);
 
+	/// Spell Power given by its rating, for the scenarios written against the rating (twenty for a
+	/// point): the hero gets the whole points of it. A hero of the original rules gets the number itself.
+	static void setSpellPowerRating(CGHeroInstance * hero, int rating);
+
 	/// Creature declared by a mod, by its full identifier - "vcmi-test:testSoulStealer".
 	static CreatureID creatureByName(const std::string & name);
 
@@ -139,6 +143,8 @@ public:
 	/// Hero of the side that starts on the left of the battlefield, and its opponent.
 	CGHeroInstance * attackerSideHero = nullptr;
 	CGHeroInstance * defenderSideHero = nullptr;
+	/// A hero who chose nothing holds the line. Scenarios measure without a stance unless they set this.
+	bool keepDefaultStance = false;
 
 protected:
 	/// A battle runs real game logic, which the mocked services cannot answer.

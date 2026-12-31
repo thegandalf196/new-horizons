@@ -106,18 +106,16 @@ spells::Target route(const spells::Mechanics & mechanics, const battle::Unit * f
 		hasWorldroot(mechanics.getHeroCaster()) ? WORLDROOT_RECIPIENTS : BASE_RECIPIENTS);
 }
 
-int64_t hopPower(int32_t spellPower, int32_t coefficientBasisPoints,
-	int32_t empowerPercent, bool worldroot, int32_t hopIndex)
+namespace
 {
-	if(coefficientBasisPoints < 0 || coefficientBasisPoints > 100000 || empowerPercent < 0 || empowerPercent > 1000
-		|| hopIndex < 0 || hopIndex >= (worldroot ? WORLDROOT_RECIPIENTS : BASE_RECIPIENTS))
-		throw std::invalid_argument("Invalid Nature's Wrath power projection");
+/// powerFactor: the coefficient in basis points, Empower's percentage and Worldroot's percentage multiplied.
+int64_t projectedPower(int32_t spellPower, int64_t powerFactor, int32_t hopIndex)
+{
 	using boost::multiprecision::cpp_int;
 	// 10000 basis points, Empower's percentage and Worldroot's percentage.
 	cpp_int denominator = cpp_int(10000) * 100 * 100;
 	cpp_int numerator = cpp_int(BASE_POWER) * denominator
-		+ cpp_int(SPELL_POWER_MULTIPLIER) * std::max(0, spellPower) * coefficientBasisPoints
-			* (100 + empowerPercent) * (worldroot ? 110 : 100);
+		+ cpp_int(SPELL_POWER_MULTIPLIER) * std::max(0, spellPower) * powerFactor;
 	for(int hop = 0; hop < hopIndex; ++hop)
 	{
 		numerator *= HOP_RETENTION_PERCENT;
@@ -128,12 +126,30 @@ int64_t hopPower(int32_t spellPower, int32_t coefficientBasisPoints,
 		throw std::overflow_error("Nature's Wrath power exceeds the effect packet range");
 	return value.convert_to<int64_t>();
 }
+}
+
+int64_t hopPower(int32_t spellPower, int32_t coefficientBasisPoints,
+	int32_t empowerPercent, bool worldroot, int32_t hopIndex)
+{
+	if(coefficientBasisPoints < 0 || coefficientBasisPoints > 100000 || empowerPercent < 0 || empowerPercent > 1000
+		|| hopIndex < 0 || hopIndex >= (worldroot ? WORLDROOT_RECIPIENTS : BASE_RECIPIENTS))
+		throw std::invalid_argument("Invalid Nature's Wrath power projection");
+	return projectedPower(spellPower, int64_t{coefficientBasisPoints} * (100 + empowerPercent)
+		* (100 + (worldroot ? WORLDROOT_POWER_PERCENT : 0)), hopIndex);
+}
+
+int64_t hopPowerWithCoefficient(int32_t spellPower, int32_t coefficientBasisPoints, int32_t hopIndex)
+{
+	if(coefficientBasisPoints < 0 || coefficientBasisPoints > 100000 || hopIndex < 0 || hopIndex >= WORLDROOT_RECIPIENTS)
+		throw std::invalid_argument("Invalid Nature's Wrath power projection");
+	return projectedPower(spellPower, int64_t{coefficientBasisPoints} * 100 * 100, hopIndex);
+}
 
 int64_t hopPower(const spells::Mechanics & mechanics, int32_t hopIndex)
 {
 	if(!enabled(mechanics))
 		return 0;
-	return hopPower(mechanics.getEffectPower(), mechanics.getDirectDamageSpellPowerCoefficientBasisPoints(), mechanics.getEmpowerSpellBonusPercent(),
+	return hopPower(mechanics.getEffectPower(), mechanics.multipliedDirectDamageCoefficientBasisPoints(), mechanics.getEmpowerSpellBonusPercent(),
 		hasWorldroot(mechanics.getHeroCaster()), hopIndex);
 }
 
@@ -151,14 +167,29 @@ int64_t damage(const spells::Mechanics & mechanics, const battle::Unit * recipie
 	const bool independent = mechanics.usesNewHorizonsMultiplicativeMDR();
 	const int legacyPenetration = penetrations.empty() ? 0 : *std::max_element(penetrations.begin(), penetrations.end());
 	auto hit = resistance::magicHitFor(*callback, *spell, mechanics, *recipient);
-	const auto ordinary = spell->adjustRawDamage(mechanics.caster, recipient, newHorizonsMetamagic::retainedFriendlyDamage(
-		hopPower(mechanics, hopIndex), newHorizonsMetamagic::recipientDamagePercent(mechanics, recipient)),
+	const auto landing = [&](int64_t damage)
+	{
+		return newHorizonsMetamagic::retainedFriendlyDamage(damage, newHorizonsMetamagic::recipientDamagePercent(mechanics, recipient));
+	};
+	auto added = newHorizonsSpellDamage::hitBonuses(callback->getBattle()->getMagicRules(), mechanics.caster, 0,
+		100 * newHorizonsMetamagic::offensiveBonusPercent(mechanics.getMetamagicCastProfile(), *callback, recipient));
+	int64_t power;
+	if(added)
+	{
+		const auto coefficient = mechanics.getDirectDamageSpellPowerCoefficientBasisPoints() + 100 * (mechanics.getEmpowerSpellBonusPercent()
+			+ (hasWorldroot(mechanics.getHeroCaster()) ? WORLDROOT_POWER_PERCENT : 0));
+		power = hopPowerWithCoefficient(mechanics.getEffectPower(), coefficient, hopIndex);
+		added->counted = landing(power - hopPowerWithCoefficient(mechanics.getEffectPower(), newHorizonsSpellDamage::BASIS_POINTS, hopIndex));
+	}
+	else
+		power = hopPower(mechanics, hopIndex);
+	const auto ordinary = spell->adjustRawDamage(mechanics.caster, recipient, landing(power),
 		independent ? 0 : legacyPenetration,
 		callback->battleGetHoldTheLineMagicalReductionBasisPoints(recipient), 100,
 		independent, mechanics.usesNewHorizonsMagicV3(), true,
 		callback->battleGetPerkMagicalReductionBasisPoints(recipient),
-		independent ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr);
+		independent ? penetrations : std::vector<int>{}, hit ? &*hit : nullptr, added ? &*added : nullptr);
 	return newHorizonsMetamagic::spellDamage(ordinary, mechanics.getMetamagicCastProfile(),
-		*callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value());
+		newHorizonsMetamagic::damageAuthor(mechanics.caster), *callback, recipient, callback->sideToPlayer(mechanics.getEffectCasterSide()), true, hit.has_value(), added.has_value());
 }
 }

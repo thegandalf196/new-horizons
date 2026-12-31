@@ -21,7 +21,7 @@ protected:
 TEST_F(HeroCommandRejectionTest, RejectedCommandRestoresControlWithoutStartingActionOrExpiringBonuses)
 {
 	prepareCommands();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto * active = battle()->battleActiveUnit();
 	ASSERT_NE(active, nullptr);
 	const auto activeUnitId = active->unitId();
@@ -47,5 +47,5 @@ TEST_F(HeroCommandRejectionTest, RejectedCommandRestoresControlWithoutStartingAc
 	EXPECT_EQ(battle()->getHeroCommandUsed(BattleSide::ATTACKER), orderUsed);
 	EXPECT_EQ(active->getMovementRange(), speed);
 	EXPECT_FALSE(active->getAllBonuses(Bonus::UntilGetsTurn)->empty());
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::CHARGE);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::PRESS_THE_ATTACK);
 }

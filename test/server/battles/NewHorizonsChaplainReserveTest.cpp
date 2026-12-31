@@ -114,7 +114,7 @@ protected:
 		else
 			attackerSideHero->setSecSkillLevel(divineMandate(), rank, ChangeValueMode::ABSOLUTE);
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::MAGIC_ARROW));
@@ -194,11 +194,11 @@ TEST_F(NewHorizonsChaplainReserveTest, FirstCompletedPairRecoversAfterSpellCostA
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 0);
 
 	// An Order opens the real Light-Spell continuation, but earns no recovery yet.
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), capacity);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 0);
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
-	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), capacity - blessCost + 3);
+	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), std::min(capacity, capacity - blessCost + 3));
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 0);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 
@@ -209,7 +209,7 @@ TEST_F(NewHorizonsChaplainReserveTest, FirstCompletedPairRecoversAfterSpellCostA
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), beforeSecondCast - blessCost);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), beforeSecondCast - blessCost);
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 2);
 }
@@ -222,7 +222,7 @@ TEST_F(NewHorizonsChaplainReserveTest, RecoveryClampsToMissingNormalCapacityAndD
 	const int32_t blessCost = spellCost(SpellID(SpellID::BLESS));
 	ASSERT_GT(blessCost, 0);
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), capacity);
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 100 - blessCost)
@@ -235,7 +235,7 @@ TEST_F(NewHorizonsChaplainReserveTest, FullNormalPoolCannotOverflowItsRecoveryIn
 	const int32_t blessCost = spellCost(SpellID(SpellID::BLESS));
 	ASSERT_GT(blessCost, 0);
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), attackerSideHero->manaLimit());
 	EXPECT_EQ(attackerSideHero->getBufferSpellPoints(), 100 - blessCost)
@@ -250,7 +250,7 @@ TEST_F(NewHorizonsChaplainReserveTest, UnselectedReserveDoesNotRecoverForAnOther
 	const int32_t before = attackerSideHero->getNormalSpellPoints();
 	const int32_t blessCost = spellCost(SpellID(SpellID::BLESS));
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast(SpellID(SpellID::BLESS), friendly));
 	EXPECT_EQ(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).completedPairs, 1);
 	EXPECT_EQ(attackerSideHero->getNormalSpellPoints(), before - blessCost);
@@ -260,7 +260,7 @@ TEST_F(NewHorizonsChaplainReserveTest, RejectedNonLightFollowupExpiresWithoutRec
 {
 	prepare();
 	const int32_t before = attackerSideHero->getNormalSpellPoints();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(battle()->battleGetDivineMandateStatus(BattleSide::ATTACKER).pendingFollowup);
 
 	EXPECT_FALSE(cast(SpellID(SpellID::MAGIC_ARROW), enemy));

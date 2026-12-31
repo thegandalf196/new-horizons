@@ -367,12 +367,12 @@ TEST_F(GovernorProjectExpansionTest, ArmoryDrillsOneHeroPerWeekWithoutStackingAn
 	handler.changeObjPos(visitor->id, town->visitablePos(), expansionOwner);
 	handler.heroVisitCastle(town, visitor);
 	EXPECT_TRUE(hasArmoryDrill(*visitor));
-	EXPECT_EQ(visitor->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 2);
+	EXPECT_EQ(visitor->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 1);
 	const auto week = foundryWeek(gameState()->getCalendar());
 	EXPECT_EQ(map()->governorWeeklyAllowanceUsed(ProjectType::ARMORY_DRILLS, town->id, week), 1);
 	// A repeated visit neither stacks nor spends again.
 	drillHero(handler, *town, *visitor);
-	EXPECT_EQ(visitor->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 2);
+	EXPECT_EQ(visitor->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 1);
 	EXPECT_EQ(map()->governorWeeklyAllowanceUsed(ProjectType::ARMORY_DRILLS, town->id, week), 1);
 
 	auto restored = reload();
@@ -382,7 +382,7 @@ TEST_F(GovernorProjectExpansionTest, ArmoryDrillsOneHeroPerWeekWithoutStackingAn
 	ASSERT_NO_FATAL_FAILURE(advanceToNextWeek(handler));
 	// The week's end removed the old drill; a hero standing in town at dawn receives the new one.
 	EXPECT_TRUE(hasArmoryDrill(*visitor));
-	EXPECT_EQ(visitor->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 2);
+	EXPECT_EQ(visitor->getPrimSkillLevel(PrimarySkill::ATTACK), attack + 1);
 	EXPECT_EQ(map()->governorWeeklyAllowanceUsed(ProjectType::ARMORY_DRILLS, town->id, foundryWeek(gameState()->getCalendar())), 1);
 }
 

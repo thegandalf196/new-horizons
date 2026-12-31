@@ -8,8 +8,11 @@
  *
  */
 #include "StdInc.h"
+#include "../OriginalDataRequirement.h"
 
+#include "../../lib/entities/artifact/CArtHandler.h"
 #include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/GameLibrary.h"
 
 namespace test
 {
@@ -42,6 +45,20 @@ TEST_F(CArtifactTest, RegistersIcons)
 	EXPECT_CALL(*this, registarCb(Eq(4242), Eq(0), "ARTIFACT", "Test1"));
 
 	subject->registerIcons(cb);
+}
+
+using CombinedArtifactTest = vcmiTestData::OriginalDataTest;
+
+TEST_F(CombinedArtifactTest, CombinationsOfAPartAreListedOnceById)
+{
+	for(const auto & artifact : LIBRARY->arth->objects)
+	{
+		if(!artifact)
+			continue;
+		const auto & combinations = artifact->getPartOf();
+		for(size_t i = 1; i < combinations.size(); ++i)
+			EXPECT_LT(combinations[i - 1]->getId(), combinations[i]->getId()) << artifact->getJsonKey();
+	}
 }
 
 }

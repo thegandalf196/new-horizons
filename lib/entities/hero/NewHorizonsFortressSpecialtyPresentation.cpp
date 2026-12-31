@@ -95,13 +95,8 @@ bool fortressAdventurePresentation(const std::string & key, const FortressSpecia
 	}
 	else if(key == "core:tiva" && rules.diligentStudent)
 	{
-		const auto & row = *rules.diligentStudent;
 		result.name = "Diligent Student";
-		result.description = "Each level-up grants Tiva +"
-			+ std::to_string(level >= row.increasedFromLevel ? row.increasedKnowledgePerLevel : row.knowledgePerLevel)
-			+ " permanent Knowledge in addition to her ordinary growth. Starts at +" + std::to_string(row.knowledgePerLevel)
-			+ " per level-up, rising to +" + std::to_string(row.increasedKnowledgePerLevel)
-			+ " from hero level " + std::to_string(row.increasedFromLevel) + ".";
+		result.description = rules.diligentStudent->description(level);
 	}
 	else
 		return false;

@@ -314,17 +314,20 @@ ui64 CCreatureSet::getArmyStrength(int fortLevel) const
 {
 	ui64 ret = 0;
 	for(const auto & elem : stacks)
-	{
-		ui64 powerToAdd = elem.second->getPower();
-		if(fortLevel > 0 && !elem.second->hasBonusOfType(BonusType::FLYING))
-		{
-			powerToAdd /= fortLevel;
-			if(!elem.second->hasBonusOfType(BonusType::SHOOTER))
-				powerToAdd /= fortLevel;
-		}
-		ret += powerToAdd;
-	}
+		ret += strengthOf(*elem.second, elem.second->getCount(), fortLevel);
 	return ret;
+}
+
+ui64 CCreatureSet::strengthOf(const CStackInstance & stack, TQuantity count, int fortLevel)
+{
+	ui64 result = static_cast<ui64>(stack.getType()->getAIValue()) * count;
+	if(fortLevel > 0 && !stack.hasBonusOfType(BonusType::FLYING))
+	{
+		result /= fortLevel;
+		if(!stack.hasBonusOfType(BonusType::SHOOTER))
+			result /= fortLevel;
+	}
+	return result;
 }
 
 ui64 CCreatureSet::getArmyCost() const

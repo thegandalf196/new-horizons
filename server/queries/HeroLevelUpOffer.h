@@ -29,6 +29,8 @@ void prepareChoices(CGameHandler & handler, const CGHeroInstance * hero, HeroLev
 bool isValidOption(const CGameHandler & handler, const CGHeroInstance & hero, int32_t option);
 std::set<SecondarySkill> rerollCandidates(const CGameHandler & handler, const CGHeroInstance & hero,
 	const HeroLevelUp & offer, size_t skillIndex);
+/// Quick Study, or an item that does the same.
+bool mayExchangeOffer(const CGHeroInstance & hero);
 bool canReroll(const CGameHandler & handler, const CGHeroInstance & hero);
 
 bool admitExternalSkillRank(const CGHeroInstance & hero, SecondarySkill skill, int targetRank);

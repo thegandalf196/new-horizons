@@ -13,6 +13,7 @@ CORE_TOWER = ROOT / "config/creatures/tower.json"
 CORE_DUNGEON = ROOT / "config/creatures/dungeon.json"
 CORE_CONFLUX = ROOT / "config/creatures/conflux.json"
 MODULE_TOWER = ROOT / "Mods/new-horizons/Content/config/creatures/tower.json"
+LIVING_ARMOR = ROOT / "Mods/new-horizons/Content/config/creatures/livingArmor.json"
 CABIR_REPAIR = ROOT / "Mods/new-horizons/Content/config/spells/cabirRepair.json"
 ART_PACK = ROOT / "Mods/new-horizons/NewHorizons.nhart"
 ART_MANIFEST = ROOT / "assets/new-horizons/runtime-art-manifest.json"
@@ -101,6 +102,14 @@ class CabirRangedConfigTest(unittest.TestCase):
             payload = self.packed_payload("SPRITES/" + descriptor["basepath"] + frame)
             self.assertTrue(payload.startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertGreater(len(payload), 8)
+
+    def test_creatures_with_eight_standing_frames_breathe_at_the_original_speed(self):
+        # The client reads animationTime.idle as standing frames per second; original creatures use 10.
+        armor = json.loads(_strip_jsonc_comments(LIVING_ARMOR.read_text(encoding="utf-8")))["livingArmor"]["graphics"]
+        self.assertEqual(armor["timeBetweenFidgets"], 1)
+        for graphics in (armor, *(creature["graphics"] for creature in self.creatures.values())):
+            with self.subTest(animation=graphics["animation"]):
+                self.assertEqual(graphics["animationTime"]["idle"], 10)
 
     def test_both_cabir_forms_have_normal_shooter_ammunition_and_missile(self):
         expected_missile = self.creatures["core:masterGremlin"]["graphics"]["missile"]

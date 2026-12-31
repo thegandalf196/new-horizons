@@ -1,6 +1,7 @@
 /* Part of VCMI engine; GNU General Public License v2.0 or later. */
 #include "StdInc.h"
 #include "AIGateway.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/entities/artifact/CArtifact.h"
 #include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -42,7 +43,7 @@ namespace
 		for(const auto & slot : hero.Slots())
 		{
 			const auto * stack = slot.second.get();
-			if(machine == CreatureID::AMMO_CART && stack->hasBonusOfType(BonusType::SHOOTER))
+			if(machine == CreatureID::AMMO_CART && battle::shoots(*stack))
 				return true;
 			if(machine == CreatureID::FIRST_AID_TENT && !stack->hasBonusOfType(BonusType::UNDEAD))
 				return true;

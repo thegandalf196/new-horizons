@@ -33,8 +33,14 @@ bool activationExpires(const Bonus & bonus, BattleUnitTurnReason reason,
 	return reason != BattleUnitTurnReason::UNIT_SPELLCAST && reason != BattleUnitTurnReason::HERO_COMMAND
 		&& Bonus::UntilGetsTurn(&bonus) && !gamblerPenalty;
 }
-bool activationEndExpires(const Bonus & bonus, bool noQuarterPenalty)
+bool lastsThroughNextActivation(const Bonus & bonus)
 {
+	return Bonus::UntilNextCreatureActivation(&bonus) && bonus.type == BonusType::STACKS_SPEED && bonus.val < 0;
+}
+bool activationEndExpires(const Bonus & bonus, bool noQuarterPenalty, bool waiting)
+{
+	if(waiting && bonus.type == BonusType::STACKS_SPEED && bonus.val < 0)
+		return false;
 	return Bonus::UntilActivationEnds(&bonus) && !noQuarterPenalty;
 }
 bool frozenForfeits(BattleUnitTurnReason reason, bool alive, bool frozen)

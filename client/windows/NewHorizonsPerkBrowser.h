@@ -14,7 +14,8 @@ class CGHeroInstance;
 class CButton;
 
 /// Read-only catalogue of the saved perk definitions for one Skill, learned or
-/// not; the hero's learned perks are highlighted and browsing changes nothing.
+/// not; the hero's learned and lent perks are highlighted. Browsing changes nothing, except
+/// that a perk which a worn item offers to lend can be chosen here.
 class NewHorizonsPerkBrowser : public CWindowObject
 {
 	std::vector<std::shared_ptr<CIntObject>> elements;

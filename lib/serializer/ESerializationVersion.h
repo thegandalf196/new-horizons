@@ -322,8 +322,23 @@ enum class ESerializationVersion : int32_t
 	NEW_HORIZONS_HAZARDOUS_BEASTS = 1212, // Hazardous Beasts captures, BEAST_ABILITY and IGNORES_OPPORTUNITY_ATTACKS, beast unit state
 	NEW_HORIZONS_INSPECTED_NEUTRAL_ARMIES = 1213, // players who saw a neutral army's exact numbers before a fight
 	NEW_HORIZONS_PENDING_HERO_CHOICES = 1214, // level-up choices wait on the hero, also with the battle's held answer
-	MINIMAL = NEW_HORIZONS_RESISTANCE_RULES,
-	CURRENT = NEW_HORIZONS_PENDING_HERO_CHOICES,
+	NEW_HORIZONS_ITEM_MOVEMENT = 1215, // the Movement that worn items gave a hero this morning
+	NEW_HORIZONS_OUTFITS = 1216, // the items a hero wore at dawn, the hero whom an item serves today, and the two outfits
+	NEW_HORIZONS_ITEM_EFFECTS = 1217, // the bonus types of the 0.97 artifacts, and new daily amounts of the resource carts
+	NEW_HORIZONS_REMEMBERED_OBJECTS = 1218, // what each team remembers of objects out of its sight
+	NEW_HORIZONS_WEEKLY_STRUCTURES = 1219, // flags on Windmills, Water Wheels and Mystical Gardens, and what each paid this week
+	NEW_HORIZONS_HERO_SIGHTINGS = 1220, // where each team last saw the rival heroes that are out of its sight
+	NEW_HORIZONS_TOURNAMENT = 1221, // the Tournament mode request, its schedule and score, and the tournament fight mark of a battle
+	NEW_HORIZONS_MERCHANT_RESERVATIONS = 1222, // the slot that a town Artifact Merchant keeps this week for a combination artifact
+	NEW_HORIZONS_DIFFICULTY_CHOICES = 1223, // starting resources apart from the chess piece
+	NEW_HORIZONS_SEALED_LANDS = 1224, // the random map option without contact between the sides
+	NEW_HORIZONS_TOURNAMENT_RETURN = 1225, // whether a tournament hero beaten by neutral troops returns to a town
+	NEW_HORIZONS_SMALL_ATTRIBUTES = 1226, // small hero attributes and the hero seed of the match, no saved Battle-Tested award; earlier saves are refused
+	NEW_HORIZONS_STANCES = 1227, // the stance of each side of a battle and the opening stance of a hero, with ruleset 5 of the Orders; earlier saves are refused
+	NEW_HORIZONS_CHAMPION_CLASSES = 1228, // the champion class of a hero and the source of its bonuses; earlier saves are refused
+	NEW_HORIZONS_MAP_RICHNESS = 1229, // how rich the player wants a random map to be: mines, dwellings and the like
+	MINIMAL = NEW_HORIZONS_CHAMPION_CLASSES,
+	CURRENT = NEW_HORIZONS_MAP_RICHNESS,
 };
 
 inline bool isSupportedNewHorizonsVersion(ESerializationVersion version)

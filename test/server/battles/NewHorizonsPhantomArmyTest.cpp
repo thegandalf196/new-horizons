@@ -147,9 +147,9 @@ protected:
 		if(selectIllusionist)
 		{
 			attackerSideHero->setSecSkillLevel(SecondarySkill(sorcery), MasteryLevel::EXPERT, ChangeValueMode::ABSOLUTE);
-			// Magic Arrow's Overcharger is inert for the Phantom Integrity formula.
+			// Twin Arrow is inert for the Phantom Integrity formula.
 			attackerSideHero->applyPerkSelection({
-				"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.overcharger"});
+				"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.twinArrow"});
 			attackerSideHero->applyPerkSelection({
 				"new-horizons:sorceryMagic", "new-horizons:sorceryMagic.illusionist"});
 			if(!attackerSideHero->hasActivePerk(
@@ -170,7 +170,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(spell);
 		setTestSpellPointTotal(attackerSideHero, 9999);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		startBattle();
 
 		source = addStack(BattleSide::ATTACKER, creatureByName(std::string(sourceCreatureName)),
@@ -438,7 +438,7 @@ TEST_F(NewHorizonsPhantomArmyTest, BasicRankPreservesFractionalBasisPointsUntilF
 	magicRulesVersion = newHorizonsMagic::CURRENT_RULESET_VERSION;
 	CStack * source = nullptr;
 	CStack * phantom = nullptr;
-	constexpr int32_t spellPower = 1;
+	constexpr int32_t spellPower = 20;
 	ASSERT_TRUE(startPhantomBattle(source, phantom, 10000, false, false, spellPower,
 		0, false, MasteryLevel::BASIC));
 	ASSERT_EQ(source->getAvailableHealth(), 100000);
@@ -447,7 +447,7 @@ TEST_F(NewHorizonsPhantomArmyTest, BasicRankPreservesFractionalBasisPointsUntilF
 	const auto preview = battle()->getSpellEffectValue(phantomArmySpell().toSpell(), attackerSideHero,
 		spells::Mode::HERO, source->getPosition());
 	ASSERT_NE(preview, nullptr);
-	EXPECT_EQ(preview->hpDelta, 40344); // 20172, doubled under the Resistance rules
+	EXPECT_EQ(preview->hpDelta, 46900); // 20% + 3% x 115% = 23.45%, doubled under the Resistance rules
 	EXPECT_EQ(phantom->getPhantomIntegrity(), preview->hpDelta);
 }
 

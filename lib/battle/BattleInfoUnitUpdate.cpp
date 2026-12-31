@@ -86,7 +86,6 @@ void BattleInfo::updateUnit(uint32_t id, const JsonNode & data, int64_t healthDe
 	// Adjacency limiters can depend on this provider from any battle recipient.
 	if(adjacencyProvider(*changedStack) != previousProvider)
 		nodeHasChanged();
-	expireSeparatedHeroOrderProtect();
 
 
 	if(healthDelta < 0)

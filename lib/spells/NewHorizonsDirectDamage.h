@@ -23,6 +23,8 @@ constexpr int32_t MAX_DIRECT_DAMAGE_PARAMETER = 1000000;
 struct DLL_LINKAGE DirectDamageFormula
 {
 	int32_t base = 0;
+	/// For each point of Spell Power of a hero. A creature's spell power counts by its steps
+	/// (heroAttributes::POWER_STEPS_PER_POINT).
 	int32_t powerCoefficient = 0;
 
 	int64_t evaluate(int32_t effectPower, int32_t divisor, int coefficientPercent = 100,
@@ -35,5 +37,7 @@ struct DLL_LINKAGE DirectDamageFormula
 /// Validate only the optional directDamage field within a spell record. Outer
 /// roster/schema validation remains separate. Present-null is malformed, not
 /// absence. V1 rejects the field; v2/v3 may omit it for legacy-effect spells.
-DLL_LINKAGE std::optional<DirectDamageFormula> directDamageFormula(const JsonNode & spellRecord, int rulesetVersion);
+/// `field` may name creatureDirectDamage, the formula of casters that are not heroes.
+DLL_LINKAGE std::optional<DirectDamageFormula> directDamageFormula(const JsonNode & spellRecord, int rulesetVersion,
+	const std::string & field = "directDamage");
 }

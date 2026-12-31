@@ -1,0 +1,125 @@
+{
+	// How well the computer plays, for each chess piece of "Computer's Play". "king" is its full ability and says everything.
+	// Each lower piece names only what it does otherwise; an empty one plays like the King. Nothing here is random and nothing
+	// gives or takes resources. The defence of towns, building, skills and artifacts are the same on every piece.
+	// The battles of wandering creatures and the player's own automatic combat are always fought by the King.
+	"king" : {
+		// How many heroes a player with one town wants from a day on, and how many more for each further town.
+		"heroTargets" : [
+			{ "day" : 1, "heroes" : 3 },
+			{ "day" : 7, "heroes" : 4 },
+			{ "day" : 14, "heroes" : 5 }
+		],
+		"heroesPerTown" : 1,
+		// Once the towns hold troops worth this share of the strongest army, which has no room for them, the hero with the
+		// next largest command leads a second army and is no longer held to an escort's limits. 0: there is never a second army.
+		"secondArmy" : 0.6,
+		// How many days ahead a hero looks for its way.
+		"routeDays" : 5,
+		// So many of its best choices are also weighed by what the hero could visit after them.
+		"followUps" : 8,
+		// Gold for the next hall is kept when that and what it still requires are so many days of income away.
+		"hallDays" : 5,
+		// The longest way of a caravan. 0 sends none.
+		"caravanDays" : 5,
+		// A fight is refused when the guard's expected strength exceeds this share of the hero's power, and the second one
+		// for the heroes and towns of other players.
+		"acceptRatio" : 1.0,
+		"playerRatio" : 1.0,
+		// Enemy towns and heroes further away than so many days are left alone.
+		"attackDays" : 7,
+		// Scales the projected loss of a fight. Measured on headless games: fights lose less than the square of the ratio says.
+		"lossShare" : 0.41,
+		// Tournament mode: the share of the hero's power that a guard and the rival's hero may have, and the share of the
+		// hero's army from which on waiting troops are fetched at once.
+		"tournamentGuardRatio" : 0.6,
+		"tournamentRivalRatio" : 0.7,
+		// There the towns save for the next dwelling when it can stand, with its first creatures paid, within so many days and
+		// before the fight. Troops that wait already are paid first. 0: a town builds what it can pay today. "tradesAhead"
+		// says whether surplus is traded towards that dwelling before all of it can be had.
+		"dwellingDays" : 14,
+		"tradesAhead" : true,
+		"urgentShare" : 0.5,
+		// In battle: how much the enemy's answer counts against a move or an attack.
+		"exposure" : 0.6,
+		// Whether a creature waits for the enemy to come, and walks up to a shooter to keep it from shooting.
+		"waits" : true,
+		"blocksShooters" : true,
+		// A spell or an Order must be worth this share of the hero's army. One that the rules demand is always given.
+		"heroActionShare" : 0
+	},
+	"queen" : {
+		"followUps" : 4,
+		"dwellingDays" : 10,
+		"playerRatio" : 0.9,
+		"attackDays" : 6
+	},
+	"rook" : {
+		"heroTargets" : [
+			{ "day" : 1, "heroes" : 3 },
+			{ "day" : 7, "heroes" : 4 }
+		],
+		"secondArmy" : 0,
+		"routeDays" : 4,
+		"followUps" : 0,
+		"hallDays" : 4,
+		"acceptRatio" : 0.9,
+		"playerRatio" : 0.8,
+		"attackDays" : 5,
+		"tournamentGuardRatio" : 0.55,
+		"tournamentRivalRatio" : 0.65,
+		"dwellingDays" : 7,
+		"tradesAhead" : false,
+		"urgentShare" : 0.7,
+		"exposure" : 0.4,
+		"heroActionShare" : 0.02
+	},
+	"knight" : {
+		"heroTargets" : [
+			{ "day" : 1, "heroes" : 2 },
+			{ "day" : 7, "heroes" : 3 },
+			{ "day" : 14, "heroes" : 4 }
+		],
+		"secondArmy" : 0,
+		"routeDays" : 3,
+		"followUps" : 0,
+		"hallDays" : 2,
+		"caravanDays" : 0,
+		"acceptRatio" : 0.8,
+		"playerRatio" : 0.65,
+		"attackDays" : 3,
+		"tournamentGuardRatio" : 0.5,
+		"tournamentRivalRatio" : 0.6,
+		"dwellingDays" : 4,
+		"tradesAhead" : false,
+		"urgentShare" : 1,
+		"exposure" : 0.2,
+		"waits" : false,
+		"heroActionShare" : 0.05
+	},
+	"pawn" : {
+		"heroTargets" : [
+			{ "day" : 1, "heroes" : 1 },
+			{ "day" : 7, "heroes" : 2 },
+			{ "day" : 14, "heroes" : 3 }
+		],
+		"heroesPerTown" : 0,
+		"secondArmy" : 0,
+		"routeDays" : 2,
+		"followUps" : 0,
+		"hallDays" : 1,
+		"caravanDays" : 0,
+		"acceptRatio" : 0.65,
+		"playerRatio" : 0.5,
+		"attackDays" : 2,
+		"tournamentGuardRatio" : 0.4,
+		"tournamentRivalRatio" : 0.5,
+		"dwellingDays" : 0,
+		"tradesAhead" : false,
+		"urgentShare" : 1,
+		"exposure" : 0,
+		"waits" : false,
+		"blocksShooters" : false,
+		"heroActionShare" : 0.1
+	}
+}

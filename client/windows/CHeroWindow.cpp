@@ -9,15 +9,15 @@
  */
 #include "StdInc.h"
 #include "CHeroWindow.h"
+#include "OpeningStanceControl.h"
 #include "HeroSpecialtyPresentation.h"
 #include "HeroWindowLabelText.h"
-#include "HeroClassLeanIndicator.h"
+#include "HeroClassOddsWindow.h"
 #include "HeroPerkSlotPresentation.h"
 #include "HeroReadouts.h"
 #include "NewHorizonsSylvanHybridPerkIcons.h"
 #include "NewHorizonsPerkHelp.h"
 #include "NewHorizonsPerkAvailability.h"
-#include "HeroSkillOddsWindow.h"
 #include "wiki/WikiWindow.h"
 
 #include "CCreatureWindow.h"
@@ -55,6 +55,7 @@
 #include "../../lib/pathfinder/NewHorizonsMovement.h"
 #include "../../lib/pathfinder/TurnInfo.h"
 #include "../../lib/texts/CGeneralTextHandler.h"
+#include "../../lib/texts/MetaString.h"
 #include "../../lib/LeadershipMode.h"
 #include "../../lib/callback/IGameInfoCallback.h"
 
@@ -119,25 +120,8 @@ CHeroWindow::CHeroWindow(const CGHeroInstance * hero)
 
 	banner = std::make_shared<CAnimImage>(AnimationPath::builtin("CREST58"), GAME->interface()->playerID.getNum(), 0, 606, 8);
 	name = std::make_shared<CLabel>(190, 38, EFonts::FONT_BIG, ETextAlignment::CENTER, Colors::YELLOW);
-	const bool showsGrowth = hero->getPrimaryGrowthView().has_value();
-	const bool showsCapabilities = hero->getArmyCommand().has_value() || hero->getSiegeCapabilities().has_value();
-	const bool showsMasteries = hero->getMasteryView().has_value();
-	const bool showsPerks = newHorizonsHeroes::usesPerkRules(hero->getPerkState().getRules());
-	const bool showsDevelopment = showsGrowth || showsCapabilities || showsMasteries || showsPerks;
-	title = std::make_shared<CLabel>(showsDevelopment ? 175 : 190, 61, EFonts::FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, "", showsDevelopment ? 180 : 0);
-	classLean = std::make_shared<HeroClassLeanIndicator>();
-	if(showsDevelopment)
-	{
-		growthButton = std::make_shared<CButton>(Point(273, 49), AnimationPath::builtin("NH_hero_growth_entry"),
-			CButton::tooltip("Class skill odds", "View class weights for secondary-skill offers. Actual next-level probabilities depend on eligible choices."),
-			[this]
-			{
-				ENGINE->windows().createAndPushWindow<HeroSkillOddsWindow>(*curHero);
-			});
-		growthButton->setHoverable(true);
-		if(newHorizonsLayout)
-			growthButton->setImage(AnimationPath::builtin("NH_info_button_small"));
-	}
+	title = std::make_shared<CLabel>(190, 61, EFonts::FONT_MEDIUM, ETextAlignment::CENTER, Colors::WHITE, "", 180);
+	className = std::make_shared<HeroClassNameArea>();
 
 	createHeroControls(hero);
 	createHeroAttributes();
@@ -184,14 +168,13 @@ void CHeroWindow::refreshHero(bool refreshArtifactInteraction)
 	if(refreshArtifactInteraction)
 		CWindowWithArtifacts::updateArtifacts();
 
-	name->setText(GAME->translator().translate(curHero->getNameTextID()));
+	heroWindowLabelText::setHeroName(*name, GAME->translator().translate(curHero->getNameTextID()), newHorizonsLayout);
 	MetaString titleText;
 	titleText.appendTextID("core.genrltxt.342");
 	titleText.replaceNumber(curHero->level);
 	titleText.replaceTextID(curHero->getClassNameTextID());
 	const auto fullTitle = titleText.toString(&GAME->translator());
-	const bool titleElided = heroWindowLabelText::setTitle(*title, fullTitle, newHorizonsLayout);
-	classLean->setHero(*curHero, *title);
+	const bool titleElided = refreshClassLine(fullTitle);
 
 	const auto specialty = heroSpecialtyPresentation(*curHero);
 	specArea->text = specialty.description;
@@ -309,19 +292,49 @@ void CHeroWindow::refreshPerkRow(size_t g, int offset)
 		const auto & cellLabels = provisionalAbilityLabels[g];
 		const auto labelIndex = ability * 3;
 		const auto slot = heroPerkSlotView(*curHero, g + offset, ability);
+		// Three lines of text need the whole height of the cell.
+		const std::array<int, 3> lines = slot.lent ? std::array{12, 1, 23} : std::array{11, 2, 20};
 		for(size_t label = 0; label < 3; ++label)
 		{
+			cellLabels.at(labelIndex + label)->moveTo(area->pos.topLeft() + Point(36, lines[label]));
+			cellLabels.at(labelIndex + label)->color = slot.lent && label < 2 ? lentPerkLook::NAME : Colors::WHITE;
 			cellLabels.at(labelIndex + label)->setText(slot.captions[label]);
 			cellLabels.at(labelIndex + label)->setEnabled(!slot.captions[label].empty());
 		}
 		area->text = slot.text;
 		area->details = slot.details;
-		area->hoverText = slot.text;
+		area->hoverText = slot.hint;
 		area->setEnabled(slot.shown);
+		lentPerkFrames[g][ability]->setEnabled(slot.lent);
 		if(slot.icon)
 			provisionalAbilityIcons[g][ability]->setAnimationPath(AnimationPath::builtin(*slot.icon), 0);
 		provisionalAbilityIcons[g][ability]->setEnabled(slot.icon.has_value());
 	}
+}
+
+void CHeroWindow::refreshOutfitButton()
+{
+	if(!outfitButton)
+		return;
+	const bool second = curHero->getOutfits().secondWorn;
+	auto invitation = MetaString::createFromTextID("new-horizons.outfit.button");
+	invitation.replaceRawString(HeroOutfits::name(!second));
+
+	const auto * player = GAME->interface();
+	const auto meetings = ENGINE->windows().findWindows<CExchangeWindow>();
+	const bool meeting = std::ranges::any_of(meetings, [this](const auto & window) { return window->holdsGarrison(curHero); });
+	const bool blocked = !player->makingTurn || player->battleInt || meeting || curHero->getOwner() != player->playerID || getPickedArtifact();
+
+	// Take the old invitation off the status bar before the text changes, then show the new one.
+	const bool hovered = outfitButton->isHovered() && !outfitButton->isBlocked();
+	if(hovered)
+		outfitButton->hover(false);
+	outfitButton->setTextOverlay(HeroOutfits::name(second), FONT_MEDIUM, blocked ? ColorRGBA(100, 80, 60) : Colors::YELLOW);
+	outfitButton->addHoverText(EButtonState::NORMAL, invitation.toString(&GAME->translator()));
+	outfitButton->block(blocked);
+	if(hovered && !blocked)
+		outfitButton->hover(true);
+	outfitButton->redraw();
 }
 
 void CHeroWindow::refreshActionButtons()
@@ -339,10 +352,11 @@ void CHeroWindow::refreshActionButtons()
 	if(!GAME->interface()->cb->howManyTowns() && GAME->interface()->cb->howManyHeroes() == 1)
 		noDismiss = true;
 
-	if(curHero->isMissionCritical())
+	if(curHero->isMissionCritical() || GAME->interface()->cb->getTournament())
 		noDismiss = true;
 
 	dismissButton->block(noDismiss);
+	refreshOutfitButton();
 
 	const bool hasBattlecraftTactics = curHero->hasActivePerk("new-horizons:battlecraft", "new-horizons:battlecraft.tactics");
 	if(curHero->valOfBonuses(BonusType::BEFORE_BATTLE_REPOSITION) == 0 && !hasBattlecraftTactics)
@@ -354,6 +368,8 @@ void CHeroWindow::refreshActionButtons()
 		tacticsButton->block(false);
 		tacticsButton->addCallback([this](bool on){ GAME->interface()->cb->setTactics(curHero, on); });
 	}
+
+	openingStance->setHero(commanderButton ? nullptr : curHero);
 
 	formations->resetCallback();
 	//setting formations

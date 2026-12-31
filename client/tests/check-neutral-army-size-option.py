@@ -23,14 +23,16 @@ class NewHorizonsOptionsRowsTest(unittest.TestCase):
                     "vcmi.optionsTab.leadershipMode.hard", "vcmi.optionsTab.newHorizonsOptions.hover",
                     "vcmi.optionsTab.newHorizonsOptions.help"]:
             self.assertIn(key, self.text)
-        for wording in ["maps may override", "round up", "existing saves"]:
+        for wording in ["%d%", "a map can set its own", "rounded up", "Right-click"]:
             self.assertIn(wording, self.text["vcmi.optionsTab.neutralArmySize.help"])
+        for wording in ["No guard is added or removed", "saved game keeps", "{Monster strength}"]:
+            self.assertIn(wording, self.text["vcmi.optionsTab.neutralArmySize.details"])
 
     def test_leadership_modes_show_their_player_names(self):
-        # Owner decision 2026-12-21: the keys stay no/soft/hard, players read these names.
-        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.no"], "Unlimited")
-        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.soft"], "Restrained")
-        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.hard"], "Capped")
+        # Owner decision 2026-12-24: the keys stay no/soft/hard, players read these names.
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.no"], "Off")
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.soft"], "Soft")
+        self.assertEqual(self.text["vcmi.optionsTab.leadershipMode.hard"], "Hard")
         self.assertTrue(self.text["vcmi.optionsTab.leadershipMode.hard.help"].startswith("The default."))
 
 

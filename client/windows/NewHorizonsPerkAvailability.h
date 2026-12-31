@@ -7,7 +7,6 @@
 #include "../../lib/entities/hero/NewHorizonsPerkState.h"
 
 #include <algorithm>
-#include <exception>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -67,16 +66,9 @@ inline bool tierSelected(const newHorizonsHeroes::PerkState & state, std::string
 	{
 		if(selection.skillId != skillIdString)
 			continue;
-		try
-		{
-			const auto selected = newHorizonsHeroes::perkDefinition(state.getRules(), skillIdString, selection.perkId);
-			if(selected && newHorizonsHeroes::perkRequiredRank(selected->requiredRank) == tier)
-				return true;
-		}
-		catch(const std::exception &)
-		{
-			return false;
-		}
+		const auto selected = state.findPerk(skillIdString, selection.perkId);
+		if(selected && newHorizonsHeroes::perkRequiredRank(selected->requiredRank) == tier)
+			return true;
 	}
 	return false;
 }
@@ -158,15 +150,7 @@ inline Evaluation evaluatePerk(const newHorizonsHeroes::PerkState & state,
 		return result;
 	const std::string skillIdString(skillId);
 
-	std::optional<newHorizonsHeroes::PerkDefinition> perk;
-	try
-	{
-		perk = newHorizonsHeroes::perkDefinition(state.getRules(), skillIdString, requested.id);
-	}
-	catch(const std::exception &)
-	{
-		return result;
-	}
+	const auto perk = state.findPerk(skillIdString, requested.id);
 	if(!perk)
 		return result;
 
@@ -245,15 +229,7 @@ inline TierSlot evaluateTier(const newHorizonsHeroes::PerkState & state,
 		return result;
 	const std::string skillIdString(skillId);
 
-	std::optional<newHorizonsHeroes::SkillDefinition> skill;
-	try
-	{
-		skill = newHorizonsHeroes::perkSkill(state.getRules(), skillIdString);
-	}
-	catch(const std::exception &)
-	{
-		return result;
-	}
+	const auto skill = state.findSkill(skillIdString);
 	if(!skill)
 		return result;
 
@@ -312,7 +288,7 @@ inline TierSlot evaluateSelectionSlot(const newHorizonsHeroes::PerkState & state
 	TierSlot result;
 	if(slotIndex >= newHorizonsHeroes::PERK_MAX_PERKS_PER_SKILL || !usesSelectionSlots(state))
 		return result;
-	const auto skill = newHorizonsHeroes::perkSkill(state.getRules(), skillId);
+	const auto skill = state.findSkill(skillId);
 	if(!skill)
 		return result;
 	size_t selectedIndex = 0;
@@ -322,7 +298,7 @@ inline TierSlot evaluateSelectionSlot(const newHorizonsHeroes::PerkState & state
 			continue;
 		if(selectedIndex++ != slotIndex)
 			continue;
-		const auto perk = newHorizonsHeroes::perkDefinition(state.getRules(), selection.skillId, selection.perkId);
+		const auto perk = state.findPerk(selection.skillId, selection.perkId);
 		if(!perk)
 			return result;
 		const auto evaluation = evaluatePerk(state, skillId, skillRank, *perk);

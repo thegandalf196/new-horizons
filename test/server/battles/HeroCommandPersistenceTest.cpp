@@ -87,23 +87,23 @@ TEST_F(HeroCommandPersistenceTest, WarMachinesAndEnemiesAreNotRecipients)
 	auto * machine = addStack(BattleSide::ATTACKER, creatureByName("ballista"), BattleHex(70), 1);
 	auto * enemy = addStack(BattleSide::DEFENDER, creatureByName("angel"), BattleHex(71), 10);
 	ASSERT_TRUE(machine->hasBonusOfType(BonusType::SIEGE_WEAPON));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(machine->getAllBonuses(Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
 	EXPECT_TRUE(enemy->getAllBonuses(Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
 	EXPECT_TRUE(battle()->battleActiveUnit()->getAllBonuses(Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
 	const auto state = battle()->battleGetHeroOrderState(BattleSide::ATTACKER);
 	ASSERT_TRUE(state);
-	EXPECT_EQ(state->command, HeroCommand::CHARGE);
+	EXPECT_EQ(state->command, HeroCommand::PRESS_THE_ATTACK);
 }
 
-TEST_F(HeroCommandPersistenceTest, LateArrivalsReceiveOnlyTheNextRoundOrder)
+TEST_F(HeroCommandPersistenceTest, LateArrivalsHoldTheLineFromTheNextChoice)
 {
 	prepareCommands();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	auto * late = addStack(BattleSide::ATTACKER, creatureByName("angel"), BattleHex(70), 10);
 	EXPECT_TRUE(late->getAllBonuses(Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
 	advanceRound();
-	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
+	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::PRESS_THE_ATTACK);
 	EXPECT_TRUE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::HOLD_THE_LINE));
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	EXPECT_TRUE(late->getAllBonuses(Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
@@ -131,7 +131,7 @@ TEST_F(HeroCommandPersistenceTest, NoLivingOrdinaryRecipientMakesEveryCommandUna
 	gameHandler->sendAndApply(activate);
 	// Read-only transitional-state guard, not a claim that a finished battle
 	// normally offers another hero action before its result is processed.
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE, HeroCommand::ADVANCE,
+	for(auto command : {HeroCommand::PRESS_THE_ATTACK, HeroCommand::HOLD_THE_LINE, HeroCommand::ADVANCE,
 		HeroCommand::AGGRESSIVE, HeroCommand::DEFENSIVE})
 		EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, command));
 }
@@ -144,7 +144,7 @@ TEST_F(HeroCommandPersistenceTest, FullBattleStartPacketRestoresEffectsBudgetAnd
 	const auto beforeBattle = gameState()->saveToMemory();
 	startBattle();
 	beginCombat();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	advanceRound();
 	ASSERT_TRUE(issue(HeroCommand::HOLD_THE_LINE));
 	const auto activeID = battle()->getActiveStackID();
@@ -178,7 +178,7 @@ TEST_F(HeroCommandPersistenceTest, FullBattleStartPacketRestoresEffectsBudgetAnd
 	EXPECT_EQ(restored->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::HOLD_THE_LINE);
 	EXPECT_EQ(restored->battleGetActiveDoctrine(BattleSide::ATTACKER), HeroCommand::NONE);
 	EXPECT_TRUE(restored->getHeroCommandUsed(BattleSide::ATTACKER));
-	EXPECT_FALSE(restored->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_FALSE(restored->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(restored->battleActiveUnit()->getAllBonuses(
 		Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
 	ASSERT_TRUE(restored->battleGetHeroOrderState(BattleSide::ATTACKER));
@@ -186,14 +186,14 @@ TEST_F(HeroCommandPersistenceTest, FullBattleStartPacketRestoresEffectsBudgetAnd
 	BattleNextRound next;
 	next.battleID = BattleID(0);
 	restoredHandler->sendAndApply(next);
-	EXPECT_EQ(restored->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
+	EXPECT_EQ(restored->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::HOLD_THE_LINE);
 	EXPECT_EQ(restored->battleGetActiveDoctrine(BattleSide::ATTACKER), HeroCommand::NONE);
 	EXPECT_EQ(restored->battleActiveUnit()->getMovementRange(), speed);
 	EXPECT_TRUE(restored->battleActiveUnit()->getAllBonuses(
 		Selector::sourceTypeSel(BonusSource::HERO_COMMAND))->empty());
-	EXPECT_TRUE(restored->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+	EXPECT_TRUE(restored->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_TRUE(restoredHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE)));
+		BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK)));
 	EXPECT_EQ(restored->battleGetActiveDoctrine(BattleSide::ATTACKER), HeroCommand::NONE);
 
 	// Continuing the replica did not mutate the original battle or its budget.

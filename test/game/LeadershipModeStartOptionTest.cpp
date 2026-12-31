@@ -90,7 +90,7 @@ TEST(LeadershipModePolicy, WireValuesAreStableAndUnknownValuesAreRejected)
 		EXPECT_EQ(leadershipModes::fromWire(leadershipModes::toWire(mode)), mode);
 	for(const int32_t value : {-1, 3, 7, 127, 255})
 		EXPECT_THROW(leadershipModes::fromWire(value), std::runtime_error);
-	EXPECT_EQ(leadershipModes::DEFAULT, LeadershipMode::HARD) << "Capped is the default (owner, 2026-12-21)";
+	EXPECT_EQ(leadershipModes::DEFAULT, LeadershipMode::HARD) << "Hard is the default (owner, 2026-12-21)";
 	EXPECT_EQ(leadershipModes::nameTextId(LeadershipMode::HARD), "vcmi.optionsTab.leadershipMode.hard");
 }
 

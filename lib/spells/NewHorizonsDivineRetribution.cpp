@@ -90,6 +90,7 @@ int64_t recipientDamage(const CBattleInfoCallback & battle,
 {
 	if(!recipient || rawPayout <= 0)
 		return 0;
+	const auto author = newHorizonsMetamagic::storedDamageAuthor(capturedOffensive);
 	const auto * state = battle.getBattle();
 	const JsonNode absentRules;
 	const auto & rules = state ? state->getMagicRules() : absentRules;
@@ -97,7 +98,7 @@ int64_t recipientDamage(const CBattleInfoCallback & battle,
 	if(!state || !spell.hasValue() || !newHorizonsMagic::rulesActive(rules)
 		|| rules["rulesetVersion"].Integer() != newHorizonsMagic::SCHOOL_RANK_POWER_COEFFICIENT_RULESET_VERSION
 		|| !newHorizonsMagic::spellAllowedBySavedRoster(rules, spell))
-		return newHorizonsMetamagic::deferredSpellDamage(rawPayout, capturedOffensive, battle, recipient, spellOwner);
+		return newHorizonsMetamagic::deferredSpellDamage(rawPayout, capturedOffensive, author, battle, recipient, spellOwner);
 	// A delayed judgment is not another cast. Its cap already captures the
 	// original SP scaling; do not synthesize a caster or apply that scaling again.
 	auto hit = resistance::magicHitForDelayed(battle, *spell.toSpell(), capturedOffensive, *recipient);
@@ -105,7 +106,7 @@ int64_t recipientDamage(const CBattleInfoCallback & battle,
 		battle.battleGetHoldTheLineMagicalReductionBasisPoints(recipient), 100,
 		battle.battleUsesNewHorizonsMultiplicativeMDR(), true, false,
 		battle.battleGetPerkMagicalReductionBasisPoints(recipient), {}, hit ? &*hit : nullptr);
-	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedOffensive, battle, recipient, spellOwner, hit.has_value());
+	return newHorizonsMetamagic::deferredSpellDamage(ordinary, capturedOffensive, author, battle, recipient, spellOwner, hit.has_value());
 }
 
 std::vector<Judgment> judgments(const CBattleInfoCallback & battle, const battle::Unit * attacker,

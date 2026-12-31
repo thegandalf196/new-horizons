@@ -102,19 +102,7 @@ void validateStrongholdSpecialtyRows(const JsonNode & row)
 		detail::requireScaledRow(*vendetta, "basePercent", "percentPerLevel", "maximumPercent", 100, "Vendetta");
 	}
 	if(const auto * strongman = strongholdChild(row, "strongman"))
-	{
-		if(strongman->Struct().contains("primaryPointsPerBonus"))
-		{
-			detail::fields(*strongman, {"primaryPointsPerBonus"});
-			detail::require(detail::integer((*strongman)["primaryPointsPerBonus"], 1, 100), "Terek primary skill divisor");
-		}
-		else
-		{
-			detail::fields(*strongman, {"basePercent", "percentOfBasePerLevel"});
-			detail::require(detail::integer((*strongman)["basePercent"], 0, 100)
-				&& detail::integer((*strongman)["percentOfBasePerLevel"], 0, 100), "Strongman damage");
-		}
-	}
+		parsePrimaryByLevel(*strongman);
 	if(const auto * teacher = strongholdChild(row, "spiritTeacher"))
 	{
 		detail::fields(*teacher, {"baseMentorPermille", "mentorPermillePerLevel", "maximumMentorPermille"});
@@ -159,12 +147,7 @@ StrongholdSpecialtyRules strongholdSpecialtyRules(const JsonNode & development)
 	if(const auto * r = strongholdChild(row, "vendetta"))
 		result.vendetta = detail::scaledRow(*r, "basePercent", "percentPerLevel", "maximumPercent");
 	if(const auto * r = strongholdChild(row, "strongman"))
-	{
-		if(r->Struct().contains("primaryPointsPerBonus"))
-			result.strongman = StrongmanRules{0, 0, strongholdInteger(*r, "primaryPointsPerBonus")};
-		else
-			result.strongman = StrongmanRules{strongholdInteger(*r, "basePercent"), strongholdInteger(*r, "percentOfBasePerLevel")};
-	}
+		result.strongman = parsePrimaryByLevel(*r);
 	if(const auto * r = strongholdChild(row, "spiritTeacher"))
 		result.spiritTeacher = detail::scaledRow(*r, "baseMentorPermille", "mentorPermillePerLevel", "maximumMentorPermille");
 	if(const auto * r = strongholdChild(row, "victorsMomentum"))

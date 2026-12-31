@@ -38,8 +38,9 @@ The trail can affect either army. It spends no Mana or Hero Action.
 `turnsRemaining` includes the issuing round and uses existing obstacle round
 expiry. The damage snapshot remains unchanged if the source later loses troops.
 
-Only this producer sets `renderAtEachHex`. Its default is false; historical
-obstacles and ordinary Fire Walls retain anchor-only presentation. A marked
+This producer and the New Horizons Fire Wall spell set `renderAtEachHex`: both
+keep several burning hexes in one obstacle. Its default is false; obstacles from
+older saves and every other spell retain anchor-only presentation. A marked
 obstacle uses the existing single-hex flame at each affected hex for appearance,
 idle playback and removal. This flag creates no additional damage sources.
 The native flame is 44 pixels wide; no sprite scaling or new artwork is needed.

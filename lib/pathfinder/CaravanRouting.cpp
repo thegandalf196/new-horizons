@@ -110,9 +110,9 @@ bool canEnterObject(const CGameState & gameState, const CGObjectInstance & objec
 		&& (!quest || quest->missionKind == EQuestMission::KEYMASTER) && object.passableFor(owner);
 }
 
-bool canEnterTile(const CGameState & gameState, int3 position, PlayerColor owner, bool finalTile)
+bool canEnterTile(const CGameState & gameState, const IGameInfoCallback & known, int3 position, PlayerColor owner, bool finalTile)
 {
-	const auto & tile = gameState.getMap().getTile(position);
+	const auto & tile = *known.getTileUnchecked(position);
 	if(!gameState.isVisibleFor(position, owner) || !tile.isLand() || !tile.getTerrain()->isPassable())
 		return false;
 
@@ -122,21 +122,21 @@ bool canEnterTile(const CGameState & gameState, int3 position, PlayerColor owner
 
 	for(const auto objectID : tile.visitableObjects)
 	{
-		const auto * object = gameState.getObjInstance(objectID);
+		const auto * object = known.getObjInstance(objectID);
 		if(!object || !canEnterObject(gameState, *object, owner, finalTile))
 			return false;
 	}
 
-	return std::ranges::none_of(gameState.guardingCreatures(position), [&](const auto * guard)
+	return std::ranges::none_of(known.getGuardingCreatures(position), [&](const auto * guard)
 	{
 		return isHostile(gameState, *guard, owner);
 	});
 }
 
-const CGSubterraneanGate * findGate(const CGameState & gameState, const TerrainTile & tile)
+const CGSubterraneanGate * findGate(const IGameInfoCallback & known, const TerrainTile & tile)
 {
 	for(const auto objectID : tile.visitableObjects)
-		if(const auto * gate = dynamic_cast<const CGSubterraneanGate *>(gameState.getObjInstance(objectID)))
+		if(const auto * gate = dynamic_cast<const CGSubterraneanGate *>(known.getObjInstance(objectID)))
 			return gate;
 	return nullptr;
 }
@@ -158,6 +158,7 @@ class CaravanPathSearch final : public INodeStorage, public IPathfindingRule
 	};
 
 	const CGameState & gameState;
+	const IGameInfoCallback & known;
 	const PlayerColor owner;
 	const int3 from;
 	const int3 to;
@@ -171,7 +172,7 @@ class CaravanPathSearch final : public INodeStorage, public IPathfindingRule
 		auto [entry, inserted] = nodes.try_emplace(position);
 		if(inserted)
 		{
-			const bool accessible = canEnterTile(gameState, position, owner, position == to);
+			const bool accessible = canEnterTile(gameState, known, position, owner, position == to);
 			entry->second.update(position, ELayer::LAND,
 				accessible ? EPathAccessibility::ACCESSIBLE : EPathAccessibility::BLOCKED);
 		}
@@ -181,11 +182,11 @@ class CaravanPathSearch final : public INodeStorage, public IPathfindingRule
 	std::optional<int3> gateExit(const CGSubterraneanGate & gate) const
 	{
 		if(!gameState.getSettings().getBoolean(EGameSettings::PATHFINDER_USE_MONOLITH_TWO_WAY)
-			|| !gameState.isTeleportEntrancePassable(&gate, owner))
+			|| !known.isTeleportEntrancePassable(&gate, owner))
 			return std::nullopt;
-		for(const auto id : gameState.getTeleportChannelExits(gate.channel, owner))
+		for(const auto id : known.getTeleportChannelExits(gate.channel, owner))
 		{
-			const auto * exit = gameState.getObjInstance(id);
+			const auto * exit = known.getObjInstance(id);
 			if(exit && exit->id != gate.id && exit->ID == Obj::SUBTERRANEAN_GATE)
 				return exit->visitablePos();
 		}
@@ -193,9 +194,10 @@ class CaravanPathSearch final : public INodeStorage, public IPathfindingRule
 	}
 
 public:
-	CaravanPathSearch(const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement,
+	CaravanPathSearch(const CGameState & gameState, const IGameInfoCallback & known, PlayerColor owner, int3 from, int3 to, int dailyMovement,
 		ObjectInstanceID sponsor)
 		: gameState(gameState)
+		, known(known)
 		, owner(owner)
 		, from(from)
 		, to(to)
@@ -229,8 +231,8 @@ public:
 			if(adjacent.accessible != EPathAccessibility::ACCESSIBLE || !helper->canMoveBetween(source.coord, position))
 				continue;
 
-			const auto & tile = gameState.getMap().getTile(position);
-			const auto * gate = findGate(gameState, tile);
+			const auto & tile = *known.getTileUnchecked(position);
+			const auto * gate = findGate(known, tile);
 			const auto destination = gate ? gateExit(*gate) : std::optional<int3>(position);
 			if(!destination)
 				continue;
@@ -307,9 +309,9 @@ class CaravanPathfinderConfig final : public PathfinderConfig
 	CPathfinderHelper helper;
 
 public:
-	CaravanPathfinderConfig(const CGameState & gameState, PlayerColor owner, std::shared_ptr<CaravanPathSearch> search)
-		: PathfinderConfig(search, gameState, {search})
-		, helper(gameState, owner, options)
+	CaravanPathfinderConfig(const IGameInfoCallback & known, PlayerColor owner, std::shared_ptr<CaravanPathSearch> search)
+		: PathfinderConfig(search, known, {search})
+		, helper(known, owner, options)
 	{
 	}
 
@@ -322,19 +324,20 @@ public:
 
 std::optional<std::vector<CaravanRouteStep>> findCaravanRoute(
 	const CGameState & gameState, PlayerColor owner, int3 from, int3 to, int dailyMovement,
-	ObjectInstanceID governorSponsor)
+	ObjectInstanceID governorSponsor, const IGameInfoCallback * known)
 {
+	const IGameInfoCallback & map = known ? *known : gameState;
 	if(dailyMovement <= 0 || !owner.isValidPlayer() || !gameState.getPlayerTeam(owner)
 		|| !gameState.isInTheMap(from) || !gameState.isInTheMap(to)
-		|| !gameState.isVisibleFor(from, owner) || !canEnterTile(gameState, to, owner, true))
+		|| !gameState.isVisibleFor(from, owner) || !canEnterTile(gameState, map, to, owner, true))
 		return std::nullopt;
-	if(!gameState.getMap().getTile(from).entrableTerrain(true, false))
+	if(!map.getTileUnchecked(from)->entrableTerrain(true, false))
 		return std::nullopt;
 	if(from == to)
 		return std::vector<CaravanRouteStep>{};
 
-	auto search = std::make_shared<CaravanPathSearch>(gameState, owner, from, to, dailyMovement, governorSponsor);
-	CPathfinder pathfinder(gameState, std::make_shared<CaravanPathfinderConfig>(gameState, owner, search));
+	auto search = std::make_shared<CaravanPathSearch>(gameState, map, owner, from, to, dailyMovement, governorSponsor);
+	CPathfinder pathfinder(map, std::make_shared<CaravanPathfinderConfig>(map, owner, search));
 	pathfinder.calculatePaths(to);
 	return search->route();
 }

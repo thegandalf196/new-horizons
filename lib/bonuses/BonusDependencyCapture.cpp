@@ -22,7 +22,6 @@ class CaptureObserver final : public BonusCollectionObserver
 {
 	const CBonusSystemNode & recipient;
 	std::map<const BonusList *, std::vector<Occurrence>> rows;
-	std::vector<Occurrence> suppressed;
 public:
 	explicit CaptureObserver(const CBonusSystemNode & recipient) : recipient(recipient) {}
 	void local(const BonusList & destination, const BonusList & records, const CBonusSystemNode & exporter) override
@@ -31,20 +30,17 @@ public:
 	}
 	void updated(const BonusList & input, size_t index, const BonusList & output,
 		const std::shared_ptr<Bonus> & value, const CBonusSystemNode & node,
-		const BonusEvaluationContext & context, bool primary, bool retained) override
+		const BonusEvaluationContext & context) override
 	{
 		auto occurrence = rows.at(&input).at(index);
 		occurrence.output = value;
-		occurrence.stages.push_back({context, &node == &recipient, primary});
-		if(retained) rows[&output].push_back(std::move(occurrence));
-		else suppressed.push_back(std::move(occurrence));
+		occurrence.stages.push_back({context, &node == &recipient});
+		rows[&output].push_back(std::move(occurrence));
 	}
 	void retire(const BonusList & temporary) override { rows.erase(&temporary); }
 	std::vector<Occurrence> take(const BonusList & output)
 	{
-		auto result = std::move(rows[&output]);
-		for(auto & occurrence : suppressed) result.push_back(std::move(occurrence));
-		return result;
+		return std::move(rows[&output]);
 	}
 };
 bool countFieldSupported(BonusType type)

@@ -11,6 +11,7 @@
 #include "../CCreatureHandler.h"
 #include "../combatScripts/IDamageCalculatorScript.h"
 #include "../entities/hero/NewHorizonsPerkRules.h"
+#include "../entities/hero/HomelandRegalia.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include <limits>
 
@@ -142,6 +143,8 @@ int waitStrikePercent(const CBattleInfoCallback & battle, const BattleAttackInfo
 		percent += ambush ? PATIENT_HUNTER_AMBUSH_PERCENT : ordinaryPercent;
 	if(ambush && hasPerk(heroOf(battle, attack.attacker), "apexPredator"))
 		percent += APEX_PREDATOR_PERCENT;
+	if(ambush && homelandRegalia::worn(heroOf(battle, attack.attacker)))
+		percent += homelandRegalia::AMBUSH_DAMAGE_PERCENT;
 	return percent;
 }
 int huntingPackPercent(const CBattleInfoCallback & battle, const battle::Unit * attacker,
@@ -195,7 +198,8 @@ bool dynamicDamage(const CBattleInfoCallback & battle, const battle::Unit * atta
 		return false;
 	const auto * attackHero = heroOf(battle, attacker);
 	if(attackState->sylvanAmbush.strikePending && enabled(attackHero)
-		&& (hasPerk(attackHero, "serendipity") || hasPerk(attackHero, "apexPredator")))
+		&& (hasPerk(attackHero, "serendipity") || hasPerk(attackHero, "apexPredator")
+			|| homelandRegalia::worn(attackHero)))
 		return true;
 	if(recent(defendState->sylvanAmbush.huntingPackRound, battle.battleGetRound()) && hasPerk(attackHero, "elvenPrecision"))
 		return true;
@@ -239,7 +243,8 @@ ConcealmentOffer concealmentOffer(const CBattleInfoCallback & battle, const batt
 		rankUsed += friendState->sylvanAmbush.source == Source::RANK ? 1 : 0;
 		coverUsed |= friendState->sylvanAmbush.source == Source::FOREST_COVER;
 	}
-	offer.rankSlots = rankSlots(hero);
+	offer.rankSlots = rankSlots(hero)
+		+ (round <= 1 && homelandRegalia::worn(hero) ? homelandRegalia::FIRST_ROUND_HIDING_PLACES : 0);
 	offer.rankUsed = rankUsed;
 	if(rankUsed < offer.rankSlots)
 		offer.slot = Source::RANK;

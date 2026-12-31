@@ -3,6 +3,7 @@
 #include "ClientStartup.h"
 
 #include "../client/CMT.h"
+#include "../lib/ExceptionsCommon.h"
 #include "../lib/VCMIDirs.h"
 #include "../lib/filesystem/Filesystem.h"
 
@@ -39,6 +40,13 @@ void signalWindowsLauncher()
 }
 }
 #endif
+
+void requireArtPackage()
+{
+	if(!CResourceHandler::get("initial")->existsResource(ResourcePath("Mods/new-horizons/NewHorizons.nhart", EResType::ARCHIVE_NHART)))
+		throw DataLoadingException("The artwork package 'Mods/new-horizons/NewHorizons.nhart' is missing. Security software may have removed it. "
+			"Please extract the complete New Horizons package again.");
+}
 
 void verifyGameResources()
 {

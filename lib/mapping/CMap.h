@@ -142,6 +142,8 @@ public:
 	CArtifactInstance * getArtifactInstance(const ArtifactInstanceID & artifactID);
 	/// Returns pointer to requested Artifact Instance. Throws on invalid ID
 	const CArtifactInstance * getArtifactInstance(const ArtifactInstanceID & artifactID) const;
+	/// Dawn: no item has served a hero today; see newHorizonsItemDay in TravelItems.h.
+	void forgetServedHeroes();
 
 	/// Completely removes artifact instance from the game
 	void eraseArtifactInstance(const ArtifactInstanceID art);
@@ -173,6 +175,11 @@ public:
 
 	/// Shows previously hiiden object on map
 	void showObject(CGObjectInstance * obj);
+
+	/// Take down every tile where an object is shown or hidden from now on, or stop that.
+	void followTiles(bool follow);
+	/// The tiles taken down since the last call.
+	std::vector<int3> takeChangedTiles() { return std::exchange(changedTiles, {}); }
 
 	/// Remove objects and shifts object indicies.
 	/// Only for use in map editor / RMG
@@ -271,7 +278,6 @@ public:
 	void validateNewHorizonsIndividualSpecialtiesSerialization(bool supported, bool ridersSupported = false, bool schoolSupported = false, bool additionalSupported = false, bool recoverySupported = false) const;
 	void validateNewHorizonsBottomlessMindSerialization(bool supported) const;
 	void validateNewHorizonsMasterSpellwardSerialization(bool supported) const;
-	void validateNewHorizonsArtifactManaRegenerationSerialization(bool supported) const;
 	void validateNewHorizonsGlyphsOfFearSerialization(bool supported) const;
 	void validateNewHorizonsStartingDevelopmentSerialization(bool supported) const;
 	void validateNavigationStartSerialization(bool supported) const;
@@ -399,6 +405,9 @@ private:
 	std::vector<int3> protectedAdventureMobilityTiles;
 	governors::Jurisdiction governorJurisdiction;
 	newHorizonsGovernors::GovernorAdministrationState governorAdministration;
+
+	bool followsTiles = false; ///< not serialized, like the list
+	std::vector<int3> changedTiles;
 
 	/// a 3-dimensional array of terrain tiles
 	MapTilesStorage<TerrainTile> terrain;

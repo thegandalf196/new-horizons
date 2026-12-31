@@ -79,7 +79,7 @@ protected:
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(frailtySpell());
 		attackerSideHero->addSpellToSpellbook(SpellID::DISPEL);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(shadowMagicSkill)),
 			shadowRank, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 1000);
@@ -196,7 +196,7 @@ TEST_F(NewHorizonsFrailtyTest, RegistersLevelTwoSpellAndReplacesWeaknessOnlyForN
 	ASSERT_NO_THROW(newHorizonsMagic::validateRules(rules));
 	ASSERT_TRUE(newHorizonsMagic::spellAllowedBySavedRoster(rules, frailty));
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, frailty), 2);
-	EXPECT_EQ(newHorizonsMagic::spellCost(rules, frailty, MasteryLevel::NONE), 8);
+	EXPECT_EQ(newHorizonsMagic::spellCost(rules, frailty, MasteryLevel::NONE), 12);
 
 	const SpellID weakness(SpellID::WEAKNESS);
 	ASSERT_NE(weakness, SpellID::NONE);

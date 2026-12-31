@@ -1,0 +1,29 @@
+{
+	"core:sirMullich": {
+		"female": true,
+		"specialty": {
+			"bonuses": {
+				"speed": {
+					"val": 1
+				},
+				"speedEveryEightLevels": {
+					"type": "STACKS_SPEED",
+					"val": 1,
+					"updater": {
+						"type": "TIMES_HERO_LEVEL",
+						"stepSize": 8
+					}
+				}
+			}
+		},
+		"texts": {
+			"name": "Lady Hortenilla",
+			"biography": "A veteran of countless campaigns, she has learned that victory is often decided before the first sword is drawn. Her wisdom, unwavering resolve, and iron discipline have earned her the loyalty of generations of soldiers. Those who march beneath her banner are ever vigilant, always ready to strike before their enemies can react.",
+			"specialty": {
+				"name": "Always in a hurry",
+				"tooltip": "Always in a hurry: all her creatures are faster",
+				"description": "All creatures in Lady Hortenilla's army have +1 Speed, and +1 more at every 8th hero level."
+			}
+		}
+	}
+}

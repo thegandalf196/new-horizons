@@ -4,6 +4,7 @@
 #include "NativePreparedBonuses.h"
 #include "IDamageCalculatorScript.h"
 #include "../battle/CBattleInfoCallback.h"
+#include "../battle/IBattleState.h"
 #include "../battle/Unit.h"
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusParameters.h"
@@ -176,6 +177,27 @@ void captureOrdinaryFactors(const CBattleInfoCallback & battle, const DamageAtta
 	}
 }
 
+/// The hero of the attacker has cast a spell in this round with its own action.
+int castRoundDamage(const CBattleInfoCallback & battle, const battle::Unit & attacker)
+{
+	const auto side = attacker.unitSide();
+	if((side != BattleSide::ATTACKER && side != BattleSide::DEFENDER) || !battle.getBattle())
+		return 0;
+	return battle.getBattle()->getWisdomCombatState(side).castInRound(battle.battleGetRound())
+		? attacker.valOfBonuses(BonusType::CAST_ROUND_DAMAGE) : 0;
+}
+
+/// What the attacker's owner opened on the defender with a spell.
+int spellWound(const battle::Unit & defender, PlayerColor attackersOwner)
+{
+	int result = 0;
+	const auto wounds = defender.getBonusesOfType(BonusType::SPELL_WOUND);
+	for(const auto & wound : *wounds)
+		if(wound->spellCasterOwner == attackersOwner)
+			result = std::max(result, wound->val);
+	return result;
+}
+
 void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAttackInfo & info, Facts & facts)
 {
 	const auto & attacker = *info.attacker;
@@ -197,6 +219,18 @@ void captureAdditionalFactors(const CBattleInfoCallback & battle, const DamageAt
 		}
 		facts.hatedTraits = matched.totalValue();
 	}
+	if(facts.attacker.has(BonusType::HATES_FACTION))
+		facts.hatedFaction = attacker.valOfBonuses(BonusType::HATES_FACTION, BonusSubtypeID(defender.getFactionID()));
+	if(facts.attacker.has(BonusType::HATES_LEVEL))
+		facts.hatedLevel = attacker.valOfBonuses(BonusType::HATES_LEVEL, BonusSubtypeID(BonusCustomSubtype::creatureLevel(defender.creatureLevel())));
+	if(facts.attacker.has(BonusType::HATES_DEPLETED) && int64_t{defender.getCount()} * 2 < defender.unitBaseAmount())
+		facts.hatedDepleted = attacker.valOfBonuses(BonusType::HATES_DEPLETED);
+	if(facts.attacker.has(BonusType::CAST_ROUND_DAMAGE))
+		facts.heroSpells += castRoundDamage(battle, attacker);
+	if(facts.defender.has(BonusType::SPELL_WOUND))
+		facts.heroSpells += spellWound(defender, battle.battleGetOwner(&attacker));
+	if(attacker.isTurret() && facts.defender.has(BonusType::FORTIFICATION_DAMAGE_RECEIVED))
+		facts.fortification = defender.valOfBonuses(BonusType::FORTIFICATION_DAMAGE_RECEIVED);
 	if(facts.attacker.has(BonusType::REVENGE))
 	{
 		facts.attacker.maxHealth = attacker.getMaxHealth();

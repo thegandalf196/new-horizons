@@ -7,53 +7,22 @@
  */
 #include "StdInc.h"
 #include "NewHorizonsOptionsTab.h"
-#include "NewHorizonsOptionsRows.h"
+#include "NewHorizonsOptionsLayout.h"
+#include "NewHorizonsOptionsRules.h"
+#include "TournamentOptions.h"
 #include "CSelectionBase.h"
 #include "../CServerHandler.h"
-#include "../CPlayerInterface.h"
 #include "../GameInstance.h"
-#include "../render/Colors.h"
-#include "../widgets/Buttons.h"
 #include "../widgets/Images.h"
 #include "../../lib/CConfigHandler.h"
-#include "../../lib/GameLibrary.h"
 #include "../../lib/StartInfo.h"
-#include "../../lib/json/JsonNode.h"
-#include "../../lib/callback/CCallback.h"
-#include "../../lib/mapObjects/NewHorizonsNeutralArmies.h"
-#include "../../lib/mapObjects/NewHorizonsRecruitmentGrowth.h"
-#include "../../lib/mapping/CMapHeader.h"
-#include "../../lib/mapping/CMapInfo.h"
-#include "../../lib/mapping/MapFormatSettings.h"
-#include "../../lib/texts/CGeneralTextHandler.h"
-#include "../../lib/texts/MetaString.h"
 
-#include <algorithm>
 #include <chrono>
+#include <sstream>
 #include <thread>
 
 namespace
 {
-std::string nhOptionsText(const std::string & textId)
-{
-	return LIBRARY->generaltexth->translate(textId);
-}
-
-std::optional<newHorizonsLobbyDefaults::Values> storedLobbyDefaults()
-{
-	// A hand-edited settings file may hold anything here; read() validates the node itself.
-	const JsonNode & section = settings["newHorizons"];
-	if(!section.isStruct())
-		return std::nullopt;
-	return newHorizonsLobbyDefaults::read(section["lobbyDefaults"]);
-}
-
-void storeLobbyDefaults(const JsonNode & node)
-{
-	Settings stored = settings.write["newHorizons"]["lobbyDefaults"];
-	stored->Struct() = node.Struct();
-}
-
 /// Send one headless start request to the host and wait until the lobby admits it.
 void submitCommandLineRequest(const std::string & name, const std::function<void(ExtraOptionsInfo &)> & change,
 	const std::function<bool(const ExtraOptionsInfo &)> & admitted)
@@ -68,9 +37,34 @@ void submitCommandLineRequest(const std::string & name, const std::function<void
 }
 }
 
-std::vector<LeadershipMode> NewHorizonsOptionsTab::selectableModes()
+namespace
 {
-	return {LeadershipMode::NO, LeadershipMode::SOFT, LeadershipMode::HARD};
+std::optional<tournament::Request> tournamentFromCommandLine()
+{
+	const auto & format = settings["session"]["tournament"];
+	if(!format.isString() || format.String().empty())
+		return std::nullopt;
+	auto request = tournament::Request::withDefaults(std::stoi(format.String()));
+	const auto & days = settings["session"]["tournamentDays"];
+	if(days.isString() && !days.String().empty())
+	{
+		request.days.clear();
+		std::istringstream list(days.String());
+		for(std::string day; std::getline(list, day, ',');)
+			request.days.push_back(std::stoi(day));
+		if(request.fights() != std::stoi(format.String()))
+			throw std::runtime_error("--tournament-days must name one day for each fight of --tournament");
+	}
+	const auto & heroReturns = settings["session"]["tournamentReturn"];
+	if(heroReturns.isString() && !heroReturns.String().empty())
+	{
+		if(heroReturns.String() != "on" && heroReturns.String() != "off")
+			throw std::runtime_error("Unknown --tournament-return " + heroReturns.String() + "; use on or off");
+		request.heroReturns = heroReturns.String() == "on";
+	}
+	request.validate();
+	return request;
+}
 }
 
 void NewHorizonsOptionsTab::applyCommandLineRequest()
@@ -118,283 +112,54 @@ void NewHorizonsOptionsTab::applyCommandLineRequest()
 			[enabled](const ExtraOptionsInfo & info) { return info.caravans == enabled; });
 		logGlobal->info("Requested Caravans from the command line: %s", caravans.String());
 	}
+	const auto & fogOfWar = settings["session"]["fogOfWar"];
+	if(fogOfWar.isString() && !fogOfWar.String().empty())
+	{
+		if(fogOfWar.String() != "on" && fogOfWar.String() != "off")
+			throw std::runtime_error("Unknown --fog-of-war " + fogOfWar.String() + "; use on or off");
+		const std::optional<bool> enabled = fogOfWar.String() == "on";
+		submitCommandLineRequest("Fog of War", [enabled](ExtraOptionsInfo & info) { info.fogOfWar = enabled; },
+			[enabled](const ExtraOptionsInfo & info) { return info.fogOfWar == enabled; });
+		logGlobal->info("Requested Fog of War from the command line: %s", fogOfWar.String());
+	}
+	if(const auto request = tournamentFromCommandLine())
+	{
+		submitCommandLineRequest("Tournament", [&request](ExtraOptionsInfo & info) { info.tournament = request; },
+			[&request](const ExtraOptionsInfo & info) { return info.tournament == request; });
+		logGlobal->info("Requested a tournament from the command line: best of %d", request->fights());
+	}
 }
 
 NewHorizonsOptionsTab::NewHorizonsOptionsTab()
 	: OptionsTabBase(JsonPath::builtin("config/widgets/newHorizonsOptionsTab.json"))
+	, nextRowY(newHorizonsOptionsLayout::FIRST_ROW_Y)
 {
+	using namespace newHorizonsOptionsRules;
 	if(auto textureCampaignOverdraw = widget<CFilledTexture>("textureCampaignOverdraw"))
 		textureCampaignOverdraw->disable();
-	buildRows();
+	addRow<NewHorizonsSliderRow>(leadership());
+	addRow<NewHorizonsSliderRow>(neutralArmies());
+	addRow<NewHorizonsSliderRow>(recruitmentGrowth());
+	addRow<NewHorizonsToggleRow>(townDevelopment());
+	addRow<NewHorizonsToggleRow>(march());
+	addRow<NewHorizonsToggleRow>(newHorizonsOptionsRules::caravans());
+	addRow<NewHorizonsToggleRow>(fogOfWar());
+	addRow<TournamentOptionsRow>();
 }
 
-void NewHorizonsOptionsTab::buildRows()
-{
-	// One line per match rule, top to bottom. Add new rows at the end.
-	addLeadershipRow();
-	addNeutralArmyRow();
-	addRecruitmentGrowthRow();
-	addGovernorsRow();
-	addMarchRow();
-	addCaravansRow();
-	// Not a match rule: the player's own default for the rows above. Keep it last.
-	addDefaultsRow();
-	addRestoreButton();
-}
-
-template<typename Row, typename Definition>
-void NewHorizonsOptionsTab::addRow(Definition definition)
+template<typename Row, typename... Definition>
+void NewHorizonsOptionsTab::addRow(Definition... definition)
 {
 	OBJECT_CONSTRUCTION;
-	auto row = std::make_shared<Row>(Point(NewHorizonsOptionsRow::LEFT, nextRowY), std::move(definition));
+	auto row = std::make_shared<Row>(Point(NewHorizonsOptionsRow::LEFT, nextRowY), std::move(definition)...);
 	nextRowY += row->height();
 	rows.push_back(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addLeadershipRow()
-{
-	NewHorizonsSliderRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.leadershipMode.title";
-	row.positions = static_cast<int>(selectableModes().size());
-	row.helpHeight = 40;
-	row.position = [](const StartInfo & start)
-	{
-		const auto modes = selectableModes();
-		const auto found = std::find(modes.begin(), modes.end(), start.extraOptionsInfo.requestedLeadershipMode());
-		return static_cast<int>(found == modes.end() ? modes.size() - 1 : found - modes.begin());
-	};
-	row.apply = [](ExtraOptionsInfo & info, int position)
-	{
-		const auto modes = selectableModes();
-		if(position >= 0 && position < static_cast<int>(modes.size()))
-			info.leadershipMode = modes.at(position);
-	};
-	row.valueText = [](const StartInfo & start, int)
-	{
-		return nhOptionsText(leadershipModes::nameTextId(start.extraOptionsInfo.requestedLeadershipMode()));
-	};
-	row.helpText = [](const StartInfo & start, int, bool editable)
-	{
-		auto text = nhOptionsText(leadershipModes::descriptionTextId(start.extraOptionsInfo.requestedLeadershipMode()));
-		if(!editable)
-			text += " " + nhOptionsText("vcmi.optionsTab.leadershipMode.fixed");
-		return text;
-	};
-	addRow<NewHorizonsSliderRow>(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addNeutralArmyRow()
-{
-	const auto installedPercent = []()
-	{
-		return newHorizonsNeutralArmies::percentage(*LIBRARY->engineSettings());
-	};
-	NewHorizonsSliderRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.neutralArmySize.title";
-	row.positions = 100;
-	row.helpHeight = 52;
-	row.position = [installedPercent](const StartInfo & start)
-	{
-		return start.extraOptionsInfo.neutralArmySizePercent.value_or(installedPercent()) - 1;
-	};
-	row.apply = [](ExtraOptionsInfo & info, int position)
-	{
-		if(position < 0 || position >= 100)
-			return;
-		info.neutralArmySizePercent = position + 1;
-		info.validateNeutralArmySize();
-	};
-	row.valueText = [](const StartInfo & start, int position)
-	{
-		if(!start.extraOptionsInfo.neutralArmySizePercent)
-			return nhOptionsText(start.mode == EStartMode::LOAD_GAME
-				? "vcmi.optionsTab.neutralArmySize.saved" : "vcmi.optionsTab.neutralArmySize.default");
-		const int percent = position + 1;
-		const auto fraction = percent % 100;
-		return std::to_string(percent) + "% (" + std::to_string(percent / 100)
-			+ "." + (fraction < 10 ? "0" : "") + std::to_string(fraction) + "x)";
-	};
-	row.helpText = [installedPercent](const StartInfo &, int, bool)
-	{
-		MetaString help;
-		help.appendTextID("vcmi.optionsTab.neutralArmySize.help");
-		help.replaceNumber(installedPercent());
-		return help.toString(&GAME->translator());
-	};
-	addRow<NewHorizonsSliderRow>(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addRecruitmentGrowthRow()
-{
-	// A map format can author its own growth rule. An untouched control follows
-	// it and says so; without one, the shown default is the rule that applies.
-	const auto mapRule = []() -> std::optional<int>
-	{
-		const auto * selected = SEL ? SEL->getMapInfo() : nullptr;
-		if(!selected || !selected->mapHeader || !LIBRARY->mapFormat->isSupported(selected->mapHeader->version))
-			return std::nullopt;
-		const auto & authored = LIBRARY->mapFormat->getMapping(selected->mapHeader->version)
-			.getFormatSettings()["creatures"][newHorizonsRecruitmentGrowth::SETTING_KEY];
-		if(authored.getType() != JsonNode::JsonType::DATA_INTEGER)
-			return std::nullopt;
-		return static_cast<int>(authored.Integer());
-	};
-	const auto percent = [mapRule](const StartInfo & start)
-	{
-		// A running game can have any captured map value, including one from an older save.
-		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
-			return newHorizonsRecruitmentGrowth::percentage(GAME->interface()->cb->getSettings());
-		if(start.extraOptionsInfo.recruitmentGrowthPercent)
-			return static_cast<int>(*start.extraOptionsInfo.recruitmentGrowthPercent);
-		return mapRule().value_or(newHorizonsRecruitmentGrowth::percentage(*LIBRARY->engineSettings()));
-	};
-	NewHorizonsSliderRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.recruitmentGrowth.title";
-	row.positions = static_cast<int>(ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES.size());
-	row.helpHeight = 28;
-	row.position = [percent](const StartInfo & start)
-	{
-		const auto & choices = ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES;
-		const auto selected = percent(start);
-		const auto found = std::find(choices.begin(), choices.end(), selected);
-		return found == choices.end() ? 0 : static_cast<int>(found - choices.begin());
-	};
-	row.apply = [](ExtraOptionsInfo & info, int position)
-	{
-		const auto & choices = ExtraOptionsInfo::RECRUITMENT_GROWTH_CHOICES;
-		if(position < 0 || position >= static_cast<int>(choices.size()))
-			return;
-		info.recruitmentGrowthPercent = choices.at(position);
-		info.validateRecruitmentGrowth();
-	};
-	row.valueText = [percent, mapRule](const StartInfo & start, int)
-	{
-		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo)
-			return std::to_string(percent(start)) + "%";
-		if(start.mode == EStartMode::LOAD_GAME)
-			return nhOptionsText("vcmi.optionsTab.recruitmentGrowth.saved");
-		if(start.extraOptionsInfo.recruitmentGrowthPercent)
-			return std::to_string(percent(start)) + "%";
-		auto label = MetaString::createFromTextID(mapRule()
-			? "vcmi.optionsTab.recruitmentGrowth.map" : "vcmi.optionsTab.recruitmentGrowth.default");
-		label.replaceNumber(percent(start));
-		return label.toString(&GAME->translator());
-	};
-	row.helpText = [](const StartInfo &, int, bool)
-	{
-		return nhOptionsText("vcmi.optionsTab.recruitmentGrowth.help");
-	};
-	addRow<NewHorizonsSliderRow>(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addGovernorsRow()
-{
-	NewHorizonsToggleRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.governors.title";
-	row.helpTextId = "vcmi.optionsTab.governors.help";
-	row.helpHeight = 28;
-	row.enabled = [](const StartInfo & start)
-	{
-		// In a running game the captured rule is exact: saves older than the
-		// request (and maps that disabled Governors) carry no request.
-		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
-			return GAME->interface()->cb->areGovernorsEnabled();
-		return start.extraOptionsInfo.governors.value_or(true);
-	};
-	row.apply = [](ExtraOptionsInfo & info, bool enabled)
-	{
-		info.governors = enabled;
-	};
-	addRow<NewHorizonsToggleRow>(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addMarchRow()
-{
-	NewHorizonsToggleRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.daysMarch.title";
-	row.helpTextId = "vcmi.optionsTab.daysMarch.help";
-	row.helpHeight = 28;
-	row.enabled = [](const StartInfo & start) { return start.extraOptionsInfo.requestedDaysMarch(); };
-	row.apply = [](ExtraOptionsInfo & info, bool on) { info.daysMarch = on; };
-	addRow<NewHorizonsToggleRow>(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addCaravansRow()
-{
-	NewHorizonsToggleRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.caravans.title";
-	row.helpTextId = "vcmi.optionsTab.caravans.help";
-	row.helpHeight = 28;
-	row.enabled = [](const StartInfo & start)
-	{
-		// A running game shows the captured rule: installed rules may also disable caravans.
-		if(SEL && SEL->screenType == ESelectionScreen::scenarioInfo && GAME->interface() && GAME->interface()->cb)
-			return GAME->interface()->cb->areCaravansEnabled();
-		return start.extraOptionsInfo.requestedCaravans();
-	};
-	row.apply = [](ExtraOptionsInfo & info, bool on) { info.caravans = on; };
-	addRow<NewHorizonsToggleRow>(std::move(row));
-}
-
-void NewHorizonsOptionsTab::addDefaultsRow()
-{
-	defaultsRowY = nextRowY;
-	NewHorizonsToggleRow::Definition row;
-	row.titleTextId = "vcmi.optionsTab.newHorizonsDefaults.title";
-	row.helpTextId = "vcmi.optionsTab.newHorizonsDefaults.help";
-	row.helpHeight = 14;
-	row.enabled = [](const StartInfo &) { return storedLobbyDefaults().has_value(); };
-	row.toggled = [](bool on)
-	{
-		const auto * start = SEL ? SEL->getStartInfo() : nullptr;
-		if(!start || !NewHorizonsOptionsRow::canChangeStartOptions())
-			return;
-		storeLobbyDefaults(on ? newHorizonsLobbyDefaults::write(newHorizonsLobbyDefaults::capture(start->extraOptionsInfo))
-			: newHorizonsLobbyDefaults::cleared());
-	};
-	addRow<NewHorizonsToggleRow>(std::move(row));
-	defaultsRow = rows.back();
-	// Saved games, guests and the in-game scenario information never show it.
-	defaultsRow->disable();
-}
-
-void NewHorizonsOptionsTab::addRestoreButton()
-{
-	OBJECT_CONSTRUCTION;
-	// Right end of the "Use as default" line: the tab has no free line below it.
-	constexpr int BUTTON_WIDTH = 108; // config/widgets/buttons/nhOptionsRestore.json
-	const Point origin(NewHorizonsOptionsRow::LEFT + NewHorizonsOptionsRow::WIDTH - BUTTON_WIDTH, defaultsRowY - 3);
-	restoreButton = std::make_shared<CButton>(origin, AnimationPath::builtin("nhOptionsRestore"),
-		CButton::tooltipLocalized("vcmi.optionsTab.newHorizonsRestore"),
-		[]() { NewHorizonsOptionsRow::submit(newHorizonsLobbyDefaults::restoreBuiltIn); });
-	restoreButton->setTextOverlay(nhOptionsText("vcmi.optionsTab.newHorizonsRestore.hover"), FONT_SMALL, Colors::YELLOW);
-	// Like "Use as default": hidden where the options cannot be changed.
-	restoreButton->disable();
-}
-
-void NewHorizonsOptionsTab::synchronizeLobbyDefaults(const StartInfo & start)
-{
-	const auto step = lobbyDefaults.update(start.extraOptionsInfo, storedLobbyDefaults());
-	if(step.store)
-		storeLobbyDefaults(newHorizonsLobbyDefaults::write(*step.store));
-	if(step.request)
-		GAME->server().setExtraOptionsInfo(*step.request);
 }
 
 void NewHorizonsOptionsTab::recreate(bool campaign)
 {
 	OptionsTabBase::recreate(campaign);
-	const auto * start = SEL ? SEL->getStartInfo() : nullptr;
-	if(!start)
-		return;
-	const bool editable = NewHorizonsOptionsRow::canChangeStartOptions();
-	// Only the host of a fresh new game: loads, campaigns and guests keep their options.
-	if(editable)
-		synchronizeLobbyDefaults(*start);
-	for(const auto & row : rows)
-		row->refresh(*start, editable);
-	defaultsRow->setEnabled(editable);
-	restoreButton->setEnabled(editable);
-	// Nothing to restore: the button stays visible but cannot be pressed.
-	restoreButton->block(newHorizonsLobbyDefaults::isBuiltIn(start->extraOptionsInfo));
+	if(const auto * start = SEL ? SEL->getStartInfo() : nullptr)
+		for(const auto & row : rows)
+			row->refresh(*start, false);
 }

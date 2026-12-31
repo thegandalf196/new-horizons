@@ -1,8 +1,12 @@
 /* Part of New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "KingdomReport.h"
+#include "GuardForecast.h"
 #include "RewardRows.h"
+#include "Strategy.h"
 #include "../../lib/callback/CCallback.h"
+#include "../../lib/entities/artifact/CArtifact.h"
+#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/entities/building/CBuilding.h"
 #include "../../lib/entities/faction/CTown.h"
 #include "../../lib/entities/hero/HardLeadershipAdmission.h"
@@ -12,6 +16,7 @@
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/mapObjects/MiscObjects.h"
 #include "../../lib/mapObjects/army/CStackInstance.h"
+#include "../../lib/pathfinder/CGPathNode.h"
 #include "../../lib/LeadershipMode.h"
 #include "../../lib/ResourceSet.h"
 #include <sstream>
@@ -86,6 +91,20 @@ void reportUnpriced(CCallback & cb)
 	logAi->debug("HorizonsAI kingdom end unpriced player %s day %d%s", cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), out.str());
 }
 
+/// The kinds of artifacts that a hero has, those that are worn first.
+void reportItems(const CGHeroInstance & hero, const char * moment)
+{
+	std::ostringstream items;
+	for(const auto & [slot, info] : hero.artifactsWorn)
+		if(!info.locked && info.getArt() && !info.getArt()->getType()->isBig())
+			items << ' ' << info.getArt()->getTypeId().getNum();
+	items << " backpack";
+	for(const auto & info : hero.artifactsInBackpack)
+		if(info.getArt())
+			items << ' ' << info.getArt()->getTypeId().getNum();
+	logAi->trace("HorizonsAI kingdom %s items of hero %d worn%s", moment, hero.id.getNum(), items.str());
+}
+
 void reportHero(const CGHeroInstance & hero, const char * moment)
 {
 	const auto * home = newHorizonsEstates::stewardedTown(hero);
@@ -102,6 +121,8 @@ void reportHero(const CGHeroInstance & hero, const char * moment)
 		hero.movementPointsLimit(), static_cast<int>(hero.getManaAvailable()), hero.manaLimit(), static_cast<unsigned long long>(hero.getArmyStrength()),
 		hero.getHeroStrength(), hero.isGarrisoned() ? 1 : 0, home ? home->id.getNum() : -1,
 		static_cast<long long>(newHorizonsHeroes::leadershipHeroReadout(hero).effectiveLeadership), skills, ranks, armyText(hero, &hero));
+	if(!hero.artifactsWorn.empty() || !hero.artifactsInBackpack.empty())
+		reportItems(hero, moment);
 }
 }
 
@@ -117,15 +138,20 @@ void reportKingdom(CCallback & cb, const char * moment)
 	for(const auto * object : cb.getMyObjects())
 		mines += object->ID == Obj::MINE ? 1 : 0;
 	int income = 0;
+	uint64_t walls = 0; // Without a resident hero, whose army is listed with the heroes.
 	for(const auto * town : towns)
+	{
 		income += town->dailyIncome()[EGameResID::GOLD];
+		walls += town->getArmyStrength();
+	}
 	size_t waiting = 0;
 	for(const auto * hero : heroes)
 		waiting += hero->getChoices().count();
 	const char * mode = heroes.empty() ? "unknown" : leadershipModes::key(newHorizonsHeroes::matchLeadershipMode(heroes.front()));
-	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%% choices waiting %d",
+	logAi->debug("HorizonsAI kingdom %s player %s day %d leadership %s resources %s town income %d towns %d heroes %d mines %d explored %d%% choices waiting %d garrisons %llu",
 		moment, cb.getPlayerID()->toString(), cb.getCalendar().getCurrentDay(), mode, cb.getResourceAmount().toString(), income,
-		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb), static_cast<int>(waiting));
+		static_cast<int>(towns.size()), static_cast<int>(heroes.size()), mines, exploredPercent(cb), static_cast<int>(waiting),
+		static_cast<unsigned long long>(walls));
 	// A line for each town and hero twice a turn is for those who study the play.
 	if(!logAi->isTraceEnabled())
 		return;
@@ -133,5 +159,67 @@ void reportKingdom(CCallback & cb, const char * moment)
 		reportTown(cb, *town, moment);
 	for(const auto * hero : heroes)
 		reportHero(*hero, moment);
+}
+
+namespace
+{
+/// The nearest own town and the best other army the hero can get to, whether each is safe with it, and the open ground furthest from the enemy.
+std::string exitsText(CCallback & cb, const Strategy & strategy, const CGHeroInstance & hero, double narrow, bool endangered)
+{
+	const auto & paths = strategy.routes(cb, hero);
+	const auto & threats = strategy.threats();
+	const double power = fieldPower(hero);
+	std::ostringstream text;
+	for(const auto * town : cb.getTownsInfo())
+	{
+		const auto * node = paths.getPathInfo(town->visitablePos());
+		if(node->reachable() && node->cost <= 3 && (!town->getVisitingHero() || town->getVisitingHero() == &hero))
+			text << " town:" << town->id.getNum() << ":" << node->cost << ":" << (threats.endangers(cb, town->visitablePos(), power, narrow) ? "falls" : "holds");
+	}
+	for(const auto * other : cb.getHeroesInfo())
+	{
+		const auto * node = paths.getPathInfo(other->visitablePos());
+		if(other == &hero || other->isGarrisoned() || !node->reachable() || node->cost > 3)
+			continue;
+		const double together = (fieldStrength(*other) + fieldStrength(hero)) * std::max(1.0, other->getHeroStrength());
+		text << " army:" << other->id.getNum() << ":" << node->cost << ":" << static_cast<int64_t>(fieldPower(*other)) << ":"
+			<< (threats.endangers(cb, other->visitablePos(), together, narrow) ? "falls" : "holds");
+	}
+	if(!endangered)
+		return text.str();
+	double furthest = 0;
+	const auto size = cb.getMapSize();
+	int3 tile(0, 0, hero.visitablePos().z);
+	for(tile.y = 0; tile.y < size.y; ++tile.y)
+		for(tile.x = 0; tile.x < size.x; ++tile.x)
+			if(const auto * node = paths.getPathInfo(tile); node->reachable() && !node->turns && node->accessible == EPathAccessibility::ACCESSIBLE)
+				furthest = std::max(furthest, threats.respite(tile, power));
+	text << " ground:" << furthest;
+	return text.str();
+}
+}
+
+void reportExits(CCallback & cb, const Strategy & strategy, const char * moment)
+{
+	if(!logAi->isTraceEnabled())
+		return;
+	std::ostringstream enemies;
+	const auto outlook = Threats::enemyOutlook(cb); // Four numbers for each enemy: the hero and its place.
+	for(size_t i = 0; i + 3 < outlook.size(); i += 4)
+		enemies << " " << outlook[i] << ":" << outlook[i + 1] << ":" << outlook[i + 2] << ":" << outlook[i + 3];
+	logAi->trace("HorizonsAI exits %s player %s sees%s", moment, cb.getPlayerID()->toString(), enemies.str());
+	const auto & threats = strategy.threats();
+	const double narrow = adventureSettings().safety.reachMargin;
+	const bool atStart = std::string_view(moment) == "start";
+	for(const auto * hero : cb.getHeroesInfo())
+	{
+		if(hero->isGarrisoned())
+			continue;
+		const double power = fieldPower(*hero);
+		const auto * menace = threats.endangers(cb, hero->visitablePos(), power, narrow);
+		logAi->trace("HorizonsAI exits %s hero %d power %.0f enemy %d of power %.0f respite %.2f%s", moment, hero->id.getNum(), power,
+			menace ? menace->hero.getNum() : -1, menace ? menace->strength : 0.0, threats.respite(hero->visitablePos(), power),
+			atStart ? exitsText(cb, strategy, *hero, narrow, menace != nullptr) : std::string());
+	}
 }
 }

@@ -16,9 +16,9 @@ namespace battleForecastCache
 {
 battle::engagement::Forecast melee(const CPlayerBattleCallback & battle, const BattleAttackInfo & hit, BattleHex aim);
 battle::engagement::Forecast volley(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
-	const battle::Unit & target);
+	const battle::Unit & target, int enchantedPercent = 0);
 battle::engagement::Forecast skirmish(const CPlayerBattleCallback & battle, const battle::Unit & shooter,
-	const battle::Unit & target, const battle::engagement::Leg & leg);
+	const battle::Unit & target, const battle::engagement::Leg & leg, int enchantedPercent = 0);
 /// The forecasts computed rather than given again, since the start.
 int64_t computed();
 }

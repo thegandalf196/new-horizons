@@ -3,15 +3,15 @@
 #include "NewHorizonsMetamagicOverflow.h"
 #include "NewHorizonsMetamagicCore.h"
 #include "SpellDamageContext.h"
-#include "../CStack.h"
 #include "../networkPacks/PacksForClientBattle.h"
-#include <vstd/RNG.h>
 #include "NewHorizonsSorcerySpells.h"
 #include "NewHorizonsSpellAvailability.h"
 #include "NewHorizonsMagic.h"
 #include "NewHorizonsImplosion.h"
 #include "CSpell.h"
 #include "MagicHitForCast.h"
+#include "SecondarySpellHits.h"
+#include "MirrorScales.h"
 #include "ISpellMechanics.h"
 #include "BattleSpellMechanics.h"
 #include "effects/native/Damage.h"
@@ -29,7 +29,6 @@
 #include "../bonuses/BonusList.h"
 #include "../bonuses/BonusSelector.h"
 #include "../bonuses/Propagators.h"
-#include "../battle/resistance/DamageClassification.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -76,16 +75,6 @@ const CSpell * ordinarySpell(const spells::Mechanics & mechanics)
 		|| !singleTargetSpell(mechanics) || singleRecipientEffectPayload(mechanics) != true
 		|| mechanics.getEffectiveChainLength(1) > 1) return nullptr;
 	return spell;
-}
-const battle::Unit * primaryTarget(const spells::Mechanics & mechanics, const spells::Target & aim)
-{
-	const auto * callback = mechanics.battle();
-	if(!callback || aim.size() != 1) return nullptr;
-	if(aim.front().unitValue)
-		return callback->battleGetUnitByID(aim.front().unitValue->unitId());
-	// Ordinary GUI creature targeting sends a hex; explicit selectors and AI
-	// may send a unit. Resolve both through the same current native battlefield.
-	return aim.front().hexValue.isValid() ? callback->battleGetUnitByPos(aim.front().hexValue, true) : nullptr;
 }
 
 /// One spill share per cast: the retired Metamagic core's rank value or Astral's Spell
@@ -148,13 +137,15 @@ std::optional<int64_t> defendedDamage(const CBattleInfoCallback & callback, cons
 		// does not call the original spell's special Force Lance admission bypass.
 		if(!native->isOverflowRecipientReceptive(&target)) return 0;
 	}
-	// The spill is the same cast: its origin and the points of the cast with it.
-	auto hit = resistance::magicHitFor(callback, *spell, mechanics, target);
+	// The spill is the same cast: its origin and the points of the cast with it. What the spell itself ignores
+	// counts for its own hits only, so the spill meets the Magic Resistance.
+	auto hit = resistance::magicHitForSpill(callback, *spell, mechanics, target);
 	const auto damage = spell->adjustRawDamage(nullptr, &target, raw, 0,
 		callback.battleGetHoldTheLineMagicalReductionBasisPoints(&target), 100,
 		mechanics.usesNewHorizonsMultiplicativeMDR(), mechanics.usesNewHorizonsMagicV3(), false,
 		callback.battleGetPerkMagicalReductionBasisPoints(&target), {}, hit ? &*hit : nullptr);
-	return hit ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, &target, damage);
+	return callback.battleHeroSpellDamageAfterStance(&target,
+		hit ? damage : newHorizonsCommand::mitigateIncomingDamage(callback, &target, damage));
 }
 bool readyRebirth(const battle::Unit * unit)
 {
@@ -170,6 +161,8 @@ std::optional<OverflowPreview> plan(const CBattleInfoCallback & callback, const 
 	if(raw <= 0) return {};
 	const auto owner = mechanics.getCasterColor();
 	auto pool = candidates(callback, owner);
+	if(state.destroyedBySecondHit)
+		std::erase_if(pool, [&](const OverflowCandidate & candidate) { return candidate.id == *state.destroyedBySecondHit; });
 	if(excluded) std::erase_if(pool, [&](const OverflowCandidate & candidate) { return candidate.id == *excluded; });
 	const auto selected = nearestOverflowEnemy(*state.primary, state.footprint, pool);
 	if(!selected) return {};
@@ -212,6 +205,22 @@ std::optional<uint32_t> nearestOverflowEnemy(uint32_t primary, const BattleHexAr
 	}
 	return best ? std::optional(best->second) : std::nullopt;
 }
+const battle::Unit * aimedUnit(const spells::Mechanics & mechanics, const spells::Target & aim)
+{
+	const auto * callback = mechanics.battle();
+	if(!callback || aim.size() != 1) return nullptr;
+	if(aim.front().unitValue)
+		return callback->battleGetUnitByID(aim.front().unitValue->unitId());
+	// Ordinary GUI creature targeting sends a hex; explicit selectors and AI
+	// may send a unit. Resolve both through the same current native battlefield.
+	return aim.front().hexValue.isValid() ? callback->battleGetUnitByPos(aim.front().hexValue, true) : nullptr;
+}
+const battle::Unit * nearestOtherEnemy(const spells::Mechanics & mechanics, const battle::Unit & primary)
+{
+	const auto * callback = mechanics.battle();
+	const auto id = nearestOverflowEnemy(primary.unitId(), primary.getHexes(), candidates(*callback, mechanics.getCasterColor()));
+	return id ? callback->battleGetUnitByID(*id) : nullptr;
+}
 void OverflowState::observe(const OverflowPrimaryDamage & damage)
 {
 	if(consumed || !primary || percent <= 0) return;
@@ -236,7 +245,7 @@ OverflowSupport overflowSupport(const spells::Mechanics & mechanics, const spell
 	const auto shape = singleRecipientEffectPayload(mechanics);
 	if(!shape) return OverflowSupport::Unsupported;
 	if(!ordinarySpell(mechanics)) return OverflowSupport::Inapplicable;
-	const auto * primary = primaryTarget(mechanics, target);
+	const auto * primary = aimedUnit(mechanics, target);
 	if(!primary) return OverflowSupport::Inapplicable;
 	unsigned damageCount = 0;
 	bool supported = true;
@@ -264,7 +273,7 @@ OverflowSupport overflowSupport(const spells::Mechanics & mechanics, const spell
 	if(!postKillProjection && newHorizonsImplosion::rulesFor(callback->getBattle()->getMagicRules(), spell->getId()))
 		return OverflowSupport::Unsupported;
 	if(callback->battleGetOwner(primary) == mechanics.getCasterColor()) return OverflowSupport::Inapplicable;
-	if(!forceLance(mechanics) && mechanics.isNegativeSpell() && primary->valOfBonuses(BonusType::MAGIC_MIRROR) > 0)
+	if(!forceLance(mechanics) && mechanics.isNegativeSpell() && newHorizonsMirrorScales::mayTurn(*callback, *primary))
 		return OverflowSupport::Unsupported;
 	if(unrepresentedDeathContext(*primary) || readyRebirth(primary) || uncertainResistanceReroll(*callback, *primary)
 		|| (!postKillProjection && primary->hasBonusOfType(BonusType::SPELL_RESISTANCE_AURA))) return OverflowSupport::Unsupported;
@@ -292,7 +301,7 @@ OverflowState prepareOverflow(const spells::Mechanics & mechanics, const spells:
 {
 	OverflowState state;
 	if(!acceptedOriginal || percent(mechanics) <= 0 || !ordinarySpell(mechanics)) return state;
-	const auto * primary = primaryTarget(mechanics, aim);
+	const auto * primary = aimedUnit(mechanics, aim);
 	if(!primary || !primary->alive() || mechanics.battle()->battleGetOwner(primary) == mechanics.getCasterColor()) return state;
 	state.primary = primary->unitId(); state.footprint = primary->getHexes(); state.percent = percent(mechanics);
 	state.cascade = nativeRules::hasMetamagicPerk(mechanics.getHeroCaster(), nativeRules::MetamagicPerk::ArcaneCascade);
@@ -307,7 +316,7 @@ std::optional<OverflowPreview> previewOverflow(const spells::Mechanics & mechani
 	if(overflowSupport(mechanics, aim) != OverflowSupport::Supported) return {};
 	const auto * native = dynamic_cast<const spells::BattleSpellMechanics *>(&mechanics);
 	if(!native || (newHorizonsHeroLuck::hasDruidicLuck(mechanics.getHeroCaster()) && !native->hasResolvedHeroLuck())) return {};
-	const auto * primary = primaryTarget(mechanics, aim);
+	const auto * primary = aimedUnit(mechanics, aim);
 	if(!primary || !primary->alive()) return {};
 	const auto * damage = mechanics.findEffect<spells::effects::native::Damage>();
 	const bool bypass = forceLance(mechanics);
@@ -326,6 +335,9 @@ std::optional<OverflowPreview> previewOverflow(const spells::Mechanics & mechani
 	state.cascade = nativeRules::hasMetamagicPerk(mechanics.getHeroCaster(), nativeRules::MetamagicPerk::ArcaneCascade);
 	state.primaryResistanceBasisPoints = (bypass || empoweredDamage(mechanics)) ? 0 : normalResistanceBasisPoints(mechanics, primary);
 	state.observe({primary->unitId(), before, postShield, amount, !copy->alive()});
+	// The second hit of the same cast lands before the spill.
+	if(const auto second = secondarySpellHits::forecast(mechanics, aim); second && second->destroyed)
+		state.destroyedBySecondHit = second->recipient;
 	auto preview = plan(*mechanics.battle(), mechanics, state, false);
 	if(preview && state.cascade)
 		if(auto second = plan(*mechanics.battle(), mechanics, state, false, preview->recipient))
@@ -361,26 +373,9 @@ std::optional<OverflowPreview> completeOverflow(ServerCallback & server, const C
 	{
 		const auto * target = callback.battleGetUnitByID(share->recipient);
 		if(!target || share->defendedSecondaryDamage <= 0 || native->wouldResistOverflow(target)) continue;
-		BattleStackAttacked hit;
-		hit.stackAttacked = share->recipient;
-		hit.attackerID = -1;
-		hit.damageAmount = share->defendedSecondaryDamage;
-		auto copy = target->acquireState();
-		const auto damageContext = mechanics.spellDamageContext(*target);
-		CStack::prepareAttacked(hit, *server.getRNG(), copy, battle::damageKind(damageContext), false, false, battle::DamageProvenance::SPELL, nullptr, &damageContext);
-		// Existing injury presentation replays this spell's impact, including
-		// custom Force Lance visuals, without publishing another spell cast.
-		hit.flags |= BattleStackAttacked::SECONDARY | BattleStackAttacked::SPELL_HIT_EFFECT;
-		hit.spellID = mechanics.getSpell()->getId();
-		if(damageContext.redemption) damageContext.redemption->record(callback, std::span<const BattleStackAttacked>(&hit, 1));
-		packet.stacks.push_back(std::move(hit));
+		packet.stacks.push_back(secondarySpellHits::prepared(server, callback, mechanics, *target, share->defendedSecondaryDamage));
 	}
-	if(!packet.stacks.empty()) server.apply(packet);
-	static const JsonNode parameters;
-	static const CombatEventPayload payload;
-	const nativeEvents::Context context{server, callback, nullptr, nullptr, parameters, payload};
-	for(const auto & hit : packet.stacks)
-		if(const auto * current = callback.battleGetUnitByID(hit.stackAttacked)) nativeEvents::clearFrozen(context, *current);
+	secondarySpellHits::publish(server, callback, packet);
 	return preview;
 }
 std::pair<int64_t, int64_t> applyOverflowDamage(ServerCallback & server, const CBattleInfoCallback & callback, const OverflowPreview & preview)

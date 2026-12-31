@@ -251,6 +251,11 @@ bool spellAllowedByHeroRoster(const JsonNode & rules, SpellID spell)
 		&& spellAllowedByHeroAccessMarker(rules, definition->getJsonKey());
 }
 
+bool spellIsCurrent(const JsonNode & rules, SpellID spell)
+{
+	return commonHeroSpell(spell) && spellAllowedByHeroRoster(rules, spell);
+}
+
 bool spellAvailableForOrdinaryAcquisition(const JsonNode & rules, SpellID spell)
 {
 	const auto id = spell.getNum();

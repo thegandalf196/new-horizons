@@ -15,9 +15,6 @@ DLL_LINKAGE void validateGenieSageSerialization(const JsonNode & rules, bool sup
 DLL_LINKAGE bool usesGenieSage(const JsonNode & rules);
 DLL_LINKAGE bool hasSageOfTheAges(const CGHeroInstance * hero);
 DLL_LINKAGE bool hasWheelOfFortune(const CGHeroInstance * hero);
-DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> sageGrowth(const CGHeroInstance & hero);
-DLL_LINKAGE std::array<int, GameConstants::PRIMARY_SKILLS> completeSageGrowth(const CGHeroInstance & hero,
-	std::array<int, GameConstants::PRIMARY_SKILLS> gains);
 DLL_LINKAGE void refreshWheelOfFortune(CGHeroInstance & hero);
 DLL_LINKAGE SpellID genieLuckSpell(bool hostile);
 DLL_LINKAGE bool isGenieLuckSpell(SpellID spell);

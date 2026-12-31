@@ -2088,7 +2088,7 @@ TEST_F(NewHorizonsEndlessLegionResultTest, AcceptedMutualArmageddonDrawPublishes
 	if(!attackerSideHero->hasSpellbook())
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 	attackerSideHero->addSpellToSpellbook(SpellID(SpellID::ARMAGEDDON));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5000, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	for(int actions = 0; actions < 16 && battle()->battleActiveUnit()
 		&& battle()->battleActiveUnit()->unitSide() != BattleSide::ATTACKER; ++actions)
@@ -2120,7 +2120,7 @@ TEST_F(NewHorizonsEndlessLegionResultTest, TemporaryReanimateTroopsDisappearBefo
 	const SpellID reanimate(SpellID::decode(std::string(newHorizonsMagic::SHADOW_REANIMATE_SPELL)));
 	ASSERT_TRUE(reanimate.hasValue());
 	attackerSideHero->addSpellToSpellbook(reanimate);
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1000, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 50, ChangeValueMode::ABSOLUTE);
 	setTestSpellPointTotal(attackerSideHero, 1000);
 	for(int actions = 0; actions < 16 && battle()->battleActiveUnit()
 		&& battle()->battleActiveUnit()->unitSide() != BattleSide::ATTACKER; ++actions)

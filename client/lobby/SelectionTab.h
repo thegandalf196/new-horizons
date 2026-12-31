@@ -40,6 +40,9 @@ public:
 	std::string name = "";
 	bool isFolder = false;
 	bool isAutoSaveFolder = false;
+	int newerFormat = 0; ///< of a save made by a newer version, which has no header here; 0 for all others
+
+	bool canBeSelected() const { return !isFolder && !newerFormat; }
 };
 
 /// Class which handles map sorting by different criteria
@@ -119,6 +122,8 @@ public:
 	void selectAbs(int position); //position: absolute position in curItems vector
 	void sliderMove(int slidPos);
 	void updateListItems();
+	/// Selects the entry at this position in curItems, or the next one in that direction which can be selected
+	void selectNear(int position, int step);
 	int getLine() const;
 	int getLine(const Point & position) const;
 	bool selectFileName(std::string fname);
@@ -157,18 +162,20 @@ private:
 	bool isMapCompatibleWithLobbyPlayerCount(const ElementInfo & info) const;
 	bool isSaveCompatible(const CMapInfo & info, ELoadMode loadMode) const;
 	std::optional<bool> isFolderCompatible(const std::string & folderName, const std::vector<ResourcePath> & files);
-	std::string getLastSaveSettingName() const;
-	bool openSaveDirectory(std::string folder);
-	void restoreLastSave();
+	/// Opens the newest save of the game just left to load another, or else the newest one of all.
+	void openNewestSave();
+	bool isSaveOffered(const ResourcePath & file) const;
 
 	bool isMapSupported(const CMapInfo & info);
 	void parseMaps(const std::unordered_set<ResourcePath> & files);
 	void parseCurrentFolder();
+	/// Returns the saves in formats below the minimum
 	std::vector<ResourcePath> parseSaves(const std::unordered_set<ResourcePath> & files);
 	void parseCampaigns(const std::unordered_set<ResourcePath> & files);
 	std::unordered_set<ResourcePath> getFiles(std::string dirURI, EResType resType);
 	/// Absolute path of an entry, resolved on demand - too expensive to compute for every listed file
 	std::string getFullFileURI(const ElementInfo & item) const;
 
-	void handleUnsupportedSavegames(const std::vector<ResourcePath> & files);
+	/// Offers to delete saves in formats below the minimum
+	void offerToDeleteOutdatedSaves(const std::vector<ResourcePath> & files);
 };

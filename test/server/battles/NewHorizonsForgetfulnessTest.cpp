@@ -62,7 +62,7 @@ protected:
 	CStack * casterStack = nullptr;
 	CStack * adjacentEnemy = nullptr;
 	CStack * afflicted = nullptr;
-	int32_t casterSpellPower = 160;
+	int32_t casterSpellPower = 8;
 
 	void SetUp() override
 	{
@@ -97,7 +97,7 @@ protected:
 			hero->addSpellToSpellbook(forgetfulnessSpell());
 		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, caster ? casterSpellPower : 0,
 			ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 1000, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(hero, 1000);
 	}
 
@@ -505,12 +505,12 @@ TEST_F(NewHorizonsForgetfulnessTest, CanonicalDurationHasOneRoundAtZeroSpellPowe
 
 TEST_F(NewHorizonsForgetfulnessTest, ExpertSchoolCoefficientCrossesForgetfulnessDurationThreshold)
 {
-	casterSpellPower = 60;
+	casterSpellPower = 3;
 	prepare("core:peasant", false, false);
 	ASSERT_EQ(attackerSideHero->getSecSkillLevel(chaosMagic()), MasteryLevel::EXPERT);
 	ASSERT_TRUE(castForgetfulness());
 	// Expert Chaos Magic applies its saved 145% coefficient: floor(60 * 1.45 / 80)
-	// adds one round even though raw Spell Power is below the 80-point threshold.
+	// adds one round even though three points are below the threshold of four.
 	expectRealSuppressionMarker(1, 2);
 }
 

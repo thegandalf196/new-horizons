@@ -9,6 +9,7 @@
  */
 #include "StdInc.h"
 #include "TurnOrderProcessor.h"
+#include "TournamentProcessor.h"
 #include "PlayerMessageProcessor.h"
 
 #include "../queries/QueriesProcessor.h"
@@ -332,7 +333,7 @@ void TurnOrderProcessor::doEndPlayerTurn(PlayerColor which)
 
 	resumeTurnOrder();
 
-	assert(!actingPlayers.empty());
+	assert(!actingPlayers.empty() || !awaitingPlayers.empty());
 }
 
 void TurnOrderProcessor::addPlayer(PlayerColor which)
@@ -352,7 +353,8 @@ void TurnOrderProcessor::resumeTurnOrder()
 	if (!awaitingPlayers.empty())
 		tryStartTurnsForPlayers();
 
-	if (actingPlayers.empty())
+	// Turns that wait for a tournament fight leave players awaiting with nobody acting.
+	if (actingPlayers.empty() && awaitingPlayers.empty())
 		doStartNewDay();
 }
 
@@ -424,6 +426,9 @@ void TurnOrderProcessor::onGameStarted()
 
 void TurnOrderProcessor::tryStartTurnsForPlayers()
 {
+	if (actingPlayers.empty() && actedPlayers.empty() && gameHandler->tournament->holdsTurns())
+		return;
+
 	auto awaitingPlayersCopy = awaitingPlayers;
 	for (auto player : awaitingPlayersCopy)
 	{

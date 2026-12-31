@@ -16,8 +16,11 @@
 #include "CMinimap.h"
 #include "CList.h"
 #include "CInfoBar.h"
+#include "HeroGhosts.h"
+#include "BorderHint.h"
 #include "MapAudioPlayer.h"
 #include "TurnTimerWidget.h"
+#include "TournamentCounter.h"
 #include "AdventureMapWidget.h"
 #include "AdventureMapShortcuts.h"
 
@@ -78,6 +81,8 @@ AdventureMapInterface::AdventureMapInterface():
 
 	if(GAME->interface()->cb->getStartInfo()->turnTimerInfo.turnTimer != 0)
 		watches = std::make_shared<TurnTimerWidget>(Point(24, 24));
+	if(GAME->interface()->cb->getTournament() && !widget->getTournamentCounter())
+		tournamentCounter = std::make_shared<TournamentCounter>(Point(24, watches ? watches->pos.h + 34 : 24));
 	
 	addUsedEvents(KEYBOARD | TIME);
 }
@@ -650,6 +655,7 @@ void AdventureMapInterface::onTileHovered(const int3 &targetPosition)
 		writeSpellTargetingHint();
 
 		const auto * hero = GAME->interface()->localState->getCurrentHero();
+		borderHint::writeForSpell(hero, *spellBeingCasted, targetPosition);
 		const auto * spellEffect = spellBeingCasted->getAdventureMechanics().getEffectAs<IAdventureSpellEffect>(hero);
 		spells::detail::ProblemImpl problem;
 
@@ -698,12 +704,17 @@ void AdventureMapInterface::onTileHovered(const int3 &targetPosition)
 			text.append(" (" + std::to_string(targetPosition.x) + ", " + std::to_string(targetPosition.y) + ", " + std::to_string(targetPosition.z) + ")");
 		ENGINE->statusbar()->write(text);
 	}
+	else if(const auto * sighting = heroGhosts::at(targetPosition))
+	{
+		ENGINE->statusbar()->write(heroGhosts::line(*sighting));
+	}
 	else if(isTargetPositionVisible)
 	{
 		std::string tileTooltipText = GAME->map().getTerrainDescr(targetPosition, false);
 		if (ENGINE->isKeyboardCmdDown())
 			tileTooltipText.append(" (" + std::to_string(targetPosition.x) + ", " + std::to_string(targetPosition.y) + ", " + std::to_string(targetPosition.z) + ")");
-		ENGINE->statusbar()->write(tileTooltipText);
+		if(!borderHint::writeForFlight(GAME->interface()->localState->getCurrentHero(), targetPosition))
+			ENGINE->statusbar()->write(tileTooltipText);
 	}
 
 	if(GAME->interface()->localState->getCurrentArmy()->ID == Obj::TOWN || ENGINE->isKeyboardShiftDown())
@@ -882,6 +893,12 @@ void AdventureMapInterface::onTileRightClicked(const int3 &mapPos)
 	}
 
 	const CGObjectInstance * obj = getActiveObject(mapPos);
+	const auto * sighting = obj ? nullptr : heroGhosts::at(mapPos);
+	if(sighting)
+	{
+		CRClickPopup::createAndPush(heroGhosts::description(*sighting));
+		return;
+	}
 	if(!obj)
 	{
 		// Bare or undiscovered terrain

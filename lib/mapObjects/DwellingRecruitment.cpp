@@ -120,14 +120,5 @@ void CGDwelling::heroAcceptsCreatures(IGameEventCallback & events, const CGHeroI
 			cb->getSettings().getBoolean(EGameSettings::DWELLINGS_MERGE_ON_RECRUIT));
 		return;
 	}
-	if(ID == Obj::WAR_MACHINE_FACTORY)
-	{
-		SetAvailableCreatures stock;
-		stock.tid = id;
-		stock.creatures = creatures;
-		for(auto & row : stock.creatures)
-			row.first = hero->hasArt(row.second.at(0).toCreature()->warMachine, true, false) ? 0 : 1;
-		events.sendAndApply(stock);
-	}
 	events.showObjectWindow(this, mode, hero, true);
 }

@@ -71,8 +71,8 @@ protected:
 		ASSERT_GE(shadowMagic, 0);
 		hero->setSecSkillLevel(SecondarySkill(shadowMagic), MasteryLevel::BASIC,
 			ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 100, ChangeValueMode::ABSOLUTE);
-		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::SPELL_POWER, 5, ChangeValueMode::ABSOLUTE);
+		hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(hero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		hero->addSpellToSpellbook(spell);
 		hero->addSpellToSpellbook(SpellID::DISPEL);
@@ -255,9 +255,9 @@ TEST_F(NewHorizonsPlagueTest, CanonicalShadowRosterAndRawDamageAreRegistered)
 	EXPECT_FALSE(rules["spells"][std::string(PLAGUE_KEY)].isNull());
 	EXPECT_EQ(newHorizonsMagic::spellLevel(rules, spell), 3);
 	for(int rank = 0; rank < 4; ++rank)
-		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 11);
-	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 10000), 105);
-	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 12650), 126);
+		EXPECT_EQ(newHorizonsMagic::spellCost(rules, spell, rank), 18);
+	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 10000), 100);
+	EXPECT_EQ(newHorizonsPlague::rawTickDamage(100, 12650), 119);
 	EXPECT_NE(spell.toSpell(), nullptr);
 }
 

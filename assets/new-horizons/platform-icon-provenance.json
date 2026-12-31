@@ -1,46 +1,60 @@
 {
-  "schemaVersion": 1,
-  "asset": "New Horizons platform application icon",
-  "origin": "User-supplied ChatGPT-created artwork, authorized for the New Horizons executable and desktop icon",
-  "authoringMaster": {
-    "storage": "Private external authoring storage; not committed",
-    "sha256": "93e8d0ebe18e60d88db214fe81b400ed7a2d1e85ac3ae27850e7e5079435d89d",
-    "format": "PNG",
-    "mode": "RGB",
-    "width": 1254,
-    "height": 1254
+  "schemaVersion": 2,
+  "asset": "New Horizons platform application icons",
+  "origin": "Original artwork made for New Horizons with an image generator, then cut out and reduced; small sizes redrawn. No third-party artwork.",
+  "selection": "Chosen by the project owner on 2026-12-28: a shield with the initials NH for the game, and a separate design for the Setup program",
+  "authoringMasters": {
+    "game": {
+      "storage": "Private external authoring storage; not committed",
+      "sha256": "61f131a00a0a8f9d9bb053f744e00413cb8a45f48e18be6d5c9ea83c854b3d0b",
+      "format": "PNG",
+      "width": 1254,
+      "height": 1254
+    },
+    "setup": {
+      "storage": "Private external authoring storage; not committed",
+      "sha256": "a5d823bde535672f2b0d171493e0657d7d2018c51cf8d14d873847b5209190c7",
+      "format": "PNG",
+      "width": 1254,
+      "height": 1254
+    }
   },
   "conversion": {
-    "method": "Full-frame Pillow Lanczos resizing and PNG/ICO encoding only",
-    "cropping": false,
-    "redesign": false,
-    "backgroundRemoval": false,
+    "backgroundRemoval": true,
+    "croppedToObject": true,
     "upscaling": false,
+    "mode": "RGBA",
+    "alpha": "transparent outside the object",
+    "sizes48AndLarger": "reduced from the master (Lanczos), light sharpening up to 128",
+    "size32": "reduced from the master, letters redrawn thicker",
+    "sizes16To24": "whole icon redrawn in simple form",
     "pngSizes": [16, 22, 32, 48, 64, 128, 256, 512, 1024],
     "icoSizes": [16, 24, 32, 48, 64, 128, 256]
   },
   "distribution": {
     "loosePlatformException": "Executable resources and OS desktop icon lookup precede the engine/NHART mount, so these platform outputs are intentionally distributed outside NewHorizons.nhart",
-    "scope": "Windows desktop executable and Linux desktop integration; mobile/upstream icons remain unchanged",
-    "rights": "User-authorized use of the supplied artwork; no additional CC0 dedication or third-party rights claim is inferred",
+    "scope": "Windows desktop executables, Windows Setup program and Linux desktop integration; mobile/upstream icons remain unchanged",
+    "rights": "Original project artwork selected by the project owner; no additional CC0 dedication or third-party rights claim is inferred",
     "engineAttribution": "VCMI engine licensing and attribution remain unchanged"
   },
   "bindings": {
     "windowsResource": "clientapp/CMakeLists.txt: VCMI_ICON_RESOURCE / IDI_ICON1",
+    "windowsEntryResources": "win/bootstrap/CMakeLists.txt: new-horizons.ico for new-horizons.exe, new-horizons-setup.ico for Setup.exe",
     "linuxDesktop": "clientapp/icons/vcmiclient.desktop: Icon=new-horizons",
     "linuxInstall": "share/icons/hicolor/<size>x<size>/apps/new-horizons.png"
   },
   "outputs": {
-    "clientapp/icons/new-horizons.16x16.png": "0101e36dfc1bffeacc25ae365d8a124b93c833835d270aade98072af3f8e921a",
-    "clientapp/icons/new-horizons.22x22.png": "96eadb40d6559964fa002547adce30a4d85daed32c8ee0b9058d7520e67ee027",
-    "clientapp/icons/new-horizons.32x32.png": "8e17350cc048e8b67d8247571586ad5b5fb0494f8b0c2bb7286a757da0786172",
-    "clientapp/icons/new-horizons.48x48.png": "56bed7f54c26f2d21bbcdef1ae25a9f3176de2087a18b022f4a58f4e9a0aa6df",
-    "clientapp/icons/new-horizons.64x64.png": "9b5ac509ef3b402666213298314cd876d64185ee48b9ae1b8203094e8c3b71a2",
-    "clientapp/icons/new-horizons.128x128.png": "033f1b923b550a9f76b0f04d52c39f48585c31a77e719489141cc919dfc6738d",
-    "clientapp/icons/new-horizons.256x256.png": "92b173bd4ab0e4e8940b521e4f66ccf8279c45c64a9b9c17f8922d9902251f96",
-    "clientapp/icons/new-horizons.512x512.png": "228fb5d901c8f94baa57865863499d5b76c5d3e3565c55048ccf3386b0bc1524",
-    "clientapp/icons/new-horizons.1024x1024.png": "0149ec60bfdae58e22d65d1debb752c8a2d29e244c159274dfd6dbbdc8777417",
-    "clientapp/icons/new-horizons.ico": "7cf9dc4f0c4909e20755f0157bfe89cbffb31ff186cc60aff459a9900aaccff5"
+    "clientapp/icons/new-horizons.16x16.png": "aaabb6b8641c34f4869137bee8a9be78edf3063289264894f7239b6f095b3e1c",
+    "clientapp/icons/new-horizons.22x22.png": "edd8e9b553632a0632af3eec276eade9a0a06051985c613fd8fdd727c9f8b6bc",
+    "clientapp/icons/new-horizons.32x32.png": "54404e57b73dcd14c16cae1457e64a9ecb735fd4976befa96ef2d2d87fb2fe58",
+    "clientapp/icons/new-horizons.48x48.png": "200f652ee63013866bf47ca4fde8ecb822b7659aa4754d9ed715ac62bf5c1b77",
+    "clientapp/icons/new-horizons.64x64.png": "ac7d7990aff3774be9f0ef0622b4c8ca95f3befa6c16b5647fde20d7ff32b47e",
+    "clientapp/icons/new-horizons.128x128.png": "0ddbfbe8f13db0d23d888be1c23e05abc6174f4eaacfd22c26941c492ca735be",
+    "clientapp/icons/new-horizons.256x256.png": "fe1f1f0c4fd0c5045dbfc912ccbc7e8c25dc8c7ee5259d3755f29d89d22d019b",
+    "clientapp/icons/new-horizons.512x512.png": "b822cc2a48553f202bae77f753a3a177d9e0fe13b960d92c0233a9e604087d2a",
+    "clientapp/icons/new-horizons.1024x1024.png": "a5832c938247bea982153ab3890d10291c50f377e7d43d6edcc36e519e965344",
+    "clientapp/icons/new-horizons.ico": "36ce374e22a70d96f3019c86a90108734170e16fff015c2d856e4f11f6004a6c",
+    "clientapp/icons/new-horizons-setup.ico": "0a90e74c7edd28873e8128d731fc7c1a969d7e86da6dbfa81dcaccfe7f9d81ad"
   },
   "verificationBoundary": "Focused file/format/binding checks do not establish built PE resources or rendered OS shell acceptance"
 }

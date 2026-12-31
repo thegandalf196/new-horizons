@@ -11,6 +11,7 @@
 #include "../../lib/CStack.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
 #include "../../lib/mapObjects/CGTownInstance.h"
+#include "../../lib/entities/hero/NecromancyItems.h"
 #include "../../lib/entities/hero/NewHorizonsRevisedSpecialties.h"
 #include "../../lib/networkPacks/PacksForClient.h"
 #include "../../lib/networkPacks/StackLocation.h"
@@ -67,6 +68,10 @@ std::optional<RaisedArmyDelivery> selectRaisedArmyDelivery(const CGHeroInstance 
 	const PlayerState * ownerState, const PreparedBattleNecromancy & prepared)
 {
 	const bool enhanced = prepared.enhanced.reclaimerZombiesRaised > 0;
+	// Without a place for Wights the same creatures rise as Skeletons.
+	if(strengthensNecromancy(hero))
+		if(auto selected = delivery(hero, withWights(enhanced ? prepared.enhanced : prepared.ordinary)))
+			return selected;
 	if(enhanced)
 		if(auto selected = delivery(hero, prepared.enhanced))
 			return selected;

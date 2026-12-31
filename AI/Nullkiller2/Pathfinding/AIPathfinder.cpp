@@ -104,7 +104,7 @@ void AIPathfinder::updatePaths(const HeroMap<HeroRole> & heroes, PathfinderSetti
 
 	if(pathfinderSettings.useHeroChain)
 	{
-		storage->setTownsAndDwellings(aiNk->cc->getTownsInfo(), aiNk->memory->visitableIdsToObjsSet(*aiNk->cc));
+		storage->setTownsAndDwellings(aiNk->cc->getTownsInfo(), aiNk->memory->visitableIdsToObjsVector(*aiNk->cc));
 	}
 
 	const auto config = std::make_shared<AIPathfinding::AIPathfinderConfig>(

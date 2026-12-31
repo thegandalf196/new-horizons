@@ -451,12 +451,615 @@ Allows creature being upgraded to another creature (Gelu, Dracon)
 
 ## Artifact bonuses
 
+### SCHOOL_SPELL_POWER
+
+Adds Spell Power to the spells of affected hero that belong to a School
+
+- subtype: spell school, or none for all spells
+- val: additional Spell Power
+
+### HERO_SPELL_POWER_PERCENTAGE
+
+Changes the Spell Power with which affected hero casts spells, after all points
+
+- val: change in percent
+
+### SPELL_COST_PERCENTAGE
+
+Changes the Mana cost of combat spells of affected hero. A changed cost rounds to the nearest whole Mana and is at least 1. A reduction always takes off at least 1 Mana from a spell that costs 3 or more
+
+- subtype: spell school, or none for all spells
+- val: change in percent. Negative values make spells cheaper
+
+### ENEMY_SPELL_COST
+
+Combat spells of the hero who fights against affected hero cost more Mana
+
+- subtype: `spellLevelX`, the level of the spells
+- val: additional Mana
+
+### FIRST_REPEATED_SPELL_FREE
+
+The first spell that affected hero casts for the second time in a battle costs no Mana
+
+### FIRST_SPELL_DURATION
+
+Prolongs the first helpful or harmful spell with a duration in rounds that affected hero casts in a battle
+
+- val: additional duration, rounds
+
+### SPELL_LEVEL_ONCE_PER_BATTLE
+
+Affected hero can cast each spell of this level or higher only once in a battle
+
+- val: the lowest level that the rule covers
+
+### RESISTED_SPELL_DURATION
+
+Changes how much Magic Resistance shortens the spells of affected hero that last a number of rounds
+
+- val: change in percent. With -50 a Magic Resistance of 40% shortens a spell by 20%
+
+### HERO_SPELL_DAMAGE_RECEIVED
+
+Changes the damage that affected creature takes from the spells of heroes
+
+- subtype: `spellLevelX`, the level of the spells
+- val: change in percent
+
+### LUCK_LOST_EACH_ROUND
+
+Use with the `BATTLE_WIDE` propagator. All creatures in the battle lose Luck as rounds pass, from the first round on
+
+- val: Luck lost with every round
+- addInfo: the most Luck that can be lost
+
+### GOLD_FROM_FALLEN_ENEMIES
+
+After a victory affected hero receives a share of the Gold price of the enemy creatures that fell
+
+- val: share in percent
+- addInfo: the most Gold in one battle
+
+### NEUTRAL_JOINING_THRESHOLD
+
+Raises the share of the hero's army value up to which neutral creatures are willing to join, also for a hero without Diplomacy
+
+- val: points added to the percentage
+
+### PASSES_NEUTRAL_ARMY
+
+- val: 1 for once a week, 2 for once a day
+
+Once a week a neutral army that would fight affected hero lets the hero pass
+
+### UNDEAD_ARMY
+
+Marker that the game keeps on an army whose creatures are all Undead. Use it in limiters
+
+### BATTLE_MOMENT
+
+Marker that the game keeps on the creatures of a battle. Use it in a limiter to give an effect only while something is true, for example `{ "type" : "HAS_ANOTHER_BONUS_LIMITER", "bonusType" : "BATTLE_MOMENT", "bonusSubtype" : "momentFirstRound" }`
+
+- subtype:
+  - `momentFirstRound`: it is the first round
+  - `momentAttackingTown`: the creature attacks a town
+  - `momentAgainstNeutral`: the enemy army has no owner
+  - `momentAgainstStronger`: the enemy army was stronger when the battle began
+
+### ORDER_EFFICIENCY
+
+Raises the share of Attack and Defense that every Order of affected hero uses
+
+- val: points added to the efficiency in percent
+
+### ELEMENT_SPELL_COST
+
+Changes the price of the spells of an element. A spell costs at least 1 Mana
+
+- subtype: `spellElementFire`, `spellElementWater`, `spellElementAir` or `spellElementEarth`
+- val: change in Mana
+
+### FIRST_SCHOOL_SPELL_FREE
+
+The first spell of a School that affected hero casts in each battle costs nothing
+
+- subtype: spell School
+
+### WEEKDAY_SPELL_POWER
+
+Each day of the week favours the spells of one School, in the order Light, Nature, Havoc, Sorcery, Chaos, Shadow. The seventh day favours all of them half as much
+
+- val: Spell Power for these spells
+
+### JOINING_PRICE
+
+Changes the price that neutral creatures ask for joining affected hero
+
+- val: change in percent
+
+### QUICK_VICTORY_MOVEMENT
+
+Affected hero receives Movement after a quick victory, once a day and not above the daily maximum
+
+- val: Movement
+- addInfo: the last round in which a victory counts as quick
+
+### QUICK_VICTORY_USED
+
+Marker that the game sets for the rest of the day when a hero has received that Movement
+
+### SINGLE_SPELL_POWER
+
+Affected hero casts one spell with more Spell Power
+
+- subtype: spell
+- val: Spell Power for this spell
+
+### SHOOTING_RANGE
+
+Adds hexes to the Range of affected shooter. Half of them, rounded up with the rest, also count for the distance without penalty. A shooter with unlimited Range gains nothing
+
+- val: hexes
+
+### WAIT_ATTACK_DAMAGE
+
+Affected creature deals more damage with its first attack in a turn in which it has waited
+
+- subtype: `damageTypeMelee` or `damageTypeRanged`
+- val: additional damage in percent
+
+### ENEMY_MORALE_REDUCTION
+
+Affected creature loses less Morale to the spells and the items of the enemy
+
+- val: share that does not count, in percent, rounded in favor of the creature
+
+### AFFLICTION_DAMAGE_RECEIVED
+
+Changes the damage that affected creature takes from Poison and Plague
+
+- val: change in percent
+
+### FIRST_FALLEN_RISES
+
+Once in each battle, when a round begins, the first destroyed stack among the affected ones rises again. Its place must be free
+
+- val: share of its creatures in percent
+
+### SINGLE_SPELL_COST
+
+Changes the Mana cost of one spell for affected hero
+
+- subtype: spell
+- val: change in percent, for example -15
+
+### BUILDING_COST
+
+Changes the Gold, Wood and Ore that a building costs in a town of the same player where affected hero stands. An item counts only if the hero wore it when the day began
+
+- val: change in percent
+
+### RECRUITMENT_COST
+
+Changes the Gold that affected hero pays for creatures. An item counts only if the hero wore it when the day began
+
+- val: change in percent
+
+### POISON_DAMAGE
+
+Poison that affected creature or hero causes deals more damage. Adds to Natural Venom and to other bonuses of the same kind
+
+- val: additional damage in percent
+
+### FIRST_MELEE_DAMAGE
+
+Affected creature deals more damage with its first melee attack or retaliation in a battle
+
+- val: additional damage in percent
+
+### MELEE_BURN
+
+Melee attacks of affected creature set the target on fire: it takes Fire damage at its next turn
+
+- val: share of the damage dealt, in percent
+
+### SPELL_ARC
+
+A damage spell of affected hero also hits one enemy next to the target
+
+- subtype: spell
+- val: share of the full damage against that enemy, in percent
+
+### SPELL_SECOND_TARGET
+
+A damage spell that affected hero casts also hits the enemy nearest to the target. The second hit is not a cast: it sets
+off nothing that a cast does. An immune enemy takes no damage, and no other is chosen
+
+- subtype: spell
+- val: share of the full damage against that enemy, in percent
+
+### ROUND_CLEANSE
+
+At the start of each round, removes harmful effects from the creatures of affected hero. The effect with the longest time left goes first
+
+- val: number of effects
+
+### OPENING_BLOOD_PRICE
+
+When a battle begins, a share of the largest living stack of affected hero dies. At least one creature dies and at least one stays
+
+- val: share in percent
+
+### OPEN_PAGE_SPELL
+
+Affected hero can cast one spell of the levels up to val. The spells follow each other in an order that is fixed for the whole game, one each week
+
+- val: highest level of the spells
+
+### FIRST_HOSTILE_SPELL
+
+The first harmful spell of the enemy hero that reaches the side of affected creature in a battle deals less damage to it, and its effects last fewer rounds, at least 1
+
+- val: reduction in percent
+
+### SPELL_SLOW_REDUCTION
+
+Harmful spells take less Speed from affected creature, and a spell that roots it lasts 1 round less, at least 1
+
+- val: reduction in percent
+
+### FIRE_WALL_PROTECTION
+
+Affected creature crosses a Fire Wall unharmed and does not use it up
+
+### SPELL_ECHO
+
+When the next round begins, the first target of the spell takes a share of its damage again. Only the first such spell in a battle counts
+
+- subtype: spell
+- val: share in percent
+
+### BLOODIED_ENEMY_MORALE
+
+At the start of each round, enemy stacks that have lost at least half of their creatures receive this Morale until the round ends
+
+- val: Morale, for example -2
+
+### FIRST_LOSS_MORALE
+
+After the first stack of affected hero is destroyed in a battle, the other stacks receive Morale from the start of the next round. Summoned creatures do not count
+
+- val: Morale
+- addInfo: number of rounds
+
+### LOSSES_RETURN
+
+After a victory, a share of the lost creatures returns to affected hero. Only the kind whose losses were worth most counts
+
+- val: share in percent, rounded down
+
+### FALLEN_BECOME_SKELETONS
+
+After a victory, each living kind of creature of which nothing is left in the army of affected hero leaves Skeletons
+
+- val: share in percent, rounded down
+
+### TOWN_VISIT_GOLD
+
+A town of the same player pays Gold when affected hero arrives, each town once a week. An item counts only if the hero wore it when the day began
+
+- val: Gold
+
+### VISIT_MOVEMENT
+
+Affected hero recovers Movement with the first visit of a day to a town, a shrine or a place that teaches. An item counts only if the hero wore it when the day began
+
+- val: Movement
+
+### EMPTY_TOWN_GOLD
+
+Each town of the player in which no hero stands brings Gold every day. Use with the propagator PLAYER
+
+- val: Gold
+
+### GUARDED_TREASURE
+
+Affected hero receives more Gold and resources from guarded treasure places
+
+- val: additional share in percent
+
+### LEVEL_OFFER_SWAP
+
+Affected hero may exchange one of the offered Skills once at each new level, like a hero with Quick Study
+
+### MIRRORED_SPELL
+
+When a battle against a hero begins, affected hero can cast one of their combat spells that is not in the own spellbook, until the battle ends: the one with the highest level
+
+- val: highest level of the spell
+
+### BORROWED_SPELL
+
+Affected hero can cast this spell without knowing it
+
+- subtype: spell
+
+### WEEKLY_OPENING_SPELL
+
+The first battle of affected hero in each week opens with this spell. An item counts only if the hero wore it when the day began
+
+- subtype: spell
+- val: duration in rounds
+
+### KEEPS_LAST_SPELL
+
+After a victory, the last helpful spell that affected hero cast in it is kept. It opens the next battle of the hero on all creatures that it can help
+
+- val: duration in rounds
+
+### KEPT_SPELL
+
+The spell that waits for the next battle of a hero with KEEPS_LAST_SPELL
+
+- subtype: spell
+
+### HATES_LEVEL
+
+Affected unit deals more damage when attacking creatures of a level
+
+- subtype: creatureLevel1 to creatureLevel7
+- val: additional damage in percent
+
+### RETALIATION_DAMAGE
+
+Affected unit deals more damage when it retaliates while it Holds
+
+- val: additional damage in percent
+
+### OPPORTUNITY_ATTACKS
+
+Affected unit can make more attacks of opportunity in each round
+
+- val: number of attacks
+
+### MELEE_SWEEP
+
+A melee attack or retaliation of affected unit also hits the healthiest other enemy next to its target
+
+- val: share in percent
+
+### ROUND_MENDING
+
+At the start of each round, the living stack of affected hero that misses the most Health heals. The fallen do not return
+
+- val: Health added to the Spell Power of the hero
+
+### FALLEN_ENEMIES_RISE
+
+When a living enemy stack is destroyed, Skeletons rise for affected hero until the battle ends. The remains are used up. Summoned creatures do not count
+
+- val: share in percent, rounded down
+
+### MANA_FROM_FALLEN
+
+Affected hero recovers Mana for each destroyed enemy stack, up to the maximum. Summoned creatures do not count
+
+- val: Mana
+
+### EXECUTION_DREAD
+
+When the troops of affected hero destroy an enemy stack in melee, all other enemies lose Morale until the battle ends. Summoned creatures do not count
+
+- val: Morale lost each time
+- addInfo: the most Morale that they can lose
+
+### FIRST_SPELL_POWER
+
+The first spell that affected hero casts in a battle has more Spell Power and ignores some Magic Resistance
+
+- val: Spell Power
+- addInfo: points of Magic Resistance that the spell ignores
+
+### ELEMENT_SPELL_SLOW
+
+Damaging spells of the element also cast Basic Slow on the enemies that they hurt
+
+- subtype: spellElementAir, spellElementEarth, spellElementFire or spellElementWater
+- val: rounds
+
+### LENT_PERK
+
+The affected hero has a perk without having chosen it, as long as the hero has the Skill of the perk at the rank that the perk requires
+
+- stacking: full identifier of the perk, such as `new-horizons:offense.executioner`
+- val: 1
+- addInfo: 1 if an item lends the perk only when the hero wore it at dawn. Use it for perks that act on the adventure map
+
+### LENT_PERK_CHOICE
+
+The affected hero may choose one Basic perk of a Skill known at Expert rank, in the list of perks of that Skill. The game lends it as LENT_PERK. The hero may choose another one each week
+
+### SUPPLY_RATING
+
+Increases the Supply rating of the affected hero
+
+- val: points of Supply
+
+### HATES_DEPLETED
+
+Affected unit deals more damage when attacking a stack that has fewer than half of its creatures
+
+- val: additional damage in percent
+
+### FORTIFICATION_DAMAGE_RECEIVED
+
+Changes the damage that the towers and the moat of a town deal to the affected unit
+
+- val: change in percent, negative for less damage
+
+### FIRST_SPELL_COST
+
+Changes the price of the first spell that the affected hero casts in each battle
+
+- val: change in Mana, negative for a lower price. A spell always costs at least 1 Mana
+
+### SMALL_LOSSES_RETURN
+
+After a victory a share of the lost creatures of low levels returns to the affected hero
+
+- val: share in percent of each kind of creature, rounded down
+- addInfo: highest level of these creatures
+
+### HOMELAND_REGALIA
+
+The Skill of the affected hero's own town is stronger: a little less than one rank, and one effect of its own. The numbers for the nine Skills are in `lib/entities/hero/HomelandRegalia.h`.
+
+- val: 1
+
+### FIRST_ORDER_LASTS
+
+The first Command that the affected hero gives in each battle also holds through the next round, like the Commands of a hero with the perk Iron Will.
+
+- val: 1
+
+### HOLDING_RETALIATIONS
+
+Affected units can retaliate more often each round while they Hold.
+
+- val: number of additional retaliations
+
+### OPENING_CATAPULT
+
+When the affected hero attacks a town with walls, the hero's Catapult fires once before the battle begins.
+
+- val: 1
+
+### CHANGED_ELEMENT_DAMAGE
+
+After a damaging spell of one element, the affected hero's next damaging spell of a different element deals more damage. It adds to ELEMENTAL_SPELL_DAMAGE.
+
+- val: additional damage, percentage
+
+### ENEMY_FIRST_SPELL_COST
+
+The first spell that the enemy hero casts in each battle costs more Mana. The spellbook shows the higher price.
+
+- val: additional price, percentage. 100 - the spell costs twice its Mana
+
+### SUMMONED_CREATURE_HEALTH
+
+Creatures that the spells of the affected hero summon have more Health. Their number does not change. Copies made by Phantom Army do not count
+
+- val: additional Health in percent
+
+### WOUNDED_STACKS_MENDING
+
+At the start of each round the living stacks of the affected hero that lost the largest share of their starting Health recover Health. Fallen creatures return, up to the number at the start of the battle. A destroyed stack does not return, and a summoned stack only heals its wounds
+
+- val: share of the starting Health of the stack (number of creatures at the start of the battle × Health), in percent
+- addInfo: number of stacks
+
+### CREATURE_WEEKLY_GROWTH
+
+Towns of the player who owns the affected hero grow more of a creature each week. The largest value among the heroes of the player counts
+
+- subtype: creature identifier
+- val: additional growth in percent
+
+### CREATURE_RECRUITMENT_COST
+
+Changes the Gold that the affected hero pays for one kind of creature. It adds to RECRUITMENT_COST
+
+- subtype: creature identifier
+- val: change in percent, negative for a lower price
+
+### SPELL_EFFECTIVENESS
+
+Combat spells of the affected hero have a stronger effect: damage, healing, bonuses and penalties
+
+- subtype: `spellsHelpful` or `spellsHarmful`. Damaging spells are harmful
+- val: additional effectiveness in percent
+
+### HELPFUL_SPELLS_STAY
+
+Temporary effects of helpful spells that the side of the affected hero cast cannot be dispelled or burned away. They still end with their duration
+
+### SPELL_DAMAGE_MENDS_UNDEAD
+
+A share of the damage that the spells of the affected hero deal to enemies returns as Health to the undead stack of the hero that lost the most Health. Fallen creatures of the stack rise again; a destroyed stack does not
+
+- val: share of the damage in percent
+
+### SPELL_STREAK_EFFECTIVENESS
+
+Each spell that the affected hero casts makes the later spells of the same battle more effective. Both spells of a Double Cast count; a spell that comes by itself, such as the one of Divine Mandate, does not
+
+- val: additional effectiveness for each spell cast before, in percent
+- addInfo: the most that all spells together add, in percent
+
+### ABILITY_CHANCE_PERCENT
+
+Abilities of the affected creature that trigger by chance when it hits do so more often: spells after an attack, Death Stare, petrification, double damage and the like
+
+- val: percent that is added to the chance; 20 makes a chance of 10% one of 12%. No chance exceeds 100%
+
+### KILL_DAMAGE
+
+Each attack or retaliation of the affected stack that kills at least one enemy creature gives it more damage for the rest of the battle
+
+- val: additional damage for each such attack, in percent
+- addInfo: the most that all attacks together add, in percent
+
+### CAST_ROUND_DAMAGE
+
+The affected creature deals more damage from the moment its hero casts a spell until the end of that round. A spell that comes by itself, such as the one of Divine Mandate, does not count
+
+- val: additional damage in percent
+
+### SPELL_OPENS_WOUNDS
+
+An enemy stack that a damaging spell of the affected hero has hurt takes more damage from the creatures of the hero until the round ends
+
+- val: additional damage in percent
+
+### SPELL_WOUND
+
+The mark that SPELL_OPENS_WOUNDS leaves on a stack. Only creatures of the player who cast the spell deal more damage
+
+- val: additional damage in percent
+
+### FREE_ORDERS
+
+In each round of a battle the affected hero gives Commands that do not use the Hero Action. They never pay for a stance
+
+- val: number of these Commands
+
+### ROUND_ENTANGLE
+
+At the start of each round the Entangle spell of the affected hero holds the fastest enemy stack that walks. It costs neither Mana nor the Hero Action and does not count as a spell that the hero has cast
+
+- val: how many rounds the stack is held
+
+### ENCHANTED_ATTACK
+
+Creatures of the affected hero can make an enchanted attack or shot when the player chooses it. It costs the hero Mana equal to half the level of the creature, rounded up. Retaliations are never enchanted, and war machines cannot make one
+
+- val: damage bonus of the attack, percentage
+
+### ORDER_DAMAGE
+
+Adds to the percentage of a stance or a Command of the affected hero
+
+- subtype: `orderPressTheAttack` or `orderStandReady`
+- val: points added to the percentage
+
 ### SPELL_DURATION
 
 Changes duration of timed spells cast by affected hero
 
 - val: additional duration, turns
-- subtype: optional, identifier of affected spells, or all if not set
+- subtype: optional, identifier of affected spells, or all if not set. `spellsHelpful` and `spellsHarmful` cover the helpful or harmful spells of the hero that last a number of rounds
 
 ### SPELL
 
@@ -557,6 +1160,7 @@ Negates all natural immunities for affected stacks. (Orb of Vulnerability)
 - subtype:
   - immunityBattleWide: Entire battle will be affected by bonus
   - immunityEnemyHero: Only enemy hero will be affected by bonus
+- val: for `immunityBattleWide`, the percentage of Magic Resistance that creatures keep. With 0 nothing protects them; with a higher value a creature that is immune to a spell takes it as one with 50% Magic Resistance
 
 ### OPENING_BATTLE_SPELL
 
@@ -719,6 +1323,13 @@ When affected unit is attacked from behind, it will receive more damage when att
 Affected unit will deal more damage when attacking specific creature
 
 - subtype - identifier of hated creature, ie. `genie`
+- val - additional damage, percentage
+
+### HATES_FACTION
+
+Affected unit will deal more damage when attacking creatures of a faction
+
+- subtype - identifier of the faction
 - val - additional damage, percentage
 
 ### HATES_TRAIT
@@ -1074,6 +1685,7 @@ DEPRECATED. Configs and saves declaring it are converted to the [lifeDrain](../L
 Affected unit has chance to deal double damage on attack (Death Knight)
 
 - val: chance to trigger, percentage
+- effectRange: optional, limits the chance to melee (`ONLY_MELEE_FIGHT`) or ranged (`ONLY_DISTANCE_FIGHT`) attacks
 
 ### FEARFUL
 

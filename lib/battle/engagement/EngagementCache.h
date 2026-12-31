@@ -37,9 +37,7 @@ struct PairFacts
 /// What the battlefield holds for one round/activation, regardless of which unit or hex is queried.
 struct BattleFacts
 {
-	std::array<bool, 2> hasCharge{};
-	std::array<bool, 2> hasProtect{};
-	std::array<bool, 2> hasBrace{};
+	bool hasStandReady = false; ///< a side has given Stand Ready
 	bool anyPathObstacles = false;
 	bool anyOverwatch = false;
 	CreatureID griffinId = CreatureID::NONE;
@@ -65,8 +63,7 @@ struct UnitFacts
 /// The leg-independent part of a melee engagement between one attacker and one defender.
 struct MeleePairFacts
 {
-	uint32_t answererId = 0; ///< defender's id unless Protect redirects blow 0
-	PairFacts facts; ///< pairFacts (merged with answerer if redirected)
+	PairFacts facts;
 	int relentlessPercent = 0;
 	int blowCount = 1;
 	int ferocityCount = 0;

@@ -100,16 +100,16 @@ TEST(NewHorizonsCombatSkillsRulesTest, RankTablesMatchCanonicalPercentages)
 	EXPECT_EQ(newHorizonsCombatSkills::archeryDamagePercent(3), 30);
 }
 
-TEST(NewHorizonsCombatSkillsRulesTest, CounterchargeAddsTwentyFivePointsAndCapsAtOneHundred)
+TEST(NewHorizonsCombatSkillsRulesTest, CounterchargeAddsTwentyFivePointsWithinTheCap)
 {
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(50, false), 50);
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(50, true), 75);
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(75, true), 100);
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(100, true), 100);
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(110, false), 110)
-		<< "Without Countercharge preserve the authored Brace formula unchanged";
-	EXPECT_EQ(newHorizonsCombatSkills::bracePreemptivePercent(0, true), 0)
-		<< "Countercharge does not create a strike when Brace's authored coefficient is zero";
+	using newHorizonsCombatSkills::standReadyPercent;
+	EXPECT_EQ(standReadyPercent(60, 100, false), 60);
+	EXPECT_EQ(standReadyPercent(60, 100, true), 85);
+	EXPECT_EQ(standReadyPercent(75, 100, true), 100);
+	EXPECT_EQ(standReadyPercent(90, 100, true), 100);
+	EXPECT_EQ(standReadyPercent(90, 110, true), 110) << "an item lifts the cap for the perk too";
+	EXPECT_EQ(standReadyPercent(110, 110, true), 110) << "never less than without the perk";
+	EXPECT_EQ(standReadyPercent(0, 100, true), 0) << "no strike, nothing to add to";
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, ExpertArmorerReducesOnlyPhysicalCreatureDamage)
@@ -710,16 +710,17 @@ TEST_F(NewHorizonsCombatSkillsTest, SuppressionTriggersOnFirstPositiveHitOnlyOnc
 	// Finishing this shot can activate the next stack before the call returns.
 	const auto shotActivation = static_cast<int32_t>(battle()->getBattle()->getActivationSerial());
 	ASSERT_GT(shooter->getTotalAttacks(true), 1);
+	const auto targetMovement = target->getMovementRange();
 	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		BattleAction::makeShotAttack(shooter, target)));
-	const auto speedPenalties = target->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED));
-	ASSERT_TRUE(speedPenalties);
-	EXPECT_EQ(std::ranges::count_if(*speedPenalties, [](const auto & bonus)
-		{ return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION && bonus->val == -1; }), 1);
-	const auto collateralPenalties = collateral->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED));
-	ASSERT_TRUE(collateralPenalties);
-	EXPECT_FALSE(std::ranges::any_of(*collateralPenalties, [](const auto & bonus)
-		{ return bonus->source == BonusSource::OTHER && bonus->duration == BonusDuration::UNTIL_NEXT_CREATURE_ACTIVATION && bonus->val == -1; }))
+	const auto suppressions = [](const CStack * unit)
+	{
+		return std::ranges::count_if(*unit->getAllBonuses(Selector::type()(BonusType::STACKS_SPEED)), [](const auto & bonus)
+			{ return bonus->source == BonusSource::OTHER && bonus->val == -1; });
+	};
+	EXPECT_EQ(suppressions(target), 1);
+	EXPECT_EQ(target->getMovementRange(), targetMovement - 1);
+	EXPECT_EQ(suppressions(collateral), 0)
 		<< "Server processes the primary hit before collateral regardless of unit ID";
 	EXPECT_EQ(shooter->acquireState()->archerySuppressionActivationSerial,
 		shotActivation);
@@ -727,6 +728,28 @@ TEST_F(NewHorizonsCombatSkillsTest, SuppressionTriggersOnFirstPositiveHitOnlyOnc
 	{
 		return line.find("Suppression reduces") != std::string::npos;
 	}));
+
+	// The loss covers the target's next activation, also when the target waits first.
+	const auto defendUntilTargetIsActive = [&]()
+	{
+		for(int attempt = 0; attempt < 8 && battle()->battleActiveUnit() != target; ++attempt)
+		{
+			const auto * active = battle()->battleActiveUnit();
+			ASSERT_NE(active, nullptr);
+			ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), battle()->battleGetOwner(active),
+				BattleAction::makeDefend(active)));
+		}
+		ASSERT_EQ(battle()->battleActiveUnit(), target);
+	};
+	ASSERT_NO_FATAL_FAILURE(defendUntilTargetIsActive());
+	EXPECT_EQ(target->getMovementRange(), targetMovement - 1);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeWait(target)));
+	EXPECT_EQ(suppressions(target), 1);
+	ASSERT_NO_FATAL_FAILURE(defendUntilTargetIsActive());
+	EXPECT_EQ(target->getMovementRange(), targetMovement - 1);
+	ASSERT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(1), BattleAction::makeDefend(target)));
+	EXPECT_EQ(suppressions(target), 0);
+	EXPECT_EQ(target->getMovementRange(), targetMovement);
 }
 
 TEST_F(NewHorizonsCombatSkillsTest, RainOfArrowsSumsActualMultishotDamageAndChoosesHighestPostHitHealth)

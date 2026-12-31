@@ -64,6 +64,23 @@ class ArtConfigRevisionTest(unittest.TestCase):
                     with self.subTest(spell=spell, rank=rank, changed=changed), self.assertRaises(ValueError):
                         config_at_revision(corrupted, path, self.proofs, 0)
 
+    def test_frailty_replay_accepts_only_the_recorded_effect_and_sound(self):
+        current = self.configs[CONFIG]
+        historical = before_sorcery(current)
+        self.assertEqual(current['frailty']['animation'], {'affect': ['C17SPW0']})
+        self.assertEqual(historical['frailty']['animation'], {'hit': ['C18SPW0']})
+        self.assertEqual(historical['frailty']['sounds'], {'cast': 'MAGICBLT'})
+        for key, changed in (
+            ('animation', {'affect': ['C18SPW0']}),
+            ('animation', historical['frailty']['animation']),
+            ('sounds', {'cast': 'SLOW'}),
+            ('sounds', historical['frailty']['sounds']),
+        ):
+            corrupted = copy.deepcopy(current)
+            corrupted['frailty'][key] = changed
+            with self.subTest(key=key, changed=changed), self.assertRaises(ValueError):
+                before_sorcery(corrupted)
+
     def test_future_nongraphics_keys_values_and_descriptions_fail_current_projection(self):
         for path in (CONFIG, MASS):
             for mutation in ('unknown', 'cost', 'description'):

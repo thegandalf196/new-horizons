@@ -89,13 +89,12 @@ rules and selected artwork are included; no separate mod download is required.
 Keep Mods/new-horizons/NewHorizons.nhart intact. Original game archives remain
 external; do not extract artwork into the package as a fallback.
 
-Play displays the artwork preparation status until the game is ready. The
-engine verifies the NHART package and prepares its exact resource bytes in a
-new-horizons-art directory within the managed cache tree.
-The current pack needs about 27 MB plus filesystem overhead. Later launches
-verify and reuse the prepared files; no extraction takes place during animation.
-Keep the NHART file. A preparation error means you should check cache space and
-permissions, not delete saves or modify your original installation.
+Play displays a starting status until the game is ready. The engine verifies
+the NHART package and reads the artwork from it; nothing is extracted. Keep the
+NHART file. If the game reports that it is damaged, extract the complete New
+Horizons package again; do not delete saves or modify your original installation.
+The artwork copies that older versions left in the new-horizons-art cache
+directory are removed automatically over the next starts.
 
 The first launch creates a private managed profile for settings and saves. Reuse
 that profile for later launches; an existing unmanaged profile is refused. Keep

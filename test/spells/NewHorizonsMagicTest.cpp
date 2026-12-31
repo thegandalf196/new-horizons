@@ -115,10 +115,10 @@ TEST(NewHorizonsMagicTest, FixedSchoolMageGuildGenerationRequiresCompleteUnweigh
 	EXPECT_THROW(newHorizonsMagic::validateRules(rules), std::runtime_error);
 }
 
-TEST(NewHorizonsMagicTest, WisdomDiscountRoundsUpAfterListedMultiplier)
+TEST(NewHorizonsMagicTest, WisdomDiscountRoundsToNearestAndTakesAtLeastOne)
 {
 	EXPECT_EQ(newHorizonsMagic::wisdomAdjustedCost(5, 1, MasteryLevel::NONE), 5);
-	EXPECT_EQ(newHorizonsMagic::wisdomAdjustedCost(5, 1, MasteryLevel::BASIC), 5);
+	EXPECT_EQ(newHorizonsMagic::wisdomAdjustedCost(5, 1, MasteryLevel::BASIC), 4);
 	EXPECT_EQ(newHorizonsMagic::wisdomAdjustedCost(5, 3, MasteryLevel::BASIC), 14);
 	EXPECT_EQ(newHorizonsMagic::wisdomAdjustedCost(10, 1, MasteryLevel::ADVANCED), 8);
 	EXPECT_EQ(newHorizonsMagic::wisdomAdjustedCost(10, 1, MasteryLevel::EXPERT), 7);

@@ -63,6 +63,8 @@ public:
 	BattleHex initialPosition; //position on battlefield; -2 - keep, -3 - lower tower, -4 - upper tower
 
 	CStack(const CStackInstance * base, const PlayerColor & O, int I, BattleSide Side, const SlotID & S);
+	/// Only `amount` creatures of the stack enter the battle.
+	CStack(const CStackInstance * base, TQuantity amount, const PlayerColor & O, int I, BattleSide Side, const SlotID & S);
 	CStack(const CStackBasicDescriptor * stack, const PlayerColor & O, int I, BattleSide Side,
 		const SlotID & S = SlotID(255), bool hypothetical = false);
 	CStack(const CStackBasicDescriptor * stack, const PlayerColor & O, int I, BattleSide Side,
@@ -137,7 +139,6 @@ public:
 	int unitSpeedBonus(const battle::Unit * unit) const override;
 	newHorizonsCartEffects::UnitPassives unitCartPassives(const battle::Unit * unit) const override;
 	int unitWarfareStatBonus(const battle::Unit * unit) const override;
-	bool unitSlowAffectsSpeed(const battle::Unit * unit) const override;
 	newHorizonsNecromancy::CombatPassives unitNecromancyPassives(const battle::Unit * unit) const override;
 	newHorizonsElementalAttunement::UnitPassives unitElementalAttunement(const battle::Unit * unit) const override;
 	int unitAdditionalRetaliations(const battle::Unit * unit) const override;

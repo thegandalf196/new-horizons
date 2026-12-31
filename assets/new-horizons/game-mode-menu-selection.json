@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "selection": "New Game menu pictures: Classic on the original Single Scenario picture, Tournament with the Archery picture, Battle with the Offense picture",
+  "approval": "Owner-approved look 2026-12-27; rendered check recorded separately.",
+  "binding": "config/mainmenu.json, submenu \"new\". Frames: normal, pressed, highlighted (disabled), highlighted (under the pointer). The original menu pictures stay unchanged; the Load Game menu uses them.",
+  "entries": [
+    {
+      "resource": "SPRITES/NH_menu_mode_classic.json",
+      "selection": "New Game menu, Classic entry, animation descriptor",
+      "origin": "New Horizons descriptor",
+      "sha256": "727a8a5d02686165084b1206659ee957e36244ce4db17f0b10feb735b0cd1542"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_classic_normal.png",
+      "selection": "New Game menu, Classic entry, normal",
+      "origin": "Deliberate modification of the original Single Scenario menu picture with new lettering in the style of the original menu.",
+      "sha256": "dd7e0a16b52ca8471feff5981f72486f6cfcc3aa0503a191cc8de5ac0a353c74"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_classic_pressed.png",
+      "selection": "New Game menu, Classic entry, pressed",
+      "origin": "Deliberate modification of the original Single Scenario menu picture with new lettering in the style of the original menu.",
+      "sha256": "e2d6375b725bc0252084c90dd57d05c656146786a49cd53b9b74a15d25d1ab53"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_classic_highlighted.png",
+      "selection": "New Game menu, Classic entry, highlighted",
+      "origin": "Deliberate modification of the original Single Scenario menu picture with new lettering in the style of the original menu.",
+      "sha256": "37c7289ec123140823a3121d4013472e8f6c780fe9f2b95c3f5298a93626cc2d"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_tournament.json",
+      "selection": "New Game menu, Tournament entry, animation descriptor",
+      "origin": "New Horizons descriptor",
+      "sha256": "04eaf6d9eb92eba0e8c591e43ef57d387ce9435b2ce3b6926f8036dd13aedd3f"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_tournament_normal.png",
+      "selection": "New Game menu, Tournament entry, normal",
+      "origin": "The selected New Horizons Archery Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "sha256": "e568dfe38b5e1e23ce49e7177bfacbf3f8e75f1547f2886a4b89a6cfd0e8dfa3"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_tournament_pressed.png",
+      "selection": "New Game menu, Tournament entry, pressed",
+      "origin": "The selected New Horizons Archery Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "sha256": "7e6057ad78a981df7a562861b3524f93fe67449226fe4a179b0d42704685d8c9"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_tournament_highlighted.png",
+      "selection": "New Game menu, Tournament entry, highlighted",
+      "origin": "The selected New Horizons Archery Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "sha256": "55ffb6d9cb088b3cc7895b71cf433dc7d9f1589ec3d4abaffd30d1b396c94a88"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_battle.json",
+      "selection": "New Game menu, Battle entry, animation descriptor",
+      "origin": "New Horizons descriptor",
+      "sha256": "8aace3dac94d77fdc9a83efd40f596b24ddabc991860591f884d3151674ed512"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_battle_normal.png",
+      "selection": "New Game menu, Battle entry, normal",
+      "origin": "The selected New Horizons Offense Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "sha256": "2274a2cee2eb6bd7661a63715df4702e5ed4e5c643275c70807d7a8c5ddb45d4"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_battle_pressed.png",
+      "selection": "New Game menu, Battle entry, pressed",
+      "origin": "The selected New Horizons Offense Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "sha256": "6680ea84365565dbbce63a2e52b73d06578eaeecdfd60119efb744bf179757a2"
+    },
+    {
+      "resource": "SPRITES/NH_menu_mode_battle_highlighted.png",
+      "selection": "New Game menu, Battle entry, highlighted",
+      "origin": "The selected New Horizons Offense Skill picture, enlarged, with new lettering in the style of the original menu.",
+      "sha256": "1c12760805c47c84c94e470a62999a3509d1507fb90f6a9d0d99b401563abd0b"
+    }
+  ]
+}

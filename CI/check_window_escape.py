@@ -39,6 +39,7 @@ DELEGATES = {
 
 # Windows that Escape deliberately leaves open.
 REVIEWED = {
+    "ChampionClassWindow": "the hero must take one of the two champion classes; the choice cannot be put off",
     "KeyBindingsEditWindow": "records the next key pressed, and Escape is a key that can be assigned",
     "CHighScoreInputScreen": "any key, Escape included, continues to the name entry",
     "CMenuScreen": "main menu page; its Back and Quit entries have their own shortcuts, which include Escape",

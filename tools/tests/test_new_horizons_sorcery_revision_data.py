@@ -30,17 +30,17 @@ class SorceryRevisionDataTest(unittest.TestCase):
             'new-horizons:forcedRecall': 5, 'new-horizons:forceLance': 5})
         self.assertFalse(rules['spells']['new-horizons:massSlow']['ordinaryAcquisition'])
         self.assertEqual(rules['spells']['new-horizons:forceLance']['directDamage'],
-                         {'base': 100, 'powerCoefficient': 20})
+                         {'base': 100, 'powerCoefficient': 40})
         self.assertEqual(rules['spells']['new-horizons:disintegrate']['directDamage'],
-                         {'base': 180, 'powerCoefficient': 25})
+                         {'base': 180, 'powerCoefficient': 50})
 
     def test_new_recipes_have_native_factory_registrations(self):
         content = load('Mods/new-horizons/Content/config/spells/newHorizons.json')
         scripts = load('config/scriptsSpells.json')
         schema = load('config/schemas/spell.json')
-        for name, mana, effect in (('focusMagic', 6, 'focusMagicEnchantment'),
-                                   ('forcedRecall', 25, 'forcedRecall'),
-                                   ('forceLance', 30, 'forceLance')):
+        for name, mana, effect in (('focusMagic', 3, 'focusMagicEnchantment'),
+                                   ('forcedRecall', 13, 'forcedRecall'),
+                                   ('forceLance', 15, 'forceLance')):
             spell = content[name]
             Draft4Validator(schema).validate(spell)
             self.assertEqual(spell['targetType'], 'CREATURE')

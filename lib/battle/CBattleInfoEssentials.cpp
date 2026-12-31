@@ -119,7 +119,7 @@ std::optional<HeroActionAllowanceState::Selection> CBattleInfoEssentials::battle
 {
 	if(getBattle() && getBattle()->getCrisisCommandState().choice()) return {};
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), HeroCommand::CHARGE))
+		|| !heroCommands::enabled(getBattle()->getHeroCommandRules()))
 		return {};
 	const auto round = battleGetRound();
 	const auto & allowances = callbackAllowanceLedger(*this, side);
@@ -140,7 +140,7 @@ DivineMandateStatus CBattleInfoEssentials::battleGetDivineMandateStatus(BattleSi
 {
 	DivineMandateStatus result;
 	if(!getBattle() || (side != BattleSide::ATTACKER && side != BattleSide::DEFENDER)
-		|| !heroCommands::supportedByRules(getBattle()->getHeroCommandRules(), HeroCommand::CHARGE))
+		|| !heroCommands::enabled(getBattle()->getHeroCommandRules()))
 		return result;
 	result.maximumPairs = divineMandateMaximumPairs(battleGetFightingHero(side));
 	result.active = result.maximumPairs != 0;
@@ -472,6 +472,9 @@ bool CBattleInfoEssentials::battleCanFlee(const PlayerColor & player) const
 	if(side == BattleSide::NONE)
 		return false;
 
+	if(getBattle()->isTournamentFight())
+		return false;
+
 	//current player has no hero
 	if(!battleGetFightingHero(side))
 		return false;
@@ -517,6 +520,9 @@ bool CBattleInfoEssentials::battleCanSurrender(const PlayerColor & player) const
 	RETURN_IF_NOT_BATTLE(false);
 	const auto side = playerToSide(player);
 	if(side == BattleSide::NONE)
+		return false;
+
+	if(getBattle()->isTournamentFight())
 		return false;
 
 	//current player has no hero

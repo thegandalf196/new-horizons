@@ -254,7 +254,7 @@ TEST(NewHorizonsHeroRulesTest, ResolvedSnapshotDoesNotFollowChangedInstalledProf
 	const auto saved = resolveHeroRules(rules, HeroClassID(0));
 	rules["powerDivisor"].Integer() = 20;
 	rules["classProfiles"].Struct().clear();
-	EXPECT_EQ(saved["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(saved["powerDivisor"].Integer(), 1);
 	EXPECT_EQ(parsePrimaryProfile(saved["profile"]).growth, (std::array<int, 4>{4, 4, 1, 1}));
 	EXPECT_NO_THROW(validateResolvedHeroRules(saved));
 	EXPECT_FALSE(usesRules(resolveHeroRules(JsonNode(), HeroClassID(0))));
@@ -288,7 +288,7 @@ TEST(NewHorizonsHeroRulesTest, ExplicitProgressionVersionKeepsOldAndNewSnapshots
 	const auto canonicalSnapshot = resolveHeroRules(rules, HeroClassID(0));
 	EXPECT_NO_THROW(validateResolvedHeroRules(canonicalSnapshot));
 	EXPECT_EQ(parsePrimaryProfile(canonicalSnapshot["profile"]).baseAtLevel(2), (std::array<int64_t, 4>{36, 54, 12, 18}));
-	profile["progressionVersion"].Integer() = 4;
+	profile["progressionVersion"].Integer() = PRIMARY_PROFILE_VERSION_ROLLED_POINT + 1;
 	EXPECT_FALSE(JsonUtils::validate(rules, "vcmi:newHorizonsHeroes", "unsupported primary progression"));
 	EXPECT_THROW(validateHeroRules(rules, true), std::runtime_error);
 	EXPECT_EQ(newSnapshot["profile"]["progressionVersion"].Integer(), 2);
@@ -354,37 +354,41 @@ TEST(NewHorizonsHeroRulesTest, ActualCanonicalDataHasExactClassProfilesAndSkillO
 	const JsonNode rules(JsonPath::builtin("config/newHorizonsHeroes"));
 	ASSERT_TRUE(JsonUtils::validate(rules, "vcmi:newHorizonsHeroes", "actual unactivated canonical hero data"));
 	ASSERT_NO_THROW(validateHeroRules(rules, true));
-	const std::map<std::string, std::array<int, 4>> expectedProfiles = {
-		{"core:knight", {30, 45, 10, 15}},
-		{"core:cleric", {10, 15, 30, 45}},
-		{"core:ranger", {35, 35, 15, 15}},
-		{"core:druid", {5, 10, 30, 55}},
-		{"core:alchemist", {30, 20, 20, 30}},
-		{"core:wizard", {5, 5, 45, 45}},
-		{"core:demoniac", {55, 20, 20, 5}},
-		{"core:heretic", {20, 5, 50, 25}},
-		{"core:deathknight", {45, 20, 30, 5}},
-		{"core:necromancer", {5, 20, 50, 25}},
-		{"core:overlord", {50, 25, 20, 5}},
-		{"core:warlock", {15, 5, 60, 20}},
-		{"core:barbarian", {55, 35, 5, 5}},
-		{"core:battlemage", {45, 5, 30, 20}},
-		{"core:beastmaster", {35, 55, 5, 5}},
-		{"core:witch", {5, 15, 20, 60}},
-		{"core:planeswalker", {35, 20, 30, 15}},
-		{"core:elementalist", {5, 5, 60, 30}}
+	struct Expected
+	{
+		std::array<int, 4> starting;
+		std::array<int, 4> growth;
+	};
+	const std::map<std::string, Expected> expectedProfiles = {
+		{"core:knight", {{2, 3, 0, 1}, {30, 45, 10, 15}}},
+		{"core:cleric", {{1, 1, 2, 2}, {15, 20, 30, 35}}},
+		{"core:ranger", {{2, 2, 1, 1}, {35, 35, 15, 15}}},
+		{"core:druid", {{0, 1, 2, 3}, {5, 10, 30, 55}}},
+		{"core:alchemist", {{2, 1, 1, 2}, {30, 20, 20, 30}}},
+		{"core:wizard", {{0, 0, 3, 3}, {5, 5, 45, 45}}},
+		{"core:demoniac", {{4, 1, 1, 0}, {55, 20, 20, 5}}},
+		{"core:heretic", {{1, 0, 3, 2}, {20, 5, 50, 25}}},
+		{"core:deathknight", {{3, 1, 2, 0}, {45, 20, 30, 5}}},
+		{"core:necromancer", {{0, 1, 3, 2}, {5, 20, 50, 25}}},
+		{"core:overlord", {{3, 2, 1, 0}, {50, 25, 20, 5}}},
+		{"core:warlock", {{1, 0, 4, 1}, {15, 5, 60, 20}}},
+		{"core:barbarian", {{4, 2, 0, 0}, {55, 35, 5, 5}}},
+		{"core:battlemage", {{3, 0, 2, 1}, {45, 5, 30, 20}}},
+		{"core:beastmaster", {{2, 4, 0, 0}, {35, 55, 5, 5}}},
+		{"core:witch", {{0, 1, 1, 4}, {5, 15, 20, 60}}},
+		{"core:planeswalker", {{2, 1, 2, 1}, {35, 20, 30, 15}}},
+		{"core:elementalist", {{0, 0, 4, 2}, {5, 5, 60, 30}}}
 	};
 	EXPECT_EQ(rules["classProfiles"].Struct().size(), expectedProfiles.size());
-	EXPECT_EQ(rules["powerDivisor"].Integer(), 10);
+	EXPECT_EQ(rules["powerDivisor"].Integer(), 1);
 	EXPECT_EQ(rules["maxPrimary"].Integer(), 10000);
 	for(const auto & [key, expected] : expectedProfiles)
 	{
 		SCOPED_TRACE(key);
 		const auto profile = parsePrimaryProfile(rules["classProfiles"][key]);
-		EXPECT_EQ(profile.progressionVersion, PRIMARY_PROFILE_VERSION_TWENTY_POINT);
-		EXPECT_EQ(profile.starting, expected);
-		for(size_t attribute = 0; attribute < profile.growth.size(); ++attribute)
-			EXPECT_EQ(profile.growth[attribute], expected[attribute] / 5);
+		EXPECT_EQ(profile.progressionVersion, PRIMARY_PROFILE_VERSION_ROLLED_POINT);
+		EXPECT_EQ(profile.starting, expected.starting);
+		EXPECT_EQ(profile.growth, expected.growth);
 	}
 	ASSERT_EQ(rules["skillOfferWeights"].Struct().size(), expectedProfiles.size());
 	for(const auto & [key, weights] : rules["skillOfferWeights"].Struct())
@@ -392,8 +396,6 @@ TEST(NewHorizonsHeroRulesTest, ActualCanonicalDataHasExactClassProfilesAndSkillO
 		SCOPED_TRACE(key);
 		EXPECT_EQ(weights.Struct().size(), HERO_SKILL_OFFER_COUNT);
 	}
-	const auto knight = parsePrimaryProfile(rules["classProfiles"]["core:knight"]);
-	EXPECT_EQ(knight.baseAtLevel(20), (std::array<int64_t, 4>{144, 216, 48, 72}));
 	const auto resolved = resolveHeroRules(rules, HeroClassID(HeroClassID::decode("core:knight")));
 	ASSERT_NO_THROW(validateResolvedHeroRules(resolved));
 	ASSERT_TRUE(resolved["skillOfferWeights"].isStruct());
@@ -572,9 +574,9 @@ TEST(NewHorizonsHeroRulesTest, BottomlessMindCapturedPolicyIsStrictAndAbsenceSta
 	const auto global = rules;
 	const auto captured = resolveHeroRules(rules, HeroClassID(0));
 	ASSERT_TRUE(bottomlessMindSpecialtyRules(captured));
-	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 2);
+	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 1);
 	rules["bottomlessMindSpecialty"]["pointsPerLevel"].Integer() = 9;
-	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 2);
+	EXPECT_EQ(bottomlessMindSpecialtyRules(captured)->pointsPerLevel, 1);
 	auto old = captured;
 	old.Struct().erase("bottomlessMindSpecialty");
 	EXPECT_FALSE(bottomlessMindSpecialtyRules(old));

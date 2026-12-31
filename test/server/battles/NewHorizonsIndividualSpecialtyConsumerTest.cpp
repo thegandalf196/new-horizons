@@ -11,7 +11,6 @@
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
 #include "../../../lib/spells/NewHorizonsMagic.h"
-#include "../../../lib/spells/NewHorizonsMagicArrow.h"
 #include "../../../lib/gameState/CGameState.h"
 #include "../../../lib/json/JsonUtils.h"
 #include "../../../server/queries/QueriesProcessor.h"
@@ -80,7 +79,7 @@ protected:
 	void prepareCast()
 	{
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 200, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, 100);
 		startBattle();
 		beginCombat();
@@ -166,32 +165,26 @@ TEST_F(NewHorizonsIndividualSpecialtyConsumerTest, MagicArrowKeepsItsFixedBaseAn
 	const auto * spell = SpellID(SpellID::MAGIC_ARROW).toSpell();
 	const auto & rules = gameState()->getMagicRules();
 	const auto & arrow = rules["spells"]["core:magicArrow"];
-	ASSERT_EQ(arrow["directDamage"]["base"].Integer(), 20);
-	ASSERT_EQ(arrow["directDamage"]["powerCoefficient"].Integer(), 10);
-	auto retired = arrow;
-	retired.Struct().erase("magicArrow");
-	retired["directDamage"]["powerCoefficient"].Integer() = 20;
-	EXPECT_THROW(newHorizonsMagic::validateMagicArrowSpellRow(rules, "core:magicArrow", retired), std::runtime_error);
-
-	// Test the original 200 Spell Power input under the admitted charge profile.
+	ASSERT_EQ(arrow["directDamage"]["base"].Integer(), 27);
+	ASSERT_EQ(arrow["directDamage"]["powerCoefficient"].Integer(), 12);
 	spells::BattleCast current(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	spells::BattleCast currentPassive(battle(), attackerSideHero, spells::Mode::PASSIVE, spell);
-	EXPECT_EQ(spell->battleMechanics(&current)->getEffectValue(), 20 + 221);
-	EXPECT_EQ(spell->battleMechanics(&currentPassive)->getEffectValue(), 20 + 220);
-	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 20 + 221);
+	EXPECT_EQ(spell->battleMechanics(&current)->getEffectValue(), 27 + 132);
+	EXPECT_EQ(spell->battleMechanics(&currentPassive)->getEffectValue(), 27 + 132);
+	EXPECT_EQ(spell->calculateDamage(attackerSideHero), 27 + 132);
 
 	// Keep the original two-point specialty delta at the halved coefficient.
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 400, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 20, ChangeValueMode::ABSOLUTE);
 	spells::BattleCast direct(battle(), attackerSideHero, spells::Mode::HERO, spell);
 	const auto mechanics = spell->battleMechanics(&direct);
 	EXPECT_EQ(mechanics->getSpellPowerCoefficientBasisPoints(), 11000);
 	EXPECT_EQ(mechanics->getDirectDamageSpellPowerCoefficientBasisPoints(), 11050);
-	EXPECT_EQ(mechanics->getEffectValue(), 20 + 442);
+	EXPECT_EQ(mechanics->getEffectValue(), 27 + 265);
 	EXPECT_EQ(spell->calculateDamage(attackerSideHero), mechanics->getEffectValue());
 	spells::BattleCast passive(battle(), attackerSideHero, spells::Mode::PASSIVE, spell);
 	const auto indirect = spell->battleMechanics(&passive);
 	EXPECT_EQ(indirect->getDirectDamageSpellPowerCoefficientBasisPoints(), 11000);
-	EXPECT_EQ(indirect->getEffectValue(), 20 + 440);
+	EXPECT_EQ(indirect->getEffectValue(), 27 + 264);
 }
 
 TEST_F(NewHorizonsIndividualSpecialtyConsumerTest, NoSpellcraftOrOtherHeroHasNoFormulaBonus)

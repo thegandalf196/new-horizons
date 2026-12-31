@@ -17,7 +17,6 @@
 #include "Client.h"
 #include "CPlayerInterface.h"
 #include "windows/GUIClasses.h"
-#include "windows/HeroGrowthWindow.h"
 #include "windows/CCastleInterface.h"
 #include "windows/CaravanWindow.h"
 #include "mapView/mapHandler.h"
@@ -53,6 +52,7 @@
 #include "../lib/mapObjects/CGMarket.h"
 #include "../lib/mapObjects/CGTownInstance.h"
 #include "../lib/gameState/CGameState.h"
+#include "../lib/gameState/RememberedMap.h"
 #include "../lib/CStack.h"
 #include "../lib/CCreatureHandler.h"
 #include "../lib/battle/BattleInfo.h"
@@ -73,6 +73,28 @@ void callAllInterfaces(CClient & cl, void (T::*ptr)(Args...), Args2 && ...args)
 {
 	for(auto pInt : cl.playerint)
 		((*pInt.second).*ptr)(std::forward<Args2>(args)...);
+}
+
+/// The player sees the object at this moment, or it is the player's own.
+static bool watches(const CGameState & gs, const CGObjectInstance & object, PlayerColor player)
+{
+	if(!gs.isVisibleFor(&object, player))
+		return false;
+	const auto state = gs.players.find(player);
+	if(!gs.sightWatch.conceals() || state == gs.players.end() || object.getOwner() == player)
+		return true;
+	return object.ID == Obj::HERO || object.ID == Obj::BOAT // answered above
+		|| RememberedObjects::isWatched(gs, state->second.team, ObjectPicture(object));
+}
+
+/// After a change: the player knows the object as it is now.
+static bool isToldLive(const CGameState & gs, const CGObjectInstance & object, PlayerColor player)
+{
+	if(!gs.isVisibleFor(&object, player))
+		return false;
+	const auto state = gs.players.find(player);
+	return !gs.rememberedObjects.answers() || state == gs.players.end()
+		|| gs.rememberedObjects.mapOf(state->second.team).getObjInstance(object.id) == &object;
 }
 
 //calls all normal interfaces and privileged ones, playerints may be updated when iterating over it, so we need a copy
@@ -261,6 +283,12 @@ void ApplyClientNetPackVisitor::visitBulkMoveArtifacts(BulkMoveArtifacts & pack)
 		applyMove(pack.artsPack1);
 }
 
+void ApplyClientNetPackVisitor::visitHeroOutfitChanged(HeroOutfitChanged & pack)
+{
+	const auto * hero = cl.gameState().getHero(pack.hero);
+	callInterfaceIfPresent(cl, hero->getOwner(), &IGameEventsReceiver::heroOutfitChanged, hero);
+}
+
 void ApplyClientNetPackVisitor::visitAssembledArtifact(AssembledArtifact & pack)
 {
 	callInterfaceIfPresent(cl, cl.gameState().getOwner(pack.al.artHolder), &IGameEventsReceiver::artifactAssembled, pack.al);
@@ -443,7 +471,7 @@ void ApplyFirstClientNetPackVisitor::visitRemoveObject(RemoveObject & pack)
 		//below line contains little cheat for AI so it will be aware of deletion of enemy heroes that moved or got re-covered by FoW
 		//TODO: loose requirements as next AI related crashes appear, for example another pack.player collects object that got re-covered by FoW, unsure if AI code workarounds this
 		const auto * playerState = cl.gameInfo().getPlayerState(i->first);
-		if(gs.isVisibleFor(o, i->first) || (playerState && !playerState->human && o->ID == Obj::HERO && o->tempOwner != i->first))
+		if(watches(gs, *o, i->first) || (playerState && !playerState->human && o->ID == Obj::HERO && o->tempOwner != i->first))
 		{
 			i->second->objectRemoved(o, pack.initiator);
 			if (h && h->inBoat())
@@ -514,8 +542,11 @@ void ApplyClientNetPackVisitor::visitTryMoveHero(TryMoveHero & pack)
 		if(i->first != PlayerColor::SPECTATOR && gs.checkForStandardLoss(i->first)) // Do not notify vanquished pack.player's interface
 			continue;
 
-		if(gs.isVisibleFor(h->convertToVisitablePos(pack.start), i->first)
-			|| gs.isVisibleFor(h->convertToVisitablePos(pack.end), i->first))
+		const auto noticed = [&](const int3 & tile)
+		{
+			return gs.isVisibleFor(tile, i->first) && !gs.sightWatch.conceals(gs, *h, tile, i->first);
+		};
+		if(noticed(h->convertToVisitablePos(pack.start)) || noticed(h->convertToVisitablePos(pack.end)))
 		{
 			// pack.src and pack.dst of enemy hero move may be not visible => 'verbose' should be false
 			const bool verbose = cl.gameInfo().getPlayerRelations(i->first, player) != PlayerRelations::ENEMIES;
@@ -556,13 +587,7 @@ void ApplyClientNetPackVisitor::visitSetAvailableCreatures(SetAvailableCreatures
 {
 	const CGDwelling * dw = static_cast<const CGDwelling*>(cl.gameInfo().getObj(pack.tid));
 
-	PlayerColor p;
-	if(dw->ID == Obj::WAR_MACHINE_FACTORY) //War Machines Factory is not flaggable, it's "owned" by visitor
-		p = cl.gameInfo().getObjInstance(cl.gameInfo().getTile(dw->visitablePos())->visitableObjects.back())->getOwner();
-	else
-		p = dw->tempOwner;
-
-	callInterfaceIfPresent(cl, p, &IGameEventsReceiver::availableCreaturesChanged, dw);
+	callInterfaceIfPresent(cl, dw->tempOwner, &IGameEventsReceiver::availableCreaturesChanged, dw);
 }
 
 void ApplyClientNetPackVisitor::visitChangeSpells(ChangeSpells & pack)
@@ -590,7 +615,7 @@ void ApplyClientNetPackVisitor::visitSetHeroesInTown(SetHeroesInTown & pack)
 		if(!i->first.isValidPlayer())
 			continue;
 
-		if(gs.isVisibleFor(t, i->first) ||
+		if(isToldLive(gs, *t, i->first) ||
 			(hGarr && gs.isVisibleFor(hGarr, i->first)) ||
 			(hVisit && gs.isVisibleFor(hVisit, i->first)))
 		{
@@ -641,7 +666,7 @@ void ApplyFirstClientNetPackVisitor::visitSetObjectProperty(SetObjectProperty & 
 	//inform all players that see this object
 	for(auto it = cl.playerint.cbegin(); it != cl.playerint.cend(); ++it)
 	{
-		if(gs.isVisibleFor(gs.getObjInstance(pack.id), it->first))
+		if(watches(gs, *gs.getObjInstance(pack.id), it->first))
 			callInterfaceIfPresent(cl, it->first, &IGameEventsReceiver::beforeObjectPropertyChanged, &pack);
 	}
 
@@ -658,7 +683,7 @@ void ApplyClientNetPackVisitor::visitSetObjectProperty(SetObjectProperty & pack)
 	//inform all players that see this object
 	for(auto it = cl.playerint.cbegin(); it != cl.playerint.cend(); ++it)
 	{
-		if(gs.isVisibleFor(gs.getObjInstance(pack.id), it->first))
+		if(isToldLive(gs, *gs.getObjInstance(pack.id), it->first))
 			callInterfaceIfPresent(cl, it->first, &IGameEventsReceiver::objectPropertyChanged, &pack);
 	}
 
@@ -840,8 +865,8 @@ void ApplyFirstClientNetPackVisitor::visitBattleResult(BattleResult & pack)
 			}
 			for(const auto side : {BattleSide::ATTACKER, BattleSide::DEFENDER})
 				for(const auto & [creature, count] : pack.casualties[side])
-					logNetwork->debug("Battle %d player %s casualties creature %d count %d", pack.battleID.getNum(),
-						battle->getSide(side).color.toString(), creature.getNum(), count);
+					logNetwork->debug("Battle %d player %s casualties creature %d count %d %s", pack.battleID.getNum(),
+						battle->getSide(side).color.toString(), creature.getNum(), count, creature.toCreature()->getJsonKey());
 		}
 		std::vector<PlayerColor> players = {
 			battle->getSide(BattleSide::ATTACKER).color,
@@ -862,7 +887,7 @@ void ApplyFirstClientNetPackVisitor::visitBattleResult(BattleResult & pack)
 void ApplyFirstClientNetPackVisitor::visitBattleStackMoved(BattleStackMoved & pack)
 {
 	const CStack * movedStack = gs.getBattle(pack.battleID)->battleGetStackByID(pack.stack);
-	callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::battleStackMoved, pack.battleID, movedStack, pack.tilesToMove, pack.distance, pack.teleporting);
+	callBattleInterfaceIfPresentForBothSides(cl, pack.battleID, &IBattleEventsReceiver::battleStackMoved, pack.battleID, movedStack, pack.tilesToMove, pack.distance, pack.teleporting, pack.displacementCause);
 }
 
 void ApplyFirstClientNetPackVisitor::visitBattleAttack(BattleAttack & pack)
@@ -961,6 +986,13 @@ void ApplyClientNetPackVisitor::visitBattleEnded(BattleEnded & pack)
 {
 	callInterfaceIfPresent(cl, pack.victor, &IGameEventsReceiver::battleEnded);
 	callInterfaceIfPresent(cl, pack.loser, &IGameEventsReceiver::battleEnded);
+	callInterfaceIfPresent(cl, PlayerColor::SPECTATOR, &IGameEventsReceiver::battleEnded);
+}
+
+void ApplyClientNetPackVisitor::visitTournamentFightEnded(TournamentFightEnded & pack)
+{
+	for(const auto & side : cl.gameInfo().getTournament()->getSides())
+		callInterfaceIfPresent(cl, side, &IGameEventsReceiver::battleEnded);
 	callInterfaceIfPresent(cl, PlayerColor::SPECTATOR, &IGameEventsReceiver::battleEnded);
 }
 
@@ -1159,7 +1191,7 @@ void ApplyClientNetPackVisitor::visitNewObject(NewObject & pack)
 
 	for(auto i=cl.playerint.begin(); i!=cl.playerint.end(); i++)
 	{
-		if(gs.isVisibleFor(obj, i->first))
+		if(isToldLive(gs, *obj, i->first))
 			i->second->newObject(obj);
 	}
 
@@ -1181,6 +1213,11 @@ void ApplyClientNetPackVisitor::visitSetAvailableArtifacts(SetAvailableArtifacts
 
 		callInterfaceIfPresent(cl, topObject->getOwner(), &IGameEventsReceiver::availableArtifactsChanged, bm);
 	}
+}
+
+void ApplyClientNetPackVisitor::visitSetMerchantReservation(SetMerchantReservation & pack)
+{
+	callAllInterfaces(cl, &IGameEventsReceiver::availableArtifactsChanged, nullptr);
 }
 
 void ApplyClientNetPackVisitor::visitEntitiesChanged(EntitiesChanged & pack)

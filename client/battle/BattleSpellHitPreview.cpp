@@ -11,6 +11,7 @@
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/MirrorScales.h"
+#include "../../lib/spells/SecondarySpellHits.h"
 #include "../../lib/spells/SpellHitNotes.h"
 #include "../../lib/spells/effects/Effect.h"
 
@@ -139,6 +140,13 @@ std::vector<std::pair<uint32_t, spells::effects::SpellEffectValue>> effectsBySta
 		}
 		return false;
 	});
+	if(const auto second = secondarySpellHits::forecast(*mechanics, spells::Target{aim.front()}))
+	{
+		spells::effects::SpellEffectValue value;
+		value.hpDelta = -second->damage;
+		value.unitsDelta = -second->killed;
+		result.emplace_back(second->recipient, value);
+	}
 	return result;
 }
 }

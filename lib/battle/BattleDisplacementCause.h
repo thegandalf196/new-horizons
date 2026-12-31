@@ -8,6 +8,8 @@
 /// Gameplay provenance, deliberately independent of movement animation.
 /// NONE retains ordinary movement, deployment, return, gating and legacy
 /// magical relocation. Only an explicitly forced producer uses the other values.
+/// The client shows MAGICAL as a slide within the spell, so Teleport-like moves
+/// must stay NONE.
 enum class BattleDisplacementCause : uint8_t
 {
 	NONE = 0,

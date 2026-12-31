@@ -27,7 +27,7 @@ TEST_F(HeroCommandEligibilityTest, SuccessfulOrderDoesNotExpirePreexistingUnitTu
 	effect.toAdd.emplace_back(active->unitId(), std::vector<Bonus>{temporary});
 	gameHandler->sendAndApply(effect);
 	const auto speed = active->getMovementRange();
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_FALSE(server.stackActivations.empty());
 	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::HERO_COMMAND);
 	EXPECT_EQ(battle()->battleActiveUnit()->unitId(), active->unitId());
@@ -47,7 +47,7 @@ TEST_F(HeroCommandEligibilityTest, TacticsRejectionPreservesBudgetAndOnlyRestore
 	const auto starts = server.startedActions.size();
 	const auto activations = server.stackActivations.size();
 	size_t rejectedCommands = 0;
-	for(auto command : {HeroCommand::CHARGE, HeroCommand::HOLD_THE_LINE,
+	for(auto command : {HeroCommand::PRESS_THE_ATTACK, HeroCommand::HOLD_THE_LINE,
 		HeroCommand::ADVANCE, HeroCommand::AGGRESSIVE, HeroCommand::DEFENSIVE})
 	{
 		++rejectedCommands;
@@ -83,8 +83,8 @@ TEST_F(HeroCommandEligibilityTest, MissingCommanderRejectionPreservesBudget)
 	const auto activeUnitId = active->unitId();
 	const auto starts = server.startedActions.size();
 	const auto activations = server.stackActivations.size();
-	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
-	EXPECT_FALSE(issue(HeroCommand::CHARGE));
+	EXPECT_FALSE(battle()->battleCanUseHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK));
+	EXPECT_FALSE(issue(HeroCommand::PRESS_THE_ATTACK));
 	EXPECT_EQ(server.startedActions.size(), starts);
 	ASSERT_EQ(server.stackActivations.size(), activations + 1);
 	EXPECT_EQ(server.stackActivations.back().reason, BattleUnitTurnReason::ACTION_REJECTED);
@@ -93,7 +93,7 @@ TEST_F(HeroCommandEligibilityTest, MissingCommanderRejectionPreservesBudget)
 	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
 	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
 	side.heroID = hero;
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 }
 
 TEST_F(HeroCommandEligibilityTest, InvalidSideIsRejectedWithoutFlowOrBudgetChange)
@@ -114,5 +114,5 @@ TEST_F(HeroCommandEligibilityTest, InvalidSideIsRejectedWithoutFlowOrBudgetChang
 	EXPECT_EQ(battle()->battleActiveUnit()->unitId(), activeUnitId);
 	EXPECT_FALSE(battle()->getHeroCommandUsed(BattleSide::ATTACKER));
 	EXPECT_EQ(battle()->battleGetActiveOrder(BattleSide::ATTACKER), HeroCommand::NONE);
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 }

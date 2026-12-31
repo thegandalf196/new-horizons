@@ -1,6 +1,8 @@
 #include "StdInc.h"
 #include "HorizonsBattleAI.h"
+#include "EnchantedAttackChoice.h"
 #include "HeroActions.h"
+#include "PlayLevels.h"
 #include "SupportMachines.h"
 #include "BeastValuations.h"
 #include "../../lib/CStack.h"
@@ -11,6 +13,7 @@
 #include "AttackForecast.h"
 #include "OpportunityTolls.h"
 #include "ShooterDisengagement.h"
+#include "SiegeTactics.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
@@ -134,16 +137,11 @@ double suppressibleVolley(const CPlayerBattleCallback & battle, const CStack & b
 
 BattleAction siege(const CPlayerBattleCallback & battle, const CStack & actor)
 {
-	for(const auto part : {EWallPart::GATE, EWallPart::KEEP, EWallPart::UPPER_TOWER, EWallPart::BOTTOM_TOWER,
-		EWallPart::OVER_GATE, EWallPart::BELOW_GATE, EWallPart::UPPER_WALL, EWallPart::BOTTOM_WALL})
+	if(const auto part = horizonsCombat::catapultTarget(battle))
 	{
-		if(part == EWallPart::GATE && battle.battleGetGateState() != EGateState::CLOSED)
-			continue;
-		if(!battle.isWallPartAttackable(part))
-			continue;
 		auto action = BattleAction::makeNoAction(&actor);
 		action.actionType = EActionType::CATAPULT;
-		action.aimToHex(battle.wallPartToBattleHex(part));
+		action.aimToHex(battle.wallPartToBattleHex(*part));
 		return action;
 	}
 	return BattleAction::makeDefend(&actor);
@@ -201,7 +199,7 @@ BattleHex approach(const ReachabilityInfo & reach, const BattleHexArray & destin
 	return goal;
 }
 
-BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStack & actor)
+BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStack & actor, const horizons::PlayLevel & level)
 {
 	const bool dread = actor.dreadCavalryState.pending;
 	const bool shootingOnly = actor.rangedFollowUpDamagePercent > 0;
@@ -241,7 +239,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		}
 	bool waitForApproach = false;
 	const bool canWait = !continuation && !movedThisAct && !actor.waitedThisTurn && !actor.hasBonusOfType(BonusType::SIEGE_WEAPON);
-	const bool canDelayAdvance = canWait && !hasEnemyShooting && !replies.empty() && standingRisk == 0;
+	const bool canDelayAdvance = level.waits && canWait && !hasEnemyShooting && !replies.empty() && standingRisk == 0;
 	for(const auto * target : living)
 	{
 		if(!battle.battleMatchActionController(&actor, target) || target->isGhost() || target->isInvincible())
@@ -298,7 +296,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					const double shot = tolls.to(from).arriving * enemyDamageValue(*target, estimate.damage);
 					const double val = shot + leaving.laterVolley(from, shot) - damageValue(actor, estimate.counter)
 						- tolls.to(from).value
-						- 0.60 * std::max(0.0, exposure(replies, actor, from) - standingRisk);
+						- level.exposure * std::max(0.0, exposure(replies, actor, from) - standingRisk);
 					if(val > bestScore)
 					{
 						bestScore = val;
@@ -312,7 +310,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		if(shootingOnly || !target->getPosition().isAvailable())
 			continue;
 		BattleHexArray contact;
-		if(!dread && !movedThisAct && target->isShooter())
+		if(level.blocksShooters && !dread && !movedThisAct && target->isShooter())
 			for(const auto hex : target->getAttackableHexes(&actor))
 				if(destinations.contains(hex) && hex != actor.getPosition())
 					contact.insert(hex);
@@ -347,7 +345,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					+ horizonsCombat::parasitismValue(info, std::midpoint(damage.damage.min, damage.damage.max));
 				const auto finalHex = actor.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) ? actor.getPosition() : from;
 				const double survivors = std::max(0.0, 1.0 - (damage.damage.min * 0.5 + damage.damage.max * 0.5) / target->getAvailableHealth());
-				value -= 0.60 * (exposure(replies, actor, finalHex, target, survivors) - standingRisk);
+				value -= level.exposure * (exposure(replies, actor, finalHex, target, survivors) - standingRisk);
 				if(deniedShot > 0 && contact.contains(finalHex) && damage.counter.max < actor.getAvailableHealth())
 					value += deniedShot * survivors;
 				attack.offer(BattleAction::makeMeleeAttack(&actor, target, from), value);
@@ -378,7 +376,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				destination = safe;
 				increasedRisk = 0;
 			}
-			else if(canWait || hasFriendlyShooting)
+			else if(level.waits && (canWait || hasFriendlyShooting))
 			{
 				waitForApproach = true;
 				continue;
@@ -412,7 +410,11 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		return movement.action;
 	if(canWait)
 		return BattleAction::makeWait(&actor);
-	return continuation ? BattleAction::makeNoAction(&actor) : BattleAction::makeDefend(&actor);
+	if(continuation)
+		return BattleAction::makeNoAction(&actor);
+	if(auto advance = horizonsCombat::closeUpToTheWalls(battle, actor, reach, destinations))
+		return *advance;
+	return BattleAction::makeDefend(&actor);
 }
 }
 
@@ -451,6 +453,7 @@ void HorizonsBattleAI::initBattleInterface(std::shared_ptr<Environment>, std::sh
 	rejectedUnit.reset();
 	rejections = 0;
 	lastOrder.reset();
+	heroRequestPending = false;
 	refusedOrders.clear();
 }
 
@@ -471,23 +474,31 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 	// Every candidate hex describes the same pairs of units again.
 	const battle::engagement::DescriptionScope described;
 	const auto battle = cb->getBattle(battleID);
+	const auto prompt = std::make_tuple(battleID, battle->battleGetRound(), battle->getBattle()->getActivationSerial(), stack->unitId());
+	const bool heroRefused = std::exchange(heroRequestPending, false) && !horizonsCombat::orderRequired(*battle);
 	if(std::exchange(rejectedUnit, std::nullopt) == std::optional<uint32_t>(stack->unitId()))
 	{
-		recoverFromRejection(battleID, *battle, *stack);
-		return;
+		if(!heroRefused)
+		{
+			recoverFromRejection(battleID, *battle, *stack);
+			return;
+		}
+		leaveHeroOut(battleID, *stack, prompt);
 	}
 	census.begin(battleID, battle->battleGetMySide());
-	const auto selected = chooseStackAction(*battle, *stack);
-	const auto prompt = std::make_tuple(battleID, battle->battleGetRound(), battle->getBattle()->getActivationSerial(), stack->unitId());
+	const auto & level = horizons::playLevel(preferences.play);
+	const auto selected = chooseStackAction(*battle, *stack, level);
 	const bool required = horizonsCombat::orderRequired(*battle);
 	lastOrder.reset();
 	if(required || (lastHeroOffer != prompt && !stack->dreadCavalryState.pending))
-		if(auto hero = horizonsCombat::heroAction(*battle, *stack, selected, preferences.enableSpellsUsage, &census))
+		if(auto hero = horizonsCombat::heroAction(*battle, *stack, selected, preferences.enableSpellsUsage, level.heroActionShare, &census))
 		{
 			census.submitted();
-			lastHeroOffer = prompt;
+			if(!horizonsCombat::isFreeOrder(*battle, *hero))
+				lastHeroOffer = prompt;
 			if(hero->actionType == EActionType::HERO_COMMAND)
 				lastOrder = hero->command;
+			heroRequestPending = true;
 			cb->battleMakeSpellAction(battleID, *hero);
 			return;
 		}
@@ -502,5 +513,7 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 	}
 	if(required)
 		logAi->error("HorizonsBattleAI battle=%d: the prompt requires an Order and none is available", battleID.getNum());
-	cb->battleMakeUnitAction(battleID, selected);
+	// Autocombat that may not cast spells keeps the hero's Mana here too.
+	cb->battleMakeUnitAction(battleID, preferences.enableSpellsUsage
+		? horizonsCombat::withEnchantment(*battle, *stack, selected) : selected);
 }

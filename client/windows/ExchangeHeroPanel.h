@@ -11,7 +11,7 @@ class CGHeroInstance;
 class CHeroArea;
 class CLabel;
 class CSecSkillPlace;
-class HeroClassLeanIndicator;
+class HeroClassNameArea;
 class HeroExperienceBar;
 class LRClickableAreaWText;
 class LRClickableAreaWTextComp;
@@ -37,6 +37,7 @@ class ExchangeHeroPanel : public CIntObject
 		std::shared_ptr<CLabel> rank;
 		std::shared_ptr<CLabel> name;
 		std::array<std::shared_ptr<CAnimImage>, 3> perkIcons;
+		std::array<std::shared_ptr<CIntObject>, 3> lentPerkFrames;
 		std::array<std::shared_ptr<LRClickableAreaWText>, 3> perkAreas;
 	};
 
@@ -47,10 +48,9 @@ class ExchangeHeroPanel : public CIntObject
 	std::shared_ptr<CHeroArea> portrait;
 	std::shared_ptr<CLabel> name;
 	std::shared_ptr<CLabel> title;
-	std::shared_ptr<HeroClassLeanIndicator> classLean;
+	std::shared_ptr<HeroClassNameArea> className;
 	std::array<std::shared_ptr<LRClickableAreaWTextComp>, 4> primaryAreas;
 	std::array<std::shared_ptr<CLabel>, 4> primaryValues;
-	std::array<std::shared_ptr<CLabel>, 4> primaryGrowth;
 	std::shared_ptr<CAnimImage> specialtyImage;
 	std::shared_ptr<CLabel> specialtyName;
 	std::shared_ptr<LRClickableAreaWText> specialtyArea;

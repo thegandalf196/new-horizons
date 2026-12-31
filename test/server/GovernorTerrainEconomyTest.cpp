@@ -195,12 +195,12 @@ TEST_F(GovernorTerrainEconomyTest, CisternRecoveryUsesSandAndOnlyFillsNormalMana
 	map()->getTile(position).terrainType = ETerrainId::SAND;
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);
 	ASSERT_NO_FATAL_FAILURE(camp(handler, position));
-	EXPECT_EQ(cisternManaRecovery(*governor), 10);
+	EXPECT_EQ(cisternManaRecovery(*governor), 5);
 	governor->setNormalSpellPoints(0);
 	const auto improved = newHorizonsHeroes::dailySpellPointRecovery(*governor, true);
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 0);
 	const auto ordinary = newHorizonsHeroes::dailySpellPointRecovery(*governor, true);
-	EXPECT_EQ(improved.normal, std::min(governor->manaLimit(), ordinary.normal + 10));
+	EXPECT_EQ(improved.normal, std::min(governor->manaLimit(), ordinary.normal + 5));
 	EXPECT_EQ(improved.bufferGain, ordinary.bufferGain);
 	const auto incompleteDawn = newHorizonsHeroes::dailySpellPointRecovery(*governor, false);
 	map()->storeGovernorProjectRank(ProjectType::CISTERNS, town->id, 5);
@@ -243,9 +243,9 @@ TEST_F(GovernorTerrainEconomyTest, QuotesAdvanceIndependentRanksAndStopAtV)
 		map()->getTile(eligible[index]).terrainType = ETerrainId::ROUGH;
 	const auto cistern = terrainProjectQuote(*town, ProjectType::CISTERNS);
 	ASSERT_TRUE(cistern);
-	EXPECT_EQ(cistern->manaRecoveryIncrease, 2);
-	EXPECT_EQ(cistern->nextCapacity, 2);
-	EXPECT_NE(cistern->effectDescription.find("Cistern recovery 0 -> 2 normal mana per completed dawn"), std::string::npos);
+	EXPECT_EQ(cistern->manaRecoveryIncrease, 1);
+	EXPECT_EQ(cistern->nextCapacity, 1);
+	EXPECT_NE(cistern->effectDescription.find("Cistern recovery 0 -> 1 normal mana per completed dawn"), std::string::npos);
 	map()->storeGovernorProjectRank(ProjectType::STONE_QUARRY, town->id, 2);
 	const auto quarry = terrainProjectQuote(*town, ProjectType::STONE_QUARRY);
 	ASSERT_TRUE(quarry);

@@ -76,7 +76,7 @@ TEST(FocusFireState, TargetedFactoryUsesUnitIdentityAndInvalidHexNotSpell)
 
 TEST(FocusFireState, TargetedFactoryRejectsNonTargetedCommandSideAndUnrepresentableId)
 {
-	EXPECT_THROW(BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE, 0),
+	EXPECT_THROW(BattleAction::makeTargetedHeroCommand(BattleSide::ATTACKER, HeroCommand::PRESS_THE_ATTACK, 0),
 		std::invalid_argument);
 	EXPECT_THROW(BattleAction::makeTargetedHeroCommand(BattleSide::NONE, HeroCommand::FOCUS_FIRE, 0),
 		std::invalid_argument);

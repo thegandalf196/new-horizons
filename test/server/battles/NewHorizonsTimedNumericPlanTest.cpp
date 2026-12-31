@@ -54,8 +54,8 @@ TEST_F(NewHorizonsTimedNumericPlanTest, MirrorScalesTurnMisfortune)
 TEST_F(NewHorizonsTimedNumericPlanTest, UnsupportedDynamicScriptAndUnknownIdentifierPlansRemainExplicitAndReadOnly)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	spells::BattleCast prediction(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
-	auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&prediction);
+	spells::BattleCast prediction(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::LIGHTNING_BOLT).toSpell());
+	auto mechanics = SpellID(SpellID::LIGHTNING_BOLT).toSpell()->battleMechanics(&prediction);
 	const auto own = casterArmy->save(), enemy = dwarf->save();
 	const auto rng = wire(*gameHandler->randomizer);
 	const auto failed = LIBRARY->identifiers()->getModsWithFailedRequests();
@@ -89,8 +89,8 @@ TEST_F(NewHorizonsTimedNumericPlanTest, UnsupportedDynamicScriptAndUnknownIdenti
 TEST_F(NewHorizonsTimedNumericPlanTest, MalformedMetadataAndMismatchedTypedIdentifiersFailBeforeScalarOrRegistryAccess)
 {
 	ASSERT_NO_FATAL_FAILURE(prepare());
-	spells::BattleCast prediction(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::MAGIC_ARROW).toSpell());
-	auto mechanics = SpellID(SpellID::MAGIC_ARROW).toSpell()->battleMechanics(&prediction);
+	spells::BattleCast prediction(battle(), attackerSideHero, spells::Mode::HERO, SpellID(SpellID::LIGHTNING_BOLT).toSpell());
+	auto mechanics = SpellID(SpellID::LIGHTNING_BOLT).toSpell()->battleMechanics(&prediction);
 	const auto own = casterArmy->save(), enemy = dwarf->save();
 	const auto rng = wire(*gameHandler->randomizer);
 	const auto failed = LIBRARY->identifiers()->getModsWithFailedRequests();

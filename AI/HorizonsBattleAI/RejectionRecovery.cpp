@@ -21,7 +21,17 @@ void HorizonsBattleAI::battleActiveStackReasonChanged(const BattleID &, uint32_t
 	}
 	rejectedUnit.reset();
 	rejections = 0;
+	heroRequestPending = false;
 	refusedOrders.clear();
+}
+
+void HorizonsBattleAI::leaveHeroOut(const BattleID & battleID, const CStack & stack, const Prompt & prompt)
+{
+	// The creature has not lost its activation: it does what it would do without a hero.
+	logAi->warn("HorizonsBattleAI battle=%d: the server refused the hero's action, unit %d acts without it",
+		battleID.getNum(), stack.unitId());
+	lastHeroOffer = prompt;
+	rejections = 0;
 }
 
 void HorizonsBattleAI::recoverFromRejection(const BattleID & battleID, const CPlayerBattleCallback & battle, const CStack & stack)

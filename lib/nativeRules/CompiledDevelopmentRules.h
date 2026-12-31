@@ -3,6 +3,7 @@
 #include "../entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../entities/hero/NewHorizonsConfluxSpecialties.h"
 #include "../entities/hero/NewHorizonsHeroRules.h"
+#include "../entities/hero/ChampionClasses.h"
 #include <map>
 #include "../entities/hero/NewHorizonsLearningSpecialties.h"
 #include "../entities/hero/OrdinaryCreatureSpecialtyRegistry.h"
@@ -45,6 +46,7 @@ class DLL_LINKAGE CompiledDevelopmentRules final
 	bool defaultCreatureTable = false;
 	bool capturedCreatureTarget = false;
 	std::map<HeroTypeID, CreatureID> defaultCreatures;
+	std::map<HeroTypeID, newHorizonsHeroes::PrimaryByLevel> attributeSteps;
 	std::map<std::pair<HeroTypeID, SpellID>, int> chosenDuration;
 	std::map<std::pair<HeroTypeID, SpellID>, int> chosenDiscount;
 	bool weightedOffers = false;
@@ -76,6 +78,12 @@ public:
 	explicit CompiledDevelopmentRules(const JsonNode &, DevelopmentContext = DevelopmentContext::ResolvedHero);
 	bool active() const { return enabled; }
 	int powerDivisor() const { return divisor; }
+	/// Attribute points that the hero's specialty adds by level, or nothing.
+	const newHorizonsHeroes::PrimaryByLevel * primaryByLevel(HeroTypeID hero) const
+	{
+		const auto found = attributeSteps.find(hero);
+		return found == attributeSteps.end() ? nullptr : &found->second;
+	}
 	int maximumPrimary() const { return maximum; }
 	int lighthouseDeparturePercent() const { return lighthouseDeparture; }
 	int64_t levelMovementBonus(uint32_t level) const { return level <= 1 ? 0 : static_cast<int64_t>(level - 1) * movementPerLevel; }
@@ -94,6 +102,7 @@ public:
 		const std::function<int(SecondarySkill)> &) const;
 	// Resolved specialty policies contain IDs and scalars, never live hero state.
 	std::optional<newHorizonsHeroes::CreatureLineSpecialtyRules> creatureLine;
+	std::optional<newHorizonsHeroes::ChampionClassRules> championClasses;
 	std::optional<newHorizonsHeroes::DamageSpellSpecialtyRules> damageSpell;
 	std::optional<newHorizonsHeroes::NonDamageSpellSpecialtyRules> nonDamageSpell;
 	std::optional<newHorizonsHeroes::SkillSpecialtyRules> skillSpecialty;

@@ -509,3 +509,69 @@ TEST(SettingsNormalizationTest, AbsentAndEnabledUpdaterValuesRetainTrueDefault)
 		EXPECT_TRUE(restored["general"]["updateChecks"].Bool());
 	}
 }
+
+namespace
+{
+/// What a value becomes when the game saves its settings and starts again.
+JsonNode savedAndReloaded(JsonNode config)
+{
+	JsonUtils::minimize(config, "vcmi:settings");
+	const auto text = config.toString();
+	JsonNode reloaded(text.data(), text.size(), "Settings after a restart");
+	JsonUtils::maximize(reloaded, "vcmi:settings");
+	EXPECT_TRUE(JsonUtils::validate(reloaded, "vcmi:settings", "settings after a restart"));
+	return reloaded;
+}
+
+/// Chooses a value of its own for every setting that the schema declares without requiring it.
+void chooseOptionalSettings(JsonNode & node, const JsonNode & schema, bool optional, int & chosen)
+{
+	const auto & type = schema["type"].String();
+	if(type == "object")
+	{
+		std::set<std::string> required;
+		for(const auto & name : schema["required"].Vector())
+			required.insert(name.String());
+		for(const auto & [name, child] : schema["properties"].Struct())
+			if(child["type"].String() == "object" || optional || !required.contains(name))
+				chooseOptionalSettings(node[name], child, optional || !required.contains(name), chosen);
+		return;
+	}
+	ASSERT_TRUE(type == "boolean" || type == "number") << "give this test a value for the type " << type;
+	if(type == "boolean")
+		node.Bool() = true;
+	else
+		node.Integer() = 7;
+	++chosen;
+}
+}
+
+TEST(SettingsNormalizationTest, EveryDeclaredSettingThatIsNotRequiredSurvivesARestart)
+{
+	JsonNode config;
+	JsonUtils::maximize(config, "vcmi:settings");
+	int chosen = 0;
+	ASSERT_NO_FATAL_FAILURE(chooseOptionalSettings(config, JsonUtils::getSchema("vcmi:settings"), false, chosen));
+	EXPECT_GT(chosen, 0);
+	EXPECT_EQ(savedAndReloaded(config).toCompactString(), config.toCompactString());
+}
+
+TEST(SettingsNormalizationTest, ASettingThatIsNotDeclaredIsDroppedAtEveryDepth)
+{
+	JsonNode config;
+	config["newHorizons"]["lobbyDefaults"]["turnTimers"]["battle"].Integer() = 60000;
+	config["newHorizons"]["lobbyDefaults"]["turnTimers"]["retired"].Integer() = 1;
+	const JsonNode reloaded = savedAndReloaded(config);
+	const auto & timers = reloaded["newHorizons"]["lobbyDefaults"]["turnTimers"];
+	EXPECT_EQ(timers["battle"].Integer(), 60000);
+	EXPECT_FALSE(timers.Struct().contains("retired"));
+}
+
+TEST(SettingsNormalizationTest, TheAdventureOptionsMenuKeepsItsPlace)
+{
+	JsonNode config;
+	JsonUtils::maximize(config, "vcmi:settings");
+	EXPECT_EQ(config["adventure"]["optionsScrollPos"].Integer(), 0);
+	config["adventure"]["optionsScrollPos"].Integer() = 3;
+	EXPECT_EQ(savedAndReloaded(config)["adventure"]["optionsScrollPos"].Integer(), 3);
+}

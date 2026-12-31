@@ -258,7 +258,7 @@ TEST_F(PreparedBattleUnitSidecarsTest, ChangedMarkerRefusesEvenWithEmptyCanonica
 TEST_F(PreparedBattleUnitSidecarsTest, UnchangedContainerAllocationsAreNotExchanged)
 {
 	HeroOrderState order;
-	order.command = HeroCommand::CHARGE;
+	order.command = HeroCommand::PRESS_THE_ATTACK;
 	order.issuedRound = 1;
 	battle()->setHeroOrderStates(ATT, {order});
 	const auto * orderAddress = battle()->getSide(ATT).orderStates.data();
@@ -267,29 +267,6 @@ TEST_F(PreparedBattleUnitSidecarsTest, UnchangedContainerAllocationsAreNotExchan
 	Plan plan(*battle(), *arena);
 	ASSERT_TRUE(plan.commit());
 	EXPECT_EQ(battle()->getSide(ATT).orderStates.data(), orderAddress);
-}
-
-TEST_F(PreparedBattleUnitSidecarsTest, ChangedProtectStorageIsRetainedUntilControlledPlanRetirement)
-{
-	auto * partner = addStack(ATT, CreatureID(0), BattleHex(leftHex + 1), 4);
-	HeroOrderState protect;
-	protect.command = HeroCommand::PROTECT;
-	protect.issuedRound = 1;
-	protect.primaryTargetUnitId = first->unitId();
-	protect.secondaryTargetUnitId = partner->unitId();
-	battle()->setHeroOrderStates(ATT, {protect});
-	const auto * oldStorage = battle()->getSide(ATT).orderStates.data();
-	capture();
-	auto moved = first->save();
-	moved["state"]["position"].Integer() = leftHex - 4;
-	arena->updateUnit(first->unitId(), moved, 0);
-	ASSERT_TRUE(arena->orderStates(ATT).front().protectBroken);
-	Plan plan(*battle(), *arena);
-	const auto generation = PreparedBonusGraphStorage::currentGeneration();
-	ASSERT_TRUE(plan.commit());
-	EXPECT_TRUE(battle()->getHeroOrderStates(ATT).front().protectBroken);
-	EXPECT_FALSE(oldStorage->protectBroken); // old allocation remains owned by plan
-	EXPECT_EQ(PreparedBonusGraphStorage::currentGeneration(), generation);
 }
 
 TEST_F(PreparedBattleUnitSidecarsTest, ReducedActivationClearsWithoutResettingUsedAllowance)
@@ -340,7 +317,7 @@ TEST_F(PreparedBattleUnitSidecarsTest, DerivedTerrainInputChangeRefusesInsteadOf
 TEST(BattleUnitSidecarValueEqualityTest, FullFrameComparisonDoesNotReplaceContinuationSemantics)
 {
 	newHorizonsCrisisCommand::ReturnFrame first;
-	first.action = BattleAction::makeHeroCommand(ATT, HeroCommand::CHARGE);
+	first.action = BattleAction::makeHeroCommand(ATT, HeroCommand::PRESS_THE_ATTACK);
 	auto second = first;
 	ASSERT_EQ(first, second);
 	second.phase = newHorizonsCrisisCommand::Phase::GRANTED_EXTRA;

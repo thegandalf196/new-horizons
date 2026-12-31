@@ -30,7 +30,7 @@ public:
 
 	virtual ~CBattleGameInterface() {};
 	virtual void initBattleInterface(std::shared_ptr<Environment> ENV, std::shared_ptr<CBattleCallback> CB){};
-	virtual void initBattleInterface(std::shared_ptr<Environment> ENV, std::shared_ptr<CBattleCallback> CB, AutocombatPreferences autocombatPreferences){};
+	virtual void initBattleInterface(std::shared_ptr<Environment> ENV, std::shared_ptr<CBattleCallback> CB, AutocombatPreferences autocombatPreferences) { initBattleInterface(ENV, CB); }
 
 	/// Willingness is a consumer choice, not source authority. Default call-in preserves existing behavior.
 	virtual bool usesOwnedRecipientPreparation() const { return false; }

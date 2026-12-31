@@ -287,7 +287,7 @@ protected:
 		if(selectMandateOfHeaven)
 			selectPerk(attackerSideHero, MasteryLevel::EXPERT, mandateOfHeavenPerk);
 
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(SpellID(SpellID::BLESS));
 		const int32_t capacity = attackerSideHero->manaLimit();
@@ -330,8 +330,11 @@ protected:
 
 	bool issueCharge()
 	{
+		// The stance in force is not chosen again.
+		const auto stance = battle()->getStance(BattleSide::ATTACKER) == HeroCommand::PRESS_THE_ATTACK
+			? HeroCommand::HOLD_THE_LINE : HeroCommand::PRESS_THE_ATTACK;
 		return gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
-			BattleAction::makeHeroCommand(BattleSide::ATTACKER, HeroCommand::CHARGE));
+			BattleAction::makeHeroCommand(BattleSide::ATTACKER, stance));
 	}
 
 	bool castBless()

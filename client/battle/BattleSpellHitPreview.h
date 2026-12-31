@@ -22,7 +22,7 @@ const CStack * mirrorScalesReceiver(const CBattleInfoCallback & battle, const CS
 	const spells::Caster * caster, spells::Mode mode, const battle::Unit & target);
 /// "Mirror Scales of the <bearer> will turn this spell onto the <receiver>."
 std::string mirrorScalesNote(const battle::Unit & bearer, const CStack & receiver);
-/// The short form for the status bar and the Overcharge window: "Mirror Scales turn it onto the <receiver>".
+/// The short form for the status bar: "Mirror Scales turn it onto the <receiver>".
 std::string mirrorScalesShortNote(const CStack & receiver);
 /// "no damage: Spell Grounding 2" when this damage spell deals nothing to the target; else empty.
 std::string zeroDamageNote(const CBattleInfoCallback & battle, const CSpell & spell,

@@ -23,11 +23,11 @@ TEST(NewHorizonsSorceryPreviewPowerTest, ChronomancerStrengthensOnceBeforeMassNo
 TEST(NewHorizonsSorceryPreviewPowerTest, LivingArmorKeepsLoadedBaseOutsideThePowerFloor)
 {
 	using newHorizonsSorceryRevision::livingArmorHitPoints;
-	EXPECT_EQ(livingArmorHitPoints(40, 1, 0, 10, 12650, 25), 40);
-	EXPECT_EQ(livingArmorHitPoints(40, 1, 99, 10, 10000, 0), 49);
-	EXPECT_EQ(livingArmorHitPoints(40, 1, 100, 10, 12650, 25), 55);
-	EXPECT_EQ(livingArmorHitPoints(80, 1, 100, 10, 12650, 25), 95);
-	EXPECT_EQ(livingArmorHitPoints(0, 1, 100, 10, 12650, 25), 0);
-	EXPECT_EQ(livingArmorHitPoints(40, -1, 100, 10, 12650, 25), 0);
-	EXPECT_EQ(livingArmorHitPoints(40, 1, -100, 10, 10000, 0), 40);
+	EXPECT_EQ(livingArmorHitPoints(40, 1, 0, 5, 12650, 25), 40);
+	EXPECT_EQ(livingArmorHitPoints(40, 1, 99, 5, 10000, 0), 49);
+	EXPECT_EQ(livingArmorHitPoints(40, 1, 100, 5, 12650, 25), 55);
+	EXPECT_EQ(livingArmorHitPoints(80, 1, 100, 5, 12650, 25), 95);
+	EXPECT_EQ(livingArmorHitPoints(0, 1, 100, 5, 12650, 25), 0);
+	EXPECT_EQ(livingArmorHitPoints(40, -1, 100, 5, 12650, 25), 0);
+	EXPECT_EQ(livingArmorHitPoints(40, 1, -100, 5, 10000, 0), 40);
 }

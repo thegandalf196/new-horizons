@@ -928,7 +928,7 @@ bool Nullkiller::hasUnlockedHeroWithMovement() const
 		{
 			return !hero->isGarrisoned()
 				&& !isHeroLocked(hero)
-				&& hero->movementPointsRemaining() > 100;
+				&& hero->movementPointsRemaining() > straightStepCost(*hero);
 		});
 }
 

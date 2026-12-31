@@ -7,10 +7,12 @@
 #include "TentActionPlan.h"
 #include "../../bonuses/BonusSelector.h"
 #include "../../spells/AbilityCaster.h"
+#include "../../spells/BonusCaster.h"
 #include "../../spells/CSpell.h"
 #include "../../spells/ISpellMechanics.h"
 #include "../../GameLibrary.h"
 #include "../../modding/IdentifierStorage.h"
+#include "../../entities/hero/HeroAttributeScale.h"
 #include "../../modding/ModScope.h"
 #include <array>
 
@@ -30,7 +32,7 @@ std::vector<SpellID> witchHutSpellPool()
 void configureWitchHutCast(spells::BattleCast & cast, int spellPower)
 {
 	cast.setSpellLevel(1);
-	cast.setEffectPower(spellPower);
+	cast.setEffectPower(spellPower * heroAttributes::RATING_PER_POINT);
 }
 
 std::vector<SpellID> witchHutBuffs(const CBattleInfoCallback & battle,
@@ -56,13 +58,15 @@ std::vector<SpellID> witchHutBuffs(const CBattleInfoCallback & battle,
 	return result;
 }
 
-bool heroOrWitchHutCast(const CBattleInfoCallback & battle, spells::Mode mode,
+bool heroItemOrWitchHutCast(const CBattleInfoCallback & battle, spells::Mode mode,
 	const spells::Caster * caster, const CGHeroInstance * castingHero)
 {
 	if(mode == spells::Mode::HERO)
 		return castingHero != nullptr;
 	if(mode != spells::Mode::PASSIVE || !caster)
 		return false;
+	if(const auto * item = dynamic_cast<const spells::BonusCaster *>(caster); item && item->fromArtifact())
+		return castingHero != nullptr || caster->getHeroCaster() != nullptr;
 	const auto * unit = battle.battleGetUnitByID(caster->getCasterUnitId());
 	const auto tent = unit && unit->isFirstAidTent() ? context(battle, unit) : std::nullopt;
 	return tent && tent->kind == Kind::WITCH_HUT;

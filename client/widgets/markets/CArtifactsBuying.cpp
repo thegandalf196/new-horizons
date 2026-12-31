@@ -22,6 +22,7 @@
 #include "../../../lib/callback/CCallback.h"
 #include "../../../lib/entities/artifact/CArtHandler.h"
 #include "../../../lib/mapObjects/CGHeroInstance.h"
+#include "../../../lib/mapObjects/CGTownInstance.h"
 #include "../../../lib/mapObjects/IMarket.h"
 #include "../../../lib/mapObjects/EstatesArtifactQuote.h"
 #include "../../../lib/mapObjects/NewHorizonsEstatesPolicy.h"
@@ -58,10 +59,26 @@ CArtifactsBuying::CArtifactsBuying(const IMarket * market, const CGHeroInstance 
 		return vstd::contains(this->market->availableItemsIds(EMarketMode::RESOURCE_ARTIFACT), ArtifactID(slot->id)) ? false : true;
 	};
 	offerTradePanel->moveTo(pos.topLeft() + Point(328, 181));
+	if(const auto * reservation = keptItem())
+		for(const auto & slot : offerTradePanel->slots)
+			if(slot->serial == reservation->slot)
+			{
+				MetaString note = MetaString::createFromTextID("new-horizons.market.keptPart");
+				note.replaceName(reservation->combination);
+				slot->popupNote = note.toString(&GAME->translator());
+			}
 
 	CMarketBase::update();
 	CArtifactsBuying::deselect();
 	refreshHoarderIndicator();
+}
+
+const MerchantReservation * CArtifactsBuying::keptItem() const
+{
+	const auto * town = dynamic_cast<const CGTownInstance *>(market);
+	if(!town || !town->getMerchantReservation().isActive() || !town->getMerchantReservation().artifact.hasValue())
+		return nullptr;
+	return &town->getMerchantReservation();
 }
 
 void CArtifactsBuying::deselect()
@@ -118,6 +135,13 @@ std::string CArtifactsBuying::getTraderText()
 		message.replaceNumber(bidQty);
 		message.replaceTextID(bidQty == 1 ? "core.genrltxt.161" : "core.genrltxt.160");
 		message.replaceName(GameResID(bidTradePanel->getHighlightedItemId()));
+		return message.toString(&GAME->translator());
+	}
+	else if(const auto * reservation = keptItem(); reservation && !madeTransaction)
+	{
+		MetaString message = MetaString::createFromTextID("new-horizons.market.keptForKingdom");
+		message.replaceName(reservation->artifact);
+		message.replaceName(reservation->combination);
 		return message.toString(&GAME->translator());
 	}
 	else

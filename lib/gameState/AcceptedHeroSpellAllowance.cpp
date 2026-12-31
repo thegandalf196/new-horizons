@@ -21,8 +21,8 @@ AcceptedHeroSpellAllowanceResult prepareAndCommitAcceptedHeroSpellAllowance(
 	if(automaticHeroCast && !spells::automaticHeroCastAllowed(battle, hero,
 		pack.spellID.toSpell(), pack.automaticHeroCast))
 		throw std::runtime_error("Invalid or stale automatic hero spell receipt");
-	const bool sharedActionBudget = !automaticHeroCast && heroCommands::supportedByRules(
-		battle.getHeroCommandRules(), HeroCommand::CHARGE);
+	const bool sharedActionBudget = !automaticHeroCast && heroCommands::enabled(
+		battle.getHeroCommandRules());
 	const auto lightSchoolNumber = sharedActionBudget ? SpellSchool::decode("new-horizons:light") : -1;
 	const auto & savedMagicRules = battle.getMagicRules();
 	const auto spellSchools = newHorizonsMagic::spellSchools(savedMagicRules, pack.spellID);

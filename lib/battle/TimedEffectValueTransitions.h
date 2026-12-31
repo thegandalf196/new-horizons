@@ -14,7 +14,11 @@ DLL_LINKAGE bool activationContinuation(BattleUnitTurnReason reason);
 /// Native STACK_GETS_TURN deliberately also expires on HERO_SPELLCAST.
 DLL_LINKAGE bool activationExpires(const Bonus & bonus, BattleUnitTurnReason reason,
 	bool beginsActivation, bool gamblerPenalty);
-DLL_LINKAGE bool activationEndExpires(const Bonus & bonus, bool noQuarterPenalty);
+/// Speed matters only while a unit acts. A loss of Speed "until the next activation" therefore
+/// lasts through that activation: when it begins, the loss gets the duration STACK_ACTIVATION.
+DLL_LINKAGE bool lastsThroughNextActivation(const Bonus & bonus);
+/// Waiting postpones the activation, so a loss of Speed stays for the move that follows.
+DLL_LINKAGE bool activationEndExpires(const Bonus & bonus, bool noQuarterPenalty, bool waiting);
 DLL_LINKAGE bool frozenForfeits(BattleUnitTurnReason reason, bool alive, bool frozen);
 DLL_LINKAGE bool frozenThaws(BattleUnitTurnReason reason, bool consumedNormalSlot,
 	bool completed, bool alive, bool ghost);

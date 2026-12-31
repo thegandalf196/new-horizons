@@ -8,6 +8,7 @@
  *
  */
 #include "StdInc.h"
+#include "ArmySpeedSpecialty.h"
 #include "NewHorizonsGenieSage.h"
 #include "NewHorizonsPetrifyingBlood.h"
 #include "NewHorizonsDreadCavalry.h"
@@ -483,6 +484,7 @@ SpecialtyPresentation resolveSpecialtyPresentation(const CHero & hero,
 		}
 
 	result.artwork = detail::resolveRetainedSpecialtyArtwork(hero, magic, capturedHero);
+	describeArmySpeed(hero, capturedHero, result);
 	return result;
 }
 

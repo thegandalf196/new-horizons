@@ -62,6 +62,7 @@ public:
 		void showPopupWindow(const Point & cursorPosition) override;
 	};
 
+	void requestFogOfWar();
 	void createBonusesIcons();
 	void updateAfterStateChange();
 

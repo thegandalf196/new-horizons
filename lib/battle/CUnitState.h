@@ -474,8 +474,8 @@ private:
 	int32_t battleFormOriginalCapacityRegenerationRemainderTenths = 0;
 	int32_t battleFormViewRevision = 0;
 
-	BonusCachePerTurn initiativeBasePerTurn, initiativeBasePresencePerTurn, initiativePercentPerTurn, initiativeFlatPerTurn;
-	BonusCachePerTurn stackSpeedPerTurn, initiativeSpeedWithoutSlowPerTurn, movementRangePerTurn, immobilizedPerTurn;
+	BonusCachePerTurn initiativeBasePerTurn, initiativePercentPerTurn, initiativeFlatPerTurn;
+	BonusCachePerTurn stackSpeedPerTurn, movementRangePerTurn, immobilizedPerTurn;
 	UnitBonusValuesProxy bonusCache;
 
 	void reset();

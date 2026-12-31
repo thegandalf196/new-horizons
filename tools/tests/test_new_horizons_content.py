@@ -84,11 +84,11 @@ NEW_HORIZONS_SPELLS = {
 }
 INACTIVE_CORE_SPELLS = {'core:animateDead'}
 ADVENTURE_SPELLS = {
-    'core:summonBoat': (1, 20),
-    'core:waterWalk': (2, 30),
-    'core:townPortal': (3, 50),
-    'core:fly': (4, 60),
-    'core:dimensionDoor': (5, 80),
+    'core:summonBoat': (1, 10),
+    'core:waterWalk': (2, 15),
+    'core:townPortal': (3, 25),
+    'core:fly': (4, 30),
+    'core:dimensionDoor': (5, 40),
 }
 NH_FACTION_SPECIALTY_PRESENTATIONS = {
     'core:sanya': ('Divine Mandate', 'divineMandate'),
@@ -158,7 +158,8 @@ def legacy_rules(rules):
         result.pop('physicalDamageReductionCapPercent', None)
         result.pop('schoolRankPowerCoefficientPercent', None)
         result.pop('spellcraftEfficiencyPercent', None)
-        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance'):
+        for key in ('morale', 'creatureAbilities', 'protectedAdventureBarriers', 'heroLuck', 'heroMorale', 'resistance',
+                    'listedCostPercent', 'listedCostAppliesToAdventureSpells', 'spellDamageBonusesCombine'):
             result.pop(key, None)
         for name in ('core:waterWalk', 'core:fly'):
             result.get('adventureSpells', {}).get(name, {}).pop('requireLegalDayEnd', None)
@@ -177,7 +178,7 @@ def legacy_rules(rules):
             spell.pop('restoration', None)
             for key in ('variant', 'propagationLimit', 'implosion', 'ignoreInterveningBarriers',
                         'temporaryMagicalEffectsOnly', 'schoolRankDurations', 'burnGroundedFlyers', 'focusMagic', 'slow', 'livingArmor',
-                        'magicArrow', 'elementalTag', 'elementalAreaDamage'):
+                        'elementalTag', 'creatureDirectDamage', 'elementalAreaDamage'):
                 spell.pop(key, None)
     return result
 
@@ -262,7 +263,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         row = self.rules['spells'][spell_id]
         self.assertEqual(row['schools'], ['new-horizons:nature'])
         self.assertEqual(row['level'], 2)
-        self.assertEqual(row['costs'], [7, 7, 7, 7])
+        self.assertEqual(row['costs'], [4, 4, 4, 4])
         self.assertNotIn('core:poison', self.rules['spells'])
         self.assertIn('core:poison', self.rules['spells']['core:cure']['cureAfflictions'])
 
@@ -277,7 +278,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         for rank, level in spell['levels'].items():
             with self.subTest(rank=rank):
                 self.assertEqual(level['range'], '0')
-                self.assertEqual(level['cost'], 7)
+                self.assertEqual(level['cost'], 4)
         for role, size in (('iconBook', 44), ('iconScroll', 32),
                            ('iconScenarioBonus', 32), ('iconEffect', 30),
                            ('iconImmune', 30)):
@@ -291,11 +292,11 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_hex_of_pain_has_roster_effect_and_purpose_made_art(self):
         row = self.rules['spells']['new-horizons:hexOfPain']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (2, [8, 8, 8, 8]))
+        self.assertEqual((row['level'], row['costs']), (2, [4, 4, 4, 4]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['hexOfPain']
         self.assertEqual((spell['name'], spell['targetType']), ('Hex of Pain', 'CREATURE'))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 8)
+            self.assertEqual(level['cost'], 4)
             self.assertEqual(level['battleEffects']['hexOfPain']['type'],
                              'core:hexOfPainEffect')
         for role, size in (('iconBook', 44), ('iconScroll', 32),
@@ -310,11 +311,11 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_frailty_has_roster_effect_and_purpose_made_art(self):
         row = self.rules['spells']['new-horizons:frailty']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (2, [8, 8, 8, 8]))
+        self.assertEqual((row['level'], row['costs']), (2, [4, 4, 4, 4]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['frailty']
         self.assertEqual((spell['name'], spell['targetType']), ('Frailty', 'CREATURE'))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 8)
+            self.assertEqual(level['cost'], 4)
             self.assertEqual(level['battleEffects']['frailty']['type'],
                              'core:frailtyEffect')
         for role, size in (('iconBook', 44), ('iconScroll', 44),
@@ -329,11 +330,11 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_soul_chain_has_roster_effect_and_purpose_made_art(self):
         row = self.rules['spells']['new-horizons:soulChain']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (3, [12, 12, 12, 12]))
+        self.assertEqual((row['level'], row['costs']), (3, [6, 6, 6, 6]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['soulChain']
         self.assertEqual((spell['name'], spell['targetType']), ('Soul Chain', 'CREATURE'))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 12)
+            self.assertEqual(level['cost'], 6)
             self.assertEqual(level['battleEffects']['soulChain']['type'],
                              'core:soulChainEffect')
         for role, size in (('iconBook', 44), ('iconScroll', 44),
@@ -348,12 +349,12 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_shadow_gift_has_roster_effect_dark_gift_and_purpose_made_art(self):
         row = self.rules['spells']['new-horizons:shadowGift']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (3, [12, 12, 12, 12]))
+        self.assertEqual((row['level'], row['costs']), (3, [6, 6, 6, 6]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['shadowGift']
         self.assertEqual((spell['name'], spell['targetType']), ('Shadow Gift', 'CREATURE'))
         self.assertTrue(spell['flags']['positive'])
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 12)
+            self.assertEqual(level['cost'], 6)
             self.assertEqual(level['battleEffects']['shadowGift']['type'],
                              'core:shadowGiftEffect')
         for role, size in (('iconBook', 44), ('iconScroll', 44),
@@ -372,12 +373,12 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_vampirism_has_roster_effect_night_feeder_and_purpose_made_art(self):
         row = self.rules['spells']['new-horizons:vampirism']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (4, [15, 15, 15, 15]))
+        self.assertEqual((row['level'], row['costs']), (4, [8, 8, 8, 8]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['vampirism']
         self.assertEqual((spell['name'], spell['targetType']), ('Vampirism', 'CREATURE'))
         self.assertTrue(spell['flags']['positive'])
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 15)
+            self.assertEqual(level['cost'], 8)
             self.assertEqual(level['battleEffects']['vampirism']['type'],
                              'core:vampirismEffect')
         for role, size in (('iconBook', 44), ('iconScroll', 32),
@@ -402,7 +403,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_reanimate_replaces_legacy_animate_dead_in_v3(self):
         row = self.rules['spells']['new-horizons:reanimate']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (4, [16, 16, 16, 16]))
+        self.assertEqual((row['level'], row['costs']), (4, [8, 8, 8, 8]))
         self.assertFalse(self.rules['spells']['core:animateDead']['active'])
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['reanimate']
         self.assertEqual((spell['name'], spell['targetType']), ('Re-animate', 'CREATURE'))
@@ -410,7 +411,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertTrue(spell['flags']['positive'])
         self.assertEqual(spell['targetCondition'], {})
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 16)
+            self.assertEqual(level['cost'], 8)
             self.assertEqual(level['battleEffects']['reanimate']['type'],
                              'core:reanimateEffect')
         for role, size in (('iconBook', 44), ('iconScroll', 32),
@@ -434,15 +435,15 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_soul_reaper_has_shadow_finisher_data_and_original_art(self):
         row = self.rules['spells']['new-horizons:soulReaper']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (5, [21, 21, 21, 21]))
-        self.assertEqual(row['directDamage'], {'base': 60, 'powerCoefficient': 14})
+        self.assertEqual((row['level'], row['costs']), (5, [11, 11, 11, 11]))
+        self.assertEqual(row['directDamage'], {'base': 60, 'powerCoefficient': 30})
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['soulReaper']
         self.assertEqual((spell['name'], spell['targetType']), ('Soul Reaper', 'CREATURE'))
         self.assertEqual(spell['targetCondition'], {})
         self.assertTrue(all(spell['flags'][flag]
                             for flag in ('offensive', 'damage', 'negative')))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 21)
+            self.assertEqual(level['cost'], 11)
             self.assertEqual(level['battleEffects']['directDamage']['type'], 'damage')
             self.assertFalse(level['targetModifier']['smart'])
         for role, size in (('iconBook', 44), ('iconScroll', 32),
@@ -460,7 +461,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_doom_has_shadow_malediction_data_and_original_art(self):
         row = self.rules['spells']['new-horizons:doom']
         self.assertEqual(row['schools'], ['new-horizons:shadow'])
-        self.assertEqual((row['level'], row['costs']), (5, [25, 25, 25, 25]))
+        self.assertEqual((row['level'], row['costs']), (5, [13, 13, 13, 13]))
         self.assertNotIn('directDamage', row)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['doom']
         self.assertEqual((spell['name'], spell['targetType']), ('Doom', 'CREATURE'))
@@ -469,7 +470,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertTrue(spell['flags']['negative'])
         self.assertFalse(spell['flags'].get('damage', False))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 25)
+            self.assertEqual(level['cost'], 13)
             self.assertEqual(level['battleEffects']['doom']['type'], 'core:doomEffect')
             self.assertTrue(level['targetModifier']['smart'])
         for role, size in (('iconBook', 44), ('iconScroll', 32),
@@ -487,14 +488,14 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_sanctuary_is_a_light_single_stack_spell_with_original_art(self):
         row = self.rules['spells']['new-horizons:sanctuary']
         self.assertEqual(row['schools'], ['new-horizons:light'])
-        self.assertEqual((row['level'], row['costs']), (1, [5, 5, 5, 5]))
+        self.assertEqual((row['level'], row['costs']), (1, [3, 3, 3, 3]))
         self.assertNotIn('directDamage', row)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['sanctuary']
         self.assertEqual((spell['name'], spell['targetType']), ('Sanctuary', 'CREATURE'))
         self.assertTrue(spell['flags']['positive'])
         self.assertFalse(spell['flags'].get('negative', False))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 5)
+            self.assertEqual(level['cost'], 3)
             marker = level['battleEffects']['sanctuary']['bonus']['sanctified']
             self.assertEqual((marker['type'], marker['duration']), ('SANCTIFIED', 'ONE_BATTLE'))
             self.assertTrue(level['targetModifier']['smart'])
@@ -510,13 +511,13 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_guardian_spirit_is_a_timed_light_physical_shield(self):
         row = self.rules['spells']['new-horizons:guardianSpirit']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:light'], 2, [8, 8, 8, 8]))
+                         (['new-horizons:light'], 2, [4, 4, 4, 4]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['guardianSpirit']
         self.assertEqual((spell['name'], spell['targetType']), ('Guardian Spirit', 'CREATURE'))
         self.assertTrue(spell['flags']['positive'])
         self.assertFalse(spell['flags'].get('damage', False))
         for level in spell['levels'].values():
-            self.assertEqual(level['cost'], 8)
+            self.assertEqual(level['cost'], 4)
             marker = level['battleEffects']['guardianSpirit']['bonus']['guardianSpirit']
             self.assertEqual((marker['type'], marker['duration'], marker['turns']),
                              ('GUARDIAN_SPIRIT', 'N_TURNS', 2))
@@ -533,7 +534,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_heavenly_gale_is_army_wide_fractional_ranged_protection(self):
         row = self.rules['spells']['new-horizons:heavenlyGale']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:light'], 3, [13, 13, 13, 13]))
+                         (['new-horizons:light'], 3, [7, 7, 7, 7]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['heavenlyGale']
         self.assertEqual((spell['name'], spell['targetType']), ('Heavenly Gale', 'CREATURE'))
         self.assertTrue(spell['flags']['positive'])
@@ -543,7 +544,7 @@ class NewHorizonsContentTest(unittest.TestCase):
                      if perk['id'] == 'new-horizons:lightMagic.aegis')
         self.assertEqual(aegis['effect']['status'], 'active')
         for level in spell['levels'].values():
-            self.assertEqual((level['range'], level['cost']), ('X', 13))
+            self.assertEqual((level['range'], level['cost']), ('X', 7))
             marker = level['battleEffects']['heavenlyGale']['bonus']['rangedProjectileReduction']
             self.assertEqual((marker['type'], marker['val'], marker['duration'], marker['turns']),
                              ('HEAVENLY_GALE', 5000, 'N_TURNS', 2))
@@ -560,7 +561,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_divine_retribution_is_rostered_delayed_light_protection(self):
         row = self.rules['spells']['new-horizons:divineRetribution']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:light'], 4, [16, 16, 16, 16]))
+                         (['new-horizons:light'], 4, [8, 8, 8, 8]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['divineRetribution']
         self.assertEqual((spell['name'], spell['targetType']),
                          ('Divine Retribution', 'CREATURE'))
@@ -571,7 +572,7 @@ class NewHorizonsContentTest(unittest.TestCase):
                                if perk['id'] == 'new-horizons:lightMagic.retributionist')
         self.assertEqual(retributionist['effect']['status'], 'active')
         for level in spell['levels'].values():
-            self.assertEqual((level['range'], level['cost']), ('0', 16))
+            self.assertEqual((level['range'], level['cost']), ('0', 8))
             marker = level['battleEffects']['divineRetribution']['bonus']['judgment']
             self.assertEqual((marker['type'], marker['val'], marker['duration'], marker['turns']),
                              ('DIVINE_RETRIBUTION', 25, 'N_TURNS', 2))
@@ -588,13 +589,13 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_entangle_is_ground_enemy_root_with_independent_movement(self):
         row = self.rules['spells']['new-horizons:entangle']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:nature'], 1, [4, 4, 4, 4]))
+                         (['new-horizons:nature'], 1, [2, 2, 2, 2]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['entangle']
         self.assertEqual((spell['name'], spell['targetType']), ('Entangle', 'CREATURE'))
         self.assertTrue(spell['flags']['negative'])
         self.assertEqual(spell['targetCondition']['noneOf']['bonus.FLYING'], 'absolute')
         base = spell['levels']['base']
-        self.assertEqual((base['range'], base['cost']), ('0', 4))
+        self.assertEqual((base['range'], base['cost']), ('0', 2))
         self.assertTrue(base['targetModifier']['smart'])
         bonuses = base['battleEffects']['entangle']['bonus']
         self.assertEqual(list(bonuses), ['root'])
@@ -610,7 +611,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         row = self.rules['spells']['new-horizons:summonTrolls']
         self.assertEqual(row['schools'], ['new-horizons:nature'])
         self.assertEqual(row['level'], 2)
-        self.assertEqual(row['costs'], [9] * 4)
+        self.assertEqual(row['costs'], [5] * 4)
         self.assertNotIn('directDamage', row)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['summonTrolls']
         self.assertEqual(spell['targetType'], 'LOCATION')
@@ -632,13 +633,13 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_blink_registers_random_single_stack_relocation(self):
         row = self.rules['spells']['new-horizons:blink']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:chaos'], 1, [4] * 4))
+                         (['new-horizons:chaos'], 1, [2] * 4))
         self.assertNotIn('directDamage', row)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['blink']
         self.assertEqual(spell['targetType'], 'CREATURE')
         self.assertEqual(spell['flags'], {'negative': True})
         base = spell['levels']['base']
-        self.assertEqual((base['range'], base['cost']), ('0', 4))
+        self.assertEqual((base['range'], base['cost']), ('0', 2))
         self.assertEqual(base['targetModifier'], {'smart': False})
         self.assertEqual(base['battleEffects'], {'blink': {'type': 'core:blink'}})
         for rank in ('none', 'basic', 'advanced', 'expert'):
@@ -654,7 +655,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_hydras_vitality_registers_single_target_capacity_effect(self):
         row = self.rules['spells']['new-horizons:hydrasVitality']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:nature'], 4, [16] * 4))
+                         (['new-horizons:nature'], 4, [8] * 4))
         self.assertNotIn('directDamage', row)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['hydrasVitality']
         # Shared effect values use millionths of one percent so School
@@ -663,7 +664,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(spell['targetType'], 'CREATURE')
         self.assertEqual(spell['flags'], {'positive': True})
         base = spell['levels']['base']
-        self.assertEqual((base['range'], base['cost']), ('0', 16))
+        self.assertEqual((base['range'], base['cost']), ('0', 8))
         self.assertEqual(base['power'], 25000000)
         self.assertEqual(base['battleEffects'],
                          {'hydrasVitality': {'type': 'core:hydrasVitality'}})
@@ -680,7 +681,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_verdant_prison_uses_temporary_ring_effect_and_purpose_made_art(self):
         row = self.rules['spells']['new-horizons:verdantPrison']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:nature'], 3, [12] * 4))
+                         (['new-horizons:nature'], 3, [6] * 4))
         self.assertNotIn('directDamage', row)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['verdantPrison']
         self.assertEqual(spell['targetType'], 'CREATURE')
@@ -701,9 +702,8 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_vengeful_vines_is_connected_damage_with_fixed_movement_penalty(self):
         row = self.rules['spells']['new-horizons:vengefulVines']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:nature'], 1, [5, 5, 5, 5]))
-        # The shared raw-Spell-Power divisor is 10: 11 / 10 = 1.1.
-        self.assertEqual(row['directDamage'], {'base': 20, 'powerCoefficient': 11})
+                         (['new-horizons:nature'], 1, [3, 3, 3, 3]))
+        self.assertEqual(row['directDamage'], {'base': 20, 'powerCoefficient': 20})
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['vengefulVines']
         self.assertEqual(spell['targetType'], 'LOCATION')
         self.assertTrue(spell['flags']['damage'])
@@ -711,7 +711,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertIn('three distinct connected', base['description'])
         self.assertIn('third legal click casts immediately', base['description'])
         self.assertNotIn('six-hex', base['description'])
-        self.assertEqual((base['cost'], base['range']), (5, '0'))
+        self.assertEqual((base['cost'], base['range']), (3, '0'))
         self.assertTrue(base['targetModifier']['smart'])
         self.assertEqual(base['battleEffects']['directDamage'], {'type': 'damage'})
         self.assertEqual(base['battleEffects']['slowingVines']['bonus']['speed'],
@@ -726,7 +726,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         row = self.rules['spells']['new-horizons:shieldOfChaos']
         self.assertEqual(row['schools'], ['new-horizons:chaos'])
         self.assertEqual(row['level'], 5)
-        self.assertEqual(row['costs'], [23] * 4)
+        self.assertEqual(row['costs'], [12] * 4)
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['shieldOfChaos']
         self.assertEqual(spell['targetType'], 'CREATURE')
         self.assertFalse(spell['flags'].get('positive', False))
@@ -749,7 +749,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         row = self.rules['spells']['new-horizons:crusade']
         self.assertFalse(row['active'])
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:light'], 5, [24, 24, 24, 24]))
+                         (['new-horizons:light'], 5, [12, 12, 12, 12]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['crusade']
         self.assertEqual((spell['name'], spell['targetType']), ('Crusade!', 'CREATURE'))
         self.assertTrue(spell['flags']['positive'])
@@ -757,7 +757,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(next(p for p in perks if p['id'].endswith('.crusader'))
                          ['effect']['status'], 'active')
         for level in spell['levels'].values():
-            self.assertEqual((level['range'], level['cost']), ('X', 24))
+            self.assertEqual((level['range'], level['cost']), ('X', 12))
             self.assertTrue(level['targetModifier']['smart'])
             bonuses = level['battleEffects']['crusade']['bonus']
             self.assertEqual(len(bonuses), 5)
@@ -773,7 +773,7 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_purify_is_rostered_area_light_cleanse(self):
         row = self.rules['spells']['new-horizons:purify']
         self.assertEqual((row['schools'], row['level'], row['costs']),
-                         (['new-horizons:light'], 4, [15, 15, 15, 15]))
+                         (['new-horizons:light'], 4, [8, 8, 8, 8]))
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['purify']
         self.assertEqual((spell['name'], spell['targetType']), ('Purify', 'LOCATION'))
         self.assertTrue(spell['flags']['positive'])
@@ -783,7 +783,7 @@ class NewHorizonsContentTest(unittest.TestCase):
                         if perk['id'] == 'new-horizons:lightMagic.purifier')
         self.assertEqual(purifier['effect']['status'], 'active')
         for level in spell['levels'].values():
-            self.assertEqual((level['range'], level['cost']), ('0', 15))
+            self.assertEqual((level['range'], level['cost']), ('0', 8))
             self.assertEqual(level['battleEffects']['purify']['type'], 'core:purify')
         for role, size in (('iconBook', 44), ('iconScroll', 32),
                            ('iconScenarioBonus', 32), ('iconEffect', 30),
@@ -798,13 +798,13 @@ class NewHorizonsContentTest(unittest.TestCase):
         row = self.rules['spells']['new-horizons:handOfFate']
         self.assertEqual(row['schools'], ['new-horizons:chaos'])
         self.assertEqual(row['level'], 3)
-        self.assertEqual(row['costs'], [12] * 4)
-        self.assertEqual(row['directDamage'], {'base': 70, 'powerCoefficient': 25})
+        self.assertEqual(row['costs'], [6] * 4)
+        self.assertEqual(row['directDamage'], {'base': 70, 'powerCoefficient': 50})
         spell = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['handOfFate']
         self.assertEqual(spell['targetType'], 'CREATURE')
         for rank in ('none', 'basic', 'advanced', 'expert'):
             level = spell['levels'][rank]
-            self.assertEqual(level['cost'], 12)
+            self.assertEqual(level['cost'], 6)
             self.assertEqual(level['range'], '0')
             self.assertEqual(level['battleEffects']['directDamage'],
                              {'type': 'damage', 'handOfFate': True})
@@ -816,8 +816,8 @@ class NewHorizonsContentTest(unittest.TestCase):
         row = self.rules['spells'][spell_id]
         self.assertEqual(row['schools'], ['new-horizons:light'])
         self.assertEqual(row['level'], 3)
-        self.assertEqual(row['costs'], [11, 11, 11, 11])
-        self.assertEqual(row['directDamage'], {'base': 40, 'powerCoefficient': 20})
+        self.assertEqual(row['costs'], [6, 6, 6, 6])
+        self.assertEqual(row['directDamage'], {'base': 40, 'powerCoefficient': 40})
 
         definition = load('Mods/new-horizons/Content/config/spells/newHorizons.json')['holyWrath']
         self.assertEqual(definition['name'], 'Holy Wrath')
@@ -835,7 +835,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         for rank, level in definition['levels'].items():
             with self.subTest(rank=rank):
                 self.assertEqual(level['range'], '0')
-                self.assertEqual(level['cost'], 11)
+                self.assertEqual(level['cost'], 6)
                 self.assertTrue(level['targetModifier']['smart'])
                 self.assertEqual(level['battleEffects']['directDamage'], {'type': 'damage'})
                 self.assertEqual(set(level['battleEffects']), {'directDamage'})
@@ -928,20 +928,16 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_orders_binding_label(self):
         texts = load('Mods/vcmi/Content/config/translations/english.json')
         self.assertEqual(texts['vcmi.keyBindings.keyBinding.battleOpenOrders'],
-                         'Battle open Orders and Doctrines')
+                         'Battle open Orders')
 
-    def test_new_horizons_combat_emits_orders_only(self):
+    def test_new_horizons_combat_has_four_stances_and_four_orders(self):
         combat = load('config/newHorizonsCombat.json')['combat']['heroCommands']
-        Draft4Validator(load('config/schemas/newHorizonsCombatV4.json')).validate(combat)
-        self.assertEqual(combat['rulesetVersion'], 4)
-        self.assertEqual(set(combat['commands']), {
-            'charge', 'holdTheLine', 'focusFire', 'riposte', 'brace',
-            'feint', 'vanguard', 'secondWind',
+        Draft4Validator(load('config/schemas/newHorizonsCombatV5.json')).validate(combat)
+        kinds = {name: command['kind'] for name, command in combat['commands'].items()}
+        self.assertEqual(kinds, {
+            'holdTheLine': 'stance', 'pressTheAttack': 'stance', 'spreadOut': 'stance', 'volley': 'stance',
+            'secondWind': 'order', 'focusFire': 'order', 'feint': 'order', 'standReady': 'order',
         })
-        self.assertNotIn('advance', combat['commands'])
-        self.assertNotIn('aggressive', combat['commands'])
-        self.assertNotIn('defensive', combat['commands'])
-
 
     def test_physical_reduction_cap_is_optional_bounded_and_v2_or_v3(self):
         self.assertEqual(self.rules['physicalDamageReductionCapPercent'], 80)
@@ -989,7 +985,8 @@ class NewHorizonsContentTest(unittest.TestCase):
         arrow = self.rules['spells']['core:magicArrow']
         self.assertEqual(arrow['schools'], ['new-horizons:sorcery'])
         self.assertEqual(arrow['level'], 1)
-        self.assertEqual(arrow['directDamage'], {'base': 20, 'powerCoefficient': 10})
+        self.assertEqual(arrow['directDamage'], {'base': 27, 'powerCoefficient': 12})
+        self.assertEqual(arrow['creatureDirectDamage'], {'base': 20, 'powerCoefficient': 2})
         self.assertEqual({name for name, spell in self.rules['spells'].items()
                           if 'directDamage' in spell}, {
                               'core:armageddon',
@@ -1014,29 +1011,29 @@ class NewHorizonsContentTest(unittest.TestCase):
                               'new-horizons:vengefulVines',
                           })
         self.assertEqual(self.rules['spells']['core:fireball']['directDamage'],
-                         {'base': 25, 'powerCoefficient': 8})
+                         {'base': 25, 'powerCoefficient': 15})
         self.assertEqual(self.rules['spells']['core:fireWall']['directDamage'],
-                         {'base': 40, 'powerCoefficient': 10})
+                         {'base': 40, 'powerCoefficient': 20})
         self.assertEqual(self.rules['spells']['core:iceBolt']['directDamage'],
-                         {'base': 45, 'powerCoefficient': 10})
+                         {'base': 45, 'powerCoefficient': 20})
         self.assertEqual(self.rules['spells']['core:lightningBolt']['directDamage'],
-                         {'base': 20, 'powerCoefficient': 15})
+                         {'base': 20, 'powerCoefficient': 30})
         self.assertEqual(self.rules['spells']['core:frostRing']['directDamage'],
-                         {'base': 55, 'powerCoefficient': 11})
+                         {'base': 55, 'powerCoefficient': 20})
         self.assertEqual(self.rules['spells']['core:inferno']['directDamage'],
-                         {'base': 70, 'powerCoefficient': 12})
+                         {'base': 70, 'powerCoefficient': 25})
         self.assertEqual(self.rules['spells']['core:landMine']['directDamage'],
-                         {'base': 60, 'powerCoefficient': 11})
+                         {'base': 60, 'powerCoefficient': 20})
         self.assertEqual(self.rules['spells']['core:chainLightning']['directDamage'],
-                         {'base': 130, 'powerCoefficient': 18})
+                         {'base': 130, 'powerCoefficient': 35})
         self.assertEqual(self.rules['spells']['core:meteorShower']['directDamage'],
-                         {'base': 110, 'powerCoefficient': 15})
+                         {'base': 110, 'powerCoefficient': 30})
         self.assertEqual(self.rules['spells']['core:armageddon']['directDamage'],
-                         {'base': 150, 'powerCoefficient': 18})
+                         {'base': 150, 'powerCoefficient': 35})
         self.assertEqual(self.rules['spells']['new-horizons:disintegrate']['directDamage'],
-                         {'base': 180, 'powerCoefficient': 25})
+                         {'base': 180, 'powerCoefficient': 50})
         self.assertEqual(self.rules['spells']['new-horizons:masterChainLightning']['directDamage'],
-                         {'base': 130, 'powerCoefficient': 18})
+                         {'base': 130, 'powerCoefficient': 35})
         self.assertNotIn('new-horizons:magicMissile', self.rules['spells'])
 
     def test_disintegrate_content_uses_authoritative_destroy_remains_effect(self):
@@ -1045,7 +1042,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(spell['school'], {'new-horizons:havoc': True})
         for rank in ('none', 'basic', 'advanced', 'expert'):
             level = spell['levels'][rank]
-            self.assertEqual(level['cost'], 25)
+            self.assertEqual(level['cost'], 13)
             self.assertEqual(level['battleEffects']['directDamage'],
                              {'type': 'damage', 'destroyRemains': True})
 
@@ -1177,7 +1174,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertNotIn('produce', patch)
         self.assertEqual(patch['bonuses'], [])
         self.assertEqual(patch['defendingHeroBonuses'],
-                         [{'type': 'PRIMARY_SKILL', 'subtype': 'spellpower', 'val': 66}])
+                         [{'type': 'PRIMARY_SKILL', 'subtype': 'spellpower', 'val': 3}])
 
     def test_inferno_gates_of_hell_replace_the_castle_gate_with_weekly_devilish_presence(self):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:inferno']['town']['buildings']['special3']
@@ -1214,7 +1211,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(patch['name'], 'Glyphs of Fear')
         self.assertEqual(patch['bonuses'], [])
         self.assertEqual(patch['defendingHeroBonuses'],
-                         [{'type': 'PRIMARY_SKILL', 'subtype': 'defence', 'val': 20}])
+                         [{'type': 'PRIMARY_SKILL', 'subtype': 'defence', 'val': 3}])
         self.assertNotIn('cost', patch)
         self.assertNotIn('requires', patch)
         self.assertNotIn('configuration', patch)
@@ -1225,6 +1222,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(patch, {
             'core:ballista': {
                 'hitPoints': 300,
+                'aiValue': 665,
                 'abilities': {'shootingRange': {'type': 'LIMITED_SHOOTING_RANGE', 'val': 16}},
             },
             'core:catapult': {'hitPoints': 500},
@@ -1258,20 +1256,21 @@ class NewHorizonsContentTest(unittest.TestCase):
     def test_castle_role_swap_applies_the_four_authored_stat_rows(self):
         patch = load('Mods/new-horizons/Content/config/creatures/castle.json')
         expected = {
-            'core:swordsman': (8, 10, 5, 7, 30, 5, 7, 250),
-            'core:crusader': (10, 11, 6, 8, 35, 6, 7, 350),
-            'core:griffin': (9, 9, 4, 7, 30, 7, 5, 300),
-            'core:royalGriffin': (11, 11, 6, 9, 40, 9, 5, 450),
+            'core:swordsman': (8, 10, 5, 7, 30, 5, 7, 250, 374),
+            'core:crusader': (10, 11, 6, 8, 35, 6, 7, 350, 536),
+            'core:griffin': (9, 9, 4, 7, 30, 7, 5, 300, None),
+            'core:royalGriffin': (11, 11, 6, 9, 40, 9, 5, 450, None),  # valued with their raised statistics
         }
         self.assertEqual(set(patch), set(expected))
         for creature, values in expected.items():
             with self.subTest(creature=creature):
-                attack, defense, low, high, health, speed, growth, gold = values
+                attack, defense, low, high, health, speed, growth, gold, value = values
                 self.assertEqual(patch[creature], {
                     'attack': attack, 'defense': defense,
                     'damage': {'min': low, 'max': high},
                     'hitPoints': health, 'speed': speed, 'initiative': speed,
                     'growth': growth, 'cost': {'gold': gold},
+                    **({'aiValue': value} if value else {}),
                 })
         self.assertIn('config/creatures/castle.json', load('Mods/new-horizons/mod.json')['creatures'])
 
@@ -1302,7 +1301,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         patch = load('Mods/new-horizons/Content/config/factions/uniqueBuildings.json')['core:fortress']['town']['buildings']['special2']
         self.assertEqual(patch['bonuses'], [])
         self.assertEqual(patch['defendingHeroBonuses'],
-                         [{'type': 'PRIMARY_SKILL', 'subtype': 'attack', 'val': 20}])
+                         [{'type': 'PRIMARY_SKILL', 'subtype': 'attack', 'val': 3}])
         configuration = patch['configuration']
         self.assertEqual(configuration['visitMode'], 'hero')
         self.assertEqual(configuration['resetParameters'], {'weeks': 1, 'visitors': True})
@@ -1515,11 +1514,11 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(phantom['school'], {'new-horizons:sorcery': True})
         self.assertEqual(phantom['level'], 4)
         for rank in ('none', 'basic', 'advanced', 'expert'):
-            self.assertEqual(phantom['levels'][rank]['cost'], 15)
+            self.assertEqual(phantom['levels'][rank]['cost'], 8)
         self.assertEqual(self.rules['spells']['new-horizons:phantomArmy'], {
             'schools': ['new-horizons:sorcery'],
             'level': 4,
-            'costs': [15, 15, 15, 15],
+            'costs': [8, 8, 8, 8],
         })
         self.assertFalse(self.rules['spells']['core:clone']['active'])
 
@@ -1536,7 +1535,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(spell['level'], 4)
         self.assertEqual(spell['targetType'], 'CREATURE')
         self.assertEqual(spell['flags'], {'indifferent': True})
-        self.assertEqual(spell['levels']['base']['cost'], 15)
+        self.assertEqual(spell['levels']['base']['cost'], 8)
         self.assertEqual(spell['levels']['base']['targetModifier'], {'smart': False})
         self.assertEqual(spell['levels']['base']['battleEffects'], {
             'exchange': {'type': 'core:realityWarp'},
@@ -1545,7 +1544,7 @@ class NewHorizonsContentTest(unittest.TestCase):
             self.assertEqual(spell['levels'][rank], {})
         self.assertEqual(self.rules['spells']['new-horizons:realityWarp'], {
             'schools': ['new-horizons:chaos'], 'level': 4,
-            'costs': [15, 15, 15, 15], 'active': True,
+            'costs': [8, 8, 8, 8], 'active': True,
         })
         self.assertNotIn('new-horizons:realityWarp', self.rules['adventureSpells'])
 
@@ -1558,7 +1557,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertEqual(spell['targetType'], 'CREATURE')
         self.assertEqual(spell['flags'], {'negative': True})
         base = spell['levels']['base']
-        self.assertEqual(base['cost'], 12)
+        self.assertEqual(base['cost'], 6)
         self.assertEqual(base['range'], '0')
         self.assertEqual(base['targetModifier'], {'smart': True})
         self.assertEqual(base['battleEffects'], {
@@ -1570,7 +1569,7 @@ class NewHorizonsContentTest(unittest.TestCase):
         self.assertIn('separate Integrity', base['description'])
         self.assertEqual(self.rules['spells']['new-horizons:polymorph'], {
             'schools': ['new-horizons:chaos'], 'level': 3,
-            'costs': [12, 12, 12, 12], 'active': True,
+            'costs': [6, 6, 6, 6], 'active': True,
         })
         self.assertNotIn('new-horizons:polymorph', self.rules['adventureSpells'])
 
@@ -1598,10 +1597,10 @@ class NewHorizonsContentTest(unittest.TestCase):
             'config/heroes/vulnavia.json',
             'config/heroes/solmyr.json',
             'config/heroes/elandris.json',
+            'config/heroes/hortenilla.json',
             'config/heroes/classSwaps.json',
         ])
-        self.assertIn('Magic Arrow', module['description'])
-        self.assertIn('Overcharge', module['description'])
+        self.assertNotIn('Overcharge', module['description'])
         self.assertEqual(module['spellSchools'], load('config/newHorizonsSchools.json'))
         self.assertEqual(module['skills'], load('config/newHorizonsSkills.json'))
         self.assertEqual(set(module['filesystem']), {''})

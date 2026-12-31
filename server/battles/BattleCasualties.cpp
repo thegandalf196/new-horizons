@@ -6,6 +6,8 @@
 #include "../../lib/battle/BattleInfo.h"
 #include "../../lib/CCreatureHandler.h"
 #include "../../lib/mapObjects/CGHeroInstance.h"
+#include "../../lib/entities/hero/FightingTroops.h"
+#include "../../lib/entities/hero/HardLeadershipAdmission.h"
 #include "../../lib/entities/hero/NewHorizonsFortressAdventureSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsNecropolisCombatSpecialties.h"
 #include "../../lib/entities/hero/NewHorizonsQuartermaster.h"
@@ -139,12 +141,16 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 			logGlobal->warn("Unable to process stack: %s", stConst->nodeName());
 		}
 	}
+	// Creatures that waited outside share the army's fate: they rejoin it if it survives.
+	auto waiting = newHorizonsHeroes::waitingTroops(battle, sideInBattle);
 	const auto fittest = wonCombat
 		? newHorizonsHeroes::survivalOfTheFittestRestored(battle.battleGetFightingHero(sideInBattle), fallen)
 		: std::vector<int>(fallen.size(), 0);
 	for(size_t index = 0; index < remaining.size(); ++index)
 	{
-		const int finalCount = fallen[index].survivors + fallen[index].mended + fittest[index];
+		int finalCount = fallen[index].survivors + fallen[index].mended + fittest[index];
+		if(const auto outside = waiting.extract(remaining[index].slot); outside && heroSurvived)
+			finalCount += outside.mapped();
 		if(fittest[index] > 0)
 			logGlobal->debug("Survival of the Fittest: %d return", fittest[index]);
 		StackLocation sl(army->id, remaining[index].slot);
@@ -153,4 +159,9 @@ CasualtiesAfterBattle::CasualtiesAfterBattle(const CBattleInfoCallback & battle,
 		else if(finalCount != remaining[index].currentCount)
 			newStackCounts.push_back(TStackAndItsNewCount(sl, finalCount));
 	}
+	// What is left are stacks of which nobody could fight.
+	const auto * commander = dynamic_cast<const CGHeroInstance *>(army);
+	if(!heroSurvived && commander && newHorizonsHeroes::hardLeadership::active(*commander))
+		for(const auto & [slot, count] : waiting)
+			newStackCounts.push_back(TStackAndItsNewCount(StackLocation(army->id, slot), 0));
 }

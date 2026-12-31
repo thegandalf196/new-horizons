@@ -10,8 +10,8 @@
 			"perLevel": 95
 		},
 		"core:cleric": {
-			"base": 875,
-			"perLevel": 45
+			"base": 1025,
+			"perLevel": 55
 		},
 		"core:ranger": {
 			"base": 1550,
@@ -162,9 +162,9 @@
 			"version": 1,
 			"authorityRankBonusPercent": [
 				0,
-				15,
-				30,
-				45
+				10,
+				20,
+				30
 			],
 			"authorityPerkBonusPercent": {
 				"massedRanks": 25,
@@ -283,20 +283,6 @@
 				"new-horizons:elementalPrism",
 				"new-horizons:elementalSanctuary"
 			]
-		}
-	},
-	"artifactManaRegeneration": {
-		"core:charmOfMana": {
-			"minimum": 5,
-			"percent": 5
-		},
-		"core:talismanOfMana": {
-			"minimum": 10,
-			"percent": 10
-		},
-		"core:mysticOrbOfMana": {
-			"minimum": 15,
-			"percent": 15
 		}
 	},
 	"glyphsOfFearAura": {

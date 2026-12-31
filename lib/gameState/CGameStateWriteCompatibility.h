@@ -21,8 +21,6 @@ void CGameState::validateWorldWriteCompatibility(Handler & h) const
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		newHorizonsElementalAttunement::validateSpellMetadataSerialization(magicRules,
 			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
-		newHorizonsMagic::validateMagicArrowChargeSerialization(magicRules,
-			h.hasFeature(Handler::Version::NEW_HORIZONS_NATIVE_RULES_REDESIGN));
 		heroCommands::validateRules(heroCommandRules);
 		if(!h.hasFeature(Handler::Version::NEW_HORIZONS_TARGETED_COMMANDS)
 			&& heroCommands::supportedByRules(heroCommandRules, HeroCommand::FOCUS_FIRE))
@@ -100,8 +98,6 @@ void CGameState::validateWorldSpecialtiesWriteCompatibility(Handler & h) const
 		validateOpportunistSerialization();
 	if(h.saving)
 		validateCrossSchoolFormulaSerialization();
-	if(h.saving)
-		validateNewHorizonsArtifactManaRegenerationSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_ARTIFACT_MANA_REGENERATION));
 	if(h.saving)
 		validateNewHorizonsGlyphsOfFearSerialization(h.hasFeature(Handler::Version::NEW_HORIZONS_GLYPHS_OF_FEAR_AURA));
 }

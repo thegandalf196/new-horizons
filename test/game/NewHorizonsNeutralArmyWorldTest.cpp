@@ -3,6 +3,7 @@
  * License: GNU General Public License v2.0 or later; see license.txt
  */
 #include "StdInc.h"
+#include "../serializer/UndeadArmyMarks.h"
 #include "../OriginalDataRequirement.h"
 #include "../mock/TinyMapGameTest.h"
 #include "../hero/HistoricalCapabilityRules.h"
@@ -111,6 +112,7 @@ protected:
 		{
 			ASSERT_FALSE(gameState()->getCaravanSettings().enabled);
 			useHistoricalTavernPrices();
+			historicalWorldTest::dropUndeadArmyMarks(*gameState());
 		}
 	}
 	template<typename Army>

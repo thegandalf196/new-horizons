@@ -5,6 +5,8 @@
 #include "../../ISpellMechanics.h"
 #include "../../NewHorizonsShadowMagnitudes.h"
 #include "../../CSpell.h"
+#include "../../../battle/CBattleInfoCallback.h"
+#include "../../../battle/IBattleState.h"
 #include "../../../battle/CUnitState.h"
 #include "../../../battle/HealingReceipt.h"
 #include "../../../combatScripts/nativeEvents/NativeEventCommon.h"
@@ -18,8 +20,11 @@ namespace
 {
 int64_t earthboundDamage(const Mechanics * mechanics, const battle::Unit * unit)
 {
-	return newHorizonsMagic::lifeDrainDamageWithSpecialty(mechanics->getHeroCaster(),
-		mechanics->adjustEffectValue(unit));
+	const auto damage = mechanics->adjustEffectValue(unit);
+	// Where the bonuses to spell damage add, the specialty is one of the bonuses already in the damage.
+	if(newHorizonsSpellDamage::bonusesAdd(mechanics->battle()->getBattle()->getMagicRules()))
+		return damage;
+	return newHorizonsMagic::lifeDrainDamageWithSpecialty(mechanics->getHeroCaster(), damage);
 }
 }
 bool LifeDrain::enemy(const Mechanics * mechanics, const battle::Unit * unit) const

@@ -105,7 +105,7 @@ AssetGenerator::CanvasPtr AssetGenerator::createNewHorizonsExchangeBackground(bo
 	auto image = createDialogBackground(Point(WIDTH, HEIGHT));
 	Canvas canvas = image->getCanvas();
 	auto blue = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("DialogBoxBackground_blue"), EImageBlitMode::OPAQUE));
-	auto equipment = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("HeroScr3"), EImageBlitMode::OPAQUE));
+	auto equipment = ENGINE->renderHandler().loadImage(ImageLocator(ImagePath::builtin("HeroScr4"), EImageBlitMode::OPAQUE));
 	equipment->playerColored(PlayerColor(1));
 	for(int side : {0, 1})
 	{

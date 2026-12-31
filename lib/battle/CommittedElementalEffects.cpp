@@ -23,8 +23,7 @@ CommittedElementalEffects::CommittedElementalEffects(const CBattleInfoCallback &
 		auto profile = native->getElementalAttunementProfile(side);
 		if(profile.stoneboundMagic)
 			if(const auto * hero = native->getSideHero(side))
-				profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(
-					hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER));
+				profile.stoneboundBasisPoints = newHorizonsElementalAttunement::stoneboundReductionBasisPoints(*hero);
 		for(size_t family = 0; family < keys.size(); ++family)
 			effects.at(side)[family] = newHorizonsElementalAttunement::passivesForCreatureKey(
 				profile, native->getElementalAttunementMask(side), keys[family]);

@@ -104,7 +104,7 @@ void Timed::recipientPower(const Mechanics * mechanics, const battle::Unit * uni
 	if(key == "new-horizons:crusade" && mechanics->usesNewHorizonsMagicV3())
 	{
 		const auto power = std::max(0, mechanics->getEffectPower());
-		const auto attributes = std::min<int64_t>(6, 3 + mechanics->scaleRecipientSpellPowerComponent(power, 75, unit));
+		const auto attributes = std::min<int64_t>(6, 3 + mechanics->scaleRecipientSpellPowerComponent(power, 80, unit));
 		const auto initiative = std::min<int64_t>(3, 1 + mechanics->scaleRecipientSpellPowerComponent(power, 100, unit));
 		// Magic Resistance min(20, 10 + 0.05 x Spell Power), in basis points.
 		const auto reduction = std::min<int64_t>(2000, 1000 + mechanics->scaleRecipientSpellPowerComponent(5LL * power, 1, unit));

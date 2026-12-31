@@ -65,6 +65,18 @@
 			],
 			"description": "Spell Power coefficient multiplier by school rank: no rank, Basic, Advanced, Expert. Fixed spell base values remain unchanged."
 		},
+		"listedCostPercent": {
+			"type": "integer", "not": {"type": "null"}, "minimum": 1, "maximum": 10000,
+			"description": "The written Mana cost of every combat spell of a hero is taken at this percentage, rounded up, before any discount. Omission keeps the written costs."
+		},
+		"listedCostAppliesToAdventureSpells": {
+			"type": "boolean",
+			"description": "Whether listedCostPercent also counts for adventure spells and for the prices of the Boots of Levitation and the Angel Wings. Omission means no."
+		},
+		"spellDamageBonusesCombine": {
+			"type": "string", "enum": ["add", "multiply"],
+			"description": "How the bonuses of a hero to the damage of a spell combine. add: all percentages are added up; a bonus to the Spell Power part counts for that part, a bonus to the whole damage for the listed damage. multiply: each multiplies the result of the one before. What the target does to the damage multiplies in both. Omission means multiply."
+		},
 		"spellcraftEfficiencyPercent": {
 			"type": "array",
 			"minItems": 4,
@@ -85,10 +97,13 @@
 		"spellPoints": {
 			"type": "object",
 			"not": {"type": "null"},
-			"required": ["rulesetVersion", "intelligenceMaximumPercent"],
+			"required": ["rulesetVersion", "manaPerKnowledge", "recoveryPerKnowledge", "mysticismRecoveryPercent", "intelligenceMaximumPercent"],
 			"additionalProperties": false,
 			"properties": {
-				"rulesetVersion": {"type": "integer", "enum": [1]},
+				"rulesetVersion": {"type": "integer", "enum": [2]},
+				"manaPerKnowledge": {"type": "integer", "not": {"type": "null"}, "minimum": 1, "maximum": 1000, "description": "Maximum Normal Spell Points for one point of Knowledge, before Intelligence."},
+				"recoveryPerKnowledge": {"type": "integer", "not": {"type": "null"}, "minimum": 0, "maximum": 1000, "description": "Spell Points every hero recovers each day for one point of Knowledge. Intelligence does not raise it."},
+				"mysticismRecoveryPercent": {"type": "integer", "not": {"type": "null"}, "minimum": 100, "maximum": 1000, "description": "Recovery from Knowledge of a hero with Mysticism, as a percentage of the ordinary one."},
 				"intelligenceMaximumPercent": {"type": "integer", "not": {"type": "null"}, "minimum": 100, "maximum": 1000}
 			},
 			"description": "Opt in to separate Normal and Buffer Spell Points. Omission preserves legacy single-pool semantics."
@@ -315,8 +330,8 @@
 				},
 				"elementalTag": {"type": "string", "enum": ["fire", "water", "air", "earth"], "description": "Captured elemental association independent of Magic School and Orb damageElement. Omission is untagged."},
 				"elementalAreaDamage": {"type": "boolean", "enum": [true], "description": "Explicit elemental area-damage eligibility; chain and other multi-target spells are not automatically areas."},
-				"magicArrow": {"type": "object", "additionalProperties": false, "required": ["version"], "properties": {"version": {"type": "integer", "enum": [1]}}, "description": "Captured coefficient-based Arrow with nonlinear Overcharge prices; omission preserves historical percentage charging."},
 				"directDamage": {"$ref": "#/definitions/directDamage"},
+				"creatureDirectDamage": {"$ref": "#/definitions/directDamage", "description": "Replaces directDamage when the caster is not a hero. Absence gives every caster directDamage."},
 				"ignoreInterveningBarriers": {
 					"type": "boolean",
 					"not": {"type": "null"},
@@ -397,12 +412,12 @@
 						"duration": {"type": "integer", "enum": [3]},
 						"movementCost": {"type": "integer", "enum": [1]},
 						"structuralDamage": {"type": "integer", "minimum": 1, "maximum": 10000},
-						"baseSections": {"type": "integer", "enum": [2]},
-						"maxSections": {"type": "integer", "enum": [4]},
-						"powerPerSection": {"type": "integer", "enum": [80]},
-						"baseDamage": {"type": "integer", "enum": [30]},
-						"powerNumerator": {"type": "integer", "enum": [4]},
-						"powerDivisor": {"type": "integer", "enum": [5]}
+						"baseSections": {"type": "integer", "minimum": 1, "maximum": 8},
+						"maxSections": {"type": "integer", "minimum": 1, "maximum": 8},
+						"powerPerSection": {"type": "integer", "minimum": 1, "maximum": 100},
+						"baseDamage": {"type": "integer", "minimum": 0, "maximum": 1000},
+						"powerNumerator": {"type": "integer", "minimum": 0, "maximum": 1000},
+						"powerDivisor": {"type": "integer", "minimum": 1, "maximum": 1000}
 					}
 				},
 				"variant": {

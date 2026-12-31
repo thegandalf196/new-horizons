@@ -24,6 +24,7 @@
 		"heroOrderDamageReductionPercents": {
 			"status": "migrated",
 			"source": "order.holdTheLine",
+			"token": "orderReductions",
 			"readIn": "lib/battle/resistance/ResistanceAttackPreparation.cpp"
 		},
 		"heroOrderDamageReductionPercent": {
@@ -98,7 +99,7 @@
 	},
 	"attackerFields": {
 		"rampartSpecialtyDamageMultiplier": {
-			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Strongman, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities. Hardened, a protection of the defender, is part of the product only in a battle without the Resistance rules.",
+			"reason": "Product of the specialty multipliers of an attack: Giant Slayer, Avlee's Gift, Stonecaller, Goblin Frenzy and Serpent's Embrace raise the attacker's output or are vulnerabilities. Hardened, a protection of the defender, is part of the product only in a battle without the Resistance rules.",
 			"protections": [
 				"academy.hardened"
 			],
@@ -140,7 +141,7 @@
 	},
 	"factorSlots": {
 		"_comment": "Every slot of the nativeDamage::factors() array. attackDefense: the Attack against Defense layer. attacker: the attacker's output. attackerQuirk: Magic and Psychic Elementals against the immune, kept distinct by the balance sheet. vulnerability: the target takes more. legacyStage: the older capped protection, off when the attack uses Resistance. neutralised: asks usesResistance(info) and is off then.",
-		"count": 24,
+		"count": 25,
 		"slots": {
 			"0": {
 				"class": "attackDefense",
@@ -237,6 +238,10 @@
 			"23": {
 				"class": "attacker",
 				"token": "REVENGE"
+			},
+			"24": {
+				"class": "vulnerability",
+				"token": "fortification"
 			}
 		}
 	},
@@ -263,12 +268,6 @@
 			"status": "outside",
 			"count": 1,
 			"reason": "Reads only: the computer player's estimate of how long a raised or summoned creature lasts. No damage passes through it."
-		},
-		"lib/battle/HeroCommand.cpp": {
-			"status": "migrated",
-			"count": 1,
-			"via": "bridge",
-			"note": "Order protection of the rules before the canonical Orders; carried as it is."
 		},
 		"lib/battle/NewHorizonsConfluxCombatSpecialties.cpp": {
 			"status": "migrated",
@@ -524,13 +523,6 @@
 			"token": "dauntlessBasisPoints",
 			"status": "outside",
 			"reason": "Weakened retaliation: min(50, 20 + 0.1 x Faith), strongest source only, one factor of the calculation. adjustRetaliationDamage does nothing to an estimate that met a Resistance, and the AI values the prayer under the same ceiling (Exposure::retaliationCeilingBP)."
-		},
-		{
-			"name": "order.feint",
-			"file": "lib/battle/resistance/ResistanceSources.cpp",
-			"token": "feintPercent",
-			"status": "outside",
-			"reason": "Weakened retaliation: strongest source only, ceiling 50; applied as its own factor."
 		},
 		{
 			"name": "korbac.evasiveFlight",

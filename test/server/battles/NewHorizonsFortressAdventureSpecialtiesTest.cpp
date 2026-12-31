@@ -105,23 +105,13 @@ TEST_F(FortressAdventureSpecialtiesTest, MendingDoesNotRestoreIntoAReplacedStrat
 	EXPECT_EQ(changedOriginalType.newStackCounts.front().second, ordinary.newStackCounts.front().second);
 }
 
-TEST_F(FortressAdventureSpecialtiesTest, DiligentStudentAddsPermanentKnowledgeAtGainedLevelBoundary)
+TEST_F(FortressAdventureSpecialtiesTest, DiligentStudentAddsKnowledgeEveryFourLevels)
 {
-	specialist("core:tiva", 8, false);
-	const auto before = attackerSideHero->getPrimaryGrowthView();
-	ASSERT_TRUE(before);
-	EXPECT_EQ(before->fixedSpecialtyGrowth[PrimarySkill::KNOWLEDGE], 2);
-	auto gains = gameHandler->randomizer->rollPrimarySkillsForLevelup(attackerSideHero);
-	EXPECT_EQ(gains[PrimarySkill::KNOWLEDGE], before->profile.growth[PrimarySkill::KNOWLEDGE] + 2);
-	attackerSideHero->level = 9;
-	const auto atTen = attackerSideHero->getPrimaryGrowthView();
-	ASSERT_TRUE(atTen);
-	EXPECT_EQ(atTen->fixedSpecialtyGrowth[PrimarySkill::KNOWLEDGE], 3);
-	gains = gameHandler->randomizer->rollPrimarySkillsForLevelup(attackerSideHero);
-	const auto baseKnowledge = attackerSideHero->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE);
-	for(int i = 0; i < GameConstants::PRIMARY_SKILLS; ++i)
-		attackerSideHero->setPrimarySkill(PrimarySkill(i), gains[i], ChangeValueMode::RELATIVE);
-	attackerSideHero->levelUp(gains);
-	EXPECT_EQ(attackerSideHero->getBasePrimarySkillValue(PrimarySkill::KNOWLEDGE), baseKnowledge + gains[PrimarySkill::KNOWLEDGE]);
-	EXPECT_EQ(attackerSideHero->level, 10);
+	specialist("core:tiva", 3, false);
+	const auto before = attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE);
+	for(const auto & [level, gained] : {std::pair{4, 1}, {7, 1}, {8, 2}, {12, 3}})
+	{
+		attackerSideHero->level = level;
+		EXPECT_EQ(attackerSideHero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), before + gained) << "level " << level;
+	}
 }

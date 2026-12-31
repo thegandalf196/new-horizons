@@ -28,6 +28,7 @@
 #include "../StrongholdArmyCasualties.h"
 #include "../../CCreatureHandler.h"
 #include "../../bonuses/BonusList.h"
+#include "../../entities/hero/HomelandRegalia.h"
 #include "../../bonuses/BonusSelector.h"
 
 VCMI_LIB_NAMESPACE_BEGIN
@@ -69,6 +70,9 @@ void engagementAttackerFields(const CBattleInfoCallback & battle, EngagementPart
 		actorUnit.add(newHorizonsShroud::ambusherSpentMarker());
 	if(flank.shadowAssault)
 		victimUnit.add(newHorizonsShroud::shadowAssaultSpentMarker(flank.side));
+	if(flank.guarded && actor.alive())
+		for(const auto & bonus : homelandRegalia::flankingResistance())
+			actorUnit.add(bonus);
 	if(flank.evasiveShroud && actor.alive())
 	{
 		static const CSelector evasive([](const Bonus * bonus) { return newHorizonsShroud::isEvasiveShroudProtection(bonus); });
@@ -124,6 +128,9 @@ void engagementPrimaryPlans(const CBattleInfoCallback & battle, EngagementParty 
 		hit.unmasked = true;
 		hit.gone = !victim->alive();
 	}
+	for(const auto & target : spent.targets)
+		if(auto * struck = party.get(target.unit); struck && battle.battleMatchOwner(attack.attacker, &struck->state()))
+			hit.enemiesKilled += target.kills;
 	// The Cart's lasting results of a landed shot: Ignition, Venom Poison and the Capacitor's shred.
 	if(hit.landed)
 	{

@@ -112,7 +112,7 @@ protected:
 		}
 		if(purifyingMandate)
 			ASSERT_NO_FATAL_FAILURE(selectPurifyingMandate());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, spellPower, ChangeValueMode::ABSOLUTE);
+		setSpellPowerRating(attackerSideHero, spellPower);
 		giveArtifact(attackerSideHero, ArtifactID::SPELLBOOK, ArtifactPosition::SPELLBOOK);
 		attackerSideHero->addSpellToSpellbook(purifySpell());
 		setTestSpellPointTotal(attackerSideHero, 100);
@@ -291,7 +291,7 @@ class NewHorizonsPurifySchoolRankTest : public NewHorizonsPurifyTest,
 TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRejectsBelowThreshold)
 {
 	const auto [rank, threshold] = GetParam();
-	ASSERT_NO_FATAL_FAILURE(prepare(threshold - 1));
+	ASSERT_NO_FATAL_FAILURE(prepare(threshold - 20));
 	attackerSideHero->setSecSkillLevel(SecondarySkill(SecondarySkill::decode(lightMagicSkill)),
 		rank, ChangeValueMode::ABSOLUTE);
 	addSourceGroup(friendly, SpellID(SpellID::CURSE));
@@ -304,7 +304,7 @@ TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRe
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 0);
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::SLOW)));
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, threshold, ChangeValueMode::ABSOLUTE);
+	setSpellPowerRating(attackerSideHero, threshold);
 	const auto preview = newHorizonsPurify::eligibleStacks(*battle(), BattleSide::ATTACKER,
 		BattleHex(3, 5), threshold, false);
 	ASSERT_EQ(preview.size(), 1u);
@@ -312,13 +312,13 @@ TEST_P(NewHorizonsPurifySchoolRankTest, PaidTwoGroupCleanseUsesCapturedRankAndRe
 	ASSERT_TRUE(cast(choices));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::SLOW)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 15);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), mana - 24);
 	EXPECT_EQ(battle()->battleCastSpells(BattleSide::ATTACKER), 1);
 }
 
 INSTANTIATE_TEST_SUITE_P(CapturedRanks, NewHorizonsPurifySchoolRankTest,
-	::testing::Values(std::pair<int, int>{MasteryLevel::BASIC, 105},
-		std::pair<int, int>{MasteryLevel::ADVANCED, 93}, std::pair<int, int>{MasteryLevel::EXPERT, 83}));
+	::testing::Values(std::pair<int, int>{MasteryLevel::BASIC, 120},
+		std::pair<int, int>{MasteryLevel::ADVANCED, 100}, std::pair<int, int>{MasteryLevel::EXPERT, 100}));
 
 TEST_F(NewHorizonsPurifyTest, SelectionIsRadiusLimitedAndRemovesOneCompleteSourceGroup)
 {
@@ -357,7 +357,7 @@ TEST_F(NewHorizonsPurifyTest, SelectionIsRadiusLimitedAndRemovesOneCompleteSourc
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::SLOW)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::BLESS)));
 	EXPECT_TRUE(hasEffect(outside, SpellID(SpellID::CURSE)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 15);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 24);
 }
 
 TEST_F(NewHorizonsPurifyTest, RejectsNoopForgedPositiveAndOverCapChoicesBeforeSpending)
@@ -381,13 +381,13 @@ TEST_F(NewHorizonsPurifyTest, RejectsNoopForgedPositiveAndOverCapChoicesBeforeSp
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::SLOW)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::BLESS)));
 
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 120, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 6, ChangeValueMode::ABSOLUTE);
 	ASSERT_TRUE(cast({{static_cast<int32_t>(friendly->unitId()), SpellID(SpellID::CURSE)},
 		{static_cast<int32_t>(friendly->unitId()), SpellID(SpellID::SLOW)}}));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::SLOW)));
 	EXPECT_TRUE(hasEffect(friendly, SpellID(SpellID::BLESS)));
-	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 15);
+	EXPECT_EQ(attackerSideHero->getManaAvailable(), manaBefore - 24);
 }
 
 TEST_F(NewHorizonsPurifyTest, DoesNotRemoveOrderSourcedEffects)
@@ -396,7 +396,7 @@ TEST_F(NewHorizonsPurifyTest, DoesNotRemoveOrderSourcedEffects)
 	addSourceGroup(friendly, SpellID(SpellID::CURSE));
 	Bonus orderBonus(BonusDuration::N_TURNS, BonusType::ADDITIONAL_RETALIATION,
 		BonusSource::HERO_COMMAND, 1,
-		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::RIPOSTE))));
+		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::STAND_READY))));
 	orderBonus.turnsRemain = 1;
 	SetStackEffect orderEffect;
 	orderEffect.battleID = BattleID(0);
@@ -412,7 +412,7 @@ TEST_F(NewHorizonsPurifyTest, DoesNotRemoveOrderSourcedEffects)
 	ASSERT_NE(remainingOrderBonuses, nullptr);
 	ASSERT_EQ(remainingOrderBonuses->size(), 1u);
 	EXPECT_EQ(remainingOrderBonuses->front()->sid,
-		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::RIPOSTE))));
+		BonusSourceID(BonusCustomSource(static_cast<int32_t>(HeroCommand::STAND_READY))));
 }
 
 TEST_F(NewHorizonsPurifyTest, PhysicalPoisonIsASelectableBaseEffectWithoutPurifier)
@@ -465,7 +465,7 @@ TEST_F(NewHorizonsPurifyTest, DivineMandateOrderFollowupPurifyRemovesOneStoredPo
 	addMarkedAffliction(friendly, "disease", 1, 41001);
 	addMarkedAffliction(friendly, "bleeding", 2, 41002);
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto allowance = battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, purifySpell());
 	ASSERT_TRUE(allowance.has_value());
 	EXPECT_EQ(allowance->allowance, HeroActionAllowanceState::AllowanceKind::SPELL);
@@ -488,7 +488,7 @@ TEST_F(NewHorizonsPurifyTest, PurifierCleanupPrecedesMandateDiseaseRemoval)
 	addMarkedAffliction(friendly, "disease", 1, 42001);
 	addMarkedAffliction(friendly, "bleeding", 2, 42002);
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast({{static_cast<int32_t>(friendly->unitId()), SpellID(SpellID::CURSE)}}));
 
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));
@@ -528,7 +528,7 @@ TEST_F(NewHorizonsPurifyTest, PhysicalOnlyMandatePurifyDoesNotTriggerAnExtraAffl
 	addPhysicalPoison(friendly);
 	addMarkedAffliction(friendly, "disease", 1, 44001);
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto manaBefore = attackerSideHero->getManaAvailable();
 	const auto allowanceBefore = battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, purifySpell());
 	ASSERT_TRUE(allowanceBefore.has_value());
@@ -565,7 +565,7 @@ TEST_F(NewHorizonsPurifyTest, MandateDiseaseGroupRemovalDoesNotUnlockAnotherAffl
 	}));
 	EXPECT_TRUE(hasAffliction(friendly, "bleeding"));
 
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	const auto allowance = battle()->battleGetSpellActionAllowance(BattleSide::ATTACKER, purifySpell());
 	ASSERT_TRUE(allowance.has_value());
 	EXPECT_EQ(allowance->source, HeroActionAllowanceState::GrantSource::DIVINE_MANDATE);
@@ -653,7 +653,7 @@ TEST_F(NewHorizonsPurifyTest, PurifyingMandateCleansesDustOnlyAfterActualMagical
 	ASSERT_NO_FATAL_FAILURE(prepare(0, false, true));
 	ASSERT_NO_FATAL_FAILURE(installGraveDust(friendly));
 	addSourceGroup(friendly, SpellID(SpellID::CURSE));
-	ASSERT_TRUE(issue(HeroCommand::CHARGE));
+	ASSERT_TRUE(issue(HeroCommand::PRESS_THE_ATTACK));
 	ASSERT_TRUE(cast({{static_cast<int32_t>(friendly->unitId()), SpellID(SpellID::CURSE)}}));
 	EXPECT_FALSE(hasEffect(friendly, SpellID(SpellID::CURSE)));
 	EXPECT_TRUE(spells::curePhysical::graveDustRemoval(*friendly).empty());

@@ -220,7 +220,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, TrainingPersistsAndAstralNexusAlwa
 	EXPECT_EQ(hero->valOfBonuses(BonusType::LEADERSHIP), leadershipBefore + 200);
 
 	visit(infernoTown, BuildingID::SPECIAL_4);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), spellPowerBefore + 5);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), spellPowerBefore + 1);
 	const int manaLimitBeforeVisit = hero->manaLimit();
 	ASSERT_GT(manaLimitBeforeVisit, 7);
 	gameHandler.setManaPoints(hero->id, manaLimitBeforeVisit - 7);
@@ -243,7 +243,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, TrainingPersistsAndAstralNexusAlwa
 	EXPECT_EQ(hero->getBufferSpellPoints(), 11);
 	EXPECT_EQ(hero->getManaAvailable(), manaLimitBeforeVisit + 11);
 	visit(strongholdTown, BuildingID::SPECIAL_4);
-	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), attackBefore + 5);
+	EXPECT_EQ(hero->getPrimSkillLevel(PrimarySkill::ATTACK), attackBefore + 1);
 
 	const auto castleOneID = castleOne->id;
 	const auto castleTwoID = castleTwo->id;
@@ -261,11 +261,11 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, TrainingPersistsAndAstralNexusAlwa
 	const auto * restoredHero = restored.getHero(heroID);
 	ASSERT_NE(restoredHero, nullptr);
 	EXPECT_EQ(restoredHero->valOfBonuses(BonusType::LEADERSHIP), leadershipBefore + 200);
-	EXPECT_EQ(restoredHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), spellPowerBefore + 5);
+	EXPECT_EQ(restoredHero->getPrimSkillLevel(PrimarySkill::SPELL_POWER), spellPowerBefore + 1);
 	EXPECT_EQ(restoredHero->getNormalSpellPoints(), restoredHero->manaLimit());
 	EXPECT_EQ(restoredHero->getBufferSpellPoints(), 11);
 	EXPECT_EQ(restoredHero->getManaAvailable(), restoredHero->manaLimit() + 11);
-	EXPECT_EQ(restoredHero->getPrimSkillLevel(PrimarySkill::ATTACK), attackBefore + 5);
+	EXPECT_EQ(restoredHero->getPrimSkillLevel(PrimarySkill::ATTACK), attackBefore + 1);
 
 	EXPECT_TRUE(restored.getTown(castleOneID)->rewardableBuildings.at(BuildingID::SPECIAL_3)->wasVisited(restoredHero));
 	EXPECT_TRUE(restored.getTown(castleTwoID)->rewardableBuildings.at(BuildingID::SPECIAL_3)->wasVisited(restoredHero));
@@ -311,7 +311,7 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, ArcaneReservoirAllowsExactlyOneHer
 		return newHorizonsBuildingVisitHelp::heroVisitStatus(*reservoir, hero)
 			.toString(LIBRARY->generaltexth.get());
 	};
-	const std::string availableText = "Available this week: +50 Buffer Spell Points for one visiting hero.";
+	const std::string availableText = "Available this week: +25 Buffer Spell Points for one visiting hero.";
 	const std::string usedText = "Used this week. Available again next week.";
 	EXPECT_EQ(visitText(firstHero), availableText);
 	EXPECT_EQ(visitText(secondHero), availableText);
@@ -326,8 +326,8 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, ArcaneReservoirAllowsExactlyOneHer
 	gameHandler.setManaPoints(firstHero->id, firstManaLimit - 3);
 	ASSERT_TRUE(gameHandler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
 	EXPECT_EQ(firstHero->getNormalSpellPoints(), firstManaLimit - 3);
-	EXPECT_EQ(firstHero->getBufferSpellPoints(), 50);
-	EXPECT_EQ(firstHero->getManaAvailable(), firstManaLimit - 3 + 50);
+	EXPECT_EQ(firstHero->getBufferSpellPoints(), 25);
+	EXPECT_EQ(firstHero->getManaAvailable(), firstManaLimit - 3 + 25);
 	EXPECT_TRUE(reservoir->wasVisited(firstHero));
 	EXPECT_EQ(visitText(firstHero), usedText);
 	EXPECT_EQ(visitText(secondHero), usedText);
@@ -363,8 +363,8 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, ArcaneReservoirAllowsExactlyOneHer
 	gameHandler.setManaPoints(secondHero->id, secondManaLimit - 2);
 	ASSERT_TRUE(gameHandler.visitTownBuilding(town->id, BuildingID::SPECIAL_4));
 	EXPECT_EQ(secondHero->getNormalSpellPoints(), secondManaLimit - 2);
-	EXPECT_EQ(secondHero->getBufferSpellPoints(), 50);
-	EXPECT_EQ(secondHero->getManaAvailable(), secondManaLimit - 2 + 50);
+	EXPECT_EQ(secondHero->getBufferSpellPoints(), 25);
+	EXPECT_EQ(secondHero->getManaAvailable(), secondManaLimit - 2 + 25);
 	EXPECT_TRUE(reservoir->wasVisited(secondHero));
 	EXPECT_EQ(visitText(firstHero), usedText);
 	EXPECT_EQ(visitText(secondHero), usedText);
@@ -384,8 +384,8 @@ TEST_F(NewHorizonsUniqueBuildingTrainingTest, AstralNexusStatusPreviewsOnlyNorma
 	auto * hero = findHeroByOwner(PlayerColor(0));
 	ASSERT_NE(town, nullptr);
 	ASSERT_NE(hero, nullptr);
-	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 50, ChangeValueMode::ABSOLUTE);
-	ASSERT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 50);
+	hero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 5, ChangeValueMode::ABSOLUTE);
+	ASSERT_EQ(hero->getPrimSkillLevel(PrimarySkill::KNOWLEDGE), 5);
 	town->addBuilding(BuildingID::SPECIAL_2);
 	ASSERT_TRUE(town->rewardableBuildings.contains(BuildingID::SPECIAL_2));
 	const auto & nexus = *town->rewardableBuildings.at(BuildingID::SPECIAL_2);

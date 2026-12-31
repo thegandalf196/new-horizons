@@ -4,14 +4,18 @@
 #include "Artifacts.h"
 #include "Reinforcements.h"
 #include "RewardRows.h"
+#include "../ChampionClassChoice.h"
 #include "../CommandEnhancementChoice.h"
 #include "../PerkChoice.h"
 #include "../../lib/battle/BattleAction.h"
+#include "../../lib/battle/ShooterRule.h"
 #include "../../lib/callback/CCallback.h"
 #include "../../lib/entities/hero/CHeroClass.h"
+#include "../../lib/entities/hero/FightingTroops.h"
 #include "../../lib/entities/hero/NewHorizonsMasteryEffects.h"
 #include "../../lib/mapObjects/EstatesStewardship.h"
 #include "../../lib/networkPacks/Component.h"
+#include "../../lib/mapObjects/army/CStackInstance.h"
 
 namespace
 {
@@ -20,17 +24,20 @@ struct HeroRole
 	const CGHeroInstance & hero;
 	bool resident, caster;
 	double ranged;
+	double command; ///< what a rank of Authority is worth beyond the usual
 
-	explicit HeroRole(const CGHeroInstance & hero)
+	explicit HeroRole(const CGHeroInstance & hero, const horizons::MatchPlan * match)
 		: hero(hero), resident(newHorizonsEstates::stewardedTown(hero) || hero.isGarrisoned())
 		, caster(hero.hasSpellbook() && hero.getHeroClass()->isMagicHero()), ranged(0)
+		, command(match && horizons::commandCapacity(hero) ? horizons::adventureSettings().tournament.authorityWorth : 0)
 	{
 		double total = 0;
-		for(const auto & [slot,stack] : hero.Slots())
+		for(const auto & [slot,count] : newHorizonsHeroes::fightingTroops(hero))
 		{
-			const double value = stack->getPower();
+			const auto * stack = hero.getStackPtr(slot);
+			const auto value = static_cast<double>(CCreatureSet::strengthOf(*stack,count,0));
 			total += value;
-			if(stack->hasBonusOfType(BonusType::SHOOTER)) ranged += value;
+			if(battle::shoots(*stack)) ranged += value;
 		}
 		ranged /= std::max(1.0,total);
 	}
@@ -61,6 +68,12 @@ struct HeroRole
 		if(key.ends_with("Magic") || key == "wisdom" || key == "spellcraft" || key == "warcasting")
 			return value + (caster ? 3 : hero.hasSpellbook() ? 1 : 0);
 		return value;
+	}
+
+	double rankValue(SecondarySkill skill) const
+	{
+		const auto key = SecondarySkill::encode(skill.getNum());
+		return skillValue(skill, key) + (key.ends_with("authority") ? command : 0);
 	}
 
 	double perkValue(const newHorizonsHeroes::PerkOfferCandidate & perk) const
@@ -210,16 +223,21 @@ void HorizonsAI::heroGotCommandEnhancement(const newHorizonsHeroes::CommandEnhan
 	choose(offer.hero,id,std::clamp(choice,0,last));
 }
 
+void HorizonsAI::heroGotChampionClass(const CGHeroInstance * hero, QueryID id)
+{
+	choose(hero->id, id, championClassAI::choose(*hero));
+}
+
 void HorizonsAI::heroGotLevel(const CGHeroInstance * hero, PrimarySkill, std::vector<SecondarySkill> & skills,
 	const std::vector<newHorizonsHeroes::PerkOfferCandidate> & perks, QueryID id)
 {
 	if(!hero) { reply(id,0); return; }
-	const HeroRole role(*hero);
+	const HeroRole role(*hero, strategy.match());
 	int best = -1;
 	double bestScore = -std::numeric_limits<double>::infinity();
 	for(size_t i=0; i<skills.size(); ++i)
 	{
-		const auto score = role.skillValue(skills[i],SecondarySkill::encode(skills[i].getNum()));
+		const auto score = role.rankValue(skills[i]);
 		if(score > bestScore) { bestScore = score; best = static_cast<int>(i); }
 	}
 	for(size_t i=0; i<perks.size(); ++i)
@@ -242,13 +260,13 @@ void HorizonsAI::heroGotFourOfferLevel(const CGHeroInstance * hero, PrimarySkill
 	const int first = legal.empty() ? 0 : legal.front();
 	int best = first;
 	double bestScore = -std::numeric_limits<double>::infinity();
-	const HeroRole role(*hero);
+	const HeroRole role(*hero, strategy.match());
 	for(const int choice : legal)
 	{
 		const auto selection = newHorizonsHeroes::fourOfferSelection(offer,hero->getPerkState(),choice);
 		if(!selection) continue;
 		const auto score = selection->perk ? role.perkValue(*selection->perk)
-			: role.skillValue(selection->skill,SecondarySkill::encode(selection->skill.getNum()));
+			: role.rankValue(selection->skill);
 		if(score > bestScore) { bestScore = score; best = choice; }
 	}
 	choose(hero->id,id,best,first);
@@ -272,7 +290,17 @@ void HorizonsAI::showBlockingDialog(const std::string &, const std::vector<Compo
 				reply(id,rank ? rank < MasteryLevel::EXPERT : hero->canLearnSkill(skill));
 				return;
 			}
-	reply(id,cancel ? 1 : 0);
+	reply(id,cancel && !refusesJoiners(components) ? 1 : 0);
+}
+
+bool HorizonsAI::refusesJoiners(const std::vector<Component> & components) const
+{
+	const auto * hero = movingHero != ObjectInstanceID::NONE ? cb->getHero(movingHero) : nullptr;
+	const auto joiners = std::ranges::find(components, ComponentType::CREATURE, &Component::type);
+	const bool paid = std::ranges::any_of(components, [](const Component & component)
+		{ return component.type == ComponentType::RESOURCE && component.value.value_or(0) > 0; });
+	return hero && paid && joiners != components.end()
+		&& !horizons::hasRoomForPaidJoiners(*hero, joiners->subType.as<CreatureID>(), joiners->value.value_or(0));
 }
 
 void HorizonsAI::showMapObjectSelectDialog(QueryID id, const Component &, const MetaString &, const MetaString &,

@@ -12,21 +12,15 @@
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/battle/SupportMachineMarkers.h"
 #include "../../lib/entities/artifact/CArtifact.h"
-#include "../../lib/entities/artifact/CArtifactInstance.h"
 #include "../../lib/filesystem/Filesystem.h"
 #include "../../lib/json/JsonNode.h"
-#include "../../lib/mapObjects/CGHeroInstance.h"
 
 namespace supportMachineArt
 {
 AnimationPath variant(const CBattleInfoCallback & battle, const CStack & stack)
 {
-	const bool cart = stack.isAmmoCart();
-	if(!cart && !stack.isFirstAidTent())
-		return {};
-	const auto * hero = battle.battleGetFightingHero(stack.unitSide());
-	const auto * machine = hero ? hero->getArt(cart ? ArtifactPosition::MACH2 : ArtifactPosition::MACH3) : nullptr;
-	return machine ? machine->getType()->getBattleAnimation() : AnimationPath();
+	const auto * machine = battle.battleGetDeployedMachineItem(stack);
+	return machine ? machine->getBattleAnimation() : AnimationPath();
 }
 
 std::optional<FrameRegistration> registration(const AnimationPath & variant)

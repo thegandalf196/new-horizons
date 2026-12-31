@@ -25,6 +25,7 @@ class AdventureSpellCastParameters;
 class SpellCastEnvironment;
 class JsonSerializeFormat;
 namespace resistance { struct MagicHitRecord; }
+namespace newHorizonsSpellDamage { struct HitBonuses; }
 
 namespace test
 {
@@ -145,6 +146,9 @@ public:
 	/// The spell reaches stacks that are immune to it (spell-level and spell
 	/// immunities, Spell Grounding, element immunity) and damages them fully.
 	bool piercesImmunities() const { return immunityPiercing; }
+	/// The Magic Resistance of the target does not count against the hits of the spell. Immunities, Spell
+	/// Grounding and protections against an element do.
+	bool ignoresMagicResistance() const { return resistanceIgnoring; }
 
 	CSpell();
 	~CSpell();
@@ -241,12 +245,14 @@ public:
 public://internal, for use only by Mechanics classes
 	///applies caster`s secondary skills and affectedCreature`s to raw damage
 	///perkMagicalDamageReductionBasisPoints is an additional independent target-side source.
+	///With addedBonuses all caster bonuses count once as one sum; without, they multiply each other.
 	int64_t adjustRawDamage(const spells::Caster * caster, const battle::Unit * affectedCreature, int64_t rawDamage,
 		int ignoreSpellDamageReductionPercent = 0, int magicalDamageReductionBasisPoints = 0,
 		int finalDamageMultiplierPercent = 100, bool useIndependentMagicalDamageReduction = false,
 		bool useFractionalMagicalDamageReduction = false, bool applyCasterBonuses = true,
 		int perkMagicalDamageReductionBasisPoints = 0,
-		const std::vector<int> & independentPenetrationsPercent = {}, resistance::MagicHitRecord * hit = nullptr) const;
+		const std::vector<int> & independentPenetrationsPercent = {}, resistance::MagicHitRecord * hit = nullptr,
+		const newHorizonsSpellDamage::HitBonuses * addedBonuses = nullptr) const;
 	/// Exact current source presence, independent of integer damage rounding.
 	/// Uses the same matching-school/ANY, Hold the Line and perk sources as damage.
 	bool hasApplicableMagicalDamageReduction(const battle::Unit * affectedCreature,
@@ -288,6 +294,7 @@ private:
 	SpellDamageElement damageElement = SpellDamageElement::NONE;
 	int32_t magicPenetration = 0;
 	bool immunityPiercing = false;
+	bool resistanceIgnoring = false;
 
 	std::string attributes; //reference only attributes //todo: remove or include in configuration format, currently unused
 

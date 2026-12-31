@@ -18,6 +18,7 @@ $launchExitCode = 0
 . (Join-Path $PSScriptRoot 'Setup-Progress.ps1')
 . (Join-Path $PSScriptRoot 'Complete-Assets.ps1')
 . (Join-Path $PSScriptRoot 'Track-Data.ps1')
+if ($SetupOnly) { $script:NHLook['IconFile'] = Join-Path (Split-Path -Parent $PSScriptRoot) 'Setup.exe' }
 $importProgress = $null
 
 function Test-ReportableGameExit {
@@ -167,13 +168,15 @@ function Select-CompleteFolder {
     $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
     $dialog.Description = 'Select your installed, legitimate Heroes III Complete folder (containing Data, Maps and Mp3), or its Data folder. Files will be copied, not modified.'
     $dialog.ShowNewFolderButton = $false
+    $owner = New-NHDialogOwner 'New Horizons setup'
     try {
-        if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
             return $dialog.SelectedPath
         }
         return $null
     } finally {
         $dialog.Dispose()
+        if ($null -ne $owner) { $owner.Dispose() }
     }
 }
 
@@ -215,6 +218,13 @@ try {
                     $env:NH_WINDOWS_LAUNCHER_DELEGATED = $launcherOriginal
                     & $newerLauncher
                     exit $LASTEXITCODE
+                }
+                if ($launcherOriginal -ine $packageRoot) {
+                    # The newest launcher also brings the installation's own programs up to date.
+                    try {
+                        . (Join-Path $packageRoot 'Update-NHOriginalLauncher.ps1')
+                        Update-NHEntryPrograms $launcherOriginal $packageRoot
+                    } catch { Write-UpdateLog 'The installed programs were not checked' $_ }
                 }
                 $playerLauncher = Join-Path $packageRoot 'Player-Launcher.ps1'
                 Assert-PlainPath $playerLauncher
@@ -301,6 +311,7 @@ try {
         $null = [IO.Directory]::CreateDirectory((Join-Path $profileRoot $folder))
     }
     $null = [IO.Directory]::CreateDirectory($savePath)
+    $savePath = Resolve-NHSaveFolder $localData $savePath (Join-Path $profileRoot 'logs\save-folder.log')
 
     $ready = $false
     try {
@@ -444,7 +455,9 @@ try {
     [Console]::Error.WriteLine('Setup failures prevent launch. Check free space/permissions and README-New-Horizons.txt. Do not use administrator mode.')
     if ($env:NH_WINDOWS_BOOTSTRAP_UI -eq '1') {
         Initialize-NHWindowsLook
-        $null = [Windows.Forms.MessageBox]::Show($_.Exception.Message, 'New Horizons setup')
+        $owner = New-NHDialogOwner 'New Horizons setup'
+        try { $null = [Windows.Forms.MessageBox]::Show([Windows.Forms.IWin32Window]$owner, $_.Exception.Message, 'New Horizons setup') }
+        finally { if ($null -ne $owner) { $owner.Dispose() } }
     }
     $launchExitCode = 1
 } finally {

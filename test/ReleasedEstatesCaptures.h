@@ -47,13 +47,15 @@ inline void useReleasedEstatesAndSpecialties(CMap & map)
 /// Handling of Hazardous Beasts rank grants and Merist's early Immortal Flesh came with format
 /// 1212, and the Skill's ranks are library data no map can override. A test that writes a fresh
 /// match at an older format first removes them from every hero, as no released match had them.
+/// The second hit of the perk Twin Arrow, with which Astral begins, is newer still.
 inline void dropHazardousBeastsBonuses(CMap & map)
 {
 	const auto drop = [](CGHeroInstance * hero)
 	{
 		if(hero)
 			hero->removeBonuses(Selector::type()(BonusType::BEAST_ABILITY)
-				.Or(Selector::type()(BonusType::IGNORES_OPPORTUNITY_ATTACKS)));
+				.Or(Selector::type()(BonusType::IGNORES_OPPORTUNITY_ATTACKS))
+				.Or(Selector::type()(BonusType::SPELL_SECOND_TARGET)));
 	};
 	for(const auto & object : map.objects)
 		drop(dynamic_cast<CGHeroInstance *>(object.get()));

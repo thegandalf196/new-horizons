@@ -94,6 +94,7 @@ void useOrdersBattleBar(JsonNode & config)
 // StackInfoBasicPanel's tallest child is the CCRPOP background at y=37 with
 // height 286. Keep the outside hero/status/stack column inside short screens.
 constexpr int outsideStackInfoPanelExtent = 37 + 286;
+constexpr int outsideTimerGap = 9;
 }
 
 namespace
@@ -263,12 +264,12 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 				reason = "Finish or cancel spell targeting first.";
 			else if(!owner.makingTurn())
 				reason = "It is not your turn.";
-			else if(owner.getBattle()->battleHeroActionAllowanceCounts(owner.getBattle()->battleGetMySide()).heroActions == 0)
+			else if(!owner.getBattle()->battleGetOrderActionAllowance(owner.getBattle()->battleGetMySide()))
 				reason = "The shared Hero Action has already been spent this round.";
 			else if(ordersButton->isBlocked())
 				reason = "Battle input is temporarily unavailable.";
 			else
-				reason = "Open Orders to inspect commands and their current availability.";
+				reason = "Open Orders to inspect stances and Commands and their current availability.";
 			CRClickPopup::createAndPush(reason + "\n\nOrders use the shared Hero Action. No Mana, Command expenditure or spellbook is required. Opening or reading the panel spends nothing.");
 		});
 		// Use the configurable interface's normal single-dispatch path: it defers
@@ -292,6 +293,7 @@ BattleWindow::BattleWindow(BattleInterface & Owner)
 	createQuickSpellWindow();
 	createStickyHeroInfoWindows();
 	createTimerInfoWindows();
+	setPositionInfoWindow();
 
 	if (owner.isDeploymentPhase())
 		tacticPhaseStarted(owner.isInTacticsMode());
@@ -447,9 +449,7 @@ void BattleWindow::createTimerInfoWindows()
 {
 	OBJECT_CONSTRUCTION;
 
-	int xOffsetAttacker = quickSpellWindow->isDisabled() ? 0 : -51;
-	int xOffsetDefender = unitActionWindow->isDisabled() ? 0 : 51;
-
+	// setPositionInfoWindow() puts them in their places.
 	if(GAME->interface()->cb->getStartInfo()->turnTimerInfo.battleTimer != 0 || GAME->interface()->cb->getStartInfo()->turnTimerInfo.unitTimer != 0)
 	{
 		PlayerColor attacker = owner.getBattle()->sideToPlayer(BattleSide::ATTACKER);
@@ -457,18 +457,12 @@ void BattleWindow::createTimerInfoWindows()
 
 		if (attacker.isValidPlayer())
 		{
-			if (placeInfoWindowsOutside())
-				attackerTimerWidget = std::make_shared<TurnTimerWidget>(Point(-76 + xOffsetAttacker, 0), attacker);
-			else
-				attackerTimerWidget = std::make_shared<TurnTimerWidget>(Point(1, 135), attacker);
+			attackerTimerWidget = std::make_shared<TurnTimerWidget>(Point(0, 0), attacker);
 		}
 
 		if (defender.isValidPlayer())
 		{
-			if (placeInfoWindowsOutside())
-				defenderTimerWidget = std::make_shared<TurnTimerWidget>(Point(pos.w + xOffsetDefender, 0), defender);
-			else
-				defenderTimerWidget = std::make_shared<TurnTimerWidget>(Point(pos.w - 78, 135), defender);
+			defenderTimerWidget = std::make_shared<TurnTimerWidget>(Point(0, 0), defender);
 		}
 	}
 }
@@ -620,8 +614,13 @@ void BattleWindow::setPositionInfoWindow()
 	int xOffsetAttacker = quickSpellWindow->isDisabled() ? 0 : -51;
 	int xOffsetDefender = unitActionWindow->isDisabled() ? 0 : 51;
 
-	int yOffsetAttacker = attackerTimerWidget ? attackerTimerWidget->pos.h + 9 : 0;
-	int yOffsetDefender = defenderTimerWidget ? defenderTimerWidget->pos.h + 9 : 0;
+	int yOffsetAttacker = attackerTimerWidget ? attackerTimerWidget->pos.h + outsideTimerGap : 0;
+	int yOffsetDefender = defenderTimerWidget ? defenderTimerWidget->pos.h + outsideTimerGap : 0;
+	const int columnTop = outsideColumnTop();
+	if(attackerTimerWidget)
+		attackerTimerWidget->moveTo(placeOutside ? Point(pos.x - 76 + xOffsetAttacker, columnTop + 1) : pos.topLeft() + Point(1, 135));
+	if(defenderTimerWidget)
+		defenderTimerWidget->moveTo(placeOutside ? Point(pos.x + pos.w + xOffsetDefender, columnTop + 1) : pos.topLeft() + Point(pos.w - 78, 135));
 	const auto compactPanelY = [this](BattleSide side)
 	{
 		const int contentHeight = std::max(HeroInfoPanelLayout::height,
@@ -634,7 +633,7 @@ void BattleWindow::setPositionInfoWindow()
 	if(defenderHeroWindow)
 	{
 		Point position = placeOutside
-				? Point(pos.x + pos.w - 1 + xOffsetDefender, pos.y - 1 + yOffsetDefender)
+				? Point(pos.x + pos.w - 1 + xOffsetDefender, columnTop + yOffsetDefender)
 				: Point(pos.x + pos.w -79, compactPanelY(BattleSide::DEFENDER));
 		defenderHeroWindow->moveTo(position);
 		const bool aboveBattlefield = !placeOutside;
@@ -644,7 +643,7 @@ void BattleWindow::setPositionInfoWindow()
 	if(attackerHeroWindow)
 	{
 		Point position = placeOutside
-				? Point(pos.x - 77 + xOffsetAttacker, pos.y - 1 + yOffsetAttacker)
+				? Point(pos.x - 77 + xOffsetAttacker, columnTop + yOffsetAttacker)
 				: Point(pos.x + 1, compactPanelY(BattleSide::ATTACKER));
 		attackerHeroWindow->moveTo(position);
 		const bool aboveBattlefield = !placeOutside;
@@ -662,7 +661,7 @@ void BattleWindow::setPositionInfoWindow()
 		Point position = placeOutside
 				? Point(pos.x + pos.w - 1 + xOffsetDefender,
 					defenderHeroWindow ? defenderHeroWindow->pos.y + HeroInfoPanelLayout::effectAreaTop
-						+ heroBattleStatusHeight(BattleSide::DEFENDER) + 3 : pos.y - 1 + yOffsetDefender)
+						+ heroBattleStatusHeight(BattleSide::DEFENDER) + 3 : columnTop + yOffsetDefender)
 				: Point(pos.x + pos.w -79,
 					defenderHeroWindow ? compactPanelY(BattleSide::DEFENDER) : pos.y + HeroInfoPanelLayout::compactPanelOffsetY);
 		defenderStackWindow->moveTo(position);
@@ -673,7 +672,7 @@ void BattleWindow::setPositionInfoWindow()
 		Point position = placeOutside
 				? Point(pos.x - 77 + xOffsetAttacker,
 					attackerHeroWindow ? attackerHeroWindow->pos.y + HeroInfoPanelLayout::effectAreaTop
-						+ heroBattleStatusHeight(BattleSide::ATTACKER) + 3 : pos.y - 1 + yOffsetAttacker)
+						+ heroBattleStatusHeight(BattleSide::ATTACKER) + 3 : columnTop + yOffsetAttacker)
 				: Point(pos.x + 1,
 					attackerHeroWindow ? compactPanelY(BattleSide::ATTACKER) : pos.y + HeroInfoPanelLayout::compactPanelOffsetY);
 		attackerStackWindow->moveTo(position);
@@ -1053,7 +1052,7 @@ void BattleWindow::bOrdersf()
 		|| !owner.makingTurn() || owner.isDeploymentPhase() || !owner.currentHero())
 		return;
 	owner.actionsController->cancelHeroOrderTargeting();
-	ENGINE->windows().createAndPushWindow<BattleHeroActionWindow>(CPlayerInterface::battleInt, true);
+	ENGINE->windows().createAndPushWindow<BattleHeroActionWindow>(CPlayerInterface::battleInt);
 }
 
 void BattleWindow::openSpellbook()
@@ -1371,9 +1370,15 @@ bool BattleWindow::placeInfoWindowsOutside() const
 	const bool enoughWidth = quickActionsPanelActive()
 		? ENGINE->screenDimensions().x >= widthWithQuickActions
 		: ENGINE->screenDimensions().x >= widthBaseWindow;
-	if(!enoughWidth)
-		return false;
 
+	// The hero and stack panels share one layout. If the complete outside column would not fit on the
+	// screen, use the compact overlay layout rather than hiding the bottom of the stack readout.
+	return enoughWidth && outsideColumnHeight() <= ENGINE->screenDimensions().y;
+}
+
+/// The higher of the two columns beside the battle: timers, hero panel with its status, stack panel.
+int BattleWindow::outsideColumnHeight() const
+{
 	int timerOffset = 0;
 	const auto & turnTimers = GAME->interface()->cb->getStartInfo()->turnTimerInfo;
 	if(turnTimers.battleTimer != 0 || turnTimers.unitTimer != 0)
@@ -1382,22 +1387,22 @@ bool BattleWindow::placeInfoWindowsOutside() const
 		timerOffset = 6 + bigFontHeight - 4;
 		if(turnTimers.battleTimer != 0)
 			timerOffset += bigFontHeight;
-		if(!turnTimers.accumulatingUnitTimer && turnTimers.unitTimer != 0)
+		if(TurnTimerWidget::showsUnitTimer())
 			timerOffset += bigFontHeight;
-		timerOffset += 9;
+		timerOffset += outsideTimerGap;
 	}
 
-	// placeInfoWindowsOutside() is shared by the hero and stack panel layouts.
-	// If the complete outside column would extend past the viewport, use the
-	// existing compact overlay layout rather than hiding the bottom of the stack
-	// readout below the screen.
 	const int attackerOffset = attackerHeroWindow
 		? HeroInfoPanelLayout::effectAreaTop + heroBattleStatusHeight(BattleSide::ATTACKER) + 3 : 0;
 	const int defenderOffset = defenderHeroWindow
 		? HeroInfoPanelLayout::effectAreaTop + heroBattleStatusHeight(BattleSide::DEFENDER) + 3 : 0;
-	const int stackPanelBottom = pos.y - 1 + timerOffset
-		+ std::max(attackerOffset, defenderOffset) + outsideStackInfoPanelExtent;
-	return stackPanelBottom <= ENGINE->screenDimensions().y;
+	return timerOffset + std::max(attackerOffset, defenderOffset) + outsideStackInfoPanelExtent;
+}
+
+/// Level with the battle window, or as much higher as the column needs.
+int BattleWindow::outsideColumnTop() const
+{
+	return std::max(0, std::min(pos.y - 1, ENGINE->screenDimensions().y - outsideColumnHeight()));
 }
 
 bool BattleWindow::quickActionsPanelActive() const

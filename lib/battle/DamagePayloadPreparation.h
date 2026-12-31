@@ -20,6 +20,18 @@ struct DamagePayloadPreparation
 		std::vector<HeroCommand> attackerOrderCauses;
 		std::vector<HeroCommand> defenderOrderCauses;
 	} causes;
+	/// A physical reduction with the Order that gives it; NONE is the Shield of Faith rider.
+	struct OrderReduction
+	{
+		HeroCommand order = HeroCommand::NONE;
+		int percent = 0;
+	};
+	std::vector<OrderReduction> orderReductions;
+	void addOrderReduction(HeroCommand order, int percent)
+	{
+		orderReductions.push_back({order, percent});
+		payload.heroOrderDamageReductionPercents.push_back(percent);
+	}
 	std::optional<const CGHeroInstance *> attackerHero, defenderHero;
 	std::optional<PlayerColor> attackerOwner, defenderOwner;
 	std::optional<bool> defended, holding;

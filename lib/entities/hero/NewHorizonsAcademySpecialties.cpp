@@ -30,7 +30,6 @@ constexpr auto FAFNER = "core:fafner";
 constexpr auto JOSEPHINE = "core:josephine";
 constexpr auto HALON = "core:halon";
 constexpr auto CYRA = "core:cyra";
-constexpr auto THANE = "core:thane";
 constexpr auto THEODORUS = "core:theodorus";
 
 /// getJsonKey returns by value; compare the held string, never a view of it.
@@ -149,11 +148,7 @@ void validateAcademyAdventureRows(const JsonNode & row)
 			"Gold Standard upgrade discount");
 	}
 	if(const auto * sage = academyChild(row, "sageOfTheAges"))
-	{
-		detail::fields(*sage, {"spellPowerPerLevel", "knowledgePerLevel"});
-		detail::require(detail::integer((*sage)["spellPowerPerLevel"], 0, 10)
-			&& detail::integer((*sage)["knowledgePerLevel"], 0, 10), "Sage of the Ages growth");
-	}
+		parsePrimaryByLevel(*sage);
 }
 }
 
@@ -206,8 +201,7 @@ AcademySpecialtyRules academySpecialtyRules(const JsonNode & development)
 		result.focusMagicPermille = detail::scaledRow(*focus, "rangedPermille", "rangedPermillePerLevel",
 			"maximumRangedPermille");
 	if(const auto * sage = academyChild(row, "sageOfTheAges"))
-		result.sageOfTheAges = SageOfTheAgesRules{academyInteger(*sage, "spellPowerPerLevel"),
-			academyInteger(*sage, "knowledgePerLevel")};
+		result.sageOfTheAges = parsePrimaryByLevel(*sage);
 	return result;
 }
 
@@ -373,7 +367,7 @@ int inexhaustibleKnowledgeMana(const CGHeroInstance & hero)
 	const int64_t maximum = std::max<int64_t>(0, hero.manaLimit());
 	const int64_t missing = maximum - std::max(0, hero.getNormalSpellPoints());
 	if(missing <= 0)
-		return 0;
+		return 0; // also a hero who can hold no Mana
 	const auto & knowledge = *rules->inexhaustibleKnowledge;
 	const int64_t regained = std::max<int64_t>(knowledge.minimumMana,
 		maximum * knowledge.manaPermille.at(academyHeroLevel(&hero)) / 1000);
@@ -405,15 +399,6 @@ std::optional<int> focusMagicSpecialtyPermille(const CGHeroInstance * hero)
 	const auto * rules = academyRules(hero, CYRA);
 	return rules && rules->focusMagicPermille ? std::optional(rules->focusMagicPermille->at(academyHeroLevel(hero)))
 		: std::nullopt;
-}
-
-std::optional<std::array<int, GameConstants::PRIMARY_SKILLS>> sageOfTheAgesGrowth(const CGHeroInstance & hero)
-{
-	const auto * rules = academyRules(&hero, THANE);
-	if(!rules || !rules->sageOfTheAges)
-		return std::nullopt;
-	return std::array<int, GameConstants::PRIMARY_SKILLS>{0, 0, rules->sageOfTheAges->spellPowerPerLevel,
-		rules->sageOfTheAges->knowledgePerLevel};
 }
 
 void learnStormLordSpells(CGHeroInstance & hero)

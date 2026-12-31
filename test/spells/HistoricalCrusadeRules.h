@@ -39,7 +39,7 @@ inline JsonNode historicalCrusadeRules(JsonNode rules, int version = 3)
 	{
 		// These clauses did not exist in the requested captured policy. Keep the
 		// production validator strict instead of disguising modern rules as v1/v2.
-		for(const auto * key : {"schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent",
+		for(const auto * key : {"schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "listedCostPercent", "listedCostAppliesToAdventureSpells", "spellDamageBonusesCombine",
 			"morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale"})
 			rules.Struct().erase(key);
 		for(auto & [name, row] : rules["spells"].Struct())
@@ -49,7 +49,7 @@ inline JsonNode historicalCrusadeRules(JsonNode rules, int version = 3)
 			for(const auto * key : {"heroAccess", "restoration", "propagationLimit", "implosion",
 				"ignoreInterveningBarriers", "temporaryMagicalEffectsOnly", "schoolRankDurations", "burnGroundedFlyers",
 				"selectedPlacement", "rawSpellPowerPerPatch", "earthquake", "structures", "variant",
-				"magicArrow", "elementalTag", "elementalAreaDamage"})
+				"creatureDirectDamage", "elementalTag", "elementalAreaDamage"})
 				row.Struct().erase(key);
 			if(laterVariant)
 				row["active"].Bool() = false;

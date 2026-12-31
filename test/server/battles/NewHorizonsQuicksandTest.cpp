@@ -11,6 +11,7 @@
 #include "../../hero/NewHorizonsHeroRulesFixture.h"
 #include "../../../lib/battle/BattleAction.h"
 #include "../../../lib/battle/CObstacleInstance.h"
+#include "../../../lib/entities/hero/HeroAttributeScale.h"
 #include "../../../lib/serializer/CMemorySerializer.h"
 #include "../../../lib/spells/CSpell.h"
 #include "../../../lib/spells/ISpellMechanics.h"
@@ -40,7 +41,7 @@ protected:
 	{
 		prepareCommands(true);
 		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 0, ChangeValueMode::ABSOLUTE);
-		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 100, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::KNOWLEDGE, 10, ChangeValueMode::ABSOLUTE);
 		setTestSpellPointTotal(attackerSideHero, attackerSideHero->manaLimit());
 		attackerSideHero->addNewBonus(std::make_shared<Bonus>(BonusDuration::PERMANENT,
 			BonusType::MAGIC_SCHOOL_SKILL, BonusSource::OTHER, 3, BonusSourceID(), BonusSubtypeID(SpellSchool::ANY)));
@@ -50,7 +51,7 @@ protected:
 	void checkPaidThreshold(int expected, int powerStep)
 	{
 		ASSERT_NO_FATAL_FAILURE(prepareQuicksand());
-		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 60, ChangeValueMode::ABSOLUTE);
+		attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 3, ChangeValueMode::ABSOLUTE);
 		const SpellID spell(SpellID::QUICKSAND);
 		ASSERT_EQ(attackerSideHero->getEffectPowerDivisor(spell.toSpell()), 10);
 		spells::BattleCast cast(battle(), attackerSideHero, spells::Mode::HERO, spell.toSpell());
@@ -61,7 +62,7 @@ protected:
 		const auto description = newHorizonsMagic::spellDescriptionForHero(
 			attackerSideHero, spell.toSpell(), MasteryLevel::EXPERT);
 		EXPECT_NE(description.find("Places " + std::to_string(expected) + " concealed"), std::string::npos);
-		EXPECT_NE(description.find("displayed Spell Power / " + std::to_string(powerStep)), std::string::npos);
+		EXPECT_NE(description.find("Spell Power / " + std::to_string(powerStep / heroAttributes::RATING_PER_POINT)), std::string::npos);
 		const auto mana = attackerSideHero->getManaAvailable();
 		const auto malformed = expected == 3 ? quicksandAction({70, 71}) : quicksandAction({70, 71, 72});
 		EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), malformed));
@@ -188,10 +189,10 @@ TEST_F(NewHorizonsQuicksandRuntimeTest, MireShaperPaidSixPatchCastRejectsShortDu
 {
 	ASSERT_NO_FATAL_FAILURE(prepareQuicksand());
 	ASSERT_NO_FATAL_FAILURE(acquireMireShaper());
-	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 1800, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->setPrimarySkill(PrimarySkill::SPELL_POWER, 90, ChangeValueMode::ABSOLUTE);
 	const auto mana = attackerSideHero->getManaAvailable();
 	for(const int hex : {70, 71, 72, 73, 74, 75})
-		ASSERT_TRUE(newHorizonsMagic::quicksandPlacementHexIsLegal(*battle(), BattleHex(hex)));
+		ASSERT_TRUE(newHorizonsMagic::placedSpellHexIsLegal(*battle(), BattleHex(hex), BattleSide::ATTACKER));
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),
 		quicksandAction({70, 71, 72, 73, 74})));
 	EXPECT_FALSE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0),

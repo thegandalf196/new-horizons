@@ -88,9 +88,12 @@ TEST(NewHorizonsSorceryRetirementBoundary, OldSaveRejectsBeforePayloadAndPreserv
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_SHARED_CAPTURED_RULES);
 }
 
-// Beta 23 turns the Resistance rules on: a save of the last format before them is refused.
-TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheResistanceRulesIsRefused)
+// The captured rules of a match name its champion classes from the first day: a save of the last format before them is refused.
+TEST(NewHorizonsSorceryRetirementBoundary, SaveWrittenBeforeTheChampionClassesIsRefused)
 {
-	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_RESISTANCE_RULES);
+	static_assert(ESerializationVersion::MINIMAL == ESerializationVersion::NEW_HORIZONS_CHAMPION_CLASSES);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_STANCES);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_SMALL_ATTRIBUTES);
+	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_TOURNAMENT_RETURN);
 	expectSaveRefusedAndPreserved(ESerializationVersion::NEW_HORIZONS_CLEAVE_STATE);
 }

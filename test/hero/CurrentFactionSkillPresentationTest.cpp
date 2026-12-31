@@ -63,15 +63,15 @@ TEST(CurrentFactionSkillPresentation, OptionalRemovalAndSculptingReadBackExplici
 
 TEST(CurrentFactionSkillPresentation, FaithDurationAndPotencyUseSeparateCapturedInputs)
 {
-	consecratedArms::Policy policy{2, 0, 50, 100};
-	const auto text = consecratedText(policy, 149);
+	consecratedArms::Policy policy{2, 0, 3, 5};
+	const auto text = consecratedText(policy, 7);
 	ASSERT_TRUE(text);
-	EXPECT_EQ(text->value, "F 149");
-	EXPECT_NE(text->details.find("Potency Faith: 199"), std::string::npos);
+	EXPECT_EQ(text->value, "F 7");
+	EXPECT_NE(text->details.find("Potency Faith: 10"), std::string::npos);
 	EXPECT_NE(text->details.find("duration: 2 rounds"), std::string::npos);
 	EXPECT_EQ(text->details.find("Light"), std::string::npos);
 	EXPECT_TRUE(text->replacesProviderDescription);
-	EXPECT_FALSE(consecratedText({}, 149));
+	EXPECT_FALSE(consecratedText({}, 7));
 }
 
 TEST(CurrentFactionSkillPresentation, RecipientUsesCapturedPrayerFaithAndRemainingRounds)
@@ -80,14 +80,14 @@ TEST(CurrentFactionSkillPresentation, RecipientUsesCapturedPrayerFaithAndRemaini
 	PrayerSnapshot prayers;
 	EXPECT_TRUE(prayerTexts(prayers).empty());
 	Policy policy{2, static_cast<uint16_t>(Perk::SACRED_ACCORD)};
-	prayers[0] = ActivePrayer{Prayer::DIVINE_PURPOSE, 149, 1, policy};
-	prayers[2] = ActivePrayer{Prayer::STEADFAST_SOUL, 200, 3, policy};
+	prayers[0] = ActivePrayer{Prayer::DIVINE_PURPOSE, 7, 1, policy};
+	prayers[2] = ActivePrayer{Prayer::STEADFAST_SOUL, 10, 3, policy};
 	const auto rows = prayerTexts(prayers);
 	ASSERT_EQ(rows.size(), 2);
 	EXPECT_EQ(rows[0].value, "Divine Purpose (1 round)");
-	EXPECT_NE(rows[0].details.find("Potency Faith: 149"), std::string::npos);
+	EXPECT_NE(rows[0].details.find("Potency Faith: 7"), std::string::npos);
 	EXPECT_NE(rows[1].details.find("22%"), std::string::npos);
-	EXPECT_NE(rows[1].details.find("Potency Faith: 200"), std::string::npos);
+	EXPECT_NE(rows[1].details.find("Potency Faith: 10"), std::string::npos);
 	EXPECT_NE(rows[1].details.find("Remaining duration: 3 rounds"), std::string::npos);
 	EXPECT_EQ(prayerPercent(1745), "17.45%");
 }
@@ -95,11 +95,11 @@ TEST(CurrentFactionSkillPresentation, RecipientUsesCapturedPrayerFaithAndRemaini
 TEST(CurrentFactionSkillPresentation, PrayerHelpIncludesOnlyItsCapturedAdvancedPerk)
 {
 	using namespace consecratedArms;
-	ActivePrayer judgment{Prayer::HEAVENS_JUDGMENT, 200, 2, Policy{2}};
+	ActivePrayer judgment{Prayer::HEAVENS_JUDGMENT, 10, 2, Policy{2}};
 	EXPECT_EQ(prayerEffect(judgment, 1).find("50% greater"), std::string::npos);
 	judgment.policy.perks = static_cast<uint16_t>(Perk::RIGHTEOUS_SENTENCE);
 	EXPECT_NE(prayerEffect(judgment, 1).find("50% greater against enemies that have already completed an action this round"), std::string::npos);
-	ActivePrayer redemption{Prayer::VICARIOUS_REDEMPTION, 200, 2, Policy{2}};
+	ActivePrayer redemption{Prayer::VICARIOUS_REDEMPTION, 10, 2, Policy{2}};
 	EXPECT_EQ(prayerEffect(redemption, 1).find("Other friendly stacks"), std::string::npos);
 	redemption.policy.perks = static_cast<uint16_t>(Perk::COMMUNION_OF_SAINTS);
 	EXPECT_NE(prayerEffect(redemption, 1).find("Other friendly stacks' casualties also grant shield at half this conversion rate"), std::string::npos);

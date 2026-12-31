@@ -42,13 +42,13 @@ public:
 
 	virtual std::pair<bool, bool> verifyCoverage(const int3 & t) const;
 
-	virtual void placeObject(rmg::Object & object, std::set<std::shared_ptr<CGObjectInstance>> & instances);
+	virtual void placeObject(rmg::Object & object, std::vector<std::shared_ptr<CGObjectInstance>> & instances);
 
-	virtual std::set<std::shared_ptr<CGObjectInstance>> createObstacles(vstd::RNG & rand, IGameInfoCallback * cb);
+	virtual std::vector<std::shared_ptr<CGObjectInstance>> createObstacles(vstd::RNG & rand, IGameInfoCallback * cb);
 
 	virtual bool isInTheMap(const int3& tile) = 0;
 	
-	void finalInsertion(CMapEditManager * manager, const std::set<std::shared_ptr<CGObjectInstance>> & instances);
+	void finalInsertion(CMapEditManager * manager, const std::vector<std::shared_ptr<CGObjectInstance>> & instances);
 
 	virtual void postProcess(const rmg::Object& object) {};
 
@@ -81,7 +81,7 @@ public:
 
 	bool isInTheMap(const int3& tile) override;
 
-	std::set<std::shared_ptr<CGObjectInstance>> placeObstacles(vstd::RNG& rand);
+	std::vector<std::shared_ptr<CGObjectInstance>> placeObstacles(vstd::RNG& rand);
 
 private:
 	CMap* map;

@@ -18,9 +18,9 @@ PLAY (no installer, administrator access or build tools)
    and reused; the original installation need not remain at its previous path.
 
 Version track chooses Stable or Beta. Beta installs newer GitHub prereleases
-for trying experimental changes. It keeps its own saves, settings, cache, logs
-and imported game files below %LOCALAPPDATA%\NewHorizons-Beta\, so stable saves
-are never touched. On its first Play, Beta copies the stable imported game
+for trying experimental changes. It keeps its own settings, cache, logs and
+imported game files below %LOCALAPPDATA%\NewHorizons-Beta\ and its own save
+folder, so stable saves are never touched. On its first Play, Beta copies the stable imported game
 files; use Original game files while Beta is selected to choose another folder.
 The first time that folder is created, Beta also starts with a copy of your
 stable saves (betas read older saves); the stable saves stay where they are.
@@ -103,18 +103,26 @@ Paste that line into File Explorer's address bar to find:
   cache\                                   generated/extracted resources
   logs\                                    diagnostics, including launcher.log
 
-Before the game window opens, the root launcher displays "Preparing game
-artwork and starting New Horizons" while the engine checks NewHorizons.nhart.
-On the first launch it prepares the artwork in a versioned cache directory.
-This needs roughly the size of the shipped pack plus filesystem overhead.
-Later launches verify and reuse the cache. Keep the shipped NHART package.
-If preparation fails, check free space and cache permissions. Keep your
-saves and original game files when repairing the artwork cache.
+Before the game window opens, the root launcher displays "Starting New
+Horizons" while the engine checks NewHorizons.nhart. The artwork is read from
+that file; nothing is extracted. Keep the shipped NHART package. If the game
+reports that it is damaged, extract the complete New Horizons package again.
+The artwork copies that older versions left in cache\new-horizons-art are
+removed automatically over the next starts.
 
-New saves use a separate New Horizons directory:
-  %LOCALAPPDATA%\new-horizons\Saves
+Saves are in your Documents folder, wherever Windows keeps it:
+  Documents\My Games\nh\Saves        Stable
+  Documents\My Games\nh\Saves-Beta   Beta
 
-Earlier %LOCALAPPDATA%\HeroesIII-NewHorizons\Saves files are not moved or
+Before 0.97.0-beta.4 they were in %LOCALAPPDATA%\new-horizons\Saves, and for
+Beta in %LOCALAPPDATA%\NewHorizons-Beta\new-horizons\Saves. The first start
+copies them to the new folder once. The earlier files stay where they are, and
+an older version still reads and writes only those. If Documents is missing or
+not writable, the game keeps using the earlier folder and tries again at the
+next start; logs\save-folder.log says why. The folder in use is recorded in
+save-folder.json beside the earlier Saves folder. Do not delete that file.
+
+Older %LOCALAPPDATA%\HeroesIII-NewHorizons\Saves files are not moved or
 deleted.
 
 SAVE COMPATIBILITY - 0.91.1 Early Access
