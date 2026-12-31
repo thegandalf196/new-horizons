@@ -21,8 +21,7 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Heroes choose a champion class at level 15.** Every class has two, for example Marshal or Paladin for a
   Knight. The choice is final. The champion class gives one passive and replaces the class name; the chances for
   Attributes and Skills stay those of the base class. Click or right-click the class name in the hero window to
-  see both. A hero who begins above level 15 chooses on the first turn. The passives of the
-  Marshal, the Grovekeeper and the Swordmage are not in the game yet, and their texts say so.
+  see both. A hero who begins above level 15 chooses on the first turn.
 - **The hero panels in battle show the level and the class of both heroes** under the portrait. Right-click it to read what
   the hero's champion class gives.
 - **The War Machine Factory on the adventure map is now a Siege Workshop.** It no longer sells war machines. Instead it
@@ -61,8 +60,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   differ when you loaded the game and did other things first. They are now settled when the
   game begins, for every hero and every level.
 - **Magic Arrow has no Overcharge any more.** It is an ordinary spell with one price. It costs 6 Mana, deals 60% of the
-  damage of Ice Bolt, and ignores Magic Resistance. Immunities and Spell Grounding still stop it. Creatures that cast
-  it use the same damage as a hero with their Spell Power, so theirs hits harder than before.
+  damage of Ice Bolt, and ignores Magic Resistance. Immunities and Spell Grounding still stop it. Creatures that cast it deal the
+  damage they did before.
 - **The Sorcery perk Overcharger is now Twin Arrow.** Magic Arrow also strikes the enemy stack nearest to the target for
   half of the damage it would deal to that stack. The second arrow ignores Magic Resistance too. The status bar shows
   both numbers before you cast.
@@ -126,6 +125,16 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
   template makes it.
 - **Tournament maps start with many mines near the towns.** Each side finds a mine of every rare resource in the
   zone of its town, and has about twice as many mines as before. Set **Mines** and **Mines near the town** to Normal for the earlier maps.
+- **A hero's bonuses to spell damage add up instead of multiplying.** Two bonuses of 50% give +100%, not +125%. Hero
+  Luck and what the target does to the damage still multiply it, and healing and the spells of creatures work as before.
+- **The same seed gives the same random map.** With the same settings, a seed used to make another map each time.
+- **The hero card on the adventure map keeps its Mana inside the frame.** It shows current and maximum Mana, with the
+  buffer in the first number, for example 75/50.
+- **"Use as default" keeps your settings after a restart.** Turn timers, Extra Options and Fog of War were lost
+  when the game started again.
+- **The unit timer has no line of its own when only one person plays.** It runs only in battles between people.
+- **Cabirs have their own dwelling on the adventure map.** It used the picture of the original Gremlin dwelling.
+- **The small icons of the Magi and Arch Magi show the whole head.**
 
 ## 0.97.0-beta.4 — Released 2026-12-29
 
