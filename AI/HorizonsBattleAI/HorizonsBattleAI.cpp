@@ -453,6 +453,7 @@ void HorizonsBattleAI::initBattleInterface(std::shared_ptr<Environment>, std::sh
 	rejectedUnit.reset();
 	rejections = 0;
 	lastOrder.reset();
+	heroRequestPending = false;
 	refusedOrders.clear();
 }
 
@@ -473,15 +474,20 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 	// Every candidate hex describes the same pairs of units again.
 	const battle::engagement::DescriptionScope described;
 	const auto battle = cb->getBattle(battleID);
+	const auto prompt = std::make_tuple(battleID, battle->battleGetRound(), battle->getBattle()->getActivationSerial(), stack->unitId());
+	const bool heroRefused = std::exchange(heroRequestPending, false) && !horizonsCombat::orderRequired(*battle);
 	if(std::exchange(rejectedUnit, std::nullopt) == std::optional<uint32_t>(stack->unitId()))
 	{
-		recoverFromRejection(battleID, *battle, *stack);
-		return;
+		if(!heroRefused)
+		{
+			recoverFromRejection(battleID, *battle, *stack);
+			return;
+		}
+		leaveHeroOut(battleID, *stack, prompt);
 	}
 	census.begin(battleID, battle->battleGetMySide());
 	const auto & level = horizons::playLevel(preferences.play);
 	const auto selected = chooseStackAction(*battle, *stack, level);
-	const auto prompt = std::make_tuple(battleID, battle->battleGetRound(), battle->getBattle()->getActivationSerial(), stack->unitId());
 	const bool required = horizonsCombat::orderRequired(*battle);
 	lastOrder.reset();
 	if(required || (lastHeroOffer != prompt && !stack->dreadCavalryState.pending))
@@ -492,6 +498,7 @@ void HorizonsBattleAI::activeStack(const BattleID & battleID, const CStack * sta
 				lastHeroOffer = prompt;
 			if(hero->actionType == EActionType::HERO_COMMAND)
 				lastOrder = hero->command;
+			heroRequestPending = true;
 			cb->battleMakeSpellAction(battleID, *hero);
 			return;
 		}

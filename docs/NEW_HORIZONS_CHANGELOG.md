@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Auto Combat respects Double Cast after you hand over a battle.** If you have already cast a spell,
+  the computer chooses a different spell or lets the creature act. This prevents the server error
+  that appeared when the computer tried to repeat your spell.
 - **Implosion pulls nearby stacks into a violet blast.** They slide one hex towards the target together
   as the vortex collapses, then the centre bursts in white and violet.
 - **Genies and Master Genies under Iona cast random Wishes by default.** Choose Bestow Luck or Turn of

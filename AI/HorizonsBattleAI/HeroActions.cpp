@@ -15,6 +15,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/ConsecratedArmsChoice.h"
 #include "../../lib/battle/IBattleState.h"
+#include "../../lib/battle/MetamagicDoubleCast.h"
 #include "../../lib/battle/NewHorizonsCrisisCommand.h"
 #include "../../lib/battle/NewHorizonsPuppetMaster.h"
 #include "../../lib/battle/NewHorizonsShadowGift.h"
@@ -315,6 +316,17 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 	}
 }
 
+/// An open Double Cast offer makes the hero able to cast, but not to repeat the first spell. The
+/// server asks the same question of the request.
+bool refusedAsFollowUp(const CPlayerBattleCallback & battle, BattleSide side, SpellID spell)
+{
+	BattleAction request;
+	request.actionType = EActionType::HERO_SPELL;
+	request.side = side;
+	request.spell = spell;
+	return metamagicDoubleCast::actionRefusal(battle, request).has_value();
+}
+
 void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const CGHeroInstance & hero, const CStack & actor,
 	LazyOutlook & outlook)
 {
@@ -324,7 +336,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 	for(const auto & registered : LIBRARY->spellh->objects)
 	{
 		const auto * spell = registered.get();
-		if(!spell || !spell->isCombat() || !hero.canCastThisSpell(spell))
+		if(!spell || !spell->isCombat() || !hero.canCastThisSpell(spell) || refusedAsFollowUp(battle, side, spell->getId()))
 			continue;
 		if(result.census && result.census->enabled())
 			result.census->reached(spell->getJsonKey(), spell->canBeCast(&battle, spells::Mode::HERO, &hero)

@@ -100,7 +100,7 @@ TEST_F(HorizonsBattleAIRejection, aReturnedPromptGetsDefendThenNoActionAndNeverT
 	EXPECT_TRUE(submitLast());
 }
 
-TEST_F(HorizonsBattleAIRejection, aRefusedOrderIsFollowedByDefendWhenNoOrderIsRequired)
+TEST_F(HorizonsBattleAIRejection, aRefusedHeroActionLeavesTheCreatureItsOwnAction)
 {
 	startGame();
 	startBattle();
@@ -117,10 +117,23 @@ TEST_F(HorizonsBattleAIRejection, aRefusedOrderIsFollowedByDefendWhenNoOrderIsRe
 	prompt(active, BattleUnitTurnReason::TURN_QUEUE);
 	ASSERT_EQ(callback->sent.size(), 1u);
 	ASSERT_EQ(callback->sent.back().actionType, EActionType::HERO_COMMAND);
+	// The hero is not asked again, and the stack does what it would do without one.
 	prompt(active, BattleUnitTurnReason::ACTION_REJECTED);
 	ASSERT_EQ(callback->sent.size(), 2u);
+	EXPECT_EQ(callback->sent.back().actionType, EActionType::WALK_AND_ATTACK);
+	EXPECT_EQ(callback->sent.back().stackNumber, static_cast<int32_t>(active->unitId()));
+	// That one refused as well: Defend, no action, and then an end.
+	prompt(active, BattleUnitTurnReason::ACTION_REJECTED);
+	ASSERT_EQ(callback->sent.size(), 3u);
 	EXPECT_EQ(callback->sent.back().actionType, EActionType::DEFEND);
-	EXPECT_TRUE(submitLast());
+	prompt(active, BattleUnitTurnReason::ACTION_REJECTED);
+	ASSERT_EQ(callback->sent.size(), 4u);
+	EXPECT_EQ(callback->sent.back().actionType, EActionType::NO_ACTION);
+	for(int round = 0; round < 6; ++round)
+		prompt(active, BattleUnitTurnReason::ACTION_REJECTED);
+	EXPECT_LE(callback->sent.size(), 6u);
+
+	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), callback->sent[1]));
 }
 
 TEST_F(HorizonsBattleAIRejection, aRefusedRelocationStillEndsTheTacticsPhase)

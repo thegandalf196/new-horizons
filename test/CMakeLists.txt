@@ -1650,7 +1650,7 @@ target_sources(vcmitest PRIVATE ../AI/HorizonsAI/AdventurePlannerTest.cpp
 	../AI/HorizonsAI/GovernanceTest.cpp ../AI/HorizonsAI/GuardStrengthTest.cpp ../AI/HorizonsAI/HorizonsAITest.cpp
 	../AI/HorizonsAI/RegionsTest.cpp ../AI/HorizonsAI/StrategyTest.cpp ../AI/HorizonsAI/ThreatsTest.cpp
 	../AI/HorizonsAI/SystemsUseTest.cpp ../AI/HorizonsAI/ArtifactsTest.cpp ../AI/HorizonsAI/MatchPlanTest.cpp ../AI/HorizonsAI/PlayLevelsTest.cpp
-	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIPlanTest.cpp battleAI/HorizonsBattleAISpellUseTest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp battleAI/HorizonsBattleAISiegeTest.cpp
+	battleAI/HorizonsBattleAITest.cpp battleAI/HorizonsBattleAIPlanTest.cpp battleAI/HorizonsBattleAISpellUseTest.cpp battleAI/HorizonsBattleAIRejectionTest.cpp battleAI/HorizonsBattleAIHandoverTest.cpp battleAI/HorizonsBattleAISiegeTest.cpp
 	bonus/TownStructureBonusIdentifierTest.cpp)
 if(ENABLE_BRIDGE_AI)
 	target_sources(vcmitest PRIVATE ../AI/BridgeAI/BridgeAITest.cpp)

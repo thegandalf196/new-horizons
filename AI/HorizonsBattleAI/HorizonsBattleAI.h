@@ -22,7 +22,9 @@ private:
 	std::shared_ptr<CBattleCallback> cb;
 	AutocombatPreferences preferences;
 	bool previousWait = false;
-	std::optional<std::tuple<BattleID, int, int, uint32_t>> lastHeroOffer;
+	/// Battle, round, activation and unit of one prompt.
+	using Prompt = std::tuple<BattleID, int, int, uint32_t>;
+	std::optional<Prompt> lastHeroOffer;
 	struct PendingDeployment
 	{
 		BattleID battle;
@@ -39,6 +41,9 @@ private:
 	int rejections = 0;
 	std::optional<HeroCommand> lastOrder;
 	std::set<HeroCommand> refusedOrders;
+	/// The last request of this prompt was an action of the hero.
+	bool heroRequestPending = false;
 	horizonsCombat::DecisionCensus census;
+	void leaveHeroOut(const BattleID &, const CStack &, const Prompt &);
 	void recoverFromRejection(const BattleID &, const CPlayerBattleCallback &, const CStack &);
 };
