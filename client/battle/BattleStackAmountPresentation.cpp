@@ -21,11 +21,11 @@ Point BattleStacksController::stackAmountBoxPosition(const CStack * stack) const
 	bool turnedRight = facingRight(stack);
 	bool attacker = stack->unitSide() == BattleSide::ATTACKER;
 
-	BattleHex stackPos = stack->getPosition();
+	BattleHex stackPos = getShownStackHex(stack);
 
 	// double-wide unit turned around - use opposite hex for stack label
 	if (doubleWide && turnedRight != attacker)
-		stackPos = stack->occupiedHex();
+		stackPos = stack->occupiedHex(stackPos);
 
 	BattleHex frontPos = turnedRight ?
 		stackPos.cloneInDirection(BattleHex::RIGHT) :
@@ -46,7 +46,7 @@ Rect BattleStacksController::stackAmountBoxArea(const CStack * stack)
 void BattleStacksController::showStackAmountBox(Canvas & canvas, const CStack * stack)
 {
 	if(supportMachineMarkers::isMarkerMachine(*stack))
-		return supportMachineArt::drawMarkers(canvas, owner.fieldController->hexPositionLocal(stack->getPosition()), *stack);
+		return supportMachineArt::drawMarkers(canvas, owner.fieldController->hexPositionLocal(getShownStackHex(stack)), *stack);
 	auto amountBG = getDisplayedStackAmountBox(stack);
 	const Point boxPosition = stackAmountBoxPosition(stack);
 
@@ -123,4 +123,21 @@ void BattleStacksController::clearPresentationSnapshots()
 {
 	stackAmountBoxHidden.clear();
 	displayedStackSnapshot.clear();
+	heldStackHex.clear();
+}
+
+BattleHex BattleStacksController::getShownStackHex(const CStack * stack) const
+{
+	const auto held = heldStackHex.find(stack->unitId());
+	return held != heldStackHex.end() ? held->second : stack->getPosition();
+}
+
+void BattleStacksController::holdStackHex(const CStack * stack, const BattleHex & hex)
+{
+	heldStackHex.insert_or_assign(stack->unitId(), hex);
+}
+
+void BattleStacksController::releaseStackHex(const CStack * stack)
+{
+	heldStackHex.erase(stack->unitId());
 }

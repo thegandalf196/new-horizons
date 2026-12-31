@@ -108,6 +108,9 @@ BattleStacksController::BattleStacksController(BattleInterface & owner):
 
 BattleHex BattleStacksController::getStackCurrentPosition(const CStack * stack) const
 {
+	if(heldStackHex.contains(stack->unitId()))
+		return getShownStackHex(stack);
+
 	if ( !stackAnimation.at(stack->unitId())->isMoving())
 		return stack->getPosition();
 

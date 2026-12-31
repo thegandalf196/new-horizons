@@ -9,6 +9,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+- **Implosion visibly pulls.** The stacks it draws in now slide towards the target together after the hit. They no longer
+  vanish and reappear one hex closer.
+
 ## 0.98.0-beta.1 — Released 2026-12-31
 
 Stances, Commands and Champion Classes

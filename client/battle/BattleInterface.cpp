@@ -397,9 +397,11 @@ void BattleInterface::stackRemoved(uint32_t stackID)
 	windowObject->updateQueue();
 }
 
-void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport)
+void BattleInterface::stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport, BattleDisplacementCause cause)
 {
-	if(teleport && !hasQueuedStage(EAnimationEvents::BEFORE_HIT)) battleCartEffectsPresentation::stackPushed(*this, stack, destHex);
+	// Blink, Teleport and the like carry no cause: only a spell that drags a stack does.
+	if(cause == BattleDisplacementCause::MAGICAL) battleCartEffectsPresentation::stackPulled(*this, stack, destHex);
+	else if(teleport && !hasQueuedStage(EAnimationEvents::BEFORE_HIT)) battleCartEffectsPresentation::stackPushed(*this, stack, destHex);
 	else if(teleport) stacksController->stackTeleported(stack, destHex, distance);
 	else stacksController->stackMoved(stack, destHex, distance);
 }

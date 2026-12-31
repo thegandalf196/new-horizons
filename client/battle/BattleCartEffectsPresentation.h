@@ -24,4 +24,8 @@ public:
 /// Plays a non-spell forced-displacement slide (Force Arrow push / Shadow Apothecary relocation)
 /// without purple teleport fade or staging stalls.
 void stackPushed(BattleInterface & owner, const CStack * stack, const BattleHexArray & destHex);
+
+/// Queues the slide of a stack that a spell pulls (Implosion) for after the spell's hit.
+/// Every stack pulled by one cast slides at the same time. Call before the rules move the stack.
+void stackPulled(BattleInterface & owner, const CStack * stack, const BattleHexArray & destHex);
 }

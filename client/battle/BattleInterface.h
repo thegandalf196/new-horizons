@@ -15,6 +15,7 @@
 
 #include "../gui/CIntObject.h"
 
+#include "../../lib/battle/BattleDisplacementCause.h"
 #include "../../lib/battle/BattleHex.h"
 #include "../../lib/battle/BattleUnitTurnReason.h"
 #include "../../lib/battle/NewHorizonsHeroLuck.h"
@@ -256,7 +257,7 @@ public:
 	void finishActivationInputPreparation();
 	void activeStackReasonChanged(uint32_t stackID, BattleUnitTurnReason reason);
 	const newHorizonsQueueActivationStatus::Status & getQueueActivationStatus() const;
-	void stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport); //stack with id number moved to destHex
+	void stackMoved(const CStack *stack, const BattleHexArray & destHex, int distance, bool teleport, BattleDisplacementCause cause); //stack with id number moved to destHex
 	void stacksAreAttacked(std::vector<StackAttackedInfo> attackedInfos); //called when a certain amount of stacks has been attacked
 	void stackAttacking(const StackAttackInfo & attackInfo); //called when stack with id ID is attacking something on hex dest
 	void newRoundFirst();
