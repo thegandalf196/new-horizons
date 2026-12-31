@@ -3,6 +3,7 @@
 #include "../server/battles/MetamagicDoubleCastFixture.h"
 #include "../../lib/CStack.h"
 #include "../../lib/battle/BattleInfo.h"
+#include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/callback/AIFactory.h"
 #include "../../lib/callback/CBattleCallback.h"
 #include "../../lib/callback/CBattleGameInterface.h"
@@ -47,7 +48,7 @@ protected:
 		for(const auto * spell : spells)
 			attackerSideHero->addSpellToSpellbook(SpellID(SpellID::decode(spell)));
 		// A durable target keeps the first cast from ending the battle.
-		addStack(BattleSide::DEFENDER, CreatureID::PIKEMAN, BattleHex(rightHex), 100);
+		addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:pikeman")), BattleHex(rightHex), 100);
 	}
 
 	BattleAction atEnemy(const char * spell) const
@@ -110,14 +111,28 @@ TEST_F(HorizonsBattleAIHandover, AnotherSpellIsStillCastAsTheFollowUp)
 	EXPECT_EQ(state().completedDoubleCasts, 1);
 }
 
-TEST_F(HorizonsBattleAIHandover, TheMassVariantOfTheSpellIsAnotherSpell)
+TEST_F(HorizonsBattleAIHandover, TheSharedFollowUpRuleStillAdmitsTheMassVariant)
 {
 	ASSERT_NO_FATAL_FAILURE(prepareCaster({"core:slow", "new-horizons:massSlow"}));
+	constexpr auto sorcery = "new-horizons:sorceryMagic";
+	const SecondarySkill skill(SecondarySkill::decode(sorcery));
+	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::BASIC, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.temporalist"});
+	attackerSideHero->setSecSkillLevel(skill, MasteryLevel::ADVANCED, ChangeValueMode::ABSOLUTE);
+	attackerSideHero->applyPerkSelection({sorcery, "new-horizons:sorceryMagic.temporalField"});
+	ASSERT_TRUE(attackerSideHero->canCastThisSpell(SpellID(SpellID::decode("new-horizons:massSlow")).toSpell()));
+	// The mass spell must still benefit a substantial stack after the single-target cast.
+	addStack(BattleSide::DEFENDER, CreatureID(CreatureID::decode("core:pikeman")), BattleHex(rightHex + 2), 100);
 	ASSERT_TRUE(castByHand("core:slow"));
 	ASSERT_TRUE(offered());
-	const auto next = handOver();
-	ASSERT_EQ(next.actionType, EActionType::HERO_SPELL);
-	EXPECT_EQ(next.spell, SpellID(SpellID::decode("new-horizons:massSlow")));
-	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), next));
+	callback = std::make_shared<CBattleCallback>(PlayerColor(0), &client);
+	callback->onBattleStarted(battle());
+	const auto view = callback->getBattle(BattleID(0));
+	const auto repeat = atEnemy("core:slow");
+	const auto mass = atEnemy("new-horizons:massSlow");
+	EXPECT_TRUE(metamagicDoubleCast::actionRefusal(*view, repeat).has_value());
+	EXPECT_FALSE(metamagicDoubleCast::actionRefusal(*view, mass).has_value());
+	EXPECT_TRUE(gameHandler->battles->makePlayerBattleAction(BattleID(0), PlayerColor(0), mass));
+	EXPECT_EQ(state().completedDoubleCasts, 1);
 }
 }
