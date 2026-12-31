@@ -233,7 +233,7 @@ TEST_F(NewHorizonsCreatureWishesTest, PlainClickWishesProduceVarietyOfBuffsAndCu
 		auto * subject = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 8), 20);
 		for(int use = 0; use < 3; ++use)
 		{
-			activateGenie();
+			activateGenie(false);
 			ASSERT_EQ(selectPlainClickAction(genie, subject).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
 			const auto before = server.casts.size();
 			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
@@ -258,7 +258,7 @@ TEST_F(NewHorizonsCreatureWishesTest, PlainClickWishesProduceVarietyOfBuffsAndCu
 		auto * subject = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 8), 20);
 		for(int use = 0; use < 3; ++use)
 		{
-			activateGenie();
+			activateGenie(false);
 			ASSERT_EQ(selectPlainClickAction(genie, subject).get(), PossiblePlayerBattleAction::RANDOM_GENIE_SPELL);
 			const auto before = server.casts.size();
 			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
@@ -291,7 +291,7 @@ TEST_F(NewHorizonsCreatureWishesTest, DoubleWideNagaAcceptsEveryWishIncludingVam
 			removeStack(genie);
 			genie = addStack(BattleSide::ATTACKER, creatureByName("core:genie"), BattleHex(2, 2), 10);
 		}
-		activateGenie();
+		activateGenie(false);
 		const BattleHex clickedHex = (castIndex % 2 == 0) ? naga->getPosition() : naga->occupiedHex();
 		const auto before = server.casts.size();
 		ASSERT_TRUE(castWishAtHex(clickedHex)) << "Refused Wish #" << castIndex << " on Naga hex " << clickedHex.toInt();
