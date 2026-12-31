@@ -9,7 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
-**Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that began them.
+## 0.98.0-beta.1 — Released 2026-12-31
+
+Stances, Commands and Champion Classes
+
+**Games saved in 0.97.0-beta.4 or earlier do not load.** Finish them in the version that
+began them. 0.98.0-beta.1 writes save format 1229 and accepts format 1228 and later.
 
 - **Orders are now stances and Commands.** A stance is for the whole army and stays in force until you choose
   another: Hold the Line, Spread Out, Press the Attack or Volley. Each has a gain and a price. A Command is for one stack
