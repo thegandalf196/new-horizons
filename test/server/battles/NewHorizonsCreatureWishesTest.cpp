@@ -138,11 +138,14 @@ TEST_F(NewHorizonsCreatureWishesTest, WheelOfFortuneAbilitiesRequireExplicitSele
 	ASSERT_TRUE(newHorizonsHeroes::isExplicitGenieLuckCast(*genie, turn()));
 
 	// Named Turn of Fate remains available after the random curse pool is exhausted.
+	// Exhaust the pool with fresh casters so the tested Master Genie keeps its own charges.
 	for(const auto spell : battle()->getAvailableRandomCreatureSpells(genie, enemy))
 	{
-		spells::BattleCast cast(battle(), genie, spells::Mode::CREATURE_ACTIVE, spell.toSpell());
+		auto * exhaustCaster = addStack(BattleSide::ATTACKER, creatureByName("core:masterGenie"), BattleHex(2, 4), 1);
+		spells::BattleCast cast(battle(), exhaustCaster, spells::Mode::CREATURE_ACTIVE, spell.toSpell());
 		cast.setSpellLevel(2);
 		cast.cast(gameHandler->spellEnv.get(), {spells::Destination(enemy)});
+		removeStack(exhaustCaster);
 	}
 	ASSERT_TRUE(wishes(enemy).empty());
 
@@ -171,6 +174,7 @@ TEST_F(NewHorizonsCreatureWishesTest, ServerWishesChooseEligibleBuffsAndCursesAc
 			auto * subject = addStack(master ? BattleSide::DEFENDER : BattleSide::ATTACKER,
 				creatureByName("core:pikeman"), master ? BattleHex(10, 8) : BattleHex(5, 8), 20);
 			activateGenie(false);
+			const int roundBefore = battle()->battleGetRound();
 			const auto before = server.casts.size();
 			const auto charges = genie->casts.available();
 			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
@@ -181,7 +185,8 @@ TEST_F(NewHorizonsCreatureWishesTest, ServerWishesChooseEligibleBuffsAndCursesAc
 			observed.insert(key);
 			EXPECT_FALSE(luckFamily(*subject, spell)->empty()) << key;
 			EXPECT_EQ(genie->casts.available(), charges - 1);
-			EXPECT_FALSE(genie->canCast()) << "One cast per creature activation";
+			if(!genie->hadMorale && battle()->battleGetRound() == roundBefore)
+				EXPECT_FALSE(genie->canCast()) << "One cast per creature activation";
 			removeStack(subject);
 		}
 		EXPECT_GT(observed.size(), 1u) << "Wishes must vary across fresh targets";
