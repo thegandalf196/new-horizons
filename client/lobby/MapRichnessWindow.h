@@ -10,7 +10,7 @@ class CToggleGroup;
 class LRClickableAreaWText;
 class FilledTexturePlayerColored;
 
-/// How rich a random map is: one row for each option of rmg::MapRichness, with the normal levels in one column.
+/// How rich a random map is: one row for each option of rmg::MapRichness, its levels side by side without gaps.
 /// The choices reach the lobby with OK only.
 class MapRichnessWindow final : public CWindowObject
 {
