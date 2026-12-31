@@ -2,14 +2,14 @@
 
 The single product/module authoring value is [config/newHorizonsVersion.json](../config/newHorizonsVersion.json). Menu and generated module read it; development versions may be ahead of the published releases. The version alone does not establish release publication or playable acceptance.
 
-Current source metadata targets **0.98.0-beta.2**. Each release tag
+Current source metadata targets **0.98.0**. Each release tag
 identifies its own source revision.
 
 The current writer is **1229** and the minimum accepted save format is **1228**: saves of
 0.97.0-beta.4 (format 1225) and of every earlier version are rejected without conversion
 or modification. See the
 [save boundary](developers/Serialization.md#current-save-boundary) and
-[changelog](NEW_HORIZONS_CHANGELOG.md#0980-beta2--released-2026-12-31).
+[changelog](NEW_HORIZONS_CHANGELOG.md#0980--released-2026-12-31).
 
 Product version, VCMI engine revision, save-schema version and Git commit are separate identities. Save epochs change only for actual compatibility boundaries. Source-matched Windows/Linux packages must record the same full source revision; selected playable promotion is a separate validated operation.
 
@@ -56,7 +56,7 @@ after which updates arrive as usual.
 The repository has two long-lived branches. `beta` is the development and Beta
 line: development commits, the Windows tests and the repository-contract checks
 run there, and beta tags are cut on it. `main` is the Stable line and receives
-only Stable promotions and Stable hotfixes. `main` is currently at 0.95.0
+only Stable promotions and Stable hotfixes. `main` is currently at 0.98.0
 (Stable).
 
 Stable releases are ordinary GitHub releases; the launchers' Stable track only
@@ -136,8 +136,8 @@ the head of `beta` while an experiment is still in beta.
   betas after the promoted one stay on `beta`; a change the owner rejects is
   reverted or reworked there and reaches Stable only through a later promoted
   beta.
-- **Saves.** Stable saves from the previous stable line load in the new stable
-  release as usual. Beta saves stay in the beta profile. A save made by a later
+- **Saves.** A new stable release refuses saves from an earlier save epoch;
+  keep the previous stable version to finish older games. Beta saves stay in the beta profile. A save made by a later
   beta (0.94.0-beta.6 in the example) may use a newer format than the promoted
   stable release can read.
 - **Stable fixes.** Urgent fixes are commits on `main`, tagged there, for

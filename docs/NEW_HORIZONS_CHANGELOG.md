@@ -9,6 +9,14 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.98.0 — Released 2026-12-31
+
+Stances, Commands and Champion Classes
+
+0.98.0 is a Stable release. It brings the changes of 0.98.0-beta.1 and 0.98.0-beta.2, listed below, to the Stable track.
+
+**Games saved in 0.95.0 or any earlier Stable version do not load.** Finish them in the version that began them. 0.98.0 writes save format 1229 and accepts format 1228 and later.
+
 ## 0.98.0-beta.2 — Released 2026-12-31
 
 Double Cast, Implosion and Genie Wishes
