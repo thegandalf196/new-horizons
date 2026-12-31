@@ -9,6 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.98.0-beta.2 — Released 2026-12-31
+
+Double Cast, Implosion and Genie Wishes
+
+**Saves from 0.98.0-beta.1 load.** 0.98.0-beta.2 writes save format 1229 and accepts format 1228 and later. Games saved in 0.97.0-beta.4 or earlier do not load.
+
 - **Auto Combat respects Double Cast after you hand over a battle.** If you have already cast a spell,
   the computer chooses a different spell or lets the creature act. This prevents the server error
   that appeared when the computer tried to repeat your spell.
