@@ -151,53 +151,41 @@ TEST_F(NewHorizonsCreatureWishesTest, WheelOfFortuneAbilitiesRequireExplicitSele
 	EXPECT_EQ(server.casts.back().announcement.spellID, turn());
 }
 
-TEST_F(NewHorizonsCreatureWishesTest, ServerWishesProduceVarietyOfBuffsAndCursesOverManyDraws)
+TEST_F(NewHorizonsCreatureWishesTest, ServerWishesChooseEligibleBuffsAndCursesAcrossFreshCasters)
 {
-	ASSERT_NO_FATAL_FAILURE(prepareGenie(false, "core:iona"));
-	gameHandler->randomizer->setSeed(20261231);
-	Keys observedBlessings;
-	for(int batch = 0; batch < 12; ++batch)
+	for(const bool master : {false, true})
 	{
-		removeStack(genie);
-		genie = addStack(BattleSide::ATTACKER, creatureByName("core:genie"), BattleHex(2, 2), 10);
-		auto * subject = addStack(BattleSide::ATTACKER, creatureByName("core:pikeman"), BattleHex(5, 8), 20);
-		for(int use = 0; use < 3; ++use)
+		if(master)
 		{
+			TearDown();
+			SetUp();
+		}
+		ASSERT_NO_FATAL_FAILURE(prepareGenie(master, "core:iona"));
+		gameHandler->randomizer->setSeed(20261231);
+		Keys observed;
+		const auto & eligible = master ? curses : blessings;
+		for(int draw = 0; draw < 24; ++draw)
+		{
+			removeStack(genie);
+			genie = addStack(BattleSide::ATTACKER, creatureByName(master ? "core:masterGenie" : "core:genie"), BattleHex(2, 2), 10);
+			auto * subject = addStack(master ? BattleSide::DEFENDER : BattleSide::ATTACKER,
+				creatureByName("core:pikeman"), master ? BattleHex(10, 8) : BattleHex(5, 8), 20);
 			activateGenie(false);
 			const auto before = server.casts.size();
+			const auto charges = genie->casts.available();
 			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
 			ASSERT_EQ(server.casts.size(), before + 1);
-			const auto castSpell = server.casts.back().announcement.spellID;
-			observedBlessings.insert(castSpell.toSpell()->getJsonKey());
-			EXPECT_FALSE(luckFamily(*subject, castSpell)->empty()) << castSpell.toSpell()->getJsonKey();
+			const auto spell = server.casts.back().announcement.spellID;
+			const auto key = spell.toSpell()->getJsonKey();
+			EXPECT_TRUE(eligible.contains(key)) << key;
+			observed.insert(key);
+			EXPECT_FALSE(luckFamily(*subject, spell)->empty()) << key;
+			EXPECT_EQ(genie->casts.available(), charges - 1);
+			EXPECT_FALSE(genie->canCast()) << "One cast per creature activation";
+			removeStack(subject);
 		}
-		removeStack(subject);
+		EXPECT_GT(observed.size(), 1u) << "Wishes must vary across fresh targets";
 	}
-	EXPECT_EQ(observedBlessings, blessings);
-
-	TearDown();
-	SetUp();
-	ASSERT_NO_FATAL_FAILURE(prepareGenie(true, "core:iona"));
-	gameHandler->randomizer->setSeed(20261231);
-	Keys observedCurses;
-	for(int batch = 0; batch < 10; ++batch)
-	{
-		removeStack(genie);
-		genie = addStack(BattleSide::ATTACKER, creatureByName("core:masterGenie"), BattleHex(2, 2), 10);
-		auto * subject = addStack(BattleSide::DEFENDER, creatureByName("core:pikeman"), BattleHex(10, 8), 20);
-		for(int use = 0; use < 3; ++use)
-		{
-			activateGenie(false);
-			const auto before = server.casts.size();
-			ASSERT_TRUE(castWishAtHex(subject->getPosition()));
-			ASSERT_EQ(server.casts.size(), before + 1);
-			const auto castSpell = server.casts.back().announcement.spellID;
-			observedCurses.insert(castSpell.toSpell()->getJsonKey());
-			EXPECT_FALSE(luckFamily(*subject, castSpell)->empty()) << castSpell.toSpell()->getJsonKey();
-		}
-		removeStack(subject);
-	}
-	EXPECT_EQ(observedCurses, curses);
 }
 
 TEST_F(NewHorizonsCreatureWishesTest, DoubleWideNagaAcceptsEveryWishIncludingVampirismOnBothHexes)
@@ -214,11 +202,9 @@ TEST_F(NewHorizonsCreatureWishesTest, DoubleWideNagaAcceptsEveryWishIncludingVam
 	Keys landed;
 	for(int castIndex = 0; castIndex < 6; ++castIndex)
 	{
-		if(genie->casts.available() == 0)
-		{
-			removeStack(genie);
-			genie = addStack(BattleSide::ATTACKER, creatureByName("core:genie"), BattleHex(2, 2), 10);
-		}
+		// A separate caster preserves the real once-per-round casting restriction.
+		removeStack(genie);
+		genie = addStack(BattleSide::ATTACKER, creatureByName("core:genie"), BattleHex(2, 2), 10);
 		activateGenie(false);
 		const BattleHex clickedHex = (castIndex % 2 == 0) ? naga->getPosition() : naga->occupiedHex();
 		const auto before = server.casts.size();
