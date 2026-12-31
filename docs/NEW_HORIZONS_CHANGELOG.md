@@ -115,6 +115,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Computer heroes use stances too.** They choose one for each battle from the two armies, and change it when another
   is worth more than a Command or a spell.
 
+- **Computer heroes no longer destroy both armies.** They do not cast a damage spell, such as Armageddon, that would kill
+  the last of their own creatures.
 - **In a Tournament the computer saves for its next dwelling.** When one can stand before the fight, its towns no longer spend
   that Gold and those resources on lesser buildings, and trade surplus towards it over several days. The higher the
   chess piece, the further ahead it saves; the Pawn builds what it can pay today, as before.

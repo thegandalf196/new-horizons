@@ -9,6 +9,7 @@
 #include "SpellAims.h"
 #include "SpellForecast.h"
 #include "FocusMagicTactics.h"
+#include "LastTroops.h"
 #include "../../lib/CStack.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
@@ -295,7 +296,7 @@ void forecastSpell(Offer & result, const CPlayerBattleCallback & battle, const C
 			cast.setPurifyChoices(action.spellPurifyChoices);
 		}
 		mechanics->setStormOfDaggersTargetCount(static_cast<int32_t>(aim.size()));
-		if(!mechanics->canBeCastAt(aim))
+		if(!mechanics->canBeCastAt(aim) || horizonsCombat::killsLastTroops(battle, *mechanics, aim))
 			continue;
 		const int cost = mechanics->getTargetAwareManaCost(aim);
 		if(cost > hero.getManaAvailable())
@@ -360,7 +361,7 @@ void spellsForHero(Offer & result, const CPlayerBattleCallback & battle, const C
 			continue;
 		auto scoreAim = [&](const battle::Target & aim)
 		{
-			if(!mechanics->canBeCastAt(aim))
+			if(!mechanics->canBeCastAt(aim) || horizonsCombat::killsLastTroops(battle, *mechanics, aim))
 				return;
 			const auto cost = mechanics->getTargetAwareManaCost(aim);
 			if(cost > hero.getManaAvailable())

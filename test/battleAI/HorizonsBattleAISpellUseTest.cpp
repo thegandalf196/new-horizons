@@ -397,6 +397,27 @@ TEST_F(HorizonsBattleAISpellUse, MassSorrowFollowsMassCurse)
 	expectCast(spell);
 }
 
+/// The enemy is worth far more, so the exchange of the armies looks like a gain; but nobody is left to win.
+TEST_F(HorizonsBattleAISpellUse, HeroDoesNotKillTheLastOfItsOwnTroops)
+{
+	prepareCaster();
+	startBattle();
+	const auto pikeman = creatureByName("core:pikeman");
+	infantry = addStack(BattleSide::ATTACKER, pikeman, BattleHex(2, 5), 2);
+	for(const int row : {3, 7})
+		addStack(BattleSide::DEFENDER, creatureByName("core:swordsman"), BattleHex(14, row), 7);
+	beginCombat();
+	const auto spell = learn("core:armageddon");
+	decide(infantry);
+	ASSERT_TRUE(callback->sent);
+	EXPECT_NE(callback->sent->actionType, EActionType::HERO_SPELL);
+
+	// Somebody outlives it now, and the same exchange wins the battle.
+	addStack(BattleSide::ATTACKER, creatureByName("core:walkingDead"), BattleHex(2, 8), 40);
+	decide(infantry);
+	expectCast(spell);
+}
+
 /// An assault on a town whose moat lies in the way the enemy on foot is about to take.
 class HorizonsBattleAIPlacedSpell : public HorizonsBattleAISpellUse, public ::testing::WithParamInterface<const char *>
 {
