@@ -592,6 +592,10 @@ BattleHexArray BattleFieldController::getHighlightedHexesForSpellRange()
 				result.insert(shadedHex);
 		}
 	}
+	else if(caster && hoveredHex.isAvailable() && owner.actionsController->creatureSpellcastingModeActive())
+	{
+		result.insert(hoveredHex);
+	}
 	return result;
 }
 

@@ -918,6 +918,13 @@ std::vector<const CStack *> BattleStacksController::selectHoveredStacks()
 				return mechanics->getAffectedStacks(target);
 			}
 		}
+		else if(owner.actionsController->creatureSpellcastingModeActive())
+		{
+			const auto * target = battle ? battle->battleGetStackByPos(hoveredHex, true) : nullptr;
+			if(target && target != activeStack && !battle->getAvailableRandomCreatureSpells(activeStack, target).empty())
+				return {target};
+			return {};
+		}
 	}
 
 	std::vector<const CStack *> stacks;

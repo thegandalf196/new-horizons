@@ -9,10 +9,12 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
-- **Implosion visibly pulls.** The stacks it draws in now slide towards the target together as the spell strikes. They no
-  longer vanish and reappear one hex closer.
-- **Implosion has a new battle animation.** A violet whirl is dragged into a black ball over the target, crushed to a
-  point, and bursts in white and violet.
+- **Implosion pulls nearby stacks into a violet blast.** They slide one hex towards the target together
+  as the vortex collapses, then the centre bursts in white and violet.
+- **Genies and Master Genies under Iona cast random Wishes by default.** Choose Bestow Luck or Turn of
+  Fate on the action bar to cast it instead. A Wish can now grant Vampirism when you click either
+  hex of a Naga or another large creature.
+- **Cabir Repair** now works when you click the damaged creature on the battlefield.
 
 ## 0.98.0-beta.1 — Released 2026-12-31
 

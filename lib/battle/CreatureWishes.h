@@ -24,4 +24,9 @@ DLL_LINKAGE bool inPool(const JsonNode & magicRules, const CSpell & spell, Kind 
 /// The pool, reduced to what this caster can cast on this creature with some use. In spell order.
 DLL_LINKAGE std::vector<SpellID> available(const CBattleInfoCallback & battle, const battle::Unit & caster,
 	const battle::Unit & subject, Kind kind);
+
+/// Whether a creature's named SPELLCASTER ability takes priority on a plain battlefield click.
+/// Iona's Wheel of Fortune options (Bestow Luck and Turn of Fate) are explicit action-bar choices
+/// so Genies and Master Genies still cast random Wishes by default.
+DLL_LINKAGE bool isDefaultClickCreatureSpell(const battle::Unit & caster, SpellID spell);
 }

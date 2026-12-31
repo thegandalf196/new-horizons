@@ -2301,7 +2301,8 @@ bool BattleActionsController::isActiveStackSpellcaster() const
 	if (!casterStack)
 		return false;
 
-	bool spellcaster = casterStack->hasBonusOfType(BonusType::SPELLCASTER);
+	bool spellcaster = casterStack->hasBonusOfType(BonusType::SPELLCASTER)
+		|| casterStack->hasBonusOfType(BonusType::RANDOM_SPELLCASTER);
 	return (spellcaster && casterStack->canCast());
 }
 
@@ -2364,7 +2365,7 @@ void BattleActionsController::enterCreatureCastingMode()
 
 	auto actionFilterPredicate = [](const PossiblePlayerBattleAction x)
 	{
-		return !x.spellcast();
+		return !x.spellcast() && x.get() != PossiblePlayerBattleAction::RANDOM_GENIE_SPELL;
 	};
 
 	vstd::erase_if(possibleActions, actionFilterPredicate);
@@ -3600,7 +3601,9 @@ bool BattleActionsController::creatureSpellcastingModeActive() const
 {
 	auto spellcastModePredicate = [](const PossiblePlayerBattleAction & action)
 	{
-		return action.spellcast() || action.get() == PossiblePlayerBattleAction::SHOOT; //for hotkey-eligible SPELL_LIKE_ATTACK creature should have only SHOOT action
+		return action.spellcast()
+			|| action.get() == PossiblePlayerBattleAction::RANDOM_GENIE_SPELL
+			|| action.get() == PossiblePlayerBattleAction::SHOOT; //for hotkey-eligible SPELL_LIKE_ATTACK creature should have only SHOOT action
 	};
 
 	return !possibleActions.empty() && std::all_of(possibleActions.begin(), possibleActions.end(), spellcastModePredicate);

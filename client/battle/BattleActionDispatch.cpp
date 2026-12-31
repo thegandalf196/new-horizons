@@ -24,6 +24,7 @@
 #include "../../lib/GameLibrary.h"
 #include "../../lib/battle/BattleAction.h"
 #include "../../lib/battle/BattleMovementQuery.h"
+#include "../../lib/battle/CreatureWishes.h"
 #include "../../lib/battle/NewHorizonsBeasts.h"
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/PossiblePlayerBattleAction.h"
@@ -47,7 +48,7 @@ static std::string formatWithStackName(const std::string & textID, const CStack 
 uint8_t BattleActionsController::spellActionPriority(const PossiblePlayerBattleAction & item,
 	const CStack * stack, const CStack * targetStack)
 {
-	if(!stack->hasBonusOfType(BonusType::NO_SPELLCAST_BY_DEFAULT) && targetStack != nullptr)
+	if(creatureWishes::isDefaultClickCreatureSpell(*stack, item.spell()) && targetStack != nullptr)
 	{
 		PlayerColor stackOwner = owner.getBattle()->battleGetOwner(targetStack);
 		bool enemyTargetingPositiveSpellcast = item.spell().toSpell()->isPositive() && stackOwner != owner.curInt->playerID;

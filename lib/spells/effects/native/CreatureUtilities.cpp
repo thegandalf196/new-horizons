@@ -71,9 +71,11 @@ public:
 	{
 		return targetValid(mechanics, target) || status::reject(mechanics, &problem);
 	}
-	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target &) const override
+	Target transformTarget(const Mechanics * mechanics, const Target & aim, const Target & target) const override
 	{
-		return repairSpell(mechanics) && aim.size() == 1 && aim.front().unitValue ? aim : Target{};
+		if(!repairSpell(mechanics) || aim.size() != 1) return {};
+		auto result = transformByRange(mechanics, aim, target);
+		return targetValid(mechanics, result) ? result : Target{};
 	}
 	SpellEffectValue getHealthChange(const Mechanics * mechanics, const Target & target) const override
 	{

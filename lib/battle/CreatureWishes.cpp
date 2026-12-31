@@ -10,6 +10,7 @@
 #include "../GameLibrary.h"
 #include "../bonuses/Bonus.h"
 #include "../bonuses/BonusSelector.h"
+#include "../entities/hero/NewHorizonsGenieSage.h"
 #include "../spells/CSpell.h"
 #include "../spells/CSpellHandler.h"
 #include "../spells/ISpellMechanics.h"
@@ -122,5 +123,11 @@ std::vector<SpellID> available(const CBattleInfoCallback & battle, const battle:
 			result.push_back(spell->getId());
 	}
 	return result;
+}
+
+bool isDefaultClickCreatureSpell(const battle::Unit & caster, SpellID spell)
+{
+	return !caster.hasBonusOfType(BonusType::NO_SPELLCAST_BY_DEFAULT)
+		&& !newHorizonsHeroes::isGenieLuckSpell(spell);
 }
 }
