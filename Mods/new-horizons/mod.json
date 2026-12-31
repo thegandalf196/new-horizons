@@ -17229,6 +17229,7 @@
 		"new-horizons.spellbook.misfortuneChance": "Multiplier on explicitly affected favorable random creature abilities, relative to their ordinary chance. Caster enchantment overrides are included; unknown recipient-tier specialty adjustments are not assumed. No ability or random outcome is predicted. Luck penalties and other effects remain in the full description.",
 		"new-horizons.spellbook.effect.verdant": "Dendroid HP pool: %s",
 		"new-horizons.spellbook.effect.verdant.short": "%s HP pool",
+		"new-horizons.transfigureMatter.golemsStand": "The Diamond Golems of your last Transfigure Matter still stand. The spell can be cast again when they have fallen.",
 		"new-horizons.spellbook.effect.transfigure": "1 hex: %s HP; 2 hexes: %s HP",
 		"new-horizons.spellbook.effect.transfigure.short": "1h %s / 2h %s",
 		"new-horizons.spellbook.effect.earthquakeSiege": "%s structural damage to %s sections",

@@ -7,6 +7,7 @@
 #include "CSpell.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../battle/CBattleInfoCallback.h"
+#include <algorithm>
 namespace newHorizonsMagic
 {
 namespace
@@ -33,8 +34,9 @@ std::optional<SpellEffectPreview> placementSpellEffectPreview(const CGHeroInstan
 	if(spell.getJsonKey() == "new-horizons:transfigureMatter")
 	{
 		const bool shaper = hero.hasActivePerk("new-horizons:sorceryMagic", "new-horizons:sorceryMagic.matterShaper");
-		return quantity("transfigure", transfigureHitPoints(power, numericalCoefficient, empower, 1, shaper),
-			"new-horizons.spellbook.transfigureFootprint", transfigureHitPoints(power, numericalCoefficient, empower, 2, shaper));
+		const auto & effect = spell.getLevelInfo(std::clamp(hero.getEffectLevel(&spell), 0, 3)).battleEffects["transfigureMatter"];
+		return quantity("transfigure", transfigureHitPoints(effect, power, numericalCoefficient, empower, 1, shaper),
+			"new-horizons.spellbook.transfigureFootprint", transfigureHitPoints(effect, power, numericalCoefficient, empower, 2, shaper));
 	}
 	if(!earthquakeRulesEnabled(rules, spell.getId()))
 		return std::nullopt;

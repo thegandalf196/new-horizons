@@ -436,7 +436,7 @@ constexpr std::pair<std::string_view, std::string_view> spellSummaries[] = {
 	{"core:misfortune", "Prevent one enemy stack's positive Luck from triggering and reduce the chance of its favorable random abilities."},
 	{"new-horizons:poison", "Poison one living enemy stack with increasing physical damage over its next three activations; Cure removes it, Dispel does not."},
 	{"core:quicksand", "Place concealed patches that stop walking creatures when entered; flying creatures ignore them."},
-	{"new-horizons:transfigureMatter", "Turn one ordinary physical obstacle into temporary Diamond Golems."},
+	{"new-horizons:transfigureMatter", "Turn one ordinary physical obstacle into temporary Diamond Golems. A hero can have only one such stack at a time."},
 	{"core:resurrection", "Heal one friendly stack and permanently restore fallen creatures, up to its battle-start capacity."},
 	{"core:slow", "Temporarily reduce one enemy stack's Speed and Initiative."},
 	{"new-horizons:massSlow", "Temporarily reduce every eligible enemy stack's Speed and Initiative with a weaker version of Slow."},

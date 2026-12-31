@@ -210,7 +210,7 @@ TEST_F(SpellPowerCompositionBattleTest, PlacementCardsUseUniformOutputAndEarthqu
 		{
 			const auto ordinary = std::string_view(key) == "new-horizons:verdantPrison"
 				? newHorizonsMagic::verdantPrisonHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(), 0, false)
-				: newHorizonsMagic::transfigureHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(), 0, 1, false);
+				: newHorizonsMagic::transfigureHitPoints(spell->getLevelInfo(0).battleEffects["transfigureMatter"], mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(), 0, 1, false);
 			EXPECT_EQ(preview.primary->value, mechanics->adjustMetamagicMagnitude(ordinary, nullptr));
 		}
 	}

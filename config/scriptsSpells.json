@@ -498,8 +498,13 @@
 				"type" : {},
 				"indirect" : {},
 				"optional" : {},
-				"id" : { "type" : "string" }
+				"id" : { "type" : "string" },
+				"baseHealth" : { "type" : "integer", "minimum" : 0 },
+				"healthPerSpellPower" : { "type" : "integer", "minimum" : 0 },
+				"healthPerHex" : { "type" : "integer", "minimum" : 0 },
+				"exclusive" : { "type" : "boolean" }
 			},
+			"required" : ["id", "baseHealth", "healthPerSpellPower", "healthPerHex"],
 			"additionalProperties" : false
 		}
 	},

@@ -100,11 +100,11 @@ TEST_F(SpellbookNativeFontPresentationTest, ExpertTransfigurePreservesBothOrdina
 	const auto preview = newHorizonsMagic::spellEffectPreview(*hero,*SpellID(SpellID::decode("new-horizons:transfigureMatter")).toSpell());
 	ASSERT_TRUE(preview.primary);
 	ASSERT_TRUE(preview.secondary);
-	EXPECT_EQ(preview.primary->value,1580);
-	EXPECT_EQ(preview.secondary->value,1630);
+	EXPECT_EQ(preview.primary->value,790);
+	EXPECT_EQ(preview.secondary->value,815);
 	const auto text = line(preview);
-	EXPECT_NE(text.find("1580"),std::string::npos);
-	EXPECT_NE(text.find("1630"),std::string::npos);
+	EXPECT_NE(text.find("790"),std::string::npos);
+	EXPECT_NE(text.find("815"),std::string::npos);
 	EXPECT_NE(text.find("1h"),std::string::npos);
 	EXPECT_NE(text.find("2h"),std::string::npos);
 	EXPECT_LE(width(text),78);

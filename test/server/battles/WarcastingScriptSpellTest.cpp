@@ -287,8 +287,8 @@ TEST_F(WarcastingScriptSpellTest, TransfigureMatterScalesItsPowerPoolButNotItsFi
 	const auto obstacle = addPhysicalObstacle(20, BattleHex(8, 5));
 	const auto footprint = static_cast<int64_t>(obstacle->getAffectedTiles().size());
 	ASSERT_GT(footprint, 1);
-	const auto expectedHealth = 80 + 2LL * spellPower + 50 * footprint;
-	ASSERT_EQ(expectedHealth, 160 + 50 * footprint);
+	const auto expectedHealth = 40 + 1LL * spellPower + 25 * footprint;
+	ASSERT_EQ(expectedHealth, 80 + 25 * footprint);
 	issueOrderThenAdvanceRound();
 	ASSERT_TRUE(castAtHex(transfigureMatterSpell(), obstacle->pos));
 

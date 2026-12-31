@@ -39,6 +39,8 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Combat spells cost much more Mana.** Level 1 spells cost 6 to 9 Mana, level 2 mostly 12, level 3 mostly 18, level 4
   about 24 and level 5 from 33 to 45. Discounts apply to the new cost. Empower Spell works on spells that cost 18 or
   more. Adventure spells, the Boots of Levitation and the Angel Wings keep their prices.
+- **Transfigure Matter is weaker.** The Diamond Golems have 40 + 20 x Spell Power + 25 x obstacle hexes Health in all,
+  half of what they had. A hero can have only one such stack: the spell cannot be cast again while its Golems live.
 - **Knowledge gives 10 Mana a point.** A hero recovers 1 Mana a day for each point
   of Knowledge. Mysticism doubles that, and items that recover Mana add to it.
 - **A hero can have 0 in an Attribute.** Without Knowledge there is no Mana. Without Spell Power only the

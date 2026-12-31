@@ -309,49 +309,65 @@
 		"levels" : {
 			"none" : {
 				"range" : "0",
-				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 80 + 40 x Spell Power + 50 x obstacle footprint; walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
+				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 40 + 20 x Spell Power + 25 x obstacle footprint. A hero can have only one such stack: the spell cannot be cast again while its Golems live. Walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
 					"transfigureMatter" : {
 						"type" : "core:transfigureMatter",
-						"id" : "core:diamondGolem"
+						"id" : "core:diamondGolem",
+						"baseHealth" : 40,
+						"healthPerSpellPower" : 20,
+						"healthPerHex" : 25,
+						"exclusive" : true
 					}
 				}
 			},
 			"basic" : {
 				"range" : "0",
-				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 80 + 40 x Spell Power + 50 x obstacle footprint; walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
+				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 40 + 20 x Spell Power + 25 x obstacle footprint. A hero can have only one such stack: the spell cannot be cast again while its Golems live. Walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
 					"transfigureMatter" : {
 						"type" : "core:transfigureMatter",
-						"id" : "core:diamondGolem"
+						"id" : "core:diamondGolem",
+						"baseHealth" : 40,
+						"healthPerSpellPower" : 20,
+						"healthPerHex" : 25,
+						"exclusive" : true
 					}
 				}
 			},
 			"advanced" : {
 				"range" : "0",
-				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 80 + 40 x Spell Power + 50 x obstacle footprint; walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
+				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 40 + 20 x Spell Power + 25 x obstacle footprint. A hero can have only one such stack: the spell cannot be cast again while its Golems live. Walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
 					"transfigureMatter" : {
 						"type" : "core:transfigureMatter",
-						"id" : "core:diamondGolem"
+						"id" : "core:diamondGolem",
+						"baseHealth" : 40,
+						"healthPerSpellPower" : 20,
+						"healthPerHex" : 25,
+						"exclusive" : true
 					}
 				}
 			},
 			"expert" : {
 				"range" : "0",
-				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 80 + 40 x Spell Power + 50 x obstacle footprint; walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
+				"description" : "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 40 + 20 x Spell Power + 25 x obstacle footprint. A hero can have only one such stack: the spell cannot be cast again while its Golems live. Walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
 				"cost" : 4,
 				"power" : 0,
 				"battleEffects" : {
 					"transfigureMatter" : {
 						"type" : "core:transfigureMatter",
-						"id" : "core:diamondGolem"
+						"id" : "core:diamondGolem",
+						"baseHealth" : 40,
+						"healthPerSpellPower" : 20,
+						"healthPerHex" : 25,
+						"exclusive" : true
 					}
 				}
 			}

@@ -63,8 +63,34 @@
     "expert"
    ],
    "field": "description",
-   "current": "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 80 + 40 x Spell Power + 50 x obstacle footprint; walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
+   "current": "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 40 + 20 x Spell Power + 25 x obstacle footprint. A hero can have only one such stack: the spell cannot be cast again while its Golems live. Walls, gates, moats, corpses, magical obstacles and artifacts are invalid.",
    "historical": "Convert one ordinary physical obstacle into temporary Diamond Golems. The total health is 80 + 2 x Spell Power + 50 x obstacle footprint; walls, gates, moats, corpses, magical obstacles and artifacts are invalid."
+  },
+  {
+   "spell": "transfigureMatter",
+   "ranks": [
+    "none",
+    "basic",
+    "advanced",
+    "expert"
+   ],
+   "field": "battleEffects",
+   "current": {
+    "transfigureMatter": {
+     "type": "core:transfigureMatter",
+     "id": "core:diamondGolem",
+     "baseHealth": 40,
+     "healthPerSpellPower": 20,
+     "healthPerHex": 25,
+     "exclusive": true
+    }
+   },
+   "historical": {
+    "transfigureMatter": {
+     "type": "core:transfigureMatter",
+     "id": "core:diamondGolem"
+    }
+   }
   },
   {
    "spell": "shieldOfChaos",

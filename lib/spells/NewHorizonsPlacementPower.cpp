@@ -13,11 +13,12 @@ int64_t verdantPrisonHitPoints(int32_t power, int32_t coefficient, int32_t empow
 		3LL * std::max(0, power) * modifier, 1, coefficient, empower);
 	return (180LL * modifier + hundredths) / 100;
 }
-int64_t transfigureHitPoints(int32_t power, int32_t coefficient, int32_t empower,
+int64_t transfigureHitPoints(const JsonNode & effect, int32_t power, int32_t coefficient, int32_t empower,
 	int32_t footprint, bool matterShaper)
 {
-	const auto term = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(2LL * power, 1, coefficient, empower);
-	const auto pool = 80 + term + 50LL * footprint;
+	const auto term = spells::scaleSpellPowerComponentWithCoefficientBasisPoints(
+		effect["healthPerSpellPower"].Integer() * power, heroAttributes::RATING_PER_POINT, coefficient, empower);
+	const auto pool = effect["baseHealth"].Integer() + term + effect["healthPerHex"].Integer() * footprint;
 	return matterShaper ? pool * 5 / 4 : pool;
 }
 int32_t earthquakeSectionCount(const JsonNode & profile, int32_t power, int32_t coefficient, int32_t empower)
