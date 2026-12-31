@@ -12,8 +12,9 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 - **Auto Combat respects Double Cast after you hand over a battle.** If you have already cast a spell,
   the computer chooses a different spell or lets the creature act. This prevents the server error
   that appeared when the computer tried to repeat your spell.
-- **Implosion pulls nearby stacks into a violet blast.** They slide one hex towards the target together
-  as the vortex collapses, then the centre bursts in white and violet.
+- **Implosion pulls nearby stacks into a violet blast.** They slide one hex towards the target
+  as the vortex collapses. If an attack of opportunity interrupts a pull, the survivor slides
+  after the strike.
 - **Genies and Master Genies under Iona cast random Wishes by default.** Choose Bestow Luck or Turn of
   Fate on the action bar to cast it instead. A Wish can now grant Vampirism when you click either
   hex of a Naga or another large creature.

@@ -159,7 +159,8 @@ void stackPulled(BattleInterface & owner, const CStack * stack, const BattleHexA
 	const BattleHex origin = stack->getPosition();
 	const BattleHex destination = destHex.back();
 	owner.stacksController->holdStackHex(stack, origin);
-	// The cast that pulls is still queued here, its effect first in this stage. All stacks slide at once.
+	// Share the spell's HIT stage unless an opportunity attack has already played it.
+	// In that case the surviving stack slides after the attack, using the standalone duration.
 	owner.addToAnimationStage(EAnimationEvents::HIT, [&owner, stack, origin, destination]()
 	{
 		// Drawn in front of both hexes it passes, like a walking stack.
