@@ -84,8 +84,9 @@ row, its texts under `vcmi.mapRichness` and one place in the generator that asks
   guards would close it in.
 - **Mine guards** at None places mines without troops beside them. Weak halves the number of troops and Strong
   doubles it; the troops are the same kind, and a mine without a guard gets none. Guards between zones remain.
-- **Treasure** changes how many piles each zone gets, not what one is worth. Treasure at sea is not
-  the template's and stays.
+- **Treasure** changes how many piles each zone gets, not what one is worth. Many is part of
+  `zonesOf()`, because it needs open land. None and Few are applied when the piles are placed: the generator closes
+  up a zone that asks for little treasure, and its mines would find no room.
 - The other options change how often a treasure is of their kind (`optionOf()`, `ObjectPool::applyRichness()`).
   Many raises the chance that it is chosen, and lets a zone hold two of a bonus place instead of one. None and
   Few leave the place of a chosen one empty: if another kind took it, a map without artifacts would fill up with

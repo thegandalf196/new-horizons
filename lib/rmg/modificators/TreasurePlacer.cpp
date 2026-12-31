@@ -978,6 +978,11 @@ void TreasurePlacer::createTreasures(ObjectManager& manager)
 	//place biggest treasures first at large distance, place smaller ones inbetween
 	auto treasureInfo = zone.getTreasureInfo();
 	std::ranges::sort(treasureInfo, valueComparator);
+	const int placedPercent = map.getMapGenOptions().getRichness().placedTreasurePercent();
+	if(placedPercent == 0)
+		return;
+	for(auto & tier : treasureInfo)
+		tier.density = static_cast<ui16>((tier.density * placedPercent + 50) / 100);
 
 	//sort treasures by ascending value so we can stop checking treasures with too high value
 	objects.sortPossibleObjects();

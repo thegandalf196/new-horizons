@@ -66,7 +66,7 @@ public:
 	/// Throws for a level that the option does not have.
 	void set(RichnessOption option, RichnessLevel level);
 
-	/// The zones of the template with the mines and the amount of treasure of these choices.
+	/// The zones of the template with the mines of these choices, and more treasure where that is chosen.
 	/// `seed` is that of the map. It decides which mines are missing when there are few.
 	Zones zonesOf(const CRmgTemplate & source, int seed = 0) const;
 	/// How many troops guard a mine, in percent of the usual. A mine that is usually free stays free.
@@ -75,6 +75,10 @@ public:
 	static std::optional<RichnessOption> optionOf(ObjectConfig::EObjectCategory category);
 	/// How often a treasure is of this kind, in percent of the usual. Below 100 the place of the missing ones stays empty.
 	int chancePercent(RichnessOption option) const;
+
+	/// Piles of treasure to place, in percent of what the zones ask for. More than usual is already in zonesOf(), because
+	/// it needs open land. Less is not: a zone that asks for little is closed up, and its mines find no room.
+	int placedTreasurePercent() const;
 
 	bool operator==(const MapRichness & other) const = default;
 

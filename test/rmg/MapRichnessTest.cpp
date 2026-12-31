@@ -318,10 +318,15 @@ TEST_F(MapRichnessTemplateTest, BothSidesOfASealedMapGetTheSameAtEveryLevel)
 
 TEST_F(MapRichnessTemplateTest, TreasureChangesHowManyPilesButNotTheirWorth)
 {
+	// Less treasure must not reach the zones: they would be closed up, without room for their mines.
+	const std::vector<std::tuple<RichnessLevel, int, int>> expected{
+		{RichnessLevel::NONE, 100, 0}, {RichnessLevel::LOW, 100, 60}, {RichnessLevel::NORMAL, 100, 100}, {RichnessLevel::HIGH, 150, 100}};
 	const auto & source = *templateNamed("Twin Vales");
-	for(const auto & [level, percent] : std::vector<std::pair<RichnessLevel, int>>{{RichnessLevel::NONE, 0}, {RichnessLevel::LOW, 60}, {RichnessLevel::HIGH, 150}})
+	for(const auto & [level, percent, placed] : expected)
 	{
-		const auto zones = with({{RichnessOption::TREASURE, level}}).zonesOf(source);
+		const auto richness = with({{RichnessOption::TREASURE, level}});
+		EXPECT_EQ(richness.placedTreasurePercent(), placed);
+		const auto zones = richness.zonesOf(source);
 		for(const auto & [id, zone] : source.getZones())
 		{
 			const auto before = zone->getTreasureInfo();

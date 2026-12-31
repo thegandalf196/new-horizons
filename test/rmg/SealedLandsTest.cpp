@@ -438,6 +438,38 @@ TEST_F(SealedLandsGeneratorTest, ResourcesOrTreasureSetToNoneAreMissing)
 	EXPECT_EQ(withoutTreasure[Obj::MINE], 14) << "mines of the template";
 }
 
+/// The land of a zone without treasure stays open. Closed up, this template kept none of its mines.
+TEST_F(SealedLandsGeneratorTest, NoTreasureLeavesRoomForTheMines)
+{
+	CMapGenOptions options;
+	options.setWidth(CMapHeader::MAP_SIZE_LARGE);
+	options.setHeight(CMapHeader::MAP_SIZE_LARGE);
+	options.setLevels(1);
+	const auto * source = templateNamed("Jebus Cross");
+	options.setHumanOrCpuPlayerCount(*source->getPlayers().getNumbers().begin());
+	options.setCompOnlyPlayerCount(0);
+	rmg::MapRichness none;
+	none.set(rmg::RichnessOption::TREASURE, rmg::RichnessLevel::NONE);
+	options.setRichness(none);
+	options.setMapTemplate(source);
+	int promised = 0;
+	for(const auto & [id, zone] : none.zonesOf(*source))
+		for(const auto & [resource, count] : zone.getMinesInfo())
+			promised += count;
+	EditorCallback callback(nullptr);
+	CMapGenerator generator(options, &callback, 7919);
+	const auto map = generator.generate();
+	int mines = 0;
+	int chests = 0;
+	for(const auto * object : map->getObjects())
+	{
+		mines += object->ID == Obj::MINE ? 1 : 0;
+		chests += object->ID == Obj::TREASURE_CHEST ? 1 : 0;
+	}
+	EXPECT_EQ(mines, promised);
+	EXPECT_EQ(chests, 0);
+}
+
 /// The same seed makes the same map, so the guards can be compared one by one.
 TEST_F(SealedLandsGeneratorTest, WeakAndStrongMineGuardsAreTheSameTroopsInOtherNumbers)
 {

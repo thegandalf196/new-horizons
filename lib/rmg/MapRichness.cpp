@@ -17,6 +17,8 @@ namespace
 {
 using Mines = std::map<TRmgTemplateZoneId, std::map<GameResID, ui16>>;
 
+constexpr int MANY_TREASURES_PERCENT = 150;
+
 bool isStart(const ZoneOptions & zone)
 {
 	return zone.getType() == ETemplateZoneType::PLAYER_START || zone.getType() == ETemplateZoneType::CPU_START;
@@ -64,22 +66,6 @@ void halveMines(std::map<GameResID, ui16> & mines, bool start, int seed)
 	for(const auto & resource : single)
 		++mines.at(resource);
 	std::erase_if(mines, [](const auto & entry) { return entry.second == 0; });
-}
-
-/// Piles of treasure of a zone, in percent of what the template asks for.
-int treasurePercent(RichnessLevel level)
-{
-	switch(level)
-	{
-		case RichnessLevel::NONE:
-			return 0;
-		case RichnessLevel::LOW:
-			return 60;
-		case RichnessLevel::HIGH:
-			return 150;
-		default:
-			return 100;
-	}
 }
 
 /// Brings mines closer to the start zones: one of each rare kind from the neighbours into the start zone, and the
@@ -262,9 +248,11 @@ MapRichness::Zones MapRichness::zonesOf(const CRmgTemplate & source, int seed) c
 	{
 		auto & wanted = result.emplace(id, *zone).first->second;
 		wanted.setMinesInfo(mines.at(id));
+		if(get(RichnessOption::TREASURE) != RichnessLevel::HIGH)
+			continue;
 		auto treasure = zone->getTreasureInfo();
 		for(auto & tier : treasure)
-			tier.density = static_cast<ui16>(std::min<int>((tier.density * treasurePercent(get(RichnessOption::TREASURE)) + 50) / 100, std::numeric_limits<ui16>::max()));
+			tier.density = static_cast<ui16>(std::min<int>((tier.density * MANY_TREASURES_PERCENT + 50) / 100, std::numeric_limits<ui16>::max()));
 		wanted.setTreasureInfo(treasure);
 	}
 	return result;
@@ -323,6 +311,19 @@ int MapRichness::chancePercent(RichnessOption option) const
 			return 50;
 		case RichnessLevel::HIGH:
 			return rare ? 300 : 200;
+		default:
+			return 100;
+	}
+}
+
+int MapRichness::placedTreasurePercent() const
+{
+	switch(get(RichnessOption::TREASURE))
+	{
+		case RichnessLevel::NONE:
+			return 0;
+		case RichnessLevel::LOW:
+			return 60;
 		default:
 			return 100;
 	}
