@@ -310,7 +310,7 @@ void CaravanWindow::chooseDwellingAmount(const DwellingChoice & choice)
 	};
 	ENGINE->windows().createAndPushWindow<CSplitWindow>(order.creature.toCreature(), std::move(choose), 0, 0,
 		available - current, current, CSplitWindowOwner{nullptr, choice.name, {}},
-		CSplitWindowOwner{nullptr, "Caravan", {}});
+		CSplitWindowOwner{nullptr, "Caravan", {}}, false);
 }
 
 void CaravanWindow::chooseTownAmount(const caravans::TownOrder & order, int available)
@@ -354,7 +354,7 @@ void CaravanWindow::chooseTownAmount(const caravans::TownOrder & order, int avai
 	};
 	ENGINE->windows().createAndPushWindow<CSplitWindow>(order.creature.toCreature(), std::move(choose), 0, 0,
 		available - current, current, CSplitWindowOwner{town(originTown), townName(town(originTown)), order.slot},
-		CSplitWindowOwner{nullptr, "Caravan", {}});
+		CSplitWindowOwner{nullptr, "Caravan", {}}, false);
 }
 
 void CaravanWindow::dispatchDwellings()
