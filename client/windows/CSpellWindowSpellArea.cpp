@@ -270,9 +270,9 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 	}
 }
 
-void CSpellWindow::SpellArea::show(Canvas & to)
+void CSpellWindow::SpellArea::showAll(Canvas & to)
 {
-	CIntObject::show(to);
+	CIntObject::showAll(to);
 	if(!mySpell || !useCompactLayout)
 		return;
 	const int cx = pos.x + 39;
