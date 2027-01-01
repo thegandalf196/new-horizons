@@ -9,6 +9,19 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.98.1 — Released 2027-01-01
+
+Spellbook Layout, AI Hazard Avoidance, Hard Leadership Balance and Fixes
+
+0.98.1 is a Stable update on top of 0.98.0. **Saves from 0.98.0 load normally** (save format 1229, minimum accepted 1228).
+
+- **Native compact spellbook layout:** Centered school diamond above each spell name, mana orb with numeric cost, thin ornamental divider, one-icon-one-meaning effect glyphs, and a slashed-shield indicator (plus right-click popup note) for spells that ignore Magic Resistance. Removes redundant corner crests on the six-school book while keeping legacy four-school tabs unchanged.
+- **AI battle hazard avoidance:** The combat AI now accounts for moats, Fire Walls, and visible Land Mines or Quicksand along walk paths (ignoring hidden traps, with flying units checking only their landing tile).
+- **Hard Leadership spell balance:** Added static Hard Leadership multipliers for hero-cast damage spells (65%) and summoning spells (55%), applied consistently in combat, spellbook tooltips/popups, and AI damage estimates, and updated the Hard Leadership mode help text. Summons do not count against Leadership.
+- **Caravan order defaults:** Ordering creatures to caravans from dwellings or towns no longer leaves one creature behind by default (hero-to-hero exchanges remain unchanged).
+- **Academy Mage Tower layering:** Placed the Mage Tower (`dwellingLvl5` / `dwellingUpLvl5`) behind Mage Guild levels 1–5 and the Wall of Knowledge (`z = -2`) so the base blends cleanly at every guild level.
+- **Cabir workshop dwelling animation:** Fixed map dwelling flickering so only the furnace interior fire animates.
+
 ## 0.98.0 — Released 2026-12-31
 
 Stances, Commands and Champion Classes
