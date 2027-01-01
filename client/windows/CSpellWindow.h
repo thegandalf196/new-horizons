@@ -70,7 +70,7 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 		void clickPressed(const Point & cursorPosition) override;
 		void showPopupWindow(const Point & cursorPosition) override;
 		void hover(bool on) override;
-		void show(Canvas & to) override;
+		void showAll(Canvas & to) override;
 	};
 
 	class InteractiveArea : public CIntObject
