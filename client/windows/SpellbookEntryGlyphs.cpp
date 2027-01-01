@@ -1,7 +1,7 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "SpellbookEntryGlyphs.h"
-#include "../render/Canvas.h"
+#include "render/Canvas.h"
 #include "../../lib/GameLibrary.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/SpellSchoolHandler.h"
