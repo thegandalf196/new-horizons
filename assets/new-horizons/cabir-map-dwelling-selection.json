@@ -1,14 +1,14 @@
 {
   "format": 1,
   "selection": "Adventure-map dwelling of the Cabirs: A, the forge house",
-  "approval": "A picked by the owner 2026-12-30, enlarged afterwards at the coordinator's request; the enlarged version is not final. Rendered check recorded separately.",
+  "approval": "A picked by the owner 2026-12-30; frame-to-frame building/chimney/gear flicker fix approved 2027-01-01 (only the 120 interior furnace fire pixels animate).",
   "binding": "Takes precedence over the external original resource of the same name, which stays unchanged. Only the workshop (object 17, subtype 43) uses that name, and it recruits Cabirs, so random maps, hand-made maps and campaigns all show the forge house. Blocked and visitable tiles come from the object and are unchanged. Palette index 5 is the owner colour, 1 and 4 are the shadow.",
   "entries": [
     {
       "resource": "SPRITES/AVGgrem0.def",
       "selection": "Cabir dwelling on the adventure map: forge house, eight frames",
       "origin": "New Horizons building painted with image generation, cut out, reduced and tone-matched; flag, shadow and fire frames composed for New Horizons. No original-game pixels.",
-      "sha256": "093a918a8b06a5aa2d0ebad2ff3c3ac06c43862ceb86546ccb05f499350e9548"
+      "sha256": "c8b97172180f4a62397852cadd75084d2956954b3308d5f717c72fac096bd69c"
     }
   ]
 }
