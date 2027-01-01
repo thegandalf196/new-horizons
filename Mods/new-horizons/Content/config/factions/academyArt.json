@@ -208,6 +208,7 @@
 					"campaignBonus": "NH_academy/ui/bonus/botmag1.png",
 					"x": 613,
 					"y": 95,
+					"z": -2,
 					"area": "NH_academy/town/masks/dwellingLvl5-area.png",
 					"border": "NH_academy/town/masks/dwellingLvl5-border.png"
 				},
@@ -256,6 +257,7 @@
 					"campaignBonus": "NH_academy/ui/bonus/botmag2.png",
 					"x": 613,
 					"y": 74,
+					"z": -2,
 					"area": "NH_academy/town/masks/dwellingUpLvl5-area.png",
 					"border": "NH_academy/town/masks/dwellingUpLvl5-border.png"
 				},
