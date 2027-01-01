@@ -8,7 +8,7 @@
 #include "../../lib/battle/CPlayerBattleCallback.h"
 #include "../../lib/battle/ReachabilityInfo.h"
 #include "../../lib/battle/Unit.h"
-#include "../../lib/spells/SpellID.h"
+#include "../../lib/spells/CSpell.h"
 #include <algorithm>
 #include <vector>
 
