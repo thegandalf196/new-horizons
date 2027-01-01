@@ -277,6 +277,20 @@ bool rulesActive(const JsonNode & rules)
 		&& integer(rules["rulesetVersion"], RULESET_VERSION, CURRENT_RULESET_VERSION);
 }
 
+int32_t hardLeadershipDamageSpellPercent(const JsonNode & rules)
+{
+	if(legacy(rules) || !rules.Struct().contains("hardLeadership") || !rules["hardLeadership"].Struct().contains("damageSpellPercent"))
+		return 100;
+	return static_cast<int32_t>(rules["hardLeadership"]["damageSpellPercent"].Integer());
+}
+
+int32_t hardLeadershipSummonSpellPercent(const JsonNode & rules)
+{
+	if(legacy(rules) || !rules.Struct().contains("hardLeadership") || !rules["hardLeadership"].Struct().contains("summonSpellPercent"))
+		return 100;
+	return static_cast<int32_t>(rules["hardLeadership"]["summonSpellPercent"].Integer());
+}
+
 namespace
 {
 constexpr int MORALE_DICE_SIZE_MAX = 46'340;
@@ -877,7 +891,16 @@ void validateRules(const JsonNode & rules)
 {
 	if(legacy(rules))
 		return;
-	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale", "listedCostPercent", "listedCostAppliesToAdventureSpells", "spellDamageBonusesCombine"});
+	fields(rules, {"schemaVersion", "rulesetVersion", "schools", "adventureSpells", "spells", "factions", "factionWeights", "schoolSkills", "skillReplacements", "spellPoints", "mageGuildGeneration", "resistance", "physicalDamageReductionCapPercent", "schoolRankPowerCoefficientPercent", "spellcraftEfficiencyPercent", "pointBlankPreservesAdjacentExemption", "morale", "creatureAbilities", "protectedAdventureBarriers", "heroLuck", "heroMorale", "listedCostPercent", "listedCostAppliesToAdventureSpells", "spellDamageBonusesCombine", "hardLeadership"});
+	if(rules.Struct().contains("hardLeadership"))
+	{
+		const auto & hl = rules["hardLeadership"];
+		require(hl.isStruct(), "hardLeadership");
+		fields(hl, {"damageSpellPercent", "summonSpellPercent"});
+		for(const auto * key : {"damageSpellPercent", "summonSpellPercent"})
+			if(hl.Struct().contains(key))
+				require(integer(hl[key], 1, 1000), key);
+	}
 	if(rules.Struct().contains("spellDamageBonusesCombine"))
 		require(rules["spellDamageBonusesCombine"].isString() && (rules["spellDamageBonusesCombine"].String() == "add"
 			|| rules["spellDamageBonusesCombine"].String() == "multiply"), "spellDamageBonusesCombine");

@@ -13,8 +13,9 @@ class Summon final : public SummonEffect
 	int64_t effect(const Mechanics * mechanics) const
 	{
 		const auto raw = mechanics->calculateRawEffectValue(0, mechanics->getEffectPower());
-		return mechanics->applySpecificSpellBonus(mechanics->scaleSpellPowerComponentWithCoefficientBasisPoints(raw,
+		const auto scaled = mechanics->applySpecificSpellBonus(mechanics->scaleSpellPowerComponentWithCoefficientBasisPoints(raw,
 			mechanics->getEffectPowerDivisor(), mechanics->getSpellPowerCoefficientBasisPoints()));
+		return summon::applyHardLeadershipScale(mechanics, scaled);
 	}
 	int64_t healthOf(double value) const
 	{

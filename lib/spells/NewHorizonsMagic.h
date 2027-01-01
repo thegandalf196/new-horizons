@@ -179,6 +179,8 @@ DLL_LINKAGE int32_t spellPointsMysticismRecoveryPercent(const JsonNode & rules);
 /// This is intentionally state-backed; installed content alone must not alter
 /// legacy saves.
 DLL_LINKAGE bool rulesActive(const JsonNode & rules);
+DLL_LINKAGE int32_t hardLeadershipDamageSpellPercent(const JsonNode & rules);
+DLL_LINKAGE int32_t hardLeadershipSummonSpellPercent(const JsonNode & rules);
 /// Saved-v3 New Horizons morale limits. Older snapshots without this optional
 /// rules block return nullopt so callers retain the legacy morale context.
 DLL_LINKAGE std::optional<std::pair<int32_t, int32_t>> moraleLimits(const JsonNode & rules);

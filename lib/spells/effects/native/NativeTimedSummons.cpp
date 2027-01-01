@@ -73,7 +73,7 @@ class TimedSummon final : public SummonEffect
 		else
 			ordinary = newHorizonsMagic::elementalConvergenceHitPoints(mechanics->getEffectPower(), mechanics->getSpellPowerCoefficientBasisPoints(),
 				mechanics->getEmpowerSpellBonusPercent(), conjurer(mechanics));
-		return mechanics->adjustMetamagicMagnitude(ordinary, nullptr);
+		return summon::applyHardLeadershipScale(mechanics, mechanics->adjustMetamagicMagnitude(ordinary, nullptr));
 	}
 	bool hasDurationAndPool(const Mechanics * mechanics) const
 	{ return kind != SummonKind::LIVING_ARMOR || (pool(mechanics) > 0 && livingParameter(mechanics, "duration") > 0); }
