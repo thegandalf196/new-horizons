@@ -206,7 +206,7 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 void adjustHardLeadershipPreview(SpellEffectPreview & result, const CGHeroInstance & hero,
 	const CSpell & spell, const JsonNode & rules)
 {
-	if(!hardLeadership::active(hero))
+	if(!newHorizonsHeroes::hardLeadership::active(hero))
 		return;
 	const auto & key = spell.getJsonKey();
 	const auto & level0 = spell.getLevelInfo(0).battleEffects;

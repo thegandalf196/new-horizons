@@ -129,7 +129,7 @@ int64_t CSpell::calculateDamage(const spells::Caster * caster) const
 			100 * newHorizonsSpellDamage::wholeDamagePercent(*this, *caster, nullptr)))
 		{
 			auto result = newHorizonsSpellDamage::increased(rawDamage, *added);
-			if(hardLeadership::active(*hero))
+			if(newHorizonsHeroes::hardLeadership::active(*hero))
 			{
 				const int32_t scale = newHorizonsMagic::hardLeadershipDamageSpellPercent(hero->getMagicRules());
 				if(scale != 100)
@@ -140,7 +140,7 @@ int64_t CSpell::calculateDamage(const spells::Caster * caster) const
 	}
 
 	auto result = applyElementalDamageBonus(caster, caster->getSpellBonus(this, rawDamage, nullptr));
-	if(hero && hardLeadership::active(*hero))
+	if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
 	{
 		const int32_t scale = newHorizonsMagic::hardLeadershipDamageSpellPercent(hero->getMagicRules());
 		if(scale != 100)

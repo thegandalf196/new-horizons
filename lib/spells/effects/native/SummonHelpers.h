@@ -6,6 +6,7 @@
 #include "../../NewHorizonsMagic.h"
 #include "../../../GameLibrary.h"
 #include "../../../battle/CUnitState.h"
+#include "../../../battle/CBattleInfoCallback.h"
 #include "../../../battle/IBattleState.h"
 #include "../../../entities/hero/HardLeadershipAdmission.h"
 #include "../../../mapObjects/CGHeroInstance.h"
@@ -56,7 +57,7 @@ inline int64_t applyHardLeadershipScale(const Mechanics * mechanics, int64_t val
 {
 	const auto * hero = mechanics->getHeroCaster();
 	const auto * state = mechanics->battle() ? mechanics->battle()->getBattle() : nullptr;
-	if(!hero || !state || !hardLeadership::active(*hero))
+	if(!hero || !state || !newHorizonsHeroes::hardLeadership::active(*hero))
 		return value;
 	const int32_t scale = newHorizonsMagic::hardLeadershipSummonSpellPercent(state->getMagicRules());
 	return scale == 100 ? value : std::max<int64_t>(value > 0 ? 1 : 0, value * scale / 100);
