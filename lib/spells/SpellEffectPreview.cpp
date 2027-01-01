@@ -30,6 +30,7 @@
 #include "../entities/hero/NewHorizonsHerbalSurgeon.h"
 #include "../mapObjects/CGHeroInstance.h"
 #include "../entities/hero/HeroAttributeScale.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 
 namespace newHorizonsMagic
 {
@@ -202,15 +203,58 @@ static SpellEffectPreview resolveSpellEffectPreview(const CGHeroInstance & hero,
 	return directSpellEffectPreview(hero, spell, rules, power,
 		coefficient(newHorizonsHeroes::SpellcraftComponent::DIRECT_DAMAGE), empower, numerical, other, callback);
 }
+void adjustHardLeadershipPreview(SpellEffectPreview & result, const CGHeroInstance & hero,
+	const CSpell & spell, const JsonNode & rules)
+{
+	if(!hardLeadership::active(hero))
+		return;
+	const auto & key = spell.getJsonKey();
+	const auto & level0 = spell.getLevelInfo(0).battleEffects;
+	const bool summon = key == "new-horizons:summonTrolls" || key == "new-horizons:elementalConvergence"
+		|| key == "new-horizons:summonLivingArmor" || key == "new-horizons:transfigureMatter"
+		|| (level0.isStruct() && level0.Struct().contains("summon"));
+	if(summon)
+	{
+		const int32_t scale = hardLeadershipSummonSpellPercent(rules);
+		if(scale != 100)
+		{
+			auto scalePool = [scale](int64_t value) {
+				return std::max<int64_t>(value > 0 ? 1 : 0, value * scale / 100);
+			};
+			if(result.primary)
+				result.primary->value = scalePool(result.primary->value);
+			if(key == "new-horizons:transfigureMatter" && result.secondary)
+				result.secondary->value = scalePool(result.secondary->value);
+		}
+		return;
+	}
+	constexpr std::string_view prefix = "new-horizons.spellbook.effect.";
+	if(!result.labelKey.starts_with(prefix))
+		return;
+	const auto label = std::string_view(result.labelKey).substr(prefix.size());
+	static const std::set<std::string_view> primaryDamage{"damage", "lifeDrain", "poison", "plague", "hex",
+		"storm", "naturesWrath", "pandemonium", "implosion", "vines", "holyWrath", "handOfFate",
+		"soulReaper", "earthquakeField", "mines"};
+	static const std::set<std::string_view> secondaryDamage{"storm", "naturesWrath", "holyWrath", "soulReaper"};
+	const int32_t scale = hardLeadershipDamageSpellPercent(rules);
+	if(scale == 100)
+		return;
+	if(result.primary && primaryDamage.contains(label))
+		result.primary->value = result.primary->value * scale / 100;
+	if(result.secondary && secondaryDamage.contains(label))
+		result.secondary->value = result.secondary->value * scale / 100;
+}
 SpellEffectPreview spellEffectPreview(const CGHeroInstance & hero, const CSpell & spell,
 	const CBattleInfoCallback * callback)
 {
 	auto result = resolveSpellEffectPreview(hero, spell, callback);
 	adjustTargetFreePreview(result, hero, spell, callback);
-	adjustFactionDamagePreview(result, hero, spell, callback && callback->getBattle() ? callback->getBattle()->getMagicRules() : hero.getMagicRules());
+	const auto & rules = callback && callback->getBattle() ? callback->getBattle()->getMagicRules() : hero.getMagicRules();
+	adjustFactionDamagePreview(result, hero, spell, rules);
 	if(result.primary && spell.getJsonKey() == SHADOW_LIFE_DRAIN_SPELL
-		&& !newHorizonsSpellDamage::bonusesAdd(callback && callback->getBattle() ? callback->getBattle()->getMagicRules() : hero.getMagicRules()))
+		&& !newHorizonsSpellDamage::bonusesAdd(rules))
 		result.primary->value = lifeDrainDamageWithSpecialty(&hero, result.primary->value);
+	adjustHardLeadershipPreview(result, hero, spell, rules);
 	if(!result.compactLabelKey.empty())
 		result.narrowLabelKey = result.compactLabelKey + ".narrow";
 	return result;
