@@ -211,7 +211,7 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 	useCompactLayout = false;
 	displayedUnavailable = false;
 	displayedBypassMR = false;
-	displayedSchool = SpellSchool::NONE;
+	displayedSchool = SpellSchool();
 	displayedEffectGlyph = spellbookGlyphs::EffectGlyph::NONE;
 	displayedCostWidth = 0;
 	displayedEffectWidth = 0;

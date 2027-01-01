@@ -58,7 +58,7 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 		bool useCompactLayout = false;
 		bool displayedUnavailable = false;
 		bool displayedBypassMR = false;
-		SpellSchool displayedSchool = SpellSchool::NONE;
+		SpellSchool displayedSchool;
 		spellbookGlyphs::EffectGlyph displayedEffectGlyph = spellbookGlyphs::EffectGlyph::NONE;
 		int displayedCostWidth = 0;
 		int displayedEffectWidth = 0;
