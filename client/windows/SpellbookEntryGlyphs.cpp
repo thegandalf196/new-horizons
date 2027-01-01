@@ -35,16 +35,18 @@ ColorRGBA schoolDiamondColor(SpellSchool school)
 		return ColorRGBA(188, 152, 86, 255);
 	const std::string key = handler->getJsonKey();
 	if(key.find("light") != std::string::npos)
-		return ColorRGBA(232, 198, 72, 255);
+		return ColorRGBA(236, 198, 74, 255);
 	if(key.find("shadow") != std::string::npos)
-		return ColorRGBA(146, 72, 194, 255);
+		return ColorRGBA(116, 68, 152, 255);
 	if(key.find("nature") != std::string::npos)
-		return ColorRGBA(68, 162, 68, 255);
-	if(key.find("elemental") != std::string::npos || key.find("water") != std::string::npos)
-		return ColorRGBA(58, 134, 218, 255);
-	if(key.find("sorcery") != std::string::npos || key.find("fire") != std::string::npos)
-		return ColorRGBA(214, 72, 42, 255);
-	if(key.find("metamagic") != std::string::npos || key.find("air") != std::string::npos)
+		return ColorRGBA(78, 146, 86, 255);
+	if(key.find("havoc") != std::string::npos || key.find("fire") != std::string::npos)
+		return ColorRGBA(218, 86, 36, 255);
+	if(key.find("sorcery") != std::string::npos || key.find("water") != std::string::npos)
+		return ColorRGBA(56, 124, 224, 255);
+	if(key.find("chaos") != std::string::npos)
+		return ColorRGBA(178, 48, 72, 255);
+	if(key.find("air") != std::string::npos)
 		return ColorRGBA(88, 188, 196, 255);
 	if(key.find("earth") != std::string::npos)
 		return ColorRGBA(158, 114, 58, 255);
