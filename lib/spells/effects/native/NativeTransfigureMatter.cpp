@@ -57,9 +57,9 @@ class TransfigureMatter final : public SummonEffect
 	}
 	int64_t pool(const Mechanics * mechanics, const CObstacleInstance & obstacle) const
 	{
-		return mechanics->adjustMetamagicMagnitude(newHorizonsMagic::transfigureHitPoints(parameters, mechanics->getEffectPower(),
+		return summon::applyHardLeadershipScale(mechanics, mechanics->adjustMetamagicMagnitude(newHorizonsMagic::transfigureHitPoints(parameters, mechanics->getEffectPower(),
 			mechanics->getSpellPowerCoefficientBasisPoints(), mechanics->getEmpowerSpellBonusPercent(), static_cast<int32_t>(obstacle.getAffectedTiles().size()),
-			summon::perk(mechanics, "new-horizons:sorceryMagic", "new-horizons:sorceryMagic.matterShaper")), nullptr);
+			summon::perk(mechanics, "new-horizons:sorceryMagic", "new-horizons:sorceryMagic.matterShaper")), nullptr));
 	}
 	int64_t maximum(const Mechanics * mechanics) const
 	{

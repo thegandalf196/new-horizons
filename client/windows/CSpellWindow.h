@@ -12,6 +12,7 @@
 #include "CWindowObject.h"
 #include "../widgets/IVideoHolder.h"
 #include "../../lib/spells/SpellEffectPreview.h"
+#include "SpellbookEntryGlyphs.h"
 
 struct SpellCostBreakdown;
 
@@ -54,6 +55,13 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 		newHorizonsMagic::SpellEffectPreview effectPreview;
 		SpellCostBreakdown refreshReadout();
 		std::shared_ptr<CLabel> cost;
+		bool useCompactLayout = false;
+		bool displayedUnavailable = false;
+		bool displayedBypassMR = false;
+		SpellSchool displayedSchool;
+		spellbookGlyphs::EffectGlyph displayedEffectGlyph = spellbookGlyphs::EffectGlyph::NONE;
+		int displayedCostWidth = 0;
+		int displayedEffectWidth = 0;
 	public:
 		SpellArea(Rect pos, CSpellWindow * owner);
 		~SpellArea();
@@ -62,6 +70,7 @@ class CSpellWindow : public CWindowObject, public IVideoHolder
 		void clickPressed(const Point & cursorPosition) override;
 		void showPopupWindow(const Point & cursorPosition) override;
 		void hover(bool on) override;
+		void show(Canvas & to) override;
 	};
 
 	class InteractiveArea : public CIntObject

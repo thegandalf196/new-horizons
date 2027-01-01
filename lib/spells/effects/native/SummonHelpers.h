@@ -3,8 +3,12 @@
 #include "UnitEffect.h"
 #include "StatusHelpers.h"
 #include "../../ISpellMechanics.h"
+#include "../../NewHorizonsMagic.h"
 #include "../../../GameLibrary.h"
 #include "../../../battle/CUnitState.h"
+#include "../../../battle/CBattleInfoCallback.h"
+#include "../../../battle/IBattleState.h"
+#include "../../../entities/hero/HardLeadershipAdmission.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include "../../../texts/MetaString.h"
 #include <vcmi/spells/Spell.h>
@@ -48,6 +52,15 @@ inline BattleHex selectedHex(const Mechanics * mechanics, const Creature * type,
 	const auto hex = target.front().hexValue;
 	const auto available = mechanics->battle()->getAvailableHex(type, mechanics->getCasterSide(), hex);
 	return available.isValid() && available == hex ? hex : BattleHex::INVALID;
+}
+inline int64_t applyHardLeadershipScale(const Mechanics * mechanics, int64_t value)
+{
+	const auto * hero = mechanics->getHeroCaster();
+	const auto * state = mechanics->battle() ? mechanics->battle()->getBattle() : nullptr;
+	if(!hero || !state || !newHorizonsHeroes::hardLeadership::active(*hero))
+		return value;
+	const int32_t scale = newHorizonsMagic::hardLeadershipSummonSpellPercent(state->getMagicRules());
+	return scale == 100 ? value : std::max<int64_t>(value > 0 ? 1 : 0, value * scale / 100);
 }
 /// The share by which the caster raises the Health of the creatures it summons, in percent.
 inline int64_t healthRaise(const Mechanics * mechanics)

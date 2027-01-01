@@ -1195,7 +1195,7 @@
       "origin": "New Horizons building painted with image generation, cut out, reduced and tone-matched; flag, shadow and fire frames composed for New Horizons. No original-game pixels.",
       "resource": "SPRITES/AVGgrem0.def",
       "selection": "Cabir dwelling on the adventure map: forge house, eight frames",
-      "sha256": "093a918a8b06a5aa2d0ebad2ff3c3ac06c43862ceb86546ccb05f499350e9548",
+      "sha256": "c8b97172180f4a62397852cadd75084d2956954b3308d5f717c72fac096bd69c",
       "size": 74920,
       "source": "Mods/new-horizons/CabirMapDwelling/SPRITES/AVGgrem0.def"
     },

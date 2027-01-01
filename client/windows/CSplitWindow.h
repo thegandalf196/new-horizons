@@ -70,5 +70,6 @@ class CSplitWindow : public CWindowObject
 
 public:
 	CSplitWindow(const CCreature * creature, std::function<void(int, int)> callback, int leftMin, int rightMin,
-		int leftAmount, int rightAmount, CSplitWindowOwner leftOwner = {}, CSplitWindowOwner rightOwner = {});
+		int leftAmount, int rightAmount, CSplitWindowOwner leftOwner = {}, CSplitWindowOwner rightOwner = {},
+		bool keepOneOnLeft = true);
 };

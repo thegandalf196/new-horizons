@@ -247,7 +247,8 @@ void CSpellScrollPresentation::hover(bool on)
 }
 
 CSplitWindow::CSplitWindow(const CCreature * creature, std::function<void(int, int)> callback_, int leftMin_, int rightMin_,
-	int leftAmount_, int rightAmount_, CSplitWindowOwner leftOwnerInfo, CSplitWindowOwner rightOwnerInfo)
+	int leftAmount_, int rightAmount_, CSplitWindowOwner leftOwnerInfo, CSplitWindowOwner rightOwnerInfo,
+	bool keepOneOnLeft)
 	: CWindowObject(0, splitDialogBackgroundImage()),
 	callback(callback_),
 	leftAmount(leftAmount_),
@@ -269,7 +270,7 @@ CSplitWindow::CSplitWindow(const CCreature * creature, std::function<void(int, i
 	int rightMax = total - leftMin;
 	int defaultRightAmount = rightAmount;
 	if(settings["general"]["enableUiEnhancements"].Bool())
-		defaultRightAmount = std::clamp(total -1, rightMin, rightMax);
+		defaultRightAmount = std::clamp(keepOneOnLeft ? total - 1 : total, rightMin, rightMax);
 	leftAmount = total - defaultRightAmount;
 	rightAmount = defaultRightAmount;
 

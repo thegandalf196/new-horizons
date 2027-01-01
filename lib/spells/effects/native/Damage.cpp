@@ -4,7 +4,11 @@
 #include "../../ISpellMechanics.h"
 #include "../../SpellDamageContext.h"
 #include "../../NewHorizonsInfernoSpecialties.h"
+#include "../../NewHorizonsMagic.h"
 #include "../../../battle/CUnitState.h"
+#include "../../../battle/CBattleInfoCallback.h"
+#include "../../../battle/IBattleState.h"
+#include "../../../entities/hero/HardLeadershipAdmission.h"
 #include "../../../bonuses/BonusList.h"
 #include "../../../mapObjects/CGHeroInstance.h"
 #include <vcmi/spells/Spell.h>
@@ -94,6 +98,12 @@ int64_t Damage::damageForTarget(size_t index, const Mechanics * mechanics, const
 			if(conducting) multiplier = std::max(multiplier, *conducting / 100.0);
 			base = std::floor(multiplier * base);
 		}
+	}
+	if(const auto * hero = mechanics->getHeroCaster(); hero && newHorizonsHeroes::hardLeadership::active(*hero) && mechanics->battle() && mechanics->battle()->getBattle())
+	{
+		const int32_t scale = newHorizonsMagic::hardLeadershipDamageSpellPercent(mechanics->battle()->getBattle()->getMagicRules());
+		if(scale != 100)
+			base = std::floor(base * scale / 100.0);
 	}
 	const auto amount = static_cast<int64_t>(base);
 	return indirect ? amount : mechanics->adjustDirectCreatureActivationDamage(amount);

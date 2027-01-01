@@ -33,6 +33,7 @@
 #include "../mapObjects/CGHeroInstance.h"
 #include "../texts/CGeneralTextHandler.h"
 #include "../battle/NewHorizonsCartEffects.h"
+#include "../entities/hero/HardLeadershipAdmission.h"
 
 #include <vcmi/spells/Caster.h>
 
@@ -126,10 +127,26 @@ int64_t CSpell::calculateDamage(const spells::Caster * caster) const
 		}
 		if(const auto added = newHorizonsSpellDamage::hitBonuses(hero->getMagicRules(), caster, rawDamage - listedDamage,
 			100 * newHorizonsSpellDamage::wholeDamagePercent(*this, *caster, nullptr)))
-			return newHorizonsSpellDamage::increased(rawDamage, *added);
+		{
+			auto result = newHorizonsSpellDamage::increased(rawDamage, *added);
+			if(newHorizonsHeroes::hardLeadership::active(*hero))
+			{
+				const int32_t scale = newHorizonsMagic::hardLeadershipDamageSpellPercent(hero->getMagicRules());
+				if(scale != 100)
+					result = result * scale / 100;
+			}
+			return result;
+		}
 	}
 
-	return applyElementalDamageBonus(caster, caster->getSpellBonus(this, rawDamage, nullptr));
+	auto result = applyElementalDamageBonus(caster, caster->getSpellBonus(this, rawDamage, nullptr));
+	if(hero && newHorizonsHeroes::hardLeadership::active(*hero))
+	{
+		const int32_t scale = newHorizonsMagic::hardLeadershipDamageSpellPercent(hero->getMagicRules());
+		if(scale != 100)
+			result = result * scale / 100;
+	}
+	return result;
 }
 
 int64_t CSpell::applyElementalDamageBonus(const spells::Caster * caster, const int64_t damage) const

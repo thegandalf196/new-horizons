@@ -12,6 +12,7 @@
 #include "../../lib/battle/NewHorizonsDreadCavalry.h"
 #include "AttackForecast.h"
 #include "OpportunityTolls.h"
+#include "PathHazards.h"
 #include "ShooterDisengagement.h"
 #include "SiegeTactics.h"
 #include "../../lib/battle/NewHorizonsDemonicGating.h"
@@ -218,6 +219,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 	auto destinations = !movedThisAct && actor.getPosition().isAvailable() ? battle.battleGetAvailableHexes(reach, &actor, false) : BattleHexArray{};
 	destinations.insert(actor.getPosition());
 	horizonsCombat::OpportunityTolls tolls(battle, actor, reach);
+	horizonsCombat::PathHazards hazards(battle, actor, reach);
 	horizonsCombat::ShooterDisengagement leaving(battle, actor);
 	Choice attack{BattleAction::makeNoAction(&actor), continuation ? 0.0 : -std::numeric_limits<double>::infinity()};
 	Choice movement{BattleAction::makeDefend(&actor), 0.0};
@@ -295,7 +297,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 					const auto estimate = horizonsBattleForecast::forecast(battle, info, 1, false);
 					const double shot = tolls.to(from).arriving * enemyDamageValue(*target, estimate.damage);
 					const double val = shot + leaving.laterVolley(from, shot) - damageValue(actor, estimate.counter)
-						- tolls.to(from).value
+						- tolls.to(from).value - hazards.to(from)
 						- level.exposure * std::max(0.0, exposure(replies, actor, from) - standingRisk);
 					if(val > bestScore)
 					{
@@ -320,7 +322,7 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 			{
 				// Walking into contact does not draw retaliation. It can deny a
 				// volley even when the same blocker's melee attack would kill it.
-				const double risk = exposure(replies, actor, landing) + tolls.to(landing).value;
+				const double risk = exposure(replies, actor, landing) + tolls.to(landing).value + hazards.to(landing);
 				const auto value = deniedShot - risk;
 				if(value > 0)
 					attack.offer(BattleAction::makeMove(&actor, landing), value);
@@ -340,7 +342,8 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 				const auto damage = horizonsBattleForecast::forecast(battle, info, meleeStrikes, true);
 				// What is struck down on the way there neither strikes nor is struck back.
 				const auto & toll = tolls.to(from);
-				double value = toll.arriving * (enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter)) - toll.value;
+				double value = toll.arriving * (enemyDamageValue(*target, damage.damage) - damageValue(actor, damage.counter))
+					- toll.value - hazards.to(from);
 				value += sharedValue(battle, actor, damage)
 					+ horizonsCombat::parasitismValue(info, std::midpoint(damage.damage.min, damage.damage.max));
 				const auto finalHex = actor.hasBonusOfType(BonusType::RETURN_AFTER_STRIKE) ? actor.getPosition() : from;
@@ -357,19 +360,22 @@ BattleAction chooseStackAction(const CPlayerBattleCallback & battle, const CStac
 		const auto distance = reach.distToNearestNeighbour(&actor, target, &goal);
 		if(distance == 0 || distance >= ReachabilityInfo::INFINITE_DIST || !goal.isAvailable())
 			continue;
-		// Stop short of a step that draws a costly strike; walk through one only when no other advance is left.
-		auto destination = approach(reach, destinations, goal, [&](BattleHex hex) { return tolls.to(hex).value <= armyValue * 0.03; });
+		// Stop short of a step that draws a costly strike or enters a hazard; walk through one only when no other advance is left.
+		auto destination = approach(reach, destinations, goal, [&](BattleHex hex)
+		{
+			return tolls.to(hex).value + hazards.to(hex) <= armyValue * 0.03;
+		});
 		if(!destination.isAvailable() || destination == actor.getPosition())
 			destination = approach(reach, destinations, goal, [](BattleHex) { return true; });
 		if(!destination.isAvailable() || destination == actor.getPosition())
 			continue;
 		double increasedRisk = std::max(0.0, exposure(replies, actor, destination) - standingRisk)
-			+ tolls.to(destination).value;
+			+ tolls.to(destination).value + hazards.to(destination);
 		if(!continuation && increasedRisk > armyValue * 0.10 && !hasEnemyShooting)
 		{
 			const auto safe = approach(reach, destinations, goal, [&](BattleHex hex)
 			{
-				return exposure(replies, actor, hex) <= standingRisk && tolls.to(hex).value == 0;
+				return exposure(replies, actor, hex) <= standingRisk && tolls.to(hex).value == 0 && hazards.to(hex) == 0;
 			});
 			if(safe.isAvailable() && safe != actor.getPosition())
 			{

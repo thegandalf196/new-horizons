@@ -208,6 +208,13 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 	schoolLocked = false;
 	divineMandateLocked = false;
 	doubleCastLocked = false;
+	useCompactLayout = false;
+	displayedUnavailable = false;
+	displayedBypassMR = false;
+	displayedSchool = SpellSchool();
+	displayedEffectGlyph = spellbookGlyphs::EffectGlyph::NONE;
+	displayedCostWidth = 0;
+	displayedEffectWidth = 0;
 	schoolRequirementText.clear();
 	divineMandateRequirementText.clear();
 	image->visible = false;
@@ -223,11 +230,13 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 
 		SpellSchool whichSchool;
 		schoolLevel = owner->myHero->getSpellSchoolLevel(mySpell, &whichSchool);
-
+		displayedSchool = owner->selectedTab == SpellSchool::ANY ? whichSchool : owner->selectedTab;
+		useCompactLayout = !owner->usesLegacyTabs;
 
 		image->setFrame(mySpell->id.getNum());
 		image->visible = true;
 
+		if(!useCompactLayout)
 		{
 			OBJECT_CONSTRUCTION;
 
@@ -243,12 +252,11 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 
 		// New spell icons are registered as independent PNG frames in SPELLS.
 		// Keep legacy DEF frames at their original offsets, but center dynamic
-		// frames in the school-border canvas (or the original icon canvas when no
-		// border is available) using the dimensions actually loaded at runtime.
-		if(!mySpell->getIconBook().empty())
+		// frames in the icon canvas using the dimensions actually loaded at runtime.
+		if(!mySpell->getIconBook().empty() || useCompactLayout)
 		{
 			constexpr int originalIconCanvasWidth = 78;
-			constexpr int originalIconCanvasHeight = 65;
+			const int originalIconCanvasHeight = useCompactLayout ? 58 : 65;
 			Rect iconCanvas(pos.x, pos.y, originalIconCanvasWidth, originalIconCanvasHeight);
 			if(schoolBorder && schoolBorder->pos.w > 0 && schoolBorder->pos.h > 0)
 				iconCanvas = schoolBorder->pos;
@@ -259,5 +267,30 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 		}
 
 		refreshReadout();
+	}
+}
+
+void CSpellWindow::SpellArea::show(Canvas & to)
+{
+	CIntObject::show(to);
+	if(!mySpell || !useCompactLayout)
+		return;
+	const int cx = pos.x + 39;
+	spellbookGlyphs::drawSchoolDiamond(to, cx, pos.y + 59, displayedSchool);
+	if(displayedCostWidth > 0)
+	{
+		const int totalW = 9 + displayedCostWidth;
+		spellbookGlyphs::drawManaOrb(to, cx - totalW / 2, pos.y + 78, displayedUnavailable);
+	}
+	spellbookGlyphs::drawDivider(to, cx, pos.y + 88, 32);
+	if(displayedEffectWidth > 0)
+	{
+		const int leftGlyphW = displayedEffectGlyph != spellbookGlyphs::EffectGlyph::NONE ? 9 : 0;
+		const int rightBadgeW = displayedBypassMR ? 9 : 0;
+		const int startX = cx - (leftGlyphW + displayedEffectWidth + rightBadgeW) / 2;
+		if(leftGlyphW > 0)
+			spellbookGlyphs::drawEffectGlyph(to, displayedEffectGlyph, startX, pos.y + 91, displayedUnavailable);
+		if(rightBadgeW > 0)
+			spellbookGlyphs::drawBypassMagicResistance(to, startX + leftGlyphW + displayedEffectWidth + 2, pos.y + 91);
 	}
 }
