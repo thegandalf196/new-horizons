@@ -39,13 +39,38 @@ SpellCostBreakdown CSpellWindow::SpellArea::refreshReadout()
 	const int selectionCost = breakdown.finalCost;
 	const bool unavailable = divineMandateLocked || doubleCastLocked || owner->isAdventureSpellUsedToday(mySpell->id)
 		|| ((selectionCost > owner->myHero->getManaAvailable() || schoolLocked) && !owner->onSpellSelect);
+	displayedUnavailable = unavailable;
+	displayedBypassMR = useCompactLayout && mySpell->ignoresMagicResistance();
+	displayedEffectGlyph = useCompactLayout ? spellbookGlyphs::effectGlyphFor(*mySpell, effectPreview) : spellbookGlyphs::EffectGlyph::NONE;
 	name->color = unavailable ? ColorRGBA(62, 52, 44) : ColorRGBA(40, 24, 12);
 	cost->color = effect->color = unavailable ? ColorRGBA(90, 24, 14) : ColorRGBA(56, 34, 18);
 	const auto font = ENGINE->renderHandler().loadFont(FONT_TINY);
 	const auto width = [&font](const std::string & text) { return static_cast<int>(font->getStringWidth(text)); };
 	name->setText(mySpell->getNameTranslated());
-	cost->setText(spellbookPresentation::costLine(breakdown, GAME->translator(), width));
-	effect->setText(spellbookPresentation::effectLine(effectPreview, GAME->translator(), width));
+	if(useCompactLayout)
+	{
+		const std::string costText = std::to_string(selectionCost);
+		displayedCostWidth = width(costText);
+		cost->moveTo(Point(pos.x + 39 + 4, pos.y + 82));
+		cost->setText(costText);
+
+		const int leftGlyphW = displayedEffectGlyph != spellbookGlyphs::EffectGlyph::NONE ? 9 : 0;
+		const int rightBadgeW = displayedBypassMR ? 9 : 0;
+		const std::string effText = spellbookPresentation::effectLine(effectPreview, GAME->translator(), width, 78 - leftGlyphW - rightBadgeW);
+		displayedEffectWidth = width(effText);
+		const int textCenterShift = (leftGlyphW - rightBadgeW) / 2;
+		effect->moveTo(Point(pos.x + 39 + textCenterShift, pos.y + 95));
+		effect->setText(effText);
+	}
+	else
+	{
+		displayedCostWidth = 0;
+		displayedEffectWidth = 0;
+		cost->moveTo(Point(pos.x + 39, pos.y + 82));
+		effect->moveTo(Point(pos.x + 39, pos.y + 94));
+		cost->setText(spellbookPresentation::costLine(breakdown, GAME->translator(), width));
+		effect->setText(spellbookPresentation::effectLine(effectPreview, GAME->translator(), width));
+	}
 	return breakdown;
 }
 

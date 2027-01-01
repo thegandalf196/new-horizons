@@ -317,6 +317,8 @@ set(vcmiclientcommon_SRCS
 	windows/SpellbookPrayers.cpp
 	windows/CSpellWindowHelp.cpp
 	windows/SpellbookReadout.cpp
+	windows/SpellbookEntryGlyphs.cpp
+	windows/SpellbookEntryGlyphs.h
 	windows/CTutorialWindow.cpp
 	windows/wiki/WikiCommon.cpp
 	windows/wiki/WikiWindow.cpp
