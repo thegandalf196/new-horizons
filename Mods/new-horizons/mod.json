@@ -451,8 +451,8 @@
 				"listedCostAppliesToAdventureSpells": false,
 				"spellDamageBonusesCombine": "add",
 				"hardLeadership": {
-					"damageSpellPercent": 100,
-					"summonSpellPercent": 100
+					"damageSpellPercent": 65,
+					"summonSpellPercent": 55
 				},
 				"pointBlankPreservesAdjacentExemption": true,
 				"heroLuck": {
