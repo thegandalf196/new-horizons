@@ -71,6 +71,7 @@
 #include "../../lib/spells/BonusCaster.h"
 #include "../../lib/spells/ISpellMechanics.h"
 #include "../../lib/spells/NewHorizonsMagic.h"
+#include "../../lib/entities/hero/CHero.h"
 #include "../../lib/spells/NewHorizonsDivineRetribution.h"
 #include "../../lib/spells/ObstacleCasterProxy.h"
 #include "../../lib/spells/CSpell.h"
@@ -786,6 +787,9 @@ bool BattleFlowProcessor::tryMakeAutomaticAction(const CBattleInfoCallback & bat
 
 bool BattleFlowProcessor::tryActivateMoralePenalty(const CBattleInfoCallback & battle, const CStack * next)
 {
+	if(const auto * hero = battle.battleGetOwnerHero(next);
+		hero && hero->getHeroType() && hero->getHeroType()->getJsonKey() == "core:sirMullich")
+		return false; // Indomitable Spirit: immune to negative morale
 	// check for bad morale => freeze
 	int nextStackMorale = battle.battleGetMorale(next);
 	if(!next->hadMorale && !next->waited() && nextStackMorale < 0)
@@ -1484,7 +1488,30 @@ bool BattleFlowProcessor::rollGoodMorale(const CBattleInfoCallback & battle, con
 		&& nextStackMorale > 0)
 	{
 		ObjectInstanceID ownerArmy = battle.getBattle()->getSideArmy(next->unitSide())->id;
-		if (gameHandler->randomizer->rollGoodMorale(ownerArmy, nextStackMorale))
+		bool triggered = gameHandler->randomizer->rollGoodMorale(ownerArmy, nextStackMorale);
+		if(!triggered)
+		{
+			if(const auto * hero = battle.battleGetOwnerHero(next);
+				hero && hero->getHeroType() && hero->getHeroType()->getJsonKey() == "core:sirMullich")
+			{
+				// Indomitable Spirit: +50% positive morale chance, +10% per 4 hero levels.
+				const int32_t bonusPct = 50 + (static_cast<int32_t>(hero->level) / 4) * 10;
+				const auto & rules = battle.getBattle()->getMagicRules();
+				const auto chance = newHorizonsMagic::moraleChance(rules, nextStackMorale);
+				const auto dice = newHorizonsMagic::moraleDiceSize(rules).value_or(100);
+				if(chance && dice > 0)
+				{
+					const double p = std::clamp(static_cast<double>(*chance) / static_cast<double>(dice), 0.0, 1.0);
+					const double pTotal = std::min(1.0, p * (100.0 + bonusPct) / 100.0);
+					if(pTotal > p && p < 1.0)
+					{
+						const double extraChance = (pTotal - p) / (1.0 - p);
+						triggered = gameHandler->getRandomGenerator().nextDouble(1.0) < extraChance;
+					}
+				}
+			}
+		}
+		if (triggered)
 		{
 			BattleTriggerEffect bte;
 			bte.battleID = battle.getBattle()->getBattleID();

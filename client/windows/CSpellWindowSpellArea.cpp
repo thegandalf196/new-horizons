@@ -272,6 +272,8 @@ void CSpellWindow::SpellArea::setSpell(const CSpell * spell)
 
 void CSpellWindow::SpellArea::showAll(Canvas & to)
 {
+	if(mySpell && useCompactLayout && !mySpell->getIconBook().empty())
+		spellbookGlyphs::drawSpellSwirlBackdrop(to, pos.x + 39, pos.y + 29);
 	CIntObject::showAll(to);
 	if(!mySpell || !useCompactLayout)
 		return;

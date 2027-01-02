@@ -1,28 +1,20 @@
 {
 	"core:sirMullich": {
 		"female": true,
+		"images": {
+			"specialtyLarge": "NH_indomitable_spirit_44.png",
+			"specialtySmall": "NH_indomitable_spirit_32.png"
+		},
 		"specialty": {
-			"bonuses": {
-				"speed": {
-					"val": 1
-				},
-				"speedEveryEightLevels": {
-					"type": "STACKS_SPEED",
-					"val": 1,
-					"updater": {
-						"type": "TIMES_HERO_LEVEL",
-						"stepSize": 8
-					}
-				}
-			}
+			"bonuses": {}
 		},
 		"texts": {
 			"name": "Lady Hortenilla",
-			"biography": "A veteran of countless campaigns, she has learned that victory is often decided before the first sword is drawn. Her wisdom, unwavering resolve, and iron discipline have earned her the loyalty of generations of soldiers. Those who march beneath her banner are ever vigilant, always ready to strike before their enemies can react.",
+			"biography": "A veteran of countless campaigns, she has learned that victory is often decided by the resolve of the soldiers holding the line. Her unwavering courage and calm command steady every rank beneath her banner, turning fear into fierce determination.",
 			"specialty": {
-				"name": "Always in a hurry",
-				"tooltip": "Always in a hurry: all her creatures are faster",
-				"description": "All creatures in Lady Hortenilla's army have +1 Speed, and +1 more at every 8th hero level."
+				"name": "Indomitable Spirit",
+				"tooltip": "Indomitable Spirit: immune to negative morale, higher positive morale chance",
+				"description": "Creatures in Lady Hortenilla's army are immune to negative morale. Their chance to trigger positive morale is increased by 50%, plus 10% more for every 4 hero levels."
 			}
 		}
 	}
