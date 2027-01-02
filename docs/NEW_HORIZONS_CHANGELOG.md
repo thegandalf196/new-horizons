@@ -9,6 +9,17 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.98.2 — Released 2027-01-02
+
+Indomitable Spirit, Spellbook Swirl & School Colors, and Compact Spell Popups
+
+0.98.2 is a Stable update on top of 0.98.1. **Saves from 0.98.0 and 0.98.1 load normally** (save format 1229, minimum accepted 1228).
+
+- **Lady Hortenilla — Indomitable Spirit:** Replaced her former Speed specialty with *Indomitable Spirit*. Creatures in her army are immune to negative morale, and their chance to trigger positive morale is increased by 50%, plus 10% more for every 4 hero levels. Includes a new transparent golden eagle-on-shield specialty icon (`44×44` and `32×32`).
+- **Spellbook school diamond colors:** Matched all six centered school diamonds to the real bookmark colors (`Light` gold, `Shadow` violet, `Nature` green, `Havoc` orange-red, `Sorcery` cobalt blue, `Chaos` crimson).
+- **Spellbook swirl backdrop:** Added a subtle warm-brown symmetrical cartouche backdrop behind custom transparent spellbook icons with zero runtime disk overhead.
+- **Compact right-click spell popups:** Direct-damage spell popups now use a single-line heading, drop duplicate summary prose, and display a succinct `Formula:` block listing base damage, Spell Power, and every active multiplier (School rank, Spellcraft, Empower, Specialty, Hard Leadership, and Final damage).
+
 ## 0.98.1 — Released 2027-01-01
 
 Spellbook Layout, AI Hazard Avoidance, Hard Leadership Balance and Fixes
