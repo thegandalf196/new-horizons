@@ -32,4 +32,7 @@ void drawSchoolDiamond(Canvas & to, int cx, int y, SpellSchool school);
 void drawDivider(Canvas & to, int cx, int y, int halfWidth);
 void drawEffectGlyph(Canvas & to, EffectGlyph glyph, int x, int y, bool unavailable);
 void drawBypassMagicResistance(Canvas & to, int x, int y);
+/// Draws a warm-brown symmetrical spellbook swirl backdrop behind custom
+/// transparent NH spell icons (zero copyrighted pixels redistributed).
+void drawSpellSwirlBackdrop(Canvas & to, int cx, int cy);
 }
