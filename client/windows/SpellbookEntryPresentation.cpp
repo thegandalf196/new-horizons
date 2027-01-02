@@ -3,8 +3,9 @@
  * License: GNU General Public License v2.0 or later; see license.txt.
  */
 #include "StdInc.h"
-#include <array>
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include "../../lib/CStack.h"
 #include "../../lib/battle/CBattleInfoCallback.h"
 #include "../../lib/spells/ISpellMechanics.h"
@@ -100,6 +101,30 @@ std::string number(const newHorizonsMagic::SpellEffectPreview::Quantity & quanti
 	return text.toString(&translator);
 }
 
+std::string fixSingularUnits(std::string s)
+{
+	const auto replaceExact = [&](std::string_view from, std::string_view to)
+	{
+		std::size_t pos = 0;
+		while((pos = s.find(from, pos)) != std::string::npos)
+		{
+			// Only match standalone "1" (not "11 rounds", "21 rounds", "1.5 rounds")
+			const bool validStart = pos == 0 || (!std::isdigit(static_cast<unsigned char>(s[pos - 1])) && s[pos - 1] != '.');
+			if(validStart)
+			{
+				s.replace(pos, from.size(), to);
+				pos += to.size();
+			}
+			else
+				pos += from.size();
+		}
+	};
+	replaceExact("1 rounds", "1 round");
+	replaceExact("1 turns", "1 turn");
+	replaceExact("1 effects", "1 effect");
+	return s;
+}
+
 std::string effectText(const newHorizonsMagic::SpellEffectPreview & preview, const std::string & key, const ITranslator & translator, int significantDigits = 0)
 {
 	MetaString text = MetaString::createFromTextID(key);
@@ -107,7 +132,7 @@ std::string effectText(const newHorizonsMagic::SpellEffectPreview & preview, con
 		text.replaceRawString(number(*preview.primary, translator, significantDigits));
 	if(preview.secondary)
 		text.replaceRawString(number(*preview.secondary, translator, significantDigits));
-	return text.toString(&translator);
+	return fixSingularUnits(text.toString(&translator));
 }
 }
 

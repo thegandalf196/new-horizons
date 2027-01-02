@@ -296,26 +296,26 @@ void drawSpellSwirlBackdrop(Canvas & to, int cx, int cy)
 		if(rowHalfW < 2)
 			continue;
 		const bool isEdge = std::abs(dy) >= halfH - 2;
-		const ColorRGBA fill = isEdge ? ColorRGBA(118, 76, 38, 120) : ColorRGBA(152, 108, 62, 68);
-		to.drawColor(Rect(cx - rowHalfW, cy + dy, rowHalfW * 2 + 1, 1), fill);
+		const ColorRGBA fill = isEdge ? ColorRGBA(118, 76, 38, 96) : ColorRGBA(152, 108, 62, 52);
+		to.drawColorBlended(Rect(cx - rowHalfW, cy + dy, rowHalfW * 2 + 1, 1), fill);
 		// Crisp darker rim pixels left & right
-		to.drawColor(Rect(cx - rowHalfW, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 145));
-		to.drawColor(Rect(cx + rowHalfW - 1, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 145));
+		to.drawColorBlended(Rect(cx - rowHalfW, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 128));
+		to.drawColorBlended(Rect(cx + rowHalfW - 1, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 128));
 	}
 	// Four subtle corner curl accents (top-left, top-right, bottom-left, bottom-right)
-	const ColorRGBA curl(104, 62, 28, 150);
-	const ColorRGBA curlSoft(128, 84, 42, 105);
+	const ColorRGBA curl(104, 62, 28, 128);
+	const ColorRGBA curlSoft(128, 84, 42, 88);
 	for(const int sx : {-1, 1})
 	{
 		for(const int sy : {-1, 1})
 		{
 			const int ax = cx + sx * 16;
 			const int ay = cy + sy * 11;
-			to.drawColor(Rect(ax - 1, ay - 1, 3, 1), curl);
-			to.drawColor(Rect(ax + sx * 2, ay, 2, 1), curl);
-			to.drawColor(Rect(ax + sx * 3, ay + sy, 2, 1), curlSoft);
-			to.drawColor(Rect(ax - sx * 2, ay + sy * 2, 3, 1), curlSoft);
-			to.drawColor(Rect(ax - sx * 4, ay + sy * 3, 2, 1), curl);
+			to.drawColorBlended(Rect(ax - 1, ay - 1, 3, 1), curl);
+			to.drawColorBlended(Rect(ax + sx * 2, ay, 2, 1), curl);
+			to.drawColorBlended(Rect(ax + sx * 3, ay + sy, 2, 1), curlSoft);
+			to.drawColorBlended(Rect(ax - sx * 2, ay + sy * 2, 3, 1), curlSoft);
+			to.drawColorBlended(Rect(ax - sx * 4, ay + sy * 3, 2, 1), curl);
 		}
 	}
 }
