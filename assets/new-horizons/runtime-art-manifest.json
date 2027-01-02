@@ -11988,7 +11988,7 @@
       "selection": "Lady Hortenilla Indomitable Spirit specialty icon, 32x32 transparent RGBA",
       "sha256": "6444fafcb47897bbab78050b9b48fee47b6df76768a6d3acf72f1df17ecff900",
       "size": 2527,
-      "source": "SPRITES/NH_indomitable_spirit_32.png"
+      "source": "Mods/new-horizons/Images/NH_indomitable_spirit_32.png"
     },
     {
       "approval": "Owner approved transparent golden eagle-on-shield icon 2027-01-02",
@@ -11998,7 +11998,7 @@
       "selection": "Lady Hortenilla Indomitable Spirit specialty icon, 44x44 transparent RGBA",
       "sha256": "5d07d78ac3c8770c05a67692553e8cf9182ab2e409086492f78ff01abc8ef1d3",
       "size": 4214,
-      "source": "SPRITES/NH_indomitable_spirit_44.png"
+      "source": "Mods/new-horizons/Images/NH_indomitable_spirit_44.png"
     },
     {
       "approval": "Provisional integration authorized; visual Final approval and in-game rendered acceptance pending.",
