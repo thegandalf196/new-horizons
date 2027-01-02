@@ -1,8 +1,15 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "SpellbookEntryGlyphs.h"
+#include "../GameEngine.h"
+#include "render/CAnimation.h"
 #include "render/Canvas.h"
+#include "render/CanvasImage.h"
+#include "render/IImage.h"
+#include "render/IRenderHandler.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/filesystem/ResourcePath.h"
+#include <unordered_map>
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/SpellSchoolHandler.h"
 
@@ -279,9 +286,100 @@ void drawBypassMagicResistance(Canvas & to, int x, int y)
 	});
 }
 
-void drawSpellSwirlBackdrop(Canvas & /*to*/, int /*cx*/, int /*cy*/)
+void drawSpellSwirlBackdrop(Canvas & to, int cx, int cy)
 {
-	// Intentionally blank: custom NH spell icons render cleanly on bare parchment
-	// until an approved swirl backdrop is selected.
+	// Extract the authentic spellbook swirl background at runtime from the
+	// player's own installed SPELLS.def via per-pixel mode across original H3
+	// spell frames (0..69). Zero copyrighted pixels are stored or redistributed.
+	static std::shared_ptr<CanvasImage> cached;
+	static bool attempted = false;
+	if(!attempted)
+	{
+		attempted = true;
+		auto anim = ENGINE->renderHandler().loadAnimation(AnimationPath::builtin("Spells"), EImageBlitMode::SIMPLE);
+		if(anim)
+		{
+			const size_t frameLimit = std::min<size_t>(anim->size(0), 70);
+			Point size(0, 0);
+			std::vector<std::shared_ptr<IImage>> frames;
+			frames.reserve(frameLimit);
+			for(size_t i = 0; i < frameLimit; ++i)
+			{
+				auto img = anim->getImage(static_cast<int>(i), 0, false);
+				if(!img)
+					continue;
+				const Point dims = img->dimensions();
+				if(dims.x <= 0 || dims.y <= 0)
+					continue;
+				if(size.x == 0)
+					size = dims;
+				if(dims == size)
+					frames.push_back(std::move(img));
+			}
+			if(size.x > 0 && size.y > 0 && frames.size() >= 8)
+			{
+				const size_t pixelCount = static_cast<size_t>(size.x) * static_cast<size_t>(size.y);
+				std::vector<std::vector<uint32_t>> snapshots;
+				snapshots.reserve(frames.size());
+				Canvas scratch(size, CanvasScalingPolicy::IGNORE);
+				for(const auto & frame : frames)
+				{
+					scratch.drawColor(Rect(Point(0, 0), size), ColorRGBA(0, 0, 0, 0));
+					scratch.draw(frame, Point(0, 0));
+					std::vector<uint32_t> row(pixelCount);
+					for(int y = 0; y < size.y; ++y)
+						for(int x = 0; x < size.x; ++x)
+						{
+							const ColorRGBA px = scratch.getPixel(Point(x, y));
+							row[static_cast<size_t>(y) * size.x + x] =
+								(uint32_t(px.r) << 24) | (uint32_t(px.g) << 16) | (uint32_t(px.b) << 8) | uint32_t(px.a);
+						}
+					snapshots.push_back(std::move(row));
+				}
+
+				auto out = ENGINE->renderHandler().createImage(size, CanvasScalingPolicy::IGNORE);
+				Canvas outCanvas = out->getCanvas();
+				outCanvas.drawColor(Rect(Point(0, 0), size), ColorRGBA(0, 0, 0, 0));
+
+				std::unordered_map<uint32_t, int> freq;
+				for(int y = 0; y < size.y; ++y)
+				{
+					for(int x = 0; x < size.x; ++x)
+					{
+						const size_t idx = static_cast<size_t>(y) * size.x + x;
+						freq.clear();
+						uint32_t bestKey = 0;
+						int bestCount = 0;
+						for(const auto & snap : snapshots)
+						{
+							const uint32_t key = snap[idx];
+							const int cnt = ++freq[key];
+							if(cnt > bestCount)
+							{
+								bestCount = cnt;
+								bestKey = key;
+							}
+						}
+						// Require at least 3 matching frames to eliminate unique spell artwork.
+						if(bestCount >= 3)
+						{
+							const ColorRGBA col(
+								static_cast<uint8_t>((bestKey >> 24) & 0xFF),
+								static_cast<uint8_t>((bestKey >> 16) & 0xFF),
+								static_cast<uint8_t>((bestKey >> 8) & 0xFF),
+								static_cast<uint8_t>(bestKey & 0xFF));
+							if(col.a > 0)
+								outCanvas.drawPoint(Point(x, y), col);
+						}
+					}
+				}
+				cached = std::move(out);
+			}
+		}
+	}
+	if(!cached)
+		return;
+	const Point size = cached->dimensions();
+	to.draw(cached->getCanvas(), Point(cx - size.x / 2, cy - size.y / 2));
 }
 }
