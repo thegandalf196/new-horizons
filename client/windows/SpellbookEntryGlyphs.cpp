@@ -1,12 +1,8 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "SpellbookEntryGlyphs.h"
-#include "../GameEngine.h"
 #include "render/Canvas.h"
-#include "render/IImage.h"
-#include "render/IRenderHandler.h"
 #include "../../lib/GameLibrary.h"
-#include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/SpellSchoolHandler.h"
 
@@ -283,15 +279,9 @@ void drawBypassMagicResistance(Canvas & to, int x, int y)
 	});
 }
 
-void drawSpellSwirlBackdrop(Canvas & to, int cx, int cy)
+void drawSpellSwirlBackdrop(Canvas & /*to*/, int /*cx*/, int /*cy*/)
 {
-	// Original New Horizons baroque filigree swirl cartouche (74x52 RGBA),
-	// packed in NewHorizons.nhart with zero original-game pixels.
-	const auto swirl = ENGINE->renderHandler().loadImage(
-		ImagePath::builtin("NH_spell_swirl_74x52.png"), EImageBlitMode::SIMPLE);
-	if(!swirl)
-		return;
-	const Point size = swirl->dimensions();
-	to.draw(swirl, Point(cx - size.x / 2, cy - size.y / 2));
+	// Intentionally blank: custom NH spell icons render cleanly on bare parchment
+	// until an approved swirl backdrop is selected.
 }
 }
