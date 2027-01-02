@@ -1,8 +1,12 @@
 /* Part of VCMI / New Horizons. GPL-2.0-or-later; see license.txt. */
 #include "StdInc.h"
 #include "SpellbookEntryGlyphs.h"
+#include "../GameEngine.h"
 #include "render/Canvas.h"
+#include "render/IImage.h"
+#include "render/IRenderHandler.h"
 #include "../../lib/GameLibrary.h"
+#include "../../lib/filesystem/ResourcePath.h"
 #include "../../lib/spells/CSpell.h"
 #include "../../lib/spells/SpellSchoolHandler.h"
 
@@ -281,42 +285,13 @@ void drawBypassMagicResistance(Canvas & to, int x, int y)
 
 void drawSpellSwirlBackdrop(Canvas & to, int cx, int cy)
 {
-	// Classic Heroes III spellbook cartouche silhouette: symmetrical soft sepia
-	// wash with subtle darker swirl edge arcs, drawn behind transparent NH icons.
-	constexpr int halfW = 32;
-	constexpr int halfH = 22;
-	for(int dy = -halfH; dy <= halfH; ++dy)
-	{
-		const double ny = static_cast<double>(dy) / static_cast<double>(halfH);
-		// Slight scalloped waist taper for a classic scrolled medallion feel
-		const double taper = 1.0 - 0.12 * std::abs(ny) - 0.55 * ny * ny;
-		if(taper <= 0.05)
-			continue;
-		const int rowHalfW = static_cast<int>(halfW * std::sqrt(taper));
-		if(rowHalfW < 2)
-			continue;
-		const bool isEdge = std::abs(dy) >= halfH - 2;
-		const ColorRGBA fill = isEdge ? ColorRGBA(118, 76, 38, 96) : ColorRGBA(152, 108, 62, 52);
-		to.drawColorBlended(Rect(cx - rowHalfW, cy + dy, rowHalfW * 2 + 1, 1), fill);
-		// Crisp darker rim pixels left & right
-		to.drawColorBlended(Rect(cx - rowHalfW, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 128));
-		to.drawColorBlended(Rect(cx + rowHalfW - 1, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 128));
-	}
-	// Four subtle corner curl accents (top-left, top-right, bottom-left, bottom-right)
-	const ColorRGBA curl(104, 62, 28, 128);
-	const ColorRGBA curlSoft(128, 84, 42, 88);
-	for(const int sx : {-1, 1})
-	{
-		for(const int sy : {-1, 1})
-		{
-			const int ax = cx + sx * 16;
-			const int ay = cy + sy * 11;
-			to.drawColorBlended(Rect(ax - 1, ay - 1, 3, 1), curl);
-			to.drawColorBlended(Rect(ax + sx * 2, ay, 2, 1), curl);
-			to.drawColorBlended(Rect(ax + sx * 3, ay + sy, 2, 1), curlSoft);
-			to.drawColorBlended(Rect(ax - sx * 2, ay + sy * 2, 3, 1), curlSoft);
-			to.drawColorBlended(Rect(ax - sx * 4, ay + sy * 3, 2, 1), curl);
-		}
-	}
+	// Original New Horizons baroque filigree swirl cartouche (74x52 RGBA),
+	// packed in NewHorizons.nhart with zero original-game pixels.
+	const auto swirl = ENGINE->renderHandler().loadImage(
+		ImagePath::builtin("NH_spell_swirl_74x52.png"), EImageBlitMode::SIMPLE);
+	if(!swirl)
+		return;
+	const Point size = swirl->dimensions();
+	to.draw(swirl, Point(cx - size.x / 2, cy - size.y / 2));
 }
 }
