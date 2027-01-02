@@ -53151,6 +53151,16 @@
       "source": "Mods/new-horizons/Images/NH_spell_summon_trolls_44.png"
     },
     {
+      "approval": "Owner approved Option A original baroque filigree swirl 2027-01-02",
+      "family": "builtin-skills-perks-orders-and-ui",
+      "origin": "New Horizons original generated filigree ornament chroma-keyed to transparent RGBA. No original-game pixels.",
+      "resource": "SPRITES/NH_spell_swirl_74x52.png",
+      "selection": "Spellbook filigree swirl backdrop for custom NH icons, 74x52 transparent RGBA",
+      "sha256": "be0e1305dbda66aee7fbe48f5f520616bc1c632299c486df176a2b895c1d2621",
+      "size": 6403,
+      "source": "Mods/new-horizons/Images/NH_spell_swirl_74x52.png"
+    },
+    {
       "approval": "Provisional; not Final; rendered acceptance pending",
       "family": "builtin-skills-perks-orders-and-ui",
       "origin": "original-generated-purpose-made-spell-symbol",
@@ -83669,7 +83679,7 @@
   "requiredFamilyCounts": {
     "academy-town-and-portrait-ui": 463,
     "bug-report-interface-icon": 1,
-    "builtin-skills-perks-orders-and-ui": 4129,
+    "builtin-skills-perks-orders-and-ui": 4130,
     "cabir-and-master": 232,
     "cabir-map-dwelling": 1,
     "casting-glows": 864,
