@@ -279,44 +279,9 @@ void drawBypassMagicResistance(Canvas & to, int x, int y)
 	});
 }
 
-void drawSpellSwirlBackdrop(Canvas & to, int cx, int cy)
+void drawSpellSwirlBackdrop(Canvas & /*to*/, int /*cx*/, int /*cy*/)
 {
-	// Classic Heroes III spellbook cartouche silhouette: symmetrical soft sepia
-	// wash with subtle darker swirl edge arcs, drawn behind transparent NH icons.
-	constexpr int halfW = 32;
-	constexpr int halfH = 22;
-	for(int dy = -halfH; dy <= halfH; ++dy)
-	{
-		const double ny = static_cast<double>(dy) / static_cast<double>(halfH);
-		// Slight scalloped waist taper for a classic scrolled medallion feel
-		const double taper = 1.0 - 0.12 * std::abs(ny) - 0.55 * ny * ny;
-		if(taper <= 0.05)
-			continue;
-		const int rowHalfW = static_cast<int>(halfW * std::sqrt(taper));
-		if(rowHalfW < 2)
-			continue;
-		const bool isEdge = std::abs(dy) >= halfH - 2;
-		const ColorRGBA fill = isEdge ? ColorRGBA(118, 76, 38, 96) : ColorRGBA(152, 108, 62, 52);
-		to.drawColorBlended(Rect(cx - rowHalfW, cy + dy, rowHalfW * 2 + 1, 1), fill);
-		// Crisp darker rim pixels left & right
-		to.drawColorBlended(Rect(cx - rowHalfW, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 128));
-		to.drawColorBlended(Rect(cx + rowHalfW - 1, cy + dy, 2, 1), ColorRGBA(104, 64, 30, 128));
-	}
-	// Four subtle corner curl accents (top-left, top-right, bottom-left, bottom-right)
-	const ColorRGBA curl(104, 62, 28, 128);
-	const ColorRGBA curlSoft(128, 84, 42, 88);
-	for(const int sx : {-1, 1})
-	{
-		for(const int sy : {-1, 1})
-		{
-			const int ax = cx + sx * 16;
-			const int ay = cy + sy * 11;
-			to.drawColorBlended(Rect(ax - 1, ay - 1, 3, 1), curl);
-			to.drawColorBlended(Rect(ax + sx * 2, ay, 2, 1), curl);
-			to.drawColorBlended(Rect(ax + sx * 3, ay + sy, 2, 1), curlSoft);
-			to.drawColorBlended(Rect(ax - sx * 2, ay + sy * 2, 3, 1), curlSoft);
-			to.drawColorBlended(Rect(ax - sx * 4, ay + sy * 3, 2, 1), curl);
-		}
-	}
+	// Intentionally blank: custom NH spell icons render cleanly on bare parchment
+	// until an approved swirl backdrop is selected.
 }
 }
