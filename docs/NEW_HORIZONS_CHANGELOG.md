@@ -9,6 +9,15 @@ read the [player wiki](https://github.com/thegandalf196/new-horizons/wiki/Home).
 
 ## Unreleased
 
+## 0.98.3 — Released 2027-01-02
+
+Authentic Spellbook Swirl Backdrop and Singular Unit Labels
+
+0.98.3 is a Stable patch release on top of 0.98.2. **Saves from 0.98.0–0.98.2 load normally** (save format 1229, minimum accepted 1228).
+
+- **Authentic spellbook swirl backdrop:** Replaced the 0.98.2 procedural oval behind custom New Horizons spell icons (such as *Entangle*) with the authentic Heroes III spellbook swirl extracted at runtime from the player's own installed `SPELLS.def` (per-pixel mode across original frames `0..69`, cached in memory for the session; zero original-game pixels stored or redistributed).
+- **Singular spellbook unit labels:** Fixed `"1 rounds"` → `"1 round"`, `"1 turns"` → `"1 turn"`, and `"1 effects"` → `"1 effect"` on spellbook cards and popups (e.g. *Entangle* now reads `Root 1 round`).
+
 ## 0.98.2 — Released 2027-01-02
 
 Indomitable Spirit, Spellbook Swirl & School Colors, and Compact Spell Popups
